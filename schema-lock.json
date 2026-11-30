@@ -1186,7 +1186,7 @@
     "bunfig.json": {
       "generatedFile": "schemas/bunfig/index.d.ts",
       "generatedSha256": "890e93d3a82d8a52ef52a8dbed6d1b98df6d3b1ed4607e2903f809834db6d9e7",
-      "published": false,
+      "published": true,
       "sourceSha256": "faea77db79f2fd5facfecc4652ba844886231a368164b87972ee1df406a78220",
       "updatedAt": "2026-11-30T14:57:23.215Z"
     },
@@ -1277,7 +1277,7 @@
     "cargo.json": {
       "generatedFile": "schemas/cargo/index.d.ts",
       "generatedSha256": "562d8d8eb25b246c2df0338d6a5c1b27cddb26e79c3d235af4dd6e49c64e34ac",
-      "published": false,
+      "published": true,
       "sourceSha256": "1c6fe69729cb1dd2afb3602a4c91d82a6ed3b4800bf98119766dec1f7877105f",
       "updatedAt": "2026-11-30T14:57:24.175Z"
     },
@@ -1578,7 +1578,7 @@
     "claude-code-settings.json": {
       "generatedFile": "schemas/claude-code-settings/index.d.ts",
       "generatedSha256": "57c2689105282789a47f4941709d5fc8c214e6ccb23648f70b7abb31e187290e",
-      "published": false,
+      "published": true,
       "sourceSha256": "1fb7d5722628b31c608ca5c2f86a43ffb092cfee32a9b873bfa780c6e0b8693d",
       "updatedAt": "2026-11-30T14:57:24.483Z"
     },
@@ -1634,7 +1634,7 @@
     "codecov.json": {
       "generatedFile": "schemas/codecov/index.d.ts",
       "generatedSha256": "a58123af3a23eab21f273753f895ed13b1cd8482e1497ed412615a68a98e5c63",
-      "published": false,
+      "published": true,
       "sourceSha256": "a63930e1c1fe07013ee0e2547773dcacec4ee2369476816d1368449ba247b13f",
       "updatedAt": "2026-11-30T14:57:24.844Z"
     },
@@ -1774,7 +1774,7 @@
     "crucible-code-schema.json": {
       "generatedFile": "schemas/crucible-code-schema/index.d.ts",
       "generatedSha256": "1c7a521ac62e259414a9e6679d4f22a9c3e67c70c0cf9985dbb521a614e9e685",
-      "published": false,
+      "published": true,
       "sourceSha256": "d19fddbbbb8e7441af39f714f6ddee2f7f39743db970bfd11d89451830c6dcc9",
       "updatedAt": "2026-11-30T14:57:25.383Z"
     },
@@ -1914,7 +1914,7 @@
     "dependabot-2.0.json": {
       "generatedFile": "schemas/dependabot-2.0/index.d.ts",
       "generatedSha256": "463df182b8e9ab9fae844f5a755b6be5e53d81f3f777d0a723966c44c87bc538",
-      "published": false,
+      "published": true,
       "sourceSha256": "891027089ecaeaf235ba78fa6ec255542a49465e6cb71ffb92606a2d9edbc1ea",
       "updatedAt": "2026-11-30T14:57:25.853Z"
     },
@@ -3076,7 +3076,7 @@
     "github-workflow.json": {
       "generatedFile": "schemas/github-workflow/index.d.ts",
       "generatedSha256": "e4d4a6360752f46e4ec9f11428a71a8a7f2f0a85897252e3c6545f9c3007b1df",
-      "published": false,
+      "published": true,
       "sourceSha256": "dc7058e3ec7d8bd25530d63120544f2b0b8331c0ca34db0ec0850fe8e8aa5560",
       "updatedAt": "2026-11-30T14:57:26.359Z"
     },
@@ -5050,7 +5050,7 @@
     "partial-pytest.json": {
       "generatedFile": "schemas/partial-pytest/index.d.ts",
       "generatedSha256": "34566c5fb41ba6ead73fb17f8aca05181b9e0eedde8280a50d97e6ef415db82a",
-      "published": false,
+      "published": true,
       "sourceSha256": "dea05bb2549087ffe8da7b9ad30038f9edd171b99d6da969c70c19b0fe94fa68",
       "updatedAt": "2026-11-30T14:57:30.574Z"
     },
@@ -5218,7 +5218,7 @@
     "pnpm-workspace.json": {
       "generatedFile": "schemas/pnpm-workspace/index.d.ts",
       "generatedSha256": "5fcb3ee3e07ede2c152460b9dcc28450fc60de6aef38a011a4f541e06b8cb08e",
-      "published": false,
+      "published": true,
       "sourceSha256": "57d0cf4bcd00e1ec2e77d45fa3e0ac23a204939d93d6902c63590f5f983edf53",
       "updatedAt": "2026-11-30T14:57:31.266Z"
     },
@@ -5757,14 +5757,14 @@
     "ruff.json": {
       "generatedFile": "schemas/ruff/index.d.ts",
       "generatedSha256": "66ca8bc62cfe2e0844bd1081d435adfb9c0a2c05b5c784f3edcedfda86cd6abf",
-      "published": false,
+      "published": true,
       "sourceSha256": "6f81433859de724bbe9185590e2858bfaf6d002baef5afd13050b75fa6081304",
       "updatedAt": "2026-11-30T14:57:37.962Z"
     },
     "rumdl.json": {
       "generatedFile": "schemas/rumdl/index.d.ts",
       "generatedSha256": "cd8a7f905dcd2a0f1ce75dcd35e6d230b9340df670466bd943bf66222618beaf",
-      "published": false,
+      "published": true,
       "sourceSha256": "8ae38ce147b113498a1fcb8bb0addf0cc419a2e522c97b84cfcf6b86b8d4dede",
       "updatedAt": "2026-11-30T14:57:38.240Z"
     },
@@ -6135,7 +6135,7 @@
     "slack-app-manifest.json": {
       "generatedFile": "schemas/slack-app-manifest/index.d.ts",
       "generatedSha256": "83b05c8278da0a40a7f46c81f4bf1f63042950048a9fd315dc7838fa7c7ce870",
-      "published": false,
+      "published": true,
       "sourceSha256": "e9b6408a9d59edfdbe1b9cea5951fe542283e6d273450db01b6e398ae6b766dc",
       "updatedAt": "2026-11-30T14:57:39.779Z"
     },
@@ -6541,7 +6541,7 @@
     "tsconfig.json": {
       "generatedFile": "schemas/tsconfig/index.d.ts",
       "generatedSha256": "b109624d8aaac3fc3f5d3db9d677ea6da8a5381092c66147d7d949ff6dd1ed62",
-      "published": false,
+      "published": true,
       "sourceSha256": "71ad60f305bfc680085c45e4b2fe2bad01dd8a9994ac7eb55f10b53dc37209bc",
       "updatedAt": "2026-11-30T14:57:41.609Z"
     },
@@ -6618,7 +6618,7 @@
     "ty.json": {
       "generatedFile": "schemas/ty/index.d.ts",
       "generatedSha256": "ad19461bc921519a28114a828d820d8afed7660a72de2dc097300b5cdc9756b1",
-      "published": false,
+      "published": true,
       "sourceSha256": "4e296f315cd1724474e9fe963dcf694bfd043cbeec121d4709109d406f2ae286",
       "updatedAt": "2026-11-30T14:57:41.895Z"
     },
@@ -7094,7 +7094,7 @@
     "yamllint.json": {
       "generatedFile": "schemas/yamllint/index.d.ts",
       "generatedSha256": "c7fa88c393140d79e15f33d0173a34ac4d88fa018784fb0edf1e08958b8a4fa9",
-      "published": false,
+      "published": true,
       "sourceSha256": "7d08a35173b44e83f189140a0b96c087fa4de0ac028fcec4f949176187011132",
       "updatedAt": "2026-11-30T14:57:43.428Z"
     },
