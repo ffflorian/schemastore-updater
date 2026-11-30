@@ -204,6 +204,14 @@ export async function updateSchemas(options: CliOptions): Promise<UpdateStats> {
     }
   }
 
+  // Schemas removed upstream keep their entry while the generated package still exists,
+  // otherwise the publisher would treat the package as unpublished on every run.
+  for (const [schemaRelativePath, previousEntry] of Object.entries(lockFile.entries)) {
+    if (!(schemaRelativePath in nextEntries) && (await exists(path.join(projectRoot, previousEntry.generatedFile)))) {
+      nextEntries[schemaRelativePath] = previousEntry;
+    }
+  }
+
   const nextLockFile = {
     entries: nextEntries,
     generatedAt: new Date().toISOString(),

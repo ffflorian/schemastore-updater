@@ -99,6 +99,29 @@ describe('publishGeneratedPackages', () => {
     expect(lockFile.entries['gamma.json']?.published).toBe(true);
   });
 
+  it('logs every inner error when OIDC staging and the token fallback both fail', async () => {
+    const workspaceDirectory = await createWorkspace({
+      'alpha/package.json': JSON.stringify({name: '@schemastore/alpha', version: '1.0.0'}, null, 2),
+    });
+
+    await withWorkingDirectory(workspaceDirectory, () =>
+      publishGeneratedPackages({
+        publishPackage: async () => {
+          throw new AggregateError(
+            [new Error('oidc exchange failed'), new Error('token invalid')],
+            'OIDC staging and NPM_TOKEN fallback both failed'
+          );
+        },
+      })
+    );
+
+    const logFileContent = await readFile(path.join(workspaceDirectory, 'publish-errors.log'), 'utf-8');
+
+    expect(logFileContent).toContain('OIDC staging and NPM_TOKEN fallback both failed');
+    expect(logFileContent).toContain('oidc exchange failed');
+    expect(logFileContent).toContain('token invalid');
+  });
+
   it('supports dry-run mode without calling the publish function', async () => {
     const workspaceDirectory = await createWorkspace({
       'alpha/package.json': JSON.stringify({name: '@schemastore/alpha', version: '1.0.0'}, null, 2),

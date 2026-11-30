@@ -109,6 +109,7 @@ Each generated schema package must contain:
 - To force-regenerate all schemas ignoring source hash matches: `yarn update --force`.
 - Schemas that cannot be converted or fail type-check are skipped; errors are written to stderr and to `schemagenerator.log`.
 - When a schema fails to build (conversion error or type-check failure), its **previous** `schema-lock.json` entry is preserved unchanged. The lock file must never silently drop entries for schemas that already had a valid generated package.
+- When a schema is removed from SchemaStore upstream, its previous `schema-lock.json` entry is kept as long as its generated package still exists under `schemas/`. Otherwise the publisher treats the orphaned package as unpublished and fails with "cannot publish over the previously published versions" on every run.
 - `updateSchemas()` returns `UpdateStats` which includes `generatedSchemas` and `failedSchemas` arrays listing the schema IDs that were updated or failed.
 - `updateSchemas()` writes `update-summary.md` with a markdown summary of results (used by workflow PR bodies).
 - Non-publishable schema IDs must be blocklisted and always skipped during generation and publishing.
@@ -158,6 +159,7 @@ Each generated schema package must contain:
 - `publishGeneratedPackages()` returns `PublishStats` which includes `publishedPackages` and `failedPackages` arrays listing the package labels.
 - `publishGeneratedPackages()` writes `publish-summary.md` with a markdown summary of results (used by the publish workflow PR body).
 - Publish failures should be logged to `publish-errors.log`, but publishing must continue for the remaining packages.
+- When OIDC staging fails and the `NPM_TOKEN` fallback fails too, both errors are thrown together as an `AggregateError` and `publish-errors.log` lists each of them, so the OIDC cause is never hidden behind the fallback's error.
 
 ## Tooling and Commands
 

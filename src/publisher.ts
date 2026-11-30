@@ -355,7 +355,12 @@ function formatPackageLabel(packageManifest: PackageManifest, fallbackName: stri
 }
 
 function formatPublishError(packageLabel: string, error: unknown): string {
-  const errorMessage = error instanceof Error ? (error.stack ?? error.message) : String(error);
+  const formatError = (value: unknown): string =>
+    value instanceof Error ? (value.stack ?? value.message) : String(value);
+  const errorMessage =
+    error instanceof AggregateError
+      ? [error.message, ...error.errors.map(formatError)].join('\n\n')
+      : formatError(error);
   return `[${new Date().toISOString()}] ${packageLabel}\n${errorMessage}`;
 }
 
@@ -503,7 +508,12 @@ async function stagePackageDirectory(packageDirectory: string): Promise<void> {
       throw error;
     }
 
-    await stageWithFallbackToken(packageDirectory, fallbackToken);
+    try {
+      await stageWithFallbackToken(packageDirectory, fallbackToken);
+    } catch (fallbackError) {
+      // Keep the OIDC error, otherwise only the fallback's error ends up in publish-errors.log.
+      throw new AggregateError([error, fallbackError], 'OIDC staging and NPM_TOKEN fallback both failed');
+    }
   }
 }
 

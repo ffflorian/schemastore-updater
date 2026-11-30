@@ -294,6 +294,42 @@ describe('updateSchemas', () => {
     expect(secondLock.entries['accelerator/schema.json']).toEqual(firstEntry);
   });
 
+  it('preserves lock entry for a schema removed upstream while its package still exists', async () => {
+    const context = await createWorkspace({
+      'accelerator/schema.json': JSON.stringify(createBasicSchema('Accelerator'), null, 2),
+      'removed/schema.json': JSON.stringify(createBasicSchema('Removed'), null, 2),
+    });
+
+    await withWorkingDirectory(context.workspaceDir, () => updateSchemas({force: false, sourceDir: context.sourceDir}));
+    const firstLock = await readLockFile(context.workspaceDir);
+    const removedEntry = firstLock.entries['removed/schema.json'];
+    expect(removedEntry).toBeDefined();
+
+    await rm(path.join(context.sourceDir, 'src/schemas/json/removed'), {force: true, recursive: true});
+
+    await withWorkingDirectory(context.workspaceDir, () => updateSchemas({force: false, sourceDir: context.sourceDir}));
+    const secondLock = await readLockFile(context.workspaceDir);
+
+    expect(secondLock.entries['removed/schema.json']).toEqual(removedEntry);
+  });
+
+  it('drops lock entry for a schema removed upstream when its package is gone', async () => {
+    const context = await createWorkspace({
+      'accelerator/schema.json': JSON.stringify(createBasicSchema('Accelerator'), null, 2),
+      'removed/schema.json': JSON.stringify(createBasicSchema('Removed'), null, 2),
+    });
+
+    await withWorkingDirectory(context.workspaceDir, () => updateSchemas({force: false, sourceDir: context.sourceDir}));
+
+    await rm(path.join(context.sourceDir, 'src/schemas/json/removed'), {force: true, recursive: true});
+    await rm(path.join(context.workspaceDir, 'schemas/removed-schema'), {force: true, recursive: true});
+
+    await withWorkingDirectory(context.workspaceDir, () => updateSchemas({force: false, sourceDir: context.sourceDir}));
+    const secondLock = await readLockFile(context.workspaceDir);
+
+    expect(secondLock.entries['removed/schema.json']).toBeUndefined();
+  });
+
   it('preserves existing lock entry when type-check fails', async () => {
     const context = await createWorkspace({
       'accelerator/schema.json': JSON.stringify(createBasicSchema('Accelerator'), null, 2),
