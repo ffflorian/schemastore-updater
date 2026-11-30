@@ -154,6 +154,10 @@ export interface Qodana {
    */
   disableSanityInspections?: boolean;
   /**
+   * The network has no access to the internet. Qodana skips the network operations that cannot succeed there
+   */
+  airGapped?: boolean;
+  /**
    * The strategy to apply fixes
    */
   fixesStrategy?: 'none' | 'cleanup' | 'apply';

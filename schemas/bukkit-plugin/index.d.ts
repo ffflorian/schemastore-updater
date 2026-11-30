@@ -45,6 +45,11 @@ export interface JSONSchemaForBukkitPluginYAML {
    */
   load?: 'STARTUP' | 'POSTWORLD';
   /**
+   * Plugin aliases that other plugins can use in their dependency declarations.
+   * https://hub.spigotmc.org/javadocs/spigot/org/bukkit/plugin/PluginDescriptionFile.html#getProvides()
+   */
+  provides?: PluginName[];
+  /**
    * Other required plugins.
    */
   depend?: PluginName[];

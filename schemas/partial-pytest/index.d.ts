@@ -27,6 +27,10 @@ export interface IniOptionsPytest {
    */
   addopts?: string[] | string;
   /**
+   * Set how pytest renders diffs for string equality assertions: `ndiff` uses the inline diff rendering markers, `block` renders each string in separate `Left:` and `Right:` blocks.
+   */
+  assertion_text_diff_style?: 'ndiff' | 'block';
+  /**
    * Sets the directory where the cache plugin's content is stored.
    */
   cache_dir?: string;
@@ -151,6 +155,10 @@ export interface IniOptionsPytest {
    */
   markers?: string[] | string;
   /**
+   * Maximum number of warnings allowed before the test run is considered a failure. When all tests pass but the total number of warnings exceeds this value, pytest exits with code 6 (`MAX_WARNINGS_ERROR`). Filtered warnings do not count toward this total. Can also be set with the `--max-warnings` command-line option.
+   */
+  max_warnings?: string | number;
+  /**
    * Specifies a minimal pytest version required for running tests.
    */
   minversion?: string;
@@ -158,6 +166,10 @@ export interface IniOptionsPytest {
    * Set the directory basename patterns to avoid when recursing for test discovery. The individual (fnmatch-style) patterns are applied to the basename of a directory to decide if to recurse into it.
    */
   norecursedirs?: string[] | string;
+  /**
+   * Strategy for long `str` or `bytes` parameter values in auto-generated `@pytest.mark.parametrize` test IDs: `short` replaces values over 100 characters with `<argname><index>`, `sha256` replaces the value with its SHA-256 hex digest, `legacy` keeps the full value, and `disallow` raises an error for values over 100 characters, requiring explicit IDs. Explicit IDs are never affected.
+   */
+  parametrize_long_str_id_strategy?: 'short' | 'sha256' | 'legacy' | 'disallow';
   /**
    * One or more name prefixes or glob-style patterns determining which classes are considered for test collection. Search for multiple glob patterns by adding a space between patterns. By default, pytest will consider any class prefixed with Test as a test collection.
    */
@@ -265,6 +277,10 @@ export interface ConfigOptionsPytest {
    * Add the specified OPTS to the set of command line arguments as if they had been specified by the user.
    */
   addopts?: string[];
+  /**
+   * Set how pytest renders diffs for string equality assertions: `ndiff` uses the inline diff rendering markers, `block` renders each string in separate `Left:` and `Right:` blocks.
+   */
+  assertion_text_diff_style?: 'ndiff' | 'block';
   /**
    * Sets the directory where the cache plugin’s content is stored.
    */
@@ -390,6 +406,10 @@ export interface ConfigOptionsPytest {
    */
   markers?: string[];
   /**
+   * Maximum number of warnings allowed before the test run is considered a failure. When all tests pass but the total number of warnings exceeds this value, pytest exits with code 6 (`MAX_WARNINGS_ERROR`). Filtered warnings do not count toward this total. Can also be set with the `--max-warnings` command-line option.
+   */
+  max_warnings?: number;
+  /**
    * Specifies a minimal pytest version required for running tests.
    */
   minversion?: string;
@@ -397,6 +417,10 @@ export interface ConfigOptionsPytest {
    * Set the directory basename patterns to avoid when recursing for test discovery. The individual (fnmatch-style) patterns are applied to the basename of a directory to decide if to recurse into it.
    */
   norecursedirs?: string[];
+  /**
+   * Strategy for long `str` or `bytes` parameter values in auto-generated `@pytest.mark.parametrize` test IDs: `short` replaces values over 100 characters with `<argname><index>`, `sha256` replaces the value with its SHA-256 hex digest, `legacy` keeps the full value, and `disallow` raises an error for values over 100 characters, requiring explicit IDs. Explicit IDs are never affected.
+   */
+  parametrize_long_str_id_strategy?: 'short' | 'sha256' | 'legacy' | 'disallow';
   /**
    * One or more name prefixes or glob-style patterns determining which classes are considered for test collection. Search for multiple glob patterns by adding a space between patterns. By default, pytest will consider any class prefixed with Test as a test collection.
    */
