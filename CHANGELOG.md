@@ -1,3 +1,27 @@
+## [3.8.19](https://github.com/ffflorian/schemastore-updater/compare/v3.8.18...v3.8.19) (2026-11-30)
+
+### Bug Fixes
+
+* keep lock entries for removed schemas and log OIDC publish errors ([#1745](https://github.com/ffflorian/schemastore-updater/issues/1745)) ([809baa7](https://github.com/ffflorian/schemastore-updater/commit/809baa73ac2fe04a4c847f9bf8dfb0c0a3c15670))
+
+### Miscellaneous Chores
+
+* **deps-dev:** bump @ffflorian/oxfmt-config from 1.3.0 to 1.5.0 ([#1733](https://github.com/ffflorian/schemastore-updater/issues/1733)) ([e691766](https://github.com/ffflorian/schemastore-updater/commit/e6917666ee18338127e6b189432805e802bbec20))
+* **deps-dev:** bump @ffflorian/oxfmt-config from 1.5.0 to 1.5.1 ([#1742](https://github.com/ffflorian/schemastore-updater/issues/1742)) ([80381de](https://github.com/ffflorian/schemastore-updater/commit/80381de444bba0527364db6d2e31c3b75c2b6c2f))
+* **deps-dev:** bump @ffflorian/oxlint-config from 1.0.16 to 1.2.1 ([#1735](https://github.com/ffflorian/schemastore-updater/issues/1735)) ([b269655](https://github.com/ffflorian/schemastore-updater/commit/b269655183331e3f9968a4405e63eb4278f3e549))
+* **deps-dev:** bump @ffflorian/oxlint-config from 1.2.1 to 1.2.2 ([#1740](https://github.com/ffflorian/schemastore-updater/issues/1740)) ([752b123](https://github.com/ffflorian/schemastore-updater/commit/752b123cfb4b893d04321564bf6ba4926c1d1740))
+* **deps-dev:** bump eslint from 10.14.0 to 10.15.0 ([#1734](https://github.com/ffflorian/schemastore-updater/issues/1734)) ([154aa9e](https://github.com/ffflorian/schemastore-updater/commit/154aa9e8e879c5a67099234223bb7cd5be1eae35))
+* **deps-dev:** bump eslint-plugin-perfectionist from 5.13.0 to 5.14.0 ([#1737](https://github.com/ffflorian/schemastore-updater/issues/1737)) ([0fb6ea9](https://github.com/ffflorian/schemastore-updater/commit/0fb6ea99e559c9e244f4bd51483a6d2168cca37d))
+* **deps-dev:** bump semantic-release from 25.0.9 to 26.0.1 ([#1738](https://github.com/ffflorian/schemastore-updater/issues/1738)) ([e5e7f77](https://github.com/ffflorian/schemastore-updater/commit/e5e7f778bb858c46a7fa9919c3de32eb1eedf213))
+* **deps-dev:** bump the oxc group with 2 updates ([#1732](https://github.com/ffflorian/schemastore-updater/issues/1732)) ([f56ae3e](https://github.com/ffflorian/schemastore-updater/commit/f56ae3ece39a2c9fdf08609bc0535ddedefb192c))
+* **deps-dev:** bump the oxc group with 2 updates ([#1739](https://github.com/ffflorian/schemastore-updater/issues/1739)) ([176496d](https://github.com/ffflorian/schemastore-updater/commit/176496dac9e4738f617962ffaefe33d0d83d0ce6))
+* **deps-dev:** bump vite from 8.3.7 to 8.3.8 ([#1736](https://github.com/ffflorian/schemastore-updater/issues/1736)) ([0cee8bf](https://github.com/ffflorian/schemastore-updater/commit/0cee8bf9d389f911f6fd681923a70edc503013ac))
+* **deps-dev:** bump vitest from 5.1.0 to 5.1.1 ([#1741](https://github.com/ffflorian/schemastore-updater/issues/1741)) ([703c5cc](https://github.com/ffflorian/schemastore-updater/commit/703c5cc51e53cd9698303683db36df5875ed22d0))
+* **schema-lock:** mark bootstrapped and locally staged packages as published ([#1744](https://github.com/ffflorian/schemastore-updater/issues/1744)) ([1f20c26](https://github.com/ffflorian/schemastore-updater/commit/1f20c2695f319ec2857ecedf5c5d58f31806d99b))
+* **schema-lock:** update published flags ([#1722](https://github.com/ffflorian/schemastore-updater/issues/1722)) ([fbab8d6](https://github.com/ffflorian/schemastore-updater/commit/fbab8d67f444eb8c288a52bb60e50b6fc7e5fc37))
+* **schema-lock:** update published flags ([#1743](https://github.com/ffflorian/schemastore-updater/issues/1743)) ([69aa1d4](https://github.com/ffflorian/schemastore-updater/commit/69aa1d48dc2cc2b22e53d6d9c0dcd69bb6ec6ef8))
+* **schemas:** weekly schema update ([#1731](https://github.com/ffflorian/schemastore-updater/issues/1731)) ([68a8858](https://github.com/ffflorian/schemastore-updater/commit/68a885899a4667cf458b4b77cfd33a32f1f73066))
+
 ## [3.8.18](https://github.com/ffflorian/schemastore-updater/compare/v3.8.17...v3.8.18) (2026-11-20)
 
 ### Bug Fixes
