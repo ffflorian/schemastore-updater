@@ -29,22 +29,45 @@ export type Schema = string;
  */
 export type Role = string;
 /**
- * The name of the Snowflake authenticator to use
+ * The name of the Snowflake authenticator to use, case-insensitive, or the URL endpoint of an Okta account for native Okta authentication
+ * https://docs.snowflake.com/en/developer-guide/python-connector/python-connector-api#connect
  */
-export type Authenticator =
-  | 'externalbrowser'
-  | 'id_token'
-  | 'no_auth'
-  | 'oauth'
-  | 'oauth_client_credentials'
-  | 'oauth_authorization_code'
-  | 'okta'
-  | 'programmatic_access_token'
-  | 'snowflake_jwt'
-  | 'snowflake'
-  | 'tokenaccessor'
-  | 'username_password_mfa'
-  | 'workload_identity';
+export type Authenticator = (
+  | (
+      | 'externalbrowser'
+      | 'id_token'
+      | 'no_auth'
+      | 'oauth'
+      | 'oauth_client_credentials'
+      | 'oauth_authorization_code'
+      | 'okta'
+      | 'programmatic_access_token'
+      | 'snowflake_jwt'
+      | 'snowflake'
+      | 'tokenaccessor'
+      | 'username_password_mfa'
+      | 'workload_identity'
+    )
+  | (
+      | 'EXTERNALBROWSER'
+      | 'ID_TOKEN'
+      | 'NO_AUTH'
+      | 'OAUTH'
+      | 'OAUTH_CLIENT_CREDENTIALS'
+      | 'OAUTH_AUTHORIZATION_CODE'
+      | 'OKTA'
+      | 'PROGRAMMATIC_ACCESS_TOKEN'
+      | 'SNOWFLAKE_JWT'
+      | 'SNOWFLAKE'
+      | 'TOKENACCESSOR'
+      | 'USERNAME_PASSWORD_MFA'
+      | 'WORKLOAD_IDENTITY'
+    )
+  | {
+      [k: string]: unknown | undefined;
+    }
+) &
+  string;
 /**
  * The path to the private key file for the Snowflake JWT Authentication
  */
@@ -76,7 +99,7 @@ export type WorkloadIdentityEntraResource = string;
 
 export interface HttpsJsonSchemastoreOrgSnowflakeConnectionsJson {
   default?: DefaultConnection;
-  [k: string]: SnowflakeConnectionConfiguration | undefined;
+  [k: string]: SnowflakeConnectionConfiguration | DefaultConnection | undefined;
 }
 /**
  * The default connection to use

@@ -33,22 +33,45 @@ export type Schema = string;
  */
 export type Role = string;
 /**
- * The name of the Snowflake authenticator to use
+ * The name of the Snowflake authenticator to use, case-insensitive, or the URL endpoint of an Okta account for native Okta authentication
+ * https://docs.snowflake.com/en/developer-guide/python-connector/python-connector-api#connect
  */
-export type Authenticator =
-  | 'externalbrowser'
-  | 'id_token'
-  | 'no_auth'
-  | 'oauth'
-  | 'oauth_client_credentials'
-  | 'oauth_authorization_code'
-  | 'okta'
-  | 'programmatic_access_token'
-  | 'snowflake_jwt'
-  | 'snowflake'
-  | 'tokenaccessor'
-  | 'username_password_mfa'
-  | 'workload_identity';
+export type Authenticator = (
+  | (
+      | 'externalbrowser'
+      | 'id_token'
+      | 'no_auth'
+      | 'oauth'
+      | 'oauth_client_credentials'
+      | 'oauth_authorization_code'
+      | 'okta'
+      | 'programmatic_access_token'
+      | 'snowflake_jwt'
+      | 'snowflake'
+      | 'tokenaccessor'
+      | 'username_password_mfa'
+      | 'workload_identity'
+    )
+  | (
+      | 'EXTERNALBROWSER'
+      | 'ID_TOKEN'
+      | 'NO_AUTH'
+      | 'OAUTH'
+      | 'OAUTH_CLIENT_CREDENTIALS'
+      | 'OAUTH_AUTHORIZATION_CODE'
+      | 'OKTA'
+      | 'PROGRAMMATIC_ACCESS_TOKEN'
+      | 'SNOWFLAKE_JWT'
+      | 'SNOWFLAKE'
+      | 'TOKENACCESSOR'
+      | 'USERNAME_PASSWORD_MFA'
+      | 'WORKLOAD_IDENTITY'
+    )
+  | {
+      [k: string]: unknown | undefined;
+    }
+) &
+  string;
 /**
  * The path to the private key file for the Snowflake JWT Authentication
  */
@@ -93,6 +116,44 @@ export type Path = string;
  * When this access is enabled, specified users can access Snowflake CLI but not the other Snowflake drivers.
  */
 export type EnableSeparateAuthenticationPolicyID = boolean;
+/**
+ * The encoding used to read and write project files such as SQL scripts and snowflake.yml
+ */
+export type FileIOEncoding = string;
+/**
+ * The encoding used to decode output of external processes such as pip or docker
+ */
+export type SubprocessEncoding = string;
+/**
+ * The encoding used for standard output
+ */
+export type StandardOutputEncoding = string;
+/**
+ * Whether to automatically upgrade a standalone install of Snowflake CLI within the same major version
+ * https://docs.snowflake.com/en/developer-guide/snowflake-cli/connecting/configure-cli#enable-automatic-upgrades
+ */
+export type AutoUpgrade = boolean;
+/**
+ * Whether automatic upgrades may install the next major version
+ * https://docs.snowflake.com/en/developer-guide/snowflake-cli/connecting/configure-cli#enable-automatic-upgrades
+ */
+export type AutoUpgradeAllowMajor = boolean;
+/**
+ * The default output format for command results, case-insensitive
+ * https://docs.snowflake.com/en/developer-guide/snowflake-cli/connecting/configure-cli#set-a-default-output-format
+ */
+export type OutputFormat =
+  'TABLE' | 'JSON' | 'JSON_EXT' | 'CSV' | 'PLAIN' | 'table' | 'json' | 'json_ext' | 'csv' | 'plain';
+/**
+ * Whether to suppress notifications about newer Snowflake CLI versions
+ * https://docs.snowflake.com/en/developer-guide/snowflake-cli/connecting/configure-cli#suppress-version-update-notifications
+ */
+export type IgnoreNewVersionWarning = boolean;
+/**
+ * Whether Snowflake CLI runs in an air-gapped environment, which disables automatic upgrades
+ * https://docs.snowflake.com/en/developer-guide/snowflake-cli/connecting/configure-cli#enable-automatic-upgrades
+ */
+export type AirGapped = boolean;
 
 /**
  * Configuration for Snowflake
@@ -105,6 +166,12 @@ export interface SnowflakeConfig {
   cli?: {
     logs?: Logs;
     features?: Features;
+    encoding?: Encoding;
+    auto_upgrade?: AutoUpgrade;
+    auto_upgrade_allow_major?: AutoUpgradeAllowMajor;
+    output_format?: OutputFormat;
+    ignore_new_version_warning?: IgnoreNewVersionWarning;
+    air_gapped?: AirGapped;
   };
 }
 /**
@@ -141,4 +208,14 @@ export interface Logs {
  */
 export interface Features {
   enable_separate_authentication_policy_id?: EnableSeparateAuthenticationPolicyID;
+}
+/**
+ * Configuration for the encodings used by Snowflake CLI
+ * https://docs.snowflake.com/en/developer-guide/snowflake-cli/connecting/configure-cli#configure-encoding
+ */
+export interface Encoding {
+  file_io?: FileIOEncoding;
+  subprocess?: SubprocessEncoding;
+  stdout?: StandardOutputEncoding;
+  [k: string]: unknown | undefined;
 }

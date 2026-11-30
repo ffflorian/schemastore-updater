@@ -177,6 +177,14 @@ export interface BunConfiguration {
      */
     root?: string;
     /**
+     * The DOM environment for test files. A file's @vitest-environment comment overrides this setting.
+     */
+    environment?: 'happy-dom' | 'jsdom' | 'node';
+    /**
+     * Which module provides the test globals. With bun, files importing vitest use vitest globals and other files use bun:test. With vitest, every file uses vitest globals.
+     */
+    globals?: 'bun' | 'vitest';
+    /**
      * Same as the top-level `preload` field, but only applies to `bun test`
      * https://bun.sh/docs/runtime/bunfig#test-preload
      */
@@ -549,12 +557,12 @@ export interface BunConfiguration {
       scanner?: string;
     };
     /**
-     * Configure a minimum age (in seconds) for npm package versions. Package versions published more recently than this threshold will be filtered out during installation. Default is null (disabled)
+     * Configure a minimum age for npm package versions. A number is in seconds. A string with a unit is also accepted (Bun v1.4.4 or later). Package versions published more recently than this threshold will be filtered out during installation. `0` disables the filter. Default is null (disabled)
      * https://bun.com/docs/runtime/bunfig#install-minimumreleaseage
      */
-    minimumReleaseAge?: number;
+    minimumReleaseAge?: number | string;
     /**
-     * Packages that bypass the minimumReleaseAge requirement and can install immediately.
+     * Packages that bypass the minimumReleaseAge requirement and can install immediately. Use `name` to exclude every version of a package. `name@version` to exclude a single release is also accepted (Bun v1.4.4 or later).
      * https://bun.com/docs/runtime/bunfig#install-minimumreleaseage
      */
     minimumReleaseAgeExcludes?: string[];

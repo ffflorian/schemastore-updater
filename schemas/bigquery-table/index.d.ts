@@ -1,5 +1,13 @@
 /* eslint-disable */
 
+export type Field = {
+  name: FieldName;
+  type: FieldType;
+  mode?: FieldMode;
+  description?: FieldDescription;
+  rangeElementType?: FieldRangeElementType;
+  [k: string]: unknown | undefined;
+};
 export type FieldName = string;
 export type FieldType =
   | 'INT64'
@@ -19,7 +27,8 @@ export type FieldType =
   | 'STRUCT'
   | 'RECORD'
   | 'JSON'
-  | 'GEOGRAPHY';
+  | 'GEOGRAPHY'
+  | 'RANGE';
 export type FieldMode = 'NULLABLE' | 'REQUIRED' | 'REPEATED';
 export type FieldDescription = string;
 /**
@@ -27,10 +36,11 @@ export type FieldDescription = string;
  */
 export type HttpsJsonSchemastoreOrgBigqueryTable = Field[];
 
-export interface Field {
-  name: FieldName;
-  type: FieldType;
-  mode?: FieldMode;
-  description?: FieldDescription;
+/**
+ * The subtype of the RANGE, if the type of this field is RANGE
+ * https://cloud.google.com/bigquery/docs/reference/rest/v2/tables#TableFieldSchema.FIELDS.range_element_type
+ */
+export interface FieldRangeElementType {
+  type: 'DATE' | 'DATETIME' | 'TIMESTAMP';
   [k: string]: unknown | undefined;
 }
