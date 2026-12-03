@@ -1,3 +1,19 @@
+## [3.8.20](https://github.com/ffflorian/schemastore-updater/compare/v3.8.19...v3.8.20) (2026-12-03)
+
+### Bug Fixes
+
+* **deps:** bump cross-spawn from 7.0.6 to 7.1.2 ([#1749](https://github.com/ffflorian/schemastore-updater/issues/1749)) ([4a6f2b0](https://github.com/ffflorian/schemastore-updater/commit/4a6f2b0f255a31a5262adebfdc3722d8911578c0))
+
+### Miscellaneous Chores
+
+* **deps-dev:** bump @types/node from 26.6.6 to 26.6.11 ([#1752](https://github.com/ffflorian/schemastore-updater/issues/1752)) [ci skip] ([ae1428c](https://github.com/ffflorian/schemastore-updater/commit/ae1428c0d73c405ad4aa6c1f8f8fb0ae764b94cc))
+* **deps-dev:** bump eslint from 10.15.0 to 10.16.0 ([#1751](https://github.com/ffflorian/schemastore-updater/issues/1751)) [ci skip] ([217c7dd](https://github.com/ffflorian/schemastore-updater/commit/217c7dde95cacacb83afb6bd5a3abbde10ecad8a))
+* **deps-dev:** bump lefthook from 2.2.2 to 2.2.4 ([#1750](https://github.com/ffflorian/schemastore-updater/issues/1750)) [ci skip] ([b1cf4ca](https://github.com/ffflorian/schemastore-updater/commit/b1cf4cac291fa2b28ce0bacbb7eb88dbd8b5c5d1))
+* **deps-dev:** bump vite from 8.3.8 to 8.4.0 ([#1748](https://github.com/ffflorian/schemastore-updater/issues/1748)) [ci skip] ([7522b77](https://github.com/ffflorian/schemastore-updater/commit/7522b77b747484ee7d6eb198df43af73a7727ac1))
+* **deps-dev:** bump vitest from 5.1.1 to 5.1.2 ([#1753](https://github.com/ffflorian/schemastore-updater/issues/1753)) [ci skip] ([f6bb41b](https://github.com/ffflorian/schemastore-updater/commit/f6bb41be1435a834b3d34508f2239e519b0c38c2))
+* **deps:** bump yarn to version 4.19.0 ([#1746](https://github.com/ffflorian/schemastore-updater/issues/1746)) ([343b373](https://github.com/ffflorian/schemastore-updater/commit/343b373a2914b597204f5ea1618b479e6d23cb0f))
+* Group [@ffflorian](https://github.com/ffflorian) dependency updates ([#1747](https://github.com/ffflorian/schemastore-updater/issues/1747)) [ci skip] ([ec09149](https://github.com/ffflorian/schemastore-updater/commit/ec09149434b0667e1ed38763befe928bb17625ad))
+
 ## [3.8.19](https://github.com/ffflorian/schemastore-updater/compare/v3.8.18...v3.8.19) (2026-11-30)
 
 ### Bug Fixes
