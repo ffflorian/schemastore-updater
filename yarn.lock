@@ -361,14 +361,14 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@ffflorian/oxlint-config@npm:1.2.2":
-  version: 1.2.2
-  resolution: "@ffflorian/oxlint-config@npm:1.2.2"
+"@ffflorian/oxlint-config@npm:1.2.3":
+  version: 1.2.3
+  resolution: "@ffflorian/oxlint-config@npm:1.2.3"
   peerDependencies:
     eslint: ">=10.8.0"
     eslint-plugin-perfectionist: ">=5.10.0"
     oxlint: ">=1.76.0"
-  checksum: 10c0/483e80ce6b05b5676d24b3333b2e9ec1423fd04bae56bbaeabc71a8ef352e1c5a17b638ccf8021b32486a1ea0c4a5169427b8f7dc80e207328460f95376db25e
+  checksum: 10c0/c943a9dc383dc72fc20f4dd80a0bd4e827e54ca00cedff9b25595f5102cfaa0684af1a937e0db85bc151410cc5c69873f38297899d2b4f5c92a7e02497f6f02d
   languageName: node
   linkType: hard
 
@@ -5467,7 +5467,7 @@ __metadata:
   resolution: "schemastore-updater@workspace:."
   dependencies:
     "@ffflorian/oxfmt-config": "npm:1.5.1"
-    "@ffflorian/oxlint-config": "npm:1.2.2"
+    "@ffflorian/oxlint-config": "npm:1.2.3"
     "@semantic-release/changelog": "npm:7.0.0"
     "@semantic-release/git": "npm:11.0.1"
     "@types/node": "npm:~26"
