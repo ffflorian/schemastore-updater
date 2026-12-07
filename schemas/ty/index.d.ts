@@ -130,7 +130,7 @@ export type DetectsDirectInstantiationOfAbstractClassesAndProtocols = Level;
  * method directly on the class will probably not have the desired effect.
  *
  * It is also unsound to call these methods directly on the class. Unlike other methods, ty permits
- * abstract methods with trivial bodies to have non-`None` return types even though they always return
+ * abstract methods with trivial bodies to have non-`None` return types even though they can return
  * `None` at runtime. This is because it is expected that these methods will always be overridden
  * rather than being called directly. As a result of this exception to the normal rule, ty may infer an
  * incorrect type if one of these methods is called directly, which may then mean that type errors
@@ -401,20 +401,41 @@ export type DetectsConflictingMetaclasses = Level;
 /**
  * ## What it does
  *
- * Checks for class definitions in stub files that inherit (directly or indirectly) from themselves.
+ * Checks for class definitions that inherit (directly or indirectly) from themselves.
  *
  * ## Why is it bad?
  *
- * Although forward references are natively supported in stub files, inheritance cycles are still
- * disallowed, as it is impossible to resolve a consistent [method resolution order] for a class that
- * inherits from itself.
+ * It is impossible to resolve a consistent [method resolution order] for a class that inherits from
+ * itself.
  *
  * ## Examples
+ *
+ * In a stub file, this diagnostic can be triggered simply using forward references:
  *
  * `foo.pyi`:
  *
  * ```pyi
  * class A(B): ...  # error
+ * class B(A): ...  # error
+ * ```
+ *
+ * In `.py` files, the diagnostic can only occur if your code uses cyclic imports:
+ *
+ * `a.py`:
+ *
+ * ```py
+ * from b import B
+ *
+ *
+ * class A(B): ...  # error
+ * ```
+ *
+ * `b.py`:
+ *
+ * ```py
+ * from a import A
+ *
+ *
  * class B(A): ...  # error
  * ```
  *
@@ -942,7 +963,7 @@ export type DetectsFinalAppliedToNonMethodFunctions = Level;
  * A `Final` symbol must be initialized with a value at the time of declaration or in a subsequent
  * assignment. At module or function scope, the assignment must occur in the same scope. In a class
  * body, the assignment may occur in `__init__`. Protocol members are declarations of an interface and
- * do not require a value.
+ * do not require a value. `Final` declarations in stub files can also omit the value.
  *
  * ## Examples
  *
@@ -1471,7 +1492,7 @@ export type DetectsCallsToFinalThatTypeCheckersCannotInterpret = Level;
  *
  * For example, if a Python class defines non-empty `__slots__`, this will impact the memory layout of
  * instances of that class. Multiple inheritance from more than one different class defining non-empty
- * `__slots__` is not allowed:
+ * `__slots__` can cause a layout conflict:
  *
  * ```python
  * class A:
@@ -1513,23 +1534,42 @@ export type DetectsCallsToFinalThatTypeCheckersCannotInterpret = Level;
  * class D(A, B, C): ...
  * ```
  *
+ * Classes that define non-empty `__slots__` are examples of *disjoint bases*. If two disjoint bases
+ * appear in a class's MRO, ty reports an instance layout conflict unless one is a subclass of the
+ * other.
+ *
+ * You can use `@disjoint_base` to tell ty that the same restriction applies to a class even if it has
+ * no `__slots__`. This can be especially useful when writing stubs for C extensions whose layout
+ * restrictions aren't otherwise apparent from the stub. For example, the stubs for `int` and `float`
+ * both use the decorator, which is how ty detects the conflict in `class A(int, float)` above.
+ *
+ * ```python
+ * from typing_extensions import disjoint_base
+ *
+ *
+ * @disjoint_base
+ * class Base1: ...
+ *
+ *
+ * @disjoint_base
+ * class Base2: ...
+ *
+ *
+ * class Combined(Base1, Base2): ...  # error
+ * ```
+ *
  * ## Known problems
  *
  * Classes whose `__slots__` values cannot be determined statically are not always considered disjoint
  * bases by ty. Static definitions can include string literals, fixed-length tuples, and literal lists,
  * sets, or dictionaries of string literals.
  *
- * Additionally, this check is not exhaustive: many C extensions (including several in the standard
- * library) define classes that use extended memory layouts and thus cannot coexist in a single MRO.
- * Since it is currently not possible to represent this fact in stub files, having a full knowledge of
- * these classes is also impossible. When it comes to classes that do not define `__slots__` at the
- * Python level, therefore, ty, currently only hard-codes a number of cases where it knows that a class
- * will produce instances with an atypical memory layout.
- *
  * ## Further reading
  *
  * - [CPython documentation: `__slots__`](https://docs.python.org/3/reference/datamodel.html#slots)
  * - [CPython documentation: Method Resolution Order](https://docs.python.org/3/glossary.html#term-method-resolution-order)
+ * - [CPython documentation: `@typing.disjoint_base`](https://docs.python.org/3/library/typing.html#typing.disjoint_base)
+ * - [Typing specification: `@typing.disjoint_base`](https://typing.python.org/en/latest/spec/directives.html#disjoint-base)
  *
  * [method-resolution-order]: https://docs.python.org/3/glossary.html#term-method-resolution-order
  */
@@ -1542,7 +1582,7 @@ export type DetectsClassDefinitionsThatRaiseTypeErrorDueToInstanceLayoutConflict
  * ## Why is this bad?
  *
  * Passing an argument of a type the function (or callable object) does not accept violates the
- * expectations of the function author and may cause unexpected runtime errors within the body of the
+ * expectations of the function author. It may cause unexpected runtime errors within the body of the
  * function.
  *
  * ## Examples
@@ -1678,17 +1718,23 @@ export type DetectsAwaitingOnTypesThatDonTSupportIt = Level;
 /**
  * ## What it does
  *
- * Checks for class definitions that have bases which are not instances of `type`.
+ * Checks for class definitions that have bases which will lead to exceptions at runtime.
  *
  * ## Why is this bad?
  *
- * Class definitions with bases like this will lead to `TypeError` being raised at runtime.
+ * At runtime, a class base must either be an instance of `type` or have a valid `__mro_entries__`
+ * method. A class base that fails both criteria will lead to `TypeError` being raised at runtime.
  *
  * ## Examples
  *
  * ```python
  * class A(42): ...  # error: [invalid-base]
  * ```
+ *
+ * ## See also
+ *
+ * - `unsupported-base` detects class bases that may succeed at runtime, but which ty cannot
+ *     understand.
  */
 export type DetectsClassBasesThatWillCauseTheClassDefinitionToRaiseAnExceptionAtRuntime = Level;
 /**
@@ -1725,10 +1771,12 @@ export type DetectsExpressionsUsedInWithStatementsThatDonTImplementTheContextMan
  * Applying `@dataclass` to a class that inherits from `NamedTuple`, `TypedDict`, `Enum`, or `Protocol`
  * is also invalid:
  *
- * - `NamedTuple` and `TypedDict` classes will raise an exception at runtime when instantiating the
- *     class.
- * - `Enum` classes with `@dataclass` are [explicitly not supported].
+ * - `NamedTuple` classes will raise an exception at runtime when instantiating the class.
+ * - `Enum` classes with `@dataclass` are [explicitly not supported] at runtime.
  * - `Protocol` classes define interfaces and cannot be instantiated.
+ * - `TypedDict` classes always create instances of `dict` at runtime when they are instantiated, so
+ *     applying the `@dataclass` decorator to these classes serves no useful purpose and is likely a
+ *     mistake.
  *
  * ## Examples
  *
@@ -1758,13 +1806,15 @@ export type DetectsInvalidDataclassApplications = Level;
 /**
  * ## What it does
  *
- * Checks for dataclass definitions where required fields are defined after fields with default values.
+ * Checks for dataclass definitions where required positional-or-keyword fields are defined after
+ * positional-or-keyword fields with default values.
  *
  * ## Why is this bad?
  *
- * In dataclasses, all required fields (fields without default values) must be defined before fields
- * with default values. This is a Python requirement that will raise a `TypeError` at runtime if
- * violated.
+ * In dataclasses, all positional-or-keyword fields that are "required" (do not have default values)
+ * must be defined before any positional-or-keyword fields with default values. `@dataclass` raises
+ * `TypeError` at runtime if the generated `__init__` would place a required positional-or-keyword
+ * parameter after one with a default.
  *
  * ## Example
  *
@@ -1774,9 +1824,48 @@ export type DetectsInvalidDataclassApplications = Level;
  *
  * @dataclass
  * class Example:
- *     x: int = 1  # Field with default value
- *     # Required field after field with default
+ *     x: int = 1  # Positional-or-keyword field with default value
+ *     # Required positional-or-keyword field after one with a default
  *     y: str  # error
+ * ```
+ *
+ * ## Use instead
+ *
+ * To fix this diagnostic, either reorder your dataclass fields:
+ *
+ * ```py
+ * from dataclasses import dataclass
+ *
+ *
+ * # Fine
+ * @dataclass
+ * class FixedExample:
+ *     y: str
+ *     x: int = 1
+ * ```
+ *
+ * Or make all fields on your dataclass keyword-only:
+ *
+ * ```py
+ * # Also fine
+ * @dataclass(kw_only=True)
+ * class FixedExample2:
+ *     x: int = 1
+ *     y: str
+ * ```
+ *
+ * Or make only some fields on your dataclass keyword-only:
+ *
+ * ```py
+ * from dataclasses import KW_ONLY
+ *
+ *
+ * # Also fine
+ * @dataclass
+ * class FixedExample2:
+ *     x: int = 1
+ *     _: KW_ONLY
+ *     y: str
  * ```
  *
  * ## Rule history
@@ -2529,7 +2618,7 @@ export type DetectsTypeVariablesFromOuterScopesIn_Init__ReceiverAnnotations = Le
  * parameter is positional-only, but do so incorrectly.
  *
  * The "legacy convention" for specifying positional-only parameters was specified in
- * [PEP 484][pep-484]. It states that parameters with names starting with `__` should be considered
+ * [PEP 484][pep-484]. Parameters whose names start but do not end with `__` should be considered
  * positional-only by type checkers. [PEP 570][pep-570], introduced in Python 3.8, added dedicated
  * syntax for specifying positional-only parameters, rendering the legacy convention obsolete. However,
  * some codebases may still use the legacy convention for compatibility with older Python versions.
@@ -2621,8 +2710,6 @@ export type DetectsInvalidLegacyTypeVariables = Level;
  * - Using a non-type object in a class pattern.
  * - Providing positional subpatterns when `__match_args__` is missing or has an invalid static type.
  * - Matching against `collections.abc.Callable` with positional subpatterns.
- * - Matching against a non-runtime-checkable protocol.
- * - Matching against a `TypedDict`.
  *
  * ## Examples
  *
@@ -2741,7 +2828,7 @@ export type DetectsImportsThatFailWhileCallingModuleLevel_Getattr__ = Level;
  * ```pycon
  * >>> from collections import namedtuple
  * >>> X = namedtuple("X", ["-"])
- * ValueError: Type names and field names must be valid identifiers: '-
+ * ValueError: Type names and field names must be valid identifiers: '-'
  * ```
  *
  * Similar restrictions apply to the `typename` argument:
@@ -2898,8 +2985,8 @@ export type DetectsInvalidParamSpecUsage = Level;
  * ```
  *
  * A generic protocol's declared type-variable variance must match how that variable is used by its
- * protocol members. For example, a type variable that appears only in a method's return type must be
- * covariant:
+ * protocol members. For example, the following protocol uses `T` only as the return type of `read`, so
+ * it must be covariant:
  *
  * ```py
  * from typing import Protocol, TypeVar
@@ -3241,7 +3328,7 @@ export type DetectsInvalidTypeForms = Level;
  * Type narrowing functions must accept at least one positional argument (non-static methods must
  * accept another in addition to `self`/`cls`).
  *
- * Extra parameters/arguments are allowed but do not affect narrowing.
+ * Extra parameters are allowed. They can affect the narrowed type but are not narrowing targets.
  *
  * ## Examples
  *
@@ -3497,13 +3584,22 @@ export type DetectsInvalidKeysWhenAccessingTypedDictItems = Level;
 /**
  * ## What it does
  *
- * Detects statements other than annotated declarations in `TypedDict` class bodies.
+ * Detects unsupported statements in `TypedDict` class bodies.
+ *
+ * Supported statements must be one of the following:
+ *
+ * - An annotated declaration (`x: int`, etc.)
+ * - A `pass` statement
+ * - A `...` expression
+ * - A class or field docstring
+ * - Or an `if` statement in which every statement in every branch is a supported `TypedDict` statement
  *
  * ## Why is this bad?
  *
- * `TypedDict` class bodies aren't allowed to contain any other types of statements. For example,
- * method definitions and field values aren't allowed. None of these will be available on "instances of
- * the `TypedDict`" at runtime (as `dict` is the runtime class of all "`TypedDict` instances").
+ * A `TypedDict` class declaration exists primarily for type-checking purposes. At runtime,
+ * "instantiating" a `TypedDict` simply creates an instance of `dict`. Any methods defined on the
+ * class, or any values assigned to fields in the class body, will not be available on "instances" of
+ * the `TypedDict`, and therefore likely indicate a mistake on the part of the author of the code.
  *
  * ## Example
  *
@@ -3706,6 +3802,11 @@ export type DetectsMethodOverridesThatDropAPositionalParameterSKeywordName = Lev
  * Color = Enum("Colour", "RED BLUE")
  * ```
  *
+ * ## Fix safety
+ *
+ * This rule's autofix is always marked as unsafe because the runtime name may intentionally differ
+ * from the variable name.
+ *
  * ## Rule history
  *
  * - v0.0.108: Split out from `mismatched-type-name`.
@@ -3742,6 +3843,11 @@ export type DetectsMismatchedNamesInEnumClasses = Level;
  * Pair = namedtuple("Coordinates", "x y")
  * ```
  *
+ * ## Fix safety
+ *
+ * This rule's autofix is always marked as unsafe because the runtime name may intentionally differ
+ * from the variable name.
+ *
  * ## See also
  *
  * `invalid-named-tuple` is emitted on namedtuples that will actually lead to exceptions being raised
@@ -3760,8 +3866,8 @@ export type DetectsMismatchedNamesInNamedTuples = Level;
  *
  * ## Why is this bad?
  *
- * The name argument sets the newtype's `__name__`. A typo can make the type appear under an unexpected
- * name in diagnostics.
+ * The `name` argument sets the newtype's `__name__`. A typo can make the type appear under an
+ * unexpected name in diagnostics.
  *
  * ## Examples
  *
@@ -3777,6 +3883,17 @@ export type DetectsMismatchedNamesInNamedTuples = Level;
  *     Id = NewType(x, int)
  * ```
  *
+ * ## Fix safety
+ *
+ * This rule's autofix is usually marked as safe. ty marks it as unsafe if either of the following
+ * conditions holds:
+ *
+ * - The definition is outside module scope in a non-stub file. Changing the name can break pickling in
+ *     these scenarios.
+ * - The `name` argument is more complex than a single string literal or a simple variable name like
+ *     `x`. Replacing a more complex expression can remove comments between adjacent literals or skip
+ *     side effects.
+ *
  * ## Rule history
  *
  * - v0.0.108: Split out from `mismatched-type-name`.
@@ -3790,7 +3907,7 @@ export type DetectsMismatchedNamesInNewTypeDefinitions = Level;
  *
  * ## Why is this bad?
  *
- * The name argument identifies the parameter specification in a callable's signature. A mismatch can
+ * The `name` argument identifies the parameter specification in a callable's signature. A mismatch can
  * make it harder to connect that signature to the definition.
  *
  * ## Examples
@@ -3807,6 +3924,17 @@ export type DetectsMismatchedNamesInNewTypeDefinitions = Level;
  *     Q = ParamSpec(x)
  * ```
  *
+ * ## Fix safety
+ *
+ * This rule's autofix is usually marked as safe. ty marks it as unsafe if either of the following
+ * conditions holds:
+ *
+ * - The definition is outside module scope in a non-stub file. Changing the name can break pickling in
+ *     these scenarios.
+ * - The `name` argument is more complex than a single string literal or a simple variable name like
+ *     `x`. Replacing a more complex expression can remove comments between adjacent literals or skip
+ *     side effects.
+ *
  * ## Rule history
  *
  * - v0.0.108: Split out from `mismatched-type-name`.
@@ -3815,9 +3943,9 @@ export type DetectsMismatchedNamesInParamSpecDefinitions = Level;
 /**
  * ## What it does
  *
- * Checks for `builtins.sentinel` and `typing_extensions.Sentinel` definitions whose name argument does
- * not match the variable they are assigned to. In class scope, the name can be unqualified or include
- * the full enclosing class path.
+ * Checks for `builtins.sentinel` and `typing_extensions.Sentinel` definitions whose `name` argument
+ * does not match the variable they are assigned to. In class scope, the name can be unqualified or
+ * include the full enclosing class path.
  *
  * ## Why is this bad?
  *
@@ -3850,6 +3978,11 @@ export type DetectsMismatchedNamesInParamSpecDefinitions = Level;
  * class Container:
  *     UNSET = Sentinel("Container.UNSET")
  * ```
+ *
+ * ## Fix safety
+ *
+ * This rule's autofix is always marked as unsafe because the runtime name may intentionally differ
+ * from the variable name.
  */
 export type DetectsSentinelDefinitionsWhoseDeclaredNameDoesNotMatchTheAssignedVariable = Level;
 /**
@@ -3875,6 +4008,17 @@ export type DetectsSentinelDefinitionsWhoseDeclaredNameDoesNotMatchTheAssignedVa
  *     # error: "Cannot verify that a value of type `str` matches "Id""
  *     Id = TypeAliasType(x, int)
  * ```
+ *
+ * ## Fix safety
+ *
+ * This rule's autofix is usually marked as safe. ty marks it as unsafe if either of the following
+ * conditions holds:
+ *
+ * - The definition is outside module scope in a non-stub file. Changing the name can break pickling in
+ *     these scenarios.
+ * - The `name` argument is more complex than a single string literal or a simple variable name like
+ *     `x`. Replacing a more complex expression can remove comments between adjacent literals or skip
+ *     side effects.
  *
  * ## Rule history
  *
@@ -3905,6 +4049,17 @@ export type DetectsMismatchedNamesInTypeAliasTypeDefinitions = Level;
  *     Film = TypedDict(x, {"title": str})
  * ```
  *
+ * ## Fix safety
+ *
+ * This rule's autofix is usually marked as safe. ty marks it as unsafe if either of the following
+ * conditions holds:
+ *
+ * - The definition is outside module scope in a non-stub file. Changing the name can break pickling in
+ *     these scenarios.
+ * - The `typename` argument is more complex than a single string literal or a simple variable name
+ *     like `x`. Replacing a more complex expression can remove comments between adjacent literals or
+ *     skip side effects.
+ *
  * ## Rule history
  *
  * - v0.0.108: Split out from `mismatched-type-name`.
@@ -3934,6 +4089,17 @@ export type DetectsMismatchedNamesInTypedDictionaries = Level;
  *     U = TypeVar(x)
  * ```
  *
+ * ## Fix safety
+ *
+ * This rule's autofix is usually marked as safe. ty marks it as unsafe if either of the following
+ * conditions holds:
+ *
+ * - The definition is outside module scope in a non-stub file. Changing the name can break pickling in
+ *     these scenarios.
+ * - The `name` argument is more complex than a single string literal or a simple variable name like
+ *     `x`. Replacing a more complex expression can remove comments between adjacent literals or skip
+ *     side effects.
+ *
  * ## Rule history
  *
  * - v0.0.108: Split out from `mismatched-type-name`.
@@ -3962,6 +4128,17 @@ export type DetectsMismatchedNamesInTypeVarDefinitions = Level;
  *     # error: "Cannot verify that a value of type `str` matches "Us""
  *     Us = TypeVarTuple(x)
  * ```
+ *
+ * ## Fix safety
+ *
+ * This rule's autofix is usually marked as safe. ty marks it as unsafe if either of the following
+ * conditions holds:
+ *
+ * - The definition is outside module scope in a non-stub file. Changing the name can break pickling in
+ *     these scenarios.
+ * - The `name` argument is more complex than a single string literal or a simple variable name like
+ *     `x`. Replacing a more complex expression can remove comments between adjacent literals or skip
+ *     side effects.
  *
  * ## Rule history
  *
@@ -4317,34 +4494,60 @@ export type DetectsAssignmentsToDeclaredAttributesWithoutInstanceStorage = Level
 /**
  * ## What it does
  *
- * Checks for generic types used without type parameters in type expressions.
+ * Checks for cases where failing to provide a type argument for a generic type leads to the type being
+ * implicitly specialized with `Unknown` by ty.
  *
  * ## Why is this bad?
  *
- * Using a generic type without specifying its type parameters results in the type parameters being
- * implicitly filled with `Unknown`, reducing the precision of type checking. Explicit type parameters
- * make the intended types clear and enable the type checker to catch more errors.
- *
- * ## Examples
+ * `Unknown` is assignable to any type, so an omitted type argument can hide type errors elsewhere in
+ * your code. For example, if a function is annotated as returning `list`, ty treats its return type as
+ * `list[Unknown]`. ty therefore accepts the result as an argument to `str.join`, which expects an
+ * iterable of strings, even if the function returns a list of integers at runtime:
  *
  * ```python
- * import re
+ * def user_ids() -> list:  # error: [missing-type-argument]
+ *     return [1, 2, 3]
  *
  *
- * def handle(m: re.Match) -> str:  # error: [missing-type-argument]
- *     return m.string
+ * ", ".join(user_ids())  # TypeError at runtime; not detected by ty
+ * ```
+ *
+ * Specifying the element type lets ty catch the error at the call to `join`.
+ *
+ * ```python
+ * def user_ids() -> list[int]:
+ *     return [1, 2, 3]
  *
  *
- * # Use explicit type parameters instead:
- * def handle(m: re.Match[str]) -> str:
- *     return m.string
+ * ", ".join(user_ids())  # error: [no-matching-overload]
+ * ```
+ *
+ * Type arguments can be omitted for types that provide defaults for their type parameters:
+ *
+ * ```toml
+ * [environment]
+ * python-version = "3.13"
+ * ```
+ *
+ * ```python
+ * from typing import reveal_type
+ *
+ *
+ * class Box[T = int]:
+ *     value: T
+ *
+ *
+ * # no error: the default specialization of `Box` is `Box[int]`, not `Box[Unknown]`
+ * def unbox(box: Box) -> int:
+ *     reveal_type(box)  # revealed: Box[int]
+ *     return box.value
  * ```
  */
-export type DetectsGenericTypesUsedWithoutExplicitTypeParametersInTypeExpressions = Level;
+export type DetectsCasesWhereOmittingATypeArgumentCausesTyToImplicitlySpecializeAGenericTypeWithUnknown = Level;
 /**
  * ## What it does
  *
- * Detects missing required keys in `TypedDict` constructor calls.
+ * Detects missing required keys when constructing `TypedDict` instances.
  *
  * ## Why is this bad?
  *
@@ -4365,10 +4568,13 @@ export type DetectsGenericTypesUsedWithoutExplicitTypeParametersInTypeExpression
  * # missing required key 'age'
  * alice: Person = {"name": "Alice"}  # error
  *
+ * # missing required key 'name'
+ * graham = Person(age=42)  # error
+ *
  * alice["age"]  # KeyError
  * ```
  */
-export type DetectsMissingRequiredKeysInTypedDictConstructors = Level;
+export type DetectsMissingRequiredKeysWhenConstructingTypedDictInstances = Level;
 /**
  * ## What it does
  *
@@ -4408,8 +4614,9 @@ export type DetectsAttributeAccessesWhereSomeUnionMembersLackTheAttribute = Leve
  *
  * ## Why is this bad?
  *
- * Failing to provide the correct arguments to one of the overloads will raise a `TypeError` at
- * runtime.
+ * Passing arguments that do not match any overloads of a function (or callable object) violates the
+ * expectations of the function author. It may cause unexpected runtime errors within the body of the
+ * function.
  *
  * ## Examples
  *
@@ -4464,6 +4671,8 @@ export type DetectsClassDefinitionsThatWillFailDueToNonCallable_InitSubclass__ =
  * distinct value type. Given an arbitrary `str`, ty cannot check for possible `KeyError`s, and cannot
  * infer a precise type for the subscript expression.
  *
+ * `TypedDict`s that explicitly set the `extra_items` keyword are excluded from this check.
+ *
  * ## Example
  *
  * ```python
@@ -4482,17 +4691,43 @@ export type DetectsClassDefinitionsThatWillFailDueToNonCallable_InitSubclass__ =
  * Use instead:
  *
  * ```py
- * from typing import Literal
+ * from typing import Literal, TypedDict
+ *
+ *
+ * class Movie(TypedDict):
+ *     title: str
+ *     year: int
  *
  *
  * def get_known_field(movie: Movie, key: Literal["title", "year"]) -> str | int:
- *     return movie[key]
+ *     return movie[key]  # OK
+ * ```
+ *
+ * Or alternatively, declare that unknown keys should be accepted by explicitly setting the
+ * `extra_items` keyword at the definition of the `TypedDict`:
+ *
+ * ```py
+ * from typing_extensions import TypedDict
+ *
+ *
+ * class Movie(TypedDict, extra_items=int):
+ *     title: str
+ *     year: int
+ *
+ *
+ * def get_field(movie: Movie, key: str) -> str | int:
+ *     return movie[key]  # OK
  * ```
  *
  * ## See also
  *
  * - `invalid-typed-dict-key` reports other invalid subscripts, such as a misspelled field name or an
  *     integer key.
+ *
+ * ## References
+ *
+ * - [Python documentation: `TypedDict`](https://docs.python.org/3/library/typing.html#typing.TypedDict)
+ * - [Typing specification: `TypedDict`](https://typing.python.org/en/latest/spec/typeddict.html)
  */
 export type DetectsNonLiteralStringKeysInTypedDictSubscripts = Level;
 /**
@@ -4741,8 +4976,9 @@ export type DetectsReferencesToPossiblyMissingAttributes = Level;
  *
  * ## Why is this bad?
  *
- * Expressions such as `x[y]` and `x * y` call methods under the hood (`__getitem__` and `__mul__`
- * respectively). Calling a missing method will raise an `AttributeError` at runtime.
+ * Expressions such as `x[y]` and `Foo()` call methods under the hood (`__getitem__` and
+ * `__new__`/`__init__` respectively). Calling a missing method can lead to an exception such as
+ * `TypeError` being raised at runtime.
  *
  * ## Examples
  *
@@ -4751,6 +4987,7 @@ export type DetectsReferencesToPossiblyMissingAttributes = Level;
  *
  *
  * class A:
+ *     # subscripts are only allowed on Saturdays.
  *     if datetime.date.today().weekday() != 6:
  *
  *         def __getitem__(self, v): ...
@@ -6818,7 +7055,7 @@ export type DetectsBooleanConversionWhereTheObjectIncorrectlyImplements_Bool__ =
  *
  *
  * def factory(base: type[Base]) -> type:
- *     # `base` has type `type[Base]`, not `type[Base]` itself
+ *     # `base` can be `Base` or a subclass of `Base`
  *     return type("Dynamic", (base,), {})  # error: [unsupported-dynamic-base]
  * ```
  *
@@ -6849,8 +7086,7 @@ export type DetectsBinaryUnaryOrComparisonExpressionsWhereTheOperandsDonTSupport
 /**
  * ## What it does
  *
- * Checks for awaitable objects (such as coroutines) used as expression statements without being
- * awaited.
+ * Checks for coroutines that are used as expression statements without being awaited.
  *
  * ## Why is this bad?
  *
@@ -7036,7 +7272,7 @@ export type DetectsASliceStepSizeOfZero = Level;
  * include = ["tests/**", "** /test_*.py"]
  *
  * [tool.ty.overrides.rules]
- * possibly-unresolved-reference = "warn"
+ * missing-attribute = "warn"
  * ```
  *
  * Or, to ignore a rule in generated files but retain enforcement in an important file:
@@ -7047,7 +7283,7 @@ export type DetectsASliceStepSizeOfZero = Level;
  * exclude = ["generated/important.py"]
  *
  * [tool.ty.overrides.rules]
- * possibly-unresolved-reference = "ignore"
+ * missing-attribute = "ignore"
  * ```
  */
 export type OverridesOptions = OverrideOptions[];
@@ -7344,8 +7580,8 @@ export interface EnvironmentOptions {
    * to determine a value:
    * 1. Check for the `project.requires-python` setting in a `pyproject.toml` file
    *    and use the minimum version from the specified range
-   * 2. Check for an activated or configured Python environment
-   *    and attempt to infer the Python version of that environment
+   * 2. Try to infer the version from the configured or automatically discovered Python environment.
+   *    This will often be either a project-local `.venv` or a system interpreter on `PATH`.
    * 3. Fall back to the default value (see below)
    *
    * A script uses its inline `environment.python-version` first, then `requires-python`.
@@ -7519,8 +7755,8 @@ export interface Rules {
   'missing-overload-implementation'?: DetectsOverloadedFunctionsMissingARequiredImplementation;
   'missing-override-decorator'?: DetectsMethodsThatOverrideASuperclassMemberWithoutAnOverrideAnnotation;
   'missing-slot'?: DetectsAssignmentsToDeclaredAttributesWithoutInstanceStorage;
-  'missing-type-argument'?: DetectsGenericTypesUsedWithoutExplicitTypeParametersInTypeExpressions;
-  'missing-typed-dict-key'?: DetectsMissingRequiredKeysInTypedDictConstructors;
+  'missing-type-argument'?: DetectsCasesWhereOmittingATypeArgumentCausesTyToImplicitlySpecializeAGenericTypeWithUnknown;
+  'missing-typed-dict-key'?: DetectsMissingRequiredKeysWhenConstructingTypedDictInstances;
   'missing-union-attribute'?: DetectsAttributeAccessesWhereSomeUnionMembersLackTheAttribute;
   'no-matching-overload'?: DetectsCallsThatDoNotMatchAnyOverload;
   'non-callable-init-subclass'?: DetectsClassDefinitionsThatWillFailDueToNonCallable_InitSubclass__;
@@ -7685,8 +7921,8 @@ export interface Rules {
     | DetectsOverloadedFunctionsMissingARequiredImplementation
     | DetectsMethodsThatOverrideASuperclassMemberWithoutAnOverrideAnnotation
     | DetectsAssignmentsToDeclaredAttributesWithoutInstanceStorage
-    | DetectsGenericTypesUsedWithoutExplicitTypeParametersInTypeExpressions
-    | DetectsMissingRequiredKeysInTypedDictConstructors
+    | DetectsCasesWhereOmittingATypeArgumentCausesTyToImplicitlySpecializeAGenericTypeWithUnknown
+    | DetectsMissingRequiredKeysWhenConstructingTypedDictInstances
     | DetectsAttributeAccessesWhereSomeUnionMembersLackTheAttribute
     | DetectsCallsThatDoNotMatchAnyOverload
     | DetectsClassDefinitionsThatWillFailDueToNonCallable_InitSubclass__
@@ -7793,12 +8029,14 @@ export interface SrcOptions {
    * - `./src` matches both files and directories
    * - `src` matches files or directories named `src`
    * - `*` matches any (possibly empty) sequence of characters (except `/`).
-   * - `**` matches zero or more path components.
-   *   This sequence **must** form a single path component, so both `**a` and `b**` are invalid and will result in an error.
-   *   A sequence of more than two consecutive `*` characters is also invalid.
-   * - `?` matches any single character except `/`
-   * - `[abc]` matches any character inside the brackets. Character sequences can also specify ranges of characters, as ordered by Unicode,
-   *   so e.g. `[0-9]` specifies any character between `0` and `9` inclusive. An unclosed bracket is invalid.
+   * - `**` matches zero or more path components when it forms a whole component. For example,
+   *   `src/** /test.py` matches both `src/test.py` and `src/unit/test.py`. In `b**`, the stars
+   *   match only within one component. The `**` must end the component, so `**a` is invalid.
+   *   More than two consecutive stars are also invalid.
+   * - `?` matches one UTF-8 byte except `/`. For example, `?.py` matches `a.py`, and
+   *   `??.py` matches `é.py` because `é` takes two bytes.
+   * - A bracket expression matches one byte from a set or range. For example, `[abc]` matches
+   *   `a`, `b`, or `c`, and `[0-9]` matches an ASCII digit. An unclosed bracket is invalid.
    * - `!pattern` negates a pattern (undoes the exclusion of files that would otherwise be excluded)
    *
    * All paths are anchored relative to the project root (`src` only
@@ -7847,12 +8085,14 @@ export interface SrcOptions {
    * - `./src` matches both files and directories
    * - `src` matches a file or directory named `src`
    * - `*` matches any (possibly empty) sequence of characters (except `/`).
-   * - `**` matches zero or more path components.
-   *   This sequence **must** form a single path component, so both `**a` and `b**` are invalid and will result in an error.
-   *   A sequence of more than two consecutive `*` characters is also invalid.
-   * - `?` matches any single character except `/`
-   * - `[abc]` matches any character inside the brackets. Character sequences can also specify ranges of characters, as ordered by Unicode,
-   *   so e.g. `[0-9]` specifies any character between `0` and `9` inclusive. An unclosed bracket is invalid.
+   * - `**` matches zero or more path components when it forms a whole component. For example,
+   *   `src/** /test.py` matches both `src/test.py` and `src/unit/test.py`. In `b**`, the stars
+   *   match only within one component. The `**` must end the component, so `**a` is invalid.
+   *   More than two consecutive stars are also invalid.
+   * - `?` matches one UTF-8 byte except `/`. For example, `?.py` matches `a.py`, and
+   *   `??.py` matches `é.py` because `é` takes two bytes.
+   * - A bracket expression matches one byte from a set or range. For example, `[abc]` matches
+   *   `a`, `b`, or `c`, and `[0-9]` matches an ASCII digit. An unclosed bracket is invalid.
    *
    * All paths are anchored relative to the project root (`src` only
    * matches `<project_root>/src` and not `<project_root>/test/src`).

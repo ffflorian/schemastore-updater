@@ -7,7 +7,8 @@ export type ANumberCorrespondingToTheVersionOfTheManifestFormat = 1;
 /**
  * This is a string that must be unique among extensions from the same publisher.
  */
-export type TheExtensionSIdentifier = IdPattern & string;
+export type TheExtensionSIdentifier = IdPattern;
+export type IdPattern = string;
 /**
  * Should be in the format major.minor.patch, for example 0.1.2 or 1.0.0. You can also add a fourth number for the following format: 0.1.2.3
  */
@@ -142,8 +143,8 @@ export type AuthorizationScopesRequiredByYourExtension =
 /**
  * Demand Scope.
  */
-export type ValidValuesHttpsDocsMicrosoftComEnUsAzureDevopsExtendDevelopManifestViewAzureDevopsDemands = DemandPattern &
-  string;
+export type ValidValuesHttpsDocsMicrosoftComEnUsAzureDevopsExtendDevelopManifestViewAzureDevopsDemands = DemandPattern;
+export type DemandPattern = string;
 /**
  * An array of demands (strings) listing the capabilities required by your extension.
  */
@@ -328,12 +329,6 @@ export interface JSONSchemaForAzureDevOpsExtensions {
   files?: TheFilesSectionIsWhereYouReferenceAnyFilesYouWishToIncludeInYourExtensionYouCanAddBothFoldersAndIndividualFiles;
   contributions?: AnArrayOfContributionsToTheSystem;
   contributionTypes?: AnArrayOfContributionTypesDefinedByTheExtension;
-  [k: string]: unknown | undefined;
-}
-export interface IdPattern {
-  [k: string]: unknown | undefined;
-}
-export interface DemandPattern {
   [k: string]: unknown | undefined;
 }
 /**

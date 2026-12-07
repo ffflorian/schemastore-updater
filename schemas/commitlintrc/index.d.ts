@@ -9,10 +9,10 @@ export type Rule =
       {
         [k: string]: unknown | undefined;
       }
-    ]
-  | undefined;
+    ];
 
 export interface HttpsJsonSchemastoreOrgCommitlintrcJson {
+  $schema?: string;
   /**
    * Resolvable ids to commitlint configurations to extend
    */
@@ -26,6 +26,8 @@ export interface HttpsJsonSchemastoreOrgCommitlintrcJson {
         name?: string;
         path?: string;
         parserOpts?: unknown;
+        parser?: unknown;
+        presetConfig?: unknown;
       };
   /**
    * Custom URL to show upon failure
@@ -42,9 +44,17 @@ export interface HttpsJsonSchemastoreOrgCommitlintrcJson {
     [k: string]: Rule | undefined;
   };
   /**
-   * Resolvable ids of commitlint plugins from node_modules
+   * Resolvable ids or inline plugin objects for commitlint plugins
    */
-  plugins?: string[];
+  plugins?: (
+    | string
+    | {
+        rules: {
+          [k: string]: unknown | undefined;
+        };
+        [k: string]: unknown | undefined;
+      }
+  )[];
   /**
    * Additional commits to ignore, defined by ignore matchers
    */
@@ -53,5 +63,42 @@ export interface HttpsJsonSchemastoreOrgCommitlintrcJson {
    * Whether commitlint uses the default ignore rules
    */
   defaultIgnores?: boolean;
+  /**
+   * Interactive prompt configuration used by @commitlint/prompt and @commitlint/cz-commitlint
+   */
+  prompt?: {
+    settings?: {
+      scopeEnumSeparator?: string;
+      enableMultipleScopes?: boolean;
+      useExclamationMark?: boolean;
+      [k: string]: unknown | undefined;
+    };
+    messages?: {
+      [k: string]: string | undefined;
+    };
+    questions?: {
+      [k: string]:
+        | {
+            description?: string;
+            messages?: {
+              [k: string]: string | undefined;
+            };
+            enum?: {
+              [k: string]:
+                | {
+                    description?: string;
+                    title?: string;
+                    emoji?: string;
+                    [k: string]: unknown | undefined;
+                  }
+                | undefined;
+            };
+            emojiInHeader?: boolean;
+            [k: string]: unknown | undefined;
+          }
+        | undefined;
+    };
+    [k: string]: unknown | undefined;
+  };
   [k: string]: unknown | undefined;
 }

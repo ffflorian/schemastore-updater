@@ -276,6 +276,7 @@ export type Stages = (
 )[];
 
 export interface JSONSchemaForPreCommitConfigYaml {
+  $schema?: string;
   /**
    * pre-commit.ci specific settings
    * https://pre-commit.ci/#configuration
@@ -501,5 +502,25 @@ export interface HookDefinition1 {
    * https://pre-commit.com/#pre-commit-configyaml---hooks
    */
   pass_filenames?: boolean;
+  /**
+   * A description of the current hook
+   * https://pre-commit.com/#pre-commit-configyaml---hooks
+   */
+  description?: string;
+  /**
+   * If true, pre-commit will stop running hooks if this hook fails
+   * https://pre-commit.com/#pre-commit-configyaml---hooks
+   */
+  fail_fast?: boolean;
+  /**
+   * Minimum version of pre-commit required to run this hook
+   * https://pre-commit.com/#pre-commit-configyaml---hooks
+   */
+  minimum_pre_commit_version?: string;
+  /**
+   * If true, this hook will execute using a single process instead of in parallel
+   * https://pre-commit.com/#pre-commit-configyaml---hooks
+   */
+  require_serial?: boolean;
   [k: string]: unknown | undefined;
 }

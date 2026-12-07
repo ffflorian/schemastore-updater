@@ -104,6 +104,14 @@ export interface HttpsJsonSchemastoreOrgPartialBlackJson {
    */
   workers?: number;
   /**
+   * Store the cache in this directory. Takes precedence over the BLACK_CACHE_DIR environment variable.
+   */
+  'cache-dir'?: string;
+  /**
+   * Skip reading and writing the cache, forcing Black to reformat all included files. Overrides --cache-dir.
+   */
+  'no-cache'?: boolean;
+  /**
    * Stop emitting all non-critical output. Error messages will still be emitted (which can silenced by 2>/dev/null).
    */
   quiet?: boolean;

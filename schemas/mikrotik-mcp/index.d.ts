@@ -334,6 +334,55 @@ export interface Device {
     password: string;
     [k: string]: unknown | undefined;
   };
+  socks5?: {
+    containerName: string;
+    /**
+     * Policy directory mounted read-only at /run/socks-access by this SOCKS5 container.
+     */
+    accessDirectory?: string;
+    publicHost: string;
+    publicPort: number;
+  };
+  whatsapp?: {
+    containerName: string;
+    publicHost: string;
+    chatPort?: number;
+    mediaPort?: number;
+    /**
+     * Dedicated router policy directory mounted read-only at /run/whatsapp-access. Only explicitly allowed User Manager accounts may log into the managed HTTPS portal.
+     */
+    accessDirectory?: string;
+    /**
+     * Public HTTPS access portal port when this device uses managed WhatsApp access.
+     */
+    portalPort?: number;
+    /**
+     * Dedicated router directory mounted read-write at /run/whatsapp-usage for private HAProxy snapshots.
+     */
+    usageDirectory?: string;
+  };
+  /**
+   * Enable per-user MTProxy credentials and a dashboard check every 60 seconds that revokes credentials of disabled or deleted User Manager accounts. Issuance and renewal require an enabled account and a lifetime within the configured maximum.
+   */
+  mtproxy?: {
+    /**
+     * Collect per-user traffic and connections from the bearer-protected /metrics endpoint on the same private Telemt origin.
+     */
+    usageMetrics?: boolean;
+    /**
+     * Maximum hours until expiry when issuing or renewing a personal MTProxy credential (default 24).
+     */
+    maxCredentialHours?: number;
+    apiUrl: string;
+    /**
+     * Reference to a token matching the Telemt Authorization header after its Bearer prefix.
+     */
+    tokenFrom: string;
+    /**
+     * Trusted PEM CA for the private HTTPS management endpoint.
+     */
+    caFile?: string;
+  };
   port?: number;
   keyFilename?: string;
   privateKey?: string;

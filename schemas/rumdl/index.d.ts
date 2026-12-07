@@ -1,7 +1,7 @@
 /* eslint-disable */
 
 /**
- * Markdown flavor/dialect. Accepts: standard, gfm, mkdocs, mdx, pandoc, quarto, obsidian, kramdown, azure_devops, myst, hugo, mdg, gh-aw (preview). Aliases: commonmark/github map to standard, qmd/rmd/rmarkdown map to quarto, jekyll maps to kramdown, azure/ado map to azure_devops, mystmd maps to myst, goldmark maps to hugo, markdown_with_gherkin maps to mdg.
+ * Markdown flavor/dialect. Accepts: standard, gfm, mkdocs, mdx, pandoc, quarto, obsidian, kramdown, azure_devops, myst, hugo, mdg, gh-aw (preview). Aliases: commonmark/github map to standard, qmd/rmd/rmarkdown map to quarto, jekyll maps to kramdown, azure-devops/azure/ado map to azure_devops, mystmd maps to myst, goldmark maps to hugo, markdown_with_gherkin maps to mdg.
  */
 export type MarkdownFlavor =
   | 'standard'
@@ -19,6 +19,7 @@ export type MarkdownFlavor =
   | 'kramdown'
   | 'jekyll'
   | 'azure_devops'
+  | 'azure-devops'
   | 'azure'
   | 'ado'
   | 'myst'
@@ -67,7 +68,12 @@ export interface Config {
    * Per-file rule ignores: maps file patterns to lists of rules to ignore.
    * Patterns are relative to the project root; a leading `~/` expands to the
    * home directory and absolute paths are matched as written.
-   * Example: { "README.md": ["MD033"], "docs/** /*.md": ["MD013"] }
+   *
+   * ```toml
+   * [per-file-ignores]
+   * "README.md" = ["MD033"]
+   * "docs/** /*.md" = ["MD013"]
+   * ```
    */
   'per-file-ignores'?: {
     [k: string]: string[] | undefined;
@@ -76,15 +82,21 @@ export interface Config {
    * Per-file flavor overrides: maps file patterns to Markdown flavors.
    * Patterns are relative to the project root; a leading `~/` expands to the
    * home directory and absolute paths are matched as written.
-   * Example: { "docs/** /*.md": MkDocs, "** /*.mdx": MDX }
-   * Uses IndexMap to preserve config file order for "first match wins" semantics
+   * The first matching pattern wins.
+   *
+   * ```toml
+   * [per-file-flavor]
+   * "docs/** /*.md" = "mkdocs"
+   * "** /*.mdx" = "mdx"
+   * ```
    */
   'per-file-flavor'?: {
     [k: string]: MarkdownFlavor | undefined;
   };
   'code-block-tools'?: CodeBlockToolsConfig;
   /**
-   * Enabled rules
+   * Rules to enable exclusively. Omit this setting to use the default rules.
+   * An explicitly empty list selects an empty base rule set.
    */
   enable?: string[];
   /**
@@ -177,17 +189,17 @@ export interface Config {
    */
   cache?: boolean;
   /**
-   * Rules that are allowed to be fixed when --fix is used
-   * If specified, only these rules will be fixed
+   * Rules allowed to apply automatic fixes. An empty list allows all otherwise eligible fixes.
+   * A nonempty list limits fixes to the listed rules. Other enabled rules still report violations.
    */
   fixable?: string[];
   /**
-   * Rules that should never be fixed, even when --fix is used
-   * Takes precedence over fixable
+   * Rules whose fixes are blocked even when listed in fixable. An empty list blocks no fixes.
+   * These rules still report violations when enabled.
    */
   unfixable?: string[];
   /**
-   * Markdown flavor/dialect. Accepts: standard, gfm, mkdocs, mdx, pandoc, quarto, obsidian, kramdown, azure_devops, myst, hugo, mdg, gh-aw (preview). Aliases: commonmark/github map to standard, qmd/rmd/rmarkdown map to quarto, jekyll maps to kramdown, azure/ado map to azure_devops, mystmd maps to myst, goldmark maps to hugo, markdown_with_gherkin maps to mdg.
+   * Markdown flavor/dialect. Accepts: standard, gfm, mkdocs, mdx, pandoc, quarto, obsidian, kramdown, azure_devops, myst, hugo, mdg, gh-aw (preview). Aliases: commonmark/github map to standard, qmd/rmd/rmarkdown map to quarto, jekyll maps to kramdown, azure-devops/azure/ado map to azure_devops, mystmd maps to myst, goldmark maps to hugo, markdown_with_gherkin maps to mdg.
    */
   flavor?:
     | 'standard'
@@ -205,6 +217,7 @@ export interface Config {
     | 'kramdown'
     | 'jekyll'
     | 'azure_devops'
+    | 'azure-devops'
     | 'azure'
     | 'ado'
     | 'myst'
@@ -719,6 +732,7 @@ export interface Config {
     | 'kramdown'
     | 'jekyll'
     | 'azure_devops'
+    | 'azure-devops'
     | 'azure'
     | 'ado'
     | 'myst'
@@ -1104,7 +1118,8 @@ export interface Config {
  */
 export interface GlobalConfig {
   /**
-   * Enabled rules
+   * Rules to enable exclusively. Omit this setting to use the default rules.
+   * An explicitly empty list selects an empty base rule set.
    */
   enable?: string[];
   /**
@@ -1138,13 +1153,13 @@ export interface GlobalConfig {
    */
   'output-format'?: string | null;
   /**
-   * Rules that are allowed to be fixed when --fix is used
-   * If specified, only these rules will be fixed
+   * Rules allowed to apply automatic fixes. An empty list allows all otherwise eligible fixes.
+   * A nonempty list limits fixes to the listed rules. Other enabled rules still report violations.
    */
   fixable?: string[];
   /**
-   * Rules that should never be fixed, even when --fix is used
-   * Takes precedence over fixable
+   * Rules whose fixes are blocked even when listed in fixable. An empty list blocks no fixes.
+   * These rules still report violations when enabled.
    */
   unfixable?: string[];
   /**
@@ -1167,6 +1182,7 @@ export interface GlobalConfig {
     | 'kramdown'
     | 'jekyll'
     | 'azure_devops'
+    | 'azure-devops'
     | 'azure'
     | 'ado'
     | 'myst'
@@ -1838,6 +1854,14 @@ export interface MD013 {
  */
 export interface MD001 {
   /**
+   * Preserve ExDoc admonition titles and tab headings.
+   */
+  'exdoc-headings'?: boolean;
+  /**
+   * Preserve ExDoc admonition titles and tab headings.
+   */
+  exdoc_headings?: boolean;
+  /**
    * Whether a title field in front matter counts as an implicit level-1 heading
    */
   'front-matter-title'?: boolean;
@@ -2001,14 +2025,16 @@ export interface MD010 {
   code_blocks?: boolean;
   /**
    * Fence languages whose tabs are never reported (default: empty).
-   * Matched case-insensitively against the first word of the info string.
+   * Known GitHub Linguist names and aliases match the same language.
+   * Other fence labels match by spelling, ignoring ASCII case.
    * Only has an effect when `code-blocks` is true, and an indented code block
    * has no info string, so it can never match.
    */
   'ignore-code-languages'?: string[];
   /**
    * Fence languages whose tabs are never reported (default: empty).
-   * Matched case-insensitively against the first word of the info string.
+   * Known GitHub Linguist names and aliases match the same language.
+   * Other fence labels match by spelling, ignoring ASCII case.
    * Only has an effect when `code-blocks` is true, and an indented code block
    * has no info string, so it can never match.
    */
@@ -2317,6 +2343,11 @@ export interface MD025 {
    * Heading level that counts as the document title: `1` (default) through `6`.
    */
   level?: number;
+  /**
+   * Regex matching front matter title lines, or an exact field-name shorthand
+   * such as `title`. An empty string disables front matter title detection.
+   */
+  'front-matter-title-pattern'?: string;
   severity?: Severity;
   /**
    * Enables or disables this rule.
@@ -3447,16 +3478,16 @@ export interface MD057 {
    * How to handle absolute links (paths starting with /)
    * - "ignore" (default): Skip validation for absolute links
    * - "warn": Report a warning for absolute links
-   * - "relative_to_docs": Resolve relative to MkDocs docs_dir and validate
-   * - "relative_to_roots": Resolve relative to one or more configured root directories One of `ignore`, `warn`, `relative_to_docs`, `relative_to_roots`.
+   * - "relative-to-docs" or "relative_to_docs": Resolve relative to MkDocs docs_dir and validate
+   * - "relative-to-roots" or "relative_to_roots": Resolve relative to one or more configured root directories
    */
   'absolute-links'?: string;
   /**
    * How to handle absolute links (paths starting with /)
    * - "ignore" (default): Skip validation for absolute links
    * - "warn": Report a warning for absolute links
-   * - "relative_to_docs": Resolve relative to MkDocs docs_dir and validate
-   * - "relative_to_roots": Resolve relative to one or more configured root directories One of `ignore`, `warn`, `relative_to_docs`, `relative_to_roots`.
+   * - "relative-to-docs" or "relative_to_docs": Resolve relative to MkDocs docs_dir and validate
+   * - "relative-to-roots" or "relative_to_roots": Resolve relative to one or more configured root directories
    */
   absolute_links?: string;
   /**

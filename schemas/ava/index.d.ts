@@ -11,6 +11,7 @@ export type ArrayOfStrings = string[];
  * Configuration Schema for the JavaScript test runner AVA
  */
 export interface AVAConfigSchema {
+  $schema?: string;
   files?: ArrayOfPaths;
   ignoredByWatcher?: ArrayOfPaths;
   /**

@@ -42,8 +42,6 @@ export interface HttpsJsonSchemastoreOrgJestJson {
    */
   coverageReporters?: (
     | string
-    | []
-    | [string]
     | [
         string,
         {
@@ -210,8 +208,6 @@ export interface HttpsJsonSchemastoreOrgJestJson {
    */
   reporters?: (
     | string
-    | []
-    | [string]
     | [
         string,
         {

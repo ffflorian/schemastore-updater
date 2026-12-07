@@ -1,8 +1,15 @@
 /* eslint-disable */
 
-export type GasparConfig = {
-  [k: string]: unknown | undefined;
-} & {
+export type GasparConfig = (
+  | {
+      Models: unknown;
+      [k: string]: unknown | undefined;
+    }
+  | {
+      Controllers: unknown;
+      [k: string]: unknown | undefined;
+    }
+) & {
   $schema?: string;
   Models?: Models;
   Controllers?: Controllers;
@@ -17,17 +24,53 @@ export type GasparConfig = {
   IgnoreAnnotations?: boolean;
 };
 export type OutputDefinition = {
+  /**
+   * Output for
+   */
+  Type: 'Proto' | 'TypeScript';
+  /**
+   * The location to output the translated file to (relative to the project root).
+   */
+  Location: string;
   [k: string]: unknown | undefined;
 } & {
+  /**
+   * Output for
+   */
+  Type: 'Proto' | 'TypeScript';
+  /**
+   * The location to output the translated file to (relative to the project root).
+   */
+  Location: string;
   [k: string]: unknown | undefined;
 };
 export type OutputDefinition1 = {
+  /**
+   * Output for
+   */
+  Type: 'Angular' | 'CSharp' | 'Ocelot' | 'Python' | 'TypeScript';
+  /**
+   * The location to output the translated file to (relative to the project root). You can include {ServiceName}, {ServiceHost} or {ServicePort} to have those placeholders replaced (see the demo file).
+   */
+  Location: string;
+  /**
+   * When building the service contract, you can prefix the url with this value; e.g. "http://myservice.com:81". The service url will be built from this followed by / then the action route. Can include {ServiceName}, {ServiceHost} or {ServicePort} to have those placeholders replaced (see the demo file).
+   */
+  UrlPrefix?: string;
   [k: string]: unknown | undefined;
 } & {
-  [k: string]: unknown | undefined;
-} & {
-  [k: string]: unknown | undefined;
-} & {
+  /**
+   * Output for
+   */
+  Type: 'Angular' | 'CSharp' | 'Ocelot' | 'Python' | 'TypeScript';
+  /**
+   * The location to output the translated file to (relative to the project root). You can include {ServiceName}, {ServiceHost} or {ServicePort} to have those placeholders replaced (see the demo file).
+   */
+  Location: string;
+  /**
+   * When building the service contract, you can prefix the url with this value; e.g. "http://myservice.com:81". The service url will be built from this followed by / then the action route. Can include {ServiceName}, {ServiceHost} or {ServicePort} to have those placeholders replaced (see the demo file).
+   */
+  UrlPrefix?: string;
   [k: string]: unknown | undefined;
 };
 

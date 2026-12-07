@@ -4,6 +4,10 @@
  * Shorthand for an alias to another service, e.g. '@some.service.id'.
  */
 export type DrupalServiceAliasShorthand = string;
+/**
+ * A service defined only by the file's _defaults, e.g. with autowiring, written as '~'.
+ */
+export type DrupalServiceWithDefaultsShorthand = null;
 export type ServiceClass = string;
 export type ParentServiceToExtend = string;
 export type AFactoryToCreateTheObject = string | unknown[];
@@ -17,7 +21,14 @@ export type SharedService = boolean;
 export type AbstractService = boolean;
 export type AFlagIndicationThatTheServiceCannotBeAccessedDirectlyFromTheContainerObject = boolean;
 export type AShortcutToAccessSomeServices = string;
-export type ServiceArguments = unknown[];
+/**
+ * Positional arguments as a list, or named arguments as a map of '$parameterName: value'.
+ */
+export type ServiceArguments =
+  | unknown[]
+  | {
+      [k: string]: unknown | undefined;
+    };
 export type ACallableToConfigureAServiceAfterItsInstantiation = string[];
 export type ServiceDependenciesCanBeAutowired = boolean;
 export type ServiceHandlerCanBeAutomaticallyConfigured = boolean;
@@ -42,7 +53,7 @@ export type MethodsToSetOptionalDependencies = unknown[];
 export interface JSONSchemaForDrupalServicesFile {
   parameters?: ServiceParameters;
   services?: {
-    [k: string]: (DrupalServiceAliasShorthand | DrupalServices) | undefined;
+    [k: string]: DrupalServiceAliasShorthand | DrupalServiceWithDefaultsShorthand | DrupalServices | undefined;
   };
 }
 export interface ServiceParameters {

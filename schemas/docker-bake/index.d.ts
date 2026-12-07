@@ -29,7 +29,30 @@ export interface DockerBakeJSONSchema {
   variable?: {
     [k: string]:
       | {
-          default?: string | null;
+          /**
+           * Default value for the variable. When set to null, Buildx uses the default ARG value from the Dockerfile.
+           */
+          default?:
+            | string
+            | number
+            | boolean
+            | unknown[]
+            | {
+                [k: string]: unknown | undefined;
+              }
+            | null;
+          /**
+           * Defines a human-readable description for the variable, shown by docker buildx bake --list=variables.
+           */
+          description?: string;
+          /**
+           * Explicit type constraint for the variable (for example string, number, bool, or list(string)).
+           */
+          type?: string;
+          /**
+           * Validation rules checked against the resolved variable value.
+           */
+          validation?: VariableValidation | VariableValidation[];
         }
       | undefined;
   };
@@ -52,7 +75,15 @@ export interface DockerBakeJSONSchema {
            * If you want to interpolate variables or logic, put them in ${}.
            * For example, if you want to increment a number param, you can do it like this: ${number+1}
            */
-          result: string;
+          result:
+            | string
+            | number
+            | boolean
+            | unknown[]
+            | {
+                [k: string]: unknown | undefined;
+              }
+            | null;
           [k: string]: unknown | undefined;
         }
       | undefined;
@@ -227,5 +258,16 @@ export interface Group {
    */
   description?: string;
   targets: string[];
+  [k: string]: unknown | undefined;
+}
+export interface VariableValidation {
+  /**
+   * Boolean expression that must evaluate to true for the variable value to be valid.
+   */
+  condition: boolean | string;
+  /**
+   * Error message shown when the validation condition fails.
+   */
+  error_message?: string;
   [k: string]: unknown | undefined;
 }

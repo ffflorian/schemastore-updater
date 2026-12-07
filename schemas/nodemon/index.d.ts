@@ -7,6 +7,7 @@ export type PathPattern =
     };
 
 export interface JSONSchemaForNodemonConfig {
+  $schema?: string;
   /**
    * set to false to disable color output
    */
@@ -16,13 +17,25 @@ export interface JSONSchemaForNodemonConfig {
    */
   cwd?: string;
   /**
-   * debounce restart for a number of milliseconds
+   * debounce restart for a number of milliseconds or duration string
    */
-  delay?: number;
+  delay?: number | string;
   /**
    * print full debug configuration
    */
   dump?: boolean;
+  /**
+   * Environment variables to set for the child process
+   */
+  env?: {
+    [k: string]: string | number | boolean | undefined;
+  };
+  /**
+   * Commands to execute when nodemon lifecycle events trigger (such as start, restart, crash, exit, quit)
+   */
+  events?: {
+    [k: string]: string | undefined;
+  };
   /**
    * execute script with "app", ie. -x "python -v".  May use variables.
    */
@@ -77,13 +90,17 @@ export interface JSONSchemaForNodemonConfig {
    */
   quiet?: boolean;
   /**
+   * String to enter on stdin to restart the process, or false to disable
+   */
+  restartable?: string | false;
+  /**
    * execute script on change only, not startup
    */
   runOnChangeOnly?: boolean;
   /**
-   * use specified kill signal instead of default (ex. SIGTERM)
+   * use specified kill signal instead of default (ex. SIGUSR2, SIGTERM)
    */
-  signal?: ('SIGTERM' | 'SIGINT' | 'SIGQUIT' | 'SIGKILL' | 'SIGHUP') & string;
+  signal?: 'SIGTERM' | 'SIGINT' | 'SIGQUIT' | 'SIGKILL' | 'SIGHUP' | 'SIGUSR1' | 'SIGUSR2' | string;
   /**
    * force nodemon to use spawn (over fork) [node only]
    */
@@ -93,9 +110,19 @@ export interface JSONSchemaForNodemonConfig {
    */
   stdin?: boolean;
   /**
+   * set to false to dispatch child output via nodemon events rather than forwarding directly
+   */
+  stdout?: boolean;
+  /**
    * show detail on what is causing restarts
    */
   verbose?: boolean;
+  /**
+   * Chokidar watcher configuration options
+   */
+  watchOptions?: {
+    [k: string]: unknown | undefined;
+  };
   /**
    * Watch directory or file.  One entry per watched value.  Wildcards are allowed.
    */
