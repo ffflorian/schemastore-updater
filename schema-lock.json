@@ -2201,7 +2201,7 @@
     "drupal-services.json": {
       "generatedFile": "schemas/drupal-services/index.d.ts",
       "generatedSha256": "b7d20327879ec621f06f9f957843f457c54453d2572042bcb1fc4cb9a3c5c7fb",
-      "published": false,
+      "published": true,
       "sourceSha256": "6216af4b8a114a53ef909f5146e96b11766b60805eea946e1decfd362e19753c",
       "updatedAt": "2026-12-07T14:45:39.360Z"
     },
@@ -3034,7 +3034,7 @@
     "github-action.json": {
       "generatedFile": "schemas/github-action/index.d.ts",
       "generatedSha256": "723f3bf116659ca0ae8a3f7b6815e8b8fca6fa4fa7841ee7573e47f57a3b3d2f",
-      "published": false,
+      "published": true,
       "sourceSha256": "e090fca7c184d19acf5823b5e58a9a6c06f8eab447f8c754781dd00b0c8c6b6d",
       "updatedAt": "2026-12-07T14:45:40.508Z"
     },
@@ -4651,7 +4651,7 @@
     "nycrc.json": {
       "generatedFile": "schemas/nycrc/index.d.ts",
       "generatedSha256": "935fe03f3fa484b1d4b2aae2fa39119b3a02ac432dc40f5d5cf13b833e832803",
-      "published": false,
+      "published": true,
       "sourceSha256": "6e7cfd86461b7432b494565e585fc4bd9c2c588a5206d1a3ea544d0a36ab7d3a",
       "updatedAt": "2026-12-07T14:45:43.415Z"
     },
@@ -5260,7 +5260,7 @@
     "pnpm-workspace.json": {
       "generatedFile": "schemas/pnpm-workspace/index.d.ts",
       "generatedSha256": "1afbe1bf4db5857f041068af6df835ea75ae66b3f5a9142bbb7eaa8cf1360f00",
-      "published": false,
+      "published": true,
       "sourceSha256": "e84d2e0e24f5ace851808c85985fe09076536d1f3d7fbaf9d4bb2d900e7705e1",
       "updatedAt": "2026-12-07T14:45:44.607Z"
     },
@@ -5309,7 +5309,7 @@
     "postcssrc.json": {
       "generatedFile": "schemas/postcssrc/index.d.ts",
       "generatedSha256": "6098d31c50f5241d857e2c923ab82d3b62c32d64a7e832819bcb50f24f4f7bee",
-      "published": false,
+      "published": true,
       "sourceSha256": "4a3acafa6a1a3da33628d0f5585f023706e4ceb28490a2cd830f6285d3fee7d1",
       "updatedAt": "2026-12-07T14:45:44.796Z"
     },
@@ -5806,7 +5806,7 @@
     "rumdl.json": {
       "generatedFile": "schemas/rumdl/index.d.ts",
       "generatedSha256": "798e59431296ac322430ddbc88e332ee8e9ac861c133ba81b915967295b01dfb",
-      "published": false,
+      "published": true,
       "sourceSha256": "4895c42bf32b167ede6cd3c2d217fd2fa81684e57c5c6461e233914e7ba9ed9b",
       "updatedAt": "2026-12-07T14:45:49.786Z"
     },
@@ -6261,7 +6261,7 @@
     "specmatic.json": {
       "generatedFile": "schemas/specmatic/index.d.ts",
       "generatedSha256": "1f3eef820091e5545a60c12063223800f361d297881c02faf0740900e21100bf",
-      "published": false,
+      "published": true,
       "sourceSha256": "09d1bacf7bbf121226b4609260ded65b16afb487f0d354389627fd6a49130326",
       "updatedAt": "2026-12-07T14:45:50.484Z"
     },
@@ -6660,7 +6660,7 @@
     "ty.json": {
       "generatedFile": "schemas/ty/index.d.ts",
       "generatedSha256": "8aa5b40046cadea659a29ca4da02f6fe0c2dc37edadc2a6d39439b8984ee9d17",
-      "published": false,
+      "published": true,
       "sourceSha256": "f5c9b47d6995be326fe35ffc3540ef2c7355ee7e148b5cb553c9e896755b732d",
       "updatedAt": "2026-12-07T14:45:51.407Z"
     },
@@ -6954,7 +6954,7 @@
     "vss-extension.json": {
       "generatedFile": "schemas/vss-extension/index.d.ts",
       "generatedSha256": "6dd74871d199ac25fe4e73fd791a8518c77bd2a06c5380305f02c5e01f59e63c",
-      "published": false,
+      "published": true,
       "sourceSha256": "7176277f7c5942b8ee4226e24a8b6480534584f572f83256c7ce7d44cb6f7653",
       "updatedAt": "2026-12-07T14:45:51.629Z"
     },
