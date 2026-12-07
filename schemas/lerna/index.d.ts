@@ -6,6 +6,26 @@
  */
 export interface AJSONSchemaForLernaJsonFiles {
   /**
+   * The JSON schema version used to validate this configuration file.
+   */
+  $schema?: string;
+  /**
+   * A shareable configuration preset that will be used as the base for this configuration.
+   */
+  extends?: string;
+  /**
+   * Use the task runner implementation powered by Nx.
+   */
+  useNx?: boolean;
+  /**
+   * What level of logs to report.
+   */
+  loglevel?: string;
+  /**
+   * How many processes to use when Lerna parallelizes tasks.
+   */
+  concurrency?: number;
+  /**
    * The current version of the repository (or independent).
    */
   version?: string;
@@ -44,11 +64,43 @@ export interface AJSONSchemaForLernaJsonFiles {
       /**
        * An array of globs that won't be included in "lerna changed/publish". Use this to prevent publishing of a new version unnecessarily for changes, such as fixing a README.md typo.
        */
-      ignoreChanges?: (string | unknown[]) & string[];
+      ignoreChanges?: string | string[];
       /**
        * A custom commit message when performing version updates for publication. See https://github.com/lerna/lerna/tree/master/commands/version#--message-msg for more information.
        */
       message?: string;
+      /**
+       * Use conventional-changelog to determine version bump and generate CHANGELOG.
+       */
+      conventionalCommits?: boolean;
+      /**
+       * Subdirectory to publish.
+       */
+      contents?: string;
+      /**
+       * Publish packages with the specified npm dist-tag.
+       */
+      distTag?: string;
+      /**
+       * Specify cross-dependency version numbers exactly rather than with a caret.
+       */
+      exact?: boolean;
+      /**
+       * Force publish specified packages (or all packages when true), skipping changed detection.
+       */
+      forcePublish?: boolean | string | string[];
+      /**
+       * Use the specified registry for all npm client operations.
+       */
+      registry?: string;
+      /**
+       * Verify package read-write access for current npm user.
+       */
+      verifyAccess?: boolean;
+      /**
+       * Skip all confirmation prompts.
+       */
+      yes?: boolean;
       [k: string]: unknown | undefined;
     };
     /**
@@ -58,7 +110,7 @@ export interface AJSONSchemaForLernaJsonFiles {
       /**
        * An array of globs that won't be bootstrapped when running "lerna bootstrap" command.
        */
-      ignore?: (string | unknown[]) & string[];
+      ignore?: string | string[];
       /**
        * Array of strings that will be passed as arguments directly to "npm install" during the "lerna bootstrap" command.
        */
@@ -92,11 +144,55 @@ export interface AJSONSchemaForLernaJsonFiles {
       /**
        * A whitelist of globs that match git branches where "lerna version" is enabled.
        */
-      allowBranch?: (string | unknown[]) & string[];
+      allowBranch?: string | string[];
       /**
        * A custom commit message when performing version updates for publication. See https://github.com/lerna/lerna/tree/master/commands/version#--message-msg for more information.
        */
       message?: string;
+      /**
+       * Use conventional-changelog to determine version bump and generate CHANGELOG.
+       */
+      conventionalCommits?: boolean;
+      /**
+       * Version currently prereleased packages to a non-prerelease version.
+       */
+      conventionalGraduate?: boolean | string | string[];
+      /**
+       * Create an official GitHub or GitLab release for every version.
+       */
+      createRelease?: ('github' | 'gitlab') | string;
+      /**
+       * Specify cross-dependency version numbers exactly rather than with a caret.
+       */
+      exact?: boolean;
+      /**
+       * Force version bump for specified packages (or all packages when true).
+       */
+      forcePublish?: boolean | string | string[];
+      /**
+       * Push git changes to the specified remote.
+       */
+      gitRemote?: string;
+      /**
+       * Do not version private packages.
+       */
+      noPrivate?: boolean;
+      /**
+       * Push tagged commit to git remote.
+       */
+      push?: boolean;
+      /**
+       * Pass --gpg-sign to git commit.
+       */
+      signGitCommit?: boolean;
+      /**
+       * Pass --sign to git tag.
+       */
+      signGitTag?: boolean;
+      /**
+       * Skip all confirmation prompts.
+       */
+      yes?: boolean;
       [k: string]: unknown | undefined;
     };
     [k: string]: unknown | undefined;

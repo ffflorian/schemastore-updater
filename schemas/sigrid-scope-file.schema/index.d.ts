@@ -43,6 +43,20 @@ export type DependencyList = Dependency[];
  * Annotate all top-level components matching the pattern, in order to divide them into logical groups.
  */
 export type ArchitectureGroupList = ArchitectureGroup[];
+export type ArchitectureComponentRole = ArchitectureComponentRole1 & {
+  role: string;
+  include?: FilePatternList;
+  exclude?: FilePatternList;
+};
+export type ArchitectureComponentRole1 =
+  | {
+      include: unknown;
+      [k: string]: unknown | undefined;
+    }
+  | {
+      exclude: unknown;
+      [k: string]: unknown | undefined;
+    };
 /**
  * Attaches role labels to all matching components, describing their role in the architecture.
  */
@@ -277,11 +291,6 @@ export interface Dependency {
 export interface ArchitectureGroup {
   name: string;
   annotation?: string;
-  include: FilePatternList;
-  exclude?: FilePatternList;
-}
-export interface ArchitectureComponentRole {
-  role: string;
   include: FilePatternList;
   exclude?: FilePatternList;
 }

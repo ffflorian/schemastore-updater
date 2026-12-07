@@ -7,9 +7,9 @@ export type Linter = string | unknown[];
 export interface AdvancedConfig {
   $schema?: $SchemaProperty;
   /**
-   * Controls if linters are run simultaneously for each glob pattern.
+   * Controls if linters are run simultaneously for each glob pattern, or limits the maximum number of concurrent tasks.
    */
-  concurrent?: boolean;
+  concurrent?: boolean | number;
   /**
    * Max allowed chunk size based on number of files for glob pattern. This option is only applicable on Windows based systems to avoid command length limitations
    */
@@ -19,12 +19,12 @@ export interface AdvancedConfig {
   /**
    * array of glob patterns to entirely ignore from any task.
    */
-  ignore?: string & string[];
+  ignore?: string[];
   /**
    * Controls concurrency for processing chunks generated for each linter. This option is only applicable on Windows. Execution is not concurrent by default.
    */
   subTaskConcurrency?: number;
-  renderer?: 'update' | 'verbose';
+  renderer?: ('update' | 'verbose' | 'default' | 'simple' | 'silent' | 'test') | string;
   /**
    * If true it will give the relative path from your package.json directory to your linter arguments.
    */

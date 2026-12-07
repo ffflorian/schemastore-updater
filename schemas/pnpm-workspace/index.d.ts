@@ -53,9 +53,31 @@ export interface PnpmWorkspaceSpecification {
    * Define dependency version ranges as reusable constants,
    * for later reference in package.json files.
    * This (singular) field creates a catalog named default.
-   *
+   * The packages may also be nested under catalog.entries to configure cleanup and pnpm add behavior alongside them; without entries, a key named unused refers to a package.
    */
-  catalog?: Dependency | null;
+  catalog?:
+    | Dependency
+    | {
+        /**
+         * The packages of the default catalog, mapping package names to version ranges. May be an empty map.
+         */
+        entries: {
+          [k: string]: string | undefined;
+        };
+        /**
+         * Controls if and how dependencies are added to the default catalog, when running pnpm add. strict - only allows dependency versions from the catalog; adding a dependency outside the catalog's version range causes an error. prefer - prefers catalog versions, but falls back to direct dependencies if no compatible version is found. manual (default) - does not automatically add dependencies to the catalog. When a file sets both catalog.mode and the top-level catalogMode setting, catalog.mode wins.
+         */
+        mode?: 'strict' | 'prefer' | 'manual';
+        /**
+         * Chooses where pnpm add saves a dependency: default for the default catalog, or the name of a named catalog under catalogs. The command-line flags --save-catalog and --save-catalog-name take precedence. When a file sets both catalog.defaultSaveTarget and the top-level saveCatalogName setting, catalog.defaultSaveTarget wins.
+         */
+        defaultSaveTarget?: string;
+        /**
+         * ignore (the default) or prune. Pruning removes unused catalog entries during installation and covers the default catalog and all named catalogs in catalogs. When a file sets both catalog.unused and catalogPrune, catalog.unused wins.
+         */
+        unused?: 'ignore' | 'prune';
+      }
+    | null;
   /**
    * Define arbitrarily named catalogs
    */
@@ -63,7 +85,7 @@ export interface PnpmWorkspaceSpecification {
     [k: string]: Catalog | undefined;
   } | null;
   /**
-   * Controlling if and how dependencies are added to the default catalog
+   * Controlling if and how dependencies are added to the default catalog. When the catalog field uses the object form and sets catalog.mode, catalog.mode wins.
    */
   catalogMode?: 'strict' | 'prefer' | 'manual';
   /**
@@ -71,7 +93,7 @@ export interface PnpmWorkspaceSpecification {
    */
   cleanupUnusedCatalogs?: boolean;
   /**
-   * When set to true, pnpm will remove unused catalog entries during installation. `cleanupUnusedCatalogs` is the deprecated spelling of this setting and continues to work; when both are set, `catalogPrune` wins.
+   * When set to true, pnpm will remove unused catalog entries during installation. `cleanupUnusedCatalogs` is the deprecated spelling of this setting and continues to work; when both are set, `catalogPrune` wins. When the catalog field uses the object form and sets catalog.unused, catalog.unused wins over this setting.
    */
   catalogPrune?: boolean;
   /**
@@ -102,6 +124,84 @@ export interface PnpmWorkspaceSpecification {
           optionalDependencies?: OptionalDependency;
           peerDependencies?: PeerDependency;
           peerDependenciesMeta?: PeerDependencyMeta;
+        }
+      | undefined;
+  };
+  /**
+   * Describes the releases of a repository that a gh-release: tool is installed from. Use it when pnpm picks the wrong asset or command, or cannot pick one. Each key is the <owner>/<repository> of the specifier. pnpm ignores this setting in the global configuration file; set it in pnpm-workspace.yaml. Added in pnpm v12.27.0.
+   */
+  ghReleaseTools?: {
+    [k: string]:
+      | {
+          /**
+           * The template of the asset's file name. Without it, pnpm picks the asset by its name.
+           */
+          asset?: string;
+          /**
+           * The archive format. Without it, the asset's extension gives the format. When several assets fit a platform, pnpm takes the one in this format.
+           */
+          format?: 'tar.gz' | 'tar.xz' | 'zip' | 'gz' | 'raw';
+          /**
+           * false keeps asset as written. Otherwise, when format is set, pnpm appends it to an asset name that has no archive extension.
+           */
+          append_ext?: boolean;
+          /**
+           * false keeps the names of a Windows asset and its programs as written. Otherwise pnpm appends .exe to one that has no extension.
+           */
+          complete_windows_ext?: boolean;
+          /**
+           * The tool's commands. Each has a name, and a src template when its program is not at the top of the archive under that name. Without files, the command is the dependency's alias, and pnpm downloads each archive to find its program.
+           */
+          files?: {
+            /**
+             * The command's name.
+             */
+            name: string;
+            /**
+             * The template of the program's path inside the archive.
+             */
+            src?: string;
+          }[];
+          /**
+           * What {{.OS}} and {{.Arch}} render in place of linux, darwin, windows, amd64, and arm64.
+           */
+          replacements?: {
+            [k: string]: string | undefined;
+          };
+          /**
+           * The other fields for single platforms. An item applies to the platforms its goos and goarch name. The first item that applies is used.
+           */
+          overrides?: {
+            /**
+             * The operating system the override applies to.
+             */
+            goos?: 'linux' | 'darwin' | 'windows';
+            /**
+             * The architecture the override applies to.
+             */
+            goarch?: 'amd64' | 'arm64';
+            asset?: string;
+            format?: 'tar.gz' | 'tar.xz' | 'zip' | 'gz' | 'raw';
+            append_ext?: boolean;
+            complete_windows_ext?: boolean;
+            files?: {
+              name: string;
+              src?: string;
+            }[];
+            replacements?: {
+              [k: string]: string | undefined;
+            };
+            supported_envs?: string[];
+            version_prefix?: string;
+          }[];
+          /**
+           * The platforms the tool is installed on: operating systems, architectures, <system>/<architecture> pairs, or all.
+           */
+          supported_envs?: string[];
+          /**
+           * What a release tag has before its version, such as widget- for widget-1.2.3. pnpm skips the tags without it.
+           */
+          version_prefix?: string;
         }
       | undefined;
   };
@@ -228,13 +328,25 @@ export interface PnpmWorkspaceSpecification {
    */
   requiredScripts?: string[];
   /**
-   * Specifies architectures for which you'd like to install optional dependencies, even if they don't match the architecture of the system running the install. Either a mapping of os, cpu, and libc lists, or a list of exact platform tags to prepare.
+   * Specifies architectures for which you'd like to install optional dependencies, even if they don't match the architecture of the system running the install. Either a mapping of os, cpu, and libc lists, or a list of exact platform tags to prepare. Since pnpm v12.26.0, the object form also accepts resolve, fetch, and required lists of platform tags, for a lockfile that covers more platforms than each machine downloads.
    */
   supportedArchitectures?:
     | {
         os?: string[];
         cpu?: string[];
         libc?: string[];
+        /**
+         * Limits lockfile coverage to these platform tags, for optional dependencies, runtimes, aqua tools, and the optional dependencies of config dependencies. A resolve entry of current records the host in the lockfile. Added in pnpm v12.26.0.
+         */
+        resolve?: string[];
+        /**
+         * Selects which optional dependencies to install and which aqua tool binaries to cache locally, as platform tags. Defaults to [current]. Changing only fetch works with a frozen lockfile. Added in pnpm v12.26.0.
+         */
+        fetch?: string[];
+        /**
+         * Makes resolution fail when an aqua tool lacks a download for one of these platform tags. Each listed platform must also appear in resolve when resolve is set. Optional dependencies stay optional. Added in pnpm v12.26.0.
+         */
+        required?: string[];
       }
     | string[];
   /**
@@ -630,7 +742,7 @@ export interface PnpmWorkspaceSpecification {
          */
         write?: boolean;
         /**
-         * Packages whose build depends on something pnpm cannot include in the cache key, such as the system libraries a native addon links against. pnpm builds the listed packages in every project and never restores or saves their builds through the side-effects cache, locally or on a remoteCache server. Entries use the same name, @scope/*, and name@version patterns as minimumReleaseAgeExclude. Added in pnpm v12.14.0.
+         * Packages whose build depends on something pnpm cannot include in the cache key, such as the system libraries a native addon links against. pnpm builds the listed packages in every project and never restores or saves their builds through the side-effects cache, locally or on a remoteCache server. Entries use the same name, @scope/*, and name@version patterns as minimumReleaseAgeExclude, including the scoped name pattern with exact version (@myorg/tool-*@1.2.3) added in pnpm v12.26.0. Added in pnpm v12.14.0.
          */
         exclude?: string[];
         /**
@@ -645,6 +757,19 @@ export interface PnpmWorkspaceSpecification {
            * An eligibility list of packages that may be restored from the remote cache. A package is only a candidate when it also passes allowBuilds, has requiresBuild: true, and has a verified source integrity.
            */
           packages?: string[];
+        };
+        /**
+         * Tells pnpm what the dependency builds of the project depend on, so builds made for different targets get their own side-effects cache entries in one store. pnpm saves a build under a key that names the platform, the CPU architecture, and the Node.js major that run the install, for example linux;x64;node22. Added in pnpm v12.26.0.
+         */
+        key?: {
+          /**
+           * Environment variables whose values the builds depend on, such as the npm_config_runtime that Electron projects set. pnpm hashes their names and values into the key of every build; it stores only the hash, never the values.
+           */
+          env?: string[];
+          /**
+           * true leaves the Node.js major out of the key, for a project whose builds target a runtime other than the Node.js that runs pnpm. The platform and the architecture stay in the key.
+           */
+          excludeNodeVersion?: boolean;
         };
       };
   /**
@@ -1029,7 +1154,7 @@ export interface PnpmWorkspaceSpecification {
    */
   minimumReleaseAge?: number;
   /**
-   * If you set `minimumReleaseAge` but need certain dependencies to always install the newest version immediately, you can list them under `minimumReleaseAgeExclude`. The exclusion works by `package name` and applies to all versions of that package.
+   * If you set `minimumReleaseAge` but need certain dependencies to always install the newest version immediately, you can list them under `minimumReleaseAgeExclude`. A bare name or name pattern (@myorg/*) applies to all versions of the package. Versioned entries (name@1.2.3, or a disjunction name@4.47.0 || 5.102.1) exempt specific versions, and since pnpm v12.26.0 a scoped name pattern with an exact version (@myorg/tool-*@1.2.3) exempts matching packages only at that version.
    */
   minimumReleaseAgeExclude?: string[];
   /**
@@ -1054,7 +1179,7 @@ export interface PnpmWorkspaceSpecification {
    */
   trustPolicy?: 'off' | 'no-downgrade';
   /**
-   * You can now list one or more specific packages or versions that pnpm should allow to install, even if those packages don't satisfy the trust policy requirement.
+   * You can now list one or more specific packages or versions that pnpm should allow to install, even if those packages don't satisfy the trust policy requirement. Versioned name patterns follow the same rules as minimumReleaseAgeExclude; since pnpm v12.26.0 a scoped name pattern with an exact version (@myorg/tool-*@1.2.3) exempts matching packages only at that version.
    */
   trustPolicyExclude?: string[];
   /**

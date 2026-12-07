@@ -1,45 +1,134 @@
 /* eslint-disable */
 
+/**
+ * @minItems 2
+ * @maxItems 2
+ */
+export type WatermarkRange = [number, number];
+
 export interface HttpsJsonSchemastoreOrgNycrcJson {
+  $schema?: string;
   /**
-   * Name of configuration to extend from.
+   * Name of configuration preset(s) to extend from.
    */
-  extends?: string;
+  extends?: string | string[];
   /**
    * Whether or not to instrument all files (not just the ones touched by your test suite).
    */
   all?: boolean;
   /**
+   * Minimum percentage of branches that must be covered.
+   */
+  branches?: number;
+  /**
+   * Cache instrumentation results for improved performance.
+   */
+  cache?: boolean;
+  /**
+   * Explicitly set location for instrumentation cache.
+   */
+  'cache-dir'?: string;
+  /**
    * Check whether coverage is within thresholds, fail if not
    */
   'check-coverage'?: boolean;
   /**
-   * List of extensions that nyc should attempt to handle in addition to .js
+   * Clean the .nyc_output folder before executing tests.
    */
-  extension?: string[];
+  clean?: boolean;
   /**
-   * List of files to include for coverage.
+   * Working directory used when resolving paths.
    */
-  include?: string[];
+  cwd?: string;
   /**
    * List of files to exclude for coverage.
    */
   exclude?: string[];
   /**
-   * The names of custom reporter to show coverage results.
+   * Perform exclude logic after source-map remapping.
    */
-  reporter?: string[];
+  'exclude-after-remap'?: boolean;
+  /**
+   * Whether or not to exclude all node_modules folders by default.
+   */
+  'exclude-node-modules'?: boolean;
+  /**
+   * List of extensions that nyc should attempt to handle in addition to .js
+   */
+  extension?: string | string[];
+  /**
+   * Minimum percentage of functions that must be covered.
+   */
+  functions?: number;
+  /**
+   * List of files to include for coverage.
+   */
+  include?: string[];
+  /**
+   * Whether nyc should handle code instrumentation.
+   */
+  instrument?: boolean;
+  /**
+   * Minimum percentage of lines that must be covered.
+   */
+  lines?: number;
+  /**
+   * Check coverage thresholds per file.
+   */
+  'per-file'?: boolean;
+  /**
+   * Whether source maps should be produced during instrumentation.
+   */
+  'produce-source-map'?: boolean;
   /**
    * Where to put the coverage report files.
    */
   'report-dir'?: string;
   /**
+   * The names of custom reporter to show coverage results.
+   */
+  reporter?: string | string[];
+  /**
+   * List of additional modules that nyc should require in its subprocess.
+   */
+  require?: string[];
+  /**
+   * Display the tree of spawned processes.
+   */
+  'show-process-tree'?: boolean;
+  /**
+   * Do not output a report after tests finish running.
+   */
+  silent?: boolean;
+  /**
+   * Do not show empty files (no lines of code) in report.
+   */
+  'skip-empty'?: boolean;
+  /**
    * Don't show files with 100% statement, branch, and function coverage
    */
   'skip-full'?: boolean;
   /**
+   * Whether nyc should detect and handle source maps.
+   */
+  'source-map'?: boolean;
+  /**
+   * Minimum percentage of statements that must be covered.
+   */
+  statements?: number;
+  /**
    * Directory to output raw coverage information to.
    */
   'temp-dir'?: string;
+  /**
+   * Low and high coverage watermark thresholds.
+   */
+  watermarks?: {
+    branches?: WatermarkRange;
+    functions?: WatermarkRange;
+    lines?: WatermarkRange;
+    statements?: WatermarkRange;
+    [k: string]: unknown | undefined;
+  };
   [k: string]: unknown | undefined;
 }

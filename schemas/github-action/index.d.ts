@@ -364,9 +364,22 @@ export interface RunsComposite {
   /**
    * The run steps that you plan to run in this action.
    */
-  steps: ({
-    [k: string]: unknown | undefined;
-  } & {
+  steps: ((
+    | {
+        run: unknown;
+        shell: unknown;
+        uses?: never;
+        with?: never;
+        [k: string]: unknown | undefined;
+      }
+    | {
+        run?: never;
+        shell?: never;
+        uses: unknown;
+        'working-directory'?: never;
+        [k: string]: unknown | undefined;
+      }
+  ) & {
     /**
      * The command you want to run. This can be inline or a script in your action repository.
      */

@@ -14,6 +14,20 @@ export interface HttpsJsonSchemastoreOrgClangTidyJson {
    */
   Checks?: string[] | string;
   /**
+   * Custom clang-query-based checks.
+   */
+  CustomChecks?: {
+    Name: string;
+    Query: string;
+    Diags?: {
+      BindName: string;
+      Message: string;
+      Level?: string;
+      [k: string]: unknown | undefined;
+    }[];
+    [k: string]: unknown | undefined;
+  }[];
+  /**
    * Regular expression matching the names of the headers to exclude diagnostics from. Diagnostics from the main file of each translation unit are always displayed. Must be used together with --header-filter. Can be used together with -line-filter.
    */
   ExcludeHeaderFilterRegex?: string;
@@ -29,8 +43,7 @@ export interface HttpsJsonSchemastoreOrgClangTidyJson {
    * Style for formatting code around applied fixes.
    */
   FormatStyle?:
-    | ('none' | 'file' | 'llvm' | 'google' | 'webkit' | 'mozilla' | 'chromium' | 'microsoft' | 'gnu')
-    | string;
+    ('none' | 'file' | 'llvm' | 'google' | 'webkit' | 'mozilla' | 'chromium' | 'microsoft' | 'gnu') | string;
   /**
    * File extensions to consider to determine if a given diagnostic is located in a header file.
    */
@@ -48,6 +61,10 @@ export interface HttpsJsonSchemastoreOrgClangTidyJson {
    */
   InheritParentConfig?: boolean;
   /**
+   * Remove command line arguments sent to the compiler matching this.
+   */
+  RemovedArgs?: string[] | string;
+  /**
    * Display the errors from system headers. This option overrides the 'SystemHeaders' option in .clang-tidy file, if any.
    */
   SystemHeaders?: boolean;
@@ -62,6 +79,6 @@ export interface HttpsJsonSchemastoreOrgClangTidyJson {
   /**
    * Upgrades warnings to errors.
    */
-  WarningsAsErrors?: string;
+  WarningsAsErrors?: string[] | string;
   [k: string]: unknown | undefined;
 }

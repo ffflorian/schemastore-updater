@@ -4,9 +4,12 @@ export type ConfigPlugin =
   | {
       [k: string]: unknown | undefined;
     }
-  | false;
+  | boolean
+  | string
+  | null;
 
 export interface HttpsJsonSchemastoreOrgPostcssrcJson {
+  $schema?: string;
   /**
    * A special syntax parser (for example, SCSS).
    */
@@ -22,7 +25,7 @@ export interface HttpsJsonSchemastoreOrgPostcssrcJson {
   /**
    * Source map options.
    */
-  map?: false | 'absolute' | 'inline' | 'sourcesContent';
+  map?: boolean | ('absolute' | 'inline' | 'sourcesContent') | SourceMapOptions;
   /**
    * The input file name (most runners set it automatically).
    */
@@ -34,6 +37,38 @@ export interface HttpsJsonSchemastoreOrgPostcssrcJson {
   plugins?:
     | ConfigPlugin[]
     | {
-        [k: string]: ConfigPlugin;
+        [k: string]: ConfigPlugin | undefined;
       };
+}
+export interface SourceMapOptions {
+  /**
+   * Indicates that the source map should be embedded in the output CSS as a Base64-encoded comment.
+   */
+  inline?: boolean;
+  /**
+   * Source map content from a previous processing step.
+   */
+  prev?:
+    | string
+    | boolean
+    | {
+        [k: string]: unknown | undefined;
+      };
+  /**
+   * Indicates that PostCSS should set the origin content in the source map.
+   */
+  sourcesContent?: boolean;
+  /**
+   * Indicates that PostCSS should add annotation comments to the CSS.
+   */
+  annotation?: boolean | string;
+  /**
+   * Indicates that paths in the source map should be absolute URLs.
+   */
+  absolute?: boolean;
+  /**
+   * Overrides the input file name recorded in the source map.
+   */
+  from?: string;
+  [k: string]: unknown | undefined;
 }

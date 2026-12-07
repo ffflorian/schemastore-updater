@@ -30,15 +30,12 @@ export type Projection = 'rigid' | 'terrain_matching';
 /**
  * The namespaced ID of a processor if this is a string.
  */
-export type Processors = (
+export type Processors =
   | string
   | {
+      processors?: Processors1;
       [k: string]: unknown | undefined;
-    }
-) & {
-  processors?: Processors1;
-  [k: string]: unknown | undefined;
-};
+    };
 /**
  * The namespaced id of the processor to use.
  */

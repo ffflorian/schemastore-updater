@@ -1,6 +1,7 @@
 /* eslint-disable */
 
 export interface SemanticReleaseSchema {
+  $schema?: string;
   /**
    * List of modules or file paths containing a shareable configuration. If multiple shareable configurations are set, they will be imported in the order defined with each configuration option taking precedence over the options defined in a previous shareable configuration
    */
@@ -36,11 +37,29 @@ export interface SemanticReleaseSchema {
    * Set to false to skip Continuous Integration environment verifications. This allows for making releases from a local machine
    */
   ci?: boolean;
+  /**
+   * Skip Continuous Integration environment verifications (equivalent to setting ci to false)
+   */
+  noCi?: boolean;
+  /**
+   * Output debugging information
+   */
+  debug?: boolean;
+  /**
+   * conventional-changelog preset used by commit-analyzer and release-notes-generator plugins
+   */
+  preset?: string;
+  /**
+   * Configuration object passed to presets such as conventionalcommits
+   */
+  presetConfig?: {
+    [k: string]: unknown | undefined;
+  };
   [k: string]: unknown | undefined;
 }
 export interface BranchObject {
   name: string;
-  channel?: string;
+  channel?: string | false;
   range?: string;
   prerelease?: boolean | string;
 }
