@@ -1,3 +1,16 @@
+## [3.8.21](https://github.com/ffflorian/schemastore-updater/compare/v3.8.20...v3.8.21) (2026-12-09)
+
+### Bug Fixes
+
+* **bootstrap:** skip npm login when already authenticated, pass OTP to publish ([#1758](https://github.com/ffflorian/schemastore-updater/issues/1758)) ([5c7e729](https://github.com/ffflorian/schemastore-updater/commit/5c7e7294e1f803ea556fc3d59f311db06ddab261))
+
+### Miscellaneous Chores
+
+* **deps-dev:** bump @ffflorian/oxlint-config ([#1754](https://github.com/ffflorian/schemastore-updater/issues/1754)) ([cb17626](https://github.com/ffflorian/schemastore-updater/commit/cb17626c24d8eb09cf26fc825f5768ef4d044f76))
+* **deps-dev:** bump the oxc group with 2 updates ([#1755](https://github.com/ffflorian/schemastore-updater/issues/1755)) ([b46a5a8](https://github.com/ffflorian/schemastore-updater/commit/b46a5a8ea2a3fea883c726b04722629f70902782))
+* **schema-lock:** update published flags ([#1757](https://github.com/ffflorian/schemastore-updater/issues/1757)) ([1b72384](https://github.com/ffflorian/schemastore-updater/commit/1b72384f5c1920a1fb74a37d1da824a71d48139c))
+* **schemas:** weekly schema update ([#1756](https://github.com/ffflorian/schemastore-updater/issues/1756)) ([a6c09d9](https://github.com/ffflorian/schemastore-updater/commit/a6c09d9e7b48643dcc7b7ae6a41bbda600ce4966))
+
 ## [3.8.20](https://github.com/ffflorian/schemastore-updater/compare/v3.8.19...v3.8.20) (2026-12-03)
 
 ### Bug Fixes
