@@ -66,7 +66,7 @@
     "abc-clinical-demand-forecast-6.1.0.json": {
       "generatedFile": "schemas/abc-clinical-demand-forecast-6.1.0/index.d.ts",
       "generatedSha256": "d88173123692c80dcd42a57d52a6db6f922c0f6900bf51f056f293c2b09dd8c7",
-      "published": false,
+      "published": true,
       "sourceSha256": "a1925a98f4cf920f198b711d34df3924209b977dbdb55cf59a762e7097249f37",
       "updatedAt": "2026-12-07T14:45:36.045Z"
     },
@@ -129,7 +129,7 @@
     "abc-rest-api-replace-supply-plan-contents-response-1.0.0.json": {
       "generatedFile": "schemas/abc-rest-api-replace-supply-plan-contents-response-1.0.0/index.d.ts",
       "generatedSha256": "c67d75912a2282269ee82b4b3cd1495474efe9054a6a6719119a2bc2ecb2455e",
-      "published": false,
+      "published": true,
       "sourceSha256": "3beb08b9d610d8ac4a21d51748d229ba5a3f92db052e87ce654862d16cd3cc51",
       "updatedAt": "2026-12-07T14:45:36.299Z"
     },
@@ -234,14 +234,14 @@
     "abc-supply-plan-14.4.0.json": {
       "generatedFile": "schemas/abc-supply-plan-14.4.0/index.d.ts",
       "generatedSha256": "0c4857d7cdefc025c963f266b7dbe12e2d971c758ab48e8b985d4a35af69ea18",
-      "published": false,
+      "published": true,
       "sourceSha256": "65b55fdbd80c2979c82e0bdea3c2938c8c1634d492eb76992b95a4e4f3327872",
       "updatedAt": "2026-12-07T14:45:36.597Z"
     },
     "abc-supply-plan-14.5.0.json": {
       "generatedFile": "schemas/abc-supply-plan-14.5.0/index.d.ts",
       "generatedSha256": "591fd2fd4d2ef426774c0550f61ffeddd45370fbffc98194f3ca509d43cdced3",
-      "published": false,
+      "published": true,
       "sourceSha256": "4b2d49dd4feb2552b98c9e533468dd8190e7b847281bf6c95d0176a1b7e493fe",
       "updatedAt": "2026-12-07T14:45:36.911Z"
     },
@@ -465,7 +465,7 @@
     "aiproj-1.12.json": {
       "generatedFile": "schemas/aiproj-1.12/index.d.ts",
       "generatedSha256": "2053f013ba391d9a97f11602c903a079e8c9e1b67307ed5b9f92b8fbdd74be50",
-      "published": false,
+      "published": true,
       "sourceSha256": "9e3b1939f320efeec1725ca0228a282453693d9c8479bd865dcadc09ecfd68f8",
       "updatedAt": "2026-12-07T14:45:37.183Z"
     },
@@ -2943,7 +2943,7 @@
     "garage.json": {
       "generatedFile": "schemas/garage/index.d.ts",
       "generatedSha256": "8040a53e50359a47a643f7ad421658a553166defe2d4a2d32f8dabd7020560b9",
-      "published": false,
+      "published": true,
       "sourceSha256": "99c50bcfe8eb89105e1f4a3e55660d32cb7445c0ad60524317a57810a522cab6",
       "updatedAt": "2026-12-07T14:45:39.829Z"
     },
