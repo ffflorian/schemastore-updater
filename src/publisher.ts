@@ -406,6 +406,13 @@ async function loadLockFile(lockFilePath: string): Promise<SchemaLockFile> {
 }
 
 async function loginToNpmWithBrowser(): Promise<void> {
+  try {
+    await execFileAsync('npm', ['whoami', '--registry', NPM_REGISTRY_URL]);
+    return;
+  } catch {
+    // Not logged in yet.
+  }
+
   await spawnNpmWithInheritedStdio(['login', '--auth-type=web', '--registry', NPM_REGISTRY_URL]);
 }
 
@@ -441,9 +448,12 @@ async function packageExistsOnNpm(packageName: string): Promise<boolean> {
 // Bootstrapping a brand-new package must therefore be run from a real
 // terminal by a maintainer, where npm's native OTP/passkey prompt works.
 async function publishNewPackageDirectory(packageDirectory: string): Promise<void> {
-  await spawnNpmWithInheritedStdio(['publish', '--access', 'public', '--registry', NPM_REGISTRY_URL], {
-    cwd: packageDirectory,
-  });
+  await spawnNpmWithInheritedStdio(
+    ['publish', '--access', 'public', '--registry', NPM_REGISTRY_URL, ...(await getNpmOtpArgs())],
+    {
+      cwd: packageDirectory,
+    }
+  );
 }
 
 async function readPackageManifest(packageJsonPath: string): Promise<PackageManifest> {

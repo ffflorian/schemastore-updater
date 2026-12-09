@@ -3,7 +3,7 @@ import {EventEmitter} from 'node:events';
 import {mkdir, mkdtemp, rm, writeFile} from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
-import {afterEach, describe, expect, it, vi} from 'vitest';
+import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest';
 
 import type {SchemaLockFile} from '../src/types.ts';
 
@@ -21,6 +21,23 @@ const trackedTempDirectories: string[] = [];
 const previousNpmOtpCommand = process.env.NPM_OTP_COMMAND;
 
 vi.stubGlobal('fetch', fetchMock);
+
+type ExecFileCallback = (error: Error | null, result?: {stderr: string; stdout: string}) => void;
+
+function mockExecFile({loggedIn}: {loggedIn: boolean}): void {
+  execFileMock.mockImplementation((command, _args, callback) => {
+    if (command === 'npm' && !loggedIn) {
+      (callback as ExecFileCallback)(new Error('npm whoami exited with code 1'));
+    } else {
+      (callback as ExecFileCallback)(null, {stderr: '', stdout: command === 'npm' ? 'ffflorian\n' : '123456\n'});
+    }
+    return {} as ReturnType<typeof execFile>;
+  });
+}
+
+beforeEach(() => {
+  mockExecFile({loggedIn: false});
+});
 
 afterEach(async () => {
   execFileMock.mockReset();
@@ -108,19 +125,38 @@ describe('packageExistsOnNpm / loginToNpmWithBrowser / publishNewPackageDirector
       ['access', 'set', 'mfa=publish', '@schemastore/alpha', '--registry', 'https://registry.npmjs.org/'],
       expect.objectContaining({stdio: 'inherit'})
     );
-    expect(execFileMock).not.toHaveBeenCalled();
+    expect(execFileMock).toHaveBeenCalledTimes(1);
+    expect(execFileMock).toHaveBeenCalledWith(
+      'npm',
+      ['whoami', '--registry', 'https://registry.npmjs.org/'],
+      expect.any(Function)
+    );
   });
 
-  it('includes a one-time password from NPM_OTP_COMMAND when configuring the trusted publisher', async () => {
+  it('skips the browser login when npm whoami shows an existing session', async () => {
+    fetchMock.mockResolvedValue({ok: false});
+    mockExecFile({loggedIn: true});
+    mockSpawnSequence([{code: 0}, {code: 0}, {code: 0}]);
+
+    const workspaceDirectory = await createWorkspace({
+      'alpha/package.json': JSON.stringify({name: '@schemastore/alpha', version: '1.0.0'}, null, 2),
+    });
+
+    const stats = await withWorkingDirectory(workspaceDirectory, () => bootstrapNewPackages());
+
+    expect(stats.bootstrapped).toBe(1);
+    expect(spawnMock).toHaveBeenCalledTimes(3);
+    expect(spawnMock).toHaveBeenNthCalledWith(
+      1,
+      'npm',
+      ['publish', '--access', 'public', '--registry', 'https://registry.npmjs.org/'],
+      expect.objectContaining({cwd: expect.stringContaining('alpha'), stdio: 'inherit'})
+    );
+  });
+
+  it('includes a one-time password from NPM_OTP_COMMAND when publishing and configuring the trusted publisher', async () => {
     fetchMock.mockResolvedValue({ok: false});
     mockSpawnSequence([{code: 0}, {code: 0}, {code: 0}, {code: 0}]);
-    execFileMock.mockImplementation((_command, _args, callback) => {
-      (callback as (error: null, result: {stderr: string; stdout: string}) => void)(null, {
-        stderr: '',
-        stdout: '123456\n',
-      });
-      return {} as ReturnType<typeof execFile>;
-    });
     process.env.NPM_OTP_COMMAND = 'totp-cli g florian npm';
 
     const workspaceDirectory = await createWorkspace({
@@ -129,8 +165,14 @@ describe('packageExistsOnNpm / loginToNpmWithBrowser / publishNewPackageDirector
 
     await withWorkingDirectory(workspaceDirectory, () => bootstrapNewPackages());
 
-    expect(execFileMock).toHaveBeenCalledTimes(2);
-    expect(execFileMock).toHaveBeenNthCalledWith(1, 'sh', ['-c', 'totp-cli g florian npm'], expect.any(Function));
+    expect(execFileMock).toHaveBeenCalledTimes(4);
+    expect(execFileMock).toHaveBeenNthCalledWith(2, 'sh', ['-c', 'totp-cli g florian npm'], expect.any(Function));
+    expect(spawnMock).toHaveBeenNthCalledWith(
+      2,
+      'npm',
+      expect.arrayContaining(['publish', '--otp=123456']),
+      expect.objectContaining({stdio: 'inherit'})
+    );
     expect(spawnMock).toHaveBeenNthCalledWith(
       3,
       'npm',
@@ -160,7 +202,7 @@ describe('packageExistsOnNpm / loginToNpmWithBrowser / publishNewPackageDirector
       failed: 1,
       failedPackages: ['@schemastore/alpha@1.0.0'],
     });
-    expect(execFileMock).not.toHaveBeenCalled();
+    expect(execFileMock).toHaveBeenCalledTimes(1);
   });
 
   it('fails the batch without publishing anything when the npm login itself fails', async () => {
