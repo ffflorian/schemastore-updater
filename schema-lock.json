@@ -822,7 +822,7 @@
     "ava.json": {
       "generatedFile": "schemas/ava/index.d.ts",
       "generatedSha256": "11db783b095b621076b31536fdab7cf7e75ad03e5ca155481a9973cbbf75b06b",
-      "published": false,
+      "published": true,
       "sourceSha256": "3b9ce2845ce6d4a2c66139a207892ce6fef08f1fc7bcd9acafa7e476650c27e4",
       "updatedAt": "2026-12-07T14:45:37.438Z"
     },
@@ -1550,7 +1550,7 @@
     "clang-format-21.x.json": {
       "generatedFile": "schemas/clang-format-21.x/index.d.ts",
       "generatedSha256": "885364123eb020ddf590cf020c22e62a4f7ab27482f92055ffc0ceffd72f9b13",
-      "published": false,
+      "published": true,
       "sourceSha256": "22b92def89ba2980223ed51f97cb0661fbc6fb66d90981862a4f1f8c479837bc",
       "updatedAt": "2026-12-07T14:45:37.831Z"
     },
@@ -1564,7 +1564,7 @@
     "clang-tidy.json": {
       "generatedFile": "schemas/clang-tidy/index.d.ts",
       "generatedSha256": "a22ff0a9e1d332fd6f695eb3c237a9ac6080c2dfe3a29b3040475c1d82b786e3",
-      "published": false,
+      "published": true,
       "sourceSha256": "c4083878f541b1929fadd56735487bc3dc11396fce1cd731a79b3e70add4f4e9",
       "updatedAt": "2026-12-07T14:45:38.094Z"
     },
@@ -1718,7 +1718,7 @@
     "commitlintrc.json": {
       "generatedFile": "schemas/commitlintrc/index.d.ts",
       "generatedSha256": "0e3c5f60292f280a2d6150b4e2740c62c016c79223a79d31a24ae7ab37c2f068",
-      "published": false,
+      "published": true,
       "sourceSha256": "80608742da85ad4bed3139523ab6e36542533fd36ae1d9bf9c375966e1d3bb10",
       "updatedAt": "2026-12-07T14:45:38.296Z"
     },
@@ -1907,14 +1907,14 @@
     "datalogic-scan2deploy-android.json": {
       "generatedFile": "schemas/datalogic-scan2deploy-android/index.d.ts",
       "generatedSha256": "c2e0dfa69d7f0ec9181ac162c5ddc5e75982e363091a1ca1522305a46a18af19",
-      "published": false,
+      "published": true,
       "sourceSha256": "d51d2fa3b733d4619f938aae5d4b2a474a1a17c1b84efd8ad5f49fdef618f651",
       "updatedAt": "2026-12-07T14:45:38.536Z"
     },
     "datalogic-scan2deploy-ce.json": {
       "generatedFile": "schemas/datalogic-scan2deploy-ce/index.d.ts",
       "generatedSha256": "f9fdc33904c0a434b6cb1c09b3699d428a9e064fc02e90dcfb36d413060d4588",
-      "published": false,
+      "published": true,
       "sourceSha256": "7963a19c803abd26e3eade11d996b4d8b65e3823a25cd9ef56124a4cd370b3c3",
       "updatedAt": "2026-12-07T14:45:38.733Z"
     },
@@ -1963,7 +1963,7 @@
     "deployed.json": {
       "generatedFile": "schemas/deployed/index.d.ts",
       "generatedSha256": "787102c83865422cad99c890d6fa9cc0bdd22d5c661025dc956eec75896a6882",
-      "published": false,
+      "published": true,
       "sourceSha256": "c398f618f2e3c44388538ec9734a8404267264cad80ef6373301f4f7ebd960c3",
       "updatedAt": "2026-12-07T14:45:38.936Z"
     },
@@ -2047,7 +2047,7 @@
     "docker-bake.json": {
       "generatedFile": "schemas/docker-bake/index.d.ts",
       "generatedSha256": "b4169ca6660d9d62a4b20e75eea4ab2c522397cbde5cf6d684b50927385a4ee2",
-      "published": false,
+      "published": true,
       "sourceSha256": "ea8d5f77c2f2b0057209395a73a62d657363335a2c8631a30fcfebc56a13f2aa",
       "updatedAt": "2026-12-07T14:45:39.158Z"
     },
@@ -2684,7 +2684,7 @@
     "esmrc.json": {
       "generatedFile": "schemas/esmrc/index.d.ts",
       "generatedSha256": "54bbbc10b668e04fddcecefc00a35fe0ea1a4501ec34f6fcfa2e015a3ad1b035",
-      "published": false,
+      "published": true,
       "sourceSha256": "9066d3bea92ae56d67afdc5d8c8ecfd1315d9113e14a688d7ebca3b655901fd5",
       "updatedAt": "2026-12-07T14:45:39.589Z"
     },
@@ -2950,14 +2950,14 @@
     "gaspar-1.0.json": {
       "generatedFile": "schemas/gaspar-1.0/index.d.ts",
       "generatedSha256": "fa0938fdfa8750cdcb320435f5b7654e6bad7a2466b469e6175687e71d1f6ffd",
-      "published": false,
+      "published": true,
       "sourceSha256": "debeaf4f43f3c4791ecca7203591e22e8c93757dae7f32313e91e32e977de4da",
       "updatedAt": "2026-12-07T14:45:40.047Z"
     },
     "gaspar-3.0.json": {
       "generatedFile": "schemas/gaspar-3.0/index.d.ts",
       "generatedSha256": "47bf5c937d6447a6ce475bba0ff900ccaecd3611b88e3479addaddafc8e59558",
-      "published": false,
+      "published": true,
       "sourceSha256": "75b9b0bb32b8f04ace26d6384c4567fc86a8f430e06bba84db0a317188c11933",
       "updatedAt": "2026-12-07T14:45:40.307Z"
     },
@@ -3055,14 +3055,14 @@
     "github-discussion.json": {
       "generatedFile": "schemas/github-discussion/index.d.ts",
       "generatedSha256": "cdb814f890d37ffba2aa6b6e4001e7afc19f0fc4bd289776929deaf465612a98",
-      "published": false,
+      "published": true,
       "sourceSha256": "2a413c7f8f4b3472d838e3d55369a33b451a3237a12b70306087e0862d41805b",
       "updatedAt": "2026-12-07T14:45:40.717Z"
     },
     "github-funding.json": {
       "generatedFile": "schemas/github-funding/index.d.ts",
       "generatedSha256": "d8e8f515d66305c6ca5ce5be3433ca64904f7f00e9df37a71ab85e90b888c29b",
-      "published": false,
+      "published": true,
       "sourceSha256": "143ddb82163dcdfcd301d1656886c286d8b90ae7eed775f889ec4102006e5d97",
       "updatedAt": "2026-12-07T14:45:40.900Z"
     },
@@ -3335,7 +3335,7 @@
     "hemtt-0.6.2.json": {
       "generatedFile": "schemas/hemtt-0.6.2/index.d.ts",
       "generatedSha256": "fa3a716d967fc44acadc6bc026d6e8db19aec6892e23a09d15e930b2e8a2950b",
-      "published": false,
+      "published": true,
       "sourceSha256": "9a02f55fb9358509d782e58d0fc734bae3a848467d6a7b1e36f505a4b20f33e8",
       "updatedAt": "2026-12-07T14:45:41.103Z"
     },
@@ -3482,7 +3482,7 @@
     "jest.json": {
       "generatedFile": "schemas/jest/index.d.ts",
       "generatedSha256": "d4dfa8d6e3467a9e6837dd0ae97fff38abe57e7490783359af0c792c8252b904",
-      "published": false,
+      "published": true,
       "sourceSha256": "338b194ae9632671b1a978c58f0f88ebdc4652f00b4ad544cb2cf2fda111512a",
       "updatedAt": "2026-12-07T14:45:41.326Z"
     },
@@ -3699,7 +3699,7 @@
     "jsdoc-1.0.0.json": {
       "generatedFile": "schemas/jsdoc-1.0.0/index.d.ts",
       "generatedSha256": "46d49690a0e17e2c2c529cf4c36fc119ba903df0134063e6d70d742aa27ef91b",
-      "published": false,
+      "published": true,
       "sourceSha256": "f37a6be8346d69d6828c2c56065118138a8f2d95bc521e5adf78a595aca5ba56",
       "updatedAt": "2026-12-07T14:45:41.526Z"
     },
@@ -3923,7 +3923,7 @@
     "lerna.json": {
       "generatedFile": "schemas/lerna/index.d.ts",
       "generatedSha256": "0bd3acb9d99ef23c65734cfd755a5b2b5c199adc4b63e1ab7be40ee7457edf7d",
-      "published": false,
+      "published": true,
       "sourceSha256": "415f2beb3f90a6fc8c03b77ac245193135f6951a2f653ab8b98c594e7ab49f30",
       "updatedAt": "2026-12-07T14:45:42.011Z"
     },
@@ -3965,7 +3965,7 @@
     "lintstagedrc.schema.json": {
       "generatedFile": "schemas/lintstagedrc.schema/index.d.ts",
       "generatedSha256": "62888c5ab480089ce4a550149d895b418a28d593690ab19f2c7deb4b49f39efc",
-      "published": false,
+      "published": true,
       "sourceSha256": "5ac5ba566bc3931a9f9c9c5dabf3c03fc9ce3abd4371d219dde32e74719389b4",
       "updatedAt": "2026-12-07T14:45:42.200Z"
     },
@@ -4182,7 +4182,7 @@
     "markdown-link-check.json": {
       "generatedFile": "schemas/markdown-link-check/index.d.ts",
       "generatedSha256": "5dd7a692bfd7581ef853706fd959ad0cc0656a9272040214ad1a0e747a9195ae",
-      "published": false,
+      "published": true,
       "sourceSha256": "ccf40dc9a84505d4e04ff026eb0ba97f835fffadc1dc30cca664f2e8e3533b64",
       "updatedAt": "2026-12-07T14:45:42.411Z"
     },
@@ -4266,7 +4266,7 @@
     "mikrotik-mcp.json": {
       "generatedFile": "schemas/mikrotik-mcp/index.d.ts",
       "generatedSha256": "02c2a8530eb0d33be31e6a03ec67646e2107e4afafc79208608b4d835f3db3b4",
-      "published": false,
+      "published": true,
       "sourceSha256": "000e1359b5903020e55a21f492cf5ae31eaacf3d46bd3a45f1309f448ee7d285",
       "updatedAt": "2026-12-07T14:45:42.635Z"
     },
@@ -4385,7 +4385,7 @@
     "minecraft-template-pool.json": {
       "generatedFile": "schemas/minecraft-template-pool/index.d.ts",
       "generatedSha256": "eec1e77b8b83b4c9b3453f89d2021780b94d7906a0181d32b3188c7c02912f0c",
-      "published": false,
+      "published": true,
       "sourceSha256": "0a9f31be5ca590b45283320ded82743d031e9431800ea019bb583727bace1d7e",
       "updatedAt": "2026-12-07T14:45:42.817Z"
     },
@@ -4427,7 +4427,7 @@
     "mocharc.json": {
       "generatedFile": "schemas/mocharc/index.d.ts",
       "generatedSha256": "7fea1e2e8dc1bc90017ed68ca1bd60d85177506acf924fb98a63b38fa308e0f5",
-      "published": false,
+      "published": true,
       "sourceSha256": "2df2fa0bd9ecc283596954ca94aba9cbcb4f2fd93e993f800361a40e87f332b9",
       "updatedAt": "2026-12-07T14:45:43.001Z"
     },
@@ -4588,7 +4588,7 @@
     "nodemon.json": {
       "generatedFile": "schemas/nodemon/index.d.ts",
       "generatedSha256": "952a0c492eba3b4c5c4e8c1345f0b797c4d79995be828dbf516855cca176d72f",
-      "published": false,
+      "published": true,
       "sourceSha256": "94fffab8e3b2ffb8f8a8c704d2d7862d1f7ce24bf17347b713a163e69763709a",
       "updatedAt": "2026-12-07T14:45:43.224Z"
     },
@@ -4973,7 +4973,7 @@
     "partial-black.json": {
       "generatedFile": "schemas/partial-black/index.d.ts",
       "generatedSha256": "609f3357e4c77e4aaa6757c2a90812d58e90ff2c80f078d0bdb523f2f74ac9af",
-      "published": false,
+      "published": true,
       "sourceSha256": "5c91cc47b19588e36c39dddb1393c0c9b0a7103a9a7e36d45276c62a96760176",
       "updatedAt": "2026-12-07T14:45:44.369Z"
     },
@@ -5330,7 +5330,7 @@
     "pre-commit-config.json": {
       "generatedFile": "schemas/pre-commit-config/index.d.ts",
       "generatedSha256": "092c0499d4c3eeca2f69214adbd2d53b6c5403548b65740b33233bb2d6fe2fba",
-      "published": false,
+      "published": true,
       "sourceSha256": "71d8effd342dd8c686909147b209e455ca59307a77d6fc351d6926faead02e71",
       "updatedAt": "2026-12-07T14:45:45.008Z"
     },
@@ -6079,7 +6079,7 @@
     "semantic-release.json": {
       "generatedFile": "schemas/semantic-release/index.d.ts",
       "generatedSha256": "002162a55810fe1e9d170ba93154b569b706ed53239cce8b24e39974e360bb61",
-      "published": false,
+      "published": true,
       "sourceSha256": "8f0c7d830f2e878e319dcdd598015bee0401af6b63390c923a78a81178f9880f",
       "updatedAt": "2026-12-07T14:45:50.080Z"
     },
@@ -6142,7 +6142,7 @@
     "sigrid-scope-file.schema.json": {
       "generatedFile": "schemas/sigrid-scope-file.schema/index.d.ts",
       "generatedSha256": "ccbba7791fda24d02f368abcf4b79cb5b5df7c2cdf2cf3d3cc949a0cdc5989e2",
-      "published": false,
+      "published": true,
       "sourceSha256": "92929667f2b9e1fc107107af6b2b8c37af61dcee52178e21b951c96a7b377a14",
       "updatedAt": "2026-12-07T14:45:50.278Z"
     },
@@ -7066,7 +7066,7 @@
     "winget-pkgs-singleton-0.1.json": {
       "generatedFile": "schemas/winget-pkgs-singleton-0.1/index.d.ts",
       "generatedSha256": "8f7ae0839e4611f71beece51653fc3dfbec976e6950313100b3b34e576f56658",
-      "published": false,
+      "published": true,
       "sourceSha256": "13e7935aec843b907a3b169086fefa1ee43c98d040a1bcab89866c532f2aa24b",
       "updatedAt": "2026-12-07T14:45:51.819Z"
     },
