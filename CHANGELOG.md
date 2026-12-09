@@ -1,3 +1,13 @@
+## [3.8.22](https://github.com/ffflorian/schemastore-updater/compare/v3.8.21...v3.8.22) (2026-12-09)
+
+### Bug Fixes
+
+* **deps:** resolve tar, glob and minimatch to patched versions ([#1760](https://github.com/ffflorian/schemastore-updater/issues/1760)) ([7c87811](https://github.com/ffflorian/schemastore-updater/commit/7c878114d9c99ef36ebf15260a678c5c5310d3d8))
+
+### Miscellaneous Chores
+
+* **schema-lock:** update published flags ([#1759](https://github.com/ffflorian/schemastore-updater/issues/1759)) ([416ceb7](https://github.com/ffflorian/schemastore-updater/commit/416ceb7b58114eff96fb7c40e1221e61354e3675))
+
 ## [3.8.21](https://github.com/ffflorian/schemastore-updater/compare/v3.8.20...v3.8.21) (2026-12-09)
 
 ### Bug Fixes
