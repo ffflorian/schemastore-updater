@@ -142,15 +142,15 @@ export interface BufPluginYaml {
           /**
            * Target Java release.
            */
-          release?: number & string;
+          release?: number;
           /**
            * Source bytecode level.
            */
-          source?: number & string;
+          source?: number;
           /**
            * Target bytecode level.
            */
-          target?: number & string;
+          target?: number;
         };
         /**
          * Kotlin compiler settings.

@@ -52,7 +52,7 @@ export interface App {
   /**
    * If set to true, avoid to suffix logs file with the process id
    */
-  combine_logs?: boolean & string;
+  combine_logs?: boolean;
   /**
    * Alias to combine_logs
    */
@@ -227,7 +227,6 @@ export interface App {
       }
     | string
     | string[]
-    | (boolean & string)
     | boolean
     | 'json'
     | number

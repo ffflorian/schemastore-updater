@@ -25,6 +25,9 @@ export interface ConfigurationBaselineSchema {
   description?: string;
   parameters?: BaselineParameterSchema[];
   resources?: {
+    displayName: string;
+    resourceType: string;
+    properties: unknown;
     [k: string]: unknown | undefined;
   }[];
   [k: string]: unknown | undefined;
@@ -35,8 +38,6 @@ export interface ConfigurationBaselineSchema {
 export interface BaselineParameterSchema {
   displayName?: string;
   description?: string;
-  parameterType?: {
-    [k: string]: unknown | undefined;
-  };
+  parameterType?: string;
   [k: string]: unknown | undefined;
 }

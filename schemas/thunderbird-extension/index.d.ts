@@ -20,7 +20,11 @@ export type MatchPatternStrict = string;
 export type Icon =
   | string
   | {
-      [k: string]: unknown | undefined;
+      /**
+       * This interface was referenced by `undefined`'s JSON-Schema definition
+       * via the `patternProperty` "^[1-9]\d+$".
+       */
+      [k: string]: string | undefined;
     };
 /**
  * An array of paths to JavaScript files, relative to manifest.json, that will be injected into the matching context.
@@ -715,9 +719,7 @@ export interface ProtocolHandler {
   /**
    * A string representing the URL of the handler. This string must include "%s" as a placeholder: this will be replaced with the escaped URL of the document to be handled. This URL might be a true URL, or it could be a phone number, email address, or so forth. This is a localizable property.
    */
-  uriTemplate: {
-    [k: string]: unknown | undefined;
-  };
+  uriTemplate: string;
 }
 /**
  * A sidebar is a pane that is displayed at the left-hand side of the browser window, next to the web page. The browser provides a UI that enables the user to see the currently available sidebars and to select a sidebar to display.
@@ -725,7 +727,7 @@ export interface ProtocolHandler {
  * https://developer.mozilla.org/en-US/docs/Mozilla/Add-ons/WebExtensions/manifest.json/sidebar_action
  */
 export interface SidebarPage {
-  default_icon?: Icon & Icon1;
+  default_icon?: Icon;
   /**
    * The path to an HTML file that specifies the sidebar's contents.
    *
@@ -747,13 +749,6 @@ export interface SidebarPage {
    */
   open_at_install?: boolean;
   browser_style?: BrowserStyle;
-}
-export interface Icon1 {
-  /**
-   * This interface was referenced by `Icon1`'s JSON-Schema definition
-   * via the `patternProperty` "^[1-9]\d+$".
-   */
-  [k: string]: string | undefined;
 }
 /**
  * Use the storage key to specify the name of the schema file that defines the structure of data in managed storage.
@@ -1046,7 +1041,7 @@ export interface MailAction {
    * Defines the location the action button will appear in. The default location is `maintoolbar`.
    */
   default_area?: 'maintoolbar' | 'formattoolbar' | 'header' | 'context' | 'messageList';
-  default_icon?: Icon & Icon1;
+  default_icon?: Icon;
   /**
    * The label of the button. This label is used as the accessible name of the button (for screen readers) and is displayed as tooltip.
    */

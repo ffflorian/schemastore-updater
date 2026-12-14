@@ -41,7 +41,11 @@ export interface StyluaConfig {
   /**
    * Specify whether to collapse simple statements.
    */
-  collapse_simple_statement?: 'Never' | 'FunctionOnly' | 'ConditionalOnly' | 'Always';
+  collapse_simple_statement?: 'Never' | 'Input' | 'FunctionOnly' | 'ConditionalOnly' | 'Always';
+  /**
+   * Specify whether to preserve leading and trailing newline gaps for blocks.
+   */
+  block_newline_gaps?: 'Never' | 'Preserve';
   /**
    * StyLua has built-in support for sorting require statements. We group consecutive require statements into a single "block", and then requires are sorted only within that block. Blocks of requires do not move around the file.
    *

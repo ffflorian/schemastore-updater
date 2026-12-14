@@ -50,7 +50,7 @@ export type ActiveWarmingRate = string;
 /**
  * Number of concurrent containers to warm.
  */
-export type ActiveWarmingContainerCount = number & string;
+export type ActiveWarmingContainerCount = number;
 /**
  * Lambda memory size.
  */

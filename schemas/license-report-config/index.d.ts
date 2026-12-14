@@ -25,7 +25,7 @@ export interface JSONSchemaForLicenseReportToolConfigurationFile {
   /**
    * CSV output format: escape fields containing delimiter character
    */
-  escapeCsvFields?: boolean & string;
+  escapeCsvFields?: boolean;
   /**
    * export deps. or deps/dev-/opt-/peer- deps. falsey -> output everything
    */

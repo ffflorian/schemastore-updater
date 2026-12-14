@@ -20,6 +20,14 @@ export type EnvFile =
     }
   | string;
 /**
+ * Working directory for the script. Relative paths are resolved against the project root.
+ */
+export type ScriptWorkingDir = string;
+/**
+ * Load the site-packages of the selected interpreter into `sys.path` when running the script.
+ */
+export type ScriptSitePackages = boolean;
+/**
  * PDM script definition
  */
 export type PdmScript =
@@ -32,6 +40,8 @@ export type PdmScript =
           env?: EnvVars;
           env_file?: EnvFile;
           help?: ScriptHelp;
+          working_dir?: ScriptWorkingDir;
+          site_packages?: ScriptSitePackages;
         }
       | {
           /**
@@ -41,6 +51,8 @@ export type PdmScript =
           env?: EnvVars;
           env_file?: EnvFile;
           help?: ScriptHelp;
+          working_dir?: ScriptWorkingDir;
+          site_packages?: ScriptSitePackages;
         }
       | {
           /**
@@ -50,6 +62,8 @@ export type PdmScript =
           env?: EnvVars;
           env_file?: EnvFile;
           help?: ScriptHelp;
+          working_dir?: ScriptWorkingDir;
+          site_packages?: ScriptSitePackages;
         }
       | {
           /**
@@ -59,6 +73,8 @@ export type PdmScript =
           env?: EnvVars;
           env_file?: EnvFile;
           help?: ScriptHelp;
+          working_dir?: ScriptWorkingDir;
+          site_packages?: ScriptSitePackages;
           /**
            * continue the execution of the remaining scripts after a failure
            */
@@ -177,6 +193,8 @@ export interface HttpsJsonSchemastoreOrgPartialPdmJson {
     _?: {
       env?: EnvVars;
       env_file?: EnvFile;
+      working_dir?: ScriptWorkingDir;
+      site_packages?: ScriptSitePackages;
     };
     post_init?: PdmScript;
     pre_install?: PdmScript;
@@ -196,6 +214,8 @@ export interface HttpsJsonSchemastoreOrgPartialPdmJson {
       | {
           env?: EnvVars;
           env_file?: EnvFile;
+          working_dir?: ScriptWorkingDir;
+          site_packages?: ScriptSitePackages;
         }
       | undefined;
   };

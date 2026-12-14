@@ -1,6 +1,33 @@
 /* eslint-disable */
 
 /**
+ * How options at this configuration level inherit previous values.
+ */
+export type CIBW_INHERIT =
+  | string
+  | {
+      'audit-command'?: Inherit;
+      'audit-requires'?: Inherit;
+      'before-all'?: Inherit;
+      'before-build'?: Inherit;
+      'before-test'?: Inherit;
+      'config-settings'?: Inherit;
+      environment?: Inherit;
+      'environment-pass'?: Inherit;
+      'xbuild-tools'?: Inherit;
+      'repair-wheel-command'?: Inherit;
+      'test-command'?: Inherit;
+      'test-extras'?: Inherit;
+      'test-sources'?: Inherit;
+      'test-groups'?: Inherit;
+      'test-requires'?: Inherit;
+      'test-environment'?: Inherit;
+    };
+/**
+ * How to inherit the parent's value.
+ */
+export type Inherit = 'none' | 'prepend' | 'append';
+/**
  * Execute a shell command to audit each wheel after it is repaired. Use {wheel} for each wheel path, or {abi3_wheel} to only audit abi3 wheels.
  */
 export type CIBW_AUDIT_COMMAND = string | string[];
@@ -29,13 +56,13 @@ export type CIBW_BEFORE_TEST = string | string[];
  */
 export type CIBW_BUILD = string | string[];
 /**
- * Set the tool to use to build, either "build" (default), "build[uv]", "uv", or "pip"
+ * Set the tool to use to build, either "build" (default), "build[uv]", "uv", or "pip" ("pyodide-build" for pyodide)
  */
 export type CIBW_BUILD_FRONTEND =
-  | ('pip' | 'build' | 'build[uv]' | 'uv' | 'default')
+  | ('pip' | 'build' | 'build[uv]' | 'uv' | 'pyodide-build' | 'default')
   | string
   | {
-      name: 'pip' | 'build' | 'build[uv]' | 'uv';
+      name: 'pip' | 'build' | 'build[uv]' | 'uv' | 'pyodide-build';
       args?: string[];
     };
 /**
@@ -52,7 +79,7 @@ export type CIBW_CONFIG_SETTINGS =
        * This interface was referenced by `undefined`'s JSON-Schema definition
        * via the `patternProperty` ".+".
        */
-      [k: string]: string | string[];
+      [k: string]: string | string[] | undefined;
     };
 export type CIBW_CONTAINER_ENGINE =
   | ('docker' | 'podman')
@@ -78,6 +105,9 @@ export type CIBW_DEPENDENCY_VERSIONS =
  * Enable or disable certain builds.
  */
 export type CIBW_ENABLE = Enable | Enable[];
+/**
+ * A Python version or flavor to enable.
+ */
 export type Enable = 'cpython-prerelease' | 'graalpy' | 'pyodide-prerelease' | 'pypy' | 'pypy-eol';
 /**
  * Set environment variables needed during the build.
@@ -89,7 +119,7 @@ export type CIBW_ENVIRONMENT =
        * This interface was referenced by `undefined`'s JSON-Schema definition
        * via the `patternProperty` ".+".
        */
-      [k: string]: string;
+      [k: string]: string | undefined;
     };
 /**
  * Set environment variables on the host to pass-through to the container during the build.
@@ -177,7 +207,7 @@ export type CIBW_XBUILD_FILES =
        * This interface was referenced by `undefined`'s JSON-Schema definition
        * via the `patternProperty` ".+".
        */
-      [k: string]: string | string[];
+      [k: string]: string | string[] | undefined;
     };
 /**
  * Specify the version of Pyodide to use
@@ -225,7 +255,7 @@ export type CIBW_TEST_ENVIRONMENT =
        * This interface was referenced by `undefined`'s JSON-Schema definition
        * via the `patternProperty` ".+".
        */
-      [k: string]: string;
+      [k: string]: string | undefined;
     };
 /**
  * Additional configuration for the test runner
@@ -237,14 +267,20 @@ export type CIBW_TEST_RUNTIME =
       args: string[];
     };
 /**
- * How to inherit the parent's value.
+ * Set the tool to use to build, either "build" (default), "build[uv]", "uv", or "pip"
  */
-export type Inherit = 'none' | 'prepend' | 'append';
+export type CIBW_BUILD_FRONTEND1 =
+  | ('pip' | 'build' | 'build[uv]' | 'uv' | 'default')
+  | string
+  | {
+      name: 'pip' | 'build' | 'build[uv]' | 'uv';
+      args?: string[];
+    };
 /**
  * On the pyodide platform, the build frontend must be "pyodide-build"
  */
-export type CIBW_BUILD_FRONTEND1 =
-  | 'pyodide-build'
+export type CIBW_BUILD_FRONTEND2 =
+  | ('pyodide-build' | 'default')
   | string
   | {
       name: 'pyodide-build';
@@ -255,6 +291,7 @@ export type CIBW_BUILD_FRONTEND1 =
  * cibuildwheel's settings. Generated with ./bin/generate_schema.py --schemastore from cibuildwheel.
  */
 export interface HttpsJsonSchemastoreOrgPartialCibuildwheelJson {
+  inherit?: CIBW_INHERIT;
   'audit-command'?: CIBW_AUDIT_COMMAND;
   'audit-requires'?: CIBW_AUDIT_REQUIRES;
   archs?: CIBW_ARCHS;
@@ -305,26 +342,29 @@ export interface HttpsJsonSchemastoreOrgPartialCibuildwheelJson {
    */
   overrides?: {
     select: string | string[];
-    inherit?: {
-      'audit-command'?: Inherit;
-      'audit-requires'?: Inherit;
-      'before-all'?: Inherit;
-      'before-build'?: Inherit;
-      'xbuild-tools'?: Inherit;
-      'xbuild-files'?: Inherit;
-      'before-test'?: Inherit;
-      'config-settings'?: Inherit;
-      'container-engine'?: Inherit;
-      environment?: Inherit;
-      'environment-pass'?: Inherit;
-      'repair-wheel-command'?: Inherit;
-      'test-command'?: Inherit;
-      'test-extras'?: Inherit;
-      'test-sources'?: Inherit;
-      'test-requires'?: Inherit;
-      'test-environment'?: Inherit;
-      'test-runtime'?: Inherit;
-    };
+    /**
+     * How options at this configuration level inherit previous values.
+     */
+    inherit?:
+      | string
+      | {
+          'audit-command'?: Inherit;
+          'audit-requires'?: Inherit;
+          'before-all'?: Inherit;
+          'before-build'?: Inherit;
+          'before-test'?: Inherit;
+          'config-settings'?: Inherit;
+          environment?: Inherit;
+          'environment-pass'?: Inherit;
+          'xbuild-tools'?: Inherit;
+          'repair-wheel-command'?: Inherit;
+          'test-command'?: Inherit;
+          'test-extras'?: Inherit;
+          'test-sources'?: Inherit;
+          'test-groups'?: Inherit;
+          'test-requires'?: Inherit;
+          'test-environment'?: Inherit;
+        };
     'audit-command'?: CIBW_AUDIT_COMMAND;
     'audit-requires'?: CIBW_AUDIT_REQUIRES;
     'before-all'?: CIBW_BEFORE_ALL;
@@ -367,13 +407,36 @@ export interface HttpsJsonSchemastoreOrgPartialCibuildwheelJson {
     'test-runtime'?: CIBW_TEST_RUNTIME;
   }[];
   linux?: {
+    /**
+     * How options at this configuration level inherit previous values.
+     */
+    inherit?:
+      | string
+      | {
+          'audit-command'?: Inherit;
+          'audit-requires'?: Inherit;
+          'before-all'?: Inherit;
+          'before-build'?: Inherit;
+          'before-test'?: Inherit;
+          'config-settings'?: Inherit;
+          environment?: Inherit;
+          'environment-pass'?: Inherit;
+          'xbuild-tools'?: Inherit;
+          'repair-wheel-command'?: Inherit;
+          'test-command'?: Inherit;
+          'test-extras'?: Inherit;
+          'test-sources'?: Inherit;
+          'test-groups'?: Inherit;
+          'test-requires'?: Inherit;
+          'test-environment'?: Inherit;
+        };
     'audit-command'?: CIBW_AUDIT_COMMAND;
     'audit-requires'?: CIBW_AUDIT_REQUIRES;
     archs?: CIBW_ARCHS;
     'before-all'?: CIBW_BEFORE_ALL;
     'before-build'?: CIBW_BEFORE_BUILD;
     'before-test'?: CIBW_BEFORE_TEST;
-    'build-frontend'?: CIBW_BUILD_FRONTEND;
+    'build-frontend'?: CIBW_BUILD_FRONTEND1;
     'build-verbosity'?: CIBW_BUILD_VERBOSITY;
     'config-settings'?: CIBW_CONFIG_SETTINGS;
     'container-engine'?: CIBW_CONTAINER_ENGINE;
@@ -409,54 +472,28 @@ export interface HttpsJsonSchemastoreOrgPartialCibuildwheelJson {
     'test-runtime'?: CIBW_TEST_RUNTIME;
   };
   windows?: {
-    'audit-command'?: CIBW_AUDIT_COMMAND;
-    'audit-requires'?: CIBW_AUDIT_REQUIRES;
-    archs?: CIBW_ARCHS;
-    'before-all'?: CIBW_BEFORE_ALL;
-    'before-build'?: CIBW_BEFORE_BUILD;
-    'before-test'?: CIBW_BEFORE_TEST;
-    'build-frontend'?: CIBW_BUILD_FRONTEND;
-    'build-verbosity'?: CIBW_BUILD_VERBOSITY;
-    'config-settings'?: CIBW_CONFIG_SETTINGS;
-    'dependency-versions'?: CIBW_DEPENDENCY_VERSIONS;
-    environment?: CIBW_ENVIRONMENT;
-    'xbuild-tools'?: CIBW_XBUILD_TOOLS;
-    'xbuild-files'?: CIBW_XBUILD_FILES;
-    'pyodide-version'?: CIBW_PYODIDE_VERSION;
-    'repair-wheel-command'?: CIBW_REPAIR_WHEEL_COMMAND;
-    'test-command'?: CIBW_TEST_COMMAND;
-    'test-extras'?: CIBW_TEST_EXTRAS;
-    'test-sources'?: CIBW_TEST_SOURCES;
-    'test-groups'?: CIBW_TEST_GROUPS;
-    'test-requires'?: CIBW_TEST_REQUIRES;
-    'test-environment'?: CIBW_TEST_ENVIRONMENT;
-    'test-runtime'?: CIBW_TEST_RUNTIME;
-  };
-  macos?: {
-    'audit-command'?: CIBW_AUDIT_COMMAND;
-    'audit-requires'?: CIBW_AUDIT_REQUIRES;
-    archs?: CIBW_ARCHS;
-    'before-all'?: CIBW_BEFORE_ALL;
-    'before-build'?: CIBW_BEFORE_BUILD;
-    'before-test'?: CIBW_BEFORE_TEST;
-    'build-frontend'?: CIBW_BUILD_FRONTEND;
-    'build-verbosity'?: CIBW_BUILD_VERBOSITY;
-    'config-settings'?: CIBW_CONFIG_SETTINGS;
-    'dependency-versions'?: CIBW_DEPENDENCY_VERSIONS;
-    environment?: CIBW_ENVIRONMENT;
-    'xbuild-tools'?: CIBW_XBUILD_TOOLS;
-    'xbuild-files'?: CIBW_XBUILD_FILES;
-    'pyodide-version'?: CIBW_PYODIDE_VERSION;
-    'repair-wheel-command'?: CIBW_REPAIR_WHEEL_COMMAND;
-    'test-command'?: CIBW_TEST_COMMAND;
-    'test-extras'?: CIBW_TEST_EXTRAS;
-    'test-sources'?: CIBW_TEST_SOURCES;
-    'test-groups'?: CIBW_TEST_GROUPS;
-    'test-requires'?: CIBW_TEST_REQUIRES;
-    'test-environment'?: CIBW_TEST_ENVIRONMENT;
-    'test-runtime'?: CIBW_TEST_RUNTIME;
-  };
-  pyodide?: {
+    /**
+     * How options at this configuration level inherit previous values.
+     */
+    inherit?:
+      | string
+      | {
+          'audit-command'?: Inherit;
+          'audit-requires'?: Inherit;
+          'before-all'?: Inherit;
+          'before-build'?: Inherit;
+          'before-test'?: Inherit;
+          'config-settings'?: Inherit;
+          environment?: Inherit;
+          'xbuild-tools'?: Inherit;
+          'repair-wheel-command'?: Inherit;
+          'test-command'?: Inherit;
+          'test-extras'?: Inherit;
+          'test-sources'?: Inherit;
+          'test-groups'?: Inherit;
+          'test-requires'?: Inherit;
+          'test-environment'?: Inherit;
+        };
     'audit-command'?: CIBW_AUDIT_COMMAND;
     'audit-requires'?: CIBW_AUDIT_REQUIRES;
     archs?: CIBW_ARCHS;
@@ -480,14 +517,128 @@ export interface HttpsJsonSchemastoreOrgPartialCibuildwheelJson {
     'test-environment'?: CIBW_TEST_ENVIRONMENT;
     'test-runtime'?: CIBW_TEST_RUNTIME;
   };
-  android?: {
+  macos?: {
+    /**
+     * How options at this configuration level inherit previous values.
+     */
+    inherit?:
+      | string
+      | {
+          'audit-command'?: Inherit;
+          'audit-requires'?: Inherit;
+          'before-all'?: Inherit;
+          'before-build'?: Inherit;
+          'before-test'?: Inherit;
+          'config-settings'?: Inherit;
+          environment?: Inherit;
+          'xbuild-tools'?: Inherit;
+          'repair-wheel-command'?: Inherit;
+          'test-command'?: Inherit;
+          'test-extras'?: Inherit;
+          'test-sources'?: Inherit;
+          'test-groups'?: Inherit;
+          'test-requires'?: Inherit;
+          'test-environment'?: Inherit;
+        };
     'audit-command'?: CIBW_AUDIT_COMMAND;
     'audit-requires'?: CIBW_AUDIT_REQUIRES;
     archs?: CIBW_ARCHS;
     'before-all'?: CIBW_BEFORE_ALL;
     'before-build'?: CIBW_BEFORE_BUILD;
     'before-test'?: CIBW_BEFORE_TEST;
-    'build-frontend'?: CIBW_BUILD_FRONTEND;
+    'build-frontend'?: CIBW_BUILD_FRONTEND1;
+    'build-verbosity'?: CIBW_BUILD_VERBOSITY;
+    'config-settings'?: CIBW_CONFIG_SETTINGS;
+    'dependency-versions'?: CIBW_DEPENDENCY_VERSIONS;
+    environment?: CIBW_ENVIRONMENT;
+    'xbuild-tools'?: CIBW_XBUILD_TOOLS;
+    'xbuild-files'?: CIBW_XBUILD_FILES;
+    'pyodide-version'?: CIBW_PYODIDE_VERSION;
+    'repair-wheel-command'?: CIBW_REPAIR_WHEEL_COMMAND;
+    'test-command'?: CIBW_TEST_COMMAND;
+    'test-extras'?: CIBW_TEST_EXTRAS;
+    'test-sources'?: CIBW_TEST_SOURCES;
+    'test-groups'?: CIBW_TEST_GROUPS;
+    'test-requires'?: CIBW_TEST_REQUIRES;
+    'test-environment'?: CIBW_TEST_ENVIRONMENT;
+    'test-runtime'?: CIBW_TEST_RUNTIME;
+  };
+  pyodide?: {
+    /**
+     * How options at this configuration level inherit previous values.
+     */
+    inherit?:
+      | string
+      | {
+          'audit-command'?: Inherit;
+          'audit-requires'?: Inherit;
+          'before-all'?: Inherit;
+          'before-build'?: Inherit;
+          'before-test'?: Inherit;
+          'config-settings'?: Inherit;
+          environment?: Inherit;
+          'xbuild-tools'?: Inherit;
+          'repair-wheel-command'?: Inherit;
+          'test-command'?: Inherit;
+          'test-extras'?: Inherit;
+          'test-sources'?: Inherit;
+          'test-groups'?: Inherit;
+          'test-requires'?: Inherit;
+          'test-environment'?: Inherit;
+        };
+    'audit-command'?: CIBW_AUDIT_COMMAND;
+    'audit-requires'?: CIBW_AUDIT_REQUIRES;
+    archs?: CIBW_ARCHS;
+    'before-all'?: CIBW_BEFORE_ALL;
+    'before-build'?: CIBW_BEFORE_BUILD;
+    'before-test'?: CIBW_BEFORE_TEST;
+    'build-frontend'?: CIBW_BUILD_FRONTEND2;
+    'build-verbosity'?: CIBW_BUILD_VERBOSITY;
+    'config-settings'?: CIBW_CONFIG_SETTINGS;
+    'dependency-versions'?: CIBW_DEPENDENCY_VERSIONS;
+    environment?: CIBW_ENVIRONMENT;
+    'xbuild-tools'?: CIBW_XBUILD_TOOLS;
+    'xbuild-files'?: CIBW_XBUILD_FILES;
+    'pyodide-version'?: CIBW_PYODIDE_VERSION;
+    'repair-wheel-command'?: CIBW_REPAIR_WHEEL_COMMAND;
+    'test-command'?: CIBW_TEST_COMMAND;
+    'test-extras'?: CIBW_TEST_EXTRAS;
+    'test-sources'?: CIBW_TEST_SOURCES;
+    'test-groups'?: CIBW_TEST_GROUPS;
+    'test-requires'?: CIBW_TEST_REQUIRES;
+    'test-environment'?: CIBW_TEST_ENVIRONMENT;
+    'test-runtime'?: CIBW_TEST_RUNTIME;
+  };
+  android?: {
+    /**
+     * How options at this configuration level inherit previous values.
+     */
+    inherit?:
+      | string
+      | {
+          'audit-command'?: Inherit;
+          'audit-requires'?: Inherit;
+          'before-all'?: Inherit;
+          'before-build'?: Inherit;
+          'before-test'?: Inherit;
+          'config-settings'?: Inherit;
+          environment?: Inherit;
+          'xbuild-tools'?: Inherit;
+          'repair-wheel-command'?: Inherit;
+          'test-command'?: Inherit;
+          'test-extras'?: Inherit;
+          'test-sources'?: Inherit;
+          'test-groups'?: Inherit;
+          'test-requires'?: Inherit;
+          'test-environment'?: Inherit;
+        };
+    'audit-command'?: CIBW_AUDIT_COMMAND;
+    'audit-requires'?: CIBW_AUDIT_REQUIRES;
+    archs?: CIBW_ARCHS;
+    'before-all'?: CIBW_BEFORE_ALL;
+    'before-build'?: CIBW_BEFORE_BUILD;
+    'before-test'?: CIBW_BEFORE_TEST;
+    'build-frontend'?: CIBW_BUILD_FRONTEND1;
     'build-verbosity'?: CIBW_BUILD_VERBOSITY;
     'config-settings'?: CIBW_CONFIG_SETTINGS;
     'dependency-versions'?: CIBW_DEPENDENCY_VERSIONS;
@@ -505,13 +656,35 @@ export interface HttpsJsonSchemastoreOrgPartialCibuildwheelJson {
     'test-runtime'?: CIBW_TEST_RUNTIME;
   };
   ios?: {
+    /**
+     * How options at this configuration level inherit previous values.
+     */
+    inherit?:
+      | string
+      | {
+          'audit-command'?: Inherit;
+          'audit-requires'?: Inherit;
+          'before-all'?: Inherit;
+          'before-build'?: Inherit;
+          'before-test'?: Inherit;
+          'config-settings'?: Inherit;
+          environment?: Inherit;
+          'xbuild-tools'?: Inherit;
+          'repair-wheel-command'?: Inherit;
+          'test-command'?: Inherit;
+          'test-extras'?: Inherit;
+          'test-sources'?: Inherit;
+          'test-groups'?: Inherit;
+          'test-requires'?: Inherit;
+          'test-environment'?: Inherit;
+        };
     'audit-command'?: CIBW_AUDIT_COMMAND;
     'audit-requires'?: CIBW_AUDIT_REQUIRES;
     archs?: CIBW_ARCHS;
     'before-all'?: CIBW_BEFORE_ALL;
     'before-build'?: CIBW_BEFORE_BUILD;
     'before-test'?: CIBW_BEFORE_TEST;
-    'build-frontend'?: CIBW_BUILD_FRONTEND;
+    'build-frontend'?: CIBW_BUILD_FRONTEND1;
     'build-verbosity'?: CIBW_BUILD_VERBOSITY;
     'config-settings'?: CIBW_CONFIG_SETTINGS;
     'dependency-versions'?: CIBW_DEPENDENCY_VERSIONS;

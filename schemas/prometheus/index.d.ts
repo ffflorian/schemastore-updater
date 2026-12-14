@@ -49,6 +49,80 @@ export type Prometheus = {
      * Per-scrape config limit on number of unique targets that will be accepted. If more than this number of targets are present after target relabeling, Prometheus will mark the targets as failed without scraping them. 0 means no limit.
      */
     target_limit?: number | null;
+    /**
+     * The protocols to negotiate during a scrape with the client, in order of preference. Supported values are case sensitive.
+     * https://prometheus.io/docs/prometheus/latest/configuration/configuration/#configuration-file
+     *
+     * @minItems 1
+     */
+    scrape_protocols?:
+      | [
+          (
+            | 'PrometheusProto'
+            | 'OpenMetricsText0.0.1'
+            | 'OpenMetricsText1.0.0'
+            | 'OpenMetricsText2.0.0'
+            | 'PrometheusText0.0.4'
+            | 'PrometheusText1.0.0'
+          ),
+          ...(
+            | 'PrometheusProto'
+            | 'OpenMetricsText0.0.1'
+            | 'OpenMetricsText1.0.0'
+            | 'OpenMetricsText2.0.0'
+            | 'PrometheusText0.0.4'
+            | 'PrometheusText1.0.0'
+          )[]
+        ]
+      | null;
+    /**
+     * Offset the rule evaluation timestamp of this particular group by the specified duration into the past to ensure the underlying metrics have been received.
+     */
+    rule_query_offset?: string | null;
+    /**
+     * Maximum number of series a query may load before it is rejected. 0 means no limit. Only enforced when the query-cost feature flag is enabled (--enable-feature=query-cost).
+     */
+    query_max_series?: number | null;
+    /**
+     * Maximum number of samples a query may read before it is rejected. 0 means no limit. Only enforced when the query-cost feature flag is enabled (--enable-feature=query-cost).
+     */
+    query_max_samples_read?: number | null;
+    /**
+     * Maximum wall-clock duration a query may take. 0s falls back to --query.timeout. A nonzero value overrides that flag only when the query-cost feature is enabled.
+     */
+    query_max_duration?: string | null;
+    /**
+     * File to which scrape failures are logged. Reloading the configuration will reopen the file.
+     */
+    scrape_failure_log_file?: string | null;
+    /**
+     * Limit per scrape config on the number of targets dropped by relabeling that will be kept in memory. 0 means no limit.
+     */
+    keep_dropped_targets?: number | null;
+    /**
+     * Specifies the validation scheme for metric and label names. Either blank or "utf8" for full UTF-8 support, or "legacy" for letters, numbers, colons, and underscores.
+     */
+    metric_name_validation_scheme?: '' | 'utf8' | 'legacy' | null;
+    /**
+     * Specifies the character escaping scheme that will be requested when scraping for metric and label names that do not conform to the legacy Prometheus character set. If left blank, defaults to "allow-utf-8" for the utf8 validation scheme, or "underscores" for the legacy validation scheme.
+     */
+    metric_name_escaping_scheme?: '' | 'allow-utf-8' | 'underscores' | 'dots' | 'values' | null;
+    /**
+     * If true, native histograms exposed by a target are recognized during scraping and ingested as such. If false, any native parts of histograms are ignored and only the classic parts are recognized.
+     */
+    scrape_native_histograms?: boolean | null;
+    /**
+     * Specifies whether to convert scraped classic histograms into native histograms with custom buckets.
+     */
+    convert_classic_histograms_to_nhcb?: boolean | null;
+    /**
+     * Specifies whether to additionally scrape the classic parts of a histogram, even if it is also exposed with native parts or it is converted into a native histogram with custom buckets.
+     */
+    always_scrape_classic_histograms?: boolean | null;
+    /**
+     * When enabled, Prometheus stores additional time series for each scrape: scrape_timeout_seconds, scrape_sample_limit, and scrape_body_size_bytes. This option can be overridden per scrape config.
+     */
+    extra_scrape_metrics?: boolean | null;
   } | null;
   /**
    * Rule files specifies a list of globs. Rules and alerts are read from all matching files.

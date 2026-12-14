@@ -2,8 +2,6 @@
 
 export type JSONSchemaForClientSideLibraryConfigFiles = (SpecifiedProvider | DefaultProvider) &
   (SpecifiedDestination | DefaultDestination) & {
-    [k: string]: unknown | undefined;
-  } & {
     /**
      * A list of library references.
      */
@@ -17,6 +15,7 @@ export type JSONSchemaForClientSideLibraryConfigFiles = (SpecifiedProvider | Def
 
 export interface SpecifiedProvider {
   libraries?: {
+    provider: unknown;
     [k: string]: unknown | undefined;
   }[];
   [k: string]: unknown | undefined;
@@ -30,6 +29,7 @@ export interface DefaultProvider {
 }
 export interface SpecifiedDestination {
   libraries?: {
+    destination: unknown;
     [k: string]: unknown | undefined;
   }[];
   [k: string]: unknown | undefined;
