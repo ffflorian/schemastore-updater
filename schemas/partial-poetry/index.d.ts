@@ -13,30 +13,12 @@ export type PoetryVersion = string;
  */
 export type PoetryDescription = string;
 /**
- * Pattern that matches `Name <email>` like 'King Arthur' or 'Miss Islington &lt;miss-islington@python.org&gt;'.
- */
-export type PoetryAuthorPattern = string;
-/**
- * List of authors that contributed to the package. This is typically the main maintainers, not the full list.
- */
-export type PoetryAuthors = PoetryAuthorPattern[];
-/**
- * List of maintainers, other than the original author(s), that upkeep the package.
- */
-export type PoetryMaintainers = PoetryAuthorPattern[];
-/**
- * Path to file or directory to include.
- */
-export type PoetryIncludePath = string;
-/**
- * The format(s) for which the package must be included.
- */
-export type PoetryPackageFormats = PoetryPackageFormat | PoetryPackageFormat[];
-/**
- * A Python packaging format.
- */
-export type PoetryPackageFormat = 'sdist' | 'wheel';
-/**
+ * This interface was referenced by `undefined`'s JSON-Schema definition
+ * via the `patternProperty` "^[a-zA-Z-_.0-9]+$".
+ *
+ * This interface was referenced by `undefined`'s JSON-Schema definition
+ * via the `patternProperty` "^[a-zA-Z-_.0-9]+$".
+ *
  * This interface was referenced by `undefined`'s JSON-Schema definition
  * via the `patternProperty` "^[a-zA-Z-_.0-9]+$".
  *
@@ -76,6 +58,30 @@ export type PoetryMultipleConstraintsDependency = [
     | PoetryUrlDependency
   )[]
 ];
+/**
+ * Pattern that matches `Name <email>` like 'King Arthur' or 'Miss Islington &lt;miss-islington@python.org&gt;'.
+ */
+export type PoetryAuthorPattern = string;
+/**
+ * List of authors that contributed to the package. This is typically the main maintainers, not the full list.
+ */
+export type PoetryAuthors = PoetryAuthorPattern[];
+/**
+ * List of maintainers, other than the original author(s), that upkeep the package.
+ */
+export type PoetryMaintainers = PoetryAuthorPattern[];
+/**
+ * Path to file or directory to include.
+ */
+export type PoetryIncludePath = string;
+/**
+ * The format(s) for which the package must be included.
+ */
+export type PoetryPackageFormats = PoetryPackageFormat | PoetryPackageFormat[];
+/**
+ * A Python packaging format.
+ */
+export type PoetryPackageFormat = 'sdist' | 'wheel';
 export type PoetryBuildSection = PoetryBuildScript | PoetryBuildConfig;
 /**
  * The python script file used to build extensions.
@@ -107,6 +113,16 @@ export interface HttpsJsonSchemastoreOrgPartialPoetryJson {
    * Repository URL for the project.
    */
   repository?: string;
+  /**
+   * Poetry plugins that are required for this project. Poetry installs missing plugins into a project-specific location when it runs.
+   */
+  'requires-plugins'?: {
+    [k: string]: PoetryDependencyAny | undefined;
+  };
+  /**
+   * The version constraint for Poetry itself. Poetry fails if the running version doesn't satisfy it.
+   */
+  'requires-poetry'?: string;
   /**
    * Documentation URL for the project.
    */
@@ -198,10 +214,28 @@ export interface HttpsJsonSchemastoreOrgPartialPoetryJson {
           dependencies?: {
             [k: string]: PoetryDependencyAny | undefined;
           };
+          /**
+           * List of dependency group names included in this group.
+           */
+          'include-groups'?: string[];
         }
       | undefined;
   };
   build?: PoetryBuildSection;
+  /**
+   * Package names (keys) and version constraints (values) that restrict the build requirements of a package.
+   */
+  'build-constraints'?: {
+    /**
+     * This interface was referenced by `undefined`'s JSON-Schema definition
+     * via the `patternProperty` "^[a-zA-Z-_.0-9]+$".
+     */
+    [k: string]:
+      | {
+          [k: string]: PoetryDependencyAny | undefined;
+        }
+      | undefined;
+  };
   /**
    * A hash of scripts to be installed.
    */
@@ -278,6 +312,14 @@ export interface HttpsJsonSchemastoreOrgPartialPoetryJson {
          * The priority of the source.
          */
         priority?: 'default' | 'primary' | 'secondary' | 'supplemental' | 'explicit';
+        /**
+         * Declare this as a link source. Links at the url can point to sdist or bdist archives.
+         */
+        links?: boolean;
+        /**
+         * For PEP 503 simple API repositories, pre-fetch and index the available packages (experimental).
+         */
+        indexed?: boolean;
       }
   )[];
   [k: string]: unknown | undefined;

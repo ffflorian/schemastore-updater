@@ -25,6 +25,10 @@ export interface SetuptoolsScmConfigurationInPyprojectToml {
    */
   version_file_template?: string;
   /**
+   * Controls whether version files (specified by `version_file` or `write_to`) are written to the source tree during version inference. `true` writes to the source tree; `false` does not (version files are still written to the build directory during `build_py`). When unset, files are written to the source tree and a `DeprecationWarning` is emitted, since the default will change in a future major release. The `SETUPTOOLS_SCM_WRITE_TO_SOURCE` environment variable overrides this setting.
+   */
+  write_to_source?: boolean;
+  /**
    * @deprecated
    * Create a version file relative to the scm root; deprecated in favor of use `version_file` instead.
    */
@@ -34,9 +38,27 @@ export interface SetuptoolsScmConfigurationInPyprojectToml {
    */
   relative_to?: string;
   /**
-   * A Python regex string to extract the version part from any SCM tag. The regex needs to contain either a single match group, or a group named `version`, that captures the actual version information.
+   * @deprecated
+   * Deprecated: use `tag.regex` instead. A Python regex string to extract the version part from any SCM tag. The regex needs to contain either a single match group, or a group named `version`, that captures the actual version information.
    */
   tag_regex?: string;
+  /**
+   * Tag matching configuration: which VCS tags are considered version tags and how they are parsed.
+   */
+  tag?: {
+    /**
+     * A literal prefix that version tags must start with. The prefix is used to filter tags in `git describe --match` and is stripped before version parsing. Use this for monorepos where each package has its own tag namespace, for example `hatchling-v`.
+     */
+    prefix?: string;
+    /**
+     * Controls how strictly tags must look like version numbers. `true` requires tags to contain at least one dot (`*[0-9]*.*[0-9]*`), rejecting event-like tags such as `2026-event`. `false` matches any tag containing a digit (`*[0-9]*`). When unset, the permissive matching is used; the default will change to strict in a future major release.
+     */
+    strict?: boolean;
+    /**
+     * A Python regex to extract the version part from a tag after `tag.prefix` has been stripped. The regex needs a single capture group or a named group `version`. Replaces the deprecated top-level `tag_regex`.
+     */
+    regex?: string;
+  };
   /**
    * If the normal methods for detecting the version (SCM version, sdist metadata) fail, and the parent directory name starts with `parentdir_prefix_version`, then this prefix is stripped and the rest of the parent directory name is matched with `tag_regex` to get a version string.  If this parameter is unset (the default), then this fallback is not used.
    *
@@ -67,6 +89,14 @@ export interface SetuptoolsScmConfigurationInPyprojectToml {
        * A string specifying which git pre-parse function to use before parsing version information. `warn_on_shallow` (default) warns when the repository is shallow; `fail_on_shallow` raises an error; `fetch_on_shallow` automatically fetches to rectify shallow repositories; `fail_on_missing_submodules` fails when submodules are defined but not initialised.
        */
       pre_parse?: 'warn_on_shallow' | 'fail_on_shallow' | 'fetch_on_shallow' | 'fail_on_missing_submodules';
+      /**
+       * Restrict the distance count to the commits that touch this project, for projects living in a subdirectory of a monorepo. `false` (default) counts every commit since the tag; `true` counts only commits touching the project directory; a list of paths counts commits touching the project directory or any of the listed directories, relative to the VCS root.
+       */
+      distance_scope?: boolean | string[];
+      /**
+       * How commits are counted once `scm.git.distance_scope` restricts them; ignored when `distance_scope` is not set. `full-history` (default) counts every commit whose content at the scoped paths differs from a parent; `first-parent` restricts this to the first-parent chain.
+       */
+      distance_count?: 'full-history' | 'first-parent';
     };
   };
   /**

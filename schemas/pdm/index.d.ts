@@ -65,13 +65,13 @@ export interface JSONSchemaForPDMPythonPackageManagerConfigurationHttpsPdmProjec
     /**
      * Verify SSL certificate when query PyPI
      */
-    verify_ssl?: boolean & string;
+    verify_ssl?: boolean;
     /**
      * Consult PyPI's JSON API for package metadata
      * Env var: PDM_PYPI_JSON_API
      */
     json_api?: boolean;
-    [k: string]: PypiDef | undefined;
+    [k: string]: PypiDef | string | boolean | undefined;
   };
   strategy?: {
     /**

@@ -106,6 +106,10 @@ export interface HttpsJsonSchemastoreOrgPartialMypyJson {
    */
   disallow_untyped_calls?: boolean;
   /**
+   * Selectively excludes functions and methods defined in specific packages, modules, and classes from the `deprecated` error code. This also applies to all submodules of packages (i.e. everything inside a given prefix). Note, this option does not support per-file configuration, the exclusions list is defined globally for all your code.
+   */
+  deprecated_calls_exclude?: string | string[];
+  /**
    * Selectively excludes functions and methods defined in specific packages, modules, and classes from action of `disallow_untyped_calls`. This also applies to all submodules of packages (i.e. everything inside a given prefix). Note, this option does not support per-file configuration, the exclusions list is defined globally for all your code.
    */
   untyped_calls_exclude?: string | string[];
@@ -327,6 +331,14 @@ export interface HttpsJsonSchemastoreOrgPartialMypyJson {
    */
   cobertura_xml_report?: string;
   /**
+   * Causes mypy to generate an HTML type checking coverage report. Requires the `lxml` library (the `mypy[reports]` extra).
+   */
+  html_report?: string;
+  /**
+   * Alias of `html_report`: causes mypy to generate an HTML type checking coverage report.
+   */
+  xslt_html_report?: string;
+  /**
    * Causes mypy to generate a text file report documenting the functions and lines that are typed and untyped within your codebase.
    */
   linecount_report?: string;
@@ -338,6 +350,14 @@ export interface HttpsJsonSchemastoreOrgPartialMypyJson {
    * Causes mypy to generate a flat text file report with per-module statistics of how many lines are typechecked etc.
    */
   lineprecision_report?: string;
+  /**
+   * Causes mypy to generate a text file type checking coverage report. Requires the `lxml` library (the `mypy[reports]` extra).
+   */
+  txt_report?: string;
+  /**
+   * Alias of `txt_report`: causes mypy to generate a text file type checking coverage report.
+   */
+  xslt_txt_report?: string;
   /**
    * Causes mypy to generate an XML type checking coverage report.
    */
@@ -363,9 +383,9 @@ export interface HttpsJsonSchemastoreOrgPartialMypyJson {
    */
   verbosity?: number;
   /**
-   * Use the specified number of worker processes to type check in parallel. This is an experimental feature added in mypy 2.0, equivalent to the --num-workers (-n) command line flag. A value of 0 disables parallel checking.
+   * Use the specified number of worker processes to type check in parallel, or `auto` to select the number based on the CPUs available to mypy (at most 8). Equivalent to the --num-workers (-n) command line flag. A value of 0 disables parallel checking. Added in mypy 2.0, no longer experimental since mypy 2.4.
    */
-  num_workers?: number;
+  num_workers?: number | 'auto';
   /**
    * @deprecated
    * DEPRECATED and UNDOCUMENTED: Now defaults to true, use `hide_error_codes` if you need to disable error codes instead.

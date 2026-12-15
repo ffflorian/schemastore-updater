@@ -372,7 +372,7 @@ export interface CompilerOptionsDefinition {
      * Specify a set of entries that re-map imports to additional lookup locations.
      */
     paths?: {
-      [k: string]: (string[] | null) | undefined;
+      [k: string]: string[] | null | undefined;
     } | null;
     /**
      * Specify a list of language service plugins to include.
@@ -668,6 +668,22 @@ export interface CompilerOptionsDefinition {
      * Built-in iterators are instantiated with a `TReturn` type of `undefined` instead of `any`.
      */
     strictBuiltinIteratorReturn?: boolean | null;
+    /**
+     * Ensure types are ordered stably and deterministically across compilations.
+     */
+    stableTypeOrdering?: boolean | null;
+    /**
+     * UNDOCUMENTED. Deduplicate packages with the same name and version. Requires TypeScript 7 or later.
+     */
+    deduplicatePackages?: boolean | null;
+    /**
+     * UNDOCUMENTED. Set the number of checkers per project. Defaults to 4, unless `singleThreaded` is set. Requires TypeScript 7 or later.
+     */
+    checkers?: number | null;
+    /**
+     * UNDOCUMENTED. Run in single threaded mode. Requires TypeScript 7 or later.
+     */
+    singleThreaded?: boolean | null;
     [k: string]: unknown | undefined;
   } | null;
   [k: string]: unknown | undefined;
@@ -798,6 +814,8 @@ export interface IncludeDefinition {
 export interface ReferencesDefinition {
   /**
    * Referenced projects. Requires TypeScript version 3.0 or later.
+   *
+   * Items: Project reference.
    */
   references?: {
     /**

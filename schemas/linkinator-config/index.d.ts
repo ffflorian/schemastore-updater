@@ -32,7 +32,7 @@ export interface JSONSchemaForLinkinator {
   /**
    * By default, requests made by linkinator do not time out (or follow the settings of the OS). This option (in milliseconds) will fail requests after the configured amount of time.
    */
-  timeout?: number & string;
+  timeout?: number;
   /**
    * Automatically parse and scan markdown if scanning from a location on disk.
    */

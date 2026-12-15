@@ -24,6 +24,12 @@ export type Default3 = (
   flag_coverage_not_uploaded_behavior?: 'include' | 'exclude' | 'pass';
   [k: string]: unknown | undefined;
 };
+export type ManagementStatus = Default & {
+  type?: 'project' | 'patch' | 'changes';
+  name_prefix?: string;
+  carryforward_behavior?: 'include' | 'exclude' | 'pass';
+  [k: string]: unknown | undefined;
+};
 
 /**
  * Schema for codecov.yml files.
@@ -203,6 +209,29 @@ export interface JSONSchemaForCodecovConfigurationFiles {
         [k: string]: Flag | undefined;
       };
   /**
+   * Default and per-flag rules for flags. See https://docs.codecov.com/docs/flags#two-approaches-to-flag-management for details.
+   */
+  flag_management?: {
+    default_rules?: FlagRule;
+    individual_flags?: (FlagRule & {
+      name?: string;
+      [k: string]: unknown | undefined;
+    })[];
+    [k: string]: unknown | undefined;
+  };
+  /**
+   * Components and their status checks. See https://docs.codecov.com/docs/components for details.
+   */
+  component_management?: {
+    default_rules?: ComponentRule;
+    individual_components?: (ComponentRule & {
+      component_id: string;
+      name?: string;
+      [k: string]: unknown | undefined;
+    })[];
+    [k: string]: unknown | undefined;
+  };
+  /**
    * Pull request comments. See https://docs.codecov.io/docs/pull-request-comments for details.
    */
   comment?:
@@ -253,5 +282,20 @@ export interface Flag {
   ignore?: string[];
   paths?: string[];
   assume?: boolean | string[];
+  [k: string]: unknown | undefined;
+}
+export interface FlagRule {
+  statuses?: ManagementStatus[];
+  carryforward?: boolean;
+  carryforward_mode?: 'all' | 'labels';
+  paths?: string[];
+  ignore?: string[];
+  after_n_builds?: number;
+  [k: string]: unknown | undefined;
+}
+export interface ComponentRule {
+  statuses?: ManagementStatus[];
+  flag_regexes?: string[];
+  paths?: string[];
   [k: string]: unknown | undefined;
 }

@@ -324,7 +324,12 @@ export interface Config {
   MD094?: MD094;
   MD095?: MD095;
   MD096?: MD096;
+  MD097?: MD097;
+  MD098?: MD098;
+  MD099?: MD099;
+  MD100?: MD100;
   'blank-line-after-frontmatter'?: MD071;
+  'blanket-disable'?: MD098;
   'blanks-around-fences'?: MD031;
   'blanks-around-headings'?: MD022;
   'blanks-around-horizontal-rules'?: MD065;
@@ -363,6 +368,7 @@ export interface Config {
   'list-indent'?: MD005;
   'list-item-spacing'?: MD076;
   'list-marker-space'?: MD030;
+  'literal-unicode'?: MD099;
   'merge-conflict'?: MD092;
   'missing-chunk-labels'?: MD078;
   'mkdocs-nav'?: MD074;
@@ -378,6 +384,7 @@ export interface Config {
   'no-empty-sections'?: MD082;
   'no-excessive-emphasis'?: MD081;
   'no-formatting-in-headings'?: MD093;
+  'no-formatting-in-table-headers'?: MD097;
   'no-hard-tabs'?: MD010;
   'no-hr-before-heading'?: MD090;
   'no-inline-html'?: MD033;
@@ -417,6 +424,7 @@ export interface Config {
   'toc-validation'?: MD073;
   'ul-indent'?: MD007;
   'ul-style'?: MD004;
+  'unnecessary-escape'?: MD100;
   'unused-disable-comment'?: MD087;
   /**
    * Rule sections under a `[rules]` heading: `[rules.MD013]` is the same as `[MD013]`.
@@ -512,7 +520,12 @@ export interface Config {
     MD094?: MD094;
     MD095?: MD095;
     MD096?: MD096;
+    MD097?: MD097;
+    MD098?: MD098;
+    MD099?: MD099;
+    MD100?: MD100;
     'blank-line-after-frontmatter'?: MD071;
+    'blanket-disable'?: MD098;
     'blanks-around-fences'?: MD031;
     'blanks-around-headings'?: MD022;
     'blanks-around-horizontal-rules'?: MD065;
@@ -552,6 +565,7 @@ export interface Config {
     'list-indent'?: MD005;
     'list-item-spacing'?: MD076;
     'list-marker-space'?: MD030;
+    'literal-unicode'?: MD099;
     'merge-conflict'?: MD092;
     'missing-chunk-labels'?: MD078;
     'mkdocs-nav'?: MD074;
@@ -567,6 +581,7 @@ export interface Config {
     'no-empty-sections'?: MD082;
     'no-excessive-emphasis'?: MD081;
     'no-formatting-in-headings'?: MD093;
+    'no-formatting-in-table-headers'?: MD097;
     'no-hard-tabs'?: MD010;
     'no-hr-before-heading'?: MD090;
     'no-inline-html'?: MD033;
@@ -606,6 +621,7 @@ export interface Config {
     'toc-validation'?: MD073;
     'ul-indent'?: MD007;
     'ul-style'?: MD004;
+    'unnecessary-escape'?: MD100;
     'unused-disable-comment'?: MD087;
     [k: string]:
       | RuleConfig
@@ -699,6 +715,10 @@ export interface Config {
       | MD094
       | MD095
       | MD096
+      | MD097
+      | MD098
+      | MD099
+      | MD100
       | undefined;
   };
   [k: string]:
@@ -831,6 +851,10 @@ export interface Config {
     | MD094
     | MD095
     | MD096
+    | MD097
+    | MD098
+    | MD099
+    | MD100
     | {
         MD001?: MD001;
         MD003?: MD003;
@@ -922,7 +946,12 @@ export interface Config {
         MD094?: MD094;
         MD095?: MD095;
         MD096?: MD096;
+        MD097?: MD097;
+        MD098?: MD098;
+        MD099?: MD099;
+        MD100?: MD100;
         'blank-line-after-frontmatter'?: MD071;
+        'blanket-disable'?: MD098;
         'blanks-around-fences'?: MD031;
         'blanks-around-headings'?: MD022;
         'blanks-around-horizontal-rules'?: MD065;
@@ -962,6 +991,7 @@ export interface Config {
         'list-indent'?: MD005;
         'list-item-spacing'?: MD076;
         'list-marker-space'?: MD030;
+        'literal-unicode'?: MD099;
         'merge-conflict'?: MD092;
         'missing-chunk-labels'?: MD078;
         'mkdocs-nav'?: MD074;
@@ -977,6 +1007,7 @@ export interface Config {
         'no-empty-sections'?: MD082;
         'no-excessive-emphasis'?: MD081;
         'no-formatting-in-headings'?: MD093;
+        'no-formatting-in-table-headers'?: MD097;
         'no-hard-tabs'?: MD010;
         'no-hr-before-heading'?: MD090;
         'no-inline-html'?: MD033;
@@ -1016,6 +1047,7 @@ export interface Config {
         'toc-validation'?: MD073;
         'ul-indent'?: MD007;
         'ul-style'?: MD004;
+        'unnecessary-escape'?: MD100;
         'unused-disable-comment'?: MD087;
         [k: string]:
           | RuleConfig
@@ -1109,6 +1141,10 @@ export interface Config {
           | MD094
           | MD095
           | MD096
+          | MD097
+          | MD098
+          | MD099
+          | MD100
           | undefined;
       }
     | undefined;
@@ -3050,20 +3086,14 @@ export interface MD044 {
   html_elements?: boolean;
   /**
    * Top-level frontmatter keys whose values are not checked. Matched
-   * case-insensitively. `None` checks every field. A parent key excludes
-   * its whole subtree.
+   * case-insensitively. A parent key excludes its whole subtree.
    */
-  'ignore-frontmatter-fields'?: {
-    [k: string]: unknown | undefined;
-  };
+  'ignore-frontmatter-fields'?: string[];
   /**
    * Top-level frontmatter keys whose values are not checked. Matched
-   * case-insensitively. `None` checks every field. A parent key excludes
-   * its whole subtree.
+   * case-insensitively. A parent key excludes its whole subtree.
    */
-  ignore_frontmatter_fields?: {
-    [k: string]: unknown | undefined;
-  };
+  ignore_frontmatter_fields?: string[];
   /**
    * Names with the capitalization they should always have, e.g.
    * `["JavaScript", "GitHub", "Node.js"]`. Every other spelling of the same name
@@ -3883,6 +3913,18 @@ export interface MD060 {
     [k: string]: unknown | undefined;
   };
   /**
+   * Empty cells in unaligned rows with one space of cell padding.
+   * Use `single` for one space between pipes (mdformat), or `padded`
+   * for two (Mintlify). Other padding widths use the full padding on both sides. One of `single`, `padded`.
+   */
+  'empty-cell'?: string;
+  /**
+   * Empty cells in unaligned rows with one space of cell padding.
+   * Use `single` for one space between pipes (mdformat), or `padded`
+   * for two (Mintlify). Other padding widths use the full padding on both sides. One of `single`, `padded`.
+   */
+  empty_cell?: string;
+  /**
    * Enables or disables this rule.
    */
   enabled?: boolean;
@@ -4491,33 +4533,29 @@ export interface MD080 {
  */
 export interface MD081 {
   /**
-   * Maximum length of a run of adjacent emphasis spans separated only by
-   * whitespace and punctuation. A longer run is flagged. Unset disables the
-   * check; `Some(0)` forbids any emphasis (every span is at least a run of one).
+   * Maximum spans selected by `targets` in a run separated only by whitespace
+   * and punctuation. Omit to disable this check. Zero flags even a single span.
    */
   'max-consecutive'?: {
     [k: string]: unknown | undefined;
   };
   /**
-   * Maximum length of a run of adjacent emphasis spans separated only by
-   * whitespace and punctuation. A longer run is flagged. Unset disables the
-   * check; `Some(0)` forbids any emphasis (every span is at least a run of one).
+   * Maximum spans selected by `targets` in a run separated only by whitespace
+   * and punctuation. Omit to disable this check. Zero flags even a single span.
    */
   max_consecutive?: {
     [k: string]: unknown | undefined;
   };
   /**
-   * Maximum emphasis spans allowed in a single paragraph. A paragraph with
-   * more than this many spans is flagged. Unset disables the check; `Some(0)`
-   * forbids all emphasis in a paragraph.
+   * Maximum spans selected by `targets` per paragraph. Omit to disable this
+   * check. Zero flags every paragraph containing a selected span.
    */
   'max-per-paragraph'?: {
     [k: string]: unknown | undefined;
   };
   /**
-   * Maximum emphasis spans allowed in a single paragraph. A paragraph with
-   * more than this many spans is flagged. Unset disables the check; `Some(0)`
-   * forbids all emphasis in a paragraph.
+   * Maximum spans selected by `targets` per paragraph. Omit to disable this
+   * check. Zero flags every paragraph containing a selected span.
    */
   max_per_paragraph?: {
     [k: string]: unknown | undefined;
@@ -4831,6 +4869,70 @@ export interface MD096 {
    */
   order?: string;
   severity?: Severity;
+  [k: string]: unknown | undefined;
+}
+/**
+ * Table headers should not contain inline formatting
+ */
+export interface MD097 {
+  /**
+   * Report inline code spans in table headers.
+   */
+  code?: boolean;
+  /**
+   * Report ordinary emphasis (`*`/`_`) in table headers.
+   */
+  emphasis?: boolean;
+  /**
+   * Report strong emphasis (`**`/`__`) in table headers.
+   */
+  strong?: boolean;
+  severity?: Severity;
+  /**
+   * Enables or disables this rule.
+   */
+  enabled?: boolean;
+  [k: string]: unknown | undefined;
+}
+/**
+ * Disable comments should name explicit rules
+ */
+export interface MD098 {
+  severity?: Severity;
+  /**
+   * Enables or disables this rule.
+   */
+  enabled?: boolean;
+  [k: string]: unknown | undefined;
+}
+/**
+ * Prefer literal Unicode characters to character references
+ */
+export interface MD099 {
+  /**
+   * Character references allowed as written, including the ampersand and semicolon.
+   */
+  allow?: string[];
+  /**
+   * Also report numeric character references.
+   */
+  numeric?: boolean;
+  severity?: Severity;
+  /**
+   * Enables or disables this rule.
+   */
+  enabled?: boolean;
+  [k: string]: unknown | undefined;
+}
+/**
+ * Avoid likely unnecessary punctuation escapes in prose
+ */
+export interface MD100 {
+  severity?: Severity;
+  /**
+   * Enables or disables this rule.
+   */
+  enabled?: boolean;
   [k: string]: unknown | undefined;
 }
 /**

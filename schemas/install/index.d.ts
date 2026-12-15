@@ -128,9 +128,16 @@ export type CloudflareWorkers = {
 /**
  * The key should be camelCased.
  */
-export type TheKeyWhichYourOptionWillBeDefinedUnder = {
-  [k: string]: unknown | undefined;
-} & {
+export type TheKeyWhichYourOptionWillBeDefinedUnder = (
+  | {
+      title: unknown;
+      [k: string]: unknown | undefined;
+    }
+  | {
+      helpvalue: unknown;
+      [k: string]: unknown | undefined;
+    }
+) & {
   title?: TheTitleRelatedToYourFormField;
   description?: TheDescriptionWhichAppearsNextToYourFormField;
   helpvalue?: ExtraInstructionsOrContextToTheInstallProcess;
@@ -193,7 +200,7 @@ export type ServiceAlias = [string];
 export type ConditionallyShowAField =
   | string
   | {
-      [k: string]: unknown | undefined;
+      [k: string]: AStringMatchingAnotherDefinedOptionKeyOrINSTALL_PRODUCTId | undefined;
     };
 export type RequireField = boolean;
 /**
@@ -224,13 +231,11 @@ export type DeclareTheIncrementOfASliderUsedWithTypeNumberFormatSlider = number;
  * 	"signup": ["pro"]
  * 	}
  */
-export type LimitThisOptionToASetOfEligibleProducts = (
-  | unknown[]
+export type LimitThisOptionToASetOfEligibleProducts =
+  | AnArrayContainingAProductIdForEachEligibleProduct[]
   | {
-      [k: string]: unknown | undefined;
-    }
-) &
-  AnArrayContainingAProductIdForEachEligibleProduct[];
+      [k: string]: unknown[] | undefined;
+    };
 export type AnArrayContainingAProductIdForEachEligibleProduct = string;
 /**
  * Presented as a floating-point number input and unit selector. This is useful when a customer has to set a specific size on an element.
@@ -242,15 +247,6 @@ export type DeclaresTheTypeThisOptionWillUseInYourAppSINSTALL_OPTIONSConstant =
  * Many developers duplicate the placeholder content as a default text in their app. This allows customers to always have sane default labels that can be overridden for localization. If this proves cumbersome, we recommend importing the install.json contents into your app JavaScript with Webpack.
  */
 export type AValueThatDescribesWhatShouldBeProvidedInTheFormField = string;
-/**
- * Used with the "selector" and "element" formats.
- */
-export type CSSSelectorMatchingAnElementOnThePage = string;
-/**
- * `INSTALL` provides a method, `createElement`, which can turn this resulting object into a new element on the page in the specified location. To use it, pass the value of the element option into the method.
- */
-export type TheInsertionStrategyUsedByINSTALLCreateElementOptionNamePreviousElement =
-  'before' | 'after' | 'prepend' | 'replace';
 export type TheFormatYourInputWillAppearAsInTheInstallForm =
   | 'account'
   | 'code'
@@ -315,6 +311,9 @@ export interface AParentObjectContainingYourAppSInstallOptions {
 export interface AnObjectContainingYourAppSInstallOptions {
   [k: string]: TheKeyWhichYourOptionWillBeDefinedUnder | undefined;
 }
+export interface AStringMatchingAnotherDefinedOptionKeyOrINSTALL_PRODUCTId {
+  [k: string]: unknown | undefined;
+}
 /**
  * Used with "enum"
  */
@@ -325,8 +324,6 @@ export interface DeclareHumanReadableNames {
  * Ensure that your app renders correctly without the default value. Alternatively, use a "placeholder" property.
  */
 export interface ADefaultValueThatAppearsTheFormField {
-  selector?: CSSSelectorMatchingAnElementOnThePage;
-  method?: TheInsertionStrategyUsedByINSTALLCreateElementOptionNamePreviousElement;
   [k: string]: unknown | undefined;
 }
 export interface AddItemButtonDeclaration {

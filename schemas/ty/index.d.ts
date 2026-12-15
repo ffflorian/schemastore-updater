@@ -4257,14 +4257,14 @@ export type DetectsReferencesToMissingAttributes = Level;
  *
  * ## Rule status
  *
- * This rule is disabled by default and requires uv integration.
+ * This rule is disabled by default and requires uv 0.13.2 or newer.
  *
  * For projects, set `project-manager.project = "uv"` in your ty configuration and use an existing,
  * synchronized environment. Running [`uv check`](https://docs.astral.sh/uv/reference/cli/#uv-check)
  * synchronizes the environment automatically before invoking ty, unless `--no-sync` is passed. For
  * these checks, ty reads the dependency graph and module ownership returned by `uv workspace metadata`
  * without changing installed packages. uv may update the lockfile to match the current dependency
- * declarations. uv 0.12.3 or later is required.
+ * declarations.
  *
  * For PEP 723 scripts, set `project-manager.script = "uv"` in your ty configuration. ty synchronizes
  * each script's environment and checks imports against its inline `dependencies` list. Declarations
@@ -7106,8 +7106,14 @@ export type DetectsBinaryUnaryOrComparisonExpressionsWhereTheOperandsDonTSupport
  *     fetch_data()  # error
  *     await fetch_data()  # OK
  * ```
+ *
+ * ## Rule history
+ *
+ * - v1.4.0: Renamed from `unused-awaitable` to `unused-coroutine`.
+ *
+ *     `unused-awaitable` remains as a compatibility alias for this rule.
  */
-export type DetectsAwaitableObjectsThatAreUsedAsExpressionStatementsWithoutBeingAwaited = Level;
+export type DetectsCoroutinesThatAreUsedAsExpressionStatementsWithoutBeingAwaited = Level;
 /**
  * ## What it does
  *
@@ -7403,8 +7409,8 @@ export interface AnalysisOptions {
    * Lambda functions are not affected by this setting and their return type will always
    * be inferred.
    *
-   * Return types for generator functions and asynchronous functions are currently not
-   * inferred, but we plan to change this soon.
+   * Return types for generator functions are currently not inferred, but we plan to
+   * change this soon.
    *
    * Functions in stubs and `if TYPE_CHECKING` blocks are never considered for return type
    * inference.
@@ -7807,7 +7813,7 @@ export interface Rules {
   'unsupported-bool-conversion'?: DetectsBooleanConversionWhereTheObjectIncorrectlyImplements_Bool__;
   'unsupported-dynamic-base'?: DetectsDynamicClassBasesThatAreUnsupportedAsTyCouldNotFeasiblyCalculateTheClassSMRO;
   'unsupported-operator'?: DetectsBinaryUnaryOrComparisonExpressionsWhereTheOperandsDonTSupportTheOperator;
-  'unused-awaitable'?: DetectsAwaitableObjectsThatAreUsedAsExpressionStatementsWithoutBeingAwaited;
+  'unused-coroutine'?: DetectsCoroutinesThatAreUsedAsExpressionStatementsWithoutBeingAwaited;
   'unused-ignore-comment'?: DetectsUnusedTyIgnoreComments;
   'unused-type-ignore-comment'?: DetectsUnusedTypeIgnoreComments;
   'useless-overload-body'?: DetectsOverloadDecoratedFunctionsWithNonStubBodies;
@@ -7973,7 +7979,7 @@ export interface Rules {
     | DetectsBooleanConversionWhereTheObjectIncorrectlyImplements_Bool__
     | DetectsDynamicClassBasesThatAreUnsupportedAsTyCouldNotFeasiblyCalculateTheClassSMRO
     | DetectsBinaryUnaryOrComparisonExpressionsWhereTheOperandsDonTSupportTheOperator
-    | DetectsAwaitableObjectsThatAreUsedAsExpressionStatementsWithoutBeingAwaited
+    | DetectsCoroutinesThatAreUsedAsExpressionStatementsWithoutBeingAwaited
     | DetectsUnusedTyIgnoreComments
     | DetectsUnusedTypeIgnoreComments
     | DetectsOverloadDecoratedFunctionsWithNonStubBodies
@@ -7990,7 +7996,7 @@ export interface ProjectManagerOptions {
    * - With `"uv"`, ty uses [uv](https://docs.astral.sh/uv/) to discover the workspace root,
    *   Python environment, and dependency metadata. The environment must already be synchronized;
    *   ty does not install project dependencies. uv may update the lockfile. This requires
-   *   uv 0.12.3 or newer.
+   *   uv 0.13.2 or newer.
    *
    * An explicit `TY_UV` takes precedence over this setting. If your editor marks the workspace
    * as untrusted, ty discovers the project without running uv.
@@ -8005,7 +8011,7 @@ export interface ProjectManagerOptions {
    *   Install any third-party packages the script needs in that environment.
    * - With `"uv"`, each script gets its own Python environment. ty uses
    *   [uv](https://docs.astral.sh/uv/) to install the script's declared dependencies there
-   *   and resolves imports from that environment. This requires uv 0.12.3 or newer.
+   *   and resolves imports from that environment. This requires uv 0.13.2 or newer.
    *
    * If a script has an inline `[tool.ty]` table, its `project-manager.script` setting
    * takes precedence. Otherwise, the script inherits the project's value.
@@ -8039,9 +8045,8 @@ export interface SrcOptions {
    *   `a`, `b`, or `c`, and `[0-9]` matches an ASCII digit. An unclosed bracket is invalid.
    * - `!pattern` negates a pattern (undoes the exclusion of files that would otherwise be excluded)
    *
-   * All paths are anchored relative to the project root (`src` only
-   * matches `<project_root>/src` and not `<project_root>/test/src`).
-   * To exclude any directory or file named `src`, use `** /src` instead.
+   * Relative patterns start at the project root. `src` matches only `<project_root>/src`,
+   * while `** /src` matches at any depth. A leading `/`, as in `/src`, denotes an absolute path.
    *
    * By default, ty excludes commonly ignored directories:
    *
@@ -8071,8 +8076,9 @@ export interface SrcOptions {
    */
   exclude?: ArrayOfString | null;
   /**
-   * Whether to exclude files containing PEP 723 inline script metadata unless they are
-   * explicitly passed on the command line.
+   * Whether to exclude files containing PEP 723 inline script metadata.
+   *
+   * ty checks scripts passed explicitly on the command line unless you use `--force-exclude`.
    */
   'exclude-scripts'?: Boolean | null;
   /**
@@ -8094,8 +8100,8 @@ export interface SrcOptions {
    * - A bracket expression matches one byte from a set or range. For example, `[abc]` matches
    *   `a`, `b`, or `c`, and `[0-9]` matches an ASCII digit. An unclosed bracket is invalid.
    *
-   * All paths are anchored relative to the project root (`src` only
-   * matches `<project_root>/src` and not `<project_root>/test/src`).
+   * Relative patterns start at the project root. `src` matches only `<project_root>/src`,
+   * while `** /src` matches at any depth. A leading `/`, as in `/src`, denotes an absolute path.
    *
    * `exclude` takes precedence over `include`.
    */

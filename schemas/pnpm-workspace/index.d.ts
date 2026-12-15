@@ -89,11 +89,11 @@ export interface PnpmWorkspaceSpecification {
    */
   catalogMode?: 'strict' | 'prefer' | 'manual';
   /**
-   * When set to `true`, pnpm will remove unused catalog entries during installation.
+   * When set to `true`, pnpm will remove unused catalog entries during installation. Deprecated: pnpm 13 will not read this setting; use catalog.unused instead. pnpm v12.28.0 warns when it is set.
    */
   cleanupUnusedCatalogs?: boolean;
   /**
-   * When set to true, pnpm will remove unused catalog entries during installation. `cleanupUnusedCatalogs` is the deprecated spelling of this setting and continues to work; when both are set, `catalogPrune` wins. When the catalog field uses the object form and sets catalog.unused, catalog.unused wins over this setting.
+   * When set to true, pnpm will remove unused catalog entries during installation. `cleanupUnusedCatalogs` is the deprecated spelling of this setting and continues to work; when both are set, `catalogPrune` wins. When the catalog field uses the object form and sets catalog.unused, catalog.unused wins over this setting. Deprecated: pnpm 13 will not read this setting; use catalog.unused instead. pnpm v12.28.0 warns when it is set.
    */
   catalogPrune?: boolean;
   /**
@@ -107,7 +107,7 @@ export interface PnpmWorkspaceSpecification {
     [k: string]: unknown | undefined;
   };
   /**
-   * When true, an install that resolves the whole dependency graph warns about every entry in overrides that matched no dependency. Only overrides declared in pnpm-workspace.yaml are checked; entries added by a config dependency or an updateConfig hook are not. Added in pnpm v12.23.0.
+   * When true, an install that resolves the whole dependency graph warns about every entry in overrides that matched no dependency. Only overrides declared in pnpm-workspace.yaml are checked; entries added by a config dependency or an updateConfig hook are not. Added in pnpm v12.23.0. Deprecated: pnpm 13 will not read this setting; pnpm v12.28.0 warns when it is set and names what to use instead.
    */
   warnUnusedOverrides?: boolean;
   /**
@@ -213,6 +213,9 @@ export interface PnpmWorkspaceSpecification {
         [k: string]: PackageConfig | undefined;
       }
     | PackageConfig[];
+  /**
+   * Rules for handling peer dependencies. Deprecated: pnpm 13 will not read this setting; pnpm v12.28.0 warns when it is set and names what to use instead.
+   */
   peerDependencyRules?: {
     /**
      * pnpm will not print warnings about missing peer dependencies from this list.
@@ -287,6 +290,9 @@ export interface PnpmWorkspaceSpecification {
      */
     githubActionsServer?: string;
   };
+  /**
+   * Deprecated: pnpm 13 will not read this setting; use update.ignoreDeps instead. pnpm v12.28.0 warns when it is set.
+   */
   updateConfig?: {
     /**
      * A list of packages that should be ignored when running "pnpm outdated" or "pnpm update --latest".
@@ -313,6 +319,9 @@ export interface PnpmWorkspaceSpecification {
      */
     ignorePrune?: boolean;
   };
+  /**
+   * Configures pnpm audit. Deprecated: pnpm 13 will not read this setting; use audit instead. pnpm v12.28.0 warns when it is set.
+   */
   auditConfig?: {
     /**
      * A list of CVE IDs that will be ignored by "pnpm audit".
@@ -350,7 +359,7 @@ export interface PnpmWorkspaceSpecification {
       }
     | string[];
   /**
-   * A list of optional dependencies that the install should be skipped.
+   * A list of optional dependencies that the install should be skipped. Deprecated: pnpm 13 will not read this setting; pnpm v12.28.0 warns when it is set and names what to use instead.
    */
   ignoredOptionalDependencies?: string[];
   /**
@@ -421,11 +430,11 @@ export interface PnpmWorkspaceSpecification {
           }
       );
   /**
-   * When true, pnpm injects the generated node_modules/.package-map.json into pnpm-managed Node.js script environments by adding Node's --experimental-package-map option to NODE_OPTIONS. see https://pnpm.io/settings/node-modules#nodeexperimentalpackagemap. Deprecated since pnpm v12.13.0: use nodePackageMap.mode instead. true is the same as mode: load and false the same as mode: off; nodePackageMap wins when both are set in the same place.
+   * When true, pnpm injects the generated node_modules/.package-map.json into pnpm-managed Node.js script environments by adding Node's --experimental-package-map option to NODE_OPTIONS. see https://pnpm.io/settings/node-modules#nodeexperimentalpackagemap. Deprecated since pnpm v12.13.0: use nodePackageMap.mode instead. true is the same as mode: load and false the same as mode: off; nodePackageMap wins when both are set in the same place. pnpm 13 will not read this setting; pnpm v12.28.0 warns when it is set.
    */
   nodeExperimentalPackageMap?: boolean;
   /**
-   * Controls how node_modules/.package-map.json is generated. standard - only declared dependencies are available through the package map. loose - also maps packages that are reachable through the installed node_modules layout, which can allow undeclared hoisted dependencies to resolve. Deprecated since pnpm v12.13.0: use nodePackageMap.type instead; nodePackageMap wins when both are set in the same place.
+   * Controls how node_modules/.package-map.json is generated. standard - only declared dependencies are available through the package map. loose - also maps packages that are reachable through the installed node_modules layout, which can allow undeclared hoisted dependencies to resolve. Deprecated since pnpm v12.13.0: use nodePackageMap.type instead; nodePackageMap wins when both are set in the same place. pnpm 13 will not read this setting; pnpm v12.28.0 warns when it is set.
    */
   nodePackageMapType?: 'standard' | 'loose';
   /**
@@ -502,7 +511,7 @@ export interface PnpmWorkspaceSpecification {
    */
   strictStorePkgContentCheck?: boolean;
   /**
-   * When enabled, node_modules contains only symlinks to a central virtual store, rather than to node_modules/.pnpm.
+   * When enabled, node_modules contains only symlinks to a central virtual store, rather than to node_modules/.pnpm. Deprecated: pnpm 13 will not read this setting; use virtualStoreType: global instead. pnpm v12.28.0 warns when it is set.
    */
   enableGlobalVirtualStore?: boolean;
   /**
@@ -649,7 +658,7 @@ export interface PnpmWorkspaceSpecification {
    */
   autoInstallPeersFromHighestMatch?: boolean;
   /**
-   * When this setting is set to true, packages with peer dependencies will be deduplicated after peers resolution.
+   * When this setting is set to true, packages with peer dependencies will be deduplicated after peers resolution. Deprecated: pnpm 13 will not read this setting; pnpm v12.28.0 warns when it is set and names what to use instead.
    */
   dedupePeerDependents?: boolean;
   /**
@@ -773,7 +782,7 @@ export interface PnpmWorkspaceSpecification {
         };
       };
   /**
-   * Only use the side effects cache if present, do not create it for new packages. The older spelling of sideEffectsCache: { read: true, write: false }.
+   * Only use the side effects cache if present, do not create it for new packages. The older spelling of sideEffectsCache: { read: true, write: false }. Deprecated: pnpm 13 will not read this setting; use sideEffectsCache.read and sideEffectsCache.write instead. pnpm v12.28.0 warns when it is set.
    */
   sideEffectsCacheReadonly?: boolean;
   /**
@@ -1017,7 +1026,7 @@ export interface PnpmWorkspaceSpecification {
    */
   resolutionMode?: 'highest' | 'time-based' | 'lowest-direct';
   /**
-   * Set this to true if the registry that you are using returns the "time" field in the abbreviated metadata.
+   * Set this to true if the registry that you are using returns the "time" field in the abbreviated metadata. Deprecated: pnpm 13 will not read this setting; declare the registry in registries with supportsTimeField instead. pnpm v12.28.0 warns when it is set.
    */
   registrySupportsTimeField?: boolean;
   /**
@@ -1080,6 +1089,10 @@ export interface PnpmWorkspaceSpecification {
      * When false, pnpm change leaves private packages out of the packages it offers, and naming one on the command line fails. A private package can still be bumped as a dependent. Added in pnpm v12.23.0.
      */
     includePrivatePackages?: boolean;
+    /**
+     * pnpm version -r treats the private packages in this list as published: it checks the registry for their first release and stores their changelog sections according to versioning.changelog.storage. Added in pnpm v12.28.0.
+     */
+    publishedPrivatePackages?: string[];
     /**
      * Caps the bump that a release from the current checkout may apply, after dependent propagation and fixed-group resolution.
      */
@@ -1201,11 +1214,11 @@ export interface PnpmWorkspaceSpecification {
    */
   trustPolicyIgnoreAfter?: number;
   /**
-   * Controls the level of issues reported by `pnpm audit`. When set to 'low', all vulnerabilities are reported. When set to 'moderate', 'high', or 'critical', only vulnerabilities with that severity or higher are reported.
+   * Controls the level of issues reported by `pnpm audit`. When set to 'low', all vulnerabilities are reported. When set to 'moderate', 'high', or 'critical', only vulnerabilities with that severity or higher are reported. Deprecated: pnpm 13 will not read this setting; use audit.level instead. pnpm v12.28.0 warns when it is set.
    */
   auditLevel?: 'low' | 'moderate' | 'high' | 'critical';
   /**
-   * When enabled, peer dependency suffixes use version-only identifiers (`name@version`) instead of full dep paths, eliminating nested suffixes like `(foo@1.0.0(bar@2.0.0))`. This dramatically reduces the number of package instances in projects with many recursive peer dependencies.
+   * When enabled, peer dependency suffixes use version-only identifiers (`name@version`) instead of full dep paths, eliminating nested suffixes like `(foo@1.0.0(bar@2.0.0))`. This dramatically reduces the number of package instances in projects with many recursive peer dependencies. Deprecated: pnpm 13 will not read this setting; pnpm v12.28.0 warns when it is set and names what to use instead.
    */
   dedupePeers?: boolean;
   /**
@@ -1254,7 +1267,7 @@ export interface PnpmWorkspaceSpecification {
         [k: string]: string | undefined;
       };
   /**
-   * Defines named registry aliases that can be used as a prefix when installing packages, e.g. `pnpm add work:@corp/lib@^2.0.0` resolves `@corp/lib@^2.0.0` against the configured URL. Built-in aliases `gh:` (https://npm.pkg.github.com/) and `npmjs:` (https://registry.npmjs.org/) work without any configuration and can be overridden. An alias must start with a letter and contain only letters, digits, `.`, `_`, and `-`. Added in pnpm 11.1.0.
+   * Defines named registry aliases that can be used as a prefix when installing packages, e.g. `pnpm add work:@corp/lib@^2.0.0` resolves `@corp/lib@^2.0.0` against the configured URL. Built-in aliases `gh:` (https://npm.pkg.github.com/) and `npmjs:` (https://registry.npmjs.org/) work without any configuration and can be overridden. An alias must start with a letter and contain only letters, digits, `.`, `_`, and `-`. Added in pnpm 11.1.0. Deprecated: pnpm 13 will not read this setting; declare the registry in registries with a prefix instead. pnpm v12.28.0 warns when it is set.
    */
   namedRegistries?: {
     [k: string]: string | undefined;

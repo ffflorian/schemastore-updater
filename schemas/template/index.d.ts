@@ -914,7 +914,7 @@ export interface GeneratorJoin {
     /**
      * Indication whether null and empty strings should be removed from joining to prevent repetitive separators.
      */
-    removeEmptyValues?: boolean & string;
+    removeEmptyValues?: boolean;
     /**
      * All values to concatenate.
      */

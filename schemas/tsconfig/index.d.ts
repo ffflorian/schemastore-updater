@@ -3461,6 +3461,18 @@ export interface CompilerOptionsDefinition {
      * Ensure types are ordered stably and deterministically across compilations.
      */
     stableTypeOrdering?: boolean | null;
+    /**
+     * UNDOCUMENTED. Deduplicate packages with the same name and version. Requires TypeScript 7 or later.
+     */
+    deduplicatePackages?: boolean | null;
+    /**
+     * UNDOCUMENTED. Set the number of checkers per project. Defaults to 4, unless `singleThreaded` is set. Requires TypeScript 7 or later.
+     */
+    checkers?: number | null;
+    /**
+     * UNDOCUMENTED. Run in single threaded mode. Requires TypeScript 7 or later.
+     */
+    singleThreaded?: boolean | null;
     [k: string]: unknown | undefined;
   } | null;
   [k: string]: unknown | undefined;

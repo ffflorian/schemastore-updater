@@ -78,7 +78,7 @@ export interface JSONSchemaForNodemonConfig {
    */
   noUpdateNotifier?: boolean;
   /**
-   * arguments to pass to node if exec is "node"
+   * Arguments passed to Node.js when nodemon selects it by default or as the configured executable.
    */
   nodeArgs?: unknown[];
   /**

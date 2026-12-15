@@ -760,7 +760,7 @@ export interface HugoStaticSiteGeneratorConfigFileSchema {
      * Enable/disable picking the vendored module closest to the module using it
      * https://gohugo.io/hugo-modules/configuration/#module-configuration-top-level
      */
-    vendorClosest?: boolean & string;
+    vendorClosest?: boolean;
     /**
      * The proxy server to download the remote modules
      * https://gohugo.io/hugo-modules/configuration/#module-configuration-top-level
@@ -3118,7 +3118,7 @@ export interface MediaTypeSOptions {
      *
      * https://gohugo.io/templates/output-formats/#media-types
      */
-    suffix?: string & string[];
+    suffixes?: string[];
     [k: string]: unknown | undefined;
   };
   /**
@@ -3494,14 +3494,6 @@ export interface MediaTypeSOptions {
          * https://gohugo.io/templates/output-formats/#media-types
          */
         suffixes?: string[];
-        [k: string]: unknown | undefined;
-      }
-    | {
-        /**
-         *
-         * https://gohugo.io/templates/output-formats/#media-types
-         */
-        suffix?: string & string[];
         [k: string]: unknown | undefined;
       }
     | undefined;

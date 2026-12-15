@@ -73,6 +73,20 @@ export type MikroTikMCPConfiguration =
         coreTools?: string;
         appViews?: boolean;
         capabilityGating?: 'off' | 'annotate' | 'filter';
+        auth?: {
+          enabled?: boolean;
+          issuer?: string;
+          audience?: string;
+          jwksUri?: string;
+          hs256Secret?: string;
+          authorizationServer?: string;
+          resourceUrl?: string;
+          roleClaim?: string;
+          defaultRole?: 'viewer' | 'vpn-operator' | 'firewall-admin' | 'operator' | 'admin';
+          rateLimitMax?: number;
+          rateLimitWindowMs?: number;
+          [k: string]: unknown | undefined;
+        };
         [k: string]: unknown | undefined;
       };
       s3?: {
@@ -287,6 +301,32 @@ export type MikroTikMCPConfiguration =
        * Persistent network knowledge and memory settings.
        */
       memory?: {
+        engine?: {
+          profile?: 'mini' | 'mpnet' | 'bge' | 'english' | 'ollama' | 'openai';
+          toolProfile?: 'mini' | 'mpnet' | 'bge' | 'english' | 'ollama' | 'openai';
+          allowCloudMemory?: boolean;
+          allowCloudTools?: boolean;
+          mode?: 'lexical' | 'hybrid';
+          rerank?: boolean;
+          rerankLimit?: number;
+          workerLimit?: number;
+          ramMB?: number;
+          activityLimit?: number;
+          candidates?: number;
+          timeoutMs?: number;
+          minimumSimilarity?: number;
+          duplicateThreshold?: number;
+          idleSeconds?: number;
+          batchSize?: number;
+          diskMB?: number;
+          downloads?: boolean;
+          autoRecord?: boolean;
+          autoArchive?: boolean;
+          retentionDays?: number;
+          lessons?: boolean;
+          images?: boolean;
+          graphDepth?: number;
+        };
         enabled?: boolean;
         dbPath?: string;
         [k: string]: unknown | undefined;
