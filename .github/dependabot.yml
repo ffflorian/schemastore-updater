@@ -16,6 +16,7 @@ updates:
       semantic-release:
         patterns:
           - '@semantic-release/*'
+          - 'semantic-release'
       oxc:
         patterns:
           - oxfmt
