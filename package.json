@@ -17,7 +17,7 @@
     "conventional-changelog-conventionalcommits": "9.3.1",
     "eslint": "10.17.0",
     "eslint-plugin-perfectionist": "5.14.0",
-    "lefthook": "2.3.2",
+    "lefthook": "2.3.3",
     "oxfmt": "0.82.0",
     "oxlint": "1.97.0",
     "semantic-release": "26.0.2",
