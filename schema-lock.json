@@ -479,7 +479,7 @@
     "aiproj-1.13.json": {
       "generatedFile": "schemas/aiproj-1.13/index.d.ts",
       "generatedSha256": "7dd115e1130bd378b88dfc55dddad257fa2a78494b6968a3875b837f33bbe37f",
-      "published": false,
+      "published": true,
       "sourceSha256": "180edf099149b51e19cdca3f0ba5dc110844ba1f7b5da303c0d411e119974d96",
       "updatedAt": "2026-12-21T11:33:35.391Z"
     },
@@ -640,7 +640,7 @@
     "allstar-secret-scanning.json": {
       "generatedFile": "schemas/allstar-secret-scanning/index.d.ts",
       "generatedSha256": "5945098ed8ec1b6a03bcb1ab85fa7a01a636f4269804c94b79bddd84efd577cb",
-      "published": false,
+      "published": true,
       "sourceSha256": "05e4515877662a314f2ec47620bd25a259a596170993d2ab413771358ed329fc",
       "updatedAt": "2026-12-21T11:33:36.564Z"
     },
@@ -843,7 +843,7 @@
     "aurora-3.0.json": {
       "generatedFile": "schemas/aurora-3.0/index.d.ts",
       "generatedSha256": "cfe50cc214a0fc129767dbe1c8ef6968d2b9ec0b28b5f891d24fe6873ce453d3",
-      "published": false,
+      "published": true,
       "sourceSha256": "7490af9ab352effc22fe50b22a5ee93ac18cfe000617aa8fce73cb2f8f9c6703",
       "updatedAt": "2026-12-21T11:33:37.197Z"
     },
@@ -2327,7 +2327,7 @@
     "dutctl.json": {
       "generatedFile": "schemas/dutctl/index.d.ts",
       "generatedSha256": "986d5b0d3b5598e3eb6364c721792d6d140e030d52c6751b599cedfb0631f85e",
-      "published": false,
+      "published": true,
       "sourceSha256": "7b9e23af748c29481c078b92160c3daf67b78b750c50af1f55aeeb0ac83beb73",
       "updatedAt": "2026-12-21T11:33:39.690Z"
     },
@@ -5106,7 +5106,7 @@
     "partial-coverage.json": {
       "generatedFile": "schemas/partial-coverage/index.d.ts",
       "generatedSha256": "c5346ee492e59f7bbf04b6ebf2994e81012db86effe248c43586bcd6cd8f3e62",
-      "published": false,
+      "published": true,
       "sourceSha256": "05050d77a6e0f1cc5a59d88541631a5436c9e0d09ecbfb53a18854fc470260c3",
       "updatedAt": "2026-12-21T11:33:45.349Z"
     },
@@ -5134,7 +5134,7 @@
     "partial-flit.json": {
       "generatedFile": "schemas/partial-flit/index.d.ts",
       "generatedSha256": "8f7a3499878b2cefcdb163d666cb53eccc642692c535dada35239fd9153e0916",
-      "published": false,
+      "published": true,
       "sourceSha256": "3e1333c364d582d0b182912be4c926d68a4ba78215cf579606881798550e7ba8",
       "updatedAt": "2026-12-21T11:33:45.496Z"
     },
