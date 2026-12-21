@@ -1309,20 +1309,15 @@ export interface PnpmWorkspaceSpecification {
   /**
    * What each dependency may do, keyed by package. The keys have the same forms as the keys of allowBuilds. false records a denial, so the package is not offered for approval again. pnpm approve writes these entries. Added in pnpm v12.11.0.
    */
-  permissions?: {
-    [k: string]:
-      | {
-          /**
-           * The package may run its build scripts. Outranks the package's allowBuilds entry.
-           */
-          build?: boolean | string;
-          /**
-           * pnpm may link the agent skills the package ships into the project's agent skill directories. true links every skill the package ships, false links none, and a list of skill names links exactly those. A skill outside the list is not offered for approval again. The list form was added in pnpm v12.18.0.
-           */
-          skills?: boolean | string | string[];
-        }
-      | undefined;
-  };
+  permissions?:
+    | PermissionRules
+    | {
+        /**
+         * How pnpm handles selectors in permissions or allowBuilds that match no dependency during a full workspace resolution. warn (the default) reports them; both warn and ignore keep the permissions for future installs.
+         */
+        unused?: 'warn' | 'ignore';
+        rules?: PermissionRules;
+      };
   /**
    * Agent skills that approved dependencies ship. Added in pnpm v12.11.0.
    */
@@ -1412,4 +1407,23 @@ export interface PackageConfig {
    */
   savePrefix?: '^' | '~' | '' | '=';
   [k: string]: unknown | undefined;
+}
+/**
+ * What each dependency may do, keyed by package. The keys have the same forms as the keys of allowBuilds.
+ */
+export interface PermissionRules {
+  [k: string]: PermissionRule | undefined;
+}
+/**
+ * The capabilities a dependency is allowed to use.
+ */
+export interface PermissionRule {
+  /**
+   * The package may run its build scripts. Outranks the package's allowBuilds entry.
+   */
+  build?: boolean | string;
+  /**
+   * pnpm may link the agent skills the package ships into the project's agent skill directories. true links every skill the package ships, false links none, and a list of skill names links exactly those. A skill outside the list is not offered for approval again. The list form was added in pnpm v12.18.0.
+   */
+  skills?: boolean | string | string[];
 }

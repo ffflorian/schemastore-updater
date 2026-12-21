@@ -9,6 +9,14 @@ export interface SetuptoolsScmConfigurationInPyprojectToml {
    */
   root?: string;
   /**
+   * Search the parent directories for the SCM root when it is not found in `root`. Useful when `pyproject.toml` is in a subdirectory of the repository.
+   */
+  search_parent_directories?: boolean;
+  /**
+   * The distribution name, used to look up overrides such as `SETUPTOOLS_SCM_PRETEND_VERSION_FOR_${DIST_NAME}`. Read from the project metadata when unset.
+   */
+  dist_name?: string;
+  /**
    * An entrypoint name; configures how the local version number is constructed.
    */
   version_scheme?: string;
@@ -33,6 +41,11 @@ export interface SetuptoolsScmConfigurationInPyprojectToml {
    * Create a version file relative to the scm root; deprecated in favor of use `version_file` instead.
    */
   write_to?: string;
+  /**
+   * @deprecated
+   * A new-style format string for the file created by `write_to`; deprecated in favor of `version_file_template`.
+   */
+  write_to_template?: string;
   /**
    * A file/directory from which the root can be resolved. Typically called by a script or module that is not in the root of the repository to point `setuptools_scm` at the root of the repository by supplying `__file__`.
    */

@@ -1,5 +1,6 @@
 /* eslint-disable */
 
+export type StringOrStringArray = string | string[];
 /**
  * @minItems 2
  * @maxItems 2
@@ -41,9 +42,9 @@ export interface HttpsJsonSchemastoreOrgNycrcJson {
    */
   cwd?: string;
   /**
-   * List of files to exclude for coverage.
+   * Glob pattern or list of patterns to exclude from coverage.
    */
-  exclude?: string[];
+  exclude?: StringOrStringArray;
   /**
    * Perform exclude logic after source-map remapping.
    */
@@ -53,17 +54,17 @@ export interface HttpsJsonSchemastoreOrgNycrcJson {
    */
   'exclude-node-modules'?: boolean;
   /**
-   * List of extensions that nyc should attempt to handle in addition to .js
+   * Extension or list of extensions that nyc should handle in addition to .js.
    */
-  extension?: string | string[];
+  extension?: StringOrStringArray;
   /**
    * Minimum percentage of functions that must be covered.
    */
   functions?: number;
   /**
-   * List of files to include for coverage.
+   * Glob pattern or list of patterns to include for coverage.
    */
-  include?: string[];
+  include?: StringOrStringArray;
   /**
    * Whether nyc should handle code instrumentation.
    */
@@ -89,9 +90,9 @@ export interface HttpsJsonSchemastoreOrgNycrcJson {
    */
   reporter?: string | string[];
   /**
-   * List of additional modules that nyc should require in its subprocess.
+   * Module or list of modules that nyc should require in its subprocess.
    */
-  require?: string[];
+  require?: StringOrStringArray;
   /**
    * Display the tree of spawned processes.
    */

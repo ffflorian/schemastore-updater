@@ -29,6 +29,10 @@ export interface Changelog {
    */
   header?: string | null;
   /**
+   * Marker written after a header that uses template variables, so that `--prepend` can remove the previously rendered header. Set to an empty string to disable the marker.
+   */
+  header_marker?: string;
+  /**
    * Body template rendered for each release.
    */
   body?: string;
@@ -44,6 +48,10 @@ export interface Changelog {
    * Whether to render the body template even if there are no releases to process.
    */
   render_always?: boolean;
+  /**
+   * Whether to pass the rendered changelog through a Markdown formatter. Only takes effect when the output is Markdown (stdout or a `.md` file).
+   */
+  format?: boolean;
   /**
    * Regex-based processors applied after changelog rendering.
    */
@@ -134,6 +142,10 @@ export interface Git {
    * Rust regex pattern for tags to count.
    */
   count_tags?: string | null;
+  /**
+   * Maximum number of tags used for generating the changelog. `0` means no limit.
+   */
+  limit_tags?: number | null;
   /**
    * Whether to include only tags that belong to the current branch.
    */
@@ -252,6 +264,10 @@ export interface Remote {
    * API URL for the remote.
    */
   api_url?: string | null;
+  /**
+   * HTTP request timeout for remote metadata fetches, as a human-readable duration such as `60s`.
+   */
+  http_timeout?: string;
   /**
    * Whether to use the platform native certificate store.
    */

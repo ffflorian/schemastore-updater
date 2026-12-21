@@ -10,11 +10,11 @@ export interface OrgConfig {
   /**
    * Which action to take. Default log; other options include issue.
    */
-  action: string;
+  action?: string;
   /**
    * Set of RuleGroups to employ during checks. Evaluated in order.
    */
-  groups: RuleGroup[];
+  groups?: RuleGroup[];
   baseConfig?: BaseConfig;
 }
 export interface RuleGroup {

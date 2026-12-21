@@ -9,6 +9,10 @@ export type BareURLs = LintLevel | DetailedLint;
  */
 export type LintLevel = 'forbid' | 'deny' | 'warn' | 'allow';
 /**
+ * detects footnote references with no associated definition.
+ */
+export type BrokenFootnote = LintLevel | DetailedLint;
+/**
  * failures in resolving intra-doc link targets.
  */
 export type BrokenIntraDocLinks = LintLevel | DetailedLint;
@@ -49,16 +53,21 @@ export type RedundantExplicitLinks = LintLevel | DetailedLint;
  */
 export type UnescapedBackticks = LintLevel | DetailedLint;
 /**
+ * detects unused footnote definitions.
+ */
+export type UnusedFootnoteDefinition = LintLevel | DetailedLint;
+/**
  * The group of all rustdoc lints (`#![allow(rustdoc::all)]`).
  */
 export type All = LintLevel | DetailedLint;
-export type Lint = (LintLevel | DetailedLint) | undefined;
+export type Lint = LintLevel | DetailedLint;
 
 /**
  * Lint settings for rustdoc individual lints and the `all` lint.
  */
 export interface RustdocLints {
   bare_urls?: BareURLs;
+  broken_footnote?: BrokenFootnote;
   broken_intra_doc_links?: BrokenIntraDocLinks;
   invalid_codeblock_attributes?: InvalidCodeblockAttributes;
   invalid_html_tags?: InvalidHTMLTags;
@@ -69,8 +78,25 @@ export interface RustdocLints {
   private_intra_doc_links?: PrivateIntraDocLinks;
   redundant_explicit_links?: RedundantExplicitLinks;
   unescaped_backticks?: UnescapedBackticks;
+  unused_footnote_definition?: UnusedFootnoteDefinition;
   all?: All;
-  [k: string]: Lint | undefined;
+  [k: string]:
+    | Lint
+    | BareURLs
+    | BrokenFootnote
+    | BrokenIntraDocLinks
+    | InvalidCodeblockAttributes
+    | InvalidHTMLTags
+    | InvalidRustCodeblocks
+    | MissingCrateLevelDocs
+    | MissingDocCodeExamples
+    | PrivateDocTests
+    | PrivateIntraDocLinks
+    | RedundantExplicitLinks
+    | UnescapedBackticks
+    | UnusedFootnoteDefinition
+    | All
+    | undefined;
 }
 export interface DetailedLint {
   level?: LintLevel;

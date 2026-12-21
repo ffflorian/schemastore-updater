@@ -1,5 +1,14 @@
 /* eslint-disable */
 
+/**
+ * The plugin module name, path, or inline plugin object.
+ */
+export type PluginSource =
+  | string
+  | {
+      [k: string]: unknown | undefined;
+    };
+
 export interface SemanticReleaseSchema {
   $schema?: string;
   /**
@@ -23,7 +32,13 @@ export interface SemanticReleaseSchema {
    */
   plugins?: (
     | string
-    | unknown[]
+    | [PluginSource]
+    | [
+        PluginSource,
+        {
+          [k: string]: unknown | undefined;
+        } | null
+      ]
     | {
         path: string;
         [k: string]: unknown | undefined;

@@ -29,6 +29,14 @@ export type ToolbarMode = 'auto' | 'developer' | 'viewer' | 'minimal';
  */
 export type ShowSidebarNavigation = boolean;
 /**
+ * When true, hides the built-in controls for exporting data from components that support it: - Hides the CSV download button for st.dataframe, st.data_editor, and chart table views.
+ */
+export type DisableDataExport = boolean;
+/**
+ * Controls whether to show external help links (Google, ChatGPT) in error displays. "auto" shows them only on localhost.
+ */
+export type ShowErrorLinks = 'auto' | true | false;
+/**
  * Allows you to type a variable or string by itself in a single line of Python code to write it to the app.
  */
 export type MagicEnabled = boolean;
@@ -44,6 +52,22 @@ export type EnforceSerializableSessionState = boolean;
  * Controls how 'options' widgets (radio, selectbox, multiselect) coerce Enum members. This is particularly useful when Enum classes are redefined during script reruns. 'off' disables coercion completely, 'nameOnly' allows coercion when member names match, and 'nameAndValue' requires both member names and values to match for coercion.
  */
 export type EnumCoercion = 'off' | 'nameOnly' | 'nameAndValue';
+/**
+ * Multiplier applied to a cached function's ttl to set the hard-expiration bound for refresh_mode="background". Must be greater than 1.
+ */
+export type CacheBackgroundRefreshTTLMultiplier = number;
+/**
+ * Escape hatch for an app whose @st.cache_data / @st.cache_resource cache returns the wrong value for a large pandas, polars, or numpy object.
+ */
+export type CacheHashSeed = number;
+/**
+ * Default time to live, in seconds, for st.connection when its ttl argument is omitted entirely.
+ */
+export type ConnectionDefaultTTL = number;
+/**
+ * Maximum number of parallel fragment worker threads per script run.
+ */
+export type ParallelMaxWorkers = number;
 /**
  * List of directories to watch for changes. By default, Streamlit watches files in the current working directory and its subdirectories. Use this option to specify additional directories to watch. Paths must be absolute.
  */
@@ -124,6 +148,50 @@ export type SSLCertificateFile = string;
  * Cryptographic key file for connecting via HTTPS. Must be set at the same time as 'server.sslCertFile'. DO NOT USE THIS OPTION IN A PRODUCTION ENVIRONMENT. It has not gone through security audits or performance tests. For the production environment, we recommend performing SSL termination by the load balancer or the reverse proxy.
  */
 export type SSLKeyFile = string;
+/**
+ * Maximum number of agent API sessions the server holds at once.
+ */
+export type AgentMaxSessions = number;
+/**
+ * Maximum number of rows an agent API response includes inline in the `data.preview` of a table or chart: `st.dataframe`, `st.data_editor`, `st.table`, and Vega-Lite charts (`st.altair_chart`, `st.vega_lite_chart`, and built-in charts such as `st.line_chart`).
+ */
+export type AgentPreviewRows = number;
+/**
+ * TTL in seconds for idle agent API sessions.
+ */
+export type AgentSessionTTL = number;
+/**
+ * Maximum number of seconds an agent API request waits for the app to finish running, including any reruns it triggers, before returning `wait_timed_out`.
+ */
+export type AgentWaitTimeout = number;
+/**
+ * Allow-list of hostnames for incoming WebSocket connections. Use it to protect against DNS rebinding attacks. Supports a leading "*." for subdomains, or "*" for any host.
+ */
+export type AllowedHosts = string[];
+/**
+ * Enable the agent API, which lets a non-browser client drive the app over HTTP at `/_stcore/agent/interact`, or as a remote MCP server at `/_stcore/agent/mcp`.
+ */
+export type EnableAgentAPI = boolean;
+/**
+ * If True, Streamlit will use a recursive object graph traversal to calculate memory usage statistics for the /_stcore/metrics endpoint.
+ */
+export type EnableExpensiveMemoryStats = boolean;
+/**
+ * Maximum combined serialized size of all in-memory @st.cache_data entries across functions and sessions. Use a string such as "2gb" or "500mb"; 0 disables the limit.
+ */
+export type MaxCacheDataSize = string | 0;
+/**
+ * The interval (in seconds) at which the server pings the client to keep the websocket connection alive.
+ */
+export type WebsocketPingInterval = number;
+/**
+ * Whether to add the Partitioned attribute to the cookie Streamlit uses for Cross-Site Request Forgery (XSRF) protection.
+ */
+export type XSRFCookiePartitioned = boolean;
+/**
+ * Controls the SameSite attribute of the cookie Streamlit uses for Cross-Site Request Forgery (XSRF) protection.
+ */
+export type XSRFCookieSameSite = 'lax' | 'strict' | 'none';
 /**
  * Address to connect to when opening browser
  */
@@ -250,6 +318,9 @@ export type ShowWidgetBorder = boolean;
  * Whether to show a vertical separator between the sidebar and the main content area
  */
 export type ShowSidebarBorder = boolean;
+/**
+ * A CSS color: a hex string such as "#ff4b4b", an rgb() or hsl() string, or a color name
+ */
 export type Color = string;
 /**
  * An array of colors to use for categorical chart data in Plotly, Altair, and Vega-Lite charts
@@ -284,6 +355,22 @@ export type HeadingFontWeights1 =
   | [FontWeight, FontWeight, FontWeight, FontWeight]
   | [FontWeight, FontWeight, FontWeight, FontWeight, FontWeight]
   | [FontWeight, FontWeight, FontWeight, FontWeight, FontWeight, FontWeight];
+/**
+ * The gap under the header to the first widget in the main content area or sidebar. Use a quoted string in rem or px, for example "1rem" or "16px".
+ */
+export type PaddingTop = string;
+/**
+ * The aesthetic bottom inset after the last widget in the main content area or sidebar. Use a quoted string in rem or px, for example "1rem" or "16px".
+ */
+export type PaddingBottom = string;
+/**
+ * An array of ten colors to use for sequential or continuous chart data.
+ */
+export type ChartSequentialColors1 = Color[];
+/**
+ * An array of ten colors to use for diverging chart data.
+ */
+export type ChartDivergingColors = Color[];
 /**
  * An entry can be a path to a TOML file or directory path where Kubernetes style secrets are saved. Order is important, import is first to last, so secrets in later files will take precedence over earlier ones.
  */
@@ -327,6 +414,8 @@ export interface Client {
   showErrorDetails?: ShowErrorDetails;
   toolbarMode?: ToolbarMode;
   showSidebarNavigation?: ShowSidebarNavigation;
+  disableDataExport?: DisableDataExport;
+  showErrorLinks?: ShowErrorLinks;
   [k: string]: unknown | undefined;
 }
 /**
@@ -337,6 +426,10 @@ export interface Runner {
   fastReruns?: FastReruns;
   enforceSerializableSessionState?: EnforceSerializableSessionState;
   enumCoercion?: EnumCoercion;
+  cacheBackgroundRefreshTTLMultiplier?: CacheBackgroundRefreshTTLMultiplier;
+  cacheHashSeed?: CacheHashSeed;
+  connectionDefaultTTL?: ConnectionDefaultTTL;
+  parallelMaxWorkers?: ParallelMaxWorkers;
   [k: string]: unknown | undefined;
 }
 /**
@@ -363,7 +456,25 @@ export interface Server {
   disconnectedSessionTTL?: DisconnectedSessionTTL;
   sslCertFile?: SSLCertificateFile;
   sslKeyFile?: SSLKeyFile;
+  agentMaxSessions?: AgentMaxSessions;
+  agentPreviewRows?: AgentPreviewRows;
+  agentSessionTTL?: AgentSessionTTL;
+  agentWaitTimeout?: AgentWaitTimeout;
+  allowedHosts?: AllowedHosts;
+  enableAgentApi?: EnableAgentAPI;
+  enableExpensiveMemoryStats?: EnableExpensiveMemoryStats;
+  maxCacheDataSize?: MaxCacheDataSize;
+  trustedUserHeaders?: TrustedUserHeaders;
+  websocketPingInterval?: WebsocketPingInterval;
+  xsrfCookiePartitioned?: XSRFCookiePartitioned;
+  xsrfCookieSameSite?: XSRFCookieSameSite;
   [k: string]: unknown | undefined;
+}
+/**
+ * HTTP headers to embed in st.user. Maps each header name to the st.user key to store its value under.
+ */
+export interface TrustedUserHeaders {
+  [k: string]: string | undefined;
 }
 /**
  * Browser configuration options for Streamlit
@@ -414,6 +525,36 @@ export interface Theme {
   chartCategoricalColors?: ChartCategoricalColors;
   chartSequentialColors?: ChartSequentialColors;
   sidebar?: ThemeSidebar;
+  redColor?: Color;
+  orangeColor?: Color;
+  yellowColor?: Color;
+  blueColor?: Color;
+  greenColor?: Color;
+  violetColor?: Color;
+  grayColor?: Color;
+  redBackgroundColor?: Color;
+  orangeBackgroundColor?: Color;
+  yellowBackgroundColor?: Color;
+  blueBackgroundColor?: Color;
+  greenBackgroundColor?: Color;
+  violetBackgroundColor?: Color;
+  grayBackgroundColor?: Color;
+  redTextColor?: Color;
+  orangeTextColor?: Color;
+  yellowTextColor?: Color;
+  blueTextColor?: Color;
+  greenTextColor?: Color;
+  violetTextColor?: Color;
+  grayTextColor?: Color;
+  codeTextColor?: Color;
+  metricValueFontSize?: FontSize;
+  metricValueFontWeight?: FontWeight;
+  paddingTop?: PaddingTop;
+  paddingBottom?: PaddingBottom;
+  dataframeHeaderTextColor?: Color;
+  chartDivergingColors?: ChartDivergingColors;
+  light?: Light;
+  dark?: Dark;
   [k: string]: unknown | undefined;
 }
 export interface FontFace {
@@ -462,6 +603,145 @@ export interface ThemeSidebar {
   dataframeBorderColor?: Color;
   dataframeHeaderBackgroundColor?: Color;
   showWidgetBorder?: ShowWidgetBorder;
+  redColor?: Color;
+  orangeColor?: Color;
+  yellowColor?: Color;
+  blueColor?: Color;
+  greenColor?: Color;
+  violetColor?: Color;
+  grayColor?: Color;
+  redBackgroundColor?: Color;
+  orangeBackgroundColor?: Color;
+  yellowBackgroundColor?: Color;
+  blueBackgroundColor?: Color;
+  greenBackgroundColor?: Color;
+  violetBackgroundColor?: Color;
+  grayBackgroundColor?: Color;
+  redTextColor?: Color;
+  orangeTextColor?: Color;
+  yellowTextColor?: Color;
+  blueTextColor?: Color;
+  greenTextColor?: Color;
+  violetTextColor?: Color;
+  grayTextColor?: Color;
+  codeTextColor?: Color;
+  codeFontWeight?: FontWeight;
+  paddingTop?: PaddingTop;
+  paddingBottom?: PaddingBottom;
+  dataframeHeaderTextColor?: Color;
+  chartCategoricalColors?: ChartCategoricalColors;
+  chartSequentialColors?: ChartSequentialColors1;
+  chartDivergingColors?: ChartDivergingColors;
+  [k: string]: unknown | undefined;
+}
+/**
+ * Theme options for light mode
+ */
+export interface Light {
+  primaryColor?: Color;
+  backgroundColor?: Color;
+  secondaryBackgroundColor?: Color;
+  textColor?: Color;
+  linkColor?: Color;
+  linkUnderline?: LinkUnderline;
+  codeBackgroundColor?: Color;
+  font?: Font;
+  headingFont?: HeadingFont;
+  headingFontSizes?: HeadingFontSizes;
+  headingFontWeights?: HeadingFontWeights;
+  codeFont?: CodeFont;
+  codeFontSize?: FontSize;
+  codeFontWeight?: FontWeight;
+  baseRadius?: BaseRadius;
+  buttonRadius?: ButtonRadius;
+  borderColor?: Color;
+  dataframeBorderColor?: Color;
+  dataframeHeaderBackgroundColor?: Color;
+  showWidgetBorder?: ShowWidgetBorder;
+  chartCategoricalColors?: ChartCategoricalColors;
+  chartSequentialColors?: ChartSequentialColors;
+  sidebar?: ThemeSidebar;
+  redColor?: Color;
+  orangeColor?: Color;
+  yellowColor?: Color;
+  blueColor?: Color;
+  greenColor?: Color;
+  violetColor?: Color;
+  grayColor?: Color;
+  redBackgroundColor?: Color;
+  orangeBackgroundColor?: Color;
+  yellowBackgroundColor?: Color;
+  blueBackgroundColor?: Color;
+  greenBackgroundColor?: Color;
+  violetBackgroundColor?: Color;
+  grayBackgroundColor?: Color;
+  redTextColor?: Color;
+  orangeTextColor?: Color;
+  yellowTextColor?: Color;
+  blueTextColor?: Color;
+  greenTextColor?: Color;
+  violetTextColor?: Color;
+  grayTextColor?: Color;
+  codeTextColor?: Color;
+  paddingTop?: PaddingTop;
+  paddingBottom?: PaddingBottom;
+  dataframeHeaderTextColor?: Color;
+  chartDivergingColors?: ChartDivergingColors;
+  [k: string]: unknown | undefined;
+}
+/**
+ * Theme options for dark mode
+ */
+export interface Dark {
+  primaryColor?: Color;
+  backgroundColor?: Color;
+  secondaryBackgroundColor?: Color;
+  textColor?: Color;
+  linkColor?: Color;
+  linkUnderline?: LinkUnderline;
+  codeBackgroundColor?: Color;
+  font?: Font;
+  headingFont?: HeadingFont;
+  headingFontSizes?: HeadingFontSizes;
+  headingFontWeights?: HeadingFontWeights;
+  codeFont?: CodeFont;
+  codeFontSize?: FontSize;
+  codeFontWeight?: FontWeight;
+  baseRadius?: BaseRadius;
+  buttonRadius?: ButtonRadius;
+  borderColor?: Color;
+  dataframeBorderColor?: Color;
+  dataframeHeaderBackgroundColor?: Color;
+  showWidgetBorder?: ShowWidgetBorder;
+  chartCategoricalColors?: ChartCategoricalColors;
+  chartSequentialColors?: ChartSequentialColors;
+  sidebar?: ThemeSidebar;
+  redColor?: Color;
+  orangeColor?: Color;
+  yellowColor?: Color;
+  blueColor?: Color;
+  greenColor?: Color;
+  violetColor?: Color;
+  grayColor?: Color;
+  redBackgroundColor?: Color;
+  orangeBackgroundColor?: Color;
+  yellowBackgroundColor?: Color;
+  blueBackgroundColor?: Color;
+  greenBackgroundColor?: Color;
+  violetBackgroundColor?: Color;
+  grayBackgroundColor?: Color;
+  redTextColor?: Color;
+  orangeTextColor?: Color;
+  yellowTextColor?: Color;
+  blueTextColor?: Color;
+  greenTextColor?: Color;
+  violetTextColor?: Color;
+  grayTextColor?: Color;
+  codeTextColor?: Color;
+  paddingTop?: PaddingTop;
+  paddingBottom?: PaddingBottom;
+  dataframeHeaderTextColor?: Color;
+  chartDivergingColors?: ChartDivergingColors;
   [k: string]: unknown | undefined;
 }
 /**

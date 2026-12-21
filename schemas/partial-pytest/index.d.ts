@@ -468,7 +468,7 @@ export interface ConfigOptionsPytest {
   /**
    * How many sessions should we keep the tmp_path directories, according to tmp_path_retention_policy.
    */
-  tmp_path_retention_count?: string;
+  tmp_path_retention_count?: string | number;
   /**
    * Controls which directories created by the tmp_path fixture are kept around, based on test outcome.
    */
@@ -488,7 +488,7 @@ export interface ConfigOptionsPytest {
   /**
    * Set a verbosity level specifically for assertion related output, overriding the application wide level.
    */
-  verbosity_assertions?: string | 'auto';
+  verbosity_assertions?: string | number | 'auto';
   /**
    * Set the verbosity level specifically for passed subtests. A value of 1 or higher will show output for passed subtests (failed subtests are always reported). Passed subtests output can be suppressed with the value 0, which overwrites the -v command-line option.
    */

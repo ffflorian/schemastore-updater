@@ -1,6 +1,10 @@
 /* eslint-disable */
 
 /**
+ * Method for sharding.
+ */
+export type Sharding = 'round-robin' | 'slice';
+/**
  * Choice of tool to use to run tests.
  */
 export type TestTool = 'cargo' | 'nextest';
@@ -20,6 +24,10 @@ export interface CargoMutantsConfig {
    */
   additional_cargo_test_args?: string[];
   /**
+   * Activate all features.
+   */
+  all_features?: boolean | null;
+  /**
    * Build timeout multiplier, relative to the baseline 'cargo build'.
    */
   build_timeout_multiplier?: number | null;
@@ -27,6 +35,10 @@ export interface CargoMutantsConfig {
    * Pass `--cap-lints` to rustc.
    */
   cap_lints?: boolean;
+  /**
+   * Copy the /target directory to build directories.
+   */
+  copy_target?: boolean | null;
   /**
    * Copy `.git` and other VCS directories to the build directory.
    */
@@ -52,9 +64,21 @@ export interface CargoMutantsConfig {
    */
   exclude_re?: string[];
   /**
+   * Space or comma separated list of features to activate.
+   */
+  features?: string[];
+  /**
+   * When copying the tree, exclude patterns in `.gitignore`.
+   */
+  gitignore?: boolean | null;
+  /**
    * Minimum test timeout, in seconds, as a floor on the autoset value.
    */
   minimum_test_timeout?: number | null;
+  /**
+   * Do not activate the `default` feature.
+   */
+  no_default_features?: boolean | null;
   /**
    * Output directory.
    */
@@ -63,6 +87,10 @@ export interface CargoMutantsConfig {
    * Cargo profile.
    */
   profile?: string | null;
+  /**
+   * Sharding method to use when running with --shards.
+   */
+  sharding?: Sharding | null;
   /**
    * Skip calls to functions or methods with these names.
    *

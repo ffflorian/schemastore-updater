@@ -1124,7 +1124,7 @@ export interface KramdownOptions {
    * Enable/disable inlining of the footnote backlink
    * https://kramdown.gettalong.org/converter/html.html
    */
-  footnote_backlink_inline?: boolean & string;
+  footnote_backlink_inline?: boolean;
   /**
    * The number of the first footnote
    * https://kramdown.gettalong.org/converter/html.html

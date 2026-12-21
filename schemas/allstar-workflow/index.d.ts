@@ -39,11 +39,11 @@ export type DisableRepoOverride = boolean;
 export type BaseConfig = string;
 
 export interface OrgConfig {
-  optConfig: OrgOptConfig;
+  optConfig?: OrgOptConfig;
   /**
    * Which action to take. Default log; other options include issue.
    */
-  action: string;
+  action?: string;
   /**
    * Comma-separated branch list to scan for dangerous workflows. Empty scans all branches. The string default will be replaced with the git default branch. Must use refs/remotes/origin/branch_name format.
    */

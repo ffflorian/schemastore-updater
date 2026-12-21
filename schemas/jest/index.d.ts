@@ -196,9 +196,10 @@ export interface HttpsJsonSchemastoreOrgJestJson {
    */
   prettierPath?: string | null;
   /**
-   * Jest will run tests in all of these specified projects at the same time.
+   * Paths, glob patterns, or inline configurations for projects that Jest runs together.
+   * https://jestjs.io/docs/configuration#projects-arraystring--projectconfig
    */
-  projects?: string[];
+  projects?: (string | HttpsJsonSchemastoreOrgJestJson)[];
   /**
    * Whether to randomize the order of the tests in a file.
    */
@@ -311,9 +312,10 @@ export interface HttpsJsonSchemastoreOrgJestJson {
    */
   testPathIgnorePatterns?: string[];
   /**
-   * The pattern or patterns Jest uses to detect test files.
+   * The regular expression or list of regular expressions Jest uses to detect test files.
+   * https://jestjs.io/docs/configuration#testregex-string--arraystring
    */
-  testRegex?: string;
+  testRegex?: string | string[];
   /**
    * Use a custom results processor.
    */

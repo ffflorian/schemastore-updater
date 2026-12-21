@@ -3,7 +3,7 @@
 /**
  * YAML prompt files used with GitHub Models (.prompt.yml / .prompt.yaml)
  */
-export interface GitHubModelsPromptFile {
+export type GitHubModelsPromptFile = {
   /**
    * Human-readable name of the prompt
    */
@@ -20,11 +20,28 @@ export interface GitHubModelsPromptFile {
    * Model parameters such as temperature
    */
   modelParameters?: {
+    /**
+     * Sampling temperature
+     */
     temperature?: number;
-    top_p?: number;
-    max_tokens?: number;
+    /**
+     * Nucleus sampling probability
+     */
+    topP?: number;
+    /**
+     * Maximum number of tokens to generate
+     */
+    maxTokens?: number;
     [k: string]: unknown | undefined;
   };
+  /**
+   * Format of the model response. json_schema requires jsonSchema.
+   */
+  responseFormat?: 'text' | 'json_object' | 'json_schema';
+  /**
+   * JSON schema for the response, written as a JSON string (for example with a YAML block scalar). Used when responseFormat is json_schema.
+   */
+  jsonSchema?: string;
   /**
    * Prompt templates with simple {{variable}} placeholders
    *
@@ -68,7 +85,37 @@ export interface GitHubModelsPromptFile {
       equals?: string;
       [k: string]: unknown | undefined;
     };
+    /**
+     * Evaluator that asks a model to grade the response
+     */
+    llm?: {
+      /**
+       * Model that grades the response
+       */
+      modelId: string;
+      /**
+       * Grading prompt; can use {{input}}, {{expected}} and {{completion}}
+       */
+      prompt: string;
+      /**
+       * Possible grades and their scores
+       */
+      choices: {
+        choice: string;
+        score: number;
+        [k: string]: unknown | undefined;
+      }[];
+      /**
+       * System prompt for the grading model
+       */
+      systemPrompt?: string;
+      [k: string]: unknown | undefined;
+    };
+    /**
+     * Built-in evaluator to use
+     */
+    uses?: string;
     [k: string]: unknown | undefined;
   }[];
   [k: string]: unknown | undefined;
-}
+};

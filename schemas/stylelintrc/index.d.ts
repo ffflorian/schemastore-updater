@@ -77,7 +77,7 @@ export interface JSONSchemaForTheStylelintConfigurationFiles {
     /**
      * A glob or array of globs that specify which files the configuration should be applied to
      */
-    files?: string | SimpleArrayStringRule;
+    files: string | string[];
     /**
      * A description of the override's purpose
      */
@@ -235,11 +235,31 @@ export interface LanguageOptions {
 }
 export interface AtRule {
   /**
+   * Specify a list of allowed at-rules
+   * https://stylelint.io/user-guide/rules/at-rule-allowed-list/
+   */
+  'at-rule-allowed-list'?: null | string | (string | SimpleArrayStringRule | CoreRule)[];
+  /**
    * Specify a blacklist of disallowed at-rules
    */
   'at-rule-blacklist'?:
     | (null | string)
     | [([] | {}) | SimpleArrayStringRule | CoreRule, ...(([] | {}) | SimpleArrayStringRule | CoreRule)[]];
+  /**
+   * Disallow unknown at-rule descriptors
+   * https://stylelint.io/user-guide/rules/at-rule-descriptor-no-unknown/
+   */
+  'at-rule-descriptor-no-unknown'?: null | boolean | [boolean | CoreRule, boolean | CoreRule];
+  /**
+   * Disallow unknown values for descriptors within at-rules
+   * https://stylelint.io/user-guide/rules/at-rule-descriptor-value-no-unknown/
+   */
+  'at-rule-descriptor-value-no-unknown'?: null | boolean | [boolean | CoreRule, boolean | CoreRule];
+  /**
+   * Specify a list of disallowed at-rules
+   * https://stylelint.io/user-guide/rules/at-rule-disallowed-list/
+   */
+  'at-rule-disallowed-list'?: null | string | (string | SimpleArrayStringRule | CoreRule)[];
   /**
    * Require or disallow an empty line before at-rules
    */
@@ -365,6 +385,11 @@ export interface AtRule {
     | ('always' | 'always-single-line' | [])
     | [('always' | 'always-single-line' | {}) | CoreRule, ('always' | 'always-single-line' | {}) | CoreRule];
   /**
+   * Disallow deprecated at-rules
+   * https://stylelint.io/user-guide/rules/at-rule-no-deprecated/
+   */
+  'at-rule-no-deprecated'?: null | boolean | [boolean | CoreRule, boolean | CoreRule];
+  /**
    * Disallow unknown at-rules
    */
   'at-rule-no-unknown'?:
@@ -390,6 +415,26 @@ export interface AtRule {
    * Disallow vendor prefixes for at-rules
    */
   'at-rule-no-vendor-prefix'?: null | boolean | [boolean | CoreRule, boolean | CoreRule];
+  /**
+   * Disallow invalid preludes for at-rules
+   * https://stylelint.io/user-guide/rules/at-rule-prelude-no-invalid/
+   */
+  'at-rule-prelude-no-invalid'?: null | boolean | [boolean | CoreRule, boolean | CoreRule];
+  /**
+   * Specify a list of required properties (or descriptors) for an at-rule
+   * https://stylelint.io/user-guide/rules/at-rule-property-required-list/
+   */
+  'at-rule-property-required-list'?:
+    | null
+    | {
+        [k: string]: SimpleStringOrArrayStringRule | undefined;
+      }
+    | [
+        {
+          [k: string]: SimpleStringOrArrayStringRule | undefined;
+        },
+        CoreRule
+      ];
   /**
    * @deprecated
    * Require a newline after the semicolon of at-rules
@@ -538,6 +583,11 @@ export interface Block {
    */
   'block-no-empty'?: null | boolean | [boolean | CoreRule, boolean | CoreRule];
   /**
+   * Disallow redundant nested style rules within blocks
+   * https://stylelint.io/user-guide/rules/block-no-redundant-nested-style-rules/
+   */
+  'block-no-redundant-nested-style-rules'?: null | boolean | [boolean | CoreRule, boolean | CoreRule];
+  /**
    * Disallow single-line blocks
    */
   'block-no-single-line'?: null | boolean | [boolean | CoreRule, boolean | CoreRule];
@@ -628,6 +678,22 @@ export interface Block {
   [k: string]: unknown | undefined;
 }
 export interface Color {
+  /**
+   * Specify alias notation for color-functions
+   * https://stylelint.io/user-guide/rules/color-function-alias-notation/
+   */
+  'color-function-alias-notation'?:
+    null | ('without-alpha' | 'with-alpha') | ['without-alpha' | 'with-alpha', CoreRule];
+  /**
+   * Specify modern or legacy notation for color-functions
+   * https://stylelint.io/user-guide/rules/color-function-notation/
+   */
+  'color-function-notation'?: null | ('modern' | 'legacy') | ['modern' | 'legacy', CoreRule];
+  /**
+   * Require or disallow alpha channel for hex colors
+   * https://stylelint.io/user-guide/rules/color-hex-alpha/
+   */
+  'color-hex-alpha'?: null | ('always' | 'never') | ['always' | 'never', CoreRule];
   /**
    * @deprecated
    * Specify lowercase or uppercase for hex colors
@@ -727,6 +793,11 @@ export interface Comment {
    */
   'comment-no-empty'?: null | boolean | [boolean | CoreRule, boolean | CoreRule];
   /**
+   * Specify a pattern for comments
+   * https://stylelint.io/user-guide/rules/comment-pattern/
+   */
+  'comment-pattern'?: (null | string) | [string | CoreRule, string | CoreRule];
+  /**
    * Require or disallow whitespace on the inside of comment markers
    */
   'comment-whitespace-inside'?:
@@ -737,6 +808,11 @@ export interface Comment {
   'comment-word-blacklist'?:
     | (null | string)
     | [([] | {}) | SimpleArrayStringRule | CoreRule, ...(([] | {}) | SimpleArrayStringRule | CoreRule)[]];
+  /**
+   * Specify a list of disallowed words within comments
+   * https://stylelint.io/user-guide/rules/comment-word-disallowed-list/
+   */
+  'comment-word-disallowed-list'?: null | string | (string | SimpleArrayStringRule | CoreRule)[];
   [k: string]: unknown | undefined;
 }
 export interface CustomMedia {
@@ -820,6 +896,11 @@ export interface CustomProperty {
             })
         )
       ];
+  /**
+   * Disallow missing `var` function for custom properties
+   * https://stylelint.io/user-guide/rules/custom-property-no-missing-var-function/
+   */
+  'custom-property-no-missing-var-function'?: null | boolean | [boolean | CoreRule, boolean | CoreRule];
   /**
    * Disallow custom properties outside of `:root` rules
    */
@@ -925,9 +1006,69 @@ export interface Declaration {
    */
   'declaration-no-important'?: null | boolean | [boolean | CoreRule, boolean | CoreRule];
   /**
+   * Specify a list of allowed property and custom property pairs within declarations
+   * https://stylelint.io/user-guide/rules/declaration-property-custom-property-allowed-list/
+   */
+  'declaration-property-custom-property-allowed-list'?:
+    | null
+    | {
+        [k: string]: SimpleStringOrArrayStringRule | undefined;
+      }
+    | [
+        {
+          [k: string]: SimpleStringOrArrayStringRule | undefined;
+        },
+        CoreRule
+      ];
+  /**
+   * Limit the number of values for a list of properties within declarations
+   * https://stylelint.io/user-guide/rules/declaration-property-max-values/
+   */
+  'declaration-property-max-values'?:
+    | null
+    | {
+        [k: string]: number | undefined;
+      }
+    | [
+        {
+          [k: string]: number | undefined;
+        },
+        CoreRule
+      ];
+  /**
+   * Specify a list of allowed property and unit pairs within declarations
+   * https://stylelint.io/user-guide/rules/declaration-property-unit-allowed-list/
+   */
+  'declaration-property-unit-allowed-list'?:
+    | null
+    | {
+        [k: string]: SimpleStringOrArrayStringRule | undefined;
+      }
+    | [
+        {
+          [k: string]: SimpleStringOrArrayStringRule | undefined;
+        },
+        CoreRule
+      ];
+  /**
    * Specify a blacklist of disallowed property and unit pairs within declarations
    */
   'declaration-property-unit-blacklist'?:
+    | null
+    | {
+        [k: string]: SimpleStringOrArrayStringRule | undefined;
+      }
+    | [
+        {
+          [k: string]: SimpleStringOrArrayStringRule | undefined;
+        },
+        CoreRule
+      ];
+  /**
+   * Specify a list of disallowed property and unit pairs within declarations
+   * https://stylelint.io/user-guide/rules/declaration-property-unit-disallowed-list/
+   */
+  'declaration-property-unit-disallowed-list'?:
     | null
     | {
         [k: string]: SimpleStringOrArrayStringRule | undefined;
@@ -953,6 +1094,21 @@ export interface Declaration {
         CoreRule
       ];
   /**
+   * Specify a list of allowed property and value pairs within declarations
+   * https://stylelint.io/user-guide/rules/declaration-property-value-allowed-list/
+   */
+  'declaration-property-value-allowed-list'?:
+    | null
+    | {
+        [k: string]: SimpleStringOrArrayStringRule | undefined;
+      }
+    | [
+        {
+          [k: string]: SimpleStringOrArrayStringRule | undefined;
+        },
+        CoreRule
+      ];
+  /**
    * Specify a blacklist of disallowed property and value pairs within declarations
    */
   'declaration-property-value-blacklist'?:
@@ -966,6 +1122,26 @@ export interface Declaration {
         },
         CoreRule
       ];
+  /**
+   * Specify a list of disallowed property and value pairs within declarations
+   * https://stylelint.io/user-guide/rules/declaration-property-value-disallowed-list/
+   */
+  'declaration-property-value-disallowed-list'?:
+    | null
+    | {
+        [k: string]: SimpleStringOrArrayStringRule | undefined;
+      }
+    | [
+        {
+          [k: string]: SimpleStringOrArrayStringRule | undefined;
+        },
+        CoreRule
+      ];
+  /**
+   * Disallow deprecated keywords for properties within declarations
+   * https://stylelint.io/user-guide/rules/declaration-property-value-keyword-no-deprecated/
+   */
+  'declaration-property-value-keyword-no-deprecated'?: null | boolean | [boolean | CoreRule, boolean | CoreRule];
   /**
    * Disallow unknown values for properties within declarations
    */
@@ -1019,6 +1195,11 @@ export interface Declaration {
   [k: string]: unknown | undefined;
 }
 export interface DeclarationBlock {
+  /**
+   * Disallow duplicate custom properties within declaration blocks
+   * https://stylelint.io/user-guide/rules/declaration-block-no-duplicate-custom-properties/
+   */
+  'declaration-block-no-duplicate-custom-properties'?: null | boolean | [boolean | CoreRule, boolean | CoreRule];
   /**
    * Disallow duplicate properties within declaration blocks
    */
@@ -1188,7 +1369,7 @@ export interface DeclarationBlock {
   /**
    * Limit the number of declaration within a single line declaration block
    */
-  'declaration-block-single-line-max-declarations'?: (null | number) | [{} | CoreRule, {} | CoreRule];
+  'declaration-block-single-line-max-declarations'?: (null | number) | [number, CoreRule];
   /**
    * @deprecated
    * Require or disallow a trailing semicolon within declaration blocks
@@ -1208,6 +1389,16 @@ export interface Font {
         ('always-where-required' | 'always-where-recommended' | 'always-unless-keyword' | {}) | CoreRule,
         ('always-where-required' | 'always-where-recommended' | 'always-unless-keyword' | {}) | CoreRule
       ];
+  /**
+   * Disallow duplicate names within font families
+   * https://stylelint.io/user-guide/rules/font-family-no-duplicate-names/
+   */
+  'font-family-no-duplicate-names'?: null | boolean | [boolean | CoreRule, boolean | CoreRule];
+  /**
+   * Disallow a missing generic family keyword within font families
+   * https://stylelint.io/user-guide/rules/font-family-no-missing-generic-family-keyword/
+   */
+  'font-family-no-missing-generic-family-keyword'?: null | boolean | [boolean | CoreRule, boolean | CoreRule];
   /**
    * Require numeric or named (where possible) `font-weight` values. Also, when named values are expected, require only valid names
    */
@@ -1239,6 +1430,11 @@ export interface Font {
   [k: string]: unknown | undefined;
 }
 export interface Function {
+  /**
+   * Specify a list of allowed functions
+   * https://stylelint.io/user-guide/rules/function-allowed-list/
+   */
+  'function-allowed-list'?: null | string | (string | SimpleArrayStringRule | CoreRule)[];
   /**
    * Specify a blacklist of disallowed functions
    */
@@ -1294,6 +1490,11 @@ export interface Function {
         ('always' | 'never' | 'always-single-line' | 'never-single-line' | {}) | CoreRule
       ];
   /**
+   * Specify a list of disallowed functions
+   * https://stylelint.io/user-guide/rules/function-disallowed-list/
+   */
+  'function-disallowed-list'?: null | string | (string | SimpleArrayStringRule | CoreRule)[];
+  /**
    * Disallow direction values in `linear-gradient()` calls that are not valid according to the standard syntax
    */
   'function-linear-gradient-no-nonstandard-direction'?: null | boolean | [boolean | CoreRule, boolean | CoreRule];
@@ -1301,7 +1502,7 @@ export interface Function {
    * @deprecated
    * Limit the number of adjacent empty lines within functions
    */
-  'function-max-empty-lines'?: (null | number) | [{} | CoreRule, {} | CoreRule];
+  'function-max-empty-lines'?: (null | number) | [number, CoreRule];
   /**
    * Specify lowercase or uppercase for function names
    */
@@ -1324,6 +1525,11 @@ export interface Function {
             })
         )
       ];
+  /**
+   * Disallow unknown functions
+   * https://stylelint.io/user-guide/rules/function-no-unknown/
+   */
+  'function-no-unknown'?: null | boolean | [boolean | CoreRule, boolean | CoreRule];
   /**
    * @deprecated
    * Require a newline or disallow whitespace on the inside of the parentheses of functions
@@ -1360,6 +1566,16 @@ export interface Function {
    */
   'function-url-quotes'?:
     null | ('always' | 'never' | []) | [('always' | 'never' | {}) | CoreRule, ('always' | 'never' | {}) | CoreRule];
+  /**
+   * Specify a list of allowed URL schemes
+   * https://stylelint.io/user-guide/rules/function-url-scheme-allowed-list/
+   */
+  'function-url-scheme-allowed-list'?: null | string | (string | SimpleArrayStringRule | CoreRule)[];
+  /**
+   * Specify a list of disallowed URL schemes
+   * https://stylelint.io/user-guide/rules/function-url-scheme-disallowed-list/
+   */
+  'function-url-scheme-disallowed-list'?: null | string | (string | SimpleArrayStringRule | CoreRule)[];
   /**
    * Specify a whitelist of allowed url schemes
    */
@@ -1448,7 +1664,7 @@ export interface GeneralSheet {
    * @deprecated
    * Limit the number of adjacent empty lines
    */
-  'max-empty-lines'?: (null | number) | [{} | CoreRule, {} | CoreRule];
+  'max-empty-lines'?: (null | number) | [number, CoreRule];
   /**
    * @deprecated
    * Limit the length of a line
@@ -1662,6 +1878,124 @@ export interface GeneralSheet {
             })
         )
       ];
+  /**
+   * Specify percentage or number notation for alpha-values
+   * https://stylelint.io/user-guide/rules/alpha-value-notation/
+   */
+  'alpha-value-notation'?: null | ('number' | 'percentage') | ['number' | 'percentage', CoreRule];
+  /**
+   * Disallow unknown annotations
+   * https://stylelint.io/user-guide/rules/annotation-no-unknown/
+   */
+  'annotation-no-unknown'?: null | boolean | [boolean | CoreRule, boolean | CoreRule];
+  /**
+   * Disallow invalid `@charset` rules
+   * https://stylelint.io/user-guide/rules/at-charset-rule-no-invalid/
+   */
+  'at-charset-rule-no-invalid'?: null | boolean | [boolean | CoreRule, boolean | CoreRule];
+  /**
+   * Specify a pattern for container names
+   * https://stylelint.io/user-guide/rules/container-name-pattern/
+   */
+  'container-name-pattern'?: (null | string) | [string | CoreRule, string | CoreRule];
+  /**
+   * Specify short or full notation for the `display` property
+   * https://stylelint.io/user-guide/rules/display-notation/
+   */
+  'display-notation'?: null | ('full' | 'short') | ['full' | 'short', CoreRule];
+  /**
+   * Specify number or angle notation for degree hues
+   * https://stylelint.io/user-guide/rules/hue-degree-notation/
+   */
+  'hue-degree-notation'?: null | ('angle' | 'number') | ['angle' | 'number', CoreRule];
+  /**
+   * Specify string or URL notation for `@import` rules
+   * https://stylelint.io/user-guide/rules/import-notation/
+   */
+  'import-notation'?: null | ('string' | 'url') | ['string' | 'url', CoreRule];
+  /**
+   * Disallow duplicate selectors within keyframe blocks
+   * https://stylelint.io/user-guide/rules/keyframe-block-no-duplicate-selectors/
+   */
+  'keyframe-block-no-duplicate-selectors'?: null | boolean | [boolean | CoreRule, boolean | CoreRule];
+  /**
+   * Specify keyword or percentage notation for keyframe selectors
+   * https://stylelint.io/user-guide/rules/keyframe-selector-notation/
+   */
+  'keyframe-selector-notation'?:
+    | null
+    | ('keyword' | 'percentage' | 'percentage-unless-within-keyword-only-block')
+    | ['keyword' | 'percentage' | 'percentage-unless-within-keyword-only-block', CoreRule];
+  /**
+   * Specify a pattern for keyframe names
+   * https://stylelint.io/user-guide/rules/keyframes-name-pattern/
+   */
+  'keyframes-name-pattern'?: (null | string) | [string | CoreRule, string | CoreRule];
+  /**
+   * Specify a pattern for layer names
+   * https://stylelint.io/user-guide/rules/layer-name-pattern/
+   */
+  'layer-name-pattern'?: (null | string) | [string | CoreRule, string | CoreRule];
+  /**
+   * Disallow deprecated media types
+   * https://stylelint.io/user-guide/rules/media-type-no-deprecated/
+   */
+  'media-type-no-deprecated'?: null | boolean | [boolean | CoreRule, boolean | CoreRule];
+  /**
+   * Disallow invalid named grid areas
+   * https://stylelint.io/user-guide/rules/named-grid-areas-no-invalid/
+   */
+  'named-grid-areas-no-invalid'?: null | boolean | [boolean | CoreRule, boolean | CoreRule];
+  /**
+   * Disallow missing scoping root for nesting selectors
+   * https://stylelint.io/user-guide/rules/nesting-selector-no-missing-scoping-root/
+   */
+  'nesting-selector-no-missing-scoping-root'?: null | boolean | [boolean | CoreRule, boolean | CoreRule];
+  /**
+   * Disallow duplicate `@import` rules
+   * https://stylelint.io/user-guide/rules/no-duplicate-at-import-rules/
+   */
+  'no-duplicate-at-import-rules'?: null | boolean | [boolean | CoreRule, boolean | CoreRule];
+  /**
+   * Disallow invalid position `@import` rules
+   * https://stylelint.io/user-guide/rules/no-invalid-position-at-import-rule/
+   */
+  'no-invalid-position-at-import-rule'?: null | boolean | [boolean | CoreRule, boolean | CoreRule];
+  /**
+   * Disallow invalid position declarations
+   * https://stylelint.io/user-guide/rules/no-invalid-position-declaration/
+   */
+  'no-invalid-position-declaration'?: null | boolean | [boolean | CoreRule, boolean | CoreRule];
+  /**
+   * Disallow irregular whitespace
+   * https://stylelint.io/user-guide/rules/no-irregular-whitespace/
+   */
+  'no-irregular-whitespace'?: null | boolean | [boolean | CoreRule, boolean | CoreRule];
+  /**
+   * Specify explicit or implicit nesting notation for relative selectors
+   * https://stylelint.io/user-guide/rules/relative-selector-nesting-notation/
+   */
+  'relative-selector-nesting-notation'?: null | ('explicit' | 'implicit') | ['explicit' | 'implicit', CoreRule];
+  /**
+   * Disallow invalid syntax strings
+   * https://stylelint.io/user-guide/rules/syntax-string-no-invalid/
+   */
+  'syntax-string-no-invalid'?: null | boolean | [boolean | CoreRule, boolean | CoreRule];
+  /**
+   * Specify flow-relative or physical layout mappings for value keywords
+   * https://stylelint.io/user-guide/rules/value-keyword-layout-mappings/
+   */
+  'value-keyword-layout-mappings'?: null | ('flow-relative' | 'physical') | ['flow-relative' | 'physical', CoreRule];
+  /**
+   * Disallow invalid values
+   * https://stylelint.io/user-guide/rules/value-no-invalid/
+   */
+  'value-no-invalid'?: null | boolean | [boolean | CoreRule, boolean | CoreRule];
+  /**
+   * Specify a list of value types that require custom properties
+   * https://stylelint.io/user-guide/rules/value-type-custom-property-required-list/
+   */
+  'value-type-custom-property-required-list'?: null | string | (string | SimpleArrayStringRule | CoreRule)[];
   [k: string]: unknown | undefined;
 }
 export interface KeyframeDeclaration {
@@ -1731,7 +2065,7 @@ export interface MediaFeature {
   /**
    * Disallow unknown values for media features
    */
-  'media-feature-name-value-no-unknown'?: (true | null) | (([true | null] | [true | null, CoreRule1]) & unknown[]);
+  'media-feature-name-value-no-unknown'?: (true | null) | (([true | null] | [true | null, CoreRule]) & unknown[]);
   /**
    * Disallow vendor prefixes for media feature names
    */
@@ -1772,7 +2106,7 @@ export interface MediaFeature {
    */
   'media-feature-range-notation'?:
     | (('prefix' | 'context') | null)
-    | (([('prefix' | 'context') | null] | [('prefix' | 'context') | null, CoreRule1]) & unknown[]);
+    | (([('prefix' | 'context') | null] | [('prefix' | 'context') | null, CoreRule]) & unknown[]);
   /**
    * @deprecated
    * Require a single space or disallow whitespace after the range operator in media features
@@ -1785,13 +2119,38 @@ export interface MediaFeature {
    */
   'media-feature-range-operator-space-before'?:
     null | ('always' | 'never' | []) | [('always' | 'never' | {}) | CoreRule, ('always' | 'never' | {}) | CoreRule];
+  /**
+   * Specify a list of allowed media feature names
+   * https://stylelint.io/user-guide/rules/media-feature-name-allowed-list/
+   */
+  'media-feature-name-allowed-list'?: null | string | (string | SimpleArrayStringRule | CoreRule)[];
+  /**
+   * Specify a list of disallowed media feature names
+   * https://stylelint.io/user-guide/rules/media-feature-name-disallowed-list/
+   */
+  'media-feature-name-disallowed-list'?: null | string | (string | SimpleArrayStringRule | CoreRule)[];
+  /**
+   * Specify a list of allowed media feature name and value pairs
+   * https://stylelint.io/user-guide/rules/media-feature-name-value-allowed-list/
+   */
+  'media-feature-name-value-allowed-list'?:
+    | null
+    | {
+        [k: string]: SimpleStringOrArrayStringRule | undefined;
+      }
+    | [
+        {
+          [k: string]: SimpleStringOrArrayStringRule | undefined;
+        },
+        CoreRule
+      ];
   [k: string]: unknown | undefined;
 }
 export interface MediaQuery {
   /**
    * Disallow invalid media queries
    */
-  'media-query-no-invalid'?: (true | null) | (([true | null] | [true | null, CoreRule1]) & unknown[]);
+  'media-query-no-invalid'?: (true | null) | (([true | null] | [true | null, CoreRule]) & unknown[]);
   [k: string]: unknown | undefined;
 }
 export interface MediaQueryList {
@@ -1851,7 +2210,7 @@ export interface Number {
   /**
    * Limit the number of decimal places allowed in numbers
    */
-  'number-max-precision'?: (null | number) | [{} | CoreRule, {} | CoreRule];
+  'number-max-precision'?: (null | number) | [number, CoreRule];
   /**
    * @deprecated
    * Disallow trailing zeros in numbers
@@ -1860,6 +2219,11 @@ export interface Number {
   [k: string]: unknown | undefined;
 }
 export interface Property {
+  /**
+   * Specify a list of allowed properties
+   * https://stylelint.io/user-guide/rules/property-allowed-list/
+   */
+  'property-allowed-list'?: null | string | (string | SimpleArrayStringRule | CoreRule)[];
   /**
    * Specify a blacklist of disallowed properties
    */
@@ -1872,6 +2236,21 @@ export interface Property {
    */
   'property-case'?:
     null | ('lower' | 'upper' | []) | [('lower' | 'upper' | {}) | CoreRule, ('lower' | 'upper' | {}) | CoreRule];
+  /**
+   * Specify a list of disallowed properties
+   * https://stylelint.io/user-guide/rules/property-disallowed-list/
+   */
+  'property-disallowed-list'?: null | string | (string | SimpleArrayStringRule | CoreRule)[];
+  /**
+   * Specify flow-relative or physical layout mappings for properties
+   * https://stylelint.io/user-guide/rules/property-layout-mappings/
+   */
+  'property-layout-mappings'?: null | ('flow-relative' | 'physical') | ['flow-relative' | 'physical', CoreRule];
+  /**
+   * Disallow deprecated properties
+   * https://stylelint.io/user-guide/rules/property-no-deprecated/
+   */
+  'property-no-deprecated'?: null | boolean | [boolean | CoreRule, boolean | CoreRule];
   /**
    * Disallow unknown properties
    */
@@ -1923,6 +2302,14 @@ export interface RootRule {
 }
 export interface Rule {
   /**
+   * Require or disallow an empty line before rules
+   * https://stylelint.io/user-guide/rules/rule-empty-line-before/
+   */
+  'rule-empty-line-before'?:
+    | null
+    | ('always' | 'never' | 'always-multi-line' | 'never-multi-line')
+    | ['always' | 'never' | 'always-multi-line' | 'never-multi-line', CoreRule];
+  /**
    * Require or disallow an empty line before nested rules
    */
   'rule-nested-empty-line-before'?:
@@ -1967,6 +2354,11 @@ export interface Rule {
         )
       ];
   /**
+   * Require rules to be nested in specific at-rules
+   * https://stylelint.io/user-guide/rules/rule-nesting-at-rule-required-list/
+   */
+  'rule-nesting-at-rule-required-list'?: null | string | (string | SimpleArrayStringRule | CoreRule)[];
+  /**
    * Require or disallow an empty line before non-nested rules
    */
   'rule-non-nested-empty-line-before'?:
@@ -2009,6 +2401,21 @@ export interface Rule {
               [k: string]: unknown | undefined;
             })
         )
+      ];
+  /**
+   * Specify a list of disallowed properties for selectors within rules
+   * https://stylelint.io/user-guide/rules/rule-selector-property-disallowed-list/
+   */
+  'rule-selector-property-disallowed-list'?:
+    | null
+    | {
+        [k: string]: SimpleStringOrArrayStringRule | undefined;
+      }
+    | [
+        {
+          [k: string]: SimpleStringOrArrayStringRule | undefined;
+        },
+        CoreRule
       ];
   [k: string]: unknown | undefined;
 }
@@ -2103,7 +2510,7 @@ export interface Selector {
   /**
    * Limit the number of compound selectors in a selector
    */
-  'selector-max-compound-selectors'?: (null | number) | [{} | CoreRule, {} | CoreRule];
+  'selector-max-compound-selectors'?: (null | number) | [number, CoreRule];
   /**
    * Limit the specificity of selectors
    */
@@ -2298,7 +2705,112 @@ export interface Selector {
    * @deprecated
    * Limit the number of adjacent empty lines within selectors
    */
-  'selector-max-empty-lines'?: (null | number) | [{} | CoreRule, {} | CoreRule];
+  'selector-max-empty-lines'?: (null | number) | [number, CoreRule];
+  /**
+   * Specify a list of disallowed attribute names
+   * https://stylelint.io/user-guide/rules/selector-attribute-name-disallowed-list/
+   */
+  'selector-attribute-name-disallowed-list'?: null | string | (string | SimpleArrayStringRule | CoreRule)[];
+  /**
+   * Specify a list of allowed attribute operators
+   * https://stylelint.io/user-guide/rules/selector-attribute-operator-allowed-list/
+   */
+  'selector-attribute-operator-allowed-list'?: null | string | (string | SimpleArrayStringRule | CoreRule)[];
+  /**
+   * Specify a list of disallowed attribute operators
+   * https://stylelint.io/user-guide/rules/selector-attribute-operator-disallowed-list/
+   */
+  'selector-attribute-operator-disallowed-list'?: null | string | (string | SimpleArrayStringRule | CoreRule)[];
+  /**
+   * Specify a list of allowed combinators
+   * https://stylelint.io/user-guide/rules/selector-combinator-allowed-list/
+   */
+  'selector-combinator-allowed-list'?: null | string | (string | SimpleArrayStringRule | CoreRule)[];
+  /**
+   * Specify a list of disallowed combinators
+   * https://stylelint.io/user-guide/rules/selector-combinator-disallowed-list/
+   */
+  'selector-combinator-disallowed-list'?: null | string | (string | SimpleArrayStringRule | CoreRule)[];
+  /**
+   * Specify a list of disallowed selectors
+   * https://stylelint.io/user-guide/rules/selector-disallowed-list/
+   */
+  'selector-disallowed-list'?: null | string | (string | SimpleArrayStringRule | CoreRule)[];
+  /**
+   * Limit the number of attribute selectors in a selector
+   * https://stylelint.io/user-guide/rules/selector-max-attribute/
+   */
+  'selector-max-attribute'?: (null | number) | [number, CoreRule];
+  /**
+   * Limit the number of classes in a selector
+   * https://stylelint.io/user-guide/rules/selector-max-class/
+   */
+  'selector-max-class'?: (null | number) | [number, CoreRule];
+  /**
+   * Limit the number of combinators in a selector
+   * https://stylelint.io/user-guide/rules/selector-max-combinators/
+   */
+  'selector-max-combinators'?: (null | number) | [number, CoreRule];
+  /**
+   * Limit the number of ID selectors in a selector
+   * https://stylelint.io/user-guide/rules/selector-max-id/
+   */
+  'selector-max-id'?: (null | number) | [number, CoreRule];
+  /**
+   * Limit the number of pseudo-classes in a selector
+   * https://stylelint.io/user-guide/rules/selector-max-pseudo-class/
+   */
+  'selector-max-pseudo-class'?: (null | number) | [number, CoreRule];
+  /**
+   * Limit the number of type selectors in a selector
+   * https://stylelint.io/user-guide/rules/selector-max-type/
+   */
+  'selector-max-type'?: (null | number) | [number, CoreRule];
+  /**
+   * Limit the number of universal selectors in a selector
+   * https://stylelint.io/user-guide/rules/selector-max-universal/
+   */
+  'selector-max-universal'?: (null | number) | [number, CoreRule];
+  /**
+   * Disallow deprecated selectors
+   * https://stylelint.io/user-guide/rules/selector-no-deprecated/
+   */
+  'selector-no-deprecated'?: null | boolean | [boolean | CoreRule, boolean | CoreRule];
+  /**
+   * Disallow invalid selectors
+   * https://stylelint.io/user-guide/rules/selector-no-invalid/
+   */
+  'selector-no-invalid'?: null | boolean | [boolean | CoreRule, boolean | CoreRule];
+  /**
+   * Disallow unmatchable selectors
+   * https://stylelint.io/user-guide/rules/selector-no-unmatchable/
+   */
+  'selector-no-unmatchable'?: null | boolean | [boolean | CoreRule, boolean | CoreRule];
+  /**
+   * Specify simple or complex notation for `:not()` pseudo-class selectors
+   * https://stylelint.io/user-guide/rules/selector-not-notation/
+   */
+  'selector-not-notation'?: null | ('simple' | 'complex') | ['simple' | 'complex', CoreRule];
+  /**
+   * Specify a list of allowed pseudo-class selectors
+   * https://stylelint.io/user-guide/rules/selector-pseudo-class-allowed-list/
+   */
+  'selector-pseudo-class-allowed-list'?: null | string | (string | SimpleArrayStringRule | CoreRule)[];
+  /**
+   * Specify a list of disallowed pseudo-class selectors
+   * https://stylelint.io/user-guide/rules/selector-pseudo-class-disallowed-list/
+   */
+  'selector-pseudo-class-disallowed-list'?: null | string | (string | SimpleArrayStringRule | CoreRule)[];
+  /**
+   * Specify a list of allowed pseudo-element selectors
+   * https://stylelint.io/user-guide/rules/selector-pseudo-element-allowed-list/
+   */
+  'selector-pseudo-element-allowed-list'?: null | string | (string | SimpleArrayStringRule | CoreRule)[];
+  /**
+   * Specify a list of disallowed pseudo-element selectors
+   * https://stylelint.io/user-guide/rules/selector-pseudo-element-disallowed-list/
+   */
+  'selector-pseudo-element-disallowed-list'?: null | string | (string | SimpleArrayStringRule | CoreRule)[];
   [k: string]: unknown | undefined;
 }
 export interface SelectorList {
@@ -2380,12 +2892,22 @@ export interface StylelintDisableComment {
 }
 export interface Time {
   /**
+   * Limit the minimum number of milliseconds for time values
+   * https://stylelint.io/user-guide/rules/time-min-milliseconds/
+   */
+  'time-min-milliseconds'?: (null | number) | [number, CoreRule];
+  /**
    * Disallow `animation` and `transition` less than or equal to 100ms
    */
   'time-no-imperceptible'?: null | boolean | [boolean | CoreRule, boolean | CoreRule];
   [k: string]: unknown | undefined;
 }
 export interface Unit {
+  /**
+   * Specify a list of allowed units
+   * https://stylelint.io/user-guide/rules/unit-allowed-list/
+   */
+  'unit-allowed-list'?: null | string | (string | SimpleArrayStringRule | CoreRule)[];
   /**
    * Specify a blacklist of disallowed units
    */
@@ -2647,6 +3169,16 @@ export interface Unit {
    */
   'unit-case'?:
     null | ('lower' | 'upper' | []) | [('lower' | 'upper' | {}) | CoreRule, ('lower' | 'upper' | {}) | CoreRule];
+  /**
+   * Specify a list of disallowed units
+   * https://stylelint.io/user-guide/rules/unit-disallowed-list/
+   */
+  'unit-disallowed-list'?: null | string | (string | SimpleArrayStringRule | CoreRule)[];
+  /**
+   * Specify flow-relative or physical layout mappings for units
+   * https://stylelint.io/user-guide/rules/unit-layout-mappings/
+   */
+  'unit-layout-mappings'?: null | ('flow-relative' | 'physical') | ['flow-relative' | 'physical', CoreRule];
   /**
    * Disallow unknown units
    */
@@ -3004,6 +3536,6 @@ export interface ValueList {
    * @deprecated
    * Limit the number of adjacent empty lines within value lists
    */
-  'value-list-max-empty-lines'?: (null | number) | [{} | CoreRule, {} | CoreRule];
+  'value-list-max-empty-lines'?: (null | number) | [number, CoreRule];
   [k: string]: unknown | undefined;
 }

@@ -33,6 +33,10 @@ export type CurrentWorkingDirectory = string;
  */
 export type Variable = VariableValue | Variable1;
 export type VariableValue = string;
+/**
+ * Command to prefix every task with, such as `poetry run` or `time`
+ */
+export type Runner = string;
 
 /**
  * tasks runner for python projects
@@ -46,13 +50,13 @@ export interface Taskipy {
  * task definitions
  */
 export interface Tasks {
-  [k: string]: Task;
+  [k: string]: Task | undefined;
 }
 /**
  * variables used in your tasks
  */
 export interface Variables {
-  [k: string]: Variable;
+  [k: string]: Variable | undefined;
 }
 export interface Variable1 {
   var?: VariableValue;
@@ -65,4 +69,5 @@ export interface Variable1 {
 export interface Settings {
   use_vars?: UseVariables;
   cwd?: CurrentWorkingDirectory;
+  runner?: Runner;
 }

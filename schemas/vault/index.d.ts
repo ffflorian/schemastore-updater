@@ -1,11 +1,7 @@
 /* eslint-disable */
 
 export type StorageBackend =
-  | InMemoryStorage
-  | FileStorageBackend
-  | RaftStorageBackend
-  | ConsulStorageBackend
-  | S3StorageBackend;
+  InMemoryStorage | FileStorageBackend | RaftStorageBackend | ConsulStorageBackend | S3StorageBackend;
 
 /**
  * A JSON schema for Vault's configuration file.
@@ -99,6 +95,116 @@ export interface VaultConfiguration {
    * Enables the built-in web UI.
    */
   ui?: boolean;
+  /**
+   * Absolute path to the Vault namespace to use as an administrative namespace (Vault Enterprise).
+   */
+  administrative_namespace_path?: string;
+  /**
+   * Allow prefixes on audit log entries for file sinks.
+   */
+  allow_audit_log_prefixing?: boolean;
+  /**
+   * Return "permission denied" when templated policy paths include slashes. Can also be set with VAULT_DENY_SLASH_IN_TEMPLATED_PATHS.
+   */
+  deny_slash_in_templated_paths?: boolean;
+  /**
+   * Suppress the goroutine pprof dump that Vault writes during a normal shutdown. Can be changed on a running process with SIGHUP.
+   */
+  disable_goroutine_trace_dump?: boolean;
+  /**
+   * Disable performance standbys on this node (Vault Enterprise). Keep this setting the same on all nodes in the cluster.
+   */
+  disable_performance_standby?: boolean;
+  /**
+   * Disable seal wrapping for any value except the root key (Vault Enterprise).
+   */
+  disable_sealwrap?: boolean;
+  /**
+   * Generate a Go trace while core.postUnseal runs, for debugging. See post_unseal_trace_directory.
+   */
+  enable_post_unseal_trace?: boolean;
+  /**
+   * Add an X-Vault-Hostname header with the host name of the serving node to all HTTP responses.
+   */
+  enable_response_header_hostname?: boolean;
+  /**
+   * Add an X-Vault-Raft-Node-ID header with the Raft node ID of the serving node to all HTTP responses.
+   */
+  enable_response_header_raft_node_id?: boolean;
+  /**
+   * Authenticated endpoint family names that Vault treats as unauthenticated, for backward compatibility. Can be changed with SIGHUP.
+   */
+  enable_unauthenticated_access?: string[];
+  /**
+   * Experiments to enable for this node. Do not use in production. Can also be set with VAULT_EXPERIMENTS.
+   */
+  experiments?: string[];
+  /**
+   * Skip lease counting by role if no role-based quotas are enabled.
+   */
+  imprecise_lease_role_tracking?: boolean;
+  /**
+   * Path to the license file (Vault Enterprise). Can also be set with VAULT_LICENSE_PATH, or the license itself with VAULT_LICENSE.
+   */
+  license_path?: string;
+  /**
+   * Path of the log file. Equivalent to the -log-file command-line flag.
+   */
+  log_file?: string;
+  /**
+   * Log format. Equivalent to the -log-format command-line flag.
+   */
+  log_format?: 'standard' | 'json';
+  /**
+   * Number of bytes to write to a log file before rotating it. Equivalent to the -log-rotate-bytes command-line flag.
+   */
+  log_rotate_bytes?: number;
+  /**
+   * How long to write to a log file before rotating it, for example "24h". Equivalent to the -log-rotate-duration command-line flag.
+   */
+  log_rotate_duration?: string;
+  /**
+   * Maximum number of older log files to keep. Equivalent to the -log-rotate-max-files command-line flag.
+   */
+  log_rotate_max_files?: number;
+  /**
+   * Octal permission string of the plugin directories and binaries when they are writable or executable by group or others. Only used when VAULT_ENABLE_FILE_PERMISSIONS_CHECK is set.
+   */
+  plugin_file_permissions?: string;
+  /**
+   * UID of the plugin directories and binaries when they are owned by a user other than the one running Vault. Only used when VAULT_ENABLE_FILE_PERMISSIONS_CHECK is set.
+   */
+  plugin_file_uid?: number;
+  /**
+   * Directory for temporary files when starting containerized external plugins.
+   */
+  plugin_tmpdir?: string;
+  /**
+   * Directory for the trace file written when enable_post_unseal_trace is true. Defaults to a vault-traces directory in the system temporary directory.
+   */
+  post_unseal_trace_directory?: string;
+  /**
+   * Delete irrevocable leases this long after they expire, for example "30d". The minimum is 2 days.
+   */
+  remove_irrevocable_lease_after?: string;
+  /**
+   * Options for license reporting.
+   */
+  reporting?: {
+    [k: string]: unknown | undefined;
+  };
+  /**
+   * Options for the Vault web UI, such as UI telemetry.
+   */
+  ui_settings?: {
+    [k: string]: unknown | undefined;
+  };
+  /**
+   * User lockout behaviour for failed logins.
+   */
+  user_lockout?: {
+    [k: string]: unknown | undefined;
+  };
   [k: string]: unknown | undefined;
 }
 export interface InMemoryStorage {

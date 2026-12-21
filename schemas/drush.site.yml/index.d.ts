@@ -12,7 +12,9 @@ export type AdditionalCommandlineOptionsForTheSshCommandItself = string;
 export type AFlagToForceDrushToAlwaysOrNeverCreateATty = boolean;
 export type PathToTheRemoteDrushCommand = string;
 export type AListOfPathsWhereDrushWillSearchForAliasFiles = string[];
+export type PathToFilesDirectory = string;
 export type TheNameOfTheContainerToRunOn = string;
+export type OptionsForExecCommand = string;
 export type VagrantTransport = null;
 
 export interface JSONSchemaForDrushSiteAliases {
@@ -29,6 +31,7 @@ export interface JSONSchemaForDrushSiteAliases {
         docker?: {
           service?: TheNameOfTheContainerToRunOn;
           exec?: {
+            options?: OptionsForExecCommand;
             [k: string]: unknown | undefined;
           };
           [k: string]: unknown | undefined;
@@ -46,8 +49,8 @@ export interface ContainsSettingsUsedToControlHowSshCommandsAreGeneratedWhenRunn
 export interface AliasesForCommonRsyncTargets {
   'drush-script'?: PathToTheRemoteDrushCommand;
   'alias-path'?: AListOfPathsWhereDrushWillSearchForAliasFiles;
-  files?: string;
-  [k: string]: string | undefined;
+  files?: PathToFilesDirectory;
+  [k: string]: string | AListOfPathsWhereDrushWillSearchForAliasFiles | undefined;
 }
 export interface ContainsOptionsForSpecificCommands {
   [k: string]:

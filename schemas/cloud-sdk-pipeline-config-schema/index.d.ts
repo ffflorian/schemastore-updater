@@ -433,7 +433,7 @@ export interface SAPCloudSDKPipelineConfigJSONSchema {
       /**
        * Defines if the automatically generated version (versioningType: cloud) should include the commit id hash.
        */
-      includeCommitId?: boolean & string;
+      includeCommitId?: boolean;
       /**
        * Defines the prefix which is used for the git tag which is written during the versioning run (only versioningType: cloud).
        */
@@ -441,7 +441,7 @@ export interface SAPCloudSDKPipelineConfigJSONSchema {
       /**
        * Defines if the Unix timestamp number should be used as build number instead of the standard date format.
        */
-      unixTimestamp?: boolean & string;
+      unixTimestamp?: boolean;
       /**
        * Defines the type of versioning (cloud: fully automatic, cloud_noTag: automatic but no tag created, library: manual)
        */

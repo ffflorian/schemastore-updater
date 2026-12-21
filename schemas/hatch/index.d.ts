@@ -7,6 +7,10 @@ export type Hatch = {
   build?: Build;
   version?: Version;
   publish?: Publish;
+  'requires-hatch'?: RequiresHatch;
+  'lock-envs'?: LockEnvironments;
+  locker?: Locker;
+  sources?: Sources;
 } & (
   | {
       version?: never;
@@ -82,6 +86,10 @@ export type ExtraDependencies = string[];
  */
 export type FeaturesExtras = string[];
 /**
+ * List of dependency groups from the `[dependency-groups]` table to install
+ */
+export type DependencyGroups = string[];
+/**
  * Whether to install the project in development mode
  */
 export type DevMode = boolean;
@@ -133,6 +141,90 @@ export type Matrix = {
  */
 export type MatrixNameFormat = string;
 /**
+ * Whether to generate a PEP 751 lockfile whenever the environment is created or its dependencies change. Defaults to the global `lock-envs` setting
+ */
+export type Locked = boolean;
+/**
+ * Dependency locker plugin to use, overriding the global `locker` setting. Defaults to `uv` when the environment uses UV, otherwise `pip`
+ */
+export type Locker = string;
+/**
+ * Path of the lockfile relative to the project root. Defaults to `pylock.toml` for the `default` environment and `pylock.<ENV_NAME>.toml` for all others
+ */
+export type LockFilename = string;
+/**
+ * Alternative origin for a dependency, used at install time without changing the published metadata. A string is a shorthand for a path
+ */
+export type Source =
+  | string
+  | {
+      path: string;
+      /**
+       * Whether to install the path in editable mode
+       */
+      editable?: boolean;
+      /**
+       * Subdirectory of the path that contains the package
+       */
+      subdirectory?: string;
+      [k: string]: unknown | undefined;
+    }
+  | {
+      /**
+       * URL of the Git repository
+       */
+      git: string;
+      /**
+       * Commit to install
+       */
+      rev?: string;
+      /**
+       * Tag to install
+       */
+      tag?: string;
+      /**
+       * Branch to install
+       */
+      branch?: string;
+      /**
+       * Subdirectory of the repository that contains the package
+       */
+      subdirectory?: string;
+      [k: string]: unknown | undefined;
+    }
+  | {
+      url: string;
+      /**
+       * Subdirectory of the archive that contains the package
+       */
+      subdirectory?: string;
+      [k: string]: unknown | undefined;
+    }
+  | {
+      index: string;
+      [k: string]: unknown | undefined;
+    }
+  | {
+      workspace: true;
+      [k: string]: unknown | undefined;
+    };
+/**
+ * For the `virtual` environment type: the tool used to create the environment and install dependencies. When set to `uv`, UV is used in place of virtualenv and pip
+ */
+export type Installer = 'pip' | 'uv';
+/**
+ * For the `virtual` environment type: an explicit path to the virtual environment, absolute or relative to the project root
+ */
+export type Path = string;
+/**
+ * For the `virtual` environment type: whether to give the virtual environment access to the system `site-packages` directory
+ */
+export type SystemPackages = boolean;
+/**
+ * For the `virtual` environment type: where to look for Python. `external` considers executables already on `PATH`, `internal` considers Python distributions managed by Hatch
+ */
+export type PythonSources = ('external' | 'internal')[];
+/**
  * Build configuration
  */
 export type Build = Build1 & Build2;
@@ -168,7 +260,7 @@ export type ExcludingFilesOutsidePackages = boolean;
 /**
  * Rewrite relative paths
  */
-export type Sources =
+export type Sources1 =
   | {
       [k: string]: string | undefined;
     }
@@ -246,10 +338,6 @@ export type BroadMacOSCompatibility = boolean;
  */
 export type BroadFileSelection = boolean;
 /**
- * A relative path to a file containing the project version
- */
-export type Path = string;
-/**
  * A regex pattern to extract the version
  */
 export type Pattern = string;
@@ -264,11 +352,19 @@ export type SearchPaths = string[];
 /**
  * A source to use for retrieving and updating the version.
  */
-export type Source = string;
+export type Source1 = string;
 /**
  * Ask for confirmation when publishing to index
  */
 export type Confirmation = boolean;
+/**
+ * Version specifiers that the running version of Hatch must satisfy
+ */
+export type RequiresHatch = string;
+/**
+ * Default value of the `locked` option of every environment
+ */
+export type LockEnvironments = boolean;
 
 /**
  * Metadata for the project
@@ -315,6 +411,7 @@ export interface Env {
   dependencies?: Dependencies;
   'extra-dependencies'?: ExtraDependencies;
   features?: FeaturesExtras;
+  'dependency-groups'?: DependencyGroups;
   'dev-mode'?: DevMode;
   'skip-install'?: SkipInstall;
   'env-vars'?: EnvironmentVariables;
@@ -331,6 +428,15 @@ export interface Env {
   'matrix-name-format'?: MatrixNameFormat;
   overrides?: Overrides;
   requires?: Requires;
+  locked?: Locked;
+  locker?: Locker;
+  'lock-filename'?: LockFilename;
+  sources?: Sources;
+  workspace?: Workspace;
+  installer?: Installer;
+  path?: Path;
+  'system-packages'?: SystemPackages;
+  'python-sources'?: PythonSources;
   [k: string]: unknown | undefined;
 }
 /**
@@ -368,13 +474,43 @@ export interface Overrides {
 export interface Override {
   [k: string]: unknown | undefined;
 }
+/**
+ * Redirect dependencies, by name, to alternative origins at install time
+ */
+export interface Sources {
+  [k: string]: Source | undefined;
+}
+/**
+ * Workspace members to install into the environment
+ */
+export interface Workspace {
+  /**
+   * Paths or glob patterns of workspace members, relative to the project root
+   */
+  members?: (
+    | string
+    | {
+        path: string;
+        /**
+         * Optional dependencies (extras) of the member to install
+         */
+        features?: string[];
+        [k: string]: unknown | undefined;
+      }
+  )[];
+  /**
+   * Glob patterns of paths to exclude from the workspace members
+   */
+  exclude?: string[];
+  [k: string]: unknown | undefined;
+}
 export interface Build2 {
   'ignore-vcs'?: IgnoreVCSInFileSelection;
   include?: IncludeFiles;
   exclude?: ExcludeFiles;
   artifacts?: ArtifactFiles;
   'only-packages'?: ExcludingFilesOutsidePackages;
-  sources?: Sources;
+  sources?: Sources1;
   'skip-excluded-dirs'?: SkipExcludedDirs;
   reproducible?: Reproducible;
   directory?: OutputDirectory;
@@ -405,7 +541,7 @@ export interface Target {
   packages?: Packages;
   'force-include'?: ForceInclude;
   'only-packages'?: OnlyPackages;
-  sources?: Sources1;
+  sources?: Sources2;
   'bypass-selection'?: BypassSelection;
   [k: string]: unknown | undefined;
 }
@@ -431,7 +567,7 @@ export interface ForceInclude {
 /**
  * Rewrite relative paths
  */
-export interface Sources1 {
+export interface Sources2 {
   [k: string]: string | undefined;
 }
 export interface WheelTarget1 {
@@ -463,7 +599,7 @@ export interface Version {
   pattern?: Pattern;
   expression?: Expression;
   'search-paths'?: SearchPaths;
-  source?: Source;
+  source?: Source1;
   [k: string]: unknown | undefined;
 }
 /**

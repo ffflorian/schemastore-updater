@@ -7,13 +7,17 @@ export type SchemaForJasmineJSONConfigFile = RootItems & {
 
 export interface RootItems {
   /**
-   * Spec directory path relative to the current working dir when jasmine is executed.
+   * Directory for spec and helper patterns, relative to the project root. When omitted, patterns are resolved from the project root.
    */
-  spec_dir: string;
+  spec_dir?: string;
   /**
    * Array of filepaths (and globs) relative to spec_dir to include and exclude.
    */
   spec_files: string[];
+  /**
+   * Modules to load before helper and spec files.
+   */
+  requires?: string[];
   /**
    * Array of filepaths (and globs) relative to spec_dir to include before jasmine specs
    */

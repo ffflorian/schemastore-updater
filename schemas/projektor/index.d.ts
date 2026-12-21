@@ -14,37 +14,37 @@ export type ForceCacheInterval = number;
  * Whether to enable calculator
  * https://github.com/yamnikov-oleg/projektor#configuration
  */
-export type Calculator = boolean & string;
+export type Calculator = boolean;
 /**
  * Whether to show history
  * https://github.com/yamnikov-oleg/projektor#configuration
  */
-export type History = boolean & string;
+export type History = boolean;
 /**
  * Whether to show applications
  * https://github.com/yamnikov-oleg/projektor#configuration
  */
-export type Applications = boolean & string;
+export type Applications = boolean;
 /**
  * Whether to show urls
  * https://github.com/yamnikov-oleg/projektor#configuration
  */
-export type Url = boolean & string;
+export type Url = boolean;
 /**
  * Whether to show commands
  * https://github.com/yamnikov-oleg/projektor#configuration
  */
-export type Commands = boolean & string;
+export type Commands = boolean;
 /**
  * Whether to show files
  * https://github.com/yamnikov-oleg/projektor#configuration
  */
-export type Files = boolean & string;
+export type Files = boolean;
 /**
  * Whether to allow web search
  * https://github.com/yamnikov-oleg/projektor#configuration
  */
-export type WebSearch = boolean & string;
+export type WebSearch = boolean;
 /**
  * A capacity
  * https://github.com/yamnikov-oleg/projektor#configuration

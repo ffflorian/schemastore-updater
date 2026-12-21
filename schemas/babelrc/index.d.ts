@@ -9,6 +9,19 @@ export type JSONSchemaForBabel6ConfigurationFiles = Options & {
   };
   [k: string]: unknown | undefined;
 };
+/**
+ * A plugin or preset name, optionally paired with options and an instance name.
+ * https://babeljs.io/docs/options#pluginpreset-entries
+ */
+export type PluginItem = string | [string] | [string, PluginOptions] | [string, PluginOptions, string];
+/**
+ * Options for this plugin or preset, or false to disable it.
+ */
+export type PluginOptions =
+  | {
+      [k: string]: unknown | undefined;
+    }
+  | false;
 
 export interface Options {
   /**
@@ -149,7 +162,7 @@ export interface Options {
   /**
    * If truthy, insert an explicit id for modules. By default, all modules are anonymous. (Not available for common modules)
    */
-  moduleIds?: boolean & string;
+  moduleIds?: boolean;
   /**
    * Optional prefix for the AMD module formatter that will be prepend to the filename on module definitions. (defaults to "sourceRoot")
    */
@@ -178,27 +191,11 @@ export interface Options {
   /**
    * List of plugins to load and use
    */
-  plugins?: (
-    | string
-    | [
-        string,
-        {
-          [k: string]: unknown | undefined;
-        }
-      ]
-  )[];
+  plugins?: PluginItem[];
   /**
    * List of presets (a set of plugins) to load and use
    */
-  presets?: (
-    | string
-    | [
-        string,
-        {
-          [k: string]: unknown | undefined;
-        }
-      ]
-  )[];
+  presets?: PluginItem[];
   /**
    * Retain line numbers. This will lead to wacky code but is handy for scenarios where you can't use source maps. NOTE: This will obviously not retain the columns.
    */

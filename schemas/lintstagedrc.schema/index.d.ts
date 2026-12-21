@@ -2,7 +2,11 @@
 
 export type HttpsJsonSchemastoreOrgLintstagedrcSchemaJson = AdvancedConfig | BasicConfig;
 export type $SchemaProperty = string;
-export type Linter = string | unknown[];
+/**
+ * A single command or a sequence of commands. Commands grouped in a nested array run in parallel.
+ * https://github.com/lint-staged/lint-staged#running-multiple-commands-in-a-sequence
+ */
+export type Linter = string | (string | string[])[];
 
 export interface AdvancedConfig {
   $schema?: $SchemaProperty;
