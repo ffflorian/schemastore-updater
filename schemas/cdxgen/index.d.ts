@@ -5,6 +5,10 @@
  */
 export type ActivityReport = 'json' | 'jsonl';
 /**
+ * Comma-separated list of approved agent marketplace sources (github:owner/repo, npm:name). Also read from CDXGEN_ALLOWED_AGENT_MARKETPLACES.
+ */
+export type AllowedAgentMarketplaces = string;
+/**
  * Dependency track api key
  */
 export type ApiKey = string;
@@ -33,6 +37,10 @@ export type BomAuditCategories = string;
  */
 export type BomAuditFailSeverity = 'high' | 'medium' | 'low';
 /**
+ * Keep harness-bundled skills and plugins in the BOM audit. By default the audit skips content the harness itself ships.
+ */
+export type BomAuditIncludeBundled = boolean;
+/**
  * Include packages already marked with trusted publishing metadata in predictive BOM audit target selection.
  */
 export type BomAuditIncludeTrusted = boolean;
@@ -49,6 +57,14 @@ export type BomAuditMinSeverity = 'low' | 'medium' | 'high';
  */
 export type BomAuditOnlyTrusted = boolean;
 /**
+ * Post-quantum rule profile for the cbom-pqc category.
+ */
+export type BomAuditPolicy = 'nist-ir-8547' | 'cnsa-2.0';
+/**
+ * Directory containing additional YAML audit rules (merged with built-in).
+ */
+export type BomAuditRulesDir = string;
+/**
  * Predictive audit target scope. Use 'required' to scan only dependencies with scope=required (missing scope is treated as required).
  */
 export type BomAuditScope = 'all' | 'required';
@@ -60,6 +76,10 @@ export type Cache = boolean;
  * Override the metadata cache TTL in seconds. 0 means never expire. Default: 86400 (24h).
  */
 export type CacheTtl = number;
+/**
+ * Path for the callsites slices file created by atom.
+ */
+export type CallsitesSlicesFile = string;
 /**
  * Directory of the app a caxa binary extracts. With -t caxa, also records the native tools, the vendored PHP, Ruby and Java packages, and the npm integrity hashes found there. In a config file, the path must stay inside the directory of the config file and must not contain a `..` segment.
  */
@@ -111,9 +131,17 @@ export type ComponentType =
       | 'cryptographic-asset'
     )[];
 /**
+ * Path for the data-flow slices file created by atom.
+ */
+export type DataFlowSlicesFile = string;
+/**
  * Perform deep searches for components. Useful while scanning C/C++ apps, live OS and oci images.
  */
 export type Deep = boolean;
+/**
+ * Path for the parsedeps slice file created by atom.
+ */
+export type DepsSlicesFile = string;
 /**
  * Read-only mode. cdxgen only performs file reads and reports blocked writes, command execution, temp creation, network access, and submissions.
  */
@@ -122,6 +150,10 @@ export type DryRun = boolean;
  * Display a pre-generation environment and configuration security assessment
  */
 export type EnvAudit = boolean;
+/**
+ * Generate SBOM with evidence for supported languages.
+ */
+export type Evidence = boolean;
 /**
  * Create bom with evidence as a separate file. Default bom.json In a config file, the path must stay inside the directory of the config file and must not contain a `..` segment.
  */
@@ -147,6 +179,28 @@ export type ExportProto = boolean;
  */
 export type FailOnError = boolean;
 /**
+ * Experimental feature flags to enable. Advanced users only.
+ */
+export type FeatureFlags =
+  | (
+      | 'safe-pip-install'
+      | 'suggest-build-tools'
+      | 'ruby-docker-install'
+      | 'resolve-gradle-distribution'
+      | 'gradle-prefer-lockfile'
+      | 'gradle-verification-fallback'
+      | 'jvm-tool-setup'
+    )
+  | (
+      | 'safe-pip-install'
+      | 'suggest-build-tools'
+      | 'ruby-docker-install'
+      | 'resolve-gradle-distribution'
+      | 'gradle-prefer-lockfile'
+      | 'gradle-verification-fallback'
+      | 'jvm-tool-setup'
+    )[];
+/**
  * Filter components containing this word in purl or component.properties.value. Multiple values allowed. A config file may list at most 128 terms.
  */
 export type Filter = string | string[];
@@ -155,6 +209,10 @@ export type Filter = string | string[];
  */
 export type Format = string | string[];
 /**
+ * Generate a public/private key pair for SBOM_SIGN_ALGORITHM and then sign the generated SBOM.
+ */
+export type GenerateKeyAndSign = boolean;
+/**
  * Git branch to clone when the source is a git URL or purl
  */
 export type GitBranch = string;
@@ -162,6 +220,10 @@ export type GitBranch = string;
  * Include crypto libraries as components.
  */
 export type IncludeCrypto = boolean;
+/**
+ * Scan the JavaScript library internals under node_modules in the crypto source analysis, attributing what it finds to the package that owns it. Also read from CDXGEN_INCLUDE_CRYPTO_NODE_MODULES.
+ */
+export type IncludeCryptoNodeModules = boolean;
 /**
  * Generate formulation section with git metadata, build tools and build inputs. On by default when CI=true, for BOM audits, the research and introspect profiles, OS project types and the cbom command; --no-include-formulation turns it off.
  */
@@ -342,9 +404,17 @@ export type ProjectVersion = string;
  */
 export type ProtoBinFile = string;
 /**
+ * How a purl source is scanned: artifact downloads, verifies and extracts the release the registry publishes for the version; repo clones the repository the registry points at.
+ */
+export type PurlSource = 'artifact' | 'repo';
+/**
  * Silent mode: show errors only. (Env: CDXGEN_LOG_LEVEL=silent)
  */
 export type Quiet = boolean;
+/**
+ * Path for the reachables slices file created by atom.
+ */
+export type ReachablesSlicesFile = string;
 /**
  * Recurse mode suitable for mono-repos. Defaults to true. Pass --no-recurse to disable.
  */
@@ -374,13 +444,37 @@ export type Rust = boolean;
  */
 export type Scalasem = boolean;
 /**
+ * Use a specific scalasem script for the Scala evidence. Defaults to SCALASEM_CMD.
+ */
+export type ScalasemCommand = string;
+/**
  * Include test sources in the Scala evidence, tagged with their usage scope.
  */
 export type ScalasemIncludeTests = boolean;
 /**
+ * Path for the semantics slices file.
+ */
+export type SemanticsSlicesFile = string;
+/**
+ * Run cdxgen as a server.
+ */
+export type Server = boolean;
+/**
+ * Listen address when running as a server.
+ */
+export type ServerHost = string;
+/**
+ * Listen port when running as a server.
+ */
+export type ServerPort = number;
+/**
  * Dependency track url. Eg: https://deptrack.cyclonedx.io
  */
 export type ServerUrl = string;
+/**
+ * Skip TLS certificate check when calling Dependency-Track.
+ */
+export type SkipDtTlsCheck = boolean;
 /**
  * CycloneDX Specification version to use. Defaults to 1.7. Accepted generation targets: 1.6, 1.7, 2.0. (1.4 and 1.5 are rejected as generation targets; downgrade the serialized output if a legacy document is required.)
  */
@@ -472,9 +566,17 @@ export type Technique =
  */
 export type TlpClassification = 'CLEAR' | 'GREEN' | 'AMBER' | 'AMBER_AND_STRICT' | 'RED';
 /**
+ * Launch the terminal user interface (cdxui).
+ */
+export type Tui = boolean;
+/**
  * Project type. Please refer to https://cdxgen.github.io/cdxgen/#/PROJECT_TYPES for supported languages/platforms.
  */
 export type Type = string | string[];
+/**
+ * Path for the usages slices file created by atom.
+ */
+export type UsagesSlicesFile = string;
 /**
  * Validate the generated SBOM using json schema. Defaults to true. Pass --no-validate to disable.
  */
@@ -490,6 +592,8 @@ export type Verbose = number | boolean;
 export interface CdxgenProjectConfiguration {
   'activity-report'?: ActivityReport;
   activityReport?: ActivityReport;
+  'allowed-agent-marketplaces'?: AllowedAgentMarketplaces;
+  allowedAgentMarketplaces?: AllowedAgentMarketplaces;
   'api-key'?: ApiKey;
   apiKey?: ApiKey;
   author?: Author;
@@ -503,6 +607,8 @@ export interface CdxgenProjectConfiguration {
   bomAuditCategories?: BomAuditCategories;
   'bom-audit-fail-severity'?: BomAuditFailSeverity;
   bomAuditFailSeverity?: BomAuditFailSeverity;
+  'bom-audit-include-bundled'?: BomAuditIncludeBundled;
+  bomAuditIncludeBundled?: BomAuditIncludeBundled;
   'bom-audit-include-trusted'?: BomAuditIncludeTrusted;
   bomAuditIncludeTrusted?: BomAuditIncludeTrusted;
   'bom-audit-max-targets'?: BomAuditMaxTargets;
@@ -511,11 +617,17 @@ export interface CdxgenProjectConfiguration {
   bomAuditMinSeverity?: BomAuditMinSeverity;
   'bom-audit-only-trusted'?: BomAuditOnlyTrusted;
   bomAuditOnlyTrusted?: BomAuditOnlyTrusted;
+  'bom-audit-policy'?: BomAuditPolicy;
+  bomAuditPolicy?: BomAuditPolicy;
+  'bom-audit-rules-dir'?: BomAuditRulesDir;
+  bomAuditRulesDir?: BomAuditRulesDir;
   'bom-audit-scope'?: BomAuditScope;
   bomAuditScope?: BomAuditScope;
   cache?: Cache;
   'cache-ttl'?: CacheTtl;
   cacheTtl?: CacheTtl;
+  'callsites-slices-file'?: CallsitesSlicesFile;
+  callsitesSlicesFile?: CallsitesSlicesFile;
   'caxa-app-dir'?: CaxaAppDir;
   caxaAppDir?: CaxaAppDir;
   'cmake-cache'?: CmakeCache;
@@ -525,11 +637,16 @@ export interface CdxgenProjectConfiguration {
   compileCommands?: CompileCommands;
   'component-type'?: ComponentType;
   componentType?: ComponentType;
+  'data-flow-slices-file'?: DataFlowSlicesFile;
+  dataFlowSlicesFile?: DataFlowSlicesFile;
   deep?: Deep;
+  'deps-slices-file'?: DepsSlicesFile;
+  depsSlicesFile?: DepsSlicesFile;
   'dry-run'?: DryRun;
   dryRun?: DryRun;
   'env-audit'?: EnvAudit;
   envAudit?: EnvAudit;
+  evidence?: Evidence;
   'evinse-output'?: EvinseOutput;
   evinseOutput?: EvinseOutput;
   exclude?: Exclude;
@@ -541,12 +658,18 @@ export interface CdxgenProjectConfiguration {
   exportProto?: ExportProto;
   'fail-on-error'?: FailOnError;
   failOnError?: FailOnError;
+  'feature-flags'?: FeatureFlags;
+  featureFlags?: FeatureFlags;
   filter?: Filter;
   format?: Format;
+  'generate-key-and-sign'?: GenerateKeyAndSign;
+  generateKeyAndSign?: GenerateKeyAndSign;
   'git-branch'?: GitBranch;
   gitBranch?: GitBranch;
   'include-crypto'?: IncludeCrypto;
   includeCrypto?: IncludeCrypto;
+  'include-crypto-node-modules'?: IncludeCryptoNodeModules;
+  includeCryptoNodeModules?: IncludeCryptoNodeModules;
   'include-formulation'?: IncludeFormulation;
   includeFormulation?: IncludeFormulation;
   'include-regex'?: IncludeRegex;
@@ -616,7 +739,11 @@ export interface CdxgenProjectConfiguration {
   projectVersion?: ProjectVersion;
   'proto-bin-file'?: ProtoBinFile;
   protoBinFile?: ProtoBinFile;
+  'purl-source'?: PurlSource;
+  purlSource?: PurlSource;
   quiet?: Quiet;
+  'reachables-slices-file'?: ReachablesSlicesFile;
+  reachablesSlicesFile?: ReachablesSlicesFile;
   recurse?: Recurse;
   'release-notes-current-tag'?: ReleaseNotesCurrentTag;
   releaseNotesCurrentTag?: ReleaseNotesCurrentTag;
@@ -628,10 +755,21 @@ export interface CdxgenProjectConfiguration {
   resolveClass?: ResolveClass;
   rust?: Rust;
   scalasem?: Scalasem;
+  'scalasem-command'?: ScalasemCommand;
+  scalasemCommand?: ScalasemCommand;
   'scalasem-include-tests'?: ScalasemIncludeTests;
   scalasemIncludeTests?: ScalasemIncludeTests;
+  'semantics-slices-file'?: SemanticsSlicesFile;
+  semanticsSlicesFile?: SemanticsSlicesFile;
+  server?: Server;
+  'server-host'?: ServerHost;
+  serverHost?: ServerHost;
+  'server-port'?: ServerPort;
+  serverPort?: ServerPort;
   'server-url'?: ServerUrl;
   serverUrl?: ServerUrl;
+  'skip-dt-tls-check'?: SkipDtTlsCheck;
+  skipDtTlsCheck?: SkipDtTlsCheck;
   'spec-version'?: SpecVersion;
   specVersion?: SpecVersion;
   standard?: Standard;
@@ -656,7 +794,10 @@ export interface CdxgenProjectConfiguration {
   technique?: Technique;
   'tlp-classification'?: TlpClassification;
   tlpClassification?: TlpClassification;
+  tui?: Tui;
   type?: Type;
+  'usages-slices-file'?: UsagesSlicesFile;
+  usagesSlicesFile?: UsagesSlicesFile;
   validate?: Validate;
   verbose?: Verbose;
   'metadata-properties'?: MetadataProperty;

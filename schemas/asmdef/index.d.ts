@@ -67,7 +67,7 @@ export type UnityAssemblyDefinition = (
   /**
    * When true, any references to precompiled assembly assets are manually chosen. When false, all precompiled assembly assets are automatically referenced
    */
-  overrideReferences?: boolean & string;
+  overrideReferences?: boolean;
   /**
    * A list of precompiled assembly assets that will be referenced. Only valid when overrideReferences is true
    */

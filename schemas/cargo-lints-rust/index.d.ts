@@ -17,6 +17,14 @@ export type AbsolutePathsNotStartingWithCrate = LintLevel | DetailedLint;
  */
 export type AmbiguousAssociatedItems = LintLevel | DetailedLint;
 /**
+ * The `ambiguous_derive_helpers` lint detects cases where a derive macro’s helper attribute is the same name as that of a built-in attribute.
+ */
+export type AmbiguousDeriveHelpers = LintLevel | DetailedLint;
+/**
+ * The `ambiguous_glob_imported_traits` lint reports uses of traits that are imported ambiguously via glob imports.
+ */
+export type AmbiguousGlobImportedTraits = LintLevel | DetailedLint;
+/**
  * The `ambiguous_glob_imports` lint detects glob imports that should report ambiguity errors, but previously didn’t do that due to rustc bugs.
  */
 export type AmbiguousGlobImports = LintLevel | DetailedLint;
@@ -25,9 +33,17 @@ export type AmbiguousGlobImports = LintLevel | DetailedLint;
  */
 export type AmbiguousGlobReexports = LintLevel | DetailedLint;
 /**
+ * The `ambiguous_import_visibilities` lint detects imports that should report ambiguity errors, but previously didn’t do that due to rustc bugs.
+ */
+export type AmbiguousImportVisibilities = LintLevel | DetailedLint;
+/**
  * The `ambiguous_negative_literals` lint checks for cases that are confusing between a negative literal and a negation that’s not part of the literal.
  */
 export type AmbiguousNegativeLiterals = LintLevel | DetailedLint;
+/**
+ * The `ambiguous_panic_imports` lint detects ambiguous core and std panic imports, but previously didn’t do that due to `#[macro_use]` prelude macro import.
+ */
+export type AmbiguousPanicImports = LintLevel | DetailedLint;
 /**
  * The `ambiguous_wide_pointer_comparisons` lint checks comparison of `*const/*mut ?Sized` as the operands.
  */
@@ -77,6 +93,10 @@ export type BoxedSliceIntoIter = LintLevel | DetailedLint;
  */
 export type BreakWithLabelAndLoop = LintLevel | DetailedLint;
 /**
+ * The `c_void_returns` lint detects the use of `core::ffi::c_void` as a return type.
+ */
+export type CVoidReturns = LintLevel | DetailedLint;
+/**
  * The `clashing_extern_declarations` lint detects when an `extern fn` has been declared with the same name but different types.
  */
 export type ClashingExternDeclarations = LintLevel | DetailedLint;
@@ -113,6 +133,10 @@ export type ConstItemMutation = LintLevel | DetailedLint;
  */
 export type DangerousImplicitAutorefs = LintLevel | DetailedLint;
 /**
+ * The `dangling_pointers_from_locals` lint detects getting a pointer to data of a local that will be dropped at the end of the function.
+ */
+export type DanglingPointersFromLocals = LintLevel | DetailedLint;
+/**
  * The `dangling_pointers_from_temporaries` lint detects getting a pointer to data of a temporary that will immediately get dropped.
  */
 export type DanglingPointersFromTemporaries = LintLevel | DetailedLint;
@@ -120,6 +144,10 @@ export type DanglingPointersFromTemporaries = LintLevel | DetailedLint;
  * The `dead_code` lint detects unused, unexported items.
  */
 export type DeadCode = LintLevel | DetailedLint;
+/**
+ * The `dead_code_pub_in_binary` lint detects unused `pub` items in executable crates.
+ */
+export type DeadCodePubInBinary = LintLevel | DetailedLint;
 /**
  * The `default_overrides_default_fields` lint checks for manual `impl` blocks of the `Default` trait of types with default field values.
  */
@@ -165,6 +193,10 @@ export type DroppingCopyTypes = LintLevel | DetailedLint;
  */
 export type DroppingReferences = LintLevel | DetailedLint;
 /**
+ * The `duplicate_features` lint detects duplicate features found in crate-level `feature` attributes.
+ */
+export type DuplicateFeatures = LintLevel | DetailedLint;
+/**
  * The `duplicate_macro_attributes` lint detects when a `#[test]`-like built-in macro attribute is duplicated on an item. This lint may trigger on `bench`, `cfg_eval`, `test` and `test_case`.
  */
 export type DuplicateMacroAttributes = LintLevel | DetailedLint;
@@ -208,6 +240,10 @@ export type ExportedPrivateDependencies = LintLevel | DetailedLint;
  * The `ffi_unwind_calls` lint detects calls to foreign functions or function pointers with `C-unwind` or other FFI-unwind ABIs.
  */
 export type FfiUnwindCalls = LintLevel | DetailedLint;
+/**
+ * The `float_literal_f32_fallback` lint detects situations where the type of an unsuffixed float literal falls back to `f32` instead of `f64` to avoid a compilation error.
+ */
+export type FloatLiteralF32Fallback = LintLevel | DetailedLint;
 /**
  * The `for_loops_over_fallibles` lint checks for `for` loops over `Option` or `Result` values.
  */
@@ -265,6 +301,10 @@ export type ImproperCtypes = LintLevel | DetailedLint;
  */
 export type ImproperCtypesDefinitions = LintLevel | DetailedLint;
 /**
+ * The `improper_gpu_kernel_arg` lint detects incorrect use of types in `gpu-kernel` arguments.
+ */
+export type ImproperGpuKernelArg = LintLevel | DetailedLint;
+/**
  * The `incomplete_features` lint detects unstable features enabled with the `feature` attribute that may function improperly in some or all cases.
  */
 export type IncompleteFeatures = LintLevel | DetailedLint;
@@ -280,6 +320,14 @@ export type IneffectiveUnstableTraitImpl = LintLevel | DetailedLint;
  * The `inline_no_sanitize` lint detects incompatible use of `#[inline(always)]` and `#[sanitize(xyz = "off")]`.
  */
 export type InlineNoSanitize = LintLevel | DetailedLint;
+/**
+ * The `integer_to_ptr_transmutes` lint detects integer to pointer transmutes where the resulting pointers are undefined behavior to dereference.
+ */
+export type IntegerToPtrTransmutes = LintLevel | DetailedLint;
+/**
+ * The `internal_eq_trait_method_impls` lint detects manual implementations of `Eq::assert_receiver_is_total_eq`.
+ */
+export type InternalEqTraitMethodImpls = LintLevel | DetailedLint;
 /**
  * The `internal_features` lint detects unstable features enabled with the `feature` attribute that are internal to the compiler or standard library.
  */
@@ -317,6 +365,10 @@ export type InvalidNullArguments = LintLevel | DetailedLint;
  */
 export type InvalidReferenceCasting = LintLevel | DetailedLint;
 /**
+ * The `invalid_runtime_symbol_definitions` lint checks the signature of items whose symbol name is a runtime symbol expected by `core` or `std` differs significantly from the expected signature (like mismatch ABI, mismatch C variadics, mismatch argument count, missing return type, …).
+ */
+export type InvalidRuntimeSymbolDefinitions = LintLevel | DetailedLint;
+/**
  * The `invalid_type_param_default` lint detects type parameter defaults erroneously allowed in an invalid location.
  */
 export type InvalidTypeParamDefault = LintLevel | DetailedLint;
@@ -348,6 +400,10 @@ export type LetUnderscoreDrop = LintLevel | DetailedLint;
  * The `let_underscore_lock` lint checks for statements which don’t bind a mutex to anything, causing the lock to be released immediately instead of at end of scope, which is typically incorrect.
  */
 export type LetUnderscoreLock = LintLevel | DetailedLint;
+/**
+ * The `linker_info` lint forwards warnings from the linker that are known to be informational-only.
+ */
+export type LinkerInfo = LintLevel | DetailedLint;
 /**
  * The `linker_messages` lint forwards warnings from the linker.
  */
@@ -385,6 +441,10 @@ export type MapUnitFn = LintLevel | DetailedLint;
  */
 export type MetaVariableMisuse = LintLevel | DetailedLint;
 /**
+ * The `method_call_on_diverging_infer_var` lint detects situations in which a method is called on a value resulting from a never-to-any coercion, without necessary information to infer a type for it.
+ */
+export type MethodCallOnDivergingInferVar = LintLevel | DetailedLint;
+/**
  * The `mismatched_lifetime_syntaxes` lint detects when the same lifetime is referred to by different syntaxes between function arguments and return values.
  */
 export type MismatchedLifetimeSyntaxes = LintLevel | DetailedLint;
@@ -408,6 +468,10 @@ export type MissingDebugImplementations = LintLevel | DetailedLint;
  * The `missing_docs` lint detects missing documentation for public items.
  */
 export type MissingDocs = LintLevel | DetailedLint;
+/**
+ * The `missing_gpu_kernel_export_name` lint detects `gpu-kernel` functions that have a mangled name.
+ */
+export type MissingGpuKernelExportName = LintLevel | DetailedLint;
 /**
  * The `missing_unsafe_on_extern` lint detects missing unsafe keyword on extern declarations.
  */
@@ -533,6 +597,14 @@ export type PtrToIntegerTransmuteInConsts = LintLevel | DetailedLint;
  */
 export type PubUseOfPrivateExternCrate = LintLevel | DetailedLint;
 /**
+ * The `raw_borrows_via_references` lint checks for references that decay immediately into raw borrows.
+ */
+export type RawBorrowsViaReferences = LintLevel | DetailedLint;
+/**
+ * The `recursion_depth_exceeding_limit` lint detects cases where the compiler does not correctly track the recursion depth in obligation evaluation.
+ */
+export type RecursionDepthExceedingLimit = LintLevel | DetailedLint;
+/**
  * The `redundant_imports` lint detects imports that are redundant due to being imported already; either through a previous import, or being present in the prelude.
  */
 export type RedundantImports = LintLevel | DetailedLint;
@@ -557,9 +629,17 @@ export type RefiningImplTraitReachable = LintLevel | DetailedLint;
  */
 export type RenamedAndRemovedLints = LintLevel | DetailedLint;
 /**
+ * The `repr_c_enums_larger_than_int` lint detects `repr(C)` enums with discriminant values that do not fit into a C `int` or `unsigned int`.
+ */
+export type ReprCEnumsLargerThanInt = LintLevel | DetailedLint;
+/**
  * transparent type contains an external ZST that is marked #[non_exhaustive] or contains private fields.
  */
 export type ReprTransparentExternalPrivateFields = LintLevel | DetailedLint;
+/**
+ * The `rtsan_nonblocking_async` lint detects incompatible use of `#[sanitize(realtime = "nonblocking")]` on async functions.
+ */
+export type RtsanNonblockingAsync = LintLevel | DetailedLint;
 /**
  * The `rust_2021_incompatible_closure_captures` lint detects variables that aren’t completely captured in Rust 2021, such that the `Drop` order of their fields may differ between Rust 2018 and 2021.
  */
@@ -597,6 +677,10 @@ export type SelfConstructorFromOuterItem = LintLevel | DetailedLint;
  */
 export type SemicolonInExpressionsFromMacros = LintLevel | DetailedLint;
 /**
+ * The `semicolon_in_expressions_from_non_local_macros` lint detects trailing semicolons in macro bodies when the macro is invoked in expression position.
+ */
+export type SemicolonInExpressionsFromNonLocalMacros = LintLevel | DetailedLint;
+/**
  * The `single_use_lifetimes` lint detects lifetimes that are only used once.
  */
 export type SingleUseLifetimes = LintLevel | DetailedLint;
@@ -628,6 +712,10 @@ export type SupertraitItemShadowingUsage = LintLevel | DetailedLint;
  * The `suspicious_double_ref_op` lint checks for usage of `.clone()`/`.borrow()`/`.deref()` on an `&&T` when `T: !Deref/Borrow/Clone`, which means the call will return the inner `&T`, instead of performing the operation on the underlying `T` and can be confusing.
  */
 export type SuspiciousDoubleRefOp = LintLevel | DetailedLint;
+/**
+ * The `suspicious_runtime_symbol_definitions` lint checks the signature of items whose symbol name is a runtime symbol expected by `core` or `std`.
+ */
+export type SuspiciousRuntimeSymbolDefinitions = LintLevel | DetailedLint;
 /**
  * The `tail_expr_drop_order` lint looks for those values generated at the tail expression location, that runs a custom `Drop` destructor. Some of them may be dropped earlier in Edition 2024 that they used to in Edition 2021 and prior. This lint detects those cases and provides you information on those values and their custom destructor implementations. Your discretion on this information is required.
  */
@@ -736,6 +824,10 @@ export type UnpredictableFunctionPointerComparisons = LintLevel | DetailedLint;
  * The `unqualified_local_imports` lint checks for `use` items that import a local item using a path that does not start with `self::`, `super::`, or `crate::`.
  */
 export type UnqualifiedLocalImports = LintLevel | DetailedLint;
+/**
+ * The `unreachable_cfg_select_predicates` lint detects unreachable configuration predicates in the `cfg_select!` macro.
+ */
+export type UnreachableCfgSelectPredicates = LintLevel | DetailedLint;
 /**
  * The `unreachable_code` lint detects unreachable code paths.
  */
@@ -885,6 +977,10 @@ export type UselessPtrNullChecks = LintLevel | DetailedLint;
  */
 export type UsesPowerAlignment = LintLevel | DetailedLint;
 /**
+ * The `varargs_without_pattern` lint detects when `...` is used as an argument to a non-foreign function without any pattern being specified.
+ */
+export type VarargsWithoutPattern = LintLevel | DetailedLint;
+/**
  * The `variant_size_differences` lint detects enums with widely varying variant sizes.
  */
 export type VariantSizeDifferences = LintLevel | DetailedLint;
@@ -948,7 +1044,7 @@ export type UnknownOrMalformedDiagnosticAttributes = LintLevel | DetailedLint;
  * Lints that detect things being declared but not used, or excess syntax
  */
 export type Unused = LintLevel | DetailedLint;
-export type Lint = (LintLevel | DetailedLint) | undefined;
+export type Lint = LintLevel | DetailedLint;
 
 /**
  * Lint settings for Rust compiler individual lints and lint groups.
@@ -957,9 +1053,13 @@ export interface RustCompilerLints {
   aarch64_softfloat_neon?: Aarch64SoftfloatNeon;
   absolute_paths_not_starting_with_crate?: AbsolutePathsNotStartingWithCrate;
   ambiguous_associated_items?: AmbiguousAssociatedItems;
+  ambiguous_derive_helpers?: AmbiguousDeriveHelpers;
+  ambiguous_glob_imported_traits?: AmbiguousGlobImportedTraits;
   ambiguous_glob_imports?: AmbiguousGlobImports;
   ambiguous_glob_reexports?: AmbiguousGlobReexports;
+  ambiguous_import_visibilities?: AmbiguousImportVisibilities;
   ambiguous_negative_literals?: AmbiguousNegativeLiterals;
+  ambiguous_panic_imports?: AmbiguousPanicImports;
   ambiguous_wide_pointer_comparisons?: AmbiguousWidePointerComparisons;
   anonymous_parameters?: AnonymousParameters;
   arithmetic_overflow?: ArithmeticOverflow;
@@ -972,6 +1072,7 @@ export interface RustCompilerLints {
   bindings_with_variant_name?: BindingsWithVariantName;
   boxed_slice_into_iter?: BoxedSliceIntoIter;
   break_with_label_and_loop?: BreakWithLabelAndLoop;
+  c_void_returns?: CVoidReturns;
   clashing_extern_declarations?: ClashingExternDeclarations;
   closure_returning_async_block?: ClosureReturningAsyncBlock;
   coherence_leak_check?: CoherenceLeakCheck;
@@ -981,8 +1082,10 @@ export interface RustCompilerLints {
   const_item_interior_mutations?: ConstItemInteriorMutations;
   const_item_mutation?: ConstItemMutation;
   dangerous_implicit_autorefs?: DangerousImplicitAutorefs;
+  dangling_pointers_from_locals?: DanglingPointersFromLocals;
   dangling_pointers_from_temporaries?: DanglingPointersFromTemporaries;
   dead_code?: DeadCode;
+  dead_code_pub_in_binary?: DeadCodePubInBinary;
   default_overrides_default_fields?: DefaultOverridesDefaultFields;
   dependency_on_unit_never_type_fallback?: DependencyOnUnitNeverTypeFallback;
   deprecated?: Deprecated;
@@ -995,6 +1098,7 @@ export interface RustCompilerLints {
   drop_bounds?: DropBounds;
   dropping_copy_types?: DroppingCopyTypes;
   dropping_references?: DroppingReferences;
+  duplicate_features?: DuplicateFeatures;
   duplicate_macro_attributes?: DuplicateMacroAttributes;
   dyn_drop?: DynDrop;
   edition_2024_expr_fragment_specifier?: Edition2024ExprFragmentSpecifier;
@@ -1006,6 +1110,7 @@ export interface RustCompilerLints {
   explicit_outlives_requirements?: ExplicitOutlivesRequirements;
   exported_private_dependencies?: ExportedPrivateDependencies;
   ffi_unwind_calls?: FfiUnwindCalls;
+  float_literal_f32_fallback?: FloatLiteralF32Fallback;
   for_loops_over_fallibles?: ForLoopsOverFallibles;
   forbidden_lint_groups?: ForbiddenLintGroups;
   forgetting_copy_types?: ForgettingCopyTypes;
@@ -1020,10 +1125,13 @@ export interface RustCompilerLints {
   impl_trait_redundant_captures?: ImplTraitRedundantCaptures;
   improper_ctypes?: ImproperCtypes;
   improper_ctypes_definitions?: ImproperCtypesDefinitions;
+  improper_gpu_kernel_arg?: ImproperGpuKernelArg;
   incomplete_features?: IncompleteFeatures;
   incomplete_include?: IncompleteInclude;
   ineffective_unstable_trait_impl?: IneffectiveUnstableTraitImpl;
   inline_no_sanitize?: InlineNoSanitize;
+  integer_to_ptr_transmutes?: IntegerToPtrTransmutes;
+  internal_eq_trait_method_impls?: InternalEqTraitMethodImpls;
   internal_features?: InternalFeatures;
   invalid_atomic_ordering?: InvalidAtomicOrdering;
   invalid_doc_attributes?: InvalidDocAttributes;
@@ -1033,6 +1141,7 @@ export interface RustCompilerLints {
   invalid_nan_comparisons?: InvalidNanComparisons;
   invalid_null_arguments?: InvalidNullArguments;
   invalid_reference_casting?: InvalidReferenceCasting;
+  invalid_runtime_symbol_definitions?: InvalidRuntimeSymbolDefinitions;
   invalid_type_param_default?: InvalidTypeParamDefault;
   invalid_value?: InvalidValue;
   irrefutable_let_patterns?: IrrefutableLetPatterns;
@@ -1043,6 +1152,7 @@ export interface RustCompilerLints {
   legacy_derive_helpers?: LegacyDeriveHelpers;
   let_underscore_drop?: LetUnderscoreDrop;
   let_underscore_lock?: LetUnderscoreLock;
+  linker_info?: LinkerInfo;
   linker_messages?: LinkerMessages;
   long_running_const_eval?: LongRunningConstEval;
   lossy_provenance_casts?: LossyProvenanceCasts;
@@ -1052,12 +1162,14 @@ export interface RustCompilerLints {
   malformed_diagnostic_format_literals?: MalformedDiagnosticFormatLiterals;
   map_unit_fn?: MapUnitFn;
   meta_variable_misuse?: MetaVariableMisuse;
+  method_call_on_diverging_infer_var?: MethodCallOnDivergingInferVar;
   mismatched_lifetime_syntaxes?: MismatchedLifetimeSyntaxes;
   misplaced_diagnostic_attributes?: MisplacedDiagnosticAttributes;
   missing_abi?: MissingAbi;
   missing_copy_implementations?: MissingCopyImplementations;
   missing_debug_implementations?: MissingDebugImplementations;
   missing_docs?: MissingDocs;
+  missing_gpu_kernel_export_name?: MissingGpuKernelExportName;
   missing_unsafe_on_extern?: MissingUnsafeOnExtern;
   mixed_script_confusables?: MixedScriptConfusables;
   multiple_supertrait_upcastable?: MultipleSupertraitUpcastable;
@@ -1089,13 +1201,17 @@ export interface RustCompilerLints {
   proc_macro_derive_resolution_fallback?: ProcMacroDeriveResolutionFallback;
   ptr_to_integer_transmute_in_consts?: PtrToIntegerTransmuteInConsts;
   pub_use_of_private_extern_crate?: PubUseOfPrivateExternCrate;
+  raw_borrows_via_references?: RawBorrowsViaReferences;
+  recursion_depth_exceeding_limit?: RecursionDepthExceedingLimit;
   redundant_imports?: RedundantImports;
   redundant_lifetimes?: RedundantLifetimes;
   redundant_semicolons?: RedundantSemicolons;
   refining_impl_trait_internal?: RefiningImplTraitInternal;
   refining_impl_trait_reachable?: RefiningImplTraitReachable;
   renamed_and_removed_lints?: RenamedAndRemovedLints;
+  repr_c_enums_larger_than_int?: ReprCEnumsLargerThanInt;
   repr_transparent_external_private_fields?: ReprTransparentExternalPrivateFields;
+  rtsan_nonblocking_async?: RtsanNonblockingAsync;
   rust_2021_incompatible_closure_captures?: Rust2021IncompatibleClosureCaptures;
   rust_2021_incompatible_or_patterns?: Rust2021IncompatibleOrPatterns;
   rust_2021_prefixes_incompatible_syntax?: Rust2021PrefixesIncompatibleSyntax;
@@ -1105,6 +1221,7 @@ export interface RustCompilerLints {
   rust_2024_prelude_collisions?: Rust2024PreludeCollisions;
   self_constructor_from_outer_item?: SelfConstructorFromOuterItem;
   semicolon_in_expressions_from_macros?: SemicolonInExpressionsFromMacros;
+  semicolon_in_expressions_from_non_local_macros?: SemicolonInExpressionsFromNonLocalMacros;
   single_use_lifetimes?: SingleUseLifetimes;
   soft_unstable?: SoftUnstable;
   special_module_name?: SpecialModuleName;
@@ -1113,6 +1230,7 @@ export interface RustCompilerLints {
   supertrait_item_shadowing_definition?: SupertraitItemShadowingDefinition;
   supertrait_item_shadowing_usage?: SupertraitItemShadowingUsage;
   suspicious_double_ref_op?: SuspiciousDoubleRefOp;
+  suspicious_runtime_symbol_definitions?: SuspiciousRuntimeSymbolDefinitions;
   tail_expr_drop_order?: TailExprDropOrder;
   test_unstable_lint?: TestUnstableLint;
   text_direction_codepoint_in_comment?: TextDirectionCodepointInComment;
@@ -1140,6 +1258,7 @@ export interface RustCompilerLints {
   unnecessary_transmutes?: UnnecessaryTransmutes;
   unpredictable_function_pointer_comparisons?: UnpredictableFunctionPointerComparisons;
   unqualified_local_imports?: UnqualifiedLocalImports;
+  unreachable_cfg_select_predicates?: UnreachableCfgSelectPredicates;
   unreachable_code?: UnreachableCode;
   unreachable_patterns?: UnreachablePatterns;
   unreachable_pub?: UnreachablePub;
@@ -1177,6 +1296,7 @@ export interface RustCompilerLints {
   useless_deprecated?: UselessDeprecated;
   useless_ptr_null_checks?: UselessPtrNullChecks;
   uses_power_alignment?: UsesPowerAlignment;
+  varargs_without_pattern?: VarargsWithoutPattern;
   variant_size_differences?: VariantSizeDifferences;
   warnings?: Warnings;
   while_true?: WhileTrue;
@@ -1193,7 +1313,272 @@ export interface RustCompilerLints {
   'rust-2024-compatibility'?: Rust2024Compatibility;
   'unknown-or-malformed-diagnostic-attributes'?: UnknownOrMalformedDiagnosticAttributes;
   unused?: Unused;
-  [k: string]: Lint | undefined;
+  [k: string]:
+    | Lint
+    | Aarch64SoftfloatNeon
+    | AbsolutePathsNotStartingWithCrate
+    | AmbiguousAssociatedItems
+    | AmbiguousDeriveHelpers
+    | AmbiguousGlobImportedTraits
+    | AmbiguousGlobImports
+    | AmbiguousGlobReexports
+    | AmbiguousImportVisibilities
+    | AmbiguousNegativeLiterals
+    | AmbiguousPanicImports
+    | AmbiguousWidePointerComparisons
+    | AnonymousParameters
+    | ArithmeticOverflow
+    | ArrayIntoIter
+    | AsmSubRegister
+    | AsyncFnInTrait
+    | BadAsmStyle
+    | BareTraitObjects
+    | BinaryAsmLabels
+    | BindingsWithVariantName
+    | BoxedSliceIntoIter
+    | BreakWithLabelAndLoop
+    | CVoidReturns
+    | ClashingExternDeclarations
+    | ClosureReturningAsyncBlock
+    | CoherenceLeakCheck
+    | ConflictingReprHints
+    | ConfusableIdents
+    | ConstEvaluatableUnchecked
+    | ConstItemInteriorMutations
+    | ConstItemMutation
+    | DangerousImplicitAutorefs
+    | DanglingPointersFromLocals
+    | DanglingPointersFromTemporaries
+    | DeadCode
+    | DeadCodePubInBinary
+    | DefaultOverridesDefaultFields
+    | DependencyOnUnitNeverTypeFallback
+    | Deprecated
+    | DeprecatedInFuture
+    | DeprecatedSafe
+    | DeprecatedWhereClauseLocation
+    | DerefIntoDynSupertrait
+    | DerefNullptr
+    | DoubleNegations
+    | DropBounds
+    | DroppingCopyTypes
+    | DroppingReferences
+    | DuplicateFeatures
+    | DuplicateMacroAttributes
+    | DynDrop
+    | Edition2024ExprFragmentSpecifier
+    | ElidedLifetimesInAssociatedConstant
+    | ElidedLifetimesInPaths
+    | EllipsisInclusiveRangePatterns
+    | EnumIntrinsicsNonEnums
+    | ExplicitBuiltinCfgsInFlags
+    | ExplicitOutlivesRequirements
+    | ExportedPrivateDependencies
+    | FfiUnwindCalls
+    | FloatLiteralF32Fallback
+    | ForLoopsOverFallibles
+    | ForbiddenLintGroups
+    | ForgettingCopyTypes
+    | ForgettingReferences
+    | FunctionCastsAsInteger
+    | FunctionItemReferences
+    | FuzzyProvenanceCasts
+    | HiddenGlobReexports
+    | IfLetRescope
+    | IllFormedAttributeInput
+    | ImplTraitOvercaptures
+    | ImplTraitRedundantCaptures
+    | ImproperCtypes
+    | ImproperCtypesDefinitions
+    | ImproperGpuKernelArg
+    | IncompleteFeatures
+    | IncompleteInclude
+    | IneffectiveUnstableTraitImpl
+    | InlineNoSanitize
+    | IntegerToPtrTransmutes
+    | InternalEqTraitMethodImpls
+    | InternalFeatures
+    | InvalidAtomicOrdering
+    | InvalidDocAttributes
+    | InvalidFromUtf8
+    | InvalidFromUtf8Unchecked
+    | InvalidMacroExportArguments
+    | InvalidNanComparisons
+    | InvalidNullArguments
+    | InvalidReferenceCasting
+    | InvalidRuntimeSymbolDefinitions
+    | InvalidTypeParamDefault
+    | InvalidValue
+    | IrrefutableLetPatterns
+    | KeywordIdents
+    | KeywordIdents
+    | LargeAssignments
+    | LateBoundLifetimeArguments
+    | LegacyDeriveHelpers
+    | LetUnderscoreDrop
+    | LetUnderscoreLock
+    | LinkerInfo
+    | LinkerMessages
+    | LongRunningConstEval
+    | LossyProvenanceCasts
+    | MacroExpandedMacroExportsAccessedByAbsolutePaths
+    | MacroUseExternCrate
+    | MalformedDiagnosticAttributes
+    | MalformedDiagnosticFormatLiterals
+    | MapUnitFn
+    | MetaVariableMisuse
+    | MethodCallOnDivergingInferVar
+    | MismatchedLifetimeSyntaxes
+    | MisplacedDiagnosticAttributes
+    | MissingAbi
+    | MissingCopyImplementations
+    | MissingDebugImplementations
+    | MissingDocs
+    | MissingGpuKernelExportName
+    | MissingUnsafeOnExtern
+    | MixedScriptConfusables
+    | MultipleSupertraitUpcastable
+    | MustNotSuspend
+    | MutableTransmutes
+    | NamedArgumentsUsedPositionally
+    | NamedAsmLabels
+    | NeverTypeFallbackFlowingIntoUnsafe
+    | NoMangleConstItems
+    | NoMangleGenericItems
+    | NonAsciiIdents
+    | NonCamelCaseTypes
+    | NonContiguousRangeEndpoints
+    | NonExhaustiveOmittedPatterns
+    | NonFmtPanics
+    | NonLocalDefinitions
+    | NonShorthandFieldPatterns
+    | NonSnakeCase
+    | NonUpperCaseGlobals
+    | NoopMethodCall
+    | OpaqueHiddenInferredBound
+    | OutOfScopeMacroCalls
+    | OverflowingLiterals
+    | OverlappingRangeEndpoints
+    | PathStatements
+    | PatternsInFnsWithoutBody
+    | PrivateBounds
+    | PrivateInterfaces
+    | ProcMacroDeriveResolutionFallback
+    | PtrToIntegerTransmuteInConsts
+    | PubUseOfPrivateExternCrate
+    | RawBorrowsViaReferences
+    | RecursionDepthExceedingLimit
+    | RedundantImports
+    | RedundantLifetimes
+    | RedundantSemicolons
+    | RefiningImplTraitInternal
+    | RefiningImplTraitReachable
+    | RenamedAndRemovedLints
+    | ReprCEnumsLargerThanInt
+    | ReprTransparentExternalPrivateFields
+    | RtsanNonblockingAsync
+    | Rust2021IncompatibleClosureCaptures
+    | Rust2021IncompatibleOrPatterns
+    | Rust2021PrefixesIncompatibleSyntax
+    | Rust2021PreludeCollisions
+    | Rust2024GuardedStringIncompatibleSyntax
+    | Rust2024IncompatiblePat
+    | Rust2024PreludeCollisions
+    | SelfConstructorFromOuterItem
+    | SemicolonInExpressionsFromMacros
+    | SemicolonInExpressionsFromNonLocalMacros
+    | SingleUseLifetimes
+    | SoftUnstable
+    | SpecialModuleName
+    | StableFeatures
+    | StaticMutRefs
+    | SupertraitItemShadowingDefinition
+    | SupertraitItemShadowingUsage
+    | SuspiciousDoubleRefOp
+    | SuspiciousRuntimeSymbolDefinitions
+    | TailExprDropOrder
+    | TestUnstableLint
+    | TextDirectionCodepointInComment
+    | TextDirectionCodepointInLiteral
+    | TrivialBounds
+    | TrivialCasts
+    | TrivialNumericCasts
+    | TypeAliasBounds
+    | TyvarBehindRawPointer
+    | UncommonCodepoints
+    | UnconditionalPanic
+    | UnconditionalRecursion
+    | UncoveredParamInProjection
+    | UndroppedManuallyDrops
+    | UnexpectedCfgs
+    | UnfulfilledLintExpectations
+    | UngatedAsyncFnTrackCaller
+    | UninhabitedStatic
+    | UnitBindings
+    | UnknownCrateTypes
+    | UnknownDiagnosticAttributes
+    | UnknownLints
+    | UnnameableTestItems
+    | UnnameableTypes
+    | UnnecessaryTransmutes
+    | UnpredictableFunctionPointerComparisons
+    | UnqualifiedLocalImports
+    | UnreachableCfgSelectPredicates
+    | UnreachableCode
+    | UnreachablePatterns
+    | UnreachablePub
+    | UnsafeAttrOutsideUnsafe
+    | UnsafeCode
+    | UnsafeOpInUnsafeFn
+    | UnstableFeatures
+    | UnstableNameCollisions
+    | UnstableSyntaxPreExpansion
+    | UnsupportedCallingConventions
+    | UnusedAllocation
+    | UnusedAssignments
+    | UnusedAssociatedTypeBounds
+    | UnusedAttributes
+    | UnusedBraces
+    | UnusedComparisons
+    | UnusedCrateDependencies
+    | UnusedDocComments
+    | UnusedExternCrates
+    | UnusedFeatures
+    | UnusedImportBraces
+    | UnusedImports
+    | UnusedLabels
+    | UnusedLifetimes
+    | UnusedMacroRules
+    | UnusedMacros
+    | UnusedMustUse
+    | UnusedMut
+    | UnusedParens
+    | UnusedQualifications
+    | UnusedResults
+    | UnusedUnsafe
+    | UnusedVariables
+    | UnusedVisibilities
+    | UselessDeprecated
+    | UselessPtrNullChecks
+    | UsesPowerAlignment
+    | VarargsWithoutPattern
+    | VariantSizeDifferences
+    | Warnings
+    | WhileTrue
+    | BadStyle
+    | DeprecatedSafe
+    | FutureIncompatible
+    | KeywordIdents
+    | LetUnderscore
+    | NonstandardStyle
+    | RefiningImplTrait
+    | Rust2018Compatibility
+    | Rust2018Idioms
+    | Rust2021Compatibility
+    | Rust2024Compatibility
+    | UnknownOrMalformedDiagnosticAttributes
+    | Unused
+    | undefined;
 }
 export interface DetailedLint {
   level?: LintLevel;

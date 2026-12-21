@@ -99,7 +99,7 @@ export type Priority = number;
 /**
  * Time to live for DNS record.
  */
-export type MatchingOptionKeysOfOAuthAccountFields1 = number & string;
+export type MatchingOptionKeysOfOAuthAccountFields1 = number;
 /**
  * Cloudflare DNS record to be created upon installing a Cloudflare App. Note all other records previously created by the app on the site will be removed. Following the Cloudflare API https://api.cloudflare.com/#dns-records-for-a-zone-create-dns-record.
  */

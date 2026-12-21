@@ -183,6 +183,11 @@ export interface ToolMaturin {
    */
   'pgo-command'?: string | null;
   /**
+   * Dependency group to install before PGO profile generation.
+   * Defaults to `dev`.
+   */
+  'pgo-dependency-group'?: string | null;
+  /**
    * Build artifacts with the specified Cargo profile
    */
   profile?: string | null;

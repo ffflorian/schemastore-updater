@@ -1,16 +1,26 @@
 /* eslint-disable */
 
-export type JSONSchemaForAJavaScriptProjectUsingTypeScriptTooling = CompilerOptionsDefinition &
+export type JavaScriptConfiguration = CompilerOptionsDefinition &
   CompileOnSaveDefinition &
   TypeAcquisitionDefinition &
   ExtendsDefinition &
   WatchOptionsDefinition &
   BuildOptionsDefinition &
-  (FilesDefinition | ExcludeDefinition | IncludeDefinition | ReferencesDefinition);
+  ContentMappersDefinition &
+  FilesDefinition &
+  ExcludeDefinition &
+  IncludeDefinition &
+  ReferencesDefinition & {
+    /**
+     * The JSON schema used to validate this configuration.
+     */
+    $schema?: string;
+    [k: string]: unknown | undefined;
+  };
 
 export interface CompilerOptionsDefinition {
   /**
-   * Instructs the TypeScript compiler how to compile .ts files.
+   * Options for the TypeScript compiler.
    */
   compilerOptions?: {
     /**
@@ -18,11 +28,12 @@ export interface CompilerOptionsDefinition {
      */
     allowArbitraryExtensions?: boolean | null;
     /**
-     * Allow imports to include TypeScript file extensions. Requires `--moduleResolution bundler` and either `--noEmit` or `--emitDeclarationOnly` to be set.
+     * Allow imports to include TypeScript file extensions. Requires '--moduleResolution bundler' and either '--noEmit' or '--emitDeclarationOnly' to be set.
      */
     allowImportingTsExtensions?: boolean | null;
     /**
-     * No longer supported. In early versions, manually set the text encoding for reading files.
+     * @deprecated
+     * The text encoding used to read source files in early TypeScript versions.
      */
     charset?: string | null;
     /**
@@ -35,6 +46,8 @@ export interface CompilerOptionsDefinition {
     customConditions?: string[] | null;
     /**
      * Generate .d.ts files from TypeScript and JavaScript files in your project.
+     *
+     * Default: `false`, unless `composite` is set
      */
     declaration?: boolean | null;
     /**
@@ -66,21 +79,20 @@ export interface CompilerOptionsDefinition {
      */
     emitDeclarationOnly?: boolean | null;
     /**
-     * Interpret optional property types as written, rather than adding `undefined`.
+     * Interpret optional property types as written, rather than adding 'undefined'.
      */
     exactOptionalPropertyTypes?: boolean | null;
     /**
-     * Enable incremental compilation. Requires TypeScript version 3.4 or later.
+     * Save .tsbuildinfo files to allow for incremental compilation of projects.
+     *
+     * Default: `false`, unless `composite` is set
      */
     incremental?: boolean | null;
     /**
      * Specify the path to .tsbuildinfo incremental compilation file.
      */
     tsBuildInfoFile?: string | null;
-    /**
-     * Can be used to silence deprecation warnings about features, that are slated for removal in a future release. For example, if you are using a feature that is deprecated in TypeScript 6.0 but you want to continue using it without seeing warnings until it is removed in TypeScript 7.0, you can set `ignoreDeprecations` to `6.0`.
-     */
-    ignoreDeprecations?: '5.0' | '6.0';
+    ignoreDeprecations?: ('5.0' | '6.0') | string | null;
     /**
      * Include sourcemap files inside the emitted JavaScript.
      */
@@ -92,21 +104,29 @@ export interface CompilerOptionsDefinition {
     /**
      * Specify what JSX code is generated.
      */
-    jsx?: 'preserve' | 'react' | 'react-jsx' | 'react-jsxdev' | 'react-native';
+    jsx?:
+      | ((
+          | ('preserve' | 'react-native' | 'react-jsx' | 'react-jsxdev' | 'react')
+          | {
+              [k: string]: unknown | undefined;
+            }
+        ) &
+          string)
+      | null;
     /**
-     * Specify the object invoked for `createElement`. This only applies when targeting `react` JSX emit.
+     * Specify the object invoked for 'createElement'. This only applies when targeting 'react' JSX emit.
      */
     reactNamespace?: string | null;
     /**
-     * Specify the JSX factory function used when targeting React JSX emit, e.g. `React.createElement` or `h`.
+     * Specify the JSX factory function used when targeting React JSX emit, e.g. 'React.createElement' or 'h'.
      */
     jsxFactory?: string | null;
     /**
-     * Specify the JSX Fragment reference used for fragments when targeting React JSX emit e.g. `React.Fragment` or `Fragment`.
+     * Specify the JSX Fragment reference used for fragments when targeting React JSX emit e.g. 'React.Fragment' or 'Fragment'.
      */
     jsxFragmentFactory?: string | null;
     /**
-     * Specify module specifier used to import the JSX factory functions when using `jsx: react-jsx*`. When using @vitejs/plugin-vue-jsx, you can set this to `"vue"` for Vue JSX support.
+     * Specify module specifier used to import the JSX factory functions when using 'jsx: react-jsx*'.
      */
     jsxImportSource?: ('react' | 'preact' | 'vue') | string | null;
     /**
@@ -118,32 +138,47 @@ export interface CompilerOptionsDefinition {
      */
     mapRoot?: string | null;
     /**
-     * Specify what module code is generated. As of TypeScript 6.0, the default is `esnext`.
+     * Specify what module code is generated.
      */
     module?:
-      | (
-          | 'commonjs'
-          | 'amd'
-          | 'system'
-          | 'umd'
-          | 'es6'
-          | 'es2015'
-          | 'es2020'
-          | 'esnext'
-          | 'none'
-          | 'es2022'
-          | 'node16'
-          | 'node18'
-          | 'node20'
-          | 'nodenext'
-          | 'preserve'
-        )
-      | string
+      | ((
+          | (
+              | 'commonjs'
+              | 'amd'
+              | 'system'
+              | 'umd'
+              | 'es6'
+              | 'es2015'
+              | 'es2020'
+              | 'es2022'
+              | 'esnext'
+              | 'node16'
+              | 'node18'
+              | 'node20'
+              | 'nodenext'
+              | 'preserve'
+              | 'none'
+            )
+          | {
+              [k: string]: unknown | undefined;
+            }
+        ) &
+          string)
       | null;
     /**
      * Specify how TypeScript looks up a file from a given module specifier.
+     *
+     * Default: `nodenext` if `module` is `nodenext`; `node16` if `module` is `node16` or `node18`; otherwise, `bundler`.
      */
-    moduleResolution?: ('classic' | 'node' | 'node10' | 'node16' | 'nodenext' | 'bundler') | string | null;
+    moduleResolution?:
+      | ((
+          | ('node16' | 'nodenext' | 'bundler' | 'classic' | 'node' | 'node10')
+          | {
+              [k: string]: unknown | undefined;
+            }
+        ) &
+          string)
+      | null;
     /**
      * List of file name suffixes to search when resolving a module.
      */
@@ -151,13 +186,21 @@ export interface CompilerOptionsDefinition {
     /**
      * Set the newline character for emitting files.
      */
-    newLine?: ('crlf' | 'lf') | string | null;
+    newLine?:
+      | ((
+          | ('crlf' | 'lf')
+          | {
+              [k: string]: unknown | undefined;
+            }
+        ) &
+          string)
+      | null;
     /**
      * Disable emitting files from a compilation.
      */
     noEmit?: boolean | null;
     /**
-     * Disable generating custom helper functions like `__extends` in compiled output.
+     * Disable generating custom helper functions like '__extends' in compiled output.
      */
     noEmitHelpers?: boolean | null;
     /**
@@ -165,11 +208,15 @@ export interface CompilerOptionsDefinition {
      */
     noEmitOnError?: boolean | null;
     /**
-     * Enable error reporting for expressions and declarations with an implied `any` type.
+     * Enable error reporting for expressions and declarations with an implied 'any' type.
+     *
+     * Default: `true`, unless `strict` is `false`
      */
     noImplicitAny?: boolean | null;
     /**
-     * Enable error reporting when `this` is given the type `any`.
+     * Enable error reporting when 'this' is given the type 'any'.
+     *
+     * Default: `true`, unless `strict` is `false`
      */
     noImplicitThis?: boolean | null;
     /**
@@ -185,15 +232,17 @@ export interface CompilerOptionsDefinition {
      */
     noLib?: boolean | null;
     /**
-     * Disallow `import`s, `require`s or `<reference>`s from expanding the number of files TypeScript should add to a project.
+     * Disallow 'import's, 'require's or '<reference>'s from expanding the number of files TypeScript should add to a project.
      */
     noResolve?: boolean | null;
     /**
+     * @deprecated
      * Disable strict checking of generic signatures in function types.
      */
     noStrictGenericChecks?: boolean | null;
     /**
-     * Deprecated setting. Use `outFile` instead.
+     * @deprecated
+     * The legacy predecessor of outFile, which combined emitted JavaScript into a single file.
      */
     out?: string | null;
     /**
@@ -205,7 +254,8 @@ export interface CompilerOptionsDefinition {
      */
     skipLibCheck?: boolean | null;
     /**
-     * Specify a file that bundles all outputs into one JavaScript file. If `declaration` is true, also designates a file that bundles all .d.ts output.
+     * @deprecated
+     * Specify a file that bundles all outputs into one JavaScript file. If 'declaration' is true, also designates a file that bundles all .d.ts output.
      */
     outFile?: string | null;
     /**
@@ -213,7 +263,7 @@ export interface CompilerOptionsDefinition {
      */
     outDir?: string | null;
     /**
-     * Disable erasing `const enum` declarations in generated code.
+     * Disable erasing 'const enum' declarations in generated code.
      */
     preserveConstEnums?: boolean | null;
     /**
@@ -221,7 +271,8 @@ export interface CompilerOptionsDefinition {
      */
     preserveSymlinks?: boolean | null;
     /**
-     * Preserve unused imported values in the JavaScript output that would otherwise be removed.
+     * @deprecated
+     * Preserve unused imported values in JavaScript output. Superseded by verbatimModuleSyntax.
      */
     preserveValueImports?: boolean | null;
     /**
@@ -237,11 +288,13 @@ export interface CompilerOptionsDefinition {
      */
     removeComments?: boolean | null;
     /**
-     * Rewrite `.ts`, `.tsx`, `.mts`, and `.cts` file extensions in relative import paths to their JavaScript equivalent in output files.
+     * Rewrite '.ts', '.tsx', '.mts', and '.cts' file extensions in relative import paths to their JavaScript equivalent in output files.
      */
     rewriteRelativeImportExtensions?: boolean | null;
     /**
-     * Specify the root folder within your source files. As of TypeScript 6.0, the default is `.` (the directory containing the jsconfig.json file).
+     * Specify the root folder within your source files.
+     *
+     * Default: Computed from the list of input files
      */
     rootDir?: string | null;
     /**
@@ -257,42 +310,52 @@ export interface CompilerOptionsDefinition {
      */
     sourceRoot?: string | null;
     /**
-     * Disable reporting of excess property errors during the creation of object literals.
+     * @deprecated
+     * Disable excess property errors when creating object literals.
      */
     suppressExcessPropertyErrors?: boolean | null;
     /**
-     * Suppress `noImplicitAny` errors when indexing objects that lack index signatures.
+     * @deprecated
+     * Suppress noImplicitAny errors when indexing objects that lack index signatures.
      */
     suppressImplicitAnyIndexErrors?: boolean | null;
     /**
-     * Disable emitting declarations that have `@internal` in their JSDoc comments.
+     * Disable emitting declarations that have '@internal' in their JSDoc comments.
      */
     stripInternal?: boolean | null;
     /**
-     * Set the JavaScript language version for emitted JavaScript and include compatible library declarations. As of TypeScript 6.0, the default is `es2025`.
+     * Set the JavaScript language version for emitted JavaScript and include compatible library declarations.
      */
     target?:
-      | (
-          | 'es3'
-          | 'es5'
-          | 'es6'
-          | 'es2015'
-          | 'es2016'
-          | 'es2017'
-          | 'es2018'
-          | 'es2019'
-          | 'es2020'
-          | 'es2021'
-          | 'es2022'
-          | 'es2023'
-          | 'es2024'
-          | 'es2025'
-          | 'esnext'
-        )
-      | string
+      | ((
+          | (
+              | 'es5'
+              | 'es6'
+              | 'es2015'
+              | 'es2016'
+              | 'es2017'
+              | 'es2018'
+              | 'es2019'
+              | 'es2020'
+              | 'es2021'
+              | 'es2022'
+              | 'es2023'
+              | 'es2024'
+              | 'es2025'
+              | 'es2026'
+              | 'esnext'
+              | 'es3'
+            )
+          | {
+              [k: string]: unknown | undefined;
+            }
+        ) &
+          string)
       | null;
     /**
-     * Default catch clause variables as `unknown` instead of `any`.
+     * Default catch clause variables as 'unknown' instead of 'any'.
+     *
+     * Default: `true`, unless `strict` is `false`
      */
     useUnknownInCatchVariables?: boolean | null;
     /**
@@ -341,7 +404,7 @@ export interface CompilerOptionsDefinition {
      */
     noImplicitReturns?: boolean | null;
     /**
-     * Add `undefined` to a type when accessed using an index.
+     * Add 'undefined' to a type when accessed using an index.
      */
     noUncheckedIndexedAccess?: boolean | null;
     /**
@@ -365,6 +428,7 @@ export interface CompilerOptionsDefinition {
      */
     generateCpuProfile?: string | null;
     /**
+     * @deprecated
      * Specify the base directory to resolve non-relative module names.
      */
     baseUrl?: string | null;
@@ -372,38 +436,37 @@ export interface CompilerOptionsDefinition {
      * Specify a set of entries that re-map imports to additional lookup locations.
      */
     paths?: {
-      [k: string]: string[] | null | undefined;
+      [k: string]: string[] | undefined;
     } | null;
     /**
      * Specify a list of language service plugins to include.
      */
     plugins?:
       | {
-          /**
-           * Plugin name.
-           */
           name?: string;
           [k: string]: unknown | undefined;
         }[]
       | null;
     /**
      * Allow multiple folders to be treated as one when resolving modules.
+     *
+     * Default: Computed from the list of input files
      */
     rootDirs?: string[] | null;
     /**
-     * Specify multiple folders that act like `./node_modules/@types`.
+     * Specify multiple folders that act like './node_modules/@types'.
      */
     typeRoots?: string[] | null;
     /**
-     * Specify type package names to be included without being referenced in a source file. As of TypeScript 6.0, the default is `[]` (empty array), meaning no `@types` packages are included in the global scope automatically.
+     * Specify type package names to be included without being referenced in a source file.
      */
     types?: string[] | null;
     /**
-     * Log paths used during the `moduleResolution` process.
+     * Log paths used during the 'moduleResolution' process.
      */
     traceResolution?: boolean | null;
     /**
-     * Allow JavaScript files to be a part of your program. Use the `checkJs` option to get errors from these files.
+     * Allow JavaScript files to be a part of your program. Use the 'checkJs' option to get errors from these files.
      */
     allowJs?: boolean | null;
     /**
@@ -411,11 +474,13 @@ export interface CompilerOptionsDefinition {
      */
     noErrorTruncation?: boolean | null;
     /**
-     * Allow `import x from y` when a module doesn't have a default export.
+     * @deprecated
+     * Allow 'import x from y' when a module doesn't have a default export.
      */
     allowSyntheticDefaultImports?: boolean | null;
     /**
-     * Disable adding `use strict` directives in emitted JavaScript files.
+     * @deprecated
+     * Disable adding 'use strict' directives to emitted JavaScript.
      */
     noImplicitUseStrict?: boolean | null;
     /**
@@ -432,115 +497,123 @@ export interface CompilerOptionsDefinition {
     lib?:
       | ((
           | (
-              | 'ES5'
-              | 'ES6'
-              | 'ES2015'
-              | 'ES2015.Collection'
-              | 'ES2015.Core'
-              | 'ES2015.Generator'
-              | 'ES2015.Iterable'
-              | 'ES2015.Promise'
-              | 'ES2015.Proxy'
-              | 'ES2015.Reflect'
-              | 'ES2015.Symbol.WellKnown'
-              | 'ES2015.Symbol'
-              | 'ES2016'
-              | 'ES2016.Array.Include'
-              | 'ES2016.Intl'
-              | 'ES2017'
-              | 'ES2017.Intl'
-              | 'ES2017.Object'
-              | 'ES2017.SharedMemory'
-              | 'ES2017.String'
-              | 'ES2017.TypedArrays'
-              | 'ES2017.ArrayBuffer'
-              | 'ES2018'
-              | 'ES2018.AsyncGenerator'
-              | 'ES2018.AsyncIterable'
-              | 'ES2018.Intl'
-              | 'ES2018.Promise'
-              | 'ES2018.Regexp'
-              | 'ES2019'
-              | 'ES2019.Array'
-              | 'ES2019.Intl'
-              | 'ES2019.Object'
-              | 'ES2019.String'
-              | 'ES2019.Symbol'
-              | 'ES2020'
-              | 'ES2020.BigInt'
-              | 'ES2020.Promise'
-              | 'ES2020.String'
-              | 'ES2020.Symbol.WellKnown'
-              | 'ESNext'
-              | 'ESNext.Array'
-              | 'ESNext.AsyncIterable'
-              | 'ESNext.BigInt'
-              | 'ESNext.Collection'
-              | 'ESNext.Intl'
-              | 'ESNext.Iterator'
-              | 'ESNext.Object'
-              | 'ESNext.Promise'
-              | 'ESNext.Regexp'
-              | 'ESNext.String'
-              | 'ESNext.Symbol'
-              | 'DOM'
-              | 'DOM.AsyncIterable'
-              | 'DOM.Iterable'
-              | 'ScriptHost'
-              | 'WebWorker'
-              | 'WebWorker.AsyncIterable'
-              | 'WebWorker.ImportScripts'
-              | 'Webworker.Iterable'
-              | 'ES7'
-              | 'ES2021'
-              | 'ES2020.SharedMemory'
-              | 'ES2020.Intl'
-              | 'ES2020.Date'
-              | 'ES2020.Number'
-              | 'ES2021.Promise'
-              | 'ES2021.String'
-              | 'ES2021.WeakRef'
-              | 'ESNext.WeakRef'
-              | 'ES2021.Intl'
-              | 'ES2022'
-              | 'ES2022.Array'
-              | 'ES2022.Error'
-              | 'ES2022.Intl'
-              | 'ES2022.Object'
-              | 'ES2022.Regexp'
-              | 'ES2022.String'
-              | 'ES2022.SharedMemory'
-              | 'ES2022.RegExp'
-              | 'ES2023'
-              | 'ES2023.Array'
-              | 'ES2024'
-              | 'ES2024.ArrayBuffer'
-              | 'ES2024.Collection'
-              | 'ES2024.Object'
-              | 'ES2024.Promise'
-              | 'ES2024.Regexp'
-              | 'ES2024.SharedMemory'
-              | 'ES2024.String'
-              | 'ES2025'
-              | 'ES2025.Collection'
-              | 'ES2025.Float16'
-              | 'ES2025.Intl'
-              | 'ES2025.Iterator'
-              | 'ES2025.Promise'
-              | 'ES2025.Regexp'
-              | 'Decorators'
-              | 'Decorators.Legacy'
-              | 'ES2017.Date'
-              | 'ES2023.Collection'
-              | 'ES2023.Intl'
-              | 'ESNext.Decorators'
-              | 'ESNext.Disposable'
-              | 'ESNext.Error'
-              | 'ESNext.Float16'
-              | 'ESNext.SharedMemory'
-              | 'ESNext.Date'
-              | 'ESNext.Temporal'
-              | 'ESNext.TypedArrays'
+              | 'es5'
+              | 'es6'
+              | 'es2015'
+              | 'es7'
+              | 'es2016'
+              | 'es2017'
+              | 'es2018'
+              | 'es2019'
+              | 'es2020'
+              | 'es2021'
+              | 'es2022'
+              | 'es2023'
+              | 'es2024'
+              | 'es2025'
+              | 'es2026'
+              | 'esnext'
+              | 'dom'
+              | 'dom.iterable'
+              | 'dom.asynciterable'
+              | 'webworker'
+              | 'webworker.importscripts'
+              | 'webworker.iterable'
+              | 'webworker.asynciterable'
+              | 'scripthost'
+              | 'es2015.core'
+              | 'es2015.collection'
+              | 'es2015.generator'
+              | 'es2015.iterable'
+              | 'es2015.promise'
+              | 'es2015.proxy'
+              | 'es2015.reflect'
+              | 'es2015.symbol'
+              | 'es2015.symbol.wellknown'
+              | 'es2016.array.include'
+              | 'es2016.intl'
+              | 'es2017.arraybuffer'
+              | 'es2017.date'
+              | 'es2017.object'
+              | 'es2017.sharedmemory'
+              | 'es2017.string'
+              | 'es2017.intl'
+              | 'es2017.typedarrays'
+              | 'es2018.asyncgenerator'
+              | 'es2018.asynciterable'
+              | 'es2018.intl'
+              | 'es2018.promise'
+              | 'es2018.regexp'
+              | 'es2019.array'
+              | 'es2019.object'
+              | 'es2019.string'
+              | 'es2019.symbol'
+              | 'es2019.intl'
+              | 'es2020.bigint'
+              | 'es2020.date'
+              | 'es2020.promise'
+              | 'es2020.sharedmemory'
+              | 'es2020.string'
+              | 'es2020.symbol.wellknown'
+              | 'es2020.intl'
+              | 'es2020.number'
+              | 'es2021.promise'
+              | 'es2021.string'
+              | 'es2021.weakref'
+              | 'es2021.intl'
+              | 'es2022.array'
+              | 'es2022.error'
+              | 'es2022.intl'
+              | 'es2022.object'
+              | 'es2022.string'
+              | 'es2022.regexp'
+              | 'es2023.array'
+              | 'es2023.collection'
+              | 'es2023.intl'
+              | 'es2024.arraybuffer'
+              | 'es2024.collection'
+              | 'es2024.object'
+              | 'es2024.promise'
+              | 'es2024.regexp'
+              | 'es2024.sharedmemory'
+              | 'es2024.string'
+              | 'es2025.collection'
+              | 'es2025.float16'
+              | 'es2025.intl'
+              | 'es2025.iterator'
+              | 'es2025.promise'
+              | 'es2025.regexp'
+              | 'es2026.array'
+              | 'es2026.collection'
+              | 'es2026.error'
+              | 'es2026.iterator'
+              | 'es2026.json'
+              | 'es2026.math'
+              | 'es2026.typedarrays'
+              | 'esnext.asynciterable'
+              | 'esnext.symbol'
+              | 'esnext.bigint'
+              | 'esnext.weakref'
+              | 'esnext.object'
+              | 'esnext.regexp'
+              | 'esnext.string'
+              | 'esnext.float16'
+              | 'esnext.array'
+              | 'esnext.collection'
+              | 'esnext.error'
+              | 'esnext.typedarrays'
+              | 'esnext.iterator'
+              | 'esnext.promise'
+              | 'esnext.date'
+              | 'esnext.decorators'
+              | 'esnext.disposable'
+              | 'esnext.intl'
+              | 'esnext.modulesource'
+              | 'esnext.sharedmemory'
+              | 'esnext.temporal'
+              | 'decorators'
+              | 'decorators.legacy'
+              | 'es2022.sharedmemory'
             )
           | {
               [k: string]: unknown | undefined;
@@ -549,15 +622,17 @@ export interface CompilerOptionsDefinition {
           string)[]
       | null;
     /**
-     * Allow substituting the default lib files with custom ones. As of TypeScript 6.0, lib replacement is disabled by default; use `--libReplacement true` to enable it.
+     * Enable lib replacement.
      */
     libReplacement?: boolean | null;
     /**
-     * When type checking, take into account `null` and `undefined`.
+     * When type checking, take into account 'null' and 'undefined'.
+     *
+     * Default: `true`, unless `strict` is `false`
      */
     strictNullChecks?: boolean | null;
     /**
-     * Specify the maximum folder depth used for checking JavaScript files from `node_modules`. Only applicable with `allowJs`.
+     * Specify the maximum folder depth used for checking JavaScript files from 'node_modules'. Only applicable with 'allowJs'.
      */
     maxNodeModuleJsDepth?: number | null;
     /**
@@ -565,22 +640,35 @@ export interface CompilerOptionsDefinition {
      */
     importHelpers?: boolean | null;
     /**
-     * Specify emit/checking behavior for imports that are only used for types.
+     * @deprecated
+     * Control emit and checking for imports used only as types. Superseded by verbatimModuleSyntax.
      */
-    importsNotUsedAsValues?: 'remove' | 'preserve' | 'error';
+    importsNotUsedAsValues?:
+      | ((
+          | ('remove' | 'preserve' | 'error')
+          | {
+              [k: string]: unknown | undefined;
+            }
+        ) &
+          string)
+      | null;
     /**
-     * Ensure `use strict` is always emitted.
+     * @deprecated
+     * Ensure 'use strict' is always emitted.
      */
     alwaysStrict?: boolean | null;
     /**
-     * Enable all strict type-checking options. As of TypeScript 6.0, `strict` defaults to `true`.
+     * Enable all strict type-checking options.
      */
     strict?: boolean | null;
     /**
-     * Check that the arguments for `bind`, `call`, and `apply` methods match the original function.
+     * Check that the arguments for 'bind', 'call', and 'apply' methods match the original function.
+     *
+     * Default: `true`, unless `strict` is `false`
      */
     strictBindCallApply?: boolean | null;
     /**
+     * @deprecated
      * Emit more compliant, but verbose and less performant JavaScript for iteration.
      */
     downlevelIteration?: boolean | null;
@@ -590,14 +678,19 @@ export interface CompilerOptionsDefinition {
     checkJs?: boolean | null;
     /**
      * When assigning functions, check to ensure parameters and the return values are subtype-compatible.
+     *
+     * Default: `true`, unless `strict` is `false`
      */
     strictFunctionTypes?: boolean | null;
     /**
      * Check for class properties that are declared but not set in the constructor.
+     *
+     * Default: `true`, unless `strict` is `false`
      */
     strictPropertyInitialization?: boolean | null;
     /**
-     * Emit additional JavaScript to ease support for importing CommonJS modules. This enables `allowSyntheticDefaultImports` for type compatibility.
+     * @deprecated
+     * Emit additional JavaScript to ease support for importing CommonJS modules. This enables 'allowSyntheticDefaultImports' for type compatibility.
      */
     esModuleInterop?: boolean | null;
     /**
@@ -605,11 +698,14 @@ export interface CompilerOptionsDefinition {
      */
     allowUmdGlobalAccess?: boolean | null;
     /**
-     * Make keyof only return strings instead of string, numbers or symbols. Legacy option.
+     * @deprecated
+     * Make keyof return only strings instead of strings, numbers, or symbols.
      */
     keyofStringsOnly?: boolean | null;
     /**
      * Emit ECMAScript-standard-compliant class fields.
+     *
+     * Default: `true` for ES2022 and above, including ESNext.
      */
     useDefineForClassFields?: boolean | null;
     /**
@@ -622,14 +718,18 @@ export interface CompilerOptionsDefinition {
     resolveJsonModule?: boolean | null;
     /**
      * Use the package.json 'exports' field when resolving package imports.
+     *
+     * Default: `true` when 'moduleResolution' is 'node16', 'nodenext', or 'bundler'; otherwise `false`.
      */
     resolvePackageJsonExports?: boolean | null;
     /**
      * Use the package.json 'imports' field when resolving imports.
+     *
+     * Default: `true` when 'moduleResolution' is 'node16', 'nodenext', or 'bundler'; otherwise `false`.
      */
     resolvePackageJsonImports?: boolean | null;
     /**
-     * Have recompiles in projects that use `incremental` and `watch` mode assume that changes within a file will only affect files directly depending on it.
+     * Have recompiles in projects that use 'incremental' and 'watch' mode assume that changes within a file will only affect files directly depending on it.
      */
     assumeChangesOnlyAffectDirectDependencies?: boolean | null;
     /**
@@ -649,7 +749,7 @@ export interface CompilerOptionsDefinition {
      */
     disableSolutionSearching?: boolean | null;
     /**
-     * Do not transform or elide any imports or exports not marked as type-only, ensuring they are written in the output file's format based on the `module` setting.
+     * Do not transform or elide any imports or exports not marked as type-only, ensuring they are written in the output file's format based on the 'module' setting.
      */
     verbatimModuleSyntax?: boolean | null;
     /**
@@ -661,11 +761,13 @@ export interface CompilerOptionsDefinition {
      */
     isolatedDeclarations?: boolean | null;
     /**
-     * Check side effect imports. As of TypeScript 6.0, this option defaults to `true`.
+     * Check side effect imports.
      */
     noUncheckedSideEffectImports?: boolean | null;
     /**
-     * Built-in iterators are instantiated with a `TReturn` type of `undefined` instead of `any`.
+     * Built-in iterators are instantiated with a 'TReturn' type of 'undefined' instead of 'any'.
+     *
+     * Default: `true`, unless `strict` is `false`
      */
     strictBuiltinIteratorReturn?: boolean | null;
     /**
@@ -673,7 +775,7 @@ export interface CompilerOptionsDefinition {
      */
     stableTypeOrdering?: boolean | null;
     /**
-     * UNDOCUMENTED. Deduplicate packages with the same name and version. Requires TypeScript 7 or later.
+     * Deduplicate packages with the same name and version.
      */
     deduplicatePackages?: boolean | null;
     /**
@@ -684,41 +786,71 @@ export interface CompilerOptionsDefinition {
      * UNDOCUMENTED. Run in single threaded mode. Requires TypeScript 7 or later.
      */
     singleThreaded?: boolean | null;
+    /**
+     * Control what method is used to detect module-format JS files.
+     *
+     * Default: "auto": Treat files with imports, exports, import.meta, jsx (with jsx: react-jsx), or esm format (with module: node16+) as modules.
+     */
+    moduleDetection?:
+      | ((
+          | ('auto' | 'legacy' | 'force')
+          | {
+              [k: string]: unknown | undefined;
+            }
+        ) &
+          string)
+      | null;
+    /**
+     * Disable runtime rewriting of file extensions in non-literal 'import()' and 'require()' calls when 'rewriteRelativeImportExtensions' is enabled.
+     */
+    disableDynamicImportExtensionRewriting?: boolean | null;
+    /**
+     * Generates an event trace and a list of types.
+     */
+    generateTrace?: string | null;
+    /**
+     * Print files read during the compilation including why it was included.
+     */
+    explainFiles?: boolean | null;
     [k: string]: unknown | undefined;
   } | null;
   [k: string]: unknown | undefined;
 }
 export interface CompileOnSaveDefinition {
   /**
-   * Enable Compile-on-Save for this project.
+   * Compile this project when a file is saved in a supporting editor.
    */
   compileOnSave?: boolean | null;
   [k: string]: unknown | undefined;
 }
 export interface TypeAcquisitionDefinition {
   /**
-   * Auto type (.d.ts) acquisition options for this project. Requires TypeScript version 2.1 or later.
+   * Options for automatic type acquisition in JavaScript projects.
    */
   typeAcquisition?: {
     /**
-     * Enable auto type acquisition
+     * Enable automatic type acquisition for JavaScript projects.
      */
     enable?: boolean | null;
     /**
-     * Specifies a list of type declarations to be included in auto type acquisition. Ex. ["jquery", "lodash"]
+     * Packages to include in automatic type acquisition.
      */
     include?: string[] | null;
     /**
-     * Specifies a list of type declarations to be excluded from auto type acquisition. Ex. ["jquery", "lodash"]
+     * Packages to exclude from automatic type acquisition.
      */
     exclude?: string[] | null;
+    /**
+     * Disable inferring type acquisition packages from file names.
+     */
+    disableFilenameBasedTypeAcquisition?: boolean | null;
     [k: string]: unknown | undefined;
   } | null;
   [k: string]: unknown | undefined;
 }
 export interface ExtendsDefinition {
   /**
-   * Path to base configuration file to inherit from (requires TypeScript version 2.1 or later), or array of base files, with the rightmost files having the greater priority (requires TypeScript version 5.0 or later).
+   * Configuration file or files to inherit from. Later entries take precedence. Relative paths are resolved relative to the configuration file in which they occur.
    */
   extends?: string | string[];
   [k: string]: unknown | undefined;
@@ -790,39 +922,65 @@ export interface BuildOptionsDefinition {
   };
   [k: string]: unknown | undefined;
 }
+export interface ContentMappersDefinition {
+  /**
+   * External content mapper packages and the file extensions they handle. Execution must be enabled separately with --runExternalCode.
+   */
+  contentMappers?:
+    | {
+        package: string;
+        /**
+         * File extensions handled by this mapper. Defaults to the value of 'typescript.contentMapper.extensions' in the package manifest.
+         */
+        extensions?: string[];
+        /**
+         * Patterns relative to this config file that narrow which files the mapper handles.
+         */
+        include?: string[];
+        /**
+         * Maps source file extensions to output extensions for declaration filenames and rewritten imports.
+         */
+        outputExtensions?: {
+          [k: string]: string | undefined;
+        } | null;
+        options?: {
+          [k: string]: unknown | undefined;
+        };
+      }[]
+    | null;
+  [k: string]: unknown | undefined;
+}
 export interface FilesDefinition {
   /**
-   * If no 'files' or 'include' property is present in a tsconfig.json, the compiler defaults to including all files in the containing directory and subdirectories except those specified by 'exclude'. When a 'files' property is specified, only those files and those specified by 'include' are included.
+   * Files to include in the project, in addition to files matched by include.
    */
   files?: string[] | null;
   [k: string]: unknown | undefined;
 }
 export interface ExcludeDefinition {
   /**
-   * Specifies a list of files to be excluded from compilation. The 'exclude' property only affects the files included via the 'include' property and not the 'files' property. Glob patterns require TypeScript version 2.0 or later.
+   * File names or glob patterns excluded from include. Does not exclude files brought in by imports, references, types, or files.
    */
   exclude?: string[] | null;
   [k: string]: unknown | undefined;
 }
 export interface IncludeDefinition {
   /**
-   * Specifies a list of glob patterns that match files to be included in compilation. If no 'files' or 'include' property is present in a tsconfig.json, the compiler defaults to including all files in the containing directory and subdirectories except those specified by 'exclude'. Requires TypeScript version 2.0 or later.
+   * File names or glob patterns to include. Defaults to all supported files when neither files nor include is specified.
    */
   include?: string[] | null;
   [k: string]: unknown | undefined;
 }
 export interface ReferencesDefinition {
   /**
-   * Referenced projects. Requires TypeScript version 3.0 or later.
-   *
-   * Items: Project reference.
+   * Referenced projects. Each path identifies a configuration file or a directory containing one.
    */
-  references?: {
-    /**
-     * Path to referenced tsconfig or to folder containing tsconfig.
-     */
-    path?: string;
-    [k: string]: unknown | undefined;
-  }[];
+  references?:
+    | {
+        path: string;
+        circular?: boolean;
+        [k: string]: unknown | undefined;
+      }[]
+    | null;
   [k: string]: unknown | undefined;
 }

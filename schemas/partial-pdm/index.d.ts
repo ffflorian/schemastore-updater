@@ -308,6 +308,34 @@ export interface HttpsJsonSchemastoreOrgPartialPdmJson {
       data?: WheelDataArray;
     };
   };
+  /**
+   * Files to export with pdm-autoexport when the lock file changes
+   */
+  autoexport?: {
+    /**
+     * Path to the exported file
+     */
+    filename: string;
+    /**
+     * Dependency groups to export
+     *
+     * @minItems 1
+     */
+    groups?: [string, ...string[]];
+    /**
+     * Output format for pdm export
+     */
+    format?: string;
+    /**
+     * Omit hashes from the exported requirements
+     */
+    'without-hashes'?: boolean;
+    /**
+     * Read dependencies from pyproject.toml instead of the lock file
+     */
+    pyproject?: boolean;
+    [k: string]: unknown | undefined;
+  }[];
   dockerize?: HttpsJsonSchemastoreOrgPartialPdmDockerizeJson;
 }
 /**

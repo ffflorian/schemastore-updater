@@ -22,7 +22,10 @@ export interface AVAConfigSchema {
     ignoreChanges?: ArrayOfPaths;
     [k: string]: unknown | undefined;
   };
-  match?: ArrayOfPaths;
+  /**
+   * Run tests whose titles match a pattern or an array of patterns, as with `--match` on the CLI. An empty string disables filtering.
+   */
+  match?: string | ArrayOfPaths;
   /**
    * Defaults to `true` to cache compiled files under `node_modules/.cache/ava.` If `false`, files are cached in a temporary directory instead
    */

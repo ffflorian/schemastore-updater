@@ -69,6 +69,10 @@ export type AsPtrCastMut = LintLevel | DetailedLint;
  */
 export type AsUnderscore = LintLevel | DetailedLint;
 /**
+ * Checks assertions that only test whether a supported value is empty. The lint handles `assert!` and `debug_assert!` calls on strings, slices, arrays, and `Vec`.
+ */
+export type AssertIsEmpty = LintLevel | DetailedLint;
+/**
  * Checks for `assert!(true)` and `assert!(false)` calls.
  */
 export type AssertionsOnConstants = LintLevel | DetailedLint;
@@ -121,6 +125,10 @@ export type BindInsteadOfMap = LintLevel | DetailedLint;
  */
 export type BlanketClippyRestrictionLints = LintLevel | DetailedLint;
 /**
+ * Warns when a match, if let, or while let scrutinee is wrapped in a block. This lint only triggers on the 2021 edition and older.
+ */
+export type BlockScrutinee = LintLevel | DetailedLint;
+/**
  * Checks for `if` and `match` conditions that use blocks containing an expression, statements or conditions that use closures with blocks.
  */
 export type BlocksInConditions = LintLevel | DetailedLint;
@@ -172,6 +180,10 @@ export type BranchesSharingCode = LintLevel | DetailedLint;
  * Warns if a generic shadows a built-in type.
  */
 export type BuiltinTypeShadow = LintLevel | DetailedLint;
+/**
+ * Checks for usages of `Iterator::by_ref().peekable().peek()`.
+ */
+export type ByRefPeekablePeek = LintLevel | DetailedLint;
 /**
  * Checks for hard to read slices of byte characters, that could be more easily expressed as a byte string.
  */
@@ -268,6 +280,10 @@ export type CharsNextCmp = LintLevel | DetailedLint;
  * Checks for explicit bounds checking when casting.
  */
 export type CheckedConversions = LintLevel | DetailedLint;
+/**
+ * Checks for usage of `chunks_exact` or `chunks_exact_mut` with a constant chunk size.
+ */
+export type ChunksExactToAsChunks = LintLevel | DetailedLint;
 /**
  * Checks for usage of `.drain(..)` for the sole purpose of clearing a container.
  */
@@ -404,6 +420,10 @@ export type DefaultTraitAccess = LintLevel | DetailedLint;
  * Displays a warning when a union is declared with the default representation (without a `#[repr(C)]` attribute).
  */
 export type DefaultUnionRepresentation = LintLevel | DetailedLint;
+/**
+ * Checks for definitions (structs, functions, traits, etc.) in `mod.rs` files. `lib.rs` and `main.rs` are not checked.
+ */
+export type DefinitionInModuleRoot = LintLevel | DetailedLint;
 /**
  * The `clippy::deprecated` is empty lints that exist to ensure that `#[allow(lintname)]` still compiles after the lint was deprecated. Deprecation "removes" lints by removing their functionality and marking them as deprecated, which may cause further warnings but cannot cause a compiler error.
  */
@@ -785,6 +805,10 @@ export type FnToNumericCastWithTruncation = LintLevel | DetailedLint;
  */
 export type ForKvMap = LintLevel | DetailedLint;
 /**
+ * Checks for unbounded for loops over char or integers.
+ */
+export type ForUnboundedRange = LintLevel | DetailedLint;
+/**
  * Checks for calls to `std::mem::forget` with a value that does not implement `Drop`.
  */
 export type ForgetNonDrop = LintLevel | DetailedLint;
@@ -988,6 +1012,14 @@ export type InlineAsmX86IntelSyntax = LintLevel | DetailedLint;
  * Checks for `#[inline]` on trait methods without bodies
  */
 export type InlineFnWithoutBody = LintLevel | DetailedLint;
+/**
+ * Checks that module layout does not use inline modules. Inline test modules (anything annotated with `#[cfg(test)]`) are not linted.
+ */
+export type InlineModules = LintLevel | DetailedLint;
+/**
+ * Enforce that `where` bounds are used for all trait bounds.
+ */
+export type InlineTraitBounds = LintLevel | DetailedLint;
 /**
  * Checks for usage of `inspect().for_each()`.
  */
@@ -1253,9 +1285,17 @@ export type ManualAbsDiff = LintLevel | DetailedLint;
  */
 export type ManualAssert = LintLevel | DetailedLint;
 /**
+ * Checks for `assert!` and `debug_assert!` that consist of only an (in)equality check
+ */
+export type ManualAssertEq = LintLevel | DetailedLint;
+/**
  * It checks for manual implementations of `async` functions.
  */
 export type ManualAsyncFn = LintLevel | DetailedLint;
+/**
+ * Checks for usage of `T::BITS - x.leading_zeros()` when `x.bit_width()` is available.
+ */
+export type ManualBitWidth = LintLevel | DetailedLint;
 /**
  * Checks for usage of `size_of:: () * 8` when `T::BITS` is available.
  */
@@ -1272,6 +1312,10 @@ export type ManualCheckedOps = LintLevel | DetailedLint;
  * Identifies good opportunities for a clamp function from std or core, and suggests using it.
  */
 export type ManualClamp = LintLevel | DetailedLint;
+/**
+ * Checks for `.truncate(0)` calls on standard library types where it can be replaced with `.clear()`. Currently this includes `Vec`, `VecDeque`, `String`, and `OsString`.
+ */
+export type ManualClear = LintLevel | DetailedLint;
 /**
  * Checks for usage of `iter().any()` on slices when it can be replaced with `contains()` and suggests doing so.
  */
@@ -1348,6 +1392,10 @@ export type ManualIsPowerOfTwo = LintLevel | DetailedLint;
  * Checks for usage of `option.map(f).unwrap_or_default()` and `result.map(f).unwrap_or_default()` where `f` is a function or closure that returns the `bool` type.
  */
 export type ManualIsVariantAnd = LintLevel | DetailedLint;
+/**
+ * Checks for manual implementations of isolating the lowest set bit.
+ */
+export type ManualIsolateLowestOne = LintLevel | DetailedLint;
 /**
  * Warn of cases where `let...else` could be used
  */
@@ -1513,6 +1561,10 @@ export type MapFlatten = LintLevel | DetailedLint;
  */
 export type MapIdentity = LintLevel | DetailedLint;
 /**
+ * Checks the usage of `.map_or(...)` with an identity function for `Option` and `Result` types.
+ */
+export type MapOrIdentity = LintLevel | DetailedLint;
+/**
  * Checks for usage of `option.map(_).unwrap_or(_)` or `option.map(_).unwrap_or_else(_)` or `result.map(_).unwrap_or_else(_)`.
  */
 export type MapUnwrapOr = LintLevel | DetailedLint;
@@ -1604,6 +1656,10 @@ export type MinMax = LintLevel | DetailedLint;
  * Nothing. This lint has been deprecated
  */
 export type MisalignedTransmute = LintLevel | DetailedLint;
+/**
+ * Checks for usage of `T::BITS - x.leading_zeros()` where T and x are of different types.
+ */
+export type MismatchedBitWidthType = LintLevel | DetailedLint;
 /**
  * Checks for type parameters which are positioned inconsistently between a type definition and impl block. Specifically, a parameter in an impl block which has the same name as a parameter in the type def, but is in a different place.
  */
@@ -1980,6 +2036,10 @@ export type NonZeroSuggestions = LintLevel | DetailedLint;
  * Checks for boolean expressions that can be written more concisely.
  */
 export type NonminimalBool = LintLevel | DetailedLint;
+/**
+ * Checks for uses of `NonNull::new_unchecked(Box::into_raw(x))`.
+ */
+export type NonnullUncheckedOnBoxPtr = LintLevel | DetailedLint;
 /**
  * Checks for duplicate open options as well as combinations that make no sense.
  */
@@ -2421,6 +2481,10 @@ export type ReserveAfterInitialization = LintLevel | DetailedLint;
  */
 export type RestPatInFullyBoundStructs = LintLevel | DetailedLint;
 /**
+ * Disallow the use of rest patterns for accessible fields
+ */
+export type RestPatternAccessibleField = LintLevel | DetailedLint;
+/**
  * The `clippy::restriction` group contains lints that will restrict you from using certain parts of the Rust language. It is not recommended to enable the whole group, but rather cherry-pick lints that are useful for your code base and your use case.
  */
 export type Restriction = LintLevel | DetailedLint;
@@ -2624,6 +2688,10 @@ export type SlicedStringAsBytes = LintLevel | DetailedLint;
  * Checks slow zero-filled vector initialization
  */
 export type SlowVectorInitialization = LintLevel | DetailedLint;
+/**
+ * Checks for usage of `Some(x).filter(|_| predicate)`.
+ */
+export type SomeFilter = LintLevel | DetailedLint;
 /**
  * When sorting primitive values (integers, bools, chars, as well as arrays, slices, and tuples of such items), it is typically better to use an unstable sort than a stable sort.
  */
@@ -3025,6 +3093,10 @@ export type UnnecessaryOptionMapOrElse = LintLevel | DetailedLint;
  */
 export type UnnecessaryOwnedEmptyStrings = LintLevel | DetailedLint;
 /**
+ * Disallow the use of rest patterns that don't capture any fields.
+ */
+export type UnnecessaryRestPattern = LintLevel | DetailedLint;
+/**
  * Checks for usage of `.map_or_else()` "map closure" for `Result` type.
  */
 export type UnnecessaryResultMapOrElse = LintLevel | DetailedLint;
@@ -3064,6 +3136,10 @@ export type UnnecessaryTrailingComma = LintLevel | DetailedLint;
  * Checks for calls of `unwrap[_err]()` that cannot fail.
  */
 export type UnnecessaryUnwrap = LintLevel | DetailedLint;
+/**
+ * Checks for calls to `unwrap_unchecked` when an `_unchecked` variant of the function exists.
+ */
+export type UnnecessaryUnwrapUnchecked = LintLevel | DetailedLint;
 /**
  * Checks for private functions that only return `Ok` or `Some`.
  */
@@ -3124,6 +3200,10 @@ export type UnstableAsSlice = LintLevel | DetailedLint;
  * Checks for functions that are declared `async` but have no `.await`s inside of them.
  */
 export type UnusedAsync = LintLevel | DetailedLint;
+/**
+ * Checks for trait method implementations that are declared `async` but have no `.await`s inside of them.
+ */
+export type UnusedAsyncTraitImpl = LintLevel | DetailedLint;
 /**
  * Nothing. This lint has been deprecated
  */
@@ -3208,6 +3288,10 @@ export type UselessAsref = LintLevel | DetailedLint;
  * Checks for `extern crate` and `use` items annotated with lint attributes.
  */
 export type UselessAttribute = LintLevel | DetailedLint;
+/**
+ * Detects format!-style macros (e.g. `format!`, `println!`, `write!`) where an argument is passed with an explicit `&` but the value is already a reference, resulting in a double reference (e.g. `&&T`).
+ */
+export type UselessBorrowsInFormatting = LintLevel | DetailedLint;
 /**
  * Checks that the `concat!` macro has at least two arguments.
  */
@@ -3297,6 +3381,10 @@ export type WildcardImports = LintLevel | DetailedLint;
  */
 export type WildcardInOrPatterns = LintLevel | DetailedLint;
 /**
+ * Checks for calls to `with_capacity(0)` on standard library collections and types.
+ */
+export type WithCapacityZero = LintLevel | DetailedLint;
+/**
  * This lint warns about the use of literals as `write!`/`writeln!` args.
  */
 export type WriteLiteral = LintLevel | DetailedLint;
@@ -3348,7 +3436,7 @@ export type ZombieProcesses = LintLevel | DetailedLint;
  * Checks for `offset(_)`, `wrapping_`{`add`, `sub`}, etc. on raw pointers to zero-sized types
  */
 export type ZstOffset = LintLevel | DetailedLint;
-export type Lint = (LintLevel | DetailedLint) | undefined;
+export type Lint = LintLevel | DetailedLint;
 
 /**
  * Lint settings for Clippy individual lints and lint groups.
@@ -3370,6 +3458,7 @@ export interface ClippyLints {
   as_pointer_underscore?: AsPointerUnderscore;
   as_ptr_cast_mut?: AsPtrCastMut;
   as_underscore?: AsUnderscore;
+  assert_is_empty?: AssertIsEmpty;
   assertions_on_constants?: AssertionsOnConstants;
   assertions_on_result_states?: AssertionsOnResultStates;
   assign_op_pattern?: AssignOpPattern;
@@ -3383,6 +3472,7 @@ export interface ClippyLints {
   big_endian_bytes?: BigEndianBytes;
   bind_instead_of_map?: BindInsteadOfMap;
   blanket_clippy_restriction_lints?: BlanketClippyRestrictionLints;
+  block_scrutinee?: BlockScrutinee;
   blocks_in_conditions?: BlocksInConditions;
   bool_assert_comparison?: BoolAssertComparison;
   bool_comparison?: BoolComparison;
@@ -3396,6 +3486,7 @@ export interface ClippyLints {
   boxed_local?: BoxedLocal;
   branches_sharing_code?: BranchesSharingCode;
   builtin_type_shadow?: BuiltinTypeShadow;
+  by_ref_peekable_peek?: ByRefPeekablePeek;
   byte_char_slices?: ByteCharSlices;
   bytes_count_to_len?: BytesCountToLen;
   bytes_nth?: BytesNth;
@@ -3420,6 +3511,7 @@ export interface ClippyLints {
   chars_last_cmp?: CharsLastCmp;
   chars_next_cmp?: CharsNextCmp;
   checked_conversions?: CheckedConversions;
+  chunks_exact_to_as_chunks?: ChunksExactToAsChunks;
   clear_with_drain?: ClearWithDrain;
   clone_on_copy?: CloneOnCopy;
   clone_on_ref_ptr?: CloneOnRefPtr;
@@ -3454,6 +3546,7 @@ export interface ClippyLints {
   default_numeric_fallback?: DefaultNumericFallback;
   default_trait_access?: DefaultTraitAccess;
   default_union_representation?: DefaultUnionRepresentation;
+  definition_in_module_root?: DefinitionInModuleRoot;
   deprecated?: Deprecated;
   deprecated_cfg_attr?: DeprecatedCfgAttr;
   deprecated_clippy_cfg_attr?: DeprecatedClippyCfgAttr;
@@ -3549,6 +3642,7 @@ export interface ClippyLints {
   fn_to_numeric_cast_any?: FnToNumericCastAny;
   fn_to_numeric_cast_with_truncation?: FnToNumericCastWithTruncation;
   for_kv_map?: ForKvMap;
+  for_unbounded_range?: ForUnboundedRange;
   forget_non_drop?: ForgetNonDrop;
   format_collect?: FormatCollect;
   format_in_format_args?: FormatInFormatArgs;
@@ -3600,6 +3694,8 @@ export interface ClippyLints {
   inline_asm_x86_att_syntax?: InlineAsmX86AttSyntax;
   inline_asm_x86_intel_syntax?: InlineAsmX86IntelSyntax;
   inline_fn_without_body?: InlineFnWithoutBody;
+  inline_modules?: InlineModules;
+  inline_trait_bounds?: InlineTraitBounds;
   inspect_for_each?: InspectForEach;
   int_plus_one?: IntPlusOne;
   integer_division?: IntegerDivision;
@@ -3666,11 +3762,14 @@ export interface ClippyLints {
   main_recursion?: MainRecursion;
   manual_abs_diff?: ManualAbsDiff;
   manual_assert?: ManualAssert;
+  manual_assert_eq?: ManualAssertEq;
   manual_async_fn?: ManualAsyncFn;
+  manual_bit_width?: ManualBitWidth;
   manual_bits?: ManualBits;
   manual_c_str_literals?: ManualCStrLiterals;
   manual_checked_ops?: ManualCheckedOps;
   manual_clamp?: ManualClamp;
+  manual_clear?: ManualClear;
   manual_contains?: ManualContains;
   manual_dangling_ptr?: ManualDanglingPtr;
   manual_div_ceil?: ManualDivCeil;
@@ -3690,6 +3789,7 @@ export interface ClippyLints {
   manual_is_multiple_of?: ManualIsMultipleOf;
   manual_is_power_of_two?: ManualIsPowerOfTwo;
   manual_is_variant_and?: ManualIsVariantAnd;
+  manual_isolate_lowest_one?: ManualIsolateLowestOne;
   manual_let_else?: ManualLetElse;
   manual_main_separator_str?: ManualMainSeparatorStr;
   manual_map?: ManualMap;
@@ -3731,6 +3831,7 @@ export interface ClippyLints {
   map_err_ignore?: MapErrIgnore;
   map_flatten?: MapFlatten;
   map_identity?: MapIdentity;
+  map_or_identity?: MapOrIdentity;
   map_unwrap_or?: MapUnwrapOr;
   map_with_unused_argument_over_ranges?: MapWithUnusedArgumentOverRanges;
   match_as_ref?: MatchAsRef;
@@ -3754,6 +3855,7 @@ export interface ClippyLints {
   min_ident_chars?: MinIdentChars;
   min_max?: MinMax;
   misaligned_transmute?: MisalignedTransmute;
+  mismatched_bit_width_type?: MismatchedBitWidthType;
   mismatching_type_param_order?: MismatchingTypeParamOrder;
   misnamed_getters?: MisnamedGetters;
   misrefactored_assign_op?: MisrefactoredAssignOp;
@@ -3848,6 +3950,7 @@ export interface ClippyLints {
   non_std_lazy_statics?: NonStdLazyStatics;
   non_zero_suggestions?: NonZeroSuggestions;
   nonminimal_bool?: NonminimalBool;
+  nonnull_unchecked_on_box_ptr?: NonnullUncheckedOnBoxPtr;
   nonsensical_open_options?: NonsensicalOpenOptions;
   nonstandard_macro_braces?: NonstandardMacroBraces;
   not_unsafe_ptr_arg_deref?: NotUnsafePtrArgDeref;
@@ -3958,6 +4061,7 @@ export interface ClippyLints {
   repr_packed_without_abi?: ReprPackedWithoutAbi;
   reserve_after_initialization?: ReserveAfterInitialization;
   rest_pat_in_fully_bound_structs?: RestPatInFullyBoundStructs;
+  rest_pattern_accessible_field?: RestPatternAccessibleField;
   restriction?: Restriction;
   result_filter_map?: ResultFilterMap;
   result_large_err?: ResultLargeErr;
@@ -4009,6 +4113,7 @@ export interface ClippyLints {
   skip_while_next?: SkipWhileNext;
   sliced_string_as_bytes?: SlicedStringAsBytes;
   slow_vector_initialization?: SlowVectorInitialization;
+  some_filter?: SomeFilter;
   stable_sort_primitive?: StableSortPrimitive;
   std_instead_of_alloc?: StdInsteadOfAlloc;
   std_instead_of_core?: StdInsteadOfCore;
@@ -4109,6 +4214,7 @@ export interface ClippyLints {
   unnecessary_operation?: UnnecessaryOperation;
   unnecessary_option_map_or_else?: UnnecessaryOptionMapOrElse;
   unnecessary_owned_empty_strings?: UnnecessaryOwnedEmptyStrings;
+  unnecessary_rest_pattern?: UnnecessaryRestPattern;
   unnecessary_result_map_or_else?: UnnecessaryResultMapOrElse;
   unnecessary_safety_comment?: UnnecessarySafetyComment;
   unnecessary_safety_doc?: UnnecessarySafetyDoc;
@@ -4119,6 +4225,7 @@ export interface ClippyLints {
   unnecessary_to_owned?: UnnecessaryToOwned;
   unnecessary_trailing_comma?: UnnecessaryTrailingComma;
   unnecessary_unwrap?: UnnecessaryUnwrap;
+  unnecessary_unwrap_unchecked?: UnnecessaryUnwrapUnchecked;
   unnecessary_wraps?: UnnecessaryWraps;
   unneeded_field_pattern?: UnneededFieldPattern;
   unneeded_struct_pattern?: UnneededStructPattern;
@@ -4134,6 +4241,7 @@ export interface ClippyLints {
   unstable_as_mut_slice?: UnstableAsMutSlice;
   unstable_as_slice?: UnstableAsSlice;
   unused_async?: UnusedAsync;
+  unused_async_trait_impl?: UnusedAsyncTraitImpl;
   unused_collect?: UnusedCollect;
   unused_enumerate_index?: UnusedEnumerateIndex;
   unused_format_specs?: UnusedFormatSpecs;
@@ -4155,6 +4263,7 @@ export interface ClippyLints {
   used_underscore_items?: UsedUnderscoreItems;
   useless_asref?: UselessAsref;
   useless_attribute?: UselessAttribute;
+  useless_borrows_in_formatting?: UselessBorrowsInFormatting;
   useless_concat?: UselessConcat;
   useless_conversion?: UselessConversion;
   useless_format?: UselessFormat;
@@ -4177,6 +4286,7 @@ export interface ClippyLints {
   wildcard_enum_match_arm?: WildcardEnumMatchArm;
   wildcard_imports?: WildcardImports;
   wildcard_in_or_patterns?: WildcardInOrPatterns;
+  with_capacity_zero?: WithCapacityZero;
   write_literal?: WriteLiteral;
   write_with_newline?: WriteWithNewline;
   writeln_empty_string?: WritelnEmptyString;
@@ -4190,7 +4300,867 @@ export interface ClippyLints {
   zero_sized_map_values?: ZeroSizedMapValues;
   zombie_processes?: ZombieProcesses;
   zst_offset?: ZstOffset;
-  [k: string]: Lint | undefined;
+  [k: string]:
+    | Lint
+    | AbsolutePaths
+    | AbsurdExtremeComparisons
+    | AllClippyLints
+    | AllocInsteadOfCore
+    | AllowAttributes
+    | AllowAttributesWithoutReason
+    | AlmostCompleteRange
+    | AlmostSwapped
+    | ApproxConstant
+    | ArbitrarySourceItemOrdering
+    | ArcWithNonSendSync
+    | ArithmeticSideEffects
+    | AsConversions
+    | AsPointerUnderscore
+    | AsPtrCastMut
+    | AsUnderscore
+    | AssertIsEmpty
+    | AssertionsOnConstants
+    | AssertionsOnResultStates
+    | AssignOpPattern
+    | AssignOps
+    | AssigningClones
+    | AsyncYieldsAsync
+    | AwaitHoldingInvalidType
+    | AwaitHoldingLock
+    | AwaitHoldingRefcellRef
+    | BadBitMask
+    | BigEndianBytes
+    | BindInsteadOfMap
+    | BlanketClippyRestrictionLints
+    | BlockScrutinee
+    | BlocksInConditions
+    | BoolAssertComparison
+    | BoolComparison
+    | BoolToIntWithIf
+    | BorrowAsPtr
+    | BorrowDerefRef
+    | BorrowInteriorMutableConst
+    | BorrowedBox
+    | BoxCollection
+    | BoxDefault
+    | BoxedLocal
+    | BranchesSharingCode
+    | BuiltinTypeShadow
+    | ByRefPeekablePeek
+    | ByteCharSlices
+    | BytesCountToLen
+    | BytesNth
+    | Cargo
+    | CargoCommonMetadata
+    | CaseSensitiveFileExtensionComparisons
+    | CastAbsToUnsigned
+    | CastEnumConstructor
+    | CastEnumTruncation
+    | CastLossless
+    | CastNanToInt
+    | CastPossibleTruncation
+    | CastPossibleWrap
+    | CastPrecisionLoss
+    | CastPtrAlignment
+    | CastSignLoss
+    | CastSliceDifferentSizes
+    | CastSliceFromRawParts
+    | CfgNotTest
+    | CharIndicesAsByteIndices
+    | CharLitAsU8
+    | CharsLastCmp
+    | CharsNextCmp
+    | CheckedConversions
+    | ChunksExactToAsChunks
+    | ClearWithDrain
+    | CloneOnCopy
+    | CloneOnRefPtr
+    | ClonedInsteadOfCopied
+    | ClonedRefToSliceRefs
+    | CmpNull
+    | CmpOwned
+    | CoerceContainerToAny
+    | CognitiveComplexity
+    | CollapsibleElseIf
+    | CollapsibleIf
+    | CollapsibleMatch
+    | CollapsibleStrReplace
+    | CollectionIsNeverRead
+    | ComparisonChain
+    | ComparisonToEmpty
+    | Complexity
+    | ConfusingMethodToNumericCast
+    | ConstIsEmpty
+    | CopyIterator
+    | Correctness
+    | CrateInMacroDef
+    | CreateDir
+    | CrosspointerTransmute
+    | DbgMacro
+    | DebugAssertWithMutCall
+    | DecimalBitwiseOperands
+    | DecimalLiteralRepresentation
+    | DeclareInteriorMutableConst
+    | DefaultConstructedUnitStructs
+    | DefaultInsteadOfIterEmpty
+    | DefaultNumericFallback
+    | DefaultTraitAccess
+    | DefaultUnionRepresentation
+    | DefinitionInModuleRoot
+    | Deprecated
+    | DeprecatedCfgAttr
+    | DeprecatedClippyCfgAttr
+    | DeprecatedSemver
+    | DerefAddrof
+    | DerefBySlicing
+    | DerivableImpls
+    | DeriveOrdXorPartialOrd
+    | DerivePartialEqWithoutEq
+    | DerivedHashWithManualEq
+    | DisallowedFields
+    | DisallowedMacros
+    | DisallowedMethods
+    | DisallowedNames
+    | DisallowedScriptIdents
+    | DisallowedTypes
+    | DivergingSubExpression
+    | DocBrokenLink
+    | DocCommentDoubleSpaceLinebreaks
+    | DocIncludeWithoutCfg
+    | DocLazyContinuation
+    | DocLinkCode
+    | DocLinkWithQuotes
+    | DocMarkdown
+    | DocNestedRefdefs
+    | DocOverindentedListItems
+    | DocParagraphsMissingPunctuation
+    | DocSuspiciousFootnotes
+    | DoubleComparisons
+    | DoubleEndedIteratorLast
+    | DoubleMustUse
+    | DoubleParens
+    | DrainCollect
+    | DropNonDrop
+    | DuplicateMod
+    | DuplicateUnderscoreArgument
+    | DuplicatedAttributes
+    | DurationSuboptimalUnits
+    | DurationSubsec
+    | EagerTransmute
+    | ElidableLifetimeNames
+    | ElseIfWithoutElse
+    | EmptyDocs
+    | EmptyDrop
+    | EmptyEnumVariantsWithBrackets
+    | EmptyEnums
+    | EmptyLineAfterDocComments
+    | EmptyLineAfterOuterAttr
+    | EmptyLoop
+    | EmptyStructsWithBrackets
+    | EnumClikeUnportableVariant
+    | EnumGlobUse
+    | EnumVariantNames
+    | EqOp
+    | EquatableIfLet
+    | ErasingOp
+    | ErrExpect
+    | ErrorImplError
+    | ExcessiveNesting
+    | ExcessivePrecision
+    | ExhaustiveEnums
+    | ExhaustiveStructs
+    | Exit
+    | ExpectFunCall
+    | ExpectUsed
+    | ExplImplCloneOnCopy
+    | ExplicitAutoDeref
+    | ExplicitCounterLoop
+    | ExplicitDerefMethods
+    | ExplicitIntoIterLoop
+    | ExplicitIterLoop
+    | ExplicitWrite
+    | ExtendFromSlice
+    | ExtendWithDrain
+    | ExtraUnusedLifetimes
+    | ExtraUnusedTypeParameters
+    | FallibleImplFrom
+    | FieldReassignWithDefault
+    | FieldScopedVisibilityModifiers
+    | FiletypeIsFile
+    | FilterMapBoolThen
+    | FilterMapIdentity
+    | FilterMapNext
+    | FilterNext
+    | FlatMapIdentity
+    | FlatMapOption
+    | FloatArithmetic
+    | FloatCmp
+    | FloatCmpConst
+    | FloatEqualityWithoutAbs
+    | FnParamsExcessiveBools
+    | FnToNumericCast
+    | FnToNumericCastAny
+    | FnToNumericCastWithTruncation
+    | ForKvMap
+    | ForUnboundedRange
+    | ForgetNonDrop
+    | FormatCollect
+    | FormatInFormatArgs
+    | FormatPushString
+    | FourForwardSlashes
+    | FromIterInsteadOfCollect
+    | FromOverInto
+    | FromRawWithVoidPtr
+    | FromStrRadix10
+    | FutureNotSend
+    | GetFirst
+    | GetLastWithLen
+    | GetUnwrap
+    | HostEndianBytes
+    | IdentityOp
+    | IfLetMutex
+    | IfNotElse
+    | IfSameThenElse
+    | IfThenSomeElseNone
+    | IfsSameCond
+    | IgnoreWithoutReason
+    | IgnoredUnitPatterns
+    | ImplHashBorrowWithStrAndBytes
+    | ImplTraitInParams
+    | ImplicitClone
+    | ImplicitHasher
+    | ImplicitReturn
+    | ImplicitSaturatingAdd
+    | ImplicitSaturatingSub
+    | ImpliedBoundsInImpls
+    | ImpossibleComparisons
+    | ImpreciseFlops
+    | IncompatibleMsrv
+    | InconsistentDigitGrouping
+    | InconsistentStructConstructor
+    | IndexRefutableSlice
+    | IndexingSlicing
+    | IneffectiveBitMask
+    | IneffectiveOpenOptions
+    | InefficientToString
+    | InfallibleDestructuringMatch
+    | InfallibleTryFrom
+    | InfiniteIter
+    | InfiniteLoop
+    | InherentToString
+    | InherentToStringShadowDisplay
+    | InitNumberedFields
+    | InlineAlways
+    | InlineAsmX86AttSyntax
+    | InlineAsmX86IntelSyntax
+    | InlineFnWithoutBody
+    | InlineModules
+    | InlineTraitBounds
+    | InspectForEach
+    | IntPlusOne
+    | IntegerDivision
+    | IntegerDivisionRemainderUsed
+    | IntoIterOnRef
+    | IntoIterWithoutIter
+    | InvalidRegex
+    | InvalidUpcastComparisons
+    | InvertedSaturatingSub
+    | InvisibleCharacters
+    | IoOtherError
+    | IpConstant
+    | IsDigitAsciiRadix
+    | ItemsAfterStatements
+    | ItemsAfterTestModule
+    | IterClonedCollect
+    | IterCount
+    | IterFilterIsOk
+    | IterFilterIsSome
+    | IterKvMap
+    | IterNextLoop
+    | IterNextSlice
+    | IterNotReturningIterator
+    | IterNth
+    | IterNthZero
+    | IterOnEmptyCollections
+    | IterOnSingleItems
+    | IterOutOfBounds
+    | IterOverHashType
+    | IterOvereagerCloned
+    | IterSkipNext
+    | IterSkipZero
+    | IterWithDrain
+    | IterWithoutIntoIter
+    | IteratorStepByZero
+    | JoinAbsolutePaths
+    | JustUnderscoresAndDigits
+    | LargeConstArrays
+    | LargeDigitGroups
+    | LargeEnumVariant
+    | LargeFutures
+    | LargeIncludeFile
+    | LargeStackArrays
+    | LargeStackFrames
+    | LargeTypesPassedByValue
+    | LegacyNumericConstants
+    | LenWithoutIsEmpty
+    | LenZero
+    | LetAndReturn
+    | LetUnderscoreFuture
+    | LetUnderscoreLock
+    | LetUnderscoreMustUse
+    | LetUnderscoreUntyped
+    | LetUnitValue
+    | LetWithTypeUnderscore
+    | LinesFilterMapOk
+    | Linkedlist
+    | LintGroupsPriority
+    | LiteralStringWithFormattingArgs
+    | LittleEndianBytes
+    | LossyFloatLiteral
+    | MacroMetavarsInUnsafe
+    | MacroUseImports
+    | MainRecursion
+    | ManualAbsDiff
+    | ManualAssert
+    | ManualAssertEq
+    | ManualAsyncFn
+    | ManualBitWidth
+    | ManualBits
+    | ManualCStrLiterals
+    | ManualCheckedOps
+    | ManualClamp
+    | ManualClear
+    | ManualContains
+    | ManualDanglingPtr
+    | ManualDivCeil
+    | ManualFilter
+    | ManualFilterMap
+    | ManualFind
+    | ManualFindMap
+    | ManualFlatten
+    | ManualHashOne
+    | ManualIgnoreCaseCmp
+    | ManualIlog2
+    | ManualInspect
+    | ManualInstantElapsed
+    | ManualIsAsciiCheck
+    | ManualIsFinite
+    | ManualIsInfinite
+    | ManualIsMultipleOf
+    | ManualIsPowerOfTwo
+    | ManualIsVariantAnd
+    | ManualIsolateLowestOne
+    | ManualLetElse
+    | ManualMainSeparatorStr
+    | ManualMap
+    | ManualMemcpy
+    | ManualMidpoint
+    | ManualNextBack
+    | ManualNonExhaustive
+    | ManualNoopWaker
+    | ManualOkErr
+    | ManualOkOr
+    | ManualOptionAsSlice
+    | ManualOptionZip
+    | ManualPatternCharComparison
+    | ManualPopIf
+    | ManualRangeContains
+    | ManualRangePatterns
+    | ManualRemEuclid
+    | ManualRepeatN
+    | ManualRetain
+    | ManualRotate
+    | ManualSaturatingArithmetic
+    | ManualSliceFill
+    | ManualSliceSizeCalculation
+    | ManualSplitOnce
+    | ManualStrRepeat
+    | ManualStringNew
+    | ManualStrip
+    | ManualSwap
+    | ManualTake
+    | ManualTryFold
+    | ManualUnwrapOr
+    | ManualUnwrapOrDefault
+    | ManualWhileLetSome
+    | ManySingleCharNames
+    | MapAllAnyIdentity
+    | MapClone
+    | MapCollectResultUnit
+    | MapEntry
+    | MapErrIgnore
+    | MapFlatten
+    | MapIdentity
+    | MapOrIdentity
+    | MapUnwrapOr
+    | MapWithUnusedArgumentOverRanges
+    | MatchAsRef
+    | MatchBool
+    | MatchLikeMatchesMacro
+    | MatchOnVecItems
+    | MatchOverlappingArm
+    | MatchRefPats
+    | MatchResultOk
+    | MatchSameArms
+    | MatchSingleBinding
+    | MatchStrCaseMismatch
+    | MatchWildErrArm
+    | MatchWildcardForSingleVariants
+    | MaybeInfiniteIter
+    | MemForget
+    | MemReplaceOptionWithNone
+    | MemReplaceOptionWithSome
+    | MemReplaceWithDefault
+    | MemReplaceWithUninit
+    | MinIdentChars
+    | MinMax
+    | MisalignedTransmute
+    | MismatchedBitWidthType
+    | MismatchingTypeParamOrder
+    | MisnamedGetters
+    | MisrefactoredAssignOp
+    | MissingAssertMessage
+    | MissingAssertsForIndexing
+    | MissingConstForFn
+    | MissingConstForThreadLocal
+    | MissingDocsInPrivateItems
+    | MissingEnforcedImportRenames
+    | MissingErrorsDoc
+    | MissingFieldsInDebug
+    | MissingInlineInPublicItems
+    | MissingPanicsDoc
+    | MissingSafetyDoc
+    | MissingSpinLoop
+    | MissingTraitMethods
+    | MissingTransmuteAnnotations
+    | MistypedLiteralSuffixes
+    | MixedAttributesStyle
+    | MixedCaseHexLiterals
+    | MixedReadWriteInExpression
+    | ModModuleFiles
+    | ModuleInception
+    | ModuleNameRepetitions
+    | ModuloArithmetic
+    | ModuloOne
+    | MultiAssignments
+    | MultipleBoundLocations
+    | MultipleCrateVersions
+    | MultipleInherentImpl
+    | MultipleUnsafeOpsPerBlock
+    | MustUseCandidate
+    | MustUseUnit
+    | MutFromRef
+    | MutMut
+    | MutMutexLock
+    | MutRangeBound
+    | MutableKeyType
+    | MutexAtomic
+    | MutexInteger
+    | NaiveBytecount
+    | NeedlessArbitrarySelfType
+    | NeedlessAsBytes
+    | NeedlessBitwiseBool
+    | NeedlessBool
+    | NeedlessBoolAssign
+    | NeedlessBorrow
+    | NeedlessBorrowedReference
+    | NeedlessBorrowsForGenericArgs
+    | NeedlessCharacterIteration
+    | NeedlessCollect
+    | NeedlessContinue
+    | NeedlessDoctestMain
+    | NeedlessElse
+    | NeedlessForEach
+    | NeedlessIfs
+    | NeedlessLateInit
+    | NeedlessLifetimes
+    | NeedlessMatch
+    | NeedlessMaybeSized
+    | NeedlessOptionAsDeref
+    | NeedlessOptionTake
+    | NeedlessParensOnRangeLiterals
+    | NeedlessPassByRefMut
+    | NeedlessPassByValue
+    | NeedlessPubSelf
+    | NeedlessQuestionMark
+    | NeedlessRangeLoop
+    | NeedlessRawStringHashes
+    | NeedlessRawStrings
+    | NeedlessReturn
+    | NeedlessReturnWithQuestionMark
+    | NeedlessSplitn
+    | NeedlessTypeCast
+    | NeedlessUpdate
+    | NegCmpOpOnPartialOrd
+    | NegMultiply
+    | NegativeFeatureNames
+    | NeverLoop
+    | NewRetNoSelf
+    | NewWithoutDefault
+    | NoEffect
+    | NoEffectReplace
+    | NoEffectUnderscoreBinding
+    | NoMangleWithRustAbi
+    | NonAsciiLiteral
+    | NonCanonicalCloneImpl
+    | NonCanonicalPartialOrdImpl
+    | NonMinimalCfg
+    | NonOctalUnixPermissions
+    | NonSendFieldsInSendTy
+    | NonStdLazyStatics
+    | NonZeroSuggestions
+    | NonminimalBool
+    | NonnullUncheckedOnBoxPtr
+    | NonsensicalOpenOptions
+    | NonstandardMacroBraces
+    | NotUnsafePtrArgDeref
+    | Nursery
+    | ObfuscatedIfElse
+    | OctalEscapes
+    | OkExpect
+    | OnlyUsedInRecursion
+    | OpRef
+    | OptionAsRefCloned
+    | OptionAsRefDeref
+    | OptionEnvUnwrap
+    | OptionFilterMap
+    | OptionIfLetElse
+    | OptionMapOrErrOk
+    | OptionMapOrNone
+    | OptionMapUnitFn
+    | OptionOption
+    | OrFunCall
+    | OrThenUnwrap
+    | OutOfBoundsIndexing
+    | OverlyComplexBoolExpr
+    | OwnedCow
+    | Panic
+    | PanicInResultFn
+    | PanickingOverflowChecks
+    | PanickingUnwrap
+    | PartialPubFields
+    | PartialeqNeImpl
+    | PartialeqToNone
+    | PathBufPushOverwrite
+    | PathEndsWithExt
+    | PathbufInitThenPush
+    | PatternTypeMismatch
+    | Pedantic
+    | Perf
+    | PermissionsSetReadonlyFalse
+    | PointerFormat
+    | PointersInNomemAsmBlock
+    | PossibleMissingComma
+    | PossibleMissingElse
+    | Precedence
+    | PrecedenceBits
+    | PrintInFormatImpl
+    | PrintLiteral
+    | PrintStderr
+    | PrintStdout
+    | PrintWithNewline
+    | PrintlnEmptyString
+    | PtrArg
+    | PtrAsPtr
+    | PtrCastConstness
+    | PtrEq
+    | PtrOffsetByLiteral
+    | PtrOffsetWithCast
+    | PubEnumVariantNames
+    | PubUnderscoreFields
+    | PubUse
+    | PubWithShorthand
+    | PubWithoutShorthand
+    | QuestionMark
+    | QuestionMarkUsed
+    | RangeMinusOne
+    | RangePlusOne
+    | RangeStepByZero
+    | RangeZipWithLen
+    | RcBuffer
+    | RcCloneInVecInit
+    | RcMutex
+    | ReadLineWithoutTrim
+    | ReadZeroByteVec
+    | ReadonlyWriteLock
+    | RecursiveFormatImpl
+    | RedundantAllocation
+    | RedundantAsStr
+    | RedundantAsyncBlock
+    | RedundantAtRestPattern
+    | RedundantClone
+    | RedundantClosure
+    | RedundantClosureCall
+    | RedundantClosureForMethodCalls
+    | RedundantComparisons
+    | RedundantElse
+    | RedundantFeatureNames
+    | RedundantFieldNames
+    | RedundantGuards
+    | RedundantIterCloned
+    | RedundantLocals
+    | RedundantPattern
+    | RedundantPatternMatching
+    | RedundantPubCrate
+    | RedundantSlicing
+    | RedundantStaticLifetimes
+    | RedundantTestPrefix
+    | RedundantTypeAnnotations
+    | RefAsPtr
+    | RefBindingToReference
+    | RefOption
+    | RefOptionRef
+    | RefPatterns
+    | RegexCreationInLoops
+    | RegexMacro
+    | RenamedFunctionParams
+    | RepeatOnce
+    | RepeatVecWithCapacity
+    | ReplaceBox
+    | ReplaceConsts
+    | ReprPackedWithoutAbi
+    | ReserveAfterInitialization
+    | RestPatInFullyBoundStructs
+    | RestPatternAccessibleField
+    | Restriction
+    | ResultFilterMap
+    | ResultLargeErr
+    | ResultMapOrIntoOption
+    | ResultMapUnitFn
+    | ResultUnitErr
+    | ReturnAndThen
+    | ReturnSelfNotMustUse
+    | ReversedEmptyRanges
+    | SameFunctionsInIfCondition
+    | SameItemPush
+    | SameLengthAndCapacity
+    | SameNameMethod
+    | SearchIsSome
+    | SeekFromCurrent
+    | SeekToStartInsteadOfRewind
+    | SelfAssignment
+    | SelfNamedConstructors
+    | SelfNamedModuleFiles
+    | SelfOnlyUsedInRecursion
+    | SemicolonIfNothingReturned
+    | SemicolonInsideBlock
+    | SemicolonOutsideBlock
+    | SeparatedLiteralSuffix
+    | SerdeApiMisuse
+    | SetContainsOrInsert
+    | ShadowReuse
+    | ShadowSame
+    | ShadowUnrelated
+    | ShortCircuitStatement
+    | ShouldAssertEq
+    | ShouldImplementTrait
+    | ShouldPanicWithoutExpect
+    | SignificantDropInScrutinee
+    | SignificantDropTightening
+    | SimilarNames
+    | SingleCallFn
+    | SingleCharAddStr
+    | SingleCharLifetimeNames
+    | SingleCharPattern
+    | SingleComponentPathImports
+    | SingleElementLoop
+    | SingleMatch
+    | SingleMatchElse
+    | SingleOptionMap
+    | SingleRangeInVecInit
+    | SizeOfInElementCount
+    | SizeOfRef
+    | SkipWhileNext
+    | SlicedStringAsBytes
+    | SlowVectorInitialization
+    | SomeFilter
+    | StableSortPrimitive
+    | StdInsteadOfAlloc
+    | StdInsteadOfCore
+    | StrSplitAtNewline
+    | StrToString
+    | StringAdd
+    | StringAddAssign
+    | StringExtendChars
+    | StringFromUtf8AsBytes
+    | StringLitAsBytes
+    | StringLitCharsAny
+    | StringSlice
+    | StringToString
+    | StrlenOnCStrings
+    | StructExcessiveBools
+    | StructFieldNames
+    | Style
+    | SuboptimalFlops
+    | Suspicious
+    | SuspiciousArithmeticImpl
+    | SuspiciousAssignmentFormatting
+    | SuspiciousCommandArgSpace
+    | SuspiciousDocComments
+    | SuspiciousElseFormatting
+    | SuspiciousMap
+    | SuspiciousOpAssignImpl
+    | SuspiciousOpenOptions
+    | SuspiciousOperationGroupings
+    | SuspiciousSplitn
+    | SuspiciousToOwned
+    | SuspiciousUnaryOpFormatting
+    | SuspiciousXorUsedAsPow
+    | SwapPtrToRef
+    | SwapWithTemporary
+    | TabsInDocComments
+    | TemporaryAssignment
+    | TestAttrInDoctest
+    | TestsOutsideTestModule
+    | ToDigitIsSome
+    | ToStringInFormatArgs
+    | ToStringTraitImpl
+    | Todo
+    | TooLongFirstDocParagraph
+    | TooManyArguments
+    | TooManyLines
+    | ToplevelRefArg
+    | TrailingEmptyArray
+    | TraitDuplicationInBounds
+    | TransmuteBytesToStr
+    | TransmuteIntToBool
+    | TransmuteIntToNonZero
+    | TransmuteNullToFn
+    | TransmutePtrToPtr
+    | TransmutePtrToRef
+    | TransmuteUndefinedRepr
+    | TransmutesExpressibleAsPtrCasts
+    | TransmutingNull
+    | TrimSplitWhitespace
+    | TrivialRegex
+    | TriviallyCopyPassByRef
+    | TryErr
+    | TupleArrayConversions
+    | TypeComplexity
+    | TypeIdOnBox
+    | TypeRepetitionInBounds
+    | UnbufferedBytes
+    | UncheckedTimeSubtraction
+    | UnconditionalRecursion
+    | UndocumentedUnsafeBlocks
+    | UnicodeNotNfc
+    | Unimplemented
+    | UninhabitedReferences
+    | UninitAssumedInit
+    | UninitVec
+    | UninlinedFormatArgs
+    | UnitArg
+    | UnitCmp
+    | UnitHash
+    | UnitReturnExpectingOrd
+    | UnnecessaryBoxReturns
+    | UnnecessaryCast
+    | UnnecessaryClippyCfg
+    | UnnecessaryDebugFormatting
+    | UnnecessaryFallibleConversions
+    | UnnecessaryFilterMap
+    | UnnecessaryFindMap
+    | UnnecessaryFirstThenCheck
+    | UnnecessaryFold
+    | UnnecessaryGetThenCheck
+    | UnnecessaryJoin
+    | UnnecessaryLazyEvaluations
+    | UnnecessaryLiteralBound
+    | UnnecessaryLiteralUnwrap
+    | UnnecessaryMapOnConstructor
+    | UnnecessaryMapOr
+    | UnnecessaryMinOrMax
+    | UnnecessaryMutPassed
+    | UnnecessaryOperation
+    | UnnecessaryOptionMapOrElse
+    | UnnecessaryOwnedEmptyStrings
+    | UnnecessaryRestPattern
+    | UnnecessaryResultMapOrElse
+    | UnnecessarySafetyComment
+    | UnnecessarySafetyDoc
+    | UnnecessarySelfImports
+    | UnnecessarySemicolon
+    | UnnecessarySortBy
+    | UnnecessaryStructInitialization
+    | UnnecessaryToOwned
+    | UnnecessaryTrailingComma
+    | UnnecessaryUnwrap
+    | UnnecessaryUnwrapUnchecked
+    | UnnecessaryWraps
+    | UnneededFieldPattern
+    | UnneededStructPattern
+    | UnneededWildcardPattern
+    | UnnestedOrPatterns
+    | Unreachable
+    | UnreadableLiteral
+    | UnsafeDeriveDeserialize
+    | UnsafeRemovedFromName
+    | UnsafeVectorInitialization
+    | UnseparatedLiteralSuffix
+    | UnsoundCollectionTransmute
+    | UnstableAsMutSlice
+    | UnstableAsSlice
+    | UnusedAsync
+    | UnusedAsyncTraitImpl
+    | UnusedCollect
+    | UnusedEnumerateIndex
+    | UnusedFormatSpecs
+    | UnusedIoAmount
+    | UnusedPeekable
+    | UnusedResultOk
+    | UnusedRounding
+    | UnusedSelf
+    | UnusedTraitNames
+    | UnusedUnit
+    | UnusualByteGroupings
+    | UnwrapInResult
+    | UnwrapOrDefault
+    | UnwrapUsed
+    | UpperCaseAcronyms
+    | UseDebug
+    | UseSelf
+    | UsedUnderscoreBinding
+    | UsedUnderscoreItems
+    | UselessAsref
+    | UselessAttribute
+    | UselessBorrowsInFormatting
+    | UselessConcat
+    | UselessConversion
+    | UselessFormat
+    | UselessLetIfSeq
+    | UselessNonzeroNewUnchecked
+    | UselessTransmute
+    | UselessVec
+    | VecBox
+    | VecInitThenPush
+    | VecResizeToZero
+    | VerboseBitMask
+    | VerboseFileReads
+    | VolatileComposites
+    | WakerCloneWake
+    | WhileFloat
+    | WhileImmutableCondition
+    | WhileLetLoop
+    | WhileLetOnIterator
+    | WildcardDependencies
+    | WildcardEnumMatchArm
+    | WildcardImports
+    | WildcardInOrPatterns
+    | WithCapacityZero
+    | WriteLiteral
+    | WriteWithNewline
+    | WritelnEmptyString
+    | WrongPubSelfConvention
+    | WrongSelfConvention
+    | WrongTransmute
+    | ZeroDividedByZero
+    | ZeroPrefixedLiteral
+    | ZeroPtr
+    | ZeroRepeatSideEffects
+    | ZeroSizedMapValues
+    | ZombieProcesses
+    | ZstOffset
+    | undefined;
 }
 export interface DetailedLint {
   level?: LintLevel;

@@ -47,20 +47,26 @@ export interface JSONSchemaForTreefmtConfigurationFiles {
   /**
    * The method used to traverse the files within the tree root
    */
-  walk?: 'auto' | 'git' | 'filesystem';
+  walk?: 'auto' | 'git' | 'jujutsu' | 'filesystem';
   formatter?: {
     /**
      * This interface was referenced by `undefined`'s JSON-Schema definition
      * via the `patternProperty` "^[a-zA-Z0-9_-]+$".
      */
-    [k: string]: {
-      command?: string;
-      options?: string[];
-      includes?: string[];
-      excludes?: string[];
-      priority?: number;
-      'no-positional-arg-support'?: boolean;
-    };
+    [k: string]:
+      | {
+          command?: string;
+          options?: string[];
+          /**
+           * Args used to invoke the formatter in stdin mode, where it reads the content to format from stdin instead of a file. Any occurrence of `$path` is replaced with the advisory path of the file being formatted
+           */
+          'stdin-options'?: string[];
+          includes?: string[];
+          excludes?: string[];
+          priority?: number;
+          'no-positional-arg-support'?: boolean;
+        }
+      | undefined;
   };
   [k: string]: unknown | undefined;
 }

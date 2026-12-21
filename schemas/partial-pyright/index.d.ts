@@ -15,6 +15,10 @@ export type FileOrDirectoryToExcludeFromTypeAnalysis = string;
  * Paths of directories or files that should not be considered part of the project. These override the directories and files that `include` matched, allowing specific subdirectories to be excluded. Note that files in the exclude paths may still be included in the analysis if they are referenced (imported) by source files that are not excluded. Paths may contain wildcard characters `**` (a directory or multiple levels of directories), `*` (a sequence of zero or more characters), or `?` (a single character). By default Pyright also excludes the following: `** /node_modules`, `** /__pycache__`, `** /.*` (hidden directories); Pylance additionally excludes auto-detected virtual environment directories. Any paths you specify here are added on top of these defaults rather than replacing them, and the defaults take precedence over `include` (so a directory auto-detected as a virtual environment stays excluded even if it is explicitly included). In Pylance these built-in excludes can be turned off with the `python.analysis.useDefaultExcludes` setting. For more detail on Python environment specification and discovery, refer to the import resolution (https://microsoft.github.io/pyright/#/import-resolution?id=configuring-your-python-environment) documentation.
  */
 export type FilesAndDirectoriesExcludedFromTypeAnalysis = FileOrDirectoryToExcludeFromTypeAnalysis[];
+/**
+ * Controls whether built-in exclude patterns and virtual-environment auto-detection are applied. Set this to `false` to allow explicitly included hidden directories or other automatically excluded directories to be checked. User-specified `exclude` paths still apply.
+ */
+export type ApplyBuiltInExcludesAndAutomaticallyExcludeVirtualEnvironmentDirectories = boolean;
 export type FileOrDirectoryWhereDiagnosticsShouldBeSuppressed = string;
 /**
  * Paths of directories or files whose diagnostic output (errors and warnings) should be suppressed even if they are an included file or within the transitive closure of an included file. Paths may contain wildcard characters: `**` (a directory or multiple levels of directories), `*` (a sequence of zero or more characters), or `?` (a single character).
@@ -510,6 +514,10 @@ export type NameOfVirtualEnvironmentSubdirectoryWithinVenvPath = string;
  */
 export type OutputVerboseLogging = boolean;
 /**
+ * Specifies the maximum code flow complexity that Pyright will analyze for a module or function. The default and minimum value is 768. Increasing this limit allows more complex code to be analyzed but can cause long analysis times or stack overflows.
+ */
+export type MaximumCodeComplexityForTypeEvaluation = number;
+/**
  * Root path for the code that will execute within this execution environment.
  */
 export type PathToCodeSubdirectoryToWhichTheseSettingsApply = string;
@@ -526,6 +534,7 @@ export interface HttpsJsonSchemastoreOrgPartialPyrightJson {
   extends?: PathToConfigurationFileThatThisConfigurationExtends;
   include?: FilesAndDirectoriesIncludedInTypeAnalysis;
   exclude?: FilesAndDirectoriesExcludedFromTypeAnalysis;
+  useDefaultExcludes?: ApplyBuiltInExcludesAndAutomaticallyExcludeVirtualEnvironmentDirectories;
   ignore?: FilesAndDirectoriesWhoseDiagnosticsAreSuppressed;
   strict?: FilesAndDirectoriesThatShouldUseStrictTypeCheckingRules;
   defineConstant?: IdentifiersThatShouldBeTreatedAsConstants;
@@ -630,6 +639,7 @@ export interface HttpsJsonSchemastoreOrgPartialPyrightJson {
   venvPath?: PathToDirectoryContainingAFolderOfVirtualEnvironments;
   venv?: NameOfVirtualEnvironmentSubdirectoryWithinVenvPath;
   verboseOutput?: OutputVerboseLogging;
+  maxCodeComplexity?: MaximumCodeComplexityForTypeEvaluation;
   executionEnvironments?: AnalysisSettingsToUseForSpecifiedSubdirectoriesOfCode;
   [k: string]: unknown | undefined;
 }

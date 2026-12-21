@@ -106,6 +106,10 @@ export interface HttpsJsonSchemastoreOrgPartialMypyJson {
    */
   disallow_untyped_calls?: boolean;
   /**
+   * Reports importing or using deprecated features as notes instead of errors.
+   */
+  report_deprecated_as_note?: boolean;
+  /**
    * Selectively excludes functions and methods defined in specific packages, modules, and classes from the `deprecated` error code. This also applies to all submodules of packages (i.e. everything inside a given prefix). Note, this option does not support per-file configuration, the exclusions list is defined globally for all your code.
    */
   deprecated_calls_exclude?: string | string[];
@@ -238,6 +242,10 @@ export interface HttpsJsonSchemastoreOrgPartialMypyJson {
    * Shows column numbers in error messages.
    */
   show_column_numbers?: boolean;
+  /**
+   * Shows end line/end column numbers in error messages. This implies `show_column_numbers`.
+   */
+  show_error_end?: boolean;
   /**
    * Hides error codes (https://mypy.readthedocs.io/en/stable/error_codes.html#error-codes) in error messages.
    */

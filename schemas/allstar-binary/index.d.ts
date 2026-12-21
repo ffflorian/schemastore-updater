@@ -39,11 +39,11 @@ export type DisableRepoOverride = boolean;
 export type BaseConfig = string;
 
 export interface OrgConfig {
-  optConfig: OrgOptConfig;
+  optConfig?: OrgOptConfig;
   /**
    * Which action to take. Default log; other options include issue.
    */
-  action: string;
+  action?: string;
   /**
    * List of file names to ignore. Binary artifacts with these names are allowed. File name only, not a path. Globs are not allowed.
    */

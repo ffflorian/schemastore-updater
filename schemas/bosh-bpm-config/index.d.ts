@@ -5,7 +5,7 @@ export type VolumeRestricted = VolumeCommon & {
   /**
    * Whether or not BPM should share the mount (internal mountpoints are visible in all namespaces).
    */
-  shared?: boolean & string;
+  shared?: boolean;
   [k: string]: unknown | undefined;
 };
 /**

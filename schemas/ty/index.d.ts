@@ -4663,6 +4663,102 @@ export type DetectsClassDefinitionsThatWillFailDueToNonCallable_InitSubclass__ =
 /**
  * ## What it does
  *
+ * Detects `match` statements that may not cover every possible subject value.
+ *
+ * ## Why is this bad?
+ *
+ * If no `case` matches, none of the `case` bodies runs, and execution continues after the `match`
+ * statement. Missing a `case` can therefore leave a value unhandled, especially when a new member is
+ * added to an enum or a union.
+ *
+ * ## Rule status
+ *
+ * This rule is disabled by default. Exhaustive matches can make code more robust, but requiring every
+ * match to be exhaustive is an opinionated choice: a non-exhaustive match can be intentional and is
+ * not necessarily incorrect.
+ *
+ * ## Example
+ *
+ * ```py
+ * from enum import Enum
+ *
+ *
+ * class Direction(Enum):
+ *     NORTH = 1
+ *     SOUTH = 2
+ *
+ *
+ * def describe(direction: Direction) -> None:
+ *     match direction:  # error: [non-exhaustive-match]
+ *         case Direction.NORTH:
+ *             print("north")
+ * ```
+ *
+ * Handle the missing `case`:
+ *
+ * ```py
+ * def describe_complete(direction: Direction) -> None:
+ *     match direction:
+ *         case Direction.NORTH:
+ *             print("north")
+ *         case Direction.SOUTH:
+ *             print("south")
+ * ```
+ *
+ * If the other values are intentionally ignored, use a wildcard `case` to make that explicit:
+ *
+ * ```py
+ * def describe_north(direction: Direction) -> None:
+ *     match direction:
+ *         case Direction.NORTH:
+ *             print("north")
+ *         case _:
+ *             pass
+ * ```
+ *
+ * ## Known issues
+ *
+ * A guard can prevent a `case` from running even when its pattern matches. ty currently counts a
+ * guarded `case` toward exhaustiveness only if it can prove that the guard always succeeds when the
+ * pattern matches. Here, every integer satisfies one of the two guards, but ty does not currently
+ * attempt to combine the comparisons to prove that the `match` is exhaustive.
+ *
+ * ```py
+ * def describe_sign(value: int) -> None:
+ *     match value:  # error: [non-exhaustive-match]
+ *         case n if n >= 0:
+ *             print("nonnegative")
+ *         case n if n < 0:
+ *             print("negative")
+ * ```
+ *
+ * Since the first branch handles every nonnegative integer, the last branch can use a wildcard
+ * instead.
+ *
+ * ```py
+ * def describe_sign_complete(value: int) -> None:
+ *     match value:
+ *         case n if n >= 0:
+ *             print("nonnegative")
+ *         case _:
+ *             print("negative")
+ * ```
+ *
+ * ## Fix safety
+ *
+ * ty's autofix appends `case` branches that raise `NotImplementedError`. The fix is unsafe because
+ * values that previously fell through the `match` now raise an exception. ty cannot infer what each
+ * `case` branch should do, so after applying the fix you need to replace each placeholder with the
+ * intended behavior.
+ *
+ * If `NotImplementedError` is shadowed from the builtin scope, ty will show the suggested `case`
+ * branches when rendering the diagnostic on the command line, but will not offer a quick fix in an
+ * IDE.
+ */
+export type DetectsMatchStatementsThatDoNotCoverAllPossibleValues = Level;
+/**
+ * ## What it does
+ *
  * Reports attempts to subscript `TypedDict` instances with a key of type `str`.
  *
  * ## Why is this bad?
@@ -7088,6 +7184,14 @@ export type DetectsBinaryUnaryOrComparisonExpressionsWhereTheOperandsDonTSupport
  *
  * Checks for coroutines that are used as expression statements without being awaited.
  *
+ * The rule recognizes `types.CoroutineType` (the type returned by calls to coroutine functions),
+ * `collections.abc.Coroutine`, `typing.Coroutine`, and their explicit subclasses. It also recognizes
+ * aliases of these types. A class that implements the `Coroutine` protocol without inheriting from
+ * `Coroutine` does not trigger the rule.
+ *
+ * Other awaitables, such as `asyncio.Task` and `asyncio.Future`, can make progress without being
+ * awaited and do not trigger this rule.
+ *
  * ## Why is this bad?
  *
  * Calling an `async def` function returns a coroutine object. If the coroutine is never awaited, the
@@ -7408,9 +7512,6 @@ export interface AnalysisOptions {
    * Enabling return type inference will never override explicit return type annotations.
    * Lambda functions are not affected by this setting and their return type will always
    * be inferred.
-   *
-   * Return types for generator functions are currently not inferred, but we plan to
-   * change this soon.
    *
    * Functions in stubs and `if TYPE_CHECKING` blocks are never considered for return type
    * inference.
@@ -7766,6 +7867,7 @@ export interface Rules {
   'missing-union-attribute'?: DetectsAttributeAccessesWhereSomeUnionMembersLackTheAttribute;
   'no-matching-overload'?: DetectsCallsThatDoNotMatchAnyOverload;
   'non-callable-init-subclass'?: DetectsClassDefinitionsThatWillFailDueToNonCallable_InitSubclass__;
+  'non-exhaustive-match'?: DetectsMatchStatementsThatDoNotCoverAllPossibleValues;
   'non-literal-typed-dict-key'?: DetectsNonLiteralStringKeysInTypedDictSubscripts;
   'not-callable'?: DetectsCallsToNonCallableObjects;
   'not-iterable'?: DetectsIterationOverAnObjectThatIsNotIterable;
@@ -7932,6 +8034,7 @@ export interface Rules {
     | DetectsAttributeAccessesWhereSomeUnionMembersLackTheAttribute
     | DetectsCallsThatDoNotMatchAnyOverload
     | DetectsClassDefinitionsThatWillFailDueToNonCallable_InitSubclass__
+    | DetectsMatchStatementsThatDoNotCoverAllPossibleValues
     | DetectsNonLiteralStringKeysInTypedDictSubscripts
     | DetectsCallsToNonCallableObjects
     | DetectsIterationOverAnObjectThatIsNotIterable

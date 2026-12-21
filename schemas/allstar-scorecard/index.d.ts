@@ -39,11 +39,11 @@ export type DisableRepoOverride = boolean;
 export type BaseConfig = string;
 
 export interface OrgConfig {
-  optConfig: OrgOptConfig;
+  optConfig?: OrgOptConfig;
   /**
    * Which action to take. Default log; other options include issue.
    */
-  action: string;
+  action?: string;
   /**
    * List of check names to run from OpenSSF Scorecard. Must match the name used in the check's registration.
    */

@@ -264,6 +264,10 @@ export type Platform =
  */
 export type Platforms = (Platform | string)[];
 /**
+ * The [PEP 508 environment markers](https://peps.python.org/pep-0508/#environment-markers) that decide whether the constraint applies
+ */
+export type EnvMarkers = string;
+/**
  * The index to fetch the package from
  */
 export type Index = string;
@@ -272,9 +276,9 @@ export type Index = string;
  */
 export type Editable = boolean;
 /**
- * Additional PyPI registries that should be used as extra indexes
+ * Additional PyPI registries that should be used as extra indexes. Each entry may be a URL string or an inline table with a per-index `exclude-newer` override.
  */
-export type ExtraIndexUrls = string[];
+export type ExtraIndexUrls = (string | ExtraIndexInlineTable)[];
 /**
  * Paths to directory containing
  */
@@ -412,7 +416,7 @@ export type Family = string;
 /**
  * The version of `libc`
  */
-export type Version6 = number | string;
+export type Version7 = number | string;
 /**
  * The minimum version of the Linux kernel
  */
@@ -458,6 +462,22 @@ export type SameNameHeuristic = boolean;
  */
 export type Documentation1 = string;
 /**
+ * Exclude any package newer than this timestamp or duration. Can be an absolute timestamp or a relative duration accepted by humantime (for example '0d', '1 week', '2w', '1 month', '1M', '72h', '72 hours', or '1h30m'), or a table with a `cutoff` and `exemptions` for vetted releases.
+ */
+export type ExcludeNewer3 = string | ExcludeNewerTable;
+/**
+ * Exclude any package newer than this timestamp or duration. Can be an absolute timestamp or a relative duration accepted by humantime (for example '0d', '1 week', '2w', '1 month', '1M', '72h', '72 hours', or '1h30m').
+ */
+export type Cutoff = string;
+/**
+ * The md5 hash of the package
+ */
+export type Md53 = string;
+/**
+ * The sha256 hash of the package
+ */
+export type Sha2563 = string;
+/**
  * The URL of the homepage of the project
  */
 export type Homepage1 = string;
@@ -476,9 +496,17 @@ export type WorkspacePlatform1 =
       [k: string]: unknown | undefined;
     }
   | {
+      subdir: unknown;
+      [k: string]: unknown | undefined;
+    }
+  | {
       platform: unknown;
       [k: string]: unknown | undefined;
     };
+/**
+ * Declare the presence-only `__amdgpu` virtual package with `true`, or an AMDGPU target name (e.g. `gfx90a`) to also declare its `__amdgpu_arch`.
+ */
+export type Amdgpu = true | string;
 /**
  * Declare a `__cuda` virtual package at the given version (e.g. `12.0`), or a `{ driver, arch }` table to also declare `__cuda_arch` (GPU compute capability).
  */
@@ -520,6 +548,10 @@ export type Platforms2 = (Platform | string | WorkspacePlatform)[];
  */
 export type Preview = ('pixi-build' | string)[] | boolean;
 /**
+ * Exclude any PyPI package newer than this timestamp or duration, or a table with a `cutoff` and `exemptions`. Without a `cutoff`, the cutoff of `exclude-newer` applies to PyPI packages as well.
+ */
+export type PypiExcludeNewer = string | PypiExcludeNewerTable;
+/**
  * The path to the readme file of the project
  */
 export type Readme1 = string;
@@ -554,13 +586,14 @@ export interface ToolPixiForPyprojectToml {
   dependencies?: Dependencies;
   dev?: Dev;
   environments?: Environments;
-  'exclude-newer'?: ExcludeNewer1;
+  'exclude-newer'?: ExcludeNewer2;
   feature?: Feature;
   'host-dependencies'?: HostDependencies1;
   package?: Package;
   project?: Workspace3;
+  'pypi-constraints'?: PypiConstraints;
   'pypi-dependencies'?: PypiDependencies;
-  'pypi-exclude-newer'?: PypiExcludeNewer;
+  'pypi-exclude-newer'?: PypiExcludeNewer1;
   'pypi-options'?: PyPIOptions;
   'system-requirements'?: SystemRequirements;
   target?: Target1;
@@ -667,7 +700,8 @@ export interface Build1 {
   target?: Target;
 }
 /**
- * Additional dependencies to install alongside the build backend
+ * @deprecated
+ * Additional dependencies to install alongside the build backend. Deprecated in favor of `backend.additional-dependencies`
  */
 export interface AdditionalDependencies {
   [k: string]: string | MatchspecTable | undefined;
@@ -1026,6 +1060,7 @@ export interface Environment {
   features?: Features;
   'no-default-feature'?: NoDefaultFeature;
   platforms?: Platforms;
+  'pypi-constraints'?: PypiConstraints;
   'pypi-dependencies'?: PypiDependencies;
   'pypi-options'?: PyPIOptions;
   'solve-group'?: SolveGroup;
@@ -1044,6 +1079,16 @@ export interface Constraints1 {
  */
 export interface Dependencies1 {
   [k: string]: string | MatchspecTable | undefined;
+}
+/**
+ * The PyPI version constraints. These constrain the versions of PyPI packages that may be installed without explicitly requiring them. If the package is installed as a dependency of another package, it must satisfy these constraints.
+ */
+export interface PypiConstraints {
+  [k: string]: string | PyPIConstraintTable | undefined;
+}
+export interface PyPIConstraintTable {
+  'env-markers'?: EnvMarkers;
+  version: Version1;
 }
 /**
  * The PyPI dependencies of this environment
@@ -1125,6 +1170,13 @@ export interface DependencyOverrides {
     | undefined;
 }
 /**
+ * An extra PyPI index with an optional per-index `exclude-newer` override.
+ */
+export interface ExtraIndexInlineTable {
+  'exclude-newer'?: ExcludeNewer;
+  url: Url;
+}
+/**
  * The path to the directory containing packages
  */
 export interface FindLinksPath {
@@ -1152,6 +1204,7 @@ export interface Target2 {
   dependencies?: Dependencies;
   dev?: Dev;
   'host-dependencies'?: HostDependencies1;
+  'pypi-constraints'?: PypiConstraints;
   'pypi-dependencies'?: PypiDependencies;
   tasks?: Tasks;
 }
@@ -1204,9 +1257,10 @@ export interface DependsOn1 {
   task: Task;
 }
 /**
- * Workspace-wide per-package `exclude-newer` overrides for conda packages
+ * @deprecated
+ * Workspace-wide per-package `exclude-newer` overrides for conda packages. Deprecated in favor of the `exemptions` of `[workspace.exclude-newer]`
  */
-export interface ExcludeNewer1 {
+export interface ExcludeNewer2 {
   [k: string]: string | undefined;
 }
 /**
@@ -1228,6 +1282,7 @@ export interface Feature1 {
   dev?: Dev;
   'host-dependencies'?: HostDependencies1;
   platforms?: Platforms;
+  'pypi-constraints'?: PypiConstraints;
   'pypi-dependencies'?: PypiDependencies;
   'pypi-options'?: PyPIOptions;
   'solve-strategy'?: SolveStrategy;
@@ -1248,7 +1303,7 @@ export interface SystemRequirements {
 }
 export interface LibcFamily {
   family?: Family;
-  version?: Version6;
+  version?: Version7;
 }
 /**
  * The project's metadata information
@@ -1263,13 +1318,14 @@ export interface Workspace3 {
   dependencies?: Dependencies1;
   description?: Description1;
   documentation?: Documentation1;
-  'exclude-newer'?: ExcludeNewer;
+  'exclude-newer'?: ExcludeNewer3;
   homepage?: Homepage1;
   license?: License;
   'license-file'?: LicenseFile1;
   name?: Name1;
   platforms?: Platforms2;
   preview?: Preview;
+  'pypi-exclude-newer'?: PypiExcludeNewer;
   'pypi-options'?: PyPIOptions;
   readme?: Readme1;
   repository?: Repository1;
@@ -1300,7 +1356,39 @@ export interface CondaPypiMapTable {
 export interface Mapping {
   [k: string]: string | string[] | false | undefined;
 }
+/**
+ * The `exclude-newer` cutoff for conda packages together with the releases that are exempt from it.
+ */
+export interface ExcludeNewerTable {
+  cutoff: Cutoff;
+  exemptions?: Exemptions;
+}
+/**
+ * Package releases that are never excluded, regardless of their upload time. The value is a version or a match spec table, so `polars = "==1.43.1"` exempts that release only and `py-rattler = "*"` exempts every release.
+ */
+export interface Exemptions {
+  [k: string]: string | ExcludeNewerExemptionTable | undefined;
+}
+/**
+ * The match spec fields that select the releases exempt from `exclude-newer`.
+ */
+export interface ExcludeNewerExemptionTable {
+  build?: Build;
+  'build-number'?: BuildNumber;
+  channel?: Channel;
+  cutoff?: Cutoff;
+  'file-name'?: FileName;
+  flags?: Flags;
+  license?: License;
+  'license-family'?: LicenseFamily;
+  md5?: Md53;
+  sha256?: Sha2563;
+  subdir?: Subdir;
+  'track-features'?: TrackFeatures;
+  version?: Version1;
+}
 export interface WorkspacePlatform2 {
+  amdgpu?: Amdgpu;
   archspec?: Archspec;
   cuda?: Cuda1;
   glibc?: Glibc;
@@ -1309,8 +1397,13 @@ export interface WorkspacePlatform2 {
   name?: Name1;
   osx?: Osx;
   platform?: Platform;
+  subdir?: Platform;
   windows?: Windows;
-  [k: string]: unknown | undefined;
+  /**
+   * This interface was referenced by `WorkspacePlatform2`'s JSON-Schema definition
+   * via the `patternProperty` "^__[a-z0-9][._-]?([a-z0-9]+(\.|-|_|$))*$".
+   */
+  [k: string]: string | Amdgpu | Cuda1 | Platform | Platform | undefined;
 }
 /**
  * The grouped CUDA virtual-package table: `cuda = { driver, arch }`.
@@ -1321,6 +1414,19 @@ export interface WorkspacePlatform2 {
 export interface CudaTable {
   arch?: Arch;
   driver: Driver;
+}
+/**
+ * The `exclude-newer` cutoff for PyPI packages together with the packages that are exempt from it.
+ */
+export interface PypiExcludeNewerTable {
+  cutoff?: Cutoff;
+  exemptions?: Exemptions1;
+}
+/**
+ * PyPI packages that are never excluded, regardless of their upload time. Only `*`, which exempts every release of the package, is supported for now.
+ */
+export interface Exemptions1 {
+  [k: string]: '*' | undefined;
 }
 /**
  * Options related to S3 for this project
@@ -1349,9 +1455,10 @@ export interface WorkspaceTarget {
   'build-variants'?: BuildVariants;
 }
 /**
- * Workspace-wide per-package `exclude-newer` overrides for PyPI packages
+ * @deprecated
+ * Workspace-wide per-package `exclude-newer` overrides for PyPI packages. Deprecated in favor of the `exemptions` of `[workspace.pypi-exclude-newer]`
  */
-export interface PypiExcludeNewer {
+export interface PypiExcludeNewer1 {
   [k: string]: string | undefined;
 }
 /**

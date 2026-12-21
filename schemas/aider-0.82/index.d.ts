@@ -218,6 +218,10 @@ export interface AiderCLIOptionsSchema {
    */
   gitignore?: boolean;
   /**
+   * Enable/disable the addition of files listed in .gitignore to Aider's editing scope. Default: false
+   */
+  'add-gitignore-files'?: boolean;
+  /**
    * Specify the aider ignore file. Default: .aiderignore
    */
   aiderignore?: string;
@@ -314,6 +318,14 @@ export interface AiderCLIOptionsSchema {
    */
   'analytics-disable'?: boolean;
   /**
+   * Send analytics to custom PostHog instance. Default: None
+   */
+  'analytics-posthog-host'?: string;
+  /**
+   * Send analytics to custom PostHog project. Default: None
+   */
+  'analytics-posthog-project-api-key'?: string;
+  /**
    * Check for updates and return status in the exit code. Default: false
    */
   'just-check-update'?: boolean;
@@ -406,6 +418,10 @@ export interface AiderCLIOptionsSchema {
    */
   'chat-language'?: string;
   /**
+   * Specify the language to use in the commit message (default: None, user language)
+   */
+  'commit-language'?: string;
+  /**
    * Always say yes to every confirmation. Default: None
    */
   'yes-always'?: boolean;
@@ -489,6 +505,10 @@ export interface AiderCLIOptionsSchema {
    * Use o1-preview model for the main chat. Default: false
    */
   'o1-preview'?: boolean;
+  /**
+   * Print shell completion script for the specified SHELL and exit. Supported shells: bash, tcsh, zsh. Default: None
+   */
+  'shell-completions'?: 'bash' | 'tcsh' | 'zsh';
   /**
    * Use gpt-4o model for the main chat. Default: false
    */
