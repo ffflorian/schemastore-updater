@@ -1,3 +1,33 @@
+## [3.8.23](https://github.com/ffflorian/schemastore-updater/compare/v3.8.22...v3.8.23) (2026-12-21)
+
+### Bug Fixes
+
+* **deps:** bump ip-address from 10.7.2 to 10.7.7 ([#1779](https://github.com/ffflorian/schemastore-updater/issues/1779)) ([75e7952](https://github.com/ffflorian/schemastore-updater/commit/75e7952c4559e660c610e9fab61dad24c69a3a9a))
+
+### Continuous Integration
+
+* **deps:** bump actions/setup-node from 7.1.0 to 7.2.0 ([#1761](https://github.com/ffflorian/schemastore-updater/issues/1761)) ([e4cbb8d](https://github.com/ffflorian/schemastore-updater/commit/e4cbb8d80953ac2a0459e125d23f901f7f3ae91c))
+* **deps:** bump ffflorian/actions from 1.30.14 to 1.31.1 ([#1768](https://github.com/ffflorian/schemastore-updater/issues/1768)) ([c3dd7b0](https://github.com/ffflorian/schemastore-updater/commit/c3dd7b05333c7b544634e2227e297e89983d8dec))
+* **deps:** bump peter-evans/create-pull-request from 8.1.3 to 8.1.4 ([#1769](https://github.com/ffflorian/schemastore-updater/issues/1769)) ([8ff75f7](https://github.com/ffflorian/schemastore-updater/commit/8ff75f7da762286b5e609dee752d2285150f0713))
+
+### Miscellaneous Chores
+
+* **deps-dev:** bump @types/node from 26.6.11 to 26.6.12 ([#1774](https://github.com/ffflorian/schemastore-updater/issues/1774)) ([36234a0](https://github.com/ffflorian/schemastore-updater/commit/36234a05a7c88ad9abdcfc4f4568e1963417ca05))
+* **deps-dev:** bump eslint from 10.16.0 to 10.17.0 ([#1777](https://github.com/ffflorian/schemastore-updater/issues/1777)) ([d5e5dcc](https://github.com/ffflorian/schemastore-updater/commit/d5e5dcc04bb1d4c0b5f771b445f8f131fbf8c7bb))
+* **deps-dev:** bump lefthook from 2.2.4 to 2.3.2 ([#1764](https://github.com/ffflorian/schemastore-updater/issues/1764)) ([e0f2c8d](https://github.com/ffflorian/schemastore-updater/commit/e0f2c8dd0645cf6397f48b7b995dadffc500eb84))
+* **deps-dev:** bump lefthook from 2.3.2 to 2.3.3 ([#1776](https://github.com/ffflorian/schemastore-updater/issues/1776)) ([04fbba5](https://github.com/ffflorian/schemastore-updater/commit/04fbba5b8215f9e6c3f587d937b5b536b55ead45))
+* **deps-dev:** bump semantic-release from 26.0.1 to 26.0.2 ([#1763](https://github.com/ffflorian/schemastore-updater/issues/1763)) ([260566b](https://github.com/ffflorian/schemastore-updater/commit/260566bc16189c7d9009d8d9e3e9c343c8f8c5fc))
+* **deps-dev:** bump the oxc group across 1 directory with 2 updates ([#1770](https://github.com/ffflorian/schemastore-updater/issues/1770)) ([a0c67ed](https://github.com/ffflorian/schemastore-updater/commit/a0c67ed04bff044141cd4325f99e53889fc2639b))
+* **deps-dev:** bump the oxc group with 2 updates ([#1762](https://github.com/ffflorian/schemastore-updater/issues/1762)) ([77ccc5d](https://github.com/ffflorian/schemastore-updater/commit/77ccc5de1b15ad5db53b6739cdba2e86698a2501))
+* **deps-dev:** bump the semantic-release group with 2 updates ([#1778](https://github.com/ffflorian/schemastore-updater/issues/1778)) ([8c1b254](https://github.com/ffflorian/schemastore-updater/commit/8c1b254be8e3a6384b4b1c08a4123608886966cf))
+* **deps-dev:** bump tsx from 4.23.15 to 4.23.16 ([#1772](https://github.com/ffflorian/schemastore-updater/issues/1772)) ([dc177a4](https://github.com/ffflorian/schemastore-updater/commit/dc177a4315c6eea6054a95ae4f9af8287ec548fa))
+* **deps-dev:** bump vite from 8.4.0 to 8.4.2 ([#1765](https://github.com/ffflorian/schemastore-updater/issues/1765)) ([b2e0d7f](https://github.com/ffflorian/schemastore-updater/commit/b2e0d7f4322cd9ecdb9508b34535afbd87c77484))
+* **deps-dev:** bump vite from 8.4.2 to 8.4.4 ([#1771](https://github.com/ffflorian/schemastore-updater/issues/1771)) ([9687091](https://github.com/ffflorian/schemastore-updater/commit/96870911106e150b5445a5b374b5a3d03ab977d5))
+* Group dependabot updates [ci skip] ([337f554](https://github.com/ffflorian/schemastore-updater/commit/337f554f83b5808a0135a7a9bc3c28f47ddaf1cc))
+* re-add semantic-release ([b768bb3](https://github.com/ffflorian/schemastore-updater/commit/b768bb366fb7001e20b278fa9c9d7d1273d44a30))
+* **schema-lock:** update published flags ([#1767](https://github.com/ffflorian/schemastore-updater/issues/1767)) ([15e61ef](https://github.com/ffflorian/schemastore-updater/commit/15e61ef17638b18b8abe5e44ab04e5e131c1e603))
+* **schemas:** weekly schema update ([#1766](https://github.com/ffflorian/schemastore-updater/issues/1766)) ([341e12f](https://github.com/ffflorian/schemastore-updater/commit/341e12f908c9ed2f497d7f625d92f95f6b2d8b8b))
+
 ## [3.8.22](https://github.com/ffflorian/schemastore-updater/compare/v3.8.21...v3.8.22) (2026-12-09)
 
 ### Bug Fixes
