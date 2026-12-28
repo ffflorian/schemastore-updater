@@ -28,6 +28,14 @@ export type Hatch = {
   | {
       version: {
         path?: never;
+        source: 'env' | 'vcs';
+        [k: string]: unknown | undefined;
+      };
+      [k: string]: unknown | undefined;
+    }
+  | {
+      version: {
+        path?: string;
         source: string;
         [k: string]: unknown | undefined;
       };
@@ -541,7 +549,7 @@ export interface Target {
   packages?: Packages;
   'force-include'?: ForceInclude;
   'only-packages'?: OnlyPackages;
-  sources?: Sources2;
+  sources?: Sources1;
   'bypass-selection'?: BypassSelection;
   [k: string]: unknown | undefined;
 }
@@ -562,12 +570,6 @@ export interface BuildHook {
  * Whether to force include files
  */
 export interface ForceInclude {
-  [k: string]: string | undefined;
-}
-/**
- * Rewrite relative paths
- */
-export interface Sources2 {
   [k: string]: string | undefined;
 }
 export interface WheelTarget1 {

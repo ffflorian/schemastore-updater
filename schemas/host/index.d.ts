@@ -186,7 +186,7 @@ export interface HttpExtension {
   /**
    * Defines the default route prefix that applies to all routes. Use an empty string to remove the prefix.
    */
-  routePrefix: string;
+  routePrefix?: string;
   /**
    * Defines the the maximum number of http functions that will execute in parallel.
    */
@@ -265,6 +265,10 @@ export interface DurableTaskExtension {
    */
   hubName?: string;
   storageProvider?: {
+    /**
+     * The storage provider to use. Azure Storage if not set.
+     */
+    type?: string;
     connectionStringName?: string;
     /**
      * The number of messages to pull from the control queue at a time.
@@ -504,6 +508,12 @@ export interface Version2 {
        * Enables dependency tracking
        */
       enableDependencyTracking?: boolean;
+      dependencyTrackingOptions?: {
+        /**
+         * Collect the full text of SQL queries.
+         */
+        enableSqlCommandTextInstrumentation?: boolean;
+      };
       /**
        * Enables Kudu performance counters collection.
        */
@@ -702,6 +712,10 @@ export interface Version2 {
      */
     port?: number;
   };
+  /**
+   * Whether the host watches the files of the app for changes. If not, 'watchDirectories' and 'watchFiles' have no effect.
+   */
+  fileWatchingEnabled?: boolean;
   singleton?: Singleton;
   watchDirectories?: WatchDirectories;
   /**
@@ -979,6 +993,53 @@ export interface Version2 {
       poisonBlobThreshold?: number;
     };
     mcp?: McpExtension;
+    connector?: ConnectorExtension;
+    /**
+     * Configuration settings for the Kafka extension.
+     * https://learn.microsoft.com/azure/azure-functions/functions-bindings-kafka#hostjson-settings
+     */
+    kafka?: {
+      /**
+       * The maximum number of messages that the trigger collects in an internal batch before it dispatches them.
+       */
+      maxBatchSize?: number;
+      /**
+       * The maximum time that the trigger waits before it dispatches a batch that isn't full.
+       */
+      SubscriberIntervalInSeconds?: number;
+      /**
+       * The capacity of the message channel. Once it is reached, the subscriber pauses until the function catches up.
+       */
+      ExecutorChannelCapacity?: number;
+      /**
+       * The retry interval of the subscriber when the message channel is full.
+       */
+      ChannelFullRetryIntervalInMs?: number;
+      [k: string]: unknown | undefined;
+    };
+    /**
+     * Configuration settings for the RabbitMQ extension.
+     * https://learn.microsoft.com/azure/azure-functions/functions-bindings-rabbitmq#hostjson-settings
+     */
+    rabbitMQ?: {
+      /**
+       * The number of messages that the receiver can request at the same time and keep in its cache.
+       */
+      prefetchCount?: number;
+      /**
+       * Name of the queue to receive messages from.
+       */
+      queueName?: string;
+      /**
+       * The app setting that contains the connection string of the message queue.
+       */
+      connectionString?: string;
+      /**
+       * The port to use. Ignored if there is a connection string. With 0, the RabbitMQ client uses its default port 5672.
+       */
+      port?: number;
+      [k: string]: unknown | undefined;
+    };
   };
   /**
    * Configuration settings for dynamic concurrency
@@ -1053,6 +1114,10 @@ export interface CosmosDBExtensionV2 {
      */
     leasePrefix?: string;
   };
+  /**
+   * A string to add to the user agent of all requests that the trigger or binding makes to the service.
+   */
+  userAgentSuffix?: string;
 }
 /**
  * Configuration settings for 'mcp' triggers.
@@ -1092,4 +1157,38 @@ export interface McpExtension {
      */
     webhookAuthorizationLevel?: 'System' | 'Anonymous';
   };
+}
+/**
+ * Configuration settings for connector extension.
+ */
+export interface ConnectorExtension {
+  /**
+   * System-level options for the connector extension.
+   */
+  system?: {
+    /**
+     * Defines the authorization level for the webhook endpoint. Defaults to "System". Use "Anonymous" only when alternative authentication (for example, Easy Auth) is configured, as requests will not require an access key.
+     */
+    webhookAuthorizationLevel?: 'System' | 'Anonymous';
+  };
+  /**
+   * Target number of pending events per instance for target-based scaling.
+   */
+  defaultTargetPendingEventThreshold?: number;
+  /**
+   * Maximum number of events that an instance processes at the same time. Doesn't apply to batches.
+   */
+  defaultMaxConcurrentCalls?: number;
+  /**
+   * Maximum number of events per invocation. More than 1 requires batching.
+   */
+  defaultMaxBatchSize?: number;
+  /**
+   * Maximum delay between two polls when there are no events. At least one second.
+   */
+  maxPollingInterval?: string;
+  /**
+   * Maximum number of bytes to download for a linked event output.
+   */
+  maxLinkedOutputSizeInBytes?: number;
 }

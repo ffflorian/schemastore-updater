@@ -14,6 +14,10 @@ export interface JSONSchemaForHTMLHintConfigurationFiles {
    */
   'attr-no-duplication'?: boolean;
   /**
+   * Disallow spaces around the equals sign in attributes. An array lists the attribute names to ignore.
+   */
+  'attr-no-unnecessary-whitespace'?: boolean | string[];
+  /**
    * Attributes should be sorted in an order.
    */
   'attr-sorted'?: boolean;
@@ -38,9 +42,9 @@ export interface JSONSchemaForHTMLHintConfigurationFiles {
    */
   'attr-value-single-quotes'?: boolean;
   /**
-   * No leading or trailing spaces inside attribute values.
+   * Disallow leading, trailing or repeated spaces in attribute values. An array lists the attribute names to ignore.
    */
-  'attr-whitespace'?: boolean;
+  'attr-whitespace'?: boolean | string[];
   /**
    * The type attribute of a button element must be present with a valid value: button, submit, or reset.
    */
@@ -53,6 +57,10 @@ export interface JSONSchemaForHTMLHintConfigurationFiles {
    * Doctype must be HTML5.
    */
   'doctype-html5'?: boolean;
+  /**
+   * Disallow self-closing syntax on void elements.
+   */
+  'empty-tag-not-self-closed'?: boolean;
   /**
    * A frame or iframe element must have an accessible name.
    */
@@ -98,6 +106,10 @@ export interface JSONSchemaForHTMLHintConfigurationFiles {
    */
   'inline-style-disabled'?: boolean;
   /**
+   * Require a matching label for input elements.
+   */
+  'input-requires-label'?: boolean;
+  /**
    * A link element with rel="canonical" is required within the <head> tag.
    */
   'link-rel-canonical-require'?: boolean;
@@ -118,9 +130,13 @@ export interface JSONSchemaForHTMLHintConfigurationFiles {
    */
   'meta-viewport-require'?: boolean;
   /**
-   * Spaces and tabs cannot be mixed in front of line.
+   * Disallow script elements.
    */
-  'space-tab-mixed-disabled'?: false | ('space' | 'tab');
+  'script-disabled'?: boolean;
+  /**
+   * Disallow mixed indentation or require tabs, spaces or a specific number of spaces per indent, such as space2.
+   */
+  'space-tab-mixed-disabled'?: boolean | ('space' | 'tab') | string;
   /**
    * Special characters must be escaped.
    */

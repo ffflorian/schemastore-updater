@@ -35,9 +35,11 @@ export interface ClangFormatConfig {
   /**
    * clang-format 3.8
    *
+   * If true, horizontally aligns arguments after an open bracket.
+   *
    * This applies to round brackets (parentheses), angle brackets and square brackets.
    */
-  AlignAfterOpenBracket?: 'Align' | 'DontAlign' | 'AlwaysBreak' | 'BlockIndent';
+  AlignAfterOpenBracket?: boolean | ('Align' | 'DontAlign' | 'AlwaysBreak' | 'BlockIndent');
   /**
    * clang-format 13
    *
@@ -62,7 +64,8 @@ export interface ClangFormatConfig {
          */
         AcrossComments?: boolean;
         [k: string]: unknown | undefined;
-      };
+      }
+    | boolean;
   AlignConsecutiveAssignments?:
     | ('None' | 'Consecutive' | 'AcrossEmptyLines' | 'AcrossComments' | 'AcrossEmptyLinesAndComments')
     | {
@@ -86,8 +89,13 @@ export interface ClangFormatConfig {
          * Whether short assignment operators are left-padded to the same length as long ones in order to put all assignment operators to the right of the left hand side.
          */
         PadOperators?: boolean;
+        /**
+         * Whether enum assignments are aligned. If Enabled is false, setting this to true forces alignment for enum assignments only. If Enabled is true, enum assignments are always aligned.
+         */
+        EnumAssignments?: boolean;
         [k: string]: unknown | undefined;
-      };
+      }
+    | boolean;
   AlignConsecutiveBitFields?:
     | ('None' | 'Consecutive' | 'AcrossEmptyLines' | 'AcrossComments' | 'AcrossEmptyLinesAndComments')
     | {
@@ -104,7 +112,8 @@ export interface ClangFormatConfig {
          */
         AcrossComments?: boolean;
         [k: string]: unknown | undefined;
-      };
+      }
+    | boolean;
   AlignConsecutiveDeclarations?:
     | ('None' | 'Consecutive' | 'AcrossEmptyLines' | 'AcrossComments' | 'AcrossEmptyLinesAndComments')
     | {
@@ -125,7 +134,8 @@ export interface ClangFormatConfig {
          */
         AlignFunctionPointers?: boolean;
         [k: string]: unknown | undefined;
-      };
+      }
+    | boolean;
   /**
    * clang-format 17
    *
@@ -159,18 +169,19 @@ export interface ClangFormatConfig {
    *
    * Options for aligning backslashes in escaped newlines.
    */
-  AlignEscapedNewlines?: 'Left' | 'Right' | 'DontAlign' | 'LeftWithLastLine';
+  AlignEscapedNewlines?: ('Left' | 'Right' | 'DontAlign' | 'LeftWithLastLine') | boolean;
   /**
    * clang-format 3.5
    *
    * If true, horizontally align operands of binary and ternary expressions.
    */
-  AlignOperands?: 'Align' | 'DontAlign' | 'AlignAfterOperator';
+  AlignOperands?: ('Align' | 'DontAlign' | 'AlignAfterOperator') | boolean;
   /**
    * Control of trailing comments.
    */
   AlignTrailingComments?:
     | boolean
+    | ('Leave' | 'Always' | 'Never')
     | {
         /**
          * Specifies the way to align trailing comments.
@@ -180,6 +191,10 @@ export interface ClangFormatConfig {
          * How many empty lines to apply alignment.
          */
         OverEmptyLines?: number;
+        /**
+         * If comments following preprocessor directive should be aligned with comments that don't.
+         */
+        AlignPPAndNotPP?: boolean;
         [k: string]: unknown | undefined;
       };
   /**
@@ -209,6 +224,12 @@ export interface ClangFormatConfig {
    */
   AllowBreakBeforeNoexceptSpecifier?: 'Never' | 'OnlyWithParen' | 'Always';
   /**
+   * clang-format 22
+   *
+   * Allow breaking before Q_Property keywords READ, WRITE, etc. as if they were preceded by a comma (,). This allows them to be formatted according to BinPackParameters.
+   */
+  AllowBreakBeforeQtProperty?: boolean;
+  /**
    * clang-format 11
    *
    * Allow short enums on a single line.
@@ -219,7 +240,7 @@ export interface ClangFormatConfig {
    *
    * Dependent on the value, while (true) { continue; } can be put on a single line.
    */
-  AllowShortBlocksOnASingleLine?: 'Never' | 'Empty' | 'Always';
+  AllowShortBlocksOnASingleLine?: ('Never' | 'Empty' | 'Always') | boolean;
   /**
    * clang-format 3.6
    *
@@ -237,19 +258,37 @@ export interface ClangFormatConfig {
    *
    * Dependent on the value, int f() { return 0; } can be put on a single line.
    */
-  AllowShortFunctionsOnASingleLine?: 'All' | 'None' | 'Inline' | 'Empty' | 'InlineOnly';
+  AllowShortFunctionsOnASingleLine?:
+    | ('All' | 'None' | 'Inline' | 'Empty' | 'InlineOnly')
+    | {
+        /**
+         * Merge top-level empty functions.
+         */
+        Empty?: boolean;
+        /**
+         * Merge functions defined inside a class.
+         */
+        Inline?: boolean;
+        /**
+         * Merge all functions fitting on a single line. Please note that this control does not include Empty.
+         */
+        Other?: boolean;
+        [k: string]: unknown | undefined;
+      }
+    | boolean;
   /**
    * clang-format 9
    *
    * Dependent on the value, auto lambda []() { return 0; } can be put on a single line.
    */
-  AllowShortLambdasOnASingleLine?: 'None' | 'Empty' | 'Inline' | 'All';
+  AllowShortLambdasOnASingleLine?: ('None' | 'Empty' | 'Inline' | 'All') | boolean;
   /**
    * clang-format 3.3
    *
    * Dependent on the value, if (a) return; can be put on a single line.
    */
-  AllowShortIfStatementsOnASingleLine?: 'AllIfsAndElse' | 'Never' | 'WithoutElse' | 'OnlyFirstIf';
+  AllowShortIfStatementsOnASingleLine?:
+    ('AllIfsAndElse' | 'Never' | 'WithoutElse' | 'OnlyFirstIf') | boolean | 'Always';
   /**
    * clang-format 3.7
    *
@@ -263,7 +302,7 @@ export interface ClangFormatConfig {
    *
    * The function definition return type breaking style to use. This option is deprecated and is retained for backwards compatibility
    */
-  AlwaysBreakAfterDefinitionReturnType?: 'None' | 'All' | 'TopLevel';
+  AlwaysBreakAfterDefinitionReturnType?: ('None' | 'All' | 'TopLevel') | boolean;
   /**
    * clang-format 3.8
    *
@@ -272,13 +311,7 @@ export interface ClangFormatConfig {
    * The function declaration return type breaking style to use.
    */
   AlwaysBreakAfterReturnType?:
-    | 'Automatic'
-    | 'ExceptShortType'
-    | 'None'
-    | 'All'
-    | 'TopLevel'
-    | 'AllDefinitions'
-    | 'TopLevelDefinitions';
+    'Automatic' | 'ExceptShortType' | 'None' | 'All' | 'TopLevel' | 'AllDefinitions' | 'TopLevelDefinitions';
   /**
    * clang-format 3.4
    *
@@ -292,7 +325,7 @@ export interface ClangFormatConfig {
    *
    * The template declaration breaking style to use.
    */
-  AlwaysBreakTemplateDeclarations?: 'Leave' | 'No' | 'MultiLine' | 'Yes';
+  AlwaysBreakTemplateDeclarations?: ('Leave' | 'No' | 'MultiLine' | 'Yes') | boolean;
   /**
    * clang-format 12
    *
@@ -302,15 +335,15 @@ export interface ClangFormatConfig {
   /**
    * clang-format 3.7
    *
-   * If false, a function call's arguments will either be all on the same line or will have one line each.
+   * This option is deprecated. See BinPack of PackArguments.
    */
-  BinPackArguments?: boolean;
+  BinPackArguments?: ('BinPack' | 'OnePerLine' | 'UseBreakAfter') | boolean;
   /**
    * clang-format 3.7
    *
-   * The bin pack parameters style to use.
+   * This option is deprecated. See BinPack of PackParameters.
    */
-  BinPackParameters?: 'BinPack' | 'OnePerLine' | 'AlwaysOnePerLine';
+  BinPackParameters?: ('BinPack' | 'OnePerLine' | 'AlwaysOnePerLine' | 'UseBreakAfter') | boolean;
   /**
    * clang-format 12
    *
@@ -334,7 +367,7 @@ export interface ClangFormatConfig {
     /**
      * Wrap control statements (if/for/while/switch/...).
      */
-    AfterControlStatement?: 'Never' | 'MultiLine' | 'Always';
+    AfterControlStatement?: ('Never' | 'MultiLine' | 'Always') | boolean;
     /**
      * Wrap enum definitions.
      */
@@ -414,13 +447,43 @@ export interface ClangFormatConfig {
    *
    * Break after a group of C++11 attributes before a function declaration/definition name.
    */
-  BreakAfterAttributes?: 'Always' | 'Leave' | 'Never';
+  BreakAfterAttributes?: 'Always' | 'Leave' | 'LeaveAll' | 'Never';
   /**
    * clang-format 3.8
    *
    * Break after each annotation on a field in Java files.
    */
   BreakAfterJavaFieldAnnotations?: boolean;
+  /**
+   * clang-format 22
+   *
+   * Force break after the left bracket of a braced initializer list (when Cpp11BracedListStyle is true) when the list exceeds the column limit.
+   */
+  BreakAfterOpenBracketBracedList?: boolean;
+  /**
+   * clang-format 22
+   *
+   * Force break after the left parenthesis of a function (declaration, definition, call) when the parameters exceed the column limit.
+   */
+  BreakAfterOpenBracketFunction?: boolean;
+  /**
+   * clang-format 22
+   *
+   * Force break after the left parenthesis of an if control statement when the expression exceeds the column limit.
+   */
+  BreakAfterOpenBracketIf?: boolean;
+  /**
+   * clang-format 22
+   *
+   * Force break after the left parenthesis of a loop control statement when the expression exceeds the column limit.
+   */
+  BreakAfterOpenBracketLoop?: boolean;
+  /**
+   * clang-format 22
+   *
+   * Force break after the left parenthesis of a switch control statement when the expression exceeds the column limit.
+   */
+  BreakAfterOpenBracketSwitch?: boolean;
   /**
    * clang-format 16
    *
@@ -434,32 +497,60 @@ export interface ClangFormatConfig {
    */
   BreakBeforeInlineASMColon?: 'Never' | 'OnlyMultiline' | 'Always';
   /**
+   * clang-format 23
+   *
+   * The function declaration/definition return type breaking style to use. Trailing return types (auto f() -> T) are not affected.
+   */
+  BreakBeforeReturnType?: 'None' | 'All' | 'TopLevel' | 'AllDefinitions' | 'TopLevelDefinitions';
+  /**
    * clang-format 3.6
    *
    * The way to wrap binary operators.
    */
-  BreakBeforeBinaryOperators?: 'None' | 'NonAssignment' | 'All';
+  BreakBeforeBinaryOperators?: ('None' | 'NonAssignment' | 'All') | boolean;
   /**
    * clang-format 3.7
    *
    * The brace breaking style to use.
    */
   BreakBeforeBraces?:
-    | 'Attach'
-    | 'Linux'
-    | 'Mozilla'
-    | 'Stroustrup'
-    | 'Allman'
-    | 'Whitesmiths'
-    | 'GNU'
-    | 'WebKit'
-    | 'Custom';
+    'Attach' | 'Linux' | 'Mozilla' | 'Stroustrup' | 'Allman' | 'Whitesmiths' | 'GNU' | 'WebKit' | 'Custom';
+  /**
+   * clang-format 22
+   *
+   * Force break before the right bracket of a braced initializer list (when Cpp11BracedListStyle is true) when the list exceeds the column limit. The break before the right bracket is only made if there is a break after the opening bracket.
+   */
+  BreakBeforeCloseBracketBracedList?: boolean;
+  /**
+   * clang-format 22
+   *
+   * Force break before the right parenthesis of a function (declaration, definition, call) when the parameters exceed the column limit.
+   */
+  BreakBeforeCloseBracketFunction?: boolean;
+  /**
+   * clang-format 22
+   *
+   * Force break before the right parenthesis of an if control statement when the expression exceeds the column limit. The break before the closing parenthesis is only made if there is a break after the opening parenthesis.
+   */
+  BreakBeforeCloseBracketIf?: boolean;
+  /**
+   * clang-format 22
+   *
+   * Force break before the right parenthesis of a loop control statement when the expression exceeds the column limit. The break before the closing parenthesis is only made if there is a break after the opening parenthesis.
+   */
+  BreakBeforeCloseBracketLoop?: boolean;
+  /**
+   * clang-format 22
+   *
+   * Force break before the right parenthesis of a switch control statement when the expression exceeds the column limit. The break before the closing parenthesis is only made if there is a break after the opening parenthesis.
+   */
+  BreakBeforeCloseBracketSwitch?: boolean;
   /**
    * clang-format 12
    *
    * The concept declaration style to use.
    */
-  BreakBeforeConceptDeclarations?: 'Never' | 'Allowed' | 'Always';
+  BreakBeforeConceptDeclarations?: ('Never' | 'Allowed' | 'Always') | boolean;
   /**
    * clang-format 3.7
    *
@@ -471,7 +562,13 @@ export interface ClangFormatConfig {
    *
    * The constructor initializers style to use.
    */
-  BreakConstructorInitializers?: 'BeforeColon' | 'BeforeComma' | 'AfterColon';
+  BreakConstructorInitializers?: 'BeforeColon' | 'BeforeComma' | 'AfterColon' | 'AfterComma';
+  /**
+   * clang-format 23
+   *
+   * If true, always break before function declaration parameters.
+   */
+  BreakFunctionDeclarationParameters?: boolean;
   /**
    * clang-format 7
    *
@@ -523,9 +620,9 @@ export interface ClangFormatConfig {
   /**
    * clang-format 3.4
    *
-   * If true, format braced lists as best suited for C++11 braced lists.
+   * The style to handle braced lists.
    */
-  Cpp11BracedListStyle?: boolean;
+  Cpp11BracedListStyle?: ('Block' | 'FunctionCall' | 'AlignFirstComment') | boolean;
   /**
    * clang-format 10
    *
@@ -649,20 +746,19 @@ When false, use the same indentation level as for the switch statement. Switch s
    *
    * IndentExternBlockStyle is the type of indenting of extern blocks.
    */
-  IndentExternBlock?: 'AfterExternBlock' | 'NoIndent' | 'Indent';
+  IndentExternBlock?: ('AfterExternBlock' | 'NoIndent' | 'Indent') | boolean;
   /**
- * clang-format 10
- * 
- * Indent goto labels.
-When false, goto labels are flushed left.
- */
-  IndentGotoLabels?: boolean;
+   * clang-format 10
+   *
+   * The goto label indenting style to use.
+   */
+  IndentGotoLabels?: ('NoIndent' | 'OuterIndent' | 'InnerIndent' | 'HalfIndent') | boolean;
   /**
    * clang-format 6
    *
    * The preprocessor directive indenting style to use.
    */
-  IndentPPDirectives?: 'None' | 'AfterHash' | 'BeforeHash';
+  IndentPPDirectives?: 'None' | 'AfterHash' | 'BeforeHash' | 'Leave';
   /**
    * clang-format 15
    *
@@ -710,11 +806,11 @@ When false, goto labels are flushed left.
   /**
    * clang-format 16
    *
-   * Format integer literal separators (' for C++ and _ for C#, Java, and JavaScript).
+   * Format integer literal separators (' for C/C++ and _ for C#, Java, and JavaScript).
    *
    * Separator format of integer literals of different bases. If negative, remove separators. If 0, leave the literal as is. If positive, insert separators between digits starting from the rightmost digit.
    *
-   * You can also specify a minimum number of digits (BinaryMinDigits, DecimalMinDigits, and HexMinDigits) the integer literal must have in order for the separators to be inserted.
+   * You can also specify a minimum number of digits (BinaryMinDigitsInsert, DecimalMinDigitsInsert, and HexMinDigitsInsert) the integer literal must have in order for the separators to be inserted, and a maximum number of digits (BinaryMaxDigitsRemove, DecimalMaxDigitsRemove, and HexMaxDigitsRemove) until the separators are removed.
    */
   IntegerLiteralSeparator?: {
     /**
@@ -724,6 +820,14 @@ When false, goto labels are flushed left.
     /**
      * Format separators in binary literals with a minimum number of digits.
      */
+    BinaryMinDigitsInsert?: number;
+    /**
+     * Remove separators in binary literals with a maximum number of digits.
+     */
+    BinaryMaxDigitsRemove?: number;
+    /**
+     * Deprecated. This option is renamed to BinaryMinDigitsInsert.
+     */
     BinaryMinDigits?: number;
     /**
      * Format separators in decimal literals.
@@ -732,6 +836,14 @@ When false, goto labels are flushed left.
     /**
      * Format separators in decimal literals with a minimum number of digits.
      */
+    DecimalMinDigitsInsert?: number;
+    /**
+     * Remove separators in decimal literals with a maximum number of digits.
+     */
+    DecimalMaxDigitsRemove?: number;
+    /**
+     * Deprecated. This option is renamed to DecimalMinDigitsInsert.
+     */
     DecimalMinDigits?: number;
     /**
      * Format separators in hexadecimal literals
@@ -739,6 +851,14 @@ When false, goto labels are flushed left.
     Hex?: number;
     /**
      * Format separators in hexadecimal literals with a minimum number of digits.
+     */
+    HexMinDigitsInsert?: number;
+    /**
+     * Remove separators in hexadecimal literals with a maximum number of digits.
+     */
+    HexMaxDigitsRemove?: number;
+    /**
+     * Deprecated. This option is renamed to HexMinDigitsInsert.
      */
     HexMinDigits?: number;
     [k: string]: unknown | undefined;
@@ -836,6 +956,30 @@ When false, goto labels are flushed left.
    */
   NamespaceMacros?: string[];
   /**
+   * clang-format 22
+   *
+   * Capitalization style for numeric literals.
+   */
+  NumericLiteralCase?: {
+    /**
+     * Format floating point exponent separator letter case.
+     */
+    ExponentLetter?: 'Leave' | 'Upper' | 'Lower';
+    /**
+     * Format hexadecimal digit case.
+     */
+    HexDigit?: 'Leave' | 'Upper' | 'Lower';
+    /**
+     * Format integer prefix case.
+     */
+    Prefix?: 'Leave' | 'Upper' | 'Lower';
+    /**
+     * Format suffix case. This option excludes case-sensitive reserved suffixes, such as min in C++.
+     */
+    Suffix?: 'Leave' | 'Upper' | 'Lower';
+    [k: string]: unknown | undefined;
+  };
+  /**
  * clang-format 7
  * 
  * Controls bin-packing Objective-C protocol conformance list items into as few lines as possible when they go over ColumnLimit.If Auto (the default), delegates to the value in BinPackParameters. If that is true, bin-packs Objective-C protocol conformance list items into as few lines as possible whenever they go over ColumnLimit.
@@ -864,6 +1008,12 @@ If Never, lays out Objective-C protocol conformance list items onto individual l
    */
   ObjCPropertyAttributeOrder?: string[];
   /**
+   * clang-format 23
+   *
+   * Add or remove a space between the '-'/'+' and the return type in Objective-C method declarations.
+   */
+  ObjCSpaceAfterMethodDeclarationPrefix?: boolean;
+  /**
    * clang-format 3.7
    *
    * Add a space after @property in Objective-C, i.e. use @property (readonly) instead of @property(readonly).
@@ -882,11 +1032,43 @@ If Never, lays out Objective-C protocol conformance list items onto individual l
    */
   PPIndentWidth?: number;
   /**
+   * clang-format 23
+   *
+   * Options related to packing arguments of function calls.
+   */
+  PackArguments?: {
+    /**
+     * The bin pack arguments style to use.
+     */
+    BinPack?: 'BinPack' | 'OnePerLine' | 'UseBreakAfter';
+    /**
+     * An argument list with more arguments than the specified number will be formatted with one argument per line. This option only applies with BinPack: UseBreakAfter.
+     */
+    BreakAfter?: number;
+    [k: string]: unknown | undefined;
+  };
+  /**
    * clang-format 14
    *
    * The pack constructor initializers style to use.
    */
   PackConstructorInitializers?: 'Never' | 'BinPack' | 'CurrentLine' | 'NextLine' | 'NextLineOnly';
+  /**
+   * clang-format 23
+   *
+   * Options related to packing parameters of function declarations and definitions.
+   */
+  PackParameters?: {
+    /**
+     * The bin pack parameters style to use.
+     */
+    BinPack?: 'BinPack' | 'OnePerLine' | 'AlwaysOnePerLine' | 'UseBreakAfter';
+    /**
+     * A parameter list with more parameters than the specified number will be formatted with one parameter per line. This option only applies with BinPack: UseBreakAfter.
+     */
+    BreakAfter?: number;
+    [k: string]: unknown | undefined;
+  };
   /**
    * clang-format 5
    *
@@ -958,7 +1140,7 @@ If Never, lays out Objective-C protocol conformance list items onto individual l
    *
    * Pointer and reference alignment style.
    */
-  PointerAlignment?: 'Left' | 'Right' | 'Middle';
+  PointerAlignment?: ('Left' | 'Right' | 'Middle') | boolean;
   /**
    * clang-format 14
    *
@@ -1035,7 +1217,7 @@ If Never, lays out Objective-C protocol conformance list items onto individual l
    *
    * Comment reformatting style.
    */
-  ReflowComments?: 'Never' | 'IndentOnly' | 'Always';
+  ReflowComments?: ('Never' | 'IndentOnly' | 'Always') | boolean;
   /**
    * clang-format 16
    *
@@ -1097,17 +1279,24 @@ If Never, lays out Objective-C protocol conformance list items onto individual l
    *
    * Controls if and how clang-format will sort #includes.
    */
-  SortIncludes?: {
-    /**
-     * If true, includes are sorted based on the other suboptions.
-     */
-    Enabled?: boolean;
-    /**
-     * Whether or not includes are sorted in a case-insensitive fashion.
-     */
-    IgnoreCase?: boolean;
-    [k: string]: unknown | undefined;
-  };
+  SortIncludes?:
+    | {
+        /**
+         * If true, includes are sorted based on the other suboptions.
+         */
+        Enabled?: boolean;
+        /**
+         * Whether or not includes are sorted in a case-insensitive fashion.
+         */
+        IgnoreCase?: boolean;
+        /**
+         * When sorting includes in each block, only take file extensions into account if two includes compare equal otherwise.
+         */
+        IgnoreExtension?: boolean;
+        [k: string]: unknown | undefined;
+      }
+    | ('Never' | 'CaseSensitive' | 'CaseInsensitive')
+    | boolean;
   /**
    * clang-format 12
    *
@@ -1119,7 +1308,7 @@ If Never, lays out Objective-C protocol conformance list items onto individual l
    *
    * Controls if and how clang-format will sort using declarations.
    */
-  SortUsingDeclarations?: 'Never' | 'Lexicographic' | 'LexicographicNumeric';
+  SortUsingDeclarations?: ('Never' | 'Lexicographic' | 'LexicographicNumeric') | boolean;
   /**
    * clang-format 3.5
    *
@@ -1169,6 +1358,12 @@ If Never, lays out Objective-C protocol conformance list items onto individual l
    */
   SpaceBeforeCtorInitializerColon?: boolean;
   /**
+   * clang-format 23
+   *
+   * If false, spaces will be removed before enum underlying type colon.
+   */
+  SpaceBeforeEnumUnderlyingTypeColon?: boolean;
+  /**
    * clang-format 7
    *
    * If false, spaces will be removed before inheritance colon.
@@ -1186,12 +1381,16 @@ If Never, lays out Objective-C protocol conformance list items onto individual l
    * Defines in which cases to put a space before opening parentheses.
    */
   SpaceBeforeParens?:
-    | 'ControlStatements'
-    | 'Never'
-    | 'ControlStatementsExceptControlMacros'
-    | 'NonEmptyParentheses'
-    | 'Always'
-    | 'Custom';
+    | (
+        | 'ControlStatements'
+        | 'Never'
+        | 'ControlStatementsExceptControlMacros'
+        | 'NonEmptyParentheses'
+        | 'Always'
+        | 'Custom'
+      )
+    | boolean
+    | 'ControlStatementsExceptForEachMacros';
   /**
    * clang-format 14
    *
@@ -1261,9 +1460,15 @@ If Never, lays out Objective-C protocol conformance list items onto individual l
   /**
    * clang-format 10
    *
-   * If true, spaces will be inserted into {}.
+   * This option is deprecated. See Block of SpaceInEmptyBraces.
    */
   SpaceInEmptyBlock?: boolean;
+  /**
+   * clang-format 22
+   *
+   * Specifies when to insert a space in empty braces.
+   */
+  SpaceInEmptyBraces?: 'Always' | 'Block' | 'Never';
   /**
    * clang-format 3.7
    *
@@ -1283,7 +1488,7 @@ If Never, lays out Objective-C protocol conformance list items onto individual l
    *
    * The SpacesInAnglesStyle to use for template argument lists.
    */
-  SpacesInAngles?: 'Never' | 'Always' | 'Leave';
+  SpacesInAngles?: ('Never' | 'Always' | 'Leave') | boolean;
   /**
    * clang-format 3.7
    *
@@ -1355,7 +1560,9 @@ If Never, lays out Objective-C protocol conformance list items onto individual l
    *
    * Parse and format C++ constructs compatible with this standard.
    */
-  Standard?: 'Auto' | 'Latest' | 'c++03' | 'c++11' | 'c++14' | 'c++17' | 'c++20';
+  Standard?:
+    | ('Auto' | 'Latest' | 'c++03' | 'c++11' | 'c++14' | 'c++17' | 'c++20' | 'c++23' | 'c++26')
+    | ('C++03' | 'Cpp03' | 'C++11' | 'Cpp11');
   /**
    * clang-format 12
    *
@@ -1407,7 +1614,7 @@ If Never, lays out Objective-C protocol conformance list items onto individual l
    *
    * The way to use tab characters in the resulting file.
    */
-  UseTab?: 'Never' | 'ForIndentation' | 'ForContinuationAndIndentation' | 'AlignWithSpaces' | 'Always';
+  UseTab?: ('Never' | 'ForIndentation' | 'ForContinuationAndIndentation' | 'AlignWithSpaces' | 'Always') | boolean;
   /**
    * clang-format 17
    *
@@ -1443,7 +1650,8 @@ If Never, lays out Objective-C protocol conformance list items onto individual l
          */
         Enabled?: boolean;
         [k: string]: unknown | undefined;
-      };
+      }
+    | boolean;
   /**
    * clang-format 19
    *
@@ -1465,7 +1673,8 @@ If Never, lays out Objective-C protocol conformance list items onto individual l
          */
         Enabled?: boolean;
         [k: string]: unknown | undefined;
-      };
+      }
+    | boolean;
   /**
    * clang-format 19
    *
@@ -1487,7 +1696,8 @@ If Never, lays out Objective-C protocol conformance list items onto individual l
          */
         Enabled?: boolean;
         [k: string]: unknown | undefined;
-      };
+      }
+    | boolean;
   /**
    * clang-format 19
    *
@@ -1501,6 +1711,12 @@ If Never, lays out Objective-C protocol conformance list items onto individual l
    */
   AllowShortNamespacesOnASingleLine?: boolean;
   /**
+   * clang-format 23
+   *
+   * Dependent on the value, struct bar { int i; }; can be put on a single line.
+   */
+  AllowShortRecordOnASingleLine?: 'Never' | 'EmptyAndAttached' | 'Empty' | 'Always';
+  /**
    * clang-format 21
    *
    * If BinPackLongBracedList is true it overrides BinPackArguments if there are 20 or more items in a braced initializer list.
@@ -1512,13 +1728,7 @@ If Never, lays out Objective-C protocol conformance list items onto individual l
    * The function declaration return type breaking style to use.
    */
   BreakAfterReturnType?:
-    | 'Automatic'
-    | 'ExceptShortType'
-    | 'None'
-    | 'All'
-    | 'TopLevel'
-    | 'AllDefinitions'
-    | 'TopLevelDefinitions';
+    'Automatic' | 'ExceptShortType' | 'None' | 'All' | 'TopLevel' | 'AllDefinitions' | 'TopLevelDefinitions';
   /**
    * clang-format 21
    *
@@ -1530,7 +1740,33 @@ If Never, lays out Objective-C protocol conformance list items onto individual l
    *
    * The break binary operations style to use.
    */
-  BreakBinaryOperations?: 'Never' | 'OnePerLine' | 'RespectPrecedence';
+  BreakBinaryOperations?:
+    | ('Never' | 'OnePerLine' | 'RespectPrecedence')
+    | {
+        /**
+         * The default break style for operators not covered by PerOperator.
+         */
+        Default?: 'Never' | 'OnePerLine' | 'RespectPrecedence';
+        /**
+         * Per-operator override rules.
+         */
+        PerOperator?: {
+          /**
+           * The list of operators this rule applies to, e.g. &&, ||, |. Alternative spellings (e.g. and for &&) are accepted.
+           */
+          Operators?: string[];
+          /**
+           * The break style for these operators (defaults to OnePerLine).
+           */
+          Style?: 'Never' | 'OnePerLine' | 'RespectPrecedence';
+          /**
+           * Minimum number of operands in a chain before the rule triggers. For example, a && b && c is a chain of length 3. 0 means always break (when the line is too long).
+           */
+          MinChainLength?: number;
+          [k: string]: unknown | undefined;
+        }[];
+        [k: string]: unknown | undefined;
+      };
   /**
    * clang-format 19
    *
@@ -1542,7 +1778,7 @@ If Never, lays out Objective-C protocol conformance list items onto individual l
    *
    * The template declaration breaking style to use.
    */
-  BreakTemplateDeclarations?: 'Leave' | 'No' | 'MultiLine' | 'Yes';
+  BreakTemplateDeclarations?: ('Leave' | 'No' | 'MultiLine' | 'Yes') | boolean;
   /**
    * clang-format 21
    *

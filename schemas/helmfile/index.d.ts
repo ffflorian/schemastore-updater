@@ -301,6 +301,10 @@ export interface HelmDefaults {
    */
   skipRefresh?: boolean;
   /**
+   * ResolveOCIVersions, when set (default true), resolves an OCI chart's semver constraint version (e.g. "~1", "^2.0.0", "*") to a concrete registry tag before helmfile derives the on-disk cache path, so that a newer tag matching the same constraint is picked up instead of a stale, previously resolved version. Set to false to cache under the raw constraint string. Exact-version releases are unaffected. Ignored for non-OCI releases.
+   */
+  resolveOCIVersions?: boolean;
+  /**
    * Propagate '--skip-schema-validation' to helmv3 template and helm install
    */
   skipSchemaValidation?: boolean;
@@ -581,6 +585,10 @@ export interface ReleaseSpec {
    */
   needs?: string[];
   /**
+   * ContinueOnError, when set to true, allows helmfile to keep processing independent releases after this release fails. Releases that depend on it are skipped. The default behavior remains fail-fast when the field is absent or false.
+   */
+  continueOnError?: boolean;
+  /**
    * PlainHttp is true if the remote charte should be fetched using HTTP and not HTTPS
    */
   plainHttp?: boolean;
@@ -628,6 +636,10 @@ export interface ReleaseSpec {
    */
   skipRefresh?: boolean;
   /**
+   * ResolveOCIVersions overrides helmDefaults.resolveOCIVersions for this release.
+   */
+  resolveOCIVersions?: boolean;
+  /**
    * Propagate '--skip-schema-validation' to helmv3 template and helm install
    */
   skipSchemaValidation?: boolean;
@@ -670,6 +682,14 @@ export interface ReleaseSpec {
    * TrackLogs enables log streaming with kubedog
    */
   trackLogs?: boolean;
+  /**
+   * TrackLogsInterval specifies how often captured logs are printed, as a duration such as 1s or 30s (default 10s). The minimum is 1s.
+   */
+  trackLogsInterval?: string;
+  /**
+   * TrackLogsUntilReady stops pod log streaming when each pod becomes ready. Requires TrackLogs.
+   */
+  trackLogsUntilReady?: boolean;
   /**
    * TrackMode specifies whether to use 'helm' or 'kubedog' for tracking resources
    */

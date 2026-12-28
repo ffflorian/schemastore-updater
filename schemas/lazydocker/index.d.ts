@@ -9,7 +9,22 @@ export type ScrollHeight = number;
  * A language
  * https://github.com/jesseduffield/lazydocker/blob/master/docs/Config.md#default
  */
-export type Language = 'auto' | 'en' | 'pl' | 'nl' | 'de' | 'tr';
+export type Language = 'auto' | 'en' | 'pl' | 'nl' | 'de' | 'tr' | 'fr' | 'zh' | 'es' | 'pt';
+/**
+ * A window border style
+ * https://github.com/jesseduffield/lazydocker/blob/master/docs/Config.md#default
+ */
+export type Border = 'rounded' | 'single' | 'double' | 'hidden';
+/**
+ * Whether you can scroll past the bottom of the main view
+ * https://github.com/jesseduffield/lazydocker/blob/master/docs/Config.md#default
+ */
+export type ScrollPastBottom = boolean;
+/**
+ * Whether to ignore mouse events. Despite the name, setting this to true turns mouse support off
+ * https://github.com/jesseduffield/lazydocker/blob/master/docs/Config.md#default
+ */
+export type MouseEvents = boolean;
 /**
  * An active border color
  * https://github.com/jesseduffield/lazydocker/blob/master/docs/Config.md#default
@@ -191,6 +206,11 @@ export type OptionsTextColor = [
     Color1)[]
 ];
 /**
+ * Whether the containers panel lists every container from `docker ps -a` instead of only those not linked to a service
+ * https://github.com/jesseduffield/lazydocker/blob/master/docs/Config.md#default
+ */
+export type ShowAllContainers = boolean;
+/**
  * Whether to return immediately
  * https://github.com/jesseduffield/lazydocker/blob/master/docs/Config.md#default
  */
@@ -200,6 +220,11 @@ export type ReturnImmediately = boolean;
  * https://github.com/jesseduffield/lazydocker/blob/master/docs/Config.md#default
  */
 export type WrapMainPanel = boolean;
+/**
+ * Whether to sort containers the legacy way instead of by status
+ * https://github.com/jesseduffield/lazydocker/blob/master/docs/Config.md#default
+ */
+export type LegacySortContainers = boolean;
 /**
  * A side panel ratio of screen's width
  * https://github.com/jesseduffield/lazydocker/blob/master/docs/Config.md#default
@@ -225,6 +250,11 @@ export type ScreenMode = 'normal' | 'half' | 'fullscreen';
  * https://github.com/jesseduffield/lazydocker/blob/master/docs/Config.md#default
  */
 export type ContainerStatusHealthStyle = 'long' | 'short' | 'icon';
+/**
+ * Whether to ask for confirmation when quitting with esc or q
+ * https://github.com/jesseduffield/lazydocker/blob/master/docs/Config.md#default
+ */
+export type ConfirmOnQuit = boolean;
 /**
  * Whether to show timestamps
  * https://github.com/jesseduffield/lazydocker/blob/master/docs/Config.md#default
@@ -371,6 +401,31 @@ export type Color2 = (
 ) &
   string;
 /**
+ * A minimum value to display. Only used when minType is 'static'
+ * https://github.com/jesseduffield/lazydocker/blob/master/docs/Config.md#default
+ */
+export type Min = number;
+/**
+ * A maximum value to display. Only used when maxType is 'static'
+ * https://github.com/jesseduffield/lazydocker/blob/master/docs/Config.md#default
+ */
+export type Max = number;
+/**
+ * Where the minimum comes from: '' uses the minimum of the data set, 'static' uses min
+ * https://github.com/jesseduffield/lazydocker/blob/master/docs/Config.md#default
+ */
+export type MinType = '' | 'static';
+/**
+ * Where the maximum comes from: '' uses the maximum of the data set, 'static' uses max
+ * https://github.com/jesseduffield/lazydocker/blob/master/docs/Config.md#default
+ */
+export type MaxType = '' | 'static';
+/**
+ * A graph height in characters
+ * https://github.com/jesseduffield/lazydocker/blob/master/docs/Config.md#default
+ */
+export type Height = number;
+/**
  * Graph settings
  * https://github.com/jesseduffield/lazydocker/blob/master/docs/Config.md#default
  */
@@ -378,8 +433,18 @@ export type Graphs = {
   caption?: Caption;
   statPath?: StatPath;
   color?: Color2;
+  min?: Min;
+  max?: Max;
+  minType?: MinType;
+  maxType?: MaxType;
+  height?: Height;
   [k: string]: unknown | undefined;
 }[];
+/**
+ * How long to collect container stats for, as a Go duration
+ * https://github.com/jesseduffield/lazydocker/blob/master/docs/Config.md#default
+ */
+export type MaxDuration = string;
 /**
  * A name
  * https://github.com/jesseduffield/lazydocker/blob/master/docs/Config.md#default
@@ -391,6 +456,11 @@ export type Name = string;
  */
 export type Attach = boolean;
 /**
+ * Whether to run the command through a shell
+ * https://github.com/jesseduffield/lazydocker/blob/master/docs/Config.md#default
+ */
+export type Shell = boolean;
+/**
  * A command
  * https://github.com/jesseduffield/lazydocker/blob/master/docs/Config.md#default
  */
@@ -398,25 +468,39 @@ export type Command = string;
 /**
  * Service names
  * https://github.com/jesseduffield/lazydocker/blob/master/docs/Config.md#default
+ *
+ * Items: A service name
+ * https://github.com/jesseduffield/lazydocker/blob/master/docs/Config.md#default
  */
 export type ServiceNames = string[];
 /**
- * Container settings
+ * Custom commands for containers
  * https://github.com/jesseduffield/lazydocker/blob/master/docs/Config.md#default
  */
-export type Containers = {
-  name?: Name;
-  attach?: Attach;
-  command?: Command;
-  serviceNames?: ServiceNames;
-  [k: string]: unknown | undefined;
-}[];
+export type Containers = CustomCommand[];
+/**
+ * Custom commands for services
+ * https://github.com/jesseduffield/lazydocker/blob/master/docs/Config.md#default
+ */
+export type Services = CustomCommand[];
+/**
+ * Custom commands for images
+ * https://github.com/jesseduffield/lazydocker/blob/master/docs/Config.md#default
+ */
+export type Images = CustomCommand[];
+/**
+ * Custom commands for volumes
+ * https://github.com/jesseduffield/lazydocker/blob/master/docs/Config.md#default
+ */
+export type Volumes = CustomCommand[];
+/**
+ * Custom commands for networks
+ * https://github.com/jesseduffield/lazydocker/blob/master/docs/Config.md#default
+ */
+export type Networks = CustomCommand[];
 /**
  * A replacement
  * https://github.com/jesseduffield/lazydocker/blob/master/docs/Config.md#default
- *
- * This interface was referenced by `ReplacementGroup`'s JSON-Schema definition
- * via the `patternProperty` ".".
  */
 export type Replacement = string;
 
@@ -426,11 +510,13 @@ export type Replacement = string;
  */
 export interface UiSettings {
   gui?: Gui;
+  confirmOnQuit?: ConfirmOnQuit;
   logs?: Logs;
   commandTemplates?: CommandTemplates;
-  os?: Os;
+  oS?: Os;
   stats?: Stats;
   customCommands?: CustomCommands;
+  bulkCommands?: BulkCommands;
   replacements?: Replacements;
   [k: string]: unknown | undefined;
 }
@@ -441,9 +527,14 @@ export interface UiSettings {
 export interface Gui {
   scrollHeight?: ScrollHeight;
   language?: Language;
+  border?: Border;
+  scrollPastBottom?: ScrollPastBottom;
+  mouseEvents?: MouseEvents;
   theme?: Theme;
+  showAllContainers?: ShowAllContainers;
   returnImmediately?: ReturnImmediately;
   wrapMainPanel?: WrapMainPanel;
+  legacySortContainers?: LegacySortContainers;
   sidePanelWidth?: SidePanelWidth;
   showBottomLine?: ShowBottomLine;
   expandFocusedSidePanel?: ExpandFocusedSidePanel;
@@ -511,6 +602,7 @@ export interface Os {
  */
 export interface Stats {
   graphs?: Graphs;
+  maxDuration?: MaxDuration;
   [k: string]: unknown | undefined;
 }
 /**
@@ -519,6 +611,30 @@ export interface Stats {
  */
 export interface CustomCommands {
   containers?: Containers;
+  services?: Services;
+  images?: Images;
+  volumes?: Volumes;
+  networks?: Networks;
+  [k: string]: unknown | undefined;
+}
+export interface CustomCommand {
+  name?: Name;
+  attach?: Attach;
+  shell?: Shell;
+  command?: Command;
+  serviceNames?: ServiceNames;
+  [k: string]: unknown | undefined;
+}
+/**
+ * Commands that apply to every item in a panel, such as stopping all services or pruning all images
+ * https://github.com/jesseduffield/lazydocker/blob/master/docs/Config.md#default
+ */
+export interface BulkCommands {
+  containers?: Containers;
+  services?: Services;
+  images?: Images;
+  volumes?: Volumes;
+  networks?: Networks;
   [k: string]: unknown | undefined;
 }
 /**
@@ -526,15 +642,13 @@ export interface CustomCommands {
  * https://github.com/jesseduffield/lazydocker/blob/master/docs/Config.md#default
  */
 export interface Replacements {
-  [k: string]: ReplacementGroup;
+  imageNamePrefixes?: ImageNamePrefixes;
+  [k: string]: unknown | undefined;
 }
 /**
- * A replacement group
+ * Image name prefixes to replace, mapped to the text shown instead
  * https://github.com/jesseduffield/lazydocker/blob/master/docs/Config.md#default
- *
- * This interface was referenced by `Replacements`'s JSON-Schema definition
- * via the `patternProperty` ".".
  */
-export interface ReplacementGroup {
-  [k: string]: Replacement;
+export interface ImageNamePrefixes {
+  [k: string]: Replacement | undefined;
 }

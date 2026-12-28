@@ -1,6 +1,211 @@
 /* eslint-disable */
 
 /**
+ * A rule ID such as `MD013`, its name such as `line-length`, or `ALL` for every rule.
+ */
+export type RuleSelector =
+  | (
+      | 'ALL'
+      | 'MD001'
+      | 'MD003'
+      | 'MD004'
+      | 'MD005'
+      | 'MD007'
+      | 'MD009'
+      | 'MD010'
+      | 'MD011'
+      | 'MD012'
+      | 'MD013'
+      | 'MD014'
+      | 'MD018'
+      | 'MD019'
+      | 'MD020'
+      | 'MD021'
+      | 'MD022'
+      | 'MD023'
+      | 'MD024'
+      | 'MD025'
+      | 'MD026'
+      | 'MD027'
+      | 'MD028'
+      | 'MD029'
+      | 'MD030'
+      | 'MD031'
+      | 'MD032'
+      | 'MD033'
+      | 'MD034'
+      | 'MD035'
+      | 'MD036'
+      | 'MD037'
+      | 'MD038'
+      | 'MD039'
+      | 'MD040'
+      | 'MD041'
+      | 'MD042'
+      | 'MD043'
+      | 'MD044'
+      | 'MD045'
+      | 'MD046'
+      | 'MD047'
+      | 'MD048'
+      | 'MD049'
+      | 'MD050'
+      | 'MD051'
+      | 'MD052'
+      | 'MD053'
+      | 'MD054'
+      | 'MD055'
+      | 'MD056'
+      | 'MD057'
+      | 'MD058'
+      | 'MD059'
+      | 'MD060'
+      | 'MD061'
+      | 'MD062'
+      | 'MD063'
+      | 'MD064'
+      | 'MD065'
+      | 'MD066'
+      | 'MD067'
+      | 'MD068'
+      | 'MD069'
+      | 'MD070'
+      | 'MD071'
+      | 'MD072'
+      | 'MD073'
+      | 'MD074'
+      | 'MD075'
+      | 'MD076'
+      | 'MD077'
+      | 'MD078'
+      | 'MD079'
+      | 'MD080'
+      | 'MD081'
+      | 'MD082'
+      | 'MD083'
+      | 'MD084'
+      | 'MD085'
+      | 'MD086'
+      | 'MD087'
+      | 'MD088'
+      | 'MD089'
+      | 'MD090'
+      | 'MD091'
+      | 'MD092'
+      | 'MD093'
+      | 'MD094'
+      | 'MD095'
+      | 'MD096'
+      | 'MD097'
+      | 'MD098'
+      | 'MD099'
+      | 'MD100'
+      | 'MD101'
+      | 'MD102'
+      | 'blank-line-after-frontmatter'
+      | 'blanket-disable'
+      | 'blanks-around-fences'
+      | 'blanks-around-headings'
+      | 'blanks-around-horizontal-rules'
+      | 'blanks-around-lists'
+      | 'blanks-around-tables'
+      | 'chunk-label-spaces'
+      | 'cjk-spacing'
+      | 'closing-fence-indent'
+      | 'code-block-style'
+      | 'code-fence-style'
+      | 'commands-show-output'
+      | 'descriptive-link-text'
+      | 'emphasis-style'
+      | 'empty-footnote-definition'
+      | 'existing-relative-links'
+      | 'fenced-code-language'
+      | 'first-line-h1'
+      | 'first-line-heading'
+      | 'footnote-definition-order'
+      | 'footnote-validation'
+      | 'forbidden-terms'
+      | 'frontmatter-key-sort'
+      | 'heading-anchor-collision'
+      | 'heading-capitalization'
+      | 'heading-increment'
+      | 'heading-start-left'
+      | 'heading-style'
+      | 'hr-style'
+      | 'invalid-encoding'
+      | 'invisible-characters'
+      | 'line-length'
+      | 'link-boundaries'
+      | 'link-confusables'
+      | 'link-destination-whitespace'
+      | 'link-fragments'
+      | 'link-image-reference-definitions'
+      | 'link-image-style'
+      | 'list-continuation-indent'
+      | 'list-indent'
+      | 'list-item-spacing'
+      | 'list-marker-space'
+      | 'literal-unicode'
+      | 'merge-conflict'
+      | 'missing-chunk-labels'
+      | 'mkdocs-nav'
+      | 'mojibake'
+      | 'nested-code-fence'
+      | 'no-alt-text'
+      | 'no-bare-urls'
+      | 'no-blanks-blockquote'
+      | 'no-duplicate-heading'
+      | 'no-duplicate-list-markers'
+      | 'no-emphasis-as-heading'
+      | 'no-empty-links'
+      | 'no-empty-sections'
+      | 'no-excessive-emphasis'
+      | 'no-formatting-in-headings'
+      | 'no-formatting-in-table-headers'
+      | 'no-hard-tabs'
+      | 'no-hr-before-heading'
+      | 'no-inline-html'
+      | 'no-markdown-in-html'
+      | 'no-missing-space-atx'
+      | 'no-missing-space-closed-atx'
+      | 'no-multiple-blanks'
+      | 'no-multiple-consecutive-spaces'
+      | 'no-multiple-space-atx'
+      | 'no-multiple-space-blockquote'
+      | 'no-multiple-space-closed-atx'
+      | 'no-reversed-links'
+      | 'no-space-in-code'
+      | 'no-space-in-emphasis'
+      | 'no-space-in-link-destination'
+      | 'no-space-in-links'
+      | 'no-trailing-punctuation'
+      | 'no-trailing-spaces'
+      | 'no-unclosed-comments'
+      | 'ol-prefix'
+      | 'orphaned-table-rows'
+      | 'paragraph-continuation-indent'
+      | 'proper-names'
+      | 'quotes-dashes'
+      | 'reference-links-images'
+      | 'required-headings'
+      | 'single-h1'
+      | 'single-title'
+      | 'single-trailing-newline'
+      | 'strong-style'
+      | 'table-cell-alignment'
+      | 'table-column-count'
+      | 'table-column-style'
+      | 'table-format'
+      | 'table-pipe-style'
+      | 'table-sort'
+      | 'toc-validation'
+      | 'ul-indent'
+      | 'ul-style'
+      | 'unnecessary-escape'
+      | 'unused-disable-comment'
+    )
+  | string;
+/**
  * Markdown flavor/dialect. Accepts: standard, gfm, mkdocs, mdx, pandoc, quarto, obsidian, kramdown, azure_devops, myst, hugo, mdg, gh-aw (preview). Aliases: commonmark/github map to standard, qmd/rmd/rmarkdown map to quarto, jekyll maps to kramdown, azure-devops/azure/ado map to azure_devops, mystmd maps to myst, goldmark maps to hugo, markdown_with_gherkin maps to mdg.
  */
 export type MarkdownFlavor =
@@ -66,6 +271,7 @@ export interface Config {
   global?: GlobalConfig;
   /**
    * Per-file rule ignores: maps file patterns to lists of rules to ignore.
+   * The keyword "ALL" ignores every rule.
    * Patterns are relative to the project root; a leading `~/` expands to the
    * home directory and absolute paths are matched as written.
    *
@@ -76,7 +282,7 @@ export interface Config {
    * ```
    */
   'per-file-ignores'?: {
-    [k: string]: string[] | undefined;
+    [k: string]: RuleSelector[] | undefined;
   };
   /**
    * Per-file flavor overrides: maps file patterns to Markdown flavors.
@@ -98,11 +304,11 @@ export interface Config {
    * Rules to enable exclusively. Omit this setting to use the default rules.
    * An explicitly empty list selects an empty base rule set.
    */
-  enable?: string[];
+  enable?: RuleSelector[];
   /**
    * Disabled rules
    */
-  disable?: string[];
+  disable?: RuleSelector[];
   /**
    * Files to include. Glob patterns, relative to the project root; a
    * leading `~/` expands to the home directory and absolute paths are
@@ -116,21 +322,25 @@ export interface Config {
    */
   exclude?: string[];
   /**
-   * Additional rules to enable on top of the base set (additive)
+   * Additional rules to enable on top of the base set (additive).
+   * The keyword "ALL" enables every rule, opt-in rules included.
    */
-  'extend-enable'?: string[];
+  'extend-enable'?: RuleSelector[];
   /**
-   * Additional rules to enable on top of the base set (additive)
+   * Additional rules to enable on top of the base set (additive).
+   * The keyword "ALL" enables every rule, opt-in rules included.
    */
-  extend_enable?: string[];
+  extend_enable?: RuleSelector[];
   /**
-   * Additional rules to disable on top of the base set (additive)
+   * Additional rules to disable on top of the base set (additive).
+   * The keyword "ALL" disables every rule.
    */
-  'extend-disable'?: string[];
+  'extend-disable'?: RuleSelector[];
   /**
-   * Additional rules to disable on top of the base set (additive)
+   * Additional rules to disable on top of the base set (additive).
+   * The keyword "ALL" disables every rule.
    */
-  extend_disable?: string[];
+  extend_disable?: RuleSelector[];
   /**
    * Respect .gitignore, .ignore and git exclude files when scanning
    * directories. .markdownlintignore applies regardless, and explicitly
@@ -172,14 +382,16 @@ export interface Config {
   /**
    * Directory to store cache files (default: .rumdl_cache).
    * A leading `~/` expands to the home directory; a relative path resolves
-   * against the project root.
+   * against the project root. A project's configuration can only name a
+   * directory inside the project; user configuration can name any.
    * Can also be set via --cache-dir CLI flag or RUMDL_CACHE_DIR environment variable
    */
   'cache-dir'?: string | null;
   /**
    * Directory to store cache files (default: .rumdl_cache).
    * A leading `~/` expands to the home directory; a relative path resolves
-   * against the project root.
+   * against the project root. A project's configuration can only name a
+   * directory inside the project; user configuration can name any.
    * Can also be set via --cache-dir CLI flag or RUMDL_CACHE_DIR environment variable
    */
   cache_dir?: string | null;
@@ -192,12 +404,12 @@ export interface Config {
    * Rules allowed to apply automatic fixes. An empty list allows all otherwise eligible fixes.
    * A nonempty list limits fixes to the listed rules. Other enabled rules still report violations.
    */
-  fixable?: string[];
+  fixable?: RuleSelector[];
   /**
    * Rules whose fixes are blocked even when listed in fixable. An empty list blocks no fixes.
    * These rules still report violations when enabled.
    */
-  unfixable?: string[];
+  unfixable?: RuleSelector[];
   /**
    * Markdown flavor/dialect. Accepts: standard, gfm, mkdocs, mdx, pandoc, quarto, obsidian, kramdown, azure_devops, myst, hugo, mdg, gh-aw (preview). Aliases: commonmark/github map to standard, qmd/rmd/rmarkdown map to quarto, jekyll maps to kramdown, azure-devops/azure/ado map to azure_devops, mystmd maps to myst, goldmark maps to hugo, markdown_with_gherkin maps to mdg.
    */
@@ -328,6 +540,8 @@ export interface Config {
   MD098?: MD098;
   MD099?: MD099;
   MD100?: MD100;
+  MD101?: MD101;
+  MD102?: MD102;
   'blank-line-after-frontmatter'?: MD071;
   'blanket-disable'?: MD098;
   'blanks-around-fences'?: MD031;
@@ -337,6 +551,7 @@ export interface Config {
   'blanks-around-tables'?: MD058;
   'chunk-label-spaces'?: MD079;
   'cjk-spacing'?: MD089;
+  'closing-fence-indent'?: MD101;
   'code-block-style'?: MD046;
   'code-fence-style'?: MD048;
   'commands-show-output'?: MD014;
@@ -359,6 +574,7 @@ export interface Config {
   'hr-style'?: MD035;
   'invalid-encoding'?: MD094;
   'invisible-characters'?: MD084;
+  'link-boundaries'?: MD102;
   'link-confusables'?: MD095;
   'link-destination-whitespace'?: MD062;
   'link-fragments'?: MD051;
@@ -524,6 +740,8 @@ export interface Config {
     MD098?: MD098;
     MD099?: MD099;
     MD100?: MD100;
+    MD101?: MD101;
+    MD102?: MD102;
     'blank-line-after-frontmatter'?: MD071;
     'blanket-disable'?: MD098;
     'blanks-around-fences'?: MD031;
@@ -533,6 +751,7 @@ export interface Config {
     'blanks-around-tables'?: MD058;
     'chunk-label-spaces'?: MD079;
     'cjk-spacing'?: MD089;
+    'closing-fence-indent'?: MD101;
     'code-block-style'?: MD046;
     'code-fence-style'?: MD048;
     'commands-show-output'?: MD014;
@@ -556,6 +775,7 @@ export interface Config {
     'invalid-encoding'?: MD094;
     'invisible-characters'?: MD084;
     'line-length'?: MD013;
+    'link-boundaries'?: MD102;
     'link-confusables'?: MD095;
     'link-destination-whitespace'?: MD062;
     'link-fragments'?: MD051;
@@ -719,6 +939,8 @@ export interface Config {
       | MD098
       | MD099
       | MD100
+      | MD101
+      | MD102
       | undefined;
   };
   [k: string]:
@@ -727,12 +949,13 @@ export interface Config {
     | null
     | GlobalConfig
     | {
-        [k: string]: string[] | undefined;
+        [k: string]: RuleSelector[] | undefined;
       }
     | {
         [k: string]: MarkdownFlavor | undefined;
       }
     | CodeBlockToolsConfig
+    | RuleSelector[]
     | string[]
     | boolean
     | number
@@ -855,6 +1078,8 @@ export interface Config {
     | MD098
     | MD099
     | MD100
+    | MD101
+    | MD102
     | {
         MD001?: MD001;
         MD003?: MD003;
@@ -950,6 +1175,8 @@ export interface Config {
         MD098?: MD098;
         MD099?: MD099;
         MD100?: MD100;
+        MD101?: MD101;
+        MD102?: MD102;
         'blank-line-after-frontmatter'?: MD071;
         'blanket-disable'?: MD098;
         'blanks-around-fences'?: MD031;
@@ -959,6 +1186,7 @@ export interface Config {
         'blanks-around-tables'?: MD058;
         'chunk-label-spaces'?: MD079;
         'cjk-spacing'?: MD089;
+        'closing-fence-indent'?: MD101;
         'code-block-style'?: MD046;
         'code-fence-style'?: MD048;
         'commands-show-output'?: MD014;
@@ -982,6 +1210,7 @@ export interface Config {
         'invalid-encoding'?: MD094;
         'invisible-characters'?: MD084;
         'line-length'?: MD013;
+        'link-boundaries'?: MD102;
         'link-confusables'?: MD095;
         'link-destination-whitespace'?: MD062;
         'link-fragments'?: MD051;
@@ -1145,6 +1374,8 @@ export interface Config {
           | MD098
           | MD099
           | MD100
+          | MD101
+          | MD102
           | undefined;
       }
     | undefined;
@@ -1157,11 +1388,11 @@ export interface GlobalConfig {
    * Rules to enable exclusively. Omit this setting to use the default rules.
    * An explicitly empty list selects an empty base rule set.
    */
-  enable?: string[];
+  enable?: RuleSelector[];
   /**
    * Disabled rules
    */
-  disable?: string[];
+  disable?: RuleSelector[];
   /**
    * Files to exclude. Glob patterns, relative to the project root; a
    * leading `~/` expands to the home directory and absolute paths are
@@ -1192,12 +1423,12 @@ export interface GlobalConfig {
    * Rules allowed to apply automatic fixes. An empty list allows all otherwise eligible fixes.
    * A nonempty list limits fixes to the listed rules. Other enabled rules still report violations.
    */
-  fixable?: string[];
+  fixable?: RuleSelector[];
   /**
    * Rules whose fixes are blocked even when listed in fixable. An empty list blocks no fixes.
    * These rules still report violations when enabled.
    */
-  unfixable?: string[];
+  unfixable?: RuleSelector[];
   /**
    * Markdown flavor/dialect to use (mkdocs, gfm, commonmark, etc.)
    * When set, adjusts parsing and validation rules for that specific Markdown variant
@@ -1239,7 +1470,8 @@ export interface GlobalConfig {
   /**
    * Directory to store cache files (default: .rumdl_cache).
    * A leading `~/` expands to the home directory; a relative path resolves
-   * against the project root.
+   * against the project root. A project's configuration can only name a
+   * directory inside the project; user configuration can name any.
    * Can also be set via --cache-dir CLI flag or RUMDL_CACHE_DIR environment variable
    */
   'cache-dir'?: string | null;
@@ -1249,13 +1481,15 @@ export interface GlobalConfig {
    */
   cache?: boolean;
   /**
-   * Additional rules to enable on top of the base set (additive)
+   * Additional rules to enable on top of the base set (additive).
+   * The keyword "ALL" enables every rule, opt-in rules included.
    */
-  'extend-enable'?: string[];
+  'extend-enable'?: RuleSelector[];
   /**
-   * Additional rules to disable on top of the base set (additive)
+   * Additional rules to disable on top of the base set (additive).
+   * The keyword "ALL" disables every rule.
    */
-  'extend-disable'?: string[];
+  'extend-disable'?: RuleSelector[];
   /**
    * Whether to read settings from `.editorconfig` files (default: false).
    * When enabled, the `.editorconfig` properties that map onto rumdl
@@ -1294,6 +1528,7 @@ export interface CodeBlockToolsConfig {
   'on-missing-tool-binary'?: 'ignore' | 'warn' | 'fail' | 'fail-fast';
   /**
    * Select already-installed project/PATH executables per underlying binary.
+   * A binary that is not listed uses "only-system".
    */
   'binary-preferences'?: {
     [k: string]: BinaryPreference | undefined;
@@ -1385,8 +1620,10 @@ export interface LanguageToolConfig {
 export interface ToolDefinition {
   /**
    * Command to run (first element is the binary, rest are arguments)
+   *
+   * @minItems 1
    */
-  command: string[];
+  command: [string, ...string[]];
   /**
    * Whether the tool reads from stdin (default: true)
    */
@@ -1588,14 +1825,14 @@ export interface MD013 {
    */
   ignore_link_urls?: boolean;
   /**
-   * Length calculation mode (default: "chars")
+   * Length calculation mode (default: "visual")
    * - "chars": Count Unicode characters (emoji = 1, CJK = 1)
    * - "visual": Count visual display width (emoji = 2, CJK = 2)
    * - "bytes": Count raw bytes (not recommended for Unicode) One of `chars`, `visual`, `bytes`.
    */
   'length-mode'?: string;
   /**
-   * Length calculation mode (default: "chars")
+   * Length calculation mode (default: "visual")
    * - "chars": Count Unicode characters (emoji = 1, CJK = 1)
    * - "visual": Count visual display width (emoji = 2, CJK = 2)
    * - "bytes": Count raw bytes (not recommended for Unicode) One of `chars`, `visual`, `bytes`.
@@ -1734,11 +1971,11 @@ export interface MD013 {
    */
   reflow_length_exemptions?: boolean;
   /**
-   * Reflow mode - how to handle reflowing (default: "long-lines") One of `default`, `normalize`, `sentence-per-line`, `sentence-pack`, `semantic-line-breaks`.
+   * Reflow mode - how to handle reflowing (default: "default") One of `default`, `normalize`, `sentence-per-line`, `sentence-pack`, `semantic-line-breaks`.
    */
   'reflow-mode'?: string;
   /**
-   * Reflow mode - how to handle reflowing (default: "long-lines") One of `default`, `normalize`, `sentence-per-line`, `sentence-pack`, `semantic-line-breaks`.
+   * Reflow mode - how to handle reflowing (default: "default") One of `default`, `normalize`, `sentence-per-line`, `sentence-pack`, `semantic-line-breaks`.
    */
   reflow_mode?: string;
   /**
@@ -2215,17 +2452,15 @@ export interface MD022 {
   /**
    * Number of blank lines required above headings (default: 1 for all levels)
    * Can be a single integer (applies to all levels) or an array of 6 integers (one per level 1-6)
+   * `-1` allows any number of blank lines.
    */
-  'lines-above'?: {
-    [k: string]: unknown | undefined;
-  };
+  'lines-above'?: number;
   /**
    * Number of blank lines required above headings (default: 1 for all levels)
    * Can be a single integer (applies to all levels) or an array of 6 integers (one per level 1-6)
+   * `-1` allows any number of blank lines.
    */
-  lines_above?: {
-    [k: string]: unknown | undefined;
-  };
+  lines_above?: number;
   /**
    * Keep at least the configured spacing, or remove surplus blank lines above headings. One of `minimum`, `exact`.
    */
@@ -2237,17 +2472,15 @@ export interface MD022 {
   /**
    * Number of blank lines required below headings (default: 1 for all levels)
    * Can be a single integer (applies to all levels) or an array of 6 integers (one per level 1-6)
+   * `-1` allows any number of blank lines.
    */
-  'lines-below'?: {
-    [k: string]: unknown | undefined;
-  };
+  'lines-below'?: number;
   /**
    * Number of blank lines required below headings (default: 1 for all levels)
    * Can be a single integer (applies to all levels) or an array of 6 integers (one per level 1-6)
+   * `-1` allows any number of blank lines.
    */
-  lines_below?: {
-    [k: string]: unknown | undefined;
-  };
+  lines_below?: number;
   /**
    * Blank lines between a heading and a deeper heading that directly follows it
    * with no body in between (default: unset, which uses `lines_above` and
@@ -2697,6 +2930,9 @@ export interface MD033 {
    * - `Some([...])`: only the listed tags are permitted inside table
    *   cells; `allowed` is ignored for in-table contexts.
    *
+   * The keyword `"no-markdown-equivalent"` permits the elements Markdown has no
+   * syntax for.
+   *
    * Tags outside GFM tables are never affected by this option.
    */
   'table-allowed-elements'?: {
@@ -2712,6 +2948,9 @@ export interface MD033 {
    *   ones present in `allowed`.
    * - `Some([...])`: only the listed tags are permitted inside table
    *   cells; `allowed` is ignored for in-table contexts.
+   *
+   * The keyword `"no-markdown-equivalent"` permits the elements Markdown has no
+   * syntax for.
    *
    * Tags outside GFM tables are never affected by this option.
    */
@@ -2743,6 +2982,9 @@ export interface MD033 {
    * - `Some([...])`: only the listed tags are permitted inside table
    *   cells; `allowed` is ignored for in-table contexts.
    *
+   * The keyword `"no-markdown-equivalent"` permits the elements Markdown has no
+   * syntax for.
+   *
    * Tags outside GFM tables are never affected by this option.
    */
   'table-allowed'?: {
@@ -2758,6 +3000,9 @@ export interface MD033 {
    *   ones present in `allowed`.
    * - `Some([...])`: only the listed tags are permitted inside table
    *   cells; `allowed` is ignored for in-table contexts.
+   *
+   * The keyword `"no-markdown-equivalent"` permits the elements Markdown has no
+   * syntax for.
    *
    * Tags outside GFM tables are never affected by this option.
    */
@@ -3206,11 +3451,11 @@ export interface MD050 {
  */
 export interface MD051 {
   /**
-   * Anchor generation style to match the target platform One of `github`, `kramdown-gfm`, `kramdown`, `python-markdown`.
+   * Anchor generation style to match the target platform One of `github`, `forgejo`, `kramdown-gfm`, `kramdown`, `python-markdown`.
    */
   'anchor-style'?: string;
   /**
-   * Anchor generation style to match the target platform One of `github`, `kramdown-gfm`, `kramdown`, `python-markdown`.
+   * Anchor generation style to match the target platform One of `github`, `forgejo`, `kramdown-gfm`, `kramdown`, `python-markdown`.
    */
   anchor_style?: string;
   /**
@@ -3441,18 +3686,14 @@ export interface MD054 {
    * best-fitting style for the source. See `PreferredStyles` docs for the
    * list semantics, including `auto` as a wildcard fallback entry.
    */
-  'preferred-style'?: {
-    [k: string]: unknown | undefined;
-  };
+  'preferred-style'?: string;
   /**
    * Ordered preference for the auto-fix target style. Accepts a scalar (one
    * style) or a list (priority order). The default `auto` selects the
    * best-fitting style for the source. See `PreferredStyles` docs for the
    * list semantics, including `auto` as a wildcard fallback entry.
    */
-  preferred_style?: {
-    [k: string]: unknown | undefined;
-  };
+  preferred_style?: string;
   /**
    * Allows shortcut references, where the text is the label: `[text]`.
    */
@@ -3620,6 +3861,52 @@ export interface MD057 {
    * only when `check-frontmatter` is enabled.
    */
   ignore_frontmatter_fields?: string[];
+  /**
+   * Regular expressions for link destinations that are not validated.
+   *
+   * A destination matching any pattern is skipped: it is never reported as
+   * missing, and `compact-paths` and `self-referential-links` do not read
+   * it. Use it for destinations a site generator or extension resolves
+   * itself, such as `$site:posts/index.html` or `$ref:second-post.md`.
+   *
+   * A pattern is matched anywhere in the destination (anchor it with `^`
+   * and `$`), against the destination as written: after Markdown escapes
+   * are resolved, but before percent-decoding, and with any `?query` and
+   * `#fragment` still attached. It applies to inline links, images,
+   * reference definitions, and to HTML-comment links and frontmatter
+   * values when those are checked. A pattern that is not a valid regular
+   * expression is reported and ignored, so it never hides a link.
+   *
+   * Example:
+   * ```toml
+   * [MD057]
+   * ignore-patterns = ['^\$(site|ref):']
+   * ```
+   */
+  'ignore-patterns'?: string[];
+  /**
+   * Regular expressions for link destinations that are not validated.
+   *
+   * A destination matching any pattern is skipped: it is never reported as
+   * missing, and `compact-paths` and `self-referential-links` do not read
+   * it. Use it for destinations a site generator or extension resolves
+   * itself, such as `$site:posts/index.html` or `$ref:second-post.md`.
+   *
+   * A pattern is matched anywhere in the destination (anchor it with `^`
+   * and `$`), against the destination as written: after Markdown escapes
+   * are resolved, but before percent-decoding, and with any `?query` and
+   * `#fragment` still attached. It applies to inline links, images,
+   * reference definitions, and to HTML-comment links and frontmatter
+   * values when those are checked. A pattern that is not a valid regular
+   * expression is reported and ignored, so it never hides a link.
+   *
+   * Example:
+   * ```toml
+   * [MD057]
+   * ignore-patterns = ['^\$(site|ref):']
+   * ```
+   */
+  ignore_patterns?: string[];
   /**
    * Root directories used when `absolute-links = "relative_to_roots"`.
    *
@@ -4508,11 +4795,11 @@ export interface MD079 {
  */
 export interface MD080 {
   /**
-   * Anchor generation style to match the target platform. One of `github`, `kramdown-gfm`, `kramdown`, `python-markdown`.
+   * Anchor generation style to match the target platform. One of `github`, `forgejo`, `kramdown-gfm`, `kramdown`, `python-markdown`.
    */
   'anchor-style'?: string;
   /**
-   * Anchor generation style to match the target platform. One of `github`, `kramdown-gfm`, `kramdown`, `python-markdown`.
+   * Anchor generation style to match the target platform. One of `github`, `forgejo`, `kramdown-gfm`, `kramdown`, `python-markdown`.
    */
   anchor_style?: string;
   /**
@@ -4928,6 +5215,52 @@ export interface MD099 {
  * Avoid likely unnecessary punctuation escapes in prose
  */
 export interface MD100 {
+  severity?: Severity;
+  /**
+   * Enables or disables this rule.
+   */
+  enabled?: boolean;
+  [k: string]: unknown | undefined;
+}
+/**
+ * Closing code fence should be indented like its opening fence
+ */
+export interface MD101 {
+  severity?: Severity;
+  /**
+   * Enables or disables this rule.
+   */
+  enabled?: boolean;
+  [k: string]: unknown | undefined;
+}
+/**
+ * Links should not cross a configured boundary
+ */
+export interface MD102 {
+  /**
+   * The boundaries. A link gets one warning, from the first boundary in
+   * this order that it crosses.
+   *
+   * Items: One boundary: the files in `source` must not link to the targets in `deny`.
+   */
+  boundaries?: {
+    /**
+     * Globs for the files whose links the boundary checks, relative to the
+     * project root. The same dialect as `per-file-flavor`.
+     */
+    source?: string[];
+    /**
+     * Globs for the link targets that the source files must not link to,
+     * relative to the project root. A link to a directory matches the
+     * directory and the files below it.
+     */
+    deny?: string[];
+    /**
+     * Why the boundary exists. The warning shows it.
+     */
+    reason?: string | null;
+    [k: string]: unknown | undefined;
+  }[];
   severity?: Severity;
   /**
    * Enables or disables this rule.

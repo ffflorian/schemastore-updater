@@ -9,6 +9,10 @@ export type HttpsJsonSchemastoreOrgPartialPytestJson = LegacyConfig | Config;
  */
 export type INIStylePytestConfigurationOptions = IniOptionsPytest & IniOptionsAsyncio;
 /**
+ * Dumps the tracebacks of all threads if a test takes longer than the specified number of seconds (including fixture setup and teardown). Fractional seconds are supported.
+ */
+export type FaulthandlerTimeout = number | string;
+/**
  * Direct key configuration with proper TOML types (pytest >=9)
  * https://docs.pytest.org/en/stable/reference/reference.html#configuration-options
  */
@@ -70,10 +74,7 @@ export interface IniOptionsPytest {
    * Exit the pytest process after the per-test timeout is reached by passing exit=True to the faulthandler.dump_traceback_later() function. This is particularly useful to avoid wasting CI resources for test suites that are prone to putting the main Python interpreter into a deadlock state.
    */
   faulthandler_exit_on_timeout?: ('true' | 'false') | boolean;
-  /**
-   * Dumps the tracebacks of all threads if a test takes longer than X seconds to run (including fixture setup and teardown). Implemented using the faulthandler.dump_traceback_later() function, so all caveats there apply.
-   */
-  faulthandler_timeout?: string | number;
+  faulthandler_timeout?: FaulthandlerTimeout;
   /**
    * Sets a list of filters and actions that should be taken for matched warnings. By default all warnings emitted during the test session will be displayed in a summary at the end of the test session.
    */
@@ -321,10 +322,7 @@ export interface ConfigOptionsPytest {
    * Exit the pytest process after the per-test timeout is reached by passing exit=True to the faulthandler.dump_traceback_later() function. This is particularly useful to avoid wasting CI resources for test suites that are prone to putting the main Python interpreter into a deadlock state.
    */
   faulthandler_exit_on_timeout?: boolean;
-  /**
-   * Dumps the tracebacks of all threads if a test takes longer than X seconds to run (including fixture setup and teardown). Implemented using the faulthandler.dump_traceback_later() function, so all caveats there apply.
-   */
-  faulthandler_timeout?: number;
+  faulthandler_timeout?: FaulthandlerTimeout;
   /**
    * Sets a list of filters and actions that should be taken for matched warnings. By default all warnings emitted during the test session will be displayed in a summary at the end of the test session.
    */

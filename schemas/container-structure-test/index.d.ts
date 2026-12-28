@@ -200,6 +200,40 @@ export interface ContainerStructureTests {
    * @minItems 1
    */
   globalEnvVars?: [DefinitionsEnvVar, ...DefinitionsEnvVar[]];
+  /**
+   * Options for the container that the tests run in, only supported with the `docker` driver
+   * https://github.com/GoogleContainerTools/container-structure-test#additional-options
+   */
+  containerRunOptions?: {
+    /**
+     * Set the --user/-u flag
+     */
+    user?: string;
+    /**
+     * Set the --privileged flag
+     */
+    privileged?: boolean;
+    /**
+     * Set the --tty flag
+     */
+    allocateTty?: boolean;
+    /**
+     * Load environment variables from this file and pass them to the container (same as --env-file)
+     */
+    envFile?: string;
+    /**
+     * Names of environment variables to read from the environment and pass to the container (same as --env/-e)
+     */
+    envVars?: string[];
+    /**
+     * Linux capabilities to add (--cap-add)
+     */
+    capabilities?: string[];
+    /**
+     * Volumes to bind mount (--volume/-v)
+     */
+    bindMounts?: string[];
+  };
 }
 export interface DefinitionsEnvVar {
   /**

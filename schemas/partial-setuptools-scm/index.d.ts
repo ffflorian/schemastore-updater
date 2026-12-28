@@ -1,6 +1,13 @@
 /* eslint-disable */
 
 /**
+ * UNDOCUMENTED. Try the named schemes in order and use the first one that returns a value.
+ *
+ * @minItems 1
+ */
+export type SchemeList = [string, ...string[]];
+
+/**
  * Schema for the [tool.setuptools_scm] section in pyproject.toml
  */
 export interface SetuptoolsScmConfigurationInPyprojectToml {
@@ -17,13 +24,13 @@ export interface SetuptoolsScmConfigurationInPyprojectToml {
    */
   dist_name?: string;
   /**
-   * An entrypoint name; configures how the local version number is constructed.
+   * Scheme for generating the public version.
    */
-  version_scheme?: string;
+  version_scheme?: string | SchemeList;
   /**
-   * An entrypoint name; configures how the local component of the version is constructed.
+   * Scheme for generating the local version suffix.
    */
-  local_scheme?: string;
+  local_scheme?: string | SchemeList;
   /**
    * A path to a file that gets replaced with a file containing the current version. It is ideal for creating a `_version.py` file within the package, typically used to avoid using `importlib.metadata` (which adds some overhead). Only files with `.py` and `.txt` extensions have builtin templates, for other file types it is necessary to provide version_file_template.
    */

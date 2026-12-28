@@ -1,7 +1,7 @@
 /* eslint-disable */
 
 export interface HttpsJsonSchemastoreOrgSqlc20Json {
-  version: '2';
+  version: '2' | 2;
   project?: {
     id?: string;
     [k: string]: unknown | undefined;
@@ -18,9 +18,13 @@ export interface HttpsJsonSchemastoreOrgSqlc20Json {
   sql?: [
     {
       /**
-       * One of postgresql, mysql or sqlite.
+       * A human-friendly identifier for this query set.
        */
-      engine: 'postgresql' | 'mysql' | 'sqlite';
+      name?: string;
+      /**
+       * The database engine. clickhouse, duckdb, googlesql (Spanner) and mssql (SQL Server) are in beta.
+       */
+      engine: 'postgresql' | 'mysql' | 'sqlite' | 'clickhouse' | 'duckdb' | 'googlesql' | 'mssql';
       /**
        * A collection of rule names to run via sqlc vet. See rules for configuration options.
        */
@@ -60,9 +64,23 @@ export interface HttpsJsonSchemastoreOrgSqlc20Json {
        */
       database?: {
         /**
+         * If true, connect to a managed database. Defaults to false.
+         */
+        managed?: boolean;
+        /**
          * Database connection URI
          */
         uri?: string;
+        [k: string]: unknown | undefined;
+      };
+      /**
+       * A mapping to configure query analysis.
+       */
+      analyzer?: {
+        /**
+         * If false, do not use the configured database for query analysis. "only" uses the database alone. Defaults to true.
+         */
+        database?: boolean | 'only';
         [k: string]: unknown | undefined;
       };
       /**
@@ -136,6 +154,22 @@ export interface HttpsJsonSchemastoreOrgSqlc20Json {
           emit_methods_with_db_argument?: boolean;
           emit_pointers_for_null_types?: boolean;
           /**
+           * Overrides emit_pointers_for_null_types for nullable enum columns only. When true, nullable enum columns are emitted as pointers. When false, they use the generated Null wrapper struct even if emit_pointers_for_null_types is true. Only applies to PostgreSQL with sql_package pgx/v4 or pgx/v5.
+           */
+          emit_pointers_for_null_enum_types?: boolean;
+          /**
+           * If true, emits the SQL statement as a code-block comment above the generated function, appending to any existing comments. Defaults to false.
+           */
+          emit_sql_as_comment?: boolean;
+          /**
+           * If set, add a //go:build <build_tags> directive at the beginning of each generated Go file.
+           */
+          build_tags?: string;
+          /**
+           * An array of initialisms to upper-case. For example, app_id becomes AppID. Defaults to ["id"].
+           */
+          initialisms?: string[];
+          /**
            * If true, generate a Valid method on enum types, indicating whether a string is a valid enum value.
            */
           emit_enum_valid_method?: boolean;
@@ -197,7 +231,7 @@ export interface HttpsJsonSchemastoreOrgSqlc20Json {
              * The PostgreSQL or MySQL type to override. Find the full list of supported types in postgresql_type.go or mysql_type.go. Note that for Postgres you must use the pg_catalog prefixed names where available. Can’t be used if the column key is defined.
              */
             db_type?: string;
-            engine?: 'postgresql' | 'mysql' | 'sqlite';
+            engine?: 'postgresql' | 'mysql' | 'sqlite' | 'clickhouse' | 'duckdb' | 'googlesql' | 'mssql';
             /**
              * If true, use this type when a column is nullable. Defaults to false.
              */
@@ -217,7 +251,7 @@ export interface HttpsJsonSchemastoreOrgSqlc20Json {
              * This interface was referenced by `undefined`'s JSON-Schema definition
              * via the `patternProperty` ".*".
              */
-            [k: string]: string;
+            [k: string]: string | undefined;
           };
           /**
            * Either pgx/v4, pgx/v5 or database/sql. Defaults to database/sql.
@@ -237,9 +271,29 @@ export interface HttpsJsonSchemastoreOrgSqlc20Json {
            */
           output_models_file_name?: string;
           /**
+           * The import path of the package that holds the models, when it isn't the package that holds the queries. Required when output_models_path, output_models_package or output_models_emit is set.
+           */
+          output_models_import?: string;
+          /**
+           * Output directory for the models file. Required unless output_models_emit is false, and must differ from out.
+           */
+          output_models_path?: string;
+          /**
+           * The package name to use for the models file. Defaults to the last element of output_models_path, or of output_models_import when there is no path.
+           */
+          output_models_package?: string;
+          /**
+           * If false, don't write a models file, and use the one another sql block writes to output_models_import. Defaults to true.
+           */
+          output_models_emit?: boolean;
+          /**
            * Customize the name of the querier file. Defaults to querier.go.
            */
           output_querier_file_name?: string;
+          /**
+           * Customize the name of the copyfrom file. Defaults to copyfrom.go.
+           */
+          output_copyfrom_file_name?: string;
           /**
            * If specified the suffix will be added to the name of the generated files.
            */
@@ -261,9 +315,13 @@ export interface HttpsJsonSchemastoreOrgSqlc20Json {
     },
     ...{
       /**
-       * One of postgresql, mysql or sqlite.
+       * A human-friendly identifier for this query set.
        */
-      engine: 'postgresql' | 'mysql' | 'sqlite';
+      name?: string;
+      /**
+       * The database engine. clickhouse, duckdb, googlesql (Spanner) and mssql (SQL Server) are in beta.
+       */
+      engine: 'postgresql' | 'mysql' | 'sqlite' | 'clickhouse' | 'duckdb' | 'googlesql' | 'mssql';
       /**
        * A collection of rule names to run via sqlc vet. See rules for configuration options.
        */
@@ -303,9 +361,23 @@ export interface HttpsJsonSchemastoreOrgSqlc20Json {
        */
       database?: {
         /**
+         * If true, connect to a managed database. Defaults to false.
+         */
+        managed?: boolean;
+        /**
          * Database connection URI
          */
         uri?: string;
+        [k: string]: unknown | undefined;
+      };
+      /**
+       * A mapping to configure query analysis.
+       */
+      analyzer?: {
+        /**
+         * If false, do not use the configured database for query analysis. "only" uses the database alone. Defaults to true.
+         */
+        database?: boolean | 'only';
         [k: string]: unknown | undefined;
       };
       /**
@@ -379,6 +451,22 @@ export interface HttpsJsonSchemastoreOrgSqlc20Json {
           emit_methods_with_db_argument?: boolean;
           emit_pointers_for_null_types?: boolean;
           /**
+           * Overrides emit_pointers_for_null_types for nullable enum columns only. When true, nullable enum columns are emitted as pointers. When false, they use the generated Null wrapper struct even if emit_pointers_for_null_types is true. Only applies to PostgreSQL with sql_package pgx/v4 or pgx/v5.
+           */
+          emit_pointers_for_null_enum_types?: boolean;
+          /**
+           * If true, emits the SQL statement as a code-block comment above the generated function, appending to any existing comments. Defaults to false.
+           */
+          emit_sql_as_comment?: boolean;
+          /**
+           * If set, add a //go:build <build_tags> directive at the beginning of each generated Go file.
+           */
+          build_tags?: string;
+          /**
+           * An array of initialisms to upper-case. For example, app_id becomes AppID. Defaults to ["id"].
+           */
+          initialisms?: string[];
+          /**
            * If true, generate a Valid method on enum types, indicating whether a string is a valid enum value.
            */
           emit_enum_valid_method?: boolean;
@@ -440,7 +528,7 @@ export interface HttpsJsonSchemastoreOrgSqlc20Json {
              * The PostgreSQL or MySQL type to override. Find the full list of supported types in postgresql_type.go or mysql_type.go. Note that for Postgres you must use the pg_catalog prefixed names where available. Can’t be used if the column key is defined.
              */
             db_type?: string;
-            engine?: 'postgresql' | 'mysql' | 'sqlite';
+            engine?: 'postgresql' | 'mysql' | 'sqlite' | 'clickhouse' | 'duckdb' | 'googlesql' | 'mssql';
             /**
              * If true, use this type when a column is nullable. Defaults to false.
              */
@@ -460,7 +548,7 @@ export interface HttpsJsonSchemastoreOrgSqlc20Json {
              * This interface was referenced by `undefined`'s JSON-Schema definition
              * via the `patternProperty` ".*".
              */
-            [k: string]: string;
+            [k: string]: string | undefined;
           };
           /**
            * Either pgx/v4, pgx/v5 or database/sql. Defaults to database/sql.
@@ -480,9 +568,29 @@ export interface HttpsJsonSchemastoreOrgSqlc20Json {
            */
           output_models_file_name?: string;
           /**
+           * The import path of the package that holds the models, when it isn't the package that holds the queries. Required when output_models_path, output_models_package or output_models_emit is set.
+           */
+          output_models_import?: string;
+          /**
+           * Output directory for the models file. Required unless output_models_emit is false, and must differ from out.
+           */
+          output_models_path?: string;
+          /**
+           * The package name to use for the models file. Defaults to the last element of output_models_path, or of output_models_import when there is no path.
+           */
+          output_models_package?: string;
+          /**
+           * If false, don't write a models file, and use the one another sql block writes to output_models_import. Defaults to true.
+           */
+          output_models_emit?: boolean;
+          /**
            * Customize the name of the querier file. Defaults to querier.go.
            */
           output_querier_file_name?: string;
+          /**
+           * Customize the name of the copyfrom file. Defaults to copyfrom.go.
+           */
+          output_copyfrom_file_name?: string;
           /**
            * If specified the suffix will be added to the name of the generated files.
            */
@@ -523,7 +631,7 @@ export interface HttpsJsonSchemastoreOrgSqlc20Json {
           | string;
         go_struct_tag?: string;
         db_type?: string;
-        engine?: 'postgresql' | 'mysql' | 'sqlite';
+        engine?: 'postgresql' | 'mysql' | 'sqlite' | 'clickhouse' | 'duckdb' | 'googlesql' | 'mssql';
         nullable?: boolean;
         unsigned?: boolean;
         column?: string;
@@ -534,7 +642,7 @@ export interface HttpsJsonSchemastoreOrgSqlc20Json {
          * This interface was referenced by `undefined`'s JSON-Schema definition
          * via the `patternProperty` ".*".
          */
-        [k: string]: string;
+        [k: string]: string | undefined;
       };
       [k: string]: unknown | undefined;
     };

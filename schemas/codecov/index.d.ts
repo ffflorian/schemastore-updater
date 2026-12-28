@@ -1,35 +1,22 @@
 /* eslint-disable */
 
+export type Switch = boolean | ('yes' | 'no' | 'off');
 export type Layout =
   unknown | ('header' | 'footer' | 'diff' | 'file' | 'files' | 'flag' | 'flags' | 'reach' | 'sunburst' | 'uncovered');
-export type Default3 = (
-  | boolean
+export type StatusGroup =
   | {
-      [k: string]: unknown | undefined;
+      default?: Status;
+      [k: string]: Status | undefined;
     }
-) & {
-  target?: string | number;
-  threshold?: string | number;
-  /**
-   * @deprecated
-   */
-  base?: string;
-  flags?: unknown[];
-  paths?: unknown[] | string;
-  branches?: unknown[];
-  if_not_found?: 'failure' | 'success' | 'error' | 'ignore';
-  informational?: boolean;
-  only_pulls?: boolean;
-  if_ci_failed?: 'error' | 'success' | 'failure' | 'ignore';
-  flag_coverage_not_uploaded_behavior?: 'include' | 'exclude' | 'pass';
-  [k: string]: unknown | undefined;
-};
+  | Switch;
+export type Status = Default | Switch | null;
 export type ManagementStatus = Default & {
   type?: 'project' | 'patch' | 'changes';
   name_prefix?: string;
   carryforward_behavior?: 'include' | 'exclude' | 'pass';
   [k: string]: unknown | undefined;
 };
+export type Branches = (string | null)[] | null;
 
 /**
  * Schema for codecov.yml files.
@@ -54,7 +41,7 @@ export interface JSONSchemaForCodecovConfigurationFiles {
     strict_yaml_branch?: string;
     max_report_age?: string | number | boolean;
     disable_default_path_fixes?: boolean;
-    require_ci_to_pass?: boolean;
+    require_ci_to_pass?: Switch;
     allow_pseudo_compare?: boolean;
     archive?: {
       uploads?: boolean;
@@ -64,7 +51,7 @@ export interface JSONSchemaForCodecovConfigurationFiles {
       after_n_builds?: number;
       countdown?: number;
       delay?: number;
-      wait_for_ci?: boolean;
+      wait_for_ci?: Switch;
       [k: string]: unknown | undefined;
     };
     ui?: {
@@ -183,12 +170,9 @@ export interface JSONSchemaForCodecovConfigurationFiles {
           default_rules?: {
             [k: string]: unknown | undefined;
           };
-          project?: {
-            default?: boolean | Default;
-            [k: string]: boolean | Default | Default | undefined;
-          };
-          patch?: Default | 'off' | boolean;
-          changes?: Default3;
+          project?: StatusGroup;
+          patch?: Default | ('yes' | 'no' | 'off') | boolean;
+          changes?: StatusGroup;
         };
     [k: string]: unknown | undefined;
   };
@@ -237,16 +221,16 @@ export interface JSONSchemaForCodecovConfigurationFiles {
   comment?:
     | {
         layout?: Layout;
-        require_changes?: boolean;
+        require_changes?: Switch | string;
         require_base?: boolean;
         require_head?: boolean;
-        branches?: string[];
+        branches?: Branches;
         behavior?: 'default' | 'once' | 'new' | 'spammy';
-        flags?: Flag[];
-        paths?: string[];
+        flags?: string[] | null;
+        paths?: string[] | null;
         [k: string]: unknown | undefined;
       }
-    | false;
+    | Switch;
   /**
    * GitHub Checks. See https://docs.codecov.com/docs/github-checks for details.
    */
@@ -260,15 +244,15 @@ export interface JSONSchemaForCodecovConfigurationFiles {
   [k: string]: unknown | undefined;
 }
 export interface Default {
-  target?: string | number;
-  threshold?: string | number;
+  target?: string | number | null;
+  threshold?: string | number | null;
   /**
    * @deprecated
    */
   base?: string;
-  flags?: unknown[];
-  paths?: unknown[] | string;
-  branches?: unknown[];
+  flags?: unknown[] | null;
+  paths?: unknown[] | string | null;
+  branches?: unknown[] | null;
   if_not_found?: 'failure' | 'success' | 'error' | 'ignore';
   informational?: boolean;
   only_pulls?: boolean;

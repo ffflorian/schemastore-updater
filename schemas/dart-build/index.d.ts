@@ -12,7 +12,7 @@ export type _ListOfGlobs = string[];
  */
 export type AnIdentifierForATarget = string;
 /**
- * To construct a key, you join the package name and the builder name with a colon.
+ * To construct a key, you join the package name and the builder name with a colon. The legacy separator `|` is accepted too.
  */
 export type AnIdentifierForABuilder = string;
 export type RunsBefore = AnIdentifierForABuilder[];
@@ -37,6 +37,13 @@ export interface BuildYamlFiles {
     [k: string]: GlobalBuilderOptions | undefined;
   };
   additional_public_assets?: _ListOfGlobs;
+  /**
+   * Triggers for the builders that have the option `run_only_if_triggered`. A builder runs if one of its triggers matches.
+   * https://github.com/dart-lang/build/blob/master/build_config/README.md#triggers
+   */
+  triggers?: {
+    [k: string]: string[] | undefined;
+  };
 }
 export interface BuildTarget {
   auto_apply_builders?: boolean;
@@ -77,6 +84,10 @@ export interface BuilderDefinition {
    * Whether the outputs should be stored in a hidden cache or in the source directory.
    */
   build_to?: 'cache' | 'source';
+  /**
+   * Whether this builder adds code to a library using `BuildStep.librarySourceSink`. Requires `build_to: source` and cannot be combined with `is_optional: true`.
+   */
+  adds_to_library?: boolean;
   defaults?: TargetBuilderConfigDefaults;
   target?: TheNameOfTheDartLibraryTargetThatContainsTheImport;
 }

@@ -6,6 +6,14 @@ export interface HttpsJsonSchemastoreOrgPartialMypyJson {
    */
   mypy_path?: string | string[];
   /**
+   * UNDOCUMENTED. Treat directories below these roots as packages even without __init__.py files. Provide a comma-separated string or an array of paths relative to the working directory.
+   */
+  package_root?: string | string[];
+  /**
+   * Use an experimental fast path for resolving imports when many directories share a top-level namespace.
+   */
+  fast_module_lookup?: boolean;
+  /**
    * A comma-separated list of paths which should be checked by mypy if none are given on the command line. Supports recursive file globbing using `glob`, where `*` (e.g. `*.py`) matches files in the current directory and `** /` (e.g. `** /*.py`) matches files in any directories below the current one. User home directory and environment variables will be expanded.
    */
   files?: string | string[];

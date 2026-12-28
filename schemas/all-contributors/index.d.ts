@@ -11,11 +11,13 @@ export type PointsToTheRepositoryHostname = string;
 export type ArrayOfFilesToUpdate = string[];
 export type SizeInPxOfTheUserSAvatar = number;
 export type AutoCommitBadgeWhenAddingContributors = boolean;
+export type YourOwnLodashTemplateToGenerateTheCommitMessage = string;
 export type CommitConvention = 'angular' | 'atom' | 'ember' | 'eslint' | 'jshint' | 'gitmoji' | 'none';
 export type MaximumNumberOfColumnsForTheContributorsTable = number;
 export type TrueSortAlphabeticallyFalseDisplayInOrderOfAddition = boolean;
 export type YourOwnLodashTemplateToGenerateTheBadge = string;
 export type YourOwnLodashTemplateToGenerateTheContributor = string;
+export type YourOwnLodashTemplateToGenerateTheTableAroundTheContributors = string;
 export type SymbolToUseForTheContributionType = string;
 export type DescriptionOfTheContributionType = string;
 export type LinkToUseForTheContributionType = string;
@@ -66,6 +68,7 @@ export type ArrayOfContributionsMadeByTheContributor = [
         | 'video'
       )
     | string
+    | ContributionTypeWithALinkToASpecificPage
   ),
   ...(
     | (
@@ -104,8 +107,11 @@ export type ArrayOfContributionsMadeByTheContributor = [
         | 'video'
       )
     | string
+    | ContributionTypeWithALinkToASpecificPage
   )[]
 ];
+export type ContributionType = string;
+export type URLOfTheContribution = string;
 export type ListOfContributorsForThisProject = {
   login: GithubUsernameOfTheContributor;
   name: NameOfTheContributor;
@@ -126,6 +132,7 @@ export interface AllContributorsConfigurationFile {
   files?: ArrayOfFilesToUpdate;
   imageSize?: SizeInPxOfTheUserSAvatar;
   commit?: AutoCommitBadgeWhenAddingContributors;
+  commitTemplate?: YourOwnLodashTemplateToGenerateTheCommitMessage;
   commitConvention?: CommitConvention;
   /**
    * UNDOCUMENTED: Sets Conventional Commits commit type to be used by the all contributors bot. See https://www.conventionalcommits.org.
@@ -135,6 +142,7 @@ export interface AllContributorsConfigurationFile {
   contributorsSortAlphabetically?: TrueSortAlphabeticallyFalseDisplayInOrderOfAddition;
   badgeTemplate?: YourOwnLodashTemplateToGenerateTheBadge;
   contributorTemplate?: YourOwnLodashTemplateToGenerateTheContributor;
+  wrapperTemplate?: YourOwnLodashTemplateToGenerateTheTableAroundTheContributors;
   types?: CustomSymbolsOrLinkTemplatesForContributionTypesCanOverrideTheDocumentedTypes;
   linkToUsage?: AddsAFooterWithLinkToUsage;
   skipCi?: MakesTheCIIgnoreTheCommit;
@@ -149,4 +157,9 @@ export interface CustomSymbolsOrLinkTemplatesForContributionTypesCanOverrideTheD
         [k: string]: unknown | undefined;
       }
     | undefined;
+}
+export interface ContributionTypeWithALinkToASpecificPage {
+  type: ContributionType;
+  url: URLOfTheContribution;
+  [k: string]: unknown | undefined;
 }

@@ -8085,6 +8085,14 @@ export type ProjectManager = {
   | {
       version: {
         path?: never;
+        source: 'env' | 'vcs';
+        [k: string]: unknown | undefined;
+      };
+      [k: string]: unknown | undefined;
+    }
+  | {
+      version: {
+        path?: string;
         source: string;
         [k: string]: unknown | undefined;
       };
@@ -8486,6 +8494,12 @@ export type ArrayOfPythonPackageIdentifiers = ValidPackageName[];
 export type FileDirectiveForDependencies = {
   [k: string]: unknown | undefined;
 } & FileDirective;
+/**
+ * UNDOCUMENTED. Try the named schemes in order and use the first one that returns a value.
+ *
+ * @minItems 1
+ */
+export type SchemeList = [string, ...string[]];
 /**
  * The scripts to run when the environment is activated
  */
@@ -9413,6 +9427,28 @@ export type PoetryAuthors = string[];
  * Items: Pattern that matches `Name <email>` like 'King Arthur' or 'Miss Islington &lt;miss-islington@python.org&gt;'.
  */
 export type PoetryMaintainers = string[];
+/**
+ * Globs for any files that need substitutions. To disable substitution, set this to an empty list.
+ * https://github.com/mtkennerly/poetry-dynamic-versioning#configuration
+ */
+export type SubstitutionFiles = string[];
+/**
+ * Regular expressions for the text to replace. Each regular expression must have two capture groups, which are any text to preserve before and after the replaced text.
+ * https://github.com/mtkennerly/poetry-dynamic-versioning#configuration
+ */
+export type SubstitutionPatterns = (
+  | string
+  | {
+      /**
+       * Regular expression
+       */
+      value: string;
+      /**
+       * How the version is inserted. `str` serializes the version as-is; `tuple` serializes `0.1.2.dev0+a.b` as `0, 1, 2, "dev0", "a.b"`.
+       */
+      mode?: 'str' | 'tuple';
+    }
+)[];
 /**
  * The default dev dependencies
  */
@@ -11824,6 +11860,7 @@ export interface ToolSpecificConfiguration {
   scheduled?: ScheduledJobs;
   workers?: BackgroundWorkers;
   inwards?: ArchitectureLinter;
+  isort?: ImportSorter;
   mypy?: StaticTypeChecker;
   ruff?: LinterAndFormatter;
   ty?: TypeChecker;
@@ -11834,9 +11871,11 @@ export interface ToolSpecificConfiguration {
   'scikit-build'?: BuildSystemGenerator;
   setuptools?: PackageManager;
   setuptools_scm?: VersionManager;
+  semantic_release?: ReleaseAutomation;
   pixi?: PackageManagerAndTaskRunner;
   poe?: TaskRunner;
   poetry?: PackageManager1;
+  'poetry-dynamic-versioning'?: DynamicVersioningPlugin;
   pdm?: PackageManager2;
   pyright?: StaticTypeChecker1;
   pytest?: TestingFramework;
@@ -11863,6 +11902,7 @@ export interface ToolSpecificConfiguration {
     | ScheduledJobs
     | BackgroundWorkers
     | ArchitectureLinter
+    | ImportSorter
     | StaticTypeChecker
     | LinterAndFormatter
     | TypeChecker
@@ -11873,9 +11913,11 @@ export interface ToolSpecificConfiguration {
     | BuildSystemGenerator
     | PackageManager
     | VersionManager
+    | ReleaseAutomation
     | PackageManagerAndTaskRunner
     | TaskRunner
     | PackageManager1
+    | DynamicVersioningPlugin
     | PackageManager2
     | StaticTypeChecker1
     | TestingFramework
@@ -13891,6 +13933,410 @@ export interface TemplateConstructOnlyIn {
   'allowed-in'?: AllowedIn;
 }
 /**
+ * A Python utility to sort imports.
+ */
+export interface ImportSorter {
+  py_version?: string | number;
+  /**
+   * A list, or a string separated by commas or newlines.
+   *
+   * This interface was referenced by `ImportSorter`'s JSON-Schema definition
+   * via the `patternProperty` "^known_".
+   */
+  force_to_top?: string | string[];
+  /**
+   * A list, or a string separated by commas or newlines.
+   *
+   * This interface was referenced by `ImportSorter`'s JSON-Schema definition
+   * via the `patternProperty` "^known_".
+   */
+  skip?: string | string[];
+  /**
+   * A list, or a string separated by commas or newlines.
+   *
+   * This interface was referenced by `ImportSorter`'s JSON-Schema definition
+   * via the `patternProperty` "^known_".
+   */
+  extend_skip?: string | string[];
+  /**
+   * A list, or a string separated by commas or newlines.
+   *
+   * This interface was referenced by `ImportSorter`'s JSON-Schema definition
+   * via the `patternProperty` "^known_".
+   */
+  skip_glob?: string | string[];
+  /**
+   * A list, or a string separated by commas or newlines.
+   *
+   * This interface was referenced by `ImportSorter`'s JSON-Schema definition
+   * via the `patternProperty` "^known_".
+   */
+  extend_skip_glob?: string | string[];
+  skip_gitignore?:
+    | boolean
+    | ('true' | 'false' | 'True' | 'False' | 'yes' | 'no' | 'y' | 'n' | 't' | 'f' | 'on' | 'off' | '1' | '0' | 1 | 0);
+  line_length?: number | string;
+  wrap_length?: number | string;
+  line_ending?: string;
+  /**
+   * A list, or a string separated by commas or newlines.
+   *
+   * This interface was referenced by `ImportSorter`'s JSON-Schema definition
+   * via the `patternProperty` "^known_".
+   */
+  sections?: string | string[];
+  no_sections?:
+    | boolean
+    | ('true' | 'false' | 'True' | 'False' | 'yes' | 'no' | 'y' | 'n' | 't' | 'f' | 'on' | 'off' | '1' | '0' | 1 | 0);
+  /**
+   * A list, or a string separated by commas or newlines.
+   *
+   * This interface was referenced by `ImportSorter`'s JSON-Schema definition
+   * via the `patternProperty` "^known_".
+   */
+  extra_standard_library?: string | string[];
+  multi_line_output?:
+    | number
+    | (
+        | 'GRID'
+        | 'VERTICAL'
+        | 'HANGING_INDENT'
+        | 'VERTICAL_HANGING_INDENT'
+        | 'VERTICAL_GRID'
+        | 'VERTICAL_GRID_GROUPED'
+        | 'VERTICAL_GRID_GROUPED_NO_COMMA'
+        | 'NOQA'
+        | 'VERTICAL_HANGING_INDENT_BRACKET'
+        | 'VERTICAL_PREFIX_FROM_MODULE_IMPORT'
+        | 'HANGING_INDENT_WITH_PARENTHESES'
+        | 'BACKSLASH_GRID'
+        | '0'
+        | '1'
+        | '2'
+        | '3'
+        | '4'
+        | '5'
+        | '6'
+        | '7'
+        | '8'
+        | '9'
+        | '10'
+        | '11'
+      );
+  /**
+   * A list, or a string separated by commas or newlines.
+   *
+   * This interface was referenced by `ImportSorter`'s JSON-Schema definition
+   * via the `patternProperty` "^known_".
+   */
+  forced_separate?: string | string[];
+  indent?: string | number;
+  comment_prefix?: string;
+  length_sort?:
+    | boolean
+    | ('true' | 'false' | 'True' | 'False' | 'yes' | 'no' | 'y' | 'n' | 't' | 'f' | 'on' | 'off' | '1' | '0' | 1 | 0);
+  length_sort_straight?:
+    | boolean
+    | ('true' | 'false' | 'True' | 'False' | 'yes' | 'no' | 'y' | 'n' | 't' | 'f' | 'on' | 'off' | '1' | '0' | 1 | 0);
+  /**
+   * A list, or a string separated by commas or newlines.
+   *
+   * This interface was referenced by `ImportSorter`'s JSON-Schema definition
+   * via the `patternProperty` "^known_".
+   */
+  length_sort_sections?: string | string[];
+  /**
+   * A list, or a string separated by commas or newlines.
+   *
+   * This interface was referenced by `ImportSorter`'s JSON-Schema definition
+   * via the `patternProperty` "^known_".
+   */
+  add_imports?: string | string[];
+  /**
+   * A list, or a string separated by commas or newlines.
+   *
+   * This interface was referenced by `ImportSorter`'s JSON-Schema definition
+   * via the `patternProperty` "^known_".
+   */
+  remove_imports?: string | string[];
+  append_only?:
+    | boolean
+    | ('true' | 'false' | 'True' | 'False' | 'yes' | 'no' | 'y' | 'n' | 't' | 'f' | 'on' | 'off' | '1' | '0' | 1 | 0);
+  reverse_relative?:
+    | boolean
+    | ('true' | 'false' | 'True' | 'False' | 'yes' | 'no' | 'y' | 'n' | 't' | 'f' | 'on' | 'off' | '1' | '0' | 1 | 0);
+  force_single_line?:
+    | boolean
+    | ('true' | 'false' | 'True' | 'False' | 'yes' | 'no' | 'y' | 'n' | 't' | 'f' | 'on' | 'off' | '1' | '0' | 1 | 0);
+  /**
+   * A list, or a string separated by commas or newlines.
+   *
+   * This interface was referenced by `ImportSorter`'s JSON-Schema definition
+   * via the `patternProperty` "^known_".
+   */
+  single_line_exclusions?: string | string[];
+  default_section?: string;
+  balanced_wrapping?:
+    | boolean
+    | ('true' | 'false' | 'True' | 'False' | 'yes' | 'no' | 'y' | 'n' | 't' | 'f' | 'on' | 'off' | '1' | '0' | 1 | 0);
+  use_parentheses?:
+    | boolean
+    | ('true' | 'false' | 'True' | 'False' | 'yes' | 'no' | 'y' | 'n' | 't' | 'f' | 'on' | 'off' | '1' | '0' | 1 | 0);
+  order_by_type?:
+    | boolean
+    | ('true' | 'false' | 'True' | 'False' | 'yes' | 'no' | 'y' | 'n' | 't' | 'f' | 'on' | 'off' | '1' | '0' | 1 | 0);
+  atomic?:
+    | boolean
+    | ('true' | 'false' | 'True' | 'False' | 'yes' | 'no' | 'y' | 'n' | 't' | 'f' | 'on' | 'off' | '1' | '0' | 1 | 0);
+  lines_before_imports?: number | string;
+  lines_after_imports?: number | string;
+  lines_between_sections?: number | string;
+  lines_between_types?: number | string;
+  combine_as_imports?:
+    | boolean
+    | ('true' | 'false' | 'True' | 'False' | 'yes' | 'no' | 'y' | 'n' | 't' | 'f' | 'on' | 'off' | '1' | '0' | 1 | 0);
+  combine_star?:
+    | boolean
+    | ('true' | 'false' | 'True' | 'False' | 'yes' | 'no' | 'y' | 'n' | 't' | 'f' | 'on' | 'off' | '1' | '0' | 1 | 0);
+  include_trailing_comma?:
+    | boolean
+    | ('true' | 'false' | 'True' | 'False' | 'yes' | 'no' | 'y' | 'n' | 't' | 'f' | 'on' | 'off' | '1' | '0' | 1 | 0);
+  from_first?:
+    | boolean
+    | ('true' | 'false' | 'True' | 'False' | 'yes' | 'no' | 'y' | 'n' | 't' | 'f' | 'on' | 'off' | '1' | '0' | 1 | 0);
+  verbose?:
+    | boolean
+    | ('true' | 'false' | 'True' | 'False' | 'yes' | 'no' | 'y' | 'n' | 't' | 'f' | 'on' | 'off' | '1' | '0' | 1 | 0);
+  quiet?:
+    | boolean
+    | ('true' | 'false' | 'True' | 'False' | 'yes' | 'no' | 'y' | 'n' | 't' | 'f' | 'on' | 'off' | '1' | '0' | 1 | 0);
+  force_adds?:
+    | boolean
+    | ('true' | 'false' | 'True' | 'False' | 'yes' | 'no' | 'y' | 'n' | 't' | 'f' | 'on' | 'off' | '1' | '0' | 1 | 0);
+  force_alphabetical_sort_within_sections?:
+    | boolean
+    | ('true' | 'false' | 'True' | 'False' | 'yes' | 'no' | 'y' | 'n' | 't' | 'f' | 'on' | 'off' | '1' | '0' | 1 | 0);
+  force_alphabetical_sort?:
+    | boolean
+    | ('true' | 'false' | 'True' | 'False' | 'yes' | 'no' | 'y' | 'n' | 't' | 'f' | 'on' | 'off' | '1' | '0' | 1 | 0);
+  force_grid_wrap?: number | boolean | string;
+  force_sort_within_sections?:
+    | boolean
+    | ('true' | 'false' | 'True' | 'False' | 'yes' | 'no' | 'y' | 'n' | 't' | 'f' | 'on' | 'off' | '1' | '0' | 1 | 0);
+  lexicographical?:
+    | boolean
+    | ('true' | 'false' | 'True' | 'False' | 'yes' | 'no' | 'y' | 'n' | 't' | 'f' | 'on' | 'off' | '1' | '0' | 1 | 0);
+  group_by_package?:
+    | boolean
+    | ('true' | 'false' | 'True' | 'False' | 'yes' | 'no' | 'y' | 'n' | 't' | 'f' | 'on' | 'off' | '1' | '0' | 1 | 0);
+  /**
+   * A list, or a string separated by commas or newlines.
+   *
+   * This interface was referenced by `ImportSorter`'s JSON-Schema definition
+   * via the `patternProperty` "^known_".
+   */
+  separate_packages?: string | string[];
+  ignore_whitespace?:
+    | boolean
+    | ('true' | 'false' | 'True' | 'False' | 'yes' | 'no' | 'y' | 'n' | 't' | 'f' | 'on' | 'off' | '1' | '0' | 1 | 0);
+  /**
+   * A list, or a string separated by commas or newlines.
+   *
+   * This interface was referenced by `ImportSorter`'s JSON-Schema definition
+   * via the `patternProperty` "^known_".
+   */
+  no_lines_before?: string | string[];
+  no_inline_sort?:
+    | boolean
+    | ('true' | 'false' | 'True' | 'False' | 'yes' | 'no' | 'y' | 'n' | 't' | 'f' | 'on' | 'off' | '1' | '0' | 1 | 0);
+  ignore_comments?:
+    | boolean
+    | ('true' | 'false' | 'True' | 'False' | 'yes' | 'no' | 'y' | 'n' | 't' | 'f' | 'on' | 'off' | '1' | '0' | 1 | 0);
+  case_sensitive?:
+    | boolean
+    | ('true' | 'false' | 'True' | 'False' | 'yes' | 'no' | 'y' | 'n' | 't' | 'f' | 'on' | 'off' | '1' | '0' | 1 | 0);
+  virtual_env?: string;
+  conda_env?: string;
+  ensure_newline_before_comments?:
+    | boolean
+    | ('true' | 'false' | 'True' | 'False' | 'yes' | 'no' | 'y' | 'n' | 't' | 'f' | 'on' | 'off' | '1' | '0' | 1 | 0);
+  directory?: string;
+  profile?: string;
+  honor_noqa?:
+    | boolean
+    | ('true' | 'false' | 'True' | 'False' | 'yes' | 'no' | 'y' | 'n' | 't' | 'f' | 'on' | 'off' | '1' | '0' | 1 | 0);
+  /**
+   * A list, or a string separated by commas or newlines.
+   *
+   * This interface was referenced by `ImportSorter`'s JSON-Schema definition
+   * via the `patternProperty` "^known_".
+   */
+  src_paths?: string | string[];
+  remove_redundant_aliases?:
+    | boolean
+    | ('true' | 'false' | 'True' | 'False' | 'yes' | 'no' | 'y' | 'n' | 't' | 'f' | 'on' | 'off' | '1' | '0' | 1 | 0);
+  float_to_top?:
+    | boolean
+    | ('true' | 'false' | 'True' | 'False' | 'yes' | 'no' | 'y' | 'n' | 't' | 'f' | 'on' | 'off' | '1' | '0' | 1 | 0);
+  filter_files?:
+    | boolean
+    | ('true' | 'false' | 'True' | 'False' | 'yes' | 'no' | 'y' | 'n' | 't' | 'f' | 'on' | 'off' | '1' | '0' | 1 | 0);
+  formatter?: string;
+  color_output?:
+    | boolean
+    | ('true' | 'false' | 'True' | 'False' | 'yes' | 'no' | 'y' | 'n' | 't' | 'f' | 'on' | 'off' | '1' | '0' | 1 | 0);
+  /**
+   * A list, or a string separated by commas or newlines.
+   *
+   * This interface was referenced by `ImportSorter`'s JSON-Schema definition
+   * via the `patternProperty` "^known_".
+   */
+  treat_comments_as_code?: string | string[];
+  treat_all_comments_as_code?:
+    | boolean
+    | ('true' | 'false' | 'True' | 'False' | 'yes' | 'no' | 'y' | 'n' | 't' | 'f' | 'on' | 'off' | '1' | '0' | 1 | 0);
+  /**
+   * A list, or a string separated by commas or newlines.
+   *
+   * This interface was referenced by `ImportSorter`'s JSON-Schema definition
+   * via the `patternProperty` "^known_".
+   */
+  supported_extensions?: string | string[];
+  /**
+   * A list, or a string separated by commas or newlines.
+   *
+   * This interface was referenced by `ImportSorter`'s JSON-Schema definition
+   * via the `patternProperty` "^known_".
+   */
+  blocked_extensions?: string | string[];
+  /**
+   * A list, or a string separated by commas or newlines.
+   *
+   * This interface was referenced by `ImportSorter`'s JSON-Schema definition
+   * via the `patternProperty` "^known_".
+   */
+  constants?: string | string[];
+  /**
+   * A list, or a string separated by commas or newlines.
+   *
+   * This interface was referenced by `ImportSorter`'s JSON-Schema definition
+   * via the `patternProperty` "^known_".
+   */
+  classes?: string | string[];
+  /**
+   * A list, or a string separated by commas or newlines.
+   *
+   * This interface was referenced by `ImportSorter`'s JSON-Schema definition
+   * via the `patternProperty` "^known_".
+   */
+  variables?: string | string[];
+  dedup_headings?:
+    | boolean
+    | ('true' | 'false' | 'True' | 'False' | 'yes' | 'no' | 'y' | 'n' | 't' | 'f' | 'on' | 'off' | '1' | '0' | 1 | 0);
+  only_sections?:
+    | boolean
+    | ('true' | 'false' | 'True' | 'False' | 'yes' | 'no' | 'y' | 'n' | 't' | 'f' | 'on' | 'off' | '1' | '0' | 1 | 0);
+  only_modified?:
+    | boolean
+    | ('true' | 'false' | 'True' | 'False' | 'yes' | 'no' | 'y' | 'n' | 't' | 'f' | 'on' | 'off' | '1' | '0' | 1 | 0);
+  combine_straight_imports?:
+    | boolean
+    | ('true' | 'false' | 'True' | 'False' | 'yes' | 'no' | 'y' | 'n' | 't' | 'f' | 'on' | 'off' | '1' | '0' | 1 | 0);
+  auto_identify_namespace_packages?:
+    | boolean
+    | ('true' | 'false' | 'True' | 'False' | 'yes' | 'no' | 'y' | 'n' | 't' | 'f' | 'on' | 'off' | '1' | '0' | 1 | 0);
+  /**
+   * A list, or a string separated by commas or newlines.
+   *
+   * This interface was referenced by `ImportSorter`'s JSON-Schema definition
+   * via the `patternProperty` "^known_".
+   */
+  namespace_packages?: string | string[];
+  follow_links?:
+    | boolean
+    | ('true' | 'false' | 'True' | 'False' | 'yes' | 'no' | 'y' | 'n' | 't' | 'f' | 'on' | 'off' | '1' | '0' | 1 | 0);
+  indented_import_headings?:
+    | boolean
+    | ('true' | 'false' | 'True' | 'False' | 'yes' | 'no' | 'y' | 'n' | 't' | 'f' | 'on' | 'off' | '1' | '0' | 1 | 0);
+  honor_case_in_force_sorted_sections?:
+    | boolean
+    | ('true' | 'false' | 'True' | 'False' | 'yes' | 'no' | 'y' | 'n' | 't' | 'f' | 'on' | 'off' | '1' | '0' | 1 | 0);
+  sort_relative_in_force_sorted_sections?:
+    | boolean
+    | ('true' | 'false' | 'True' | 'False' | 'yes' | 'no' | 'y' | 'n' | 't' | 'f' | 'on' | 'off' | '1' | '0' | 1 | 0);
+  overwrite_in_place?:
+    | boolean
+    | ('true' | 'false' | 'True' | 'False' | 'yes' | 'no' | 'y' | 'n' | 't' | 'f' | 'on' | 'off' | '1' | '0' | 1 | 0);
+  reverse_sort?:
+    | boolean
+    | ('true' | 'false' | 'True' | 'False' | 'yes' | 'no' | 'y' | 'n' | 't' | 'f' | 'on' | 'off' | '1' | '0' | 1 | 0);
+  star_first?:
+    | boolean
+    | ('true' | 'false' | 'True' | 'False' | 'yes' | 'no' | 'y' | 'n' | 't' | 'f' | 'on' | 'off' | '1' | '0' | 1 | 0);
+  format_error?: string;
+  format_success?: string;
+  sort_order?: string;
+  sort_reexports?:
+    | boolean
+    | ('true' | 'false' | 'True' | 'False' | 'yes' | 'no' | 'y' | 'n' | 't' | 'f' | 'on' | 'off' | '1' | '0' | 1 | 0);
+  split_on_trailing_comma?:
+    | boolean
+    | ('true' | 'false' | 'True' | 'False' | 'yes' | 'no' | 'y' | 'n' | 't' | 'f' | 'on' | 'off' | '1' | '0' | 1 | 0);
+  /**
+   * A list, or a string separated by commas or newlines.
+   *
+   * This interface was referenced by `ImportSorter`'s JSON-Schema definition
+   * via the `patternProperty` "^known_".
+   *
+   * This interface was referenced by `ImportSorter`'s JSON-Schema definition
+   * via the `patternProperty` "^import_(heading|footer)_".
+   */
+  [k: string]:
+    | string
+    | string[]
+    | number
+    | boolean
+    | 'true'
+    | 'false'
+    | 'True'
+    | 'False'
+    | 'yes'
+    | 'no'
+    | 'y'
+    | 'n'
+    | 't'
+    | 'f'
+    | 'on'
+    | 'off'
+    | '1'
+    | '0'
+    | 1
+    | 0
+    | 'GRID'
+    | 'VERTICAL'
+    | 'HANGING_INDENT'
+    | 'VERTICAL_HANGING_INDENT'
+    | 'VERTICAL_GRID'
+    | 'VERTICAL_GRID_GROUPED'
+    | 'VERTICAL_GRID_GROUPED_NO_COMMA'
+    | 'NOQA'
+    | 'VERTICAL_HANGING_INDENT_BRACKET'
+    | 'VERTICAL_PREFIX_FROM_MODULE_IMPORT'
+    | 'HANGING_INDENT_WITH_PARENTHESES'
+    | 'BACKSLASH_GRID'
+    | '2'
+    | '3'
+    | '4'
+    | '5'
+    | '6'
+    | '7'
+    | '8'
+    | '9'
+    | '10'
+    | '11'
+    | undefined;
+}
+/**
  * Optional static typing for Python.
  */
 export interface StaticTypeChecker {
@@ -13898,6 +14344,14 @@ export interface StaticTypeChecker {
    * Specifies the paths to use, after trying the paths from `MYPYPATH` environment variable. Useful if you'd like to keep stubs in your repo, along with the config file. Multiple paths are always separated with a `:` or `,` regardless of the platform. User home directory and environment variables will be expanded.
    */
   mypy_path?: string | string[];
+  /**
+   * UNDOCUMENTED. Treat directories below these roots as packages even without __init__.py files. Provide a comma-separated string or an array of paths relative to the working directory.
+   */
+  package_root?: string | string[];
+  /**
+   * Use an experimental fast path for resolving imports when many directories share a top-level namespace.
+   */
+  fast_module_lookup?: boolean;
   /**
    * A comma-separated list of paths which should be checked by mypy if none are given on the command line. Supports recursive file globbing using `glob`, where `*` (e.g. `*.py`) matches files in the current directory and `** /` (e.g. `** /*.py`) matches files in any directories below the current one. User home directory and environment variables will be expanded.
    */
@@ -76827,7 +77281,7 @@ export interface Target {
   packages?: Packages;
   'force-include'?: ForceInclude;
   'only-packages'?: OnlyPackages;
-  sources?: Sources2;
+  sources?: Sources1;
   'bypass-selection'?: BypassSelection;
   [k: string]: unknown | undefined;
 }
@@ -76848,12 +77302,6 @@ export interface BuildHook {
  * Whether to force include files
  */
 export interface ForceInclude {
-  [k: string]: string | undefined;
-}
-/**
- * Rewrite relative paths
- */
-export interface Sources2 {
   [k: string]: string | undefined;
 }
 /**
@@ -78149,13 +78597,13 @@ export interface VersionManager {
    */
   dist_name?: string;
   /**
-   * An entrypoint name; configures how the local version number is constructed.
+   * Scheme for generating the public version.
    */
-  version_scheme?: string;
+  version_scheme?: string | SchemeList;
   /**
-   * An entrypoint name; configures how the local component of the version is constructed.
+   * Scheme for generating the local version suffix.
    */
-  local_scheme?: string;
+  local_scheme?: string | SchemeList;
   /**
    * A path to a file that gets replaced with a file containing the current version. It is ideal for creating a `_version.py` file within the package, typically used to avoid using `importlib.metadata` (which adds some overhead). Only files with `.py` and `.txt` extensions have builtin templates, for other file types it is necessary to provide version_file_template.
    */
@@ -78257,6 +78705,330 @@ export interface VersionManager {
    * Qualified name of an optional class used to parse, verify and possibly normalize the version string. Its constructor should receive a single string argument, and its `str` should return the normalized version string to use.
    */
   version_cls?: string;
+}
+/**
+ * Automatic semantic versioning, changelog generation and publishing for Python projects.
+ */
+export interface ReleaseAutomation {
+  /**
+   * Create or update `major` and `major.minor` tags (and `major.minor.patch` when the version has build metadata) when creating a new version. Disabled for prerelease versions.
+   * https://python-semantic-release.readthedocs.io/en/latest/configuration/configuration.html#config-add-partial-tags
+   */
+  add_partial_tags?: boolean;
+  /**
+   * Whether versions may follow the `0.x.x` pattern. If false, the first possible version is `1.0.0` and `major_on_zero` is ignored.
+   * https://python-semantic-release.readthedocs.io/en/latest/configuration/configuration.html#config-allow-zero-version
+   */
+  allow_zero_version?: boolean;
+  /**
+   * Paths to additional assets to commit to the remote repository, in addition to any files modified by writing the new version.
+   * https://python-semantic-release.readthedocs.io/en/latest/configuration/configuration.html#config-assets
+   */
+  assets?: string[];
+  /**
+   * Groups of branches to release from, keyed by an arbitrary group name.
+   * https://python-semantic-release.readthedocs.io/en/latest/configuration/configuration.html#config-branches
+   */
+  branches?: {
+    [k: string]: BranchGroup | undefined;
+  };
+  /**
+   * Command to build the project during `semantic-release version`. It runs in the OS default shell with `NEW_VERSION` set to the next version.
+   * https://python-semantic-release.readthedocs.io/en/latest/configuration/configuration.html#config-build-command
+   */
+  build_command?: string;
+  /**
+   * Additional environment variables for `build_command`: `VAR_NAME` passes the variable through from the environment, `VAR_NAME=value` sets it.
+   * https://python-semantic-release.readthedocs.io/en/latest/configuration/configuration.html#config-build-command-env
+   */
+  build_command_env?: string[];
+  /**
+   * Changelog generation settings.
+   * https://python-semantic-release.readthedocs.io/en/latest/configuration/configuration.html#config-changelog
+   */
+  changelog?: {
+    /**
+     * DEPRECATED. Use `changelog.default_templates.changelog_file` instead.
+     * https://python-semantic-release.readthedocs.io/en/latest/configuration/configuration.html#config-changelog-changelog-file
+     */
+    changelog_file?: string;
+    /**
+     * Options for the default changelog templates included with Python Semantic Release.
+     * https://python-semantic-release.readthedocs.io/en/latest/configuration/configuration.html#config-changelog-default-templates
+     */
+    default_templates?: {
+      /**
+       * Name of the changelog file to create. Its extension selects the output format unless `output_format` is set.
+       * https://python-semantic-release.readthedocs.io/en/latest/configuration/configuration.html#config-changelog-default-templates-changelog-file
+       */
+      changelog_file?: string;
+      /**
+       * Replace the release notes of the first release with a generic message instead of the commit details.
+       * https://python-semantic-release.readthedocs.io/en/latest/configuration/configuration.html#config-changelog-default-templates-mask-initial-release
+       */
+      mask_initial_release?: boolean;
+      /**
+       * Output format of the default changelog template. Takes precedence over the extension of `changelog_file`.
+       * https://python-semantic-release.readthedocs.io/en/latest/configuration/configuration.html#config-changelog-default-templates-output-format
+       */
+      output_format?: 'md' | 'rst';
+    };
+    /**
+     * Options for the Jinja template environment used to render templates such as the changelog. Most options are passed directly to `jinja2.Environment`.
+     * https://python-semantic-release.readthedocs.io/en/latest/configuration/configuration.html#config-changelog-environment
+     */
+    environment?: {
+      /**
+       * Boolean, or a callable to import in `module:attr` form, passed to `jinja2.Environment` as `autoescape`.
+       * https://python-semantic-release.readthedocs.io/en/latest/configuration/configuration.html#config-changelog-environment-autoescape
+       */
+      autoescape?: boolean | string;
+      /**
+       * Passed to `jinja2.Environment`.
+       */
+      block_start_string?: string;
+      /**
+       * Passed to `jinja2.Environment`.
+       */
+      block_end_string?: string;
+      /**
+       * Passed to `jinja2.Environment`.
+       */
+      comment_start_string?: string;
+      /**
+       * Passed to `jinja2.Environment`.
+       */
+      comment_end_string?: string;
+      /**
+       * Passed to `jinja2.Environment`.
+       */
+      extensions?: string[];
+      /**
+       * Passed to `jinja2.Environment`.
+       */
+      keep_trailing_newline?: boolean;
+      /**
+       * Passed to `jinja2.Environment`.
+       */
+      line_comment_prefix?: string;
+      /**
+       * Passed to `jinja2.Environment`.
+       */
+      line_statement_prefix?: string;
+      /**
+       * Passed to `jinja2.Environment`.
+       */
+      lstrip_blocks?: boolean;
+      /**
+       * Passed to `jinja2.Environment`.
+       */
+      newline_sequence?: '\n' | '\r' | '\r\n';
+      /**
+       * Passed to `jinja2.Environment`.
+       */
+      trim_blocks?: boolean;
+      /**
+       * Passed to `jinja2.Environment`.
+       */
+      variable_start_string?: string;
+      /**
+       * Passed to `jinja2.Environment`.
+       */
+      variable_end_string?: string;
+    };
+    /**
+     * Regular expressions for commits to exclude from the changelog.
+     * https://python-semantic-release.readthedocs.io/en/latest/configuration/configuration.html#config-changelog-exclude-commit-patterns
+     */
+    exclude_commit_patterns?: string[];
+    /**
+     * String marking where new versions are inserted into the changelog file in `update` mode. Defaults to `<!-- version list -->` for Markdown and `..\n    version list` for reStructuredText.
+     * https://python-semantic-release.readthedocs.io/en/latest/configuration/configuration.html#config-changelog-insertion-flag
+     */
+    insertion_flag?: string;
+    /**
+     * `init` writes the changelog file from scratch; `update` inserts the new version at `insertion_flag`.
+     * https://python-semantic-release.readthedocs.io/en/latest/configuration/configuration.html#config-changelog-mode
+     */
+    mode?: 'init' | 'update';
+    /**
+     * Directory of custom templates. When it exists and is not empty, its files are rendered instead of the default changelog and release notes templates.
+     * https://python-semantic-release.readthedocs.io/en/latest/configuration/configuration.html#config-changelog-template-dir
+     */
+    template_dir?: string;
+  };
+  /**
+   * Author used in commits, in the format `name <email>`.
+   * https://python-semantic-release.readthedocs.io/en/latest/configuration/configuration.html#config-commit-author
+   */
+  commit_author?:
+    | string
+    | EnvironmentVariable
+    | {
+        /**
+         * Author name
+         */
+        name: string;
+        /**
+         * Author email
+         */
+        email: string;
+      };
+  /**
+   * Message of release commits. `{version}` is replaced with the version being released.
+   * https://python-semantic-release.readthedocs.io/en/latest/configuration/configuration.html#config-commit-message
+   */
+  commit_message?: string;
+  /**
+   * Commit parser to use: a built-in parser name, or a custom parser in `path/to/module_file.py:Class` or `module:Class` form.
+   * https://python-semantic-release.readthedocs.io/en/latest/configuration/configuration.html#config-commit-parser
+   */
+  commit_parser?: string;
+  /**
+   * Options passed directly to the commit parser selected by `commit_parser`.
+   * https://python-semantic-release.readthedocs.io/en/latest/configuration/configuration.html#config-commit-parser-options
+   */
+  commit_parser_options?: {
+    [k: string]: unknown | undefined;
+  };
+  /**
+   * Mask secrets in log output with their names instead of a generic placeholder.
+   * https://python-semantic-release.readthedocs.io/en/latest/configuration/configuration.html#config-logging-use-named-masks
+   */
+  logging_use_named_masks?: boolean;
+  /**
+   * If false, a breaking change on a `0.x.x` version bumps the minor version instead of releasing `1.0.0`. Ignored when `allow_zero_version` is false.
+   * https://python-semantic-release.readthedocs.io/en/latest/configuration/configuration.html#config-major-on-zero
+   */
+  major_on_zero?: boolean;
+  /**
+   * Bypass Git hooks when making the version commit.
+   * https://python-semantic-release.readthedocs.io/en/latest/configuration/configuration.html#config-no-git-verify
+   */
+  no_git_verify?: boolean;
+  /**
+   * Settings for `semantic-release publish`.
+   * https://python-semantic-release.readthedocs.io/en/latest/configuration/configuration.html#config-publish
+   */
+  publish?: {
+    /**
+     * Glob patterns of the distribution files to upload.
+     * https://python-semantic-release.readthedocs.io/en/latest/configuration/configuration.html#config-publish-dist-glob-patterns
+     */
+    dist_glob_patterns?: string[];
+    /**
+     * Upload the distribution files to the release on the remote VCS.
+     * https://python-semantic-release.readthedocs.io/en/latest/configuration/configuration.html#config-publish-upload-to-vcs-release
+     */
+    upload_to_vcs_release?: boolean;
+  };
+  /**
+   * Settings for the remote repository and its hosting service.
+   * https://python-semantic-release.readthedocs.io/en/latest/configuration/configuration.html#config-remote
+   */
+  remote?: {
+    /**
+     * Domain of the hosting service's API, if different than `domain` (for example `api.github.com`).
+     * https://python-semantic-release.readthedocs.io/en/latest/configuration/configuration.html#config-remote-api-domain
+     */
+    api_domain?: string | EnvironmentVariable;
+    /**
+     * Domain of the hosting service, for self-hosted instances.
+     * https://python-semantic-release.readthedocs.io/en/latest/configuration/configuration.html#config-remote-domain
+     */
+    domain?: string | EnvironmentVariable;
+    /**
+     * Ignore the token when pushing changes to the remote, for example when SSH keys are set up.
+     * https://python-semantic-release.readthedocs.io/en/latest/configuration/configuration.html#config-remote-ignore-token-for-push
+     */
+    ignore_token_for_push?: boolean;
+    /**
+     * Allow `http://` URLs for `url`, `domain` and `api_domain`.
+     * https://python-semantic-release.readthedocs.io/en/latest/configuration/configuration.html#config-remote-insecure
+     */
+    insecure?: boolean;
+    /**
+     * Name of the Git remote to push to.
+     * https://python-semantic-release.readthedocs.io/en/latest/configuration/configuration.html#config-remote-name
+     */
+    name?: string;
+    /**
+     * Token for the hosting service. Use `{ env = "..." }` rather than a plaintext token. Defaults to `GH_TOKEN`, `GITLAB_TOKEN`, `GITEA_TOKEN` or `BITBUCKET_TOKEN` depending on `type`.
+     * https://python-semantic-release.readthedocs.io/en/latest/configuration/configuration.html#config-remote-token
+     */
+    token?: string | EnvironmentVariable;
+    /**
+     * Hosting service of the remote repository.
+     * https://python-semantic-release.readthedocs.io/en/latest/configuration/configuration.html#config-remote-type
+     */
+    type?: 'bitbucket' | 'gitea' | 'github' | 'gitlab';
+    /**
+     * Remote location for `git push`, overriding the URL derived from the Git remote `name`.
+     * https://python-semantic-release.readthedocs.io/en/latest/configuration/configuration.html#config-remote-url
+     */
+    url?: string | EnvironmentVariable;
+  };
+  /**
+   * Path to the Git repository.
+   * https://python-semantic-release.readthedocs.io/en/latest/configuration/configuration.html#config-repo-dir
+   */
+  repo_dir?: string;
+  /**
+   * Add a `Signed-off-by` trailer to release commits.
+   * https://python-semantic-release.readthedocs.io/en/latest/configuration/configuration.html#config-signoff-commit
+   */
+  signoff_commit?: boolean;
+  /**
+   * Template for Git tag names, also used to parse existing tags into versions. Must include `{version}`.
+   * https://python-semantic-release.readthedocs.io/en/latest/configuration/configuration.html#config-tag-format
+   */
+  tag_format?: string;
+  /**
+   * TOML values to update with the new version, as `file:dotted.key` with an optional `:nf` (number format) or `:tf` (tag format) suffix.
+   * https://python-semantic-release.readthedocs.io/en/latest/configuration/configuration.html#config-version-toml
+   */
+  version_toml?: string[];
+  /**
+   * Variables to update with the new version, as `file:variable` with an optional `:nf` (number format) or `:tf` (tag format) suffix. A variable of `*` replaces the whole file.
+   * https://python-semantic-release.readthedocs.io/en/latest/configuration/configuration.html#config-version-variables
+   */
+  version_variables?: string[];
+}
+/**
+ * Release settings for the branches matched by `match`.
+ * https://python-semantic-release.readthedocs.io/en/latest/configuration/configuration.html#config-branches
+ */
+export interface BranchGroup {
+  /**
+   * Regular expression matching the branch names of this group. `*` matches every branch.
+   */
+  match?: string;
+  /**
+   * Token used in prerelease versions made from these branches
+   */
+  prerelease_token?: string;
+  /**
+   * Whether releases from these branches are prereleases
+   */
+  prerelease?: boolean;
+}
+/**
+ * Read the value from an environment variable.
+ * https://python-semantic-release.readthedocs.io/en/latest/configuration/configuration.html#config-environment-variables
+ */
+export interface EnvironmentVariable {
+  /**
+   * Environment variable to read the value from
+   */
+  env: string;
+  /**
+   * Fallback environment variable, read when `env` is not set
+   */
+  default_env?: string;
+  /**
+   * Value to use when the environment variable is not set. If omitted, the environment variable is required.
+   */
+  default?: string;
 }
 /**
  * A package manager and task runner.
@@ -81224,6 +81996,202 @@ export interface PoetryExtraScripts {
   extras?: string[];
 }
 /**
+ * Dynamic versioning plugin for Poetry, based on VCS tags.
+ */
+export interface DynamicVersioningPlugin {
+  /**
+   * Since the plugin has to be installed globally, this setting is an opt-in per project.
+   * https://github.com/mtkennerly/poetry-dynamic-versioning#configuration
+   */
+  enable?: boolean;
+  /**
+   * Version control system to check for a version.
+   * https://github.com/mtkennerly/poetry-dynamic-versioning#configuration
+   */
+  vcs?: 'any' | 'git' | 'mercurial' | 'darcs' | 'bazaar' | 'subversion' | 'fossil' | 'pijul';
+  /**
+   * If true, include the commit hash in the version, and also include a dirty flag if `dirty` is true. If unset, metadata will only be included if you are on a commit without a version tag. This is ignored when `format` or `format-jinja` is used.
+   * https://github.com/mtkennerly/poetry-dynamic-versioning#configuration
+   */
+  metadata?: boolean;
+  /**
+   * If true, include any tagged metadata discovered as the first part of the metadata segment. Has no effect when `metadata` is set to false. This is ignored when `format` or `format-jinja` is used.
+   * https://github.com/mtkennerly/poetry-dynamic-versioning#configuration
+   */
+  'tagged-metadata'?: boolean;
+  /**
+   * If true, include a dirty flag in the metadata, indicating whether there are any uncommitted changes. Has no effect when `metadata` is set to false. This is ignored when `format` or `format-jinja` is used.
+   * https://github.com/mtkennerly/poetry-dynamic-versioning#configuration
+   */
+  dirty?: boolean;
+  /**
+   * Regular expression used to find a tag representing a version, with a capture group named `base`. Without a `base` group, this is the name of a Dunamai preset such as `default` or `default-unprefixed`. When unset, Dunamai's default pattern is used.
+   * https://github.com/mtkennerly/poetry-dynamic-versioning#configuration
+   */
+  pattern?: string;
+  /**
+   * Inserted after the pattern's start anchor (`^`). For example, to match tags like `some-package-v1.2.3`, keep the default pattern and set the prefix to `some-package-`.
+   * https://github.com/mtkennerly/poetry-dynamic-versioning#configuration
+   */
+  'pattern-prefix'?: string;
+  /**
+   * Custom output format for the version, with substitutions such as `{base}`, `{stage}`, `{revision}`, `{distance}` and `{commit}`.
+   * https://github.com/mtkennerly/poetry-dynamic-versioning#configuration
+   */
+  format?: string;
+  /**
+   * Custom output format for the version, using a Jinja template. When this is set, `format` is ignored.
+   * https://github.com/mtkennerly/poetry-dynamic-versioning#configuration
+   */
+  'format-jinja'?: string;
+  /**
+   * Additional modules or items to import and make available to the `format-jinja` template.
+   * https://github.com/mtkennerly/poetry-dynamic-versioning#configuration
+   */
+  'format-jinja-imports'?: {
+    /**
+     * Module to import
+     */
+    module: string;
+    /**
+     * Item to import from the module
+     */
+    item?: string;
+  }[];
+  /**
+   * Preconfigured output format. If both `style` and `format` are set, the format is validated against the style's rules.
+   * https://github.com/mtkennerly/poetry-dynamic-versioning#configuration
+   */
+  style?: 'pep440' | 'semver' | 'pvp';
+  /**
+   * If true, only check the latest tag for a version, rather than looking through all the tags until a suitable one is found to match the `pattern`.
+   * https://github.com/mtkennerly/poetry-dynamic-versioning#configuration
+   */
+  'latest-tag'?: boolean;
+  /**
+   * If true, select the numerically highest version, even if it is not the chronologically latest tag.
+   * https://github.com/mtkennerly/poetry-dynamic-versioning#configuration
+   */
+  'highest-tag'?: boolean;
+  /**
+   * If enabled, increment the last part of the version `base` by 1, unless the `stage` is set, in which case increment the `revision` by 1 or set it to 2 if there was no `revision`. Does nothing when on a commit with a version tag.
+   * https://github.com/mtkennerly/poetry-dynamic-versioning#configuration
+   */
+  bump?:
+    | boolean
+    | {
+        /**
+         * If true, enable bumping.
+         */
+        enable?: boolean;
+        /**
+         * Position to increment in the base, following Python indexing rules: positive numbers count up from 0 on the left, negative numbers count down from -1 on the right.
+         */
+        index?: number;
+      };
+  /**
+   * Location of tags relative to the root. Only used for Subversion.
+   * https://github.com/mtkennerly/poetry-dynamic-versioning#configuration
+   */
+  'tag-dir'?: string;
+  /**
+   * Branch on which to find tags, if different than the current branch. Only used for Git.
+   * https://github.com/mtkennerly/poetry-dynamic-versioning#configuration
+   */
+  'tag-branch'?: string;
+  /**
+   * If true, get the full commit hash instead of the short form. Only used for Git and Mercurial.
+   * https://github.com/mtkennerly/poetry-dynamic-versioning#configuration
+   */
+  'full-commit'?: boolean;
+  /**
+   * Use this many characters from the start of the full commit hash.
+   * https://github.com/mtkennerly/poetry-dynamic-versioning#configuration
+   */
+  'commit-length'?: number;
+  /**
+   * Prefix added to the commit ID when serializing, for example `g` for Git commits.
+   * https://github.com/mtkennerly/poetry-dynamic-versioning#configuration
+   */
+  'commit-prefix'?: string;
+  /**
+   * If true, fail instead of falling back to 0.0.0 when there are no tags.
+   * https://github.com/mtkennerly/poetry-dynamic-versioning#configuration
+   */
+  strict?: boolean;
+  /**
+   * If true, automatically try to fix shallow repositories. Currently only supports Git, by running `git fetch --unshallow`.
+   * https://github.com/mtkennerly/poetry-dynamic-versioning#configuration
+   */
+  'fix-shallow-repository'?: boolean;
+  /**
+   * If true, ignore untracked files when determining whether the repository is dirty.
+   * https://github.com/mtkennerly/poetry-dynamic-versioning#configuration
+   */
+  'ignore-untracked'?: boolean;
+  /**
+   * When escaping, replace invalid characters with this substitution. By default, invalid characters are removed.
+   * https://github.com/mtkennerly/poetry-dynamic-versioning#configuration
+   */
+  'escape-with'?: string;
+  /**
+   * Insert the dynamic version into additional files other than just pyproject.toml. These changes are reverted when the plugin deactivates.
+   * https://github.com/mtkennerly/poetry-dynamic-versioning#configuration
+   */
+  substitution?: {
+    files?: SubstitutionFiles;
+    patterns?: SubstitutionPatterns;
+    /**
+     * Additional folders to check for substitutions.
+     * https://github.com/mtkennerly/poetry-dynamic-versioning#configuration
+     */
+    folders?: {
+      /**
+       * Path to the folder
+       */
+      path: string;
+      files?: SubstitutionFiles;
+      patterns?: SubstitutionPatterns;
+    }[];
+  };
+  /**
+   * Behavior for individual files. Each key is a path to a specific file (no globs) relative to the project root.
+   * https://github.com/mtkennerly/poetry-dynamic-versioning#configuration
+   */
+  files?: {
+    [k: string]:
+      | {
+          /**
+           * If true, do not revert any substitutions applied to this file.
+           */
+          'persistent-substitution'?: boolean;
+          /**
+           * File content to set before the substitution phase. The file is created or overwritten as necessary. Common leading whitespace is stripped from each line.
+           */
+          'initial-content'?: string;
+          /**
+           * Same as `initial-content`, but using Jinja formatting. If both options are set, this one takes priority.
+           */
+          'initial-content-jinja'?: string;
+        }
+      | undefined;
+  };
+  /**
+   * Read the version from a file instead of the VCS.
+   * https://github.com/mtkennerly/poetry-dynamic-versioning#configuration
+   */
+  'from-file'?: {
+    /**
+     * File to read the version from, relative to the location of pyproject.toml. By default, the entire content of the file is read, without leading and trailing whitespace.
+     */
+    source?: string;
+    /**
+     * Regular expression used to extract the version from the file. The first capture group must contain the version.
+     */
+    pattern?: string;
+  };
+}
+/**
  * A modern Python package manager with PEP 621 support.
  */
 export interface PackageManager2 {
@@ -81267,6 +82235,52 @@ export interface PackageManager2 {
        */
       [k: string]: string | undefined;
     };
+    /**
+     * Ignore package files uploaded after this date
+     */
+    'exclude-newer'?: string;
+    /**
+     * Values of `exclude-newer` for specific packages. `false` disables the cutoff for a package
+     */
+    'exclude-newer-override'?: {
+      [k: string]: string | false | undefined;
+    };
+    /**
+     * Whether to check if the lock file is up to date from its recorded inputs instead of a content hash
+     */
+    lock_inputs?: boolean;
+  };
+  /**
+   * Configuration of the lock file
+   */
+  lock?: {
+    /**
+     * Format of the lock file. Takes precedence over `pdm config lock.format`
+     */
+    format?: 'pdm' | 'pylock';
+    /**
+     * Environments to resolve and merge into the lock file
+     *
+     * Items: An environment to lock for
+     */
+    targets?: {
+      /**
+       * Platform specifier
+       */
+      platform?: string;
+      /**
+       * Python version specifier. Defaults to `requires-python` of the project
+       */
+      'requires-python'?: string;
+      /**
+       * Python implementation
+       */
+      implementation?: string;
+      /**
+       * Whether to lock for free-threaded Python
+       */
+      'gil-disabled'?: boolean;
+    }[];
   };
   /**
    * Default options applied to a PDM command
@@ -83146,6 +84160,10 @@ export interface PackageManager2 {
      */
     path?: string;
     /**
+     * Python regular expression whose first capture group contains the version (file source)
+     */
+    pattern?: string;
+    /**
      * Specify a default version to be used when building from a source tree where SCM is not available (since pdm-backend v2.2.0)
      */
     fallback_version?: string;
@@ -83251,6 +84269,15 @@ export interface PackageManager2 {
     [k: string]: unknown | undefined;
   }[];
   dockerize?: HttpsJsonSchemastoreOrgPartialPdmDockerizeJson;
+  /**
+   * Configuration of the workspace (experimental)
+   */
+  workspace?: {
+    /**
+     * Paths or glob patterns of the member projects, relative to the root project
+     */
+    members?: string[];
+  };
 }
 /**
  * Package source
@@ -83261,9 +84288,9 @@ export interface PackageSource {
    */
   name: string;
   /**
-   * HTTP url for the package source
+   * HTTP url for the package source. Can be left out if the index is in the global PDM configuration
    */
-  url: string;
+  url?: string;
   /**
    * Whether to verify certificates when using the package source
    */
@@ -83600,9 +84627,9 @@ export interface IniOptionsPytest {
    */
   faulthandler_exit_on_timeout?: ('true' | 'false') | boolean;
   /**
-   * Dumps the tracebacks of all threads if a test takes longer than X seconds to run (including fixture setup and teardown). Implemented using the faulthandler.dump_traceback_later() function, so all caveats there apply.
+   * Dumps the tracebacks of all threads if a test takes longer than the specified number of seconds (including fixture setup and teardown). Fractional seconds are supported.
    */
-  faulthandler_timeout?: string | number;
+  faulthandler_timeout?: number | string;
   /**
    * Sets a list of filters and actions that should be taken for matched warnings. By default all warnings emitted during the test session will be displayed in a summary at the end of the test session.
    */
@@ -83851,9 +84878,9 @@ export interface ConfigOptionsPytest {
    */
   faulthandler_exit_on_timeout?: boolean;
   /**
-   * Dumps the tracebacks of all threads if a test takes longer than X seconds to run (including fixture setup and teardown). Implemented using the faulthandler.dump_traceback_later() function, so all caveats there apply.
+   * Dumps the tracebacks of all threads if a test takes longer than the specified number of seconds (including fixture setup and teardown). Fractional seconds are supported.
    */
-  faulthandler_timeout?: number;
+  faulthandler_timeout?: number | string;
   /**
    * Sets a list of filters and actions that should be taken for matched warnings. By default all warnings emitted during the test session will be displayed in a summary at the end of the test session.
    */

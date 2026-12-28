@@ -53,7 +53,8 @@ export interface HttpsJsonSchemastoreOrgJestJson {
    * An object that configures minimum threshold enforcement for coverage results.
    */
   coverageThreshold?: {
-    [k: string]: unknown | undefined;
+    global?: CoverageThresholdValue;
+    [k: string]: CoverageThresholdValue | CoverageThresholdValue | undefined;
   };
   /**
    * Enable the use of a custom dependency extractor.
@@ -79,6 +80,47 @@ export interface HttpsJsonSchemastoreOrgJestJson {
    * Customize the behavior of fake timers.
    */
   fakeTimers?: {
+    /**
+     * If set to `true` all timers will be advanced automatically by 20 milliseconds every 20 milliseconds. A custom time delta may be provided by passing a number.
+     */
+    advanceTimers?: boolean | number;
+    /**
+     * List of names of APIs that should not be faked. The default is `[]`, meaning all APIs are faked.
+     */
+    doNotFake?: (
+      | 'Date'
+      | 'hrtime'
+      | 'nextTick'
+      | 'performance'
+      | 'queueMicrotask'
+      | 'requestAnimationFrame'
+      | 'cancelAnimationFrame'
+      | 'requestIdleCallback'
+      | 'cancelIdleCallback'
+      | 'setImmediate'
+      | 'clearImmediate'
+      | 'setInterval'
+      | 'clearInterval'
+      | 'setTimeout'
+      | 'clearTimeout'
+      | 'Temporal'
+    )[];
+    /**
+     * Whether fake timers should be enabled for all test files.
+     */
+    enableGlobally?: boolean;
+    /**
+     * Use the old fake timers implementation instead of one backed by `@sinonjs/fake-timers`.
+     */
+    legacyFakeTimers?: boolean;
+    /**
+     * Sets current system time to be used by fake timers, in milliseconds. The default is `Date.now()`.
+     */
+    now?: number;
+    /**
+     * Maximum number of recursive timers that will be run when calling `jest.runAllTimers()`.
+     */
+    timerLimit?: number;
     [k: string]: unknown | undefined;
   };
   /**
@@ -279,6 +321,61 @@ export interface HttpsJsonSchemastoreOrgJestJson {
    * Allows overriding specific snapshot formatting options documented in the `pretty-format readme`.
    */
   snapshotFormat?: {
+    /**
+     * Call `toJSON` method (if it exists) on objects.
+     */
+    callToJSON?: boolean;
+    /**
+     * Compare function used when sorting object keys. `null` keeps the original key order.
+     */
+    compareKeys?: null;
+    /**
+     * Escape special characters in regular expressions.
+     */
+    escapeRegex?: boolean;
+    /**
+     * Escape special characters in strings.
+     */
+    escapeString?: boolean;
+    /**
+     * Highlight syntax with colors in terminal (some plugins).
+     */
+    highlight?: boolean;
+    /**
+     * Spaces in each level of indentation.
+     */
+    indent?: number;
+    /**
+     * Print only this number of levels of nested objects.
+     */
+    maxDepth?: number;
+    /**
+     * Print only this number of elements in arrays, sets, and so on.
+     */
+    maxWidth?: number;
+    /**
+     * Minimize added space: no indentation nor line breaks.
+     */
+    min?: boolean;
+    /**
+     * Print the prototype for plain objects and arrays.
+     */
+    printBasicPrototype?: boolean;
+    /**
+     * Include or omit the name of a function.
+     */
+    printFunctionName?: boolean;
+    /**
+     * Colors to highlight syntax in terminal.
+     */
+    theme?: {
+      comment?: string;
+      content?: string;
+      prop?: string;
+      tag?: string;
+      value?: string;
+      [k: string]: unknown | undefined;
+    };
     [k: string]: unknown | undefined;
   };
   /**
@@ -382,5 +479,27 @@ export interface HttpsJsonSchemastoreOrgJestJson {
    * Whether to use worker threads for parallelization. Child processes are used by default.
    */
   workerThreads?: boolean;
+  [k: string]: unknown | undefined;
+}
+/**
+ * Thresholds applied to all files not matched by a glob or path key.
+ */
+export interface CoverageThresholdValue {
+  /**
+   * Threshold for branches. A positive number is the minimum percentage of coverage required; a negative number is the maximum number of uncovered branches allowed.
+   */
+  branches?: number;
+  /**
+   * Threshold for functions. A positive number is the minimum percentage of coverage required; a negative number is the maximum number of uncovered functions allowed.
+   */
+  functions?: number;
+  /**
+   * Threshold for lines. A positive number is the minimum percentage of coverage required; a negative number is the maximum number of uncovered lines allowed.
+   */
+  lines?: number;
+  /**
+   * Threshold for statements. A positive number is the minimum percentage of coverage required; a negative number is the maximum number of uncovered statements allowed.
+   */
+  statements?: number;
   [k: string]: unknown | undefined;
 }

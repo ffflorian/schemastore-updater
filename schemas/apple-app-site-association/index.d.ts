@@ -9,6 +9,14 @@ export type TeamIDAndAppID = string;
  */
 export type AppIDs = TeamIDAndAppID[];
 /**
+ * Whether pattern matching is case-sensitive
+ */
+export type CaseSensitive = boolean;
+/**
+ * Whether URLs are percent-encoded
+ */
+export type PercentEncoded = boolean;
+/**
  * Array of AppIDs
  *
  * @minItems 1
@@ -43,13 +51,17 @@ export type FragmentComponent = string;
  */
 export type QueryComponent =
   | {
-      [k: string]: unknown | undefined;
+      [k: string]: string | undefined;
     }
   | string;
 /**
  * Whether to exclude a specific match
  */
 export type ExclusionFlag = boolean;
+/**
+ * Text that the system ignores. Use it to note which URLs the pattern matches
+ */
+export type Comment = string;
 
 /**
  * Apple Universal Links Config Schema
@@ -57,7 +69,7 @@ export type ExclusionFlag = boolean;
 export interface AppleUniversalLinksConfig {
   webcredentials?: WebcredentialsConfig;
   appclips?: AppClipConfig;
-  applinks: UniversalinkConfigurations;
+  applinks?: UniversalinkConfigurations;
 }
 /**
  * Apple Webcredentials Config Schema
@@ -81,12 +93,22 @@ export interface UniversalinkConfigurations {
    * Always empty [] for UniversaLink, can be omitted in later versions
    */
   apps?: unknown[];
+  defaults?: PatternMatchingDefaults;
   /**
    * AppIDs's Universalink URI Matching Configuration
    *
    * @minItems 1
    */
   details: [AppIDSMatchingDetails, ...AppIDSMatchingDetails[]];
+  substitutionVariables?: SubstitutionVariables;
+}
+/**
+ * Default pattern matching settings. Defaults on a details entry override the ones on applinks, and settings on a component override both
+ */
+export interface PatternMatchingDefaults {
+  caseSensitive?: CaseSensitive;
+  percentEncoded?: PercentEncoded;
+  [k: string]: unknown | undefined;
 }
 /**
  * Details of specific AppIDs uri matching configuration
@@ -96,6 +118,7 @@ export interface AppIDSMatchingDetails {
   appID?: TeamIDAndAppID;
   paths?: Paths;
   components?: URIComponents;
+  defaults?: PatternMatchingDefaults;
 }
 /**
  * A component for uri matching
@@ -105,4 +128,13 @@ export interface AppIDComponent {
   '#'?: FragmentComponent;
   '?'?: QueryComponent;
   exclude?: ExclusionFlag;
+  comment?: Comment;
+  caseSensitive?: CaseSensitive;
+  percentEncoded?: PercentEncoded;
+}
+/**
+ * Custom substitution variables for pattern matching. Each key is a variable name you can use as $(name) in a pattern, and its value lists the strings it stands for
+ */
+export interface SubstitutionVariables {
+  [k: string]: string[] | undefined;
 }

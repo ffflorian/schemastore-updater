@@ -6,6 +6,10 @@ export type DevDependency = string;
  */
 export type DevDependencyGroup = DevDependency[];
 /**
+ * A UTC date, an RFC 3339 timestamp, or a duration before now in days, hours or weeks
+ */
+export type ExcludeNewer = string;
+/**
  * Options that can be applied to a PDM command
  */
 export type CommandOptions = string[];
@@ -144,6 +148,52 @@ export interface HttpsJsonSchemastoreOrgPartialPdmJson {
        */
       [k: string]: string | undefined;
     };
+    /**
+     * Ignore package files uploaded after this date
+     */
+    'exclude-newer'?: ExcludeNewer;
+    /**
+     * Values of `exclude-newer` for specific packages. `false` disables the cutoff for a package
+     */
+    'exclude-newer-override'?: {
+      [k: string]: ExcludeNewer | false | undefined;
+    };
+    /**
+     * Whether to check if the lock file is up to date from its recorded inputs instead of a content hash
+     */
+    lock_inputs?: boolean;
+  };
+  /**
+   * Configuration of the lock file
+   */
+  lock?: {
+    /**
+     * Format of the lock file. Takes precedence over `pdm config lock.format`
+     */
+    format?: 'pdm' | 'pylock';
+    /**
+     * Environments to resolve and merge into the lock file
+     *
+     * Items: An environment to lock for
+     */
+    targets?: {
+      /**
+       * Platform specifier
+       */
+      platform?: string;
+      /**
+       * Python version specifier. Defaults to `requires-python` of the project
+       */
+      'requires-python'?: string;
+      /**
+       * Python implementation
+       */
+      implementation?: string;
+      /**
+       * Whether to lock for free-threaded Python
+       */
+      'gil-disabled'?: boolean;
+    }[];
   };
   /**
    * Default options applied to a PDM command
@@ -231,6 +281,10 @@ export interface HttpsJsonSchemastoreOrgPartialPdmJson {
      * Path to python file to read version from (file source)
      */
     path?: string;
+    /**
+     * Python regular expression whose first capture group contains the version (file source)
+     */
+    pattern?: string;
     /**
      * Specify a default version to be used when building from a source tree where SCM is not available (since pdm-backend v2.2.0)
      */
@@ -337,6 +391,15 @@ export interface HttpsJsonSchemastoreOrgPartialPdmJson {
     [k: string]: unknown | undefined;
   }[];
   dockerize?: HttpsJsonSchemastoreOrgPartialPdmDockerizeJson;
+  /**
+   * Configuration of the workspace (experimental)
+   */
+  workspace?: {
+    /**
+     * Paths or glob patterns of the member projects, relative to the root project
+     */
+    members?: string[];
+  };
 }
 /**
  * Package source
@@ -347,9 +410,9 @@ export interface PackageSource {
    */
   name: string;
   /**
-   * HTTP url for the package source
+   * HTTP url for the package source. Can be left out if the index is in the global PDM configuration
    */
-  url: string;
+  url?: string;
   /**
    * Whether to verify certificates when using the package source
    */

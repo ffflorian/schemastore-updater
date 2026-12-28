@@ -235,7 +235,8 @@ export interface BuildOptions {
   /**
    * Compute Engine machine type on which to run the build.
    */
-  machineType?: 'E2_HIGHCPU_8' | 'E2_HIGHCPU_32' | 'E2_MEDIUM' | 'N1_HIGHCPU_8' | 'N1_HIGHCPU_32' | 'UNSPECIFIED';
+  machineType?:
+    'E2_HIGHCPU_8' | 'E2_HIGHCPU_32' | 'E2_MEDIUM' | 'N1_HIGHCPU_8' | 'N1_HIGHCPU_32' | 'E2_STANDARD_2' | 'UNSPECIFIED';
   /**
    * Global list of volumes to mount for ALL build steps. Each volume is created as an empty volume prior to starting the build process. Upon completion of the build, volumes and their contents are discarded. Global volume names and paths cannot conflict with the volumes defined a build step. Using a global volume in a build with only one step is not valid as it is indicative of a build request with an incorrect configuration.
    */
@@ -262,7 +263,7 @@ export interface BuildOptions {
   /**
    * Option to specify the logging mode, which determines where the logs are stored.
    */
-  logging?: 'LOGGING_UNSPECIFIED' | 'LEGACY' | 'GCS_ONLY' | 'CLOUD_LOGGING_ONLY' | 'NONE';
+  logging?: 'LOGGING_UNSPECIFIED' | 'LEGACY' | 'GCS_ONLY' | 'STACKDRIVER_ONLY' | 'CLOUD_LOGGING_ONLY' | 'NONE';
   /**
    * Configure Cloud Build to create a default logs bucket within your own project in the same region as your build.
    */
@@ -271,7 +272,7 @@ export interface BuildOptions {
   /**
    * Requested verifiability options.
    */
-  requestedVerifyOption?: 'NOT_VERIFIED' | 'VERIFIED';
+  requestedVerifyOption?: 'NOT_VERIFIED' | 'VERIFIED' | 'BEST_EFFORT';
   /**
    * Option to specify behavior when there is an error in the substitution checks.
    */
@@ -295,7 +296,7 @@ export interface BuildOptions {
   /**
    * Requested hash for SourceProvenance.
    */
-  sourceProvenanceHash?: ('NONE' | 'SHA256' | 'MD5')[];
+  sourceProvenanceHash?: ('NONE' | 'SHA256' | 'MD5' | 'GO_MODULE_H1' | 'SHA512' | 'DIRSUM_SHA256')[];
   /**
    * Enables the mapping of specified build log fields to LogEntry fields when the build log is sent to Cloud Logging.
    * https://cloud.google.com/build/docs/build-config-file-schema

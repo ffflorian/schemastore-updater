@@ -255,11 +255,31 @@ export interface PnpmWorkspaceSpecification {
     [k: string]: string | undefined;
   };
   /**
-   * A list of dependencies that are patched.
+   * A map of dependencies to patch files, or an object that configures patch rules and unused-patch handling.
    */
-  patchedDependencies?: {
-    [k: string]: string | undefined;
-  };
+  patchedDependencies?:
+    | {
+        [k: string]: string | undefined;
+      }
+    | {
+        /**
+         * How pnpm handles patches that match no installed package. error (the default) fails the install, warn reports it, ignore keeps the patch silently, and prune removes the patch entry and patch file.
+         */
+        unused?: 'error' | 'warn' | 'ignore' | 'prune';
+        /**
+         * Patch selectors and their patch files or per-patch settings.
+         */
+        rules?: {
+          [k: string]:
+            | string
+            | {
+                path?: string;
+                unused?: 'error' | 'warn' | 'ignore' | 'prune';
+                fixes?: string[];
+              }
+            | undefined;
+        };
+      };
   /**
    * When true, installation won't fail if some of the patches from the "patchedDependencies" field were not applied. (Previously named "allowNonAppliedPatches")
    */
@@ -274,7 +294,7 @@ export interface PnpmWorkspaceSpecification {
   ignorePatchFailures?: boolean;
   update?: {
     /**
-     * A list of dependency name patterns that pnpm update and pnpm outdated should skip.
+     * A list of package name patterns that pnpm update and pnpm outdated should skip. Patterns also apply to GitHub Actions checked with update.githubActions or pnpm update --include-github-actions, such as actions/checkout or actions/*. GitHub Actions support was added in pnpm v12.30.0.
      */
     ignoreDeps?: string[];
     /**
@@ -1313,9 +1333,9 @@ export interface PnpmWorkspaceSpecification {
     | PermissionRules
     | {
         /**
-         * How pnpm handles selectors in permissions or allowBuilds that match no dependency during a full workspace resolution. warn (the default) reports them; both warn and ignore keep the permissions for future installs.
+         * How pnpm handles selectors in permissions or allowBuilds that match no dependency during a full workspace resolution. warn (the default) reports them; ignore keeps the entries for future installs; prune removes unused permissions and allowBuilds entries.
          */
-        unused?: 'warn' | 'ignore';
+        unused?: 'warn' | 'ignore' | 'prune';
         rules?: PermissionRules;
       };
   /**

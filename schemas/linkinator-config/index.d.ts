@@ -18,9 +18,15 @@ export interface JSONSchemaForLinkinator {
    */
   skip?: string | string[];
   /**
-   * Return the data in CSV or JSON format.
+   * Output format, matched case-insensitively.
    */
-  format?: 'json' | 'text' | 'csv';
+  format?: (
+    | ('json' | 'text' | 'csv')
+    | {
+        [k: string]: unknown | undefined;
+      }
+  ) &
+    string;
   /**
    * If true, does not show links
    */
@@ -66,8 +72,46 @@ export interface JSONSchemaForLinkinator {
    */
   retryErrorsJitter?: number;
   /**
-   * Collection of objects that contain a search pattern, and replacement.
+   * Rewrite URLs before checking them.
    */
-  urlRewriteExpressions?: unknown[];
+  urlRewriteExpressions?: {
+    pattern: string;
+    replacement: string;
+    [k: string]: unknown | undefined;
+  }[];
+  /**
+   * User agent to send with each request.
+   */
+  userAgent?: string;
+  /**
+   * Additional HTTP headers in Name:value format.
+   */
+  header?: string[];
+  /**
+   * Follow redirects, warn when following them, or report them as broken links.
+   */
+  redirects?: 'allow' | 'warn' | 'error';
+  /**
+   * Choose how to handle links that use HTTP instead of HTTPS.
+   */
+  requireHttps?: 'off' | 'warn' | 'error';
+  /**
+   * Map HTTP status codes or patterns such as 4xx to actions. Exact matches take precedence.
+   */
+  statusCodes?: {
+    [k: string]: 'ok' | 'warn' | 'skip' | 'error' | undefined;
+  };
+  /**
+   * Override statusCodes entries using CODE:ACTION pairs, for example 403:warn.
+   */
+  statusCode?: string | string[];
+  /**
+   * Regular expression to match URLs before checking them.
+   */
+  urlRewriteSearch?: string;
+  /**
+   * Replacement for matches of urlRewriteSearch.
+   */
+  urlRewriteReplace?: string;
   [k: string]: unknown | undefined;
 }
