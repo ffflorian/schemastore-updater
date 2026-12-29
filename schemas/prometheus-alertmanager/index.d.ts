@@ -22,14 +22,22 @@ export type HttpsWwwSchemastoreOrgPrometheusAlertmanagerJson = {
     smtp_auth_password_file?: string;
     smtp_auth_identity?: string;
     smtp_auth_secret?: string;
+    smtp_auth_secret_file?: string;
     /**
      * The default SMTP TLS requirement
      */
     smtp_require_tls?: boolean;
     smtp_tls_config?: TlsConfig;
+    /**
+     * Force implicit TLS regardless of the SMTP port
+     */
+    smtp_force_implicit_tls?: boolean;
     jira_api_url?: string;
     slack_api_url?: string;
     slack_api_url_file?: string;
+    slack_app_token?: string;
+    slack_app_token_file?: string;
+    slack_app_url?: string;
     victorops_api_key?: string;
     victorops_api_key_file?: string;
     victorops_api_url?: string;
@@ -44,9 +52,20 @@ export type HttpsWwwSchemastoreOrgPrometheusAlertmanagerJson = {
     rocketchat_token_id_file?: string;
     wechat_api_url?: string;
     wechat_api_secret?: string;
+    wechat_api_secret_file?: string;
     wechat_api_corp_id?: string;
     telegram_api_url?: string;
+    /**
+     * The default Telegram bot token. It is mutually exclusive with `telegram_bot_token_file`
+     */
+    telegram_bot_token?: string;
+    /**
+     * Read the default Telegram bot token from a file. It is mutually exclusive with `telegram_bot_token`
+     */
+    telegram_bot_token_file?: string;
     webex_api_url?: string;
+    mattermost_webhook_url?: string;
+    mattermost_webhook_url_file?: string;
     http_config?: HttpConfig;
     resolve_timeout?: string;
   };
@@ -62,7 +81,57 @@ export type HttpsWwwSchemastoreOrgPrometheusAlertmanagerJson = {
    */
   mute_time_intervals?: TimeInterval[] | null;
   time_intervals?: TimeInterval[] | null;
+  tracing?: TracingConfig;
+  /**
+   * Captures significant Alertmanager events and ships them to one or more outputs. Requires `--enable-feature=event-recorder`
+   * https://prometheus.io/docs/alerting/latest/configuration/#event_recorder_config
+   */
+  event_recorder?: {
+    /**
+     * Outputs that write each event as a JSON line to a file
+     */
+    file_outputs?: {
+      /**
+       * Name used to identify this output in metrics and logs
+       */
+      name: string;
+      [k: string]: unknown | undefined;
+    }[];
+    /**
+     * Outputs that send events to an HTTP endpoint
+     */
+    webhook_outputs?: {
+      /**
+       * Name used to identify this output in metrics and logs
+       */
+      name: string;
+      [k: string]: unknown | undefined;
+    }[];
+    /**
+     * Outputs that produce events to a Kafka topic
+     */
+    kafka_outputs?: {
+      /**
+       * Name used to identify this output in metrics and logs
+       */
+      name: string;
+      [k: string]: unknown | undefined;
+    }[];
+    /**
+     * Outputs that write each event as a JSON line to stdout
+     */
+    stdout_outputs?: {
+      /**
+       * Name used to identify this output in metrics and logs
+       */
+      name: string;
+      [k: string]: unknown | undefined;
+    }[];
+  };
 } | null;
+/**
+ * A label name. Since Alertmanager 0.27 it can be any non-empty UTF-8 string
+ */
 export type Labelname = string;
 export type Labelvalue = string;
 export type Regex = string;
@@ -76,13 +145,25 @@ export type Matcher = string[];
  */
 export interface TlsConfig {
   /**
+   * Text of the CA certificate. It is mutually exclusive with `ca_file`
+   */
+  ca?: string;
+  /**
    * CA certificate to validate the server certificate with
    */
   ca_file?: string;
   /**
+   * Text of the client certificate. It is mutually exclusive with `cert_file`
+   */
+  cert?: string;
+  /**
    * Certificate file for client cert authentication to the server
    */
   cert_file?: string;
+  /**
+   * Text of the client key. It is mutually exclusive with `key_file`
+   */
+  key?: string;
   /**
    * Key files for client cert authentication to the server
    */
@@ -113,6 +194,7 @@ export interface HttpConfig {
    */
   basic_auth?: {
     username?: string;
+    username_file?: string;
     password?: string;
     password_file?: string;
   };
@@ -161,28 +243,7 @@ export interface HttpConfig {
    */
   follow_redirects?: boolean;
   tls_config?: TlsConfig;
-  /**
-   * Custom HTTP headers to be sent along with each request. Headers that are set by Prometheus itself can't be overwritten
-   */
-  http_headers?: {
-    [k: string]:
-      | {
-          /**
-           * Header values
-           */
-          values?: string[];
-          /**
-           * Headers values. Hidden in configuration page
-           */
-          secrets?: string[];
-          /**
-           * Files to read header values from
-           */
-          files?: string[];
-          [k: string]: unknown | undefined;
-        }
-      | undefined;
-  };
+  http_headers?: HttpHeaders;
 }
 /**
  * Optional OAuth 2.0 configuration. Cannot be used at the same time as basic_auth or authorization
@@ -228,6 +289,28 @@ export interface Oauth2 {
     [k: string]: string[] | undefined;
   };
 }
+/**
+ * Custom HTTP headers to be sent along with each request. Headers that are set by Prometheus itself can't be overwritten
+ */
+export interface HttpHeaders {
+  [k: string]:
+    | {
+        /**
+         * Header values
+         */
+        values?: string[];
+        /**
+         * Headers values. Hidden in configuration page
+         */
+        secrets?: string[];
+        /**
+         * Files to read header values from
+         */
+        files?: string[];
+        [k: string]: unknown | undefined;
+      }
+    | undefined;
+}
 export interface Route {
   receiver?: string;
   group_by?: ['...'] | Labelname[];
@@ -269,12 +352,24 @@ export interface Route {
    */
   active_time_intervals?: string[];
   routes?: Route[];
+  /**
+   * Labels that are attached to the route and made available to notification templates via the `routeLabels` template function. They are merged from parent to child routes and do not affect how alerts are grouped. The values may be templates
+   */
+  labels?: {
+    [k: string]: Labelvalue | undefined;
+  };
 }
 export interface Receiver {
   /**
    * The unique name of the receiver
    */
   name?: string;
+  /**
+   * Labels attached to this receiver for querying and filtering
+   */
+  labels?: {
+    [k: string]: Labelvalue | undefined;
+  };
   discord_configs?: {
     /**
      * Whether to notify about resolved alerts
@@ -300,6 +395,10 @@ export interface Receiver {
      * Message content template. Limited to 2000 characters
      */
     content?: string;
+    /**
+     * Embed color template. Renders to red, green, grey, yellow, orange, blue, purple or '#RRGGBB', ignoring case
+     */
+    color?: string;
     /**
      * Message username
      */
@@ -335,12 +434,17 @@ export interface Receiver {
     auth_password?: string;
     auth_password_file?: string;
     auth_secret?: string;
+    auth_secret_file?: string;
     auth_identity?: string;
     /**
      *  The SMTP TLS requirement. Note that Go does not support unencrypted connections to remote SMTP endpoints
      */
     require_tls?: boolean;
     tls_config?: TlsConfig;
+    /**
+     * Whether to force the use of implicit TLS (direct TLS connection). If not set, it is detected from the port
+     */
+    force_implicit_tls?: boolean;
     /**
      * The HTML body of the email notification
      */
@@ -355,6 +459,152 @@ export interface Receiver {
     headers?: {
       [k: string]: string | undefined;
     };
+    /**
+     * Email threading configuration
+     */
+    threading?: {
+      /**
+       * Whether to enable threading, which makes alert notifications in the same alert group show up in the same email thread
+       */
+      enabled?: boolean;
+      /**
+       * What granularity of the current date to thread by
+       */
+      thread_by_date?: 'daily' | 'none';
+    };
+  }[];
+  incidentio_configs?: {
+    /**
+     * Whether to notify about resolved alerts
+     */
+    send_resolved?: boolean;
+    /**
+     * The URL to send the incident.io alert to. url and url_file are mutually exclusive
+     */
+    url?: string;
+    /**
+     * The URL to send the incident.io alert to. url and url_file are mutually exclusive
+     */
+    url_file?: string;
+    /**
+     * The token used to authenticate with incident.io. alert_source_token and alert_source_token_file are mutually exclusive
+     */
+    alert_source_token?: string;
+    /**
+     * The token used to authenticate with incident.io. alert_source_token and alert_source_token_file are mutually exclusive
+     */
+    alert_source_token_file?: string;
+    /**
+     * The maximum number of alerts to be sent per incident.io message. 0 allows an unlimited number of alerts
+     */
+    max_alerts?: number;
+    /**
+     * The maximum time allowed to invoke incident.io. 0s does not impose a timeout
+     */
+    timeout?: string;
+    /**
+     * A set of arbitrary key/value pairs to include with alerts. The values may be templates
+     */
+    metadata?: {
+      [k: string]: string | undefined;
+    };
+    http_config?: HttpConfig;
+  }[];
+  mattermost_configs?: {
+    /**
+     * Whether to notify about resolved alerts
+     */
+    send_resolved?: boolean;
+    /**
+     * The Mattermost webhook URL. webhook_url and webhook_url_file are mutually exclusive
+     */
+    webhook_url?: string;
+    /**
+     * The Mattermost webhook URL. webhook_url and webhook_url_file are mutually exclusive
+     */
+    webhook_url_file?: string;
+    /**
+     * Overrides the channel the message posts in. Use the channel's name and not the display name, e.g. use town-square, not Town Square
+     */
+    channel?: string;
+    /**
+     * Overrides the username the message posts as
+     */
+    username?: string;
+    /**
+     * Overrides the profile picture the message posts with
+     */
+    icon_url?: string;
+    /**
+     * Overrides the profile picture and the icon_url parameter
+     */
+    icon_emoji?: string;
+    fallback?: string;
+    color?: string;
+    pretext?: string;
+    text?: string;
+    author_name?: string;
+    author_link?: string;
+    author_icon?: string;
+    title?: string;
+    title_link?: string;
+    fields?: {
+      title?: string;
+      value?: string;
+      short?: boolean;
+    }[];
+    thumb_url?: string;
+    footer?: string;
+    footer_icon?: string;
+    image_url?: string;
+    /**
+     * DEPRECATED. Use the top-level fields instead
+     */
+    attachments?: {
+      fallback?: string;
+      color?: string;
+      pretext?: string;
+      text?: string;
+      author_name?: string;
+      author_link?: string;
+      author_icon?: string;
+      title?: string;
+      title_link?: string;
+      fields?: {
+        title?: string;
+        value?: string;
+        short?: boolean;
+      }[];
+      thumb_url?: string;
+      footer?: string;
+      footer_icon?: string;
+      image_url?: string;
+    }[];
+    /**
+     * The type of the post
+     */
+    type?: string;
+    props?: {
+      /**
+       * Markdown text that is displayed in the side panel after a user selects the info icon next to the post
+       */
+      card?: string;
+    };
+    priority?: {
+      /**
+       * Adds a label to the message: urgent, important or standard
+       */
+      priority?: string;
+      /**
+       * Whether the message requires an acknowledgment from the users
+       */
+      requested_ack?: boolean;
+      /**
+       * Whether recipients receive a persistent notification every five minutes until they acknowledge the message
+       */
+      persistent_notifications?: boolean;
+    };
+    http_config?: HttpConfig;
   }[];
   msteams_configs?: {
     /**
@@ -416,17 +666,43 @@ export interface Receiver {
      */
     api_url?: string;
     /**
+     * The API type to use for search requests
+     */
+    api_type?: 'auto' | 'cloud' | 'datacenter';
+    /**
      * The project key where issues are created
      */
     project?: string;
     /**
      * Issue summary template
      */
-    summary?: string;
+    summary?:
+      | string
+      | {
+          /**
+           * Template for the issue summary
+           */
+          template?: string;
+          /**
+           * If set to false, the summary will not be updated when updating an existing issue
+           */
+          enable_update?: boolean;
+        };
     /**
      * Issue description template
      */
-    description?: string;
+    description?:
+      | string
+      | {
+          /**
+           * Template for the issue description
+           */
+          template?: string;
+          /**
+           * If set to false, the description will not be updated when updating an existing issue
+           */
+          enable_update?: boolean;
+        };
     /**
      * Labels to be added to the issue
      */
@@ -516,9 +792,9 @@ export interface Receiver {
      */
     note?: string;
     /**
-     * Priority level of alert
+     * Priority level of alert. Possible values are P1, P2, P3, P4, and P5, or a template that renders to one of them
      */
-    priority?: 'P1' | 'P2' | 'P3' | 'P4' | 'P5';
+    priority?: ('P1' | 'P2' | 'P3' | 'P4' | 'P5') | string;
     /**
      * Whether to update message and description of the alert in OpsGenie if it already exists. By default, the alert is never updated in OpsGenie, the new message only appears in activity log
      */
@@ -579,14 +855,14 @@ export interface Receiver {
      */
     source?: string;
     /**
-     * A set of arbitrary key/value pairs that provide further detail about the incident
+     * A set of arbitrary key/value pairs that provide further detail about the incident. Nested key/value pairs are accepted when using PagerDuty integration type `Events API v2`
      */
     details?: {
       firing?: string;
       resolved?: string;
       num_firing?: string;
       num_resolved?: string;
-      [k: string]: string | undefined;
+      [k: string]: unknown | undefined;
     };
     /**
      * Images to attach to the incident
@@ -616,6 +892,10 @@ export interface Receiver {
      */
     class?: string;
     http_config?: HttpConfig;
+    /**
+     * The maximum time to wait for a PagerDuty request to complete, before failing the request and allowing it to be retried. The default value of 0s indicates that no timeout should be applied. NOTE: This will have no effect if set higher than the group_interval
+     */
+    timeout?: string;
   }[];
   pushover_configs?: {
     /**
@@ -651,6 +931,10 @@ export interface Receiver {
      */
     url?: string;
     /**
+     * A title for the supplementary URL
+     */
+    url_title?: string;
+    /**
      * Optional device to send notification to, see https://pushover.net/api#device
      */
     device?: string;
@@ -674,6 +958,14 @@ export interface Receiver {
      * Optional time to live (TTL) to use for notification, see https://pushover.net/api#ttl
      */
     ttl?: string;
+    /**
+     * Whether to format the message as HTML, see https://pushover.net/api#html. html and monospace are mutually exclusive
+     */
+    html?: boolean;
+    /**
+     * Whether to format the message as monospace, see https://pushover.net/api#html. html and monospace are mutually exclusive
+     */
+    monospace?: boolean;
     http_config?: HttpConfig;
   }[];
   rocketchat_configs?: {
@@ -702,6 +994,10 @@ export interface Receiver {
     color?: string;
     emoji?: string;
     icon_url?: string;
+    /**
+     * Top-level message text, shown above the attachment and used in desktop and push notifications
+     */
+    message_text?: string;
     text?: string;
     title?: string;
     title_link?: string;
@@ -712,7 +1008,7 @@ export interface Receiver {
     }[];
     image_url?: string;
     thumb_url?: string;
-    link_names?: string;
+    link_names?: boolean;
     short_fields?: boolean;
     actions?: {
       /**
@@ -723,6 +1019,7 @@ export interface Receiver {
       url?: string;
       msg?: string;
     }[];
+    http_config?: HttpConfig;
   }[];
   slack_configs?: {
     /**
@@ -731,10 +1028,26 @@ export interface Receiver {
     send_resolved?: boolean;
     api_url?: string;
     api_url_file?: string;
+    /**
+     * Slack App token for OAuth authentication. Mutually exclusive with api_url and api_url_file
+     */
+    app_token?: string;
+    /**
+     * Slack App token for OAuth authentication. Mutually exclusive with api_url and api_url_file
+     */
+    app_token_file?: string;
+    /**
+     * The Slack App URL. Required when using app_token authentication
+     */
+    app_url?: string;
     channel?: string;
     icon_emoji?: string;
     icon_url?: string;
     link_names?: boolean;
+    /**
+     * The text content of the Slack message, sent as the top-level `text` field
+     */
+    message_text?: string;
     username?: string;
     actions?: {
       text: string;
@@ -768,6 +1081,18 @@ export interface Receiver {
     image_url?: string;
     thumb_url?: string;
     http_config?: HttpConfig;
+    /**
+     * The maximum time to wait for a Slack request to complete, before failing the request and allowing it to be retried. The default value of 0s indicates that no timeout should be applied. NOTE: This will have no effect if set higher than the group_interval
+     */
+    timeout?: string;
+    /**
+     * Update existing Slack messages instead of creating new ones on alert state change. Webhook URLs do not support updates
+     */
+    update_message?: boolean;
+    /**
+     * Post subsequent notifications for an alert group as replies in the thread of the initial message. Webhook URLs do not support threads
+     */
+    post_updates_to_thread?: boolean;
   }[];
   sns_configs?: {
     /**
@@ -799,6 +1124,10 @@ export interface Receiver {
        * AWS Role ARN, an alternative to using AWS API keys
        */
       role_arn?: string;
+      /**
+       * AWS External ID used when assuming a role. Can only be used with role_arn
+       */
+      external_id?: string;
     };
     /**
      * SNS topic ARN, i.e. arn:aws:sns:us-east-2:698519295917:My-Topic. If you don't specify this value, you must specify a value for the phone_number or target_arn. If you are using a FIFO SNS topic you should set a message group interval longer than 5 minutes to prevent messages with the same group key being deduplicated by the SNS default deduplication window
@@ -824,6 +1153,10 @@ export interface Receiver {
       [k: string]: string | undefined;
     };
     http_config?: HttpConfig;
+    /**
+     * Whether to use the HTTP client of the AWS SDK. Most `http_config` options are ignored then
+     */
+    use_aws_http_client?: boolean;
   }[];
   telegram_configs?: {
     /**
@@ -847,6 +1180,10 @@ export interface Receiver {
      */
     chat_id?: number;
     /**
+     * Read the chat ID from a file. It is mutually exclusive with `chat_id`
+     */
+    chat_id_file?: string;
+    /**
      * Optional ID of the message thread where to send the messages
      */
     message_thread_id?: number;
@@ -863,6 +1200,10 @@ export interface Receiver {
      */
     parse_mode?: 'MarkdownV2' | 'Markdown' | 'HTML' | '';
     http_config?: HttpConfig;
+    /**
+     * The maximum time to wait for a Telegram request to complete, before failing the request and allowing it to be retried. The default value of 0s indicates that no timeout should be applied. NOTE: This will have no effect if set higher than the group_interval
+     */
+    timeout?: string;
   }[];
   victorops_configs?: {
     /**
@@ -901,6 +1242,12 @@ export interface Receiver {
      * The monitoring tool the state message is from
      */
     monitoring_tool?: string;
+    /**
+     * Custom fields sent with the notification
+     */
+    custom_fields?: {
+      [k: string]: string | undefined;
+    };
     http_config?: HttpConfig;
   }[];
   webex_configs?: {
@@ -944,6 +1291,12 @@ export interface Receiver {
      * The maximum time to wait for a webhook request to complete, before failing the request and allowing it to be retried. The default value of 0s indicates that no timeout should be applied. NOTE: This will have no effect if set higher than the group_interval.
      */
     timeout?: string;
+    /**
+     * Custom payload to be sent to the webhook endpoint. The strings in it are templates
+     */
+    payload?: {
+      [k: string]: unknown | undefined;
+    };
   }[];
   wechat_configs?: {
     /**
@@ -954,6 +1307,10 @@ export interface Receiver {
      * The API key to use when talking to the WeChat API
      */
     api_secret?: string;
+    /**
+     * Read the API key to use when talking to the WeChat API from a file
+     */
+    api_secret_file?: string;
     /**
      * The WeChat API URL
      */
@@ -968,9 +1325,14 @@ export interface Receiver {
     to_user?: string;
     to_party?: string;
     to_tag?: string;
+    http_config?: HttpConfig;
   }[];
 }
 export interface InhibitRule {
+  /**
+   * The name of the inhibition rule
+   */
+  name?: string;
   /**
    * DEPRECATED. Matchers that have to be fulfilled in the alerts to be muted. Use target_matchers
    */
@@ -1016,4 +1378,35 @@ export interface TimeIntervalSpec {
   months?: string[];
   years?: string[];
   location?: string;
+}
+/**
+ * Configures distributed tracing for Alertmanager
+ */
+export interface TracingConfig {
+  /**
+   * The tracing client type
+   */
+  client_type?: 'http' | 'grpc';
+  /**
+   * The tracing endpoint
+   */
+  endpoint: string;
+  /**
+   * The sampling fraction
+   */
+  sampling_fraction?: number;
+  /**
+   * Whether to disable TLS
+   */
+  insecure?: boolean;
+  tls_config?: TlsConfig;
+  headers?: HttpHeaders;
+  /**
+   * The tracing compression
+   */
+  compression?: 'gzip' | '';
+  /**
+   * The tracing timeout
+   */
+  timeout?: string;
 }

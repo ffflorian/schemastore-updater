@@ -89,7 +89,7 @@ export interface SiteLogo {
   /**
    * Logo URL copied into preview-data. Use a safe single-slash root-relative media path or a credential-free HTTP(S) URL with a path. Bare and dot-relative paths are not supported.
    */
-  src: AbsoluteWebUrl | string;
+  src: (AbsoluteWebUrl | string) & string;
   /**
    * Optional logo alternative text. Themes may fall back to site.title when omitted.
    */

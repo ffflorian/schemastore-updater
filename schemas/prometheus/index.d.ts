@@ -25,10 +25,7 @@ export type Prometheus = {
      * File to which PromQL queries are logged. Reloading the configuration will reopen the file.
      */
     query_log_file?: string | null;
-    /**
-     * An uncompressed response body larger than this many bytes will cause the scrape to fail. 0 means no limit. Example: 100MB.
-     */
-    body_size_limit?: string | null;
+    body_size_limit?: BodySizeLimit;
     /**
      * Per-scrape limit on number of scraped samples that will be accepted. If more than this number of samples are present after metric relabelling the entire scrape will be treated as failed. 0 means no limit.
      */
@@ -138,6 +135,15 @@ export type Prometheus = {
          */
         url: string;
         /**
+         * Protobuf message to use when writing to the remote write endpoint.
+         * https://prometheus.io/docs/specs/prw/remote_write_spec_2_0/
+         */
+        protobuf_message?: 'prometheus.WriteRequest' | 'io.prometheus.write.v2.Request' | null;
+        /**
+         * Remote-Write 2.0 mode to use when `protobuf_message` is `io.prometheus.write.v2.Request`. This is an experimental feature.
+         */
+        mode?: 'none' | 'stateless' | 'stateless-st' | null;
+        /**
          * Timeout for requests to the remote write endpoint.
          */
         remote_timeout?: string | null;
@@ -156,6 +162,18 @@ export type Prometheus = {
          * Enables sending of exemplars over remote write. Note that exemplar storage itself must be enabled for exemplars to be scraped in the first place.
          */
         send_exemplars?: boolean | null;
+        /**
+         * Enables sending of native histograms, also known as sparse histograms, over remote write.
+         */
+        send_native_histograms?: boolean | null;
+        /**
+         * Converts native histograms with custom buckets (NHCB) to classic histograms after applying `write_relabel_configs`. This is an experimental feature.
+         */
+        convert_nhcb_to_classic?: boolean | null;
+        /**
+         * When enabled, remote write resolves the URL host name via DNS, chooses one of the IP addresses at random, and connects to it. This is an experimental feature.
+         */
+        round_robin_dns?: boolean | null;
         basic_auth?: BasicAuth;
         authorization?: Authorization;
         sigv4?: Sigv4;
@@ -170,9 +188,23 @@ export type Prometheus = {
          */
         proxy_url?: string | null;
         /**
+         * Comma-separated list of IPs, CIDR ranges and domain names that should be excluded from proxying. IP and domain names can contain port numbers.
+         */
+        no_proxy?: string | null;
+        /**
+         * Use the proxy URL indicated by environment variables (HTTP_PROXY, HTTPS_PROXY, NO_PROXY, and their lowercase versions).
+         */
+        proxy_from_environment?: boolean | null;
+        proxy_connect_header?: ProxyConnectHeader;
+        /**
          * Configure whether HTTP requests follow HTTP 3xx redirects.
          */
         follow_redirects?: boolean | null;
+        /**
+         * Whether to enable HTTP2.
+         */
+        enable_http2?: boolean | null;
+        http_headers?: HttpHeaders;
         /**
          * Configures the queue used to write to remote storage.
          */
@@ -213,6 +245,10 @@ export type Prometheus = {
            * If set, any sample that is older than sample_age_limit will not be sent to the remote storage.
            */
           sample_age_limit?: string | null;
+          /**
+           * Label names used to assign series to shards instead of hashing by internal series reference ID. This is an experimental feature.
+           */
+          shard_by_labels?: string[] | null;
         } | null;
         /**
          * Configures the sending of series metadata to remote storage.
@@ -261,6 +297,10 @@ export type Prometheus = {
          * Whether reads should be made for queries for time ranges that the local storage should have complete data for.
          */
         read_recent?: boolean | null;
+        /**
+         * Whether to use the external labels as selectors for the remote read endpoint.
+         */
+        filter_external_labels?: boolean | null;
         basic_auth?: BasicAuth;
         authorization?: Authorization;
         oauth2?: Oauth2;
@@ -272,9 +312,23 @@ export type Prometheus = {
          */
         proxy_url?: string | null;
         /**
+         * Comma-separated list of IPs, CIDR ranges and domain names that should be excluded from proxying. IP and domain names can contain port numbers.
+         */
+        no_proxy?: string | null;
+        /**
+         * Use the proxy URL indicated by environment variables (HTTP_PROXY, HTTPS_PROXY, NO_PROXY, and their lowercase versions).
+         */
+        proxy_from_environment?: boolean | null;
+        proxy_connect_header?: ProxyConnectHeader;
+        /**
          * Configure whether HTTP requests follow HTTP 3xx redirects.
          */
         follow_redirects?: boolean | null;
+        /**
+         * Whether to enable HTTP2.
+         */
+        enable_http2?: boolean | null;
+        http_headers?: HttpHeaders;
       })[]
     | null;
   /**
@@ -299,9 +353,47 @@ export type Prometheus = {
          */
         scrape_timeout?: string | null;
         /**
+         * The protocols to negotiate during a scrape with the client, in order of preference. Supported values are case sensitive.
+         * https://prometheus.io/docs/prometheus/latest/configuration/configuration/#configuration-file
+         *
+         * @minItems 1
+         */
+        scrape_protocols?:
+          | [
+              (
+                | 'PrometheusProto'
+                | 'OpenMetricsText0.0.1'
+                | 'OpenMetricsText1.0.0'
+                | 'OpenMetricsText2.0.0'
+                | 'PrometheusText0.0.4'
+                | 'PrometheusText1.0.0'
+              ),
+              ...(
+                | 'PrometheusProto'
+                | 'OpenMetricsText0.0.1'
+                | 'OpenMetricsText1.0.0'
+                | 'OpenMetricsText2.0.0'
+                | 'PrometheusText0.0.4'
+                | 'PrometheusText1.0.0'
+              )[]
+            ]
+          | null;
+        /**
          * Controls whether to scrape a target's native histograms.
          */
         scrape_native_histograms?: boolean | null;
+        /**
+         * Specifies whether to additionally scrape the classic parts of a histogram, even if it is also exposed with native parts or it is converted into a native histogram with custom buckets.
+         */
+        always_scrape_classic_histograms?: boolean | null;
+        /**
+         * Specifies whether to convert scraped classic histograms into native histograms with custom buckets.
+         */
+        convert_classic_histograms_to_nhcb?: boolean | null;
+        /**
+         * When enabled, Prometheus stores additional time series for this scrape job: scrape_timeout_seconds, scrape_sample_limit, and scrape_body_size_bytes. If not set, the global setting is used.
+         */
+        extra_scrape_metrics?: boolean | null;
         /**
          * Fallback protocol to use if a scrape returns blank, unparsable, or otherwise invalid Content-Type.
          */
@@ -327,6 +419,10 @@ export type Prometheus = {
          */
         honor_timestamps?: boolean | null;
         /**
+         * Controls whether Prometheus tracks staleness of the metrics that have explicit timestamps present in scraped data.
+         */
+        track_timestamps_staleness?: boolean | null;
+        /**
          * Configures the protocol scheme used for requests.
          */
         scheme?: 'http' | 'https' | null;
@@ -336,6 +432,14 @@ export type Prometheus = {
         params?: {
           [k: string]: string[] | undefined;
         } | null;
+        /**
+         * Whether to request a compressed response from the scraped target.
+         */
+        enable_compression?: boolean | null;
+        /**
+         * File to which scrape failures are logged. Reloading the configuration will reopen the file.
+         */
+        scrape_failure_log_file?: string | null;
         basic_auth?: BasicAuth;
         authorization?: Authorization;
         oauth2?: Oauth2;
@@ -345,11 +449,25 @@ export type Prometheus = {
          * Configure whether scrape requests follow HTTP 3xx redirects.
          */
         follow_redirects?: boolean | null;
+        /**
+         * Whether to enable HTTP2.
+         */
+        enable_http2?: boolean | null;
+        http_headers?: HttpHeaders;
         tls_config?: TlsConfig;
         /**
          * Optional proxy URL.
          */
         proxy_url?: string | null;
+        /**
+         * Comma-separated list of IPs, CIDR ranges and domain names that should be excluded from proxying. IP and domain names can contain port numbers.
+         */
+        no_proxy?: string | null;
+        /**
+         * Use the proxy URL indicated by environment variables (HTTP_PROXY, HTTPS_PROXY, NO_PROXY, and their lowercase versions).
+         */
+        proxy_from_environment?: boolean | null;
+        proxy_connect_header?: ProxyConnectHeader;
         azure_sd_configs?: AzureSdConfigs;
         consul_sd_configs?: ConsulSdConfigs;
         digitalocean_sd_configs?: DigitaloceanSdConfigs;
@@ -377,10 +495,7 @@ export type Prometheus = {
         static_configs?: StaticConfigs;
         relabel_configs?: RelabelConfigs;
         metric_relabel_configs?: RelabelConfigs;
-        /**
-         * An uncompressed response body larger than this many bytes will cause the scrape to fail. 0 means no limit. Example: 100MB.
-         */
-        body_size_limit?: string | null;
+        body_size_limit?: BodySizeLimit;
         /**
          * Per-scrape limit on number of scraped samples that will be accepted. If more than this number of samples are present after metric relabelling the entire scrape will be treated as failed. 0 means no limit.
          */
@@ -401,6 +516,26 @@ export type Prometheus = {
          * Per-scrape config limit on number of unique targets that will be accepted. If more than this number of targets are present after target relabeling, Prometheus will mark the targets as failed without scraping them. 0 means no limit.
          */
         target_limit?: number | null;
+        /**
+         * Limit per scrape config on the number of targets dropped by relabeling that will be kept in memory. 0 means no limit.
+         */
+        keep_dropped_targets?: number | null;
+        /**
+         * Specifies the validation scheme for metric and label names. Either blank or "utf8" for full UTF-8 support, or "legacy" for letters, numbers, colons, and underscores.
+         */
+        metric_name_validation_scheme?: '' | 'utf8' | 'legacy' | null;
+        /**
+         * Specifies the character escaping scheme that will be requested when scraping for metric and label names that do not conform to the legacy Prometheus character set. If left blank, defaults to "allow-utf-8" for the utf8 validation scheme, or "underscores" for the legacy validation scheme.
+         */
+        metric_name_escaping_scheme?: '' | 'allow-utf-8' | 'underscores' | 'dots' | 'values' | null;
+        /**
+         * Limit on total number of positive and negative buckets allowed in a single native histogram. The resolution of a histogram with more buckets will be reduced until the number of buckets is within the limit. 0 means no limit.
+         */
+        native_histogram_bucket_limit?: number | null;
+        /**
+         * Lower limit for the growth factor of one bucket to the next in each native histogram. The resolution of a histogram with a lower growth factor will be reduced as much as possible until it is within the limit.
+         */
+        native_histogram_min_bucket_factor?: number | null;
       })[]
     | null;
   /**
@@ -526,6 +661,10 @@ export type Labels = {
  * via the `patternProperty` "^[a-zA-Z_][a-zA-Z0-9_]*$".
  */
 export type LabelValue = string;
+/**
+ * An uncompressed response body larger than this many bytes will cause the scrape to fail. 0 means no limit. Example: 100MB.
+ */
+export type BodySizeLimit = (string | null) | 0;
 export type FilepathGlob = string;
 export type Auth = {
   [k: string]: unknown | undefined;
@@ -651,12 +790,37 @@ export type Sigv4 = {
    * AWS Role ARN, an alternative to using AWS API keys.
    */
   role_arn?: string | null;
+  /**
+   * AWS External ID used when assuming a role. Can only be used with `role_arn`.
+   */
+  external_id?: string | null;
+  /**
+   * Session name used when assuming a role. Can only be used with `role_arn`.
+   */
+  session_name?: string | null;
+  /**
+   * STS session tags used for cost allocation when assuming a role. Can only be used with `role_arn`.
+   */
+  tags?: {
+    [k: string]: string | undefined;
+  } | null;
+  /**
+   * AWS service name used to scope the SigV4 signing, for example `aps` for Amazon Managed Service for Prometheus.
+   */
+  service_name?: string | null;
+  /**
+   * Defines the FIPS mode for the AWS STS endpoint.
+   */
+  use_fips_sts_endpoint?: boolean | null;
 } | null;
 /**
  * Optionally configure AzureAD.
  */
 export type Azuread = {
-  cloud?: ['AzurePublic', 'AzureChina', 'AzureGovernment'];
+  /**
+   * The Azure Cloud.
+   */
+  cloud?: 'AzurePublic' | 'AzureChina' | 'AzureGovernment' | null;
   managed_identity?: {
     client_id?: string;
     [k: string]: unknown | undefined;
@@ -719,13 +883,25 @@ export type TlsConfig = {
    */
   ca_file?: string | null;
   /**
+   * Text of the CA certificate. It is mutually exclusive with `ca_file`.
+   */
+  ca?: string | null;
+  /**
    * Certificate file for client cert authentication to the server.
    */
   cert_file?: string | null;
   /**
+   * Text of the client certificate. It is mutually exclusive with `cert_file`.
+   */
+  cert?: string | null;
+  /**
    * Key file for client cert authentication to the server.
    */
   key_file?: string | null;
+  /**
+   * Text of the client key. It is mutually exclusive with `key_file`.
+   */
+  key?: string | null;
   /**
    * ServerName extension to indicate the name of the server.
    */
@@ -734,6 +910,14 @@ export type TlsConfig = {
    * Disable validation of the server certificate.
    */
   insecure_skip_verify?: boolean | null;
+  /**
+   * Minimum acceptable TLS version. If unset, the Go default is used, which is TLS 1.2.
+   */
+  min_version?: 'TLS10' | 'TLS11' | 'TLS12' | 'TLS13' | null;
+  /**
+   * Maximum acceptable TLS version. If unset, the Go default is used, which is TLS 1.3.
+   */
+  max_version?: 'TLS10' | 'TLS11' | 'TLS12' | 'TLS13' | null;
 } | null;
 /**
  * Sets the `Authorization` header on every scrape request with the configured bearer token. It is mutually exclusive with `bearer_token_file`.
@@ -743,6 +927,35 @@ export type BearerToken = string | null;
  * Sets the `Authorization` header on every scrape request with the bearer token read from the configured file. It is mutually exclusive with `bearer_token`.
  */
 export type BearerTokenFile = string | null;
+/**
+ * Headers to send to proxies during CONNECT requests.
+ */
+export type ProxyConnectHeader = {
+  [k: string]: string[] | null | undefined;
+} | null;
+/**
+ * Custom HTTP headers to be sent along with each request. Headers that are set by Prometheus itself can't be overwritten.
+ */
+export type HttpHeaders = {
+  [k: string]:
+    | {
+        /**
+         * Header values.
+         */
+        values?: string[] | null;
+        /**
+         * Header values that are hidden in the configuration page.
+         */
+        secrets?: string[] | null;
+        /**
+         * Files to read header values from.
+         */
+        files?: Filepath[] | null;
+        [k: string]: unknown | undefined;
+      }
+    | null
+    | undefined;
+} | null;
 /**
  * List of Azure service discovery configurations.
  */

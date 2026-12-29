@@ -27,6 +27,14 @@ export interface CHJProperties {
    * Preserve line-breaks. [JS,CSS,HTML]
    */
   preserve_newlines?: boolean;
+  /**
+   * Keep indentation on empty lines. [JS,CSS,HTML]
+   */
+  indent_empty_lines?: boolean;
+  /**
+   * Templating languages to recognize, as a list or as a string with commas. `auto` means none in JavaScript and all in HTML. [JS,CSS,HTML]
+   */
+  templating?: ('auto' | 'none' | 'angular' | 'django' | 'erb' | 'handlebars' | 'php' | 'smarty')[] | string;
   [k: string]: unknown | undefined;
 }
 export interface HJProperties {
@@ -79,7 +87,18 @@ export interface HProperties {
   /**
    * Wrap attributes to new lines. [HTML]
    */
-  wrap_attributes?: 'auto' | 'force' | 'force-aligned' | 'force-expand-multiline';
+  wrap_attributes?:
+    | 'auto'
+    | 'force'
+    | 'force-aligned'
+    | 'force-expand-multiline'
+    | 'aligned-multiple'
+    | 'preserve'
+    | 'preserve-aligned';
+  /**
+   * Minimum number of attributes for the force options of 'wrap_attributes'. [HTML]
+   */
+  wrap_attributes_min_attrs?: number;
   /**
    * Indent wrapped attributes to after N characters. Defaults to 'indent_size'. [HTML]
    */
@@ -93,6 +112,14 @@ export interface HProperties {
    */
   indent_scripts?: 'keep' | 'separate' | 'normal';
   /**
+   * List of tags to be considered inline tags. [HTML]
+   */
+  inline?: string[];
+  /**
+   * Treat custom elements as inline tags. [HTML]
+   */
+  inline_custom_elements?: boolean;
+  /**
    * List of tags that should not be reformatted. [HTML]
    */
   unformatted?: string[];
@@ -100,6 +127,10 @@ export interface HProperties {
    * List of tags whose content should not be reformatted. [HTML]
    */
   content_unformatted?: string[];
+  /**
+   * Keep text between two of these strings together. [HTML]
+   */
+  unformatted_content_delimiter?: string;
   /**
    * List of tags that should have an extra newline before them. [HTML]
    */
@@ -139,6 +170,10 @@ export interface JProperties {
    * Add a space before an anonymous function's parens, ie. function (). [JS]
    */
   space_after_anon_function?: boolean;
+  /**
+   * Add a space before a named function's parens, ie. function example (). [JS]
+   */
+  space_after_named_function?: boolean;
   /**
    * Break chained method calls across subsequent lines. [JS]
    */

@@ -421,13 +421,17 @@ export interface Pattern {
    * applies to the region between the begin and end matches
    */
   patterns?: Pattern[];
-  applyEndPatternLast?: number;
+  /**
+   * whether to try the end pattern after the nested patterns instead of before them.
+   */
+  applyEndPatternLast?: boolean | number;
   [k: string]: unknown | undefined;
 }
 /**
  * allows you to assign attributes to the captures of the match pattern. Using the captures key for a begin/end rule is short-hand for giving both beginCaptures and endCaptures with same values.
  */
 export interface Captures {
+  comment?: string;
   /**
    * This interface was referenced by `Captures`'s JSON-Schema definition
    * via the `patternProperty` "^[0-9]+$".
@@ -443,8 +447,10 @@ export interface Captures {
    */
   [k: string]:
     | {
+        comment?: string;
         name?: Name;
         patterns?: Pattern[];
       }
+    | string
     | undefined;
 }

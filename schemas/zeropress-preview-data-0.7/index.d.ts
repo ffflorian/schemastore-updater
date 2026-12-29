@@ -73,34 +73,6 @@ export type Site = {
   meta?: PreviewMeta;
 };
 /**
- * Optional site favicon links for HTML head output.
- */
-export type SiteFavicon = SiteFavicon1 & {
-  /**
-   * ICO or generic favicon URL/path.
-   */
-  icon?: AbsoluteWebUrl | string;
-  /**
-   * Dark color-scheme ICO or generic favicon URL/path.
-   */
-  icon_dark?: AbsoluteWebUrl | string;
-  /**
-   * SVG favicon URL/path.
-   */
-  svg?: AbsoluteWebUrl | string;
-  /**
-   * PNG favicon URL/path.
-   */
-  png?: AbsoluteWebUrl | string;
-  /**
-   * Apple touch icon URL/path.
-   */
-  apple_touch_icon?: AbsoluteWebUrl | string;
-};
-export type SiteFavicon1 = {
-  [k: string]: unknown | undefined;
-};
-/**
  * Credential-free absolute HTTP(S) URL. Query strings and fragments are allowed; unsafe characters, malformed percent encoding, and dot path segments are rejected by runtime validation.
  */
 export type AbsoluteWebUrl = string;
@@ -167,30 +139,34 @@ export type FrontPage = {
 export type FrontPage1 =
   | {
       type: 'theme_index';
+      page_path?: never;
+      html?: never;
       [k: string]: unknown | undefined;
     }
   | {
       type: 'page';
+      page_path: unknown;
+      html?: never;
       [k: string]: unknown | undefined;
     }
   | {
       type: 'standalone_html';
+      html: unknown;
+      page_path?: never;
       [k: string]: unknown | undefined;
     };
 /**
  * Absolute public path for the post index route. Use / for the site root.
  */
 export type PostIndexPath = string;
-/**
- * Credential-free absolute HTTP(S) URL or safe single-slash root-relative media URL with a non-root path. Bare and dot-relative paths are rejected.
- */
+export type StructuredDataScalar = string | number | boolean | null;
 export type MediaUrl = AbsoluteWebUrl | string;
+export type MediaUrl1 = string;
 /**
  * RFC 3339 date-time. JSON Schema format and the structural pattern aid editors; runtime validation is authoritative for real calendar dates and offset ranges.
  */
 export type DateTime = string;
 export type StructuredDataValue1 = StructuredDataScalar | StructuredDataObject1 | StructuredDataArray1;
-export type StructuredDataScalar = string | number | boolean | null;
 export type StructuredDataValue2 = StructuredDataScalar | StructuredDataObject2 | StructuredDataArray2;
 export type StructuredDataValue3 = StructuredDataScalar | StructuredDataObject3 | StructuredDataArray3;
 export type StructuredDataValue4 = StructuredDataScalar | StructuredDataObject4 | StructuredDataArray4;
@@ -231,7 +207,10 @@ export type Page = {
   content: string;
   document_type: 'plaintext' | 'markdown' | 'html';
   excerpt?: string;
-  featured_image?: MediaUrl;
+  /**
+   * Credential-free absolute HTTP(S) URL or safe single-slash root-relative media URL with a non-root path. Bare and dot-relative paths are rejected.
+   */
+  featured_image?: MediaUrl & MediaUrl1;
   /**
    * RFC 3339 date-time. JSON Schema format and the structural pattern aid editors; runtime validation is authoritative for real calendar dates and offset ranges.
    */
@@ -269,29 +248,42 @@ export type CollectionItem = {
 export type CollectionItem1 =
   | {
       type: 'post';
+      slug: unknown;
+      path?: never;
       [k: string]: unknown | undefined;
     }
   | {
       type: 'page';
+      path: unknown;
+      slug?: never;
       [k: string]: unknown | undefined;
     };
-/**
- * Optional trusted site-level HTML injection slots.
- */
-export type CustomHtml = CustomHtml1 & {
-  /**
-   * Trusted raw HTML inserted before the closing head tag. The string must be non-blank and may contain up to 65,536 Unicode code points.
-   */
-  head_end?: string;
-  /**
-   * Trusted raw HTML inserted before the closing body tag. The string must be non-blank and may contain up to 65,536 Unicode code points.
-   */
-  body_end?: string;
-};
-export type CustomHtml1 = {
-  [k: string]: unknown | undefined;
-};
 
+/**
+ * Optional site favicon links for HTML head output.
+ */
+export interface SiteFavicon {
+  /**
+   * ICO or generic favicon URL/path.
+   */
+  icon?: (AbsoluteWebUrl | string) & string;
+  /**
+   * Dark color-scheme ICO or generic favicon URL/path.
+   */
+  icon_dark?: (AbsoluteWebUrl | string) & string;
+  /**
+   * SVG favicon URL/path.
+   */
+  svg?: (AbsoluteWebUrl | string) & string;
+  /**
+   * PNG favicon URL/path.
+   */
+  png?: (AbsoluteWebUrl | string) & string;
+  /**
+   * Apple touch icon URL/path.
+   */
+  apple_touch_icon?: (AbsoluteWebUrl | string) & string;
+}
 /**
  * Optional site logo data for theme rendering.
  */
@@ -299,7 +291,7 @@ export interface SiteLogo {
   /**
    * Logo URL for theme rendering. Use a safe single-slash root-relative media path or a credential-free HTTP(S) URL with a path. Bare and dot-relative paths are not supported.
    */
-  src: AbsoluteWebUrl | string;
+  src: (AbsoluteWebUrl | string) & string;
   /**
    * Optional logo alternative text. Themes may fall back to site.title when omitted.
    */
@@ -316,7 +308,7 @@ export interface SiteComments {
   /**
    * Comment service base URL or same-host root-relative path. Provider-specific consumers derive content endpoints from this value.
    */
-  api_base_url: AbsoluteWebUrl | string;
+  api_base_url: (AbsoluteWebUrl | string) & string;
   /**
    * Comment API provider. Missing means zeropress.
    */
@@ -406,7 +398,7 @@ export interface SiteFooter {
  * Generator-defined optional metadata for site/theme conventions. ZeroPress core does not interpret metadata keys.
  */
 export interface PreviewMeta {
-  [k: string]: string | number | boolean | null | undefined;
+  [k: string]: StructuredDataScalar | undefined;
 }
 export interface Content {
   authors: Author[];
@@ -422,7 +414,10 @@ export interface Content {
 export interface Author {
   id: string;
   display_name: string;
-  avatar?: MediaUrl;
+  /**
+   * Credential-free absolute HTTP(S) URL or safe single-slash root-relative media URL with a non-root path. Bare and dot-relative paths are rejected.
+   */
+  avatar?: MediaUrl & MediaUrl1;
 }
 export interface Post {
   public_id: number;
@@ -437,7 +432,10 @@ export interface Post {
   published_at_iso: DateTime;
   updated_at_iso: DateTime;
   author_id: string;
-  featured_image?: MediaUrl;
+  /**
+   * Credential-free absolute HTTP(S) URL or safe single-slash root-relative media URL with a non-root path. Bare and dot-relative paths are rejected.
+   */
+  featured_image?: MediaUrl & MediaUrl1;
   meta?: PreviewMeta;
   data?: StructuredData;
   status: 'published' | 'draft';
@@ -497,7 +495,7 @@ export interface Media {
   /**
    * Credential-free absolute HTTP(S) URL or safe single-slash root-relative media URL with a non-root path. Bare and dot-relative paths are rejected.
    */
-  src: AbsoluteWebUrl | string;
+  src: (AbsoluteWebUrl | string) & string;
   width: number;
   height: number;
   alt?: string;
@@ -609,4 +607,17 @@ export interface CustomCss {
    * Raw CSS source to be consumed by build tooling.
    */
   content: string;
+}
+/**
+ * Optional trusted site-level HTML injection slots.
+ */
+export interface CustomHtml {
+  /**
+   * Trusted raw HTML inserted before the closing head tag. The string must be non-blank and may contain up to 65,536 Unicode code points.
+   */
+  head_end?: string;
+  /**
+   * Trusted raw HTML inserted before the closing body tag. The string must be non-blank and may contain up to 65,536 Unicode code points.
+   */
+  body_end?: string;
 }

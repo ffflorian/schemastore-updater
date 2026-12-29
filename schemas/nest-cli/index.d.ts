@@ -32,6 +32,10 @@ export type AssetsOptions =
        * If true, run in watch mode watching specified assets. Setting watchAssets in a top-level compilerOptions property overrides any watchAssets settings within the assets property.
        */
       watchAssets?: boolean;
+      /**
+       * If false, a change to these assets in watch mode is copied without restarting the application.
+       */
+      restartOnChange?: boolean;
     };
 /**
  * If the value is boolean, a value of true enables spec generation by default and a value of false disables it. A flag passed on the CLI command line overrides this setting, as does a project-specific generateOptions setting (more below). If the value is an object, each key represents a schematic name, and the boolean value determines whether the default spec generation is enabled / disabled for that specific schematic. See https://docs.nestjs.com/cli/monorepo#global-generate-options for details.
@@ -208,6 +212,10 @@ export interface NestCLIConfiguration {
    */
   entryFile?: string;
   /**
+   * The binary used by `nest start` to run the compiled application.
+   */
+  exec?: string;
+  /**
    * (monorepo only) For a monorepo mode structure, this value is always true.
    */
   monorepo?: boolean;
@@ -287,7 +295,7 @@ export interface CompilerOptions {
         [k: string]: unknown | undefined;
       };
   /**
-   * If true, enable type checking (when SWC is used). See https://docs.nestjs.com/recipes/swc#type-checking for details.
+   * If true, enable type checking (when SWC or rspack is used). See https://docs.nestjs.com/recipes/swc#type-checking for details.
    */
   typeCheck?: boolean;
   /**
@@ -315,6 +323,29 @@ export interface CompilerOptions {
    * If true, enables the shortcut `rs` to manually restart the server.
    */
   manualRestart?: boolean;
+  /**
+   * If true, allows the output directory, assets and files removed by `deleteOutDir` to be located outside of the project directory. Paths are confined to the project by default.
+   */
+  allowOutsidePaths?: boolean;
+  /**
+   * If true, emit TypeScript declaration files (.d.ts) alongside the compiled output. Only has an effect with the `swc` builder.
+   */
+  emitDeclarations?: boolean;
+  /**
+   * Bundle `node_modules` into the output instead of leaving them external. `true` bundles every dependency except Node builtins, packages with native addons and packages that read their own files at runtime; an object with `exclude` also keeps the listed packages external. External packages are pinned in a generated package.json. Only has an effect with the `rspack` builder.
+   */
+  bundleDependencies?:
+    | boolean
+    | {
+        /**
+         * Packages to leave out of the bundle. They stay external together with their own dependencies and are pinned in the generated package.json.
+         */
+        exclude?: string[];
+      };
+  /**
+   * (monorepo only) Names of library projects whose assets should also be copied when building this application.
+   */
+  includeLibraryAssets?: string[];
 }
 export interface PluginOptions {
   /**
@@ -360,11 +391,19 @@ export interface GenerateOptions {
   spec?: GenerateSpecOptions;
   flat?: GenerateFlatOptions;
   baseDir?: GenerateBaseDirOptions;
+  /**
+   * Suffix used for the spec files of generated elements.
+   */
+  specFileSuffix?: string;
 }
 export interface ProjectConfiguration {
   type?: string;
   root?: string;
   entryFile?: string;
+  /**
+   * The binary used by `nest start` to run the compiled application.
+   */
+  exec?: string;
   sourceRoot?: string;
   compilerOptions?: CompilerOptions;
   generateOptions?: GenerateOptions;

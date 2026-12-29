@@ -1,21 +1,37 @@
 /* eslint-disable */
 
 /**
+ * A duration, either as an integer number of seconds or as a string understood by `time.ParseDuration`, such as `500ms` or `1m30s`.
+ */
+export type Duration = string | number;
+/**
  * The Services are responsible for configuring how to reach the actual services that will eventually handle the incoming requests.
  */
 export type HttpService =
   | {
+      middlewares?: HttpServiceMiddlewares;
       loadBalancer?: HttpLoadBalancerService;
     }
   | {
+      middlewares?: HttpServiceMiddlewares;
+      highestRandomWeight?: HttpHighestRandomWeightService;
+    }
+  | {
+      middlewares?: HttpServiceMiddlewares;
       weighted?: HttpWeightedService;
     }
   | {
+      middlewares?: HttpServiceMiddlewares;
       mirroring?: HttpMirroringService;
     }
   | {
+      middlewares?: HttpServiceMiddlewares;
       failover?: HttpFailoverService;
     };
+/**
+ * List of middlewares applied to all the requests handled by the service, whichever router forwards them. They are applied after the router middlewares.
+ */
+export type HttpServiceMiddlewares = string[];
 export type HttpMiddleware =
   | {
       addPrefix?: AddPrefixMiddleware;
@@ -94,6 +110,9 @@ export type HttpMiddleware =
     }
   | {
       stripPrefixRegex?: StripPrefixRegexMiddleware;
+    }
+  | {
+      tap?: TapMiddleware;
     };
 export type TcpService =
   | {
@@ -285,7 +304,7 @@ export interface HttpRouter {
    */
   ruleSyntax?: string;
   /**
-   * To avoid path overlap, routes are sorted, by default, in descending order using rules length. The priority is directly equal to the length of the rule, and so the longest length has the highest priority. A value of 0 for the priority is ignored: priority = 0 means that the default rules length sorting is used.
+   * To avoid path overlap, routes are sorted, by default, in descending order using rules length. The priority is directly equal to the length of the rule, and so the longest length has the highest priority. A value of 0 for the priority is ignored: priority = 0 means that the default rules length sorting is used. Negative values are supported.
    */
   priority?: number;
   /**
@@ -293,9 +312,13 @@ export interface HttpRouter {
    */
   middlewares?: string[];
   /**
-   * Each request must eventually be handled by a service, which is why each router definition should include a service target, which is basically where the request will be passed along to. HTTP routers can only target HTTP services (not TCP services).
+   * Each request must eventually be handled by a service, which is why each router definition should include a service target, which is basically where the request will be passed along to. HTTP routers can only target HTTP services (not TCP services). A parent router, used in multi-layer routing, must not define a service.
    */
-  service: string;
+  service?: string;
+  /**
+   * Names of the parent routers, for multi-layer routing. This router then processes requests after the parent routers have applied their middlewares.
+   */
+  parentRefs?: string[];
   /**
    * When a TLS section is specified, it instructs Traefik that the current router is dedicated to HTTPS requests only (and that the router should ignore HTTP (non TLS) requests). Traefik will terminate the SSL connections (meaning that it will send decrypted data to the services). If you need to define the same route for both HTTP and HTTPS requests, you will need to define two different routers: one with the tls section, one without.
    */
@@ -323,6 +346,40 @@ export interface HttpRouter {
       [k: string]: unknown | undefined;
     }[];
     [k: string]: unknown | undefined;
+  };
+  /**
+   * Observability configuration of the router. Unset options are inherited from the entry points.
+   */
+  observability?: {
+    /**
+     * Enables access logs for this router.
+     */
+    accessLogs?: boolean;
+    /**
+     * Enables metrics for this router.
+     */
+    metrics?: boolean;
+    /**
+     * Enables tracing for this router.
+     */
+    tracing?: boolean;
+    /**
+     * Defines the verbosity level of the tracing for this router.
+     */
+    traceVerbosity?: 'minimal' | 'detailed';
+  };
+  /**
+   * Overrides the respondingTimeouts of the entry point for the requests matched by the router. A value of 0 means no timeout.
+   */
+  respondingTimeouts?: {
+    /**
+     * Maximum duration for reading the request body. It must not be longer than writeTimeout.
+     */
+    readTimeout?: Duration;
+    /**
+     * Maximum duration for handling the request: the router middlewares, the backend processing and the response write.
+     */
+    writeTimeout?: Duration;
   };
 }
 /**
@@ -352,6 +409,10 @@ export interface HttpLoadBalancerService {
       [k: string]: unknown | undefined;
     }[]
   ];
+  /**
+   * Load balancing strategy for distributing traffic among servers.
+   */
+  strategy?: 'wrr' | 'p2c' | 'hrw' | 'leasttime';
   /**
    * When sticky sessions are enabled, a cookie is set on the initial request and response to let the client know which server handles the first response. On subsequent requests, to keep the session alive with the same server, the client should resend the same cookie.
    */
@@ -416,6 +477,19 @@ export interface HttpLoadBalancerService {
     [k: string]: unknown | undefined;
   };
   /**
+   * Configures the passive health check, which removes servers from the load balancing rotation based on the outcome of the forwarded requests.
+   */
+  passiveHealthCheck?: {
+    /**
+     * Defines the time window during which the failed attempts must occur for the server to be marked as unhealthy. It also defines for how long the server will be considered unhealthy. It defaults to 10 seconds.
+     */
+    failureWindow?: Duration;
+    /**
+     * Defines the number of consecutive failed attempts allowed within the failure window before marking the server as unhealthy.
+     */
+    maxFailedAttempts?: number;
+  };
+  /**
    * The passHostHeader allows to forward client Host header to server. By default, passHostHeader is true.
    */
   passHostHeader?: boolean;
@@ -430,6 +504,21 @@ export interface HttpLoadBalancerService {
     [k: string]: unknown | undefined;
   };
   serversTransport?: string;
+}
+/**
+ * The highestRandomWeight service uses consistent hashing (Rendezvous Hashing) to load balance requests between multiple services, so that requests from the same client IP are consistently routed to the same service.
+ */
+export interface HttpHighestRandomWeightService {
+  services?: {
+    name?: string;
+    weight?: number;
+  }[];
+  /**
+   * Enables automatic self-healthcheck for this service: when one of its children is reported as down, it is ignored by the load-balancing algorithm, and the status change is reported to the parent service if that also has healthCheck enabled.
+   */
+  healthCheck?: {
+    [k: string]: unknown | undefined;
+  };
 }
 /**
  * The WRR is able to load balance the requests between multiple services based on weights.
@@ -471,9 +560,17 @@ export interface HttpWeightedService {
 export interface HttpMirroringService {
   service?: string;
   /**
+   * Defines whether the request body should be mirrored.
+   */
+  mirrorBody?: boolean;
+  /**
    * maxBodySize is the maximum size allowed for the body of the request. If the body is larger, the request is not mirrored. Default value is -1, which means unlimited size.
    */
   maxBodySize?: number;
+  /**
+   * Streams the request body to the mirrors while the main service reads it, instead of buffering it. It has no effect when mirrorBody is false, and cannot be used with maxBodySize.
+   */
+  streamBody?: boolean;
   mirrors?: {
     name?: string;
     percent?: number;
@@ -486,6 +583,19 @@ export interface HttpMirroringService {
 export interface HttpFailoverService {
   service?: string;
   fallback?: string;
+  /**
+   * Retries the request on the fallback service when the main service responds with one of the configured status codes.
+   */
+  errors?: {
+    /**
+     * List of HTTP status code ranges that trigger the failover. Supports single codes (`500`) and ranges (`500-504`).
+     */
+    status?: string[];
+    /**
+     * Maximum request body size (in bytes) to buffer for replay to the fallback service. Set to -1 for no limit.
+     */
+    maxRequestBodyBytes?: number;
+  };
   healthCheck?: {
     [k: string]: unknown | undefined;
   };
@@ -559,6 +669,14 @@ export interface BufferingMiddleware {
    * You can have the Buffering middleware replay the request with the help of the retryExpression option.
    */
   retryExpression?: string;
+  /**
+   * Disables request body buffering, so the request body is streamed directly to the backend. When true, maxRequestBodyBytes is not enforced and retryExpression cannot be used.
+   */
+  disableRequestBuffer?: boolean;
+  /**
+   * Disables response body buffering, so the response is streamed directly to the client, as needed for Server-Sent Events or gRPC streaming. When true, maxResponseBodyBytes is not enforced and retryExpression cannot be used.
+   */
+  disableResponseBuffer?: boolean;
 }
 /**
  * The Chain middleware enables you to define reusable combinations of other pieces of middleware. It makes reusing the same groups easier.
@@ -713,6 +831,12 @@ export interface ErrorsMiddleware {
    */
   status?: string[];
   /**
+   * Mapping of status codes that should be returned instead of the original error status codes, for example `"418": 404` or `"410-418": 404`.
+   */
+  statusRewrites?: {
+    [k: string]: number | undefined;
+  };
+  /**
    * The service that will serve the new requested error page.
    */
   service?: string;
@@ -720,6 +844,10 @@ export interface ErrorsMiddleware {
    * The URL for the error page (hosted by service). You can use {status} in the query, that will be replaced by the received status code.
    */
   query?: string;
+  /**
+   * List of the original request headers forwarded to the error page service. When not set, all the headers are forwarded. Set it to an empty list to forward none.
+   */
+  errorRequestHeaders?: string[];
 }
 /**
  * The ForwardAuth middleware delegate the authentication to an external service. If the service response code is 2XX, access is granted and the original request is performed. Otherwise, the response from the authentication server is returned.
@@ -975,6 +1103,10 @@ export interface IpStrategy {
    * excludedIPs tells Traefik to scan the X-Forwarded-For header and pick the first IP not in the list. If depth is specified, excludedIPs is ignored.
    */
   excludedIPs?: string[];
+  /**
+   * If the selected IP is IPv6, it is transformed into the first IP of the subnet of this size it belongs to, so that all the addresses of the subnet are considered as the same IP.
+   */
+  ipv6Subnet?: number;
 }
 /**
  * IPAllowList accepts / refuses requests based on the client IP.
@@ -1144,6 +1276,73 @@ export interface RateLimitMiddleware {
    */
   burst?: number;
   sourceCriterion?: SourceCriterion;
+  redis?: Redis;
+}
+/**
+ * Stores the rate limit tokens in Redis, which allows enforcing consistent rate limits across several Traefik instances. When not set, they are kept in memory.
+ */
+export interface Redis {
+  /**
+   * List of the host:port addresses of the Redis servers.
+   */
+  endpoints?: string[];
+  /**
+   * Defines the username to connect to the Redis server.
+   */
+  username?: string;
+  /**
+   * Defines the password to connect to the Redis server.
+   */
+  password?: string;
+  /**
+   * Defines the Redis database to select after connecting to the server.
+   */
+  db?: number;
+  /**
+   * Defines the base number of socket connections. A value of 0 means 10 connections per available CPU.
+   */
+  poolSize?: number;
+  /**
+   * Defines the minimum number of idle connections to maintain in the pool.
+   */
+  minIdleConns?: number;
+  /**
+   * Defines the maximum number of connections the pool can allocate at a given time. A value of 0 means no limit.
+   */
+  maxActiveConns?: number;
+  /**
+   * Defines the timeout for socket reads. It defaults to 3 seconds.
+   */
+  readTimeout?: Duration;
+  /**
+   * Defines the timeout for socket writes. It defaults to 3 seconds.
+   */
+  writeTimeout?: Duration;
+  /**
+   * Defines the timeout for establishing new connections. It defaults to 5 seconds.
+   */
+  dialTimeout?: Duration;
+  /**
+   * Defines the TLS configuration used for the secure connection to Redis.
+   */
+  tls?: {
+    /**
+     * Certificate authority used for the secure connection to Redis. It defaults to the system bundle.
+     */
+    ca?: string;
+    /**
+     * Public certificate used for the secure connection to Redis. When set, key is required.
+     */
+    cert?: string;
+    /**
+     * Private key used for the secure connection to Redis. When set, cert is required.
+     */
+    key?: string;
+    /**
+     * If true, the TLS connection to Redis accepts any certificate presented by the server, whatever the host names it covers.
+     */
+    insecureSkipVerify?: boolean;
+  };
 }
 /**
  * RegexRedirect redirect a request from an url to another with regex matching and replacement.
@@ -1202,7 +1401,7 @@ export interface ReplacePathRegexMiddleware {
   replacement?: string;
 }
 /**
- * The Retry middleware is in charge of reissuing a request a given number of times to a backend server if that server does not reply. To be clear, as soon as the server answers, the middleware stops retrying, regardless of the response status.
+ * The Retry middleware reissues requests a given number of times to a backend server if that server does not reply, or if it replies with one of the status codes listed in status.
  */
 export interface RetryMiddleware {
   /**
@@ -1213,6 +1412,26 @@ export interface RetryMiddleware {
    * The initialInterval option defines the first wait time in the exponential backoff series.
    */
   initialInterval?: string;
+  /**
+   * Defines how much time the middleware is allowed to retry the request.
+   */
+  timeout?: Duration;
+  /**
+   * Defines the maximum size for the request body, in bytes.
+   */
+  maxRequestBodyBytes?: number;
+  /**
+   * Defines the ranges of HTTP status codes to retry on, such as `503` or `500-504`.
+   */
+  status?: string[];
+  /**
+   * Disables the retry if an error occurs when transmitting the request to the server.
+   */
+  disableRetryOnNetworkError?: boolean;
+  /**
+   * Activates the retry for non-idempotent methods (POST, LOCK, PATCH).
+   */
+  retryNonIdempotentMethod?: boolean;
 }
 /**
  * Remove the specified prefixes from the URL path. It will strip the matching path prefix and will store the matching path prefix in a X-Forwarded-Prefix header.
@@ -1241,6 +1460,73 @@ export interface StripPrefixRegexMiddleware {
   regex?: string[];
 }
 /**
+ * The Tap middleware sends a copy of the requests and responses going through it to Traefik services, as JSON records.
+ */
+export interface TapMiddleware {
+  /**
+   * Defines where and how the request records are sent. When omitted, requests are not recorded.
+   */
+  request?: {
+    /**
+     * Defines the name of the service the records are sent to.
+     */
+    service?: string;
+    /**
+     * Defines the path of the requests sending the records to the service.
+     */
+    path?: string;
+    /**
+     * Defines the maximum duration allowed to send a record.
+     */
+    timeout?: Duration;
+    /**
+     * Rejects the request with an Internal Server Error when its record cannot be sent.
+     */
+    rejectOnRecordError?: boolean;
+    /**
+     * Defines whether the body is part of the records.
+     */
+    recordBody?: boolean;
+    /**
+     * Defines the maximum number of body bytes in a record. It must be set when recordBody is true. A negative value means no limit.
+     */
+    maxRecordBodySize?: number;
+  };
+  /**
+   * Defines where and how the response records are sent. When omitted, responses are not recorded.
+   */
+  response?: {
+    /**
+     * Defines the name of the service the records are sent to.
+     */
+    service?: string;
+    /**
+     * Defines the path of the requests sending the records to the service.
+     */
+    path?: string;
+    /**
+     * Defines the maximum duration allowed to send a record.
+     */
+    timeout?: Duration;
+    /**
+     * Rejects the request with an Internal Server Error when its record cannot be sent.
+     */
+    rejectOnRecordError?: boolean;
+    /**
+     * Defines whether the body is part of the records.
+     */
+    recordBody?: boolean;
+    /**
+     * Defines the maximum number of body bytes in a record. It must be set when recordBody is true. A negative value means no limit.
+     */
+    maxRecordBodySize?: number;
+    /**
+     * Defines the request headers described in the response records.
+     */
+    requestHeaders?: string[];
+  };
+}
+/**
  * If both HTTP routers and TCP routers listen to the same entry points, the TCP routers will apply before the HTTP routers. If no matching route is found for the TCP routers, then the HTTP routers will take over.
  */
 export interface TcpRouter {
@@ -1262,7 +1548,7 @@ export interface TcpRouter {
    */
   service: string;
   /**
-   * To avoid path overlap, routes are sorted, by default, in descending order using rules length. The priority is directly equal to the length of the rule, and so the longest length has the highest priority. A value of 0 for the priority is ignored: priority = 0 means that the default rules length sorting is used.
+   * To avoid path overlap, routes are sorted, by default, in descending order using rules length. The priority is directly equal to the length of the rule, and so the longest length has the highest priority. A value of 0 for the priority is ignored: priority = 0 means that the default rules length sorting is used. Negative values are supported.
    */
   priority?: number;
   /**
@@ -1323,6 +1609,35 @@ export interface TcpLoadBalancerService {
     }[]
   ];
   /**
+   * Configures health check to remove unhealthy servers from the load balancing rotation. A server is healthy as long as the connection to it succeeds, and answers with the expected payload when one is set.
+   */
+  healthCheck?: {
+    /**
+     * Replaces the server address port for the health check endpoint.
+     */
+    port?: number;
+    /**
+     * Defines the payload to send to the server during the health check.
+     */
+    send?: string;
+    /**
+     * Defines the expected response payload from the server.
+     */
+    expect?: string;
+    /**
+     * Defines the frequency of the health check calls for healthy targets. It defaults to 30 seconds.
+     */
+    interval?: Duration;
+    /**
+     * Defines the frequency of the health check calls for unhealthy targets. When not defined, it defaults to the interval value.
+     */
+    unhealthyInterval?: Duration;
+    /**
+     * Defines the maximum duration Traefik will wait for a health check connection before considering the server unhealthy. It defaults to 5 seconds.
+     */
+    timeout?: Duration;
+  };
+  /**
    * As a proxy between a client and a server, it can happen that either side (e.g. client side) decides to terminate its writing capability on the connection (i.e. issuance of a FIN packet). The proxy needs to propagate that intent to the other side, and so when that happens, it also does the same on its connection with the other side (e.g. backend side).
    *
    * However, if for some reason (bad implementation, or malicious intent) the other side does not eventually do the same as well, the connection would stay half-open, which would lock resources for however long.
@@ -1352,6 +1667,12 @@ export interface TcpWeightedService {
       weight: number;
     }[]
   ];
+  /**
+   * Enables automatic self-healthcheck for this service: when one of its children is reported as down, it is ignored by the load-balancing algorithm, and the status change is reported to the parent service if that also has healthCheck enabled.
+   */
+  healthCheck?: {
+    [k: string]: unknown | undefined;
+  };
 }
 export interface UdpRouter {
   /**

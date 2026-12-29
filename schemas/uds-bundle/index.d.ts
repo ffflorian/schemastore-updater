@@ -254,9 +254,7 @@ export interface BundleChartOverrides {
 }
 export interface BundleChartValue {
   path: string;
-  value: {
-    [k: string]: unknown | undefined;
-  };
+  value: unknown;
   /**
    * This interface was referenced by `BundleChartValue`'s JSON-Schema definition
    * via the `patternProperty` "^x-".
@@ -267,9 +265,7 @@ export interface BundleChartVariable {
   path: string;
   name: string;
   description?: string;
-  default?: {
-    [k: string]: unknown | undefined;
-  };
+  default?: unknown;
   /**
    * The type of value to be processed
    */

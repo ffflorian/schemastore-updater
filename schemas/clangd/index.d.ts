@@ -377,12 +377,12 @@ export interface HttpsJsonSchemastoreOrgClangdJson {
      * Specify semantic token kinds that clangd should not send to client
      * https://clangd.llvm.org/config.html#disabledkinds
      */
-    DisabledKinds?: string[];
+    DisabledKinds?: string | string[];
     /**
      * Specify semantic token modifiers that clangd should not send to client
      * https://clangd.llvm.org/config.html#disabledmodifiers
      */
-    DisabledModifiers?: string[];
+    DisabledModifiers?: string | string[];
   };
   /**
    * Specify server side documentation code comment interpretation. Affects the format of the documentation string sent to the client for hover and code completions.
@@ -468,17 +468,17 @@ export interface Style {
    * List of fully qualified namespaces
    * https://clangd.llvm.org/config.html#fullyqualifiednamespaces
    */
-  FullyQualifiedNamespaces?: string[];
+  FullyQualifiedNamespaces?: string | string[];
   /**
    * A list of regexes. Headers whose path matches one of these regexes are inserted using "" syntax
    * https://clangd.llvm.org/config#quotedheaders
    */
-  QuotedHeaders?: string[];
+  QuotedHeaders?: string | string[];
   /**
    * A list of regexes. Headers whose path matches one of these regexes are inserted using <> syntax.
    * https://clangd.llvm.org/config#angledheaders
    */
-  AngledHeaders?: string[];
+  AngledHeaders?: string | string[];
   [k: string]: unknown | undefined;
 }
 /**
@@ -490,7 +490,7 @@ export interface Diagnostics {
    * Diagnostic codes that to be suppressed
    * https://clangd.llvm.org/config.html#suppress
    */
-  Suppress?: '*' | string[];
+  Suppress?: string | string[];
   ClangTidy?: ClangtidyOptions;
   /**
    * Whether to enable Include Cleaner's unused includes diagnostics
@@ -502,7 +502,7 @@ export interface Diagnostics {
      * A list of regexes. Include Cleaner will not produce diagnostics for headers whose path is a suffix match for any of these
      * https://clangd.llvm.org/config.html#ignoreheader
      */
-    IgnoreHeader?: string[];
+    IgnoreHeader?: string | string[];
     /**
      * Enables/disables detection of unused angled includes that are not from the Standard Library. Disabled by default to avoid false-positives caused by umbrella headers
      * https://clangd.llvm.org/config.html#analyzeangledincludes
@@ -542,6 +542,11 @@ export interface ClangtidyOptions {
    * https://clangd.llvm.org/config.html#fastcheckfilter
    */
   FastCheckFilter?: 'Strict' | 'Loose' | 'None';
+  /**
+   * Whether to enable query-based custom checks. Needs a FastCheckFilter of Loose or None
+   * https://clangd.llvm.org/config.html#experimentalcustomchecks
+   */
+  ExperimentalCustomChecks?: boolean;
 }
 /**
  * Completion options

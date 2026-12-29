@@ -1013,6 +1013,12 @@ export interface Rustfmt {
    */
   doc_comment_code_block_width?: number;
   /**
+   * Value for [`use_small_heuristics`](#use_small_heuristics) for use in code blocks in doc comments. Only used if [`format_code_in_doc_comments`](#format_code_in_doc_comments) is true. `"Inherit"` uses the value of `use_small_heuristics`.
+   *
+   * Stable: No (tracking issue: [#6942](https://github.com/rust-lang/rustfmt/issues/6942))
+   */
+  doc_comment_code_block_small_heuristics?: 'Inherit' | 'Default' | 'Off' | 'Max';
+  /**
    * Format generated files. A file is considered generated if any of the first several lines contain a `@generated` comment marker. The number of lines to check is configured by `generated_marker_line_search_limit`.
    *
    * By default, generated files are reformatted, i. e. `@generated` marker is ignored.

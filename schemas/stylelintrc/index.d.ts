@@ -1,8 +1,8 @@
 /* eslint-disable */
 
+export type ExtendsEntry = string | JSONSchemaForTheStylelintConfigurationFiles;
 /**
- * This interface was referenced by `undefined`'s JSON-Schema definition
- * via the `patternProperty` "(em|ex|ch|vw|vh|cm|mm|in|pt|pc|px|rem|vmin|vmax|%)".
+ * Plugins are rules or sets of rules built by the community that support methodologies, toolsets, non-standard CSS features, or very specific use cases
  */
 export type SimpleArrayStringRule = string[];
 /**
@@ -62,9 +62,10 @@ export type SimpleStringOrArrayStringRule = string | SimpleArrayStringRule;
 
 export interface JSONSchemaForTheStylelintConfigurationFiles {
   /**
-   * Your configuration can extend an existing configuration(s) (whether your own or a third-party config)
+   * Extend a configuration by path, package name, or inline configuration object. Arrays can mix these forms and later entries take precedence.
+   * https://stylelint.io/user-guide/configure/#extends
    */
-  extends?: string | SimpleArrayStringRule;
+  extends?: ExtendsEntry | ExtendsEntry[];
   plugins?: SimpleArrayStringRule;
   /**
    * Specify a custom syntax to use on your code.

@@ -1,5 +1,6 @@
 /* eslint-disable */
 
+export type LineEnding = 'lf' | 'crlf';
 /**
  * Paths to include for formatting. In gitignore mode these are files containing gitignore-style patterns.
  */
@@ -10,9 +11,9 @@ export type StringArray = string[];
  */
 export interface YamlfmtConfig {
   /**
-   * Parse and write files with LF or CRLF line endings. This global setting overrides formatter-level line ending settings.
+   * Parse and write files with LF or CRLF line endings. An empty string selects the operating system default. This global setting overrides formatter-level line ending settings.
    */
-  line_ending?: 'lf' | 'crlf';
+  line_ending?: LineEnding | '';
   /**
    * Use doublestar for include and exclude paths.
    */
@@ -22,9 +23,9 @@ export interface YamlfmtConfig {
    */
   continue_on_error?: boolean;
   /**
-   * Controls how include and exclude paths are interpreted.
+   * Controls how include and exclude paths are interpreted. An empty string leaves the choice to command-line flags and defaults.
    */
-  match_type?: 'standard' | 'doublestar' | 'gitignore';
+  match_type?: '' | 'standard' | 'doublestar' | 'gitignore';
   include?: StringArray;
   exclude?: StringArray;
   /**
@@ -42,9 +43,9 @@ export interface YamlfmtConfig {
    */
   formatter?: BasicFormatter | KyamlFormatter;
   /**
-   * Output format used for stdout and stderr messages.
+   * Output format used for stdout and stderr messages. An empty string leaves the choice to command-line flags and defaults.
    */
-  output_format?: 'default' | 'line' | 'gitlab';
+  output_format?: '' | 'default' | 'line' | 'gitlab';
   [k: string]: unknown | undefined;
 }
 /**
@@ -52,9 +53,9 @@ export interface YamlfmtConfig {
  */
 export interface BasicFormatter {
   /**
-   * Formatter type.
+   * Formatter type. An empty string selects the default formatter.
    */
-  type?: 'basic';
+  type?: '' | 'basic';
   /**
    * Indentation level in spaces for formatted YAML.
    */

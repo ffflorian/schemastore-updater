@@ -1006,7 +1006,7 @@ export interface Registry {
         /**
          * The URL to use to access the dependencies in this registry. The protocol is optional. If not specified, 'https://' is assumed. Dependabot adds or ignores trailing slashes as required.
          */
-        url: string;
+        url?: string;
         /**
          * The username that Dependabot uses to access the registry.
          */
@@ -1079,6 +1079,26 @@ export interface Registry {
          * The domain owner for AWS CodeArtifact authentication.
          */
         'domain-owner'?: string;
+        /**
+         * The namespace for Cloudsmith OIDC authentication.
+         */
+        namespace?: string;
+        /**
+         * The service account slug for Cloudsmith OIDC authentication.
+         */
+        'service-slug'?: string;
+        /**
+         * The API host for Cloudsmith OIDC authentication. Defaults to 'api.cloudsmith.io'.
+         */
+        'api-host'?: string;
+        /**
+         * The workload identity provider for Google Cloud OIDC authentication.
+         */
+        'workload-identity-provider'?: string;
+        /**
+         * The service account for Google Cloud OIDC authentication.
+         */
+        'service-account'?: string;
       }
     | undefined;
 }

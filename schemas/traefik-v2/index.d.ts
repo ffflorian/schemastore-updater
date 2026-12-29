@@ -98,11 +98,37 @@ export interface StaticForwardedHeaders {
   trustedIPs?: string[] | null;
 }
 export interface StaticHTTPConfig {
+  /**
+   * Defines how request headers whose names alias other header names are handled.
+   * https://doc.traefik.io/traefik/v2.11/routing/entrypoints/#aliasheadersstrategy
+   */
+  aliasHeadersStrategy?: 'keep' | 'delete' | 'reject';
   encodedCharacters?: StaticEncodedCharacters;
   encodeQuerySemicolons?: boolean;
+  /**
+   * Maximum size of the request headers in bytes, including the request line.
+   * https://doc.traefik.io/traefik/v2.11/routing/entrypoints/#maxheaderbytes
+   */
+  maxHeaderBytes?: number;
+  /**
+   * Maximum number of request header values. It has no effect on HTTP/3 requests.
+   * https://doc.traefik.io/traefik/v2.11/routing/entrypoints/#maxheadervaluecount
+   */
+  maxHeaderValueCount?: number;
   middlewares?: string[] | null;
   redirections?: StaticRedirections;
+  /**
+   * Defines whether to sanitize the request path (removal of /./, /../ and multiple slash sequences).
+   * https://doc.traefik.io/traefik/v2.11/routing/entrypoints/#sanitizepath
+   */
+  sanitizePath?: boolean;
   tls?: StaticTLSConfig;
+  /**
+   * @deprecated
+   * DEPRECATED. Defines how request headers with underscores are handled. Use aliasHeadersStrategy instead.
+   * https://doc.traefik.io/traefik/v2.11/migration/v2/#underscoreheadersstrategy
+   */
+  underscoreHeadersStrategy?: 'keep' | 'delete' | 'reject';
 }
 export interface StaticEncodedCharacters {
   allowEncodedSlash?: boolean;
@@ -373,6 +399,11 @@ export interface FileProvider {
 }
 export interface HttpProvider {
   endpoint: string;
+  /**
+   * Maximum size of the response body in bytes. -1 means no limit.
+   * https://doc.traefik.io/traefik/v2.11/providers/http/#maxresponsebodysize
+   */
+  maxResponseBodySize?: number;
   pollInterval?: string;
   pollTimeout?: string;
   tls?: TypesClientTLS;
@@ -382,15 +413,35 @@ export interface CrdProvider {
   allowEmptyServices?: boolean;
   allowExternalNameServices?: boolean;
   certAuthFilePath?: string;
+  /**
+   * Namespaces from which IngressRoute, IngressRouteTCP, IngressRouteUDP and TraefikService resources can reference resources of other providers. When not set, every namespace is allowed. An empty list allows none.
+   * https://doc.traefik.io/traefik/v2.11/providers/kubernetes-crd/#crossprovidernamespaces
+   */
+  crossProviderNamespaces?: string[] | null;
+  /**
+   * Namespace in which the default TLSOption and TLSStore resources can be defined. When not set, they can be defined in any namespace.
+   * https://doc.traefik.io/traefik/v2.11/providers/kubernetes-crd/#defaulttlsresourcesnamespace
+   */
+  defaultTLSResourcesNamespace?: string;
   endpoint?: string;
   ingressClass?: string;
   labelSelector?: string;
   namespaces?: string[] | null;
+  /**
+   * Enables collision-safe naming of the generated routers, middlewares and services.
+   * https://doc.traefik.io/traefik/v2.11/providers/kubernetes-crd/#safenaming
+   */
+  safeNaming?: boolean;
   throttleDuration?: string;
   token?: string;
 }
 export interface GatewayProvider {
   certAuthFilePath?: string;
+  /**
+   * Namespaces from which Gateway API routes can reference a TraefikService. When not set, every namespace is allowed. An empty list allows none.
+   * https://doc.traefik.io/traefik/v2.11/providers/kubernetes-gateway/#crossprovidernamespaces
+   */
+  crossProviderNamespaces?: string[] | null;
   endpoint?: string;
   labelSelector?: string;
   namespaces?: string[] | null;
@@ -401,6 +452,11 @@ export interface IngressProvider {
   allowEmptyServices?: boolean;
   allowExternalNameServices?: boolean;
   certAuthFilePath?: string;
+  /**
+   * Namespaces from which Ingress and Service resources can reference middlewares, TLS options and servers transports of other providers. When not set, every namespace is allowed. An empty list allows none.
+   * https://doc.traefik.io/traefik/v2.11/providers/kubernetes-ingress/#crossprovidernamespaces
+   */
+  crossProviderNamespaces?: string[] | null;
   endpoint?: string;
   ingressClass?: string;
   ingressEndpoint?: IngressEndpointIngress;
@@ -491,9 +547,29 @@ export interface ZkProvider {
   username?: string;
 }
 export interface StaticServersTransport {
+  /**
+   * Cipher suites to use when connecting to the servers.
+   * https://doc.traefik.io/traefik/v2.11/routing/overview/#ciphersuites-minversion-maxversion-and-curvepreferences
+   */
+  cipherSuites?: string[] | null;
+  /**
+   * Key exchanges to offer when connecting to the servers.
+   * https://doc.traefik.io/traefik/v2.11/routing/overview/#ciphersuites-minversion-maxversion-and-curvepreferences
+   */
+  curvePreferences?: string[] | null;
   forwardingTimeouts?: StaticForwardingTimeouts;
   insecureSkipVerify?: boolean;
   maxIdleConnsPerHost?: number;
+  /**
+   * Maximum TLS version to use when connecting to the servers, such as VersionTLS13.
+   * https://doc.traefik.io/traefik/v2.11/routing/overview/#ciphersuites-minversion-maxversion-and-curvepreferences
+   */
+  maxVersion?: string;
+  /**
+   * Minimum TLS version to use when connecting to the servers, such as VersionTLS12.
+   * https://doc.traefik.io/traefik/v2.11/routing/overview/#ciphersuites-minversion-maxversion-and-curvepreferences
+   */
+  minVersion?: string;
   rootCAs?: string[] | null;
 }
 export interface StaticForwardingTimeouts {

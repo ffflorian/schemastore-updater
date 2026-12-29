@@ -1,6 +1,32 @@
 /* eslint-disable */
 
 /**
+ * Rules to cache the `fly-replay` responses of the app, based on the value of a cookie or a header.
+ */
+export type ReplayCache = {
+  /**
+   * The path where this rule applies, such as `/api`. It can start with a hostname, such as `example.com/api`.
+   */
+  path_prefix: string;
+  /**
+   * How many seconds to cache the replay decision.
+   */
+  ttl_seconds: number;
+  /**
+   * Whether to key the cache on a cookie or on a request header.
+   */
+  type: 'cookie' | 'header';
+  /**
+   * The name of the cookie or header to use as the cache key.
+   */
+  name: string;
+  /**
+   * Whether clients can bypass the cache with the `fly-replay-cache-control: skip` request header.
+   */
+  allow_bypass?: boolean;
+  [k: string]: unknown | undefined;
+}[];
+/**
  * HTTP-based health checks run against the `internal_port`. These checks will pass when receiving a 2xx response. Any other response is considered a failure.
  */
 export type HttpChecks = {
@@ -37,11 +63,41 @@ export type HttpChecks = {
    */
   tls_skip_verify?: boolean;
   /**
+   * If `protocol` is set to `https`, the hostname to use for the validation of the TLS certificate.
+   */
+  tls_server_name?: string;
+  /**
    * Set key/value pairs of HTTP headers to pass along with the check request.
    */
   headers?: {
     [k: string]: unknown | undefined;
   };
+  [k: string]: unknown | undefined;
+}[];
+/**
+ * Checks that run in a new Machine on each deploy. The deploy stops if they fail.
+ */
+export type MachineChecks = {
+  /**
+   * The command to run for the test.
+   */
+  command: string[];
+  /**
+   * The entrypoint for the test. Defaults to the entrypoint of the Machine being tested.
+   */
+  entrypoint?: string[];
+  /**
+   * The Docker image to use for the test. Defaults to the one used by the process group of the Machine.
+   */
+  image?: string;
+  /**
+   * The signal to send to the test process if it runs too long. Defaults to the signal of the image, if a custom image is set.
+   */
+  kill_signal?: string;
+  /**
+   * The time to wait before sending the kill signal. Defaults to the timeout of the image, if a custom image is set.
+   */
+  kill_timeout?: number | string;
   [k: string]: unknown | undefined;
 }[];
 
@@ -82,9 +138,9 @@ export interface FlyIoConfigSchemaFlyToml {
      */
     force_https?: boolean;
     /**
-     * Whether to automatically stop or suspend an application’s Machines when there’s excess capacity, per region. Options are "off", "stop", and "suspend". If there’s only one Machine in a region, then the Machine is stopped or suspended if it has no traffic. The Fly Proxy runs a process to automatically stop Machines every few minutes. The default if not set is "off".
+     * Whether to automatically stop or suspend an application’s Machines when there’s excess capacity, per region. Options are "off", "stop", and "suspend". If there’s only one Machine in a region, then the Machine is stopped or suspended if it has no traffic. The Fly Proxy runs a process to automatically stop Machines every few minutes. The default if not set is "off". The old values `true` and `false` mean "stop" and "off".
      */
-    auto_stop_machines?: 'off' | 'stop' | 'suspend';
+    auto_stop_machines?: 'off' | 'stop' | 'suspend' | true | false;
     /**
      * Whether to automatically start an application’s Machines when a new request is made to the application and there’s no excess capacity, per region.
      */
@@ -118,7 +174,7 @@ export interface FlyIoConfigSchemaFlyToml {
          * Add or remove HTTP response headers.
          */
         headers?: {
-          [k: string]: (boolean | string | string[]) | undefined;
+          [k: string]: boolean | string | string[] | undefined;
         };
         [k: string]: unknown | undefined;
       };
@@ -126,6 +182,19 @@ export interface FlyIoConfigSchemaFlyToml {
        * Indicates whether the app supports HTTP/2 cleartext (H2C) with prior knowledge or not.
        */
       h2_backend?: boolean;
+      /**
+       * Whether to compress the response bodies.
+       */
+      compress?: boolean;
+      /**
+       * The number of seconds that a client connection can be idle between requests before it is closed.
+       */
+      idle_timeout?: number;
+      /**
+       * The number of seconds to wait for a client to send the request headers.
+       */
+      headers_read_timeout?: number;
+      replay_cache?: ReplayCache;
       [k: string]: unknown | undefined;
     };
     tls_options?: {
@@ -138,6 +207,11 @@ export interface FlyIoConfigSchemaFlyToml {
       [k: string]: unknown | undefined;
     };
     checks?: HttpChecks;
+    machine_checks?: MachineChecks;
+    /**
+     * The name of the process group(s) to which this service applies.
+     */
+    processes?: string[];
     [k: string]: unknown | undefined;
   };
   /**
@@ -167,19 +241,36 @@ export interface FlyIoConfigSchemaFlyToml {
       | 'shared-cpu-1x'
       | 'shared-cpu-2x'
       | 'shared-cpu-4x'
+      | 'shared-cpu-6x'
       | 'shared-cpu-8x'
       | 'performance-1x'
       | 'performance-2x'
       | 'performance-4x'
+      | 'performance-6x'
       | 'performance-8x'
-      | 'performance-16x';
+      | 'performance-10x'
+      | 'performance-12x'
+      | 'performance-14x'
+      | 'performance-16x'
+      | 'a10'
+      | 'a100-40gb'
+      | 'a100-80gb'
+      | 'l40s';
     memory?: string | number;
-    cpus?: 1 | 2 | 4 | 8 | 16;
+    /**
+     * The memory to request in MB. It has precedence over `memory`.
+     */
+    memory_mb?: number;
+    cpus?: 1 | 2 | 4 | 6 | 8 | 10 | 12 | 14 | 16;
     cpu_kind?: 'shared' | 'performance';
     gpus?: 1 | 2 | 4 | 8;
     gpu_kind?: 'a10' | 'a100-40gb' | 'a100-80gb' | 'l40s';
     kernel_args?: string[] | string;
     host_dedication_id?: string;
+    /**
+     * The persistence of the root filesystem across restarts and updates.
+     */
+    persist_rootfs?: 'never' | 'restart' | 'always';
     processes?: string[];
     [k: string]: unknown | undefined;
   }[];
@@ -207,6 +298,10 @@ export interface FlyIoConfigSchemaFlyToml {
      */
     release_command?: string;
     /**
+     * The time that the release command has to complete before it is killed.
+     */
+    release_command_timeout?: number | string;
+    /**
      * VM configuration to use when running the release command.
      */
     release_command_vm?: {
@@ -214,17 +309,26 @@ export interface FlyIoConfigSchemaFlyToml {
         | 'shared-cpu-1x'
         | 'shared-cpu-2x'
         | 'shared-cpu-4x'
+        | 'shared-cpu-6x'
         | 'shared-cpu-8x'
         | 'performance-1x'
         | 'performance-2x'
         | 'performance-4x'
+        | 'performance-6x'
         | 'performance-8x'
+        | 'performance-10x'
+        | 'performance-12x'
+        | 'performance-14x'
         | 'performance-16x';
       memory?: string | number;
-      cpus?: 1 | 2 | 4 | 8 | 16;
+      cpus?: 1 | 2 | 4 | 6 | 8 | 10 | 12 | 14 | 16;
       cpu_kind?: 'shared' | 'performance';
       [k: string]: unknown | undefined;
     };
+    /**
+     * Command to run once, when `fly launch` deploys the app for the first time.
+     */
+    seed_command?: string;
     /**
      * For rolling deploys, you can use max_unavailable to control how many Machines can be down at a time.
      */
@@ -259,6 +363,10 @@ export interface FlyIoConfigSchemaFlyToml {
      * ```
      */
     entrypoint?: string | string[];
+    /**
+     * Override both the `CMD` and the `ENTRYPOINT` set by the Dockerfile.
+     */
+    exec?: string | string[];
     /**
      * Failed deployments should roll back automatically to the previous successfully deployed release. Defaults to `true`
      */
@@ -322,7 +430,132 @@ export interface FlyIoConfigSchemaFlyToml {
      * A relative path to a .dockerignore file. Defaults to './.dockerignore'
      */
     ignorefile?: string;
+    /**
+     * The name of the builtin image to use, instead of a Dockerfile or a buildpack.
+     */
+    builtin?: string;
+    /**
+     * Settings of the builtin image.
+     */
+    settings?: {
+      [k: string]: unknown | undefined;
+    };
+    /**
+     * Deploy the services of a Docker Compose file as containers of a Machine.
+     */
+    compose?: {
+      /**
+       * The path to the Docker Compose file. The default is the first of `compose.yaml`, `compose.yml`, `docker-compose.yaml` and `docker-compose.yml` that exists.
+       */
+      file?: string;
+      [k: string]: unknown | undefined;
+    };
+    /**
+     * The compression to use for the image layers.
+     */
+    compression?: 'gzip' | 'zstd';
+    /**
+     * The compression level to use for the image layers.
+     */
+    compression_level?: number;
   };
+  /**
+   * Health checks that are independent of the services and do not affect the routing of requests. The keys are the names of the checks.
+   */
+  checks?: {
+    [k: string]:
+      | {
+          /**
+           * The type of the check.
+           */
+          type: 'http' | 'tcp';
+          /**
+           * The port to check.
+           */
+          port?: number;
+          /**
+           * The time to wait after a VM starts before checking its health. Units are milliseconds unless you specify them like `10s` or `1m`.
+           */
+          grace_period?: number | string;
+          /**
+           * Length of the pause between connectivity checks. Units are milliseconds unless you specify them like `10s` or `1m`.
+           */
+          interval?: number | string;
+          /**
+           * The maximum time a connection can take before being reported as failing its healthcheck. Units are milliseconds unless you specify them like `10s` or `1m`.
+           */
+          timeout?: number | string;
+          /**
+           * The HTTP method to be used for the check.
+           */
+          method?: string;
+          /**
+           * The path of the URL to be requested.
+           */
+          path?: string;
+          /**
+           * The protocol to be used (`http` or `https`)
+           */
+          protocol?: 'http' | 'https';
+          /**
+           * When set to `true` (and `protocol` is set to `https`), skip verifying the certificates sent by the server.
+           */
+          tls_skip_verify?: boolean;
+          /**
+           * If `protocol` is set to `https`, the hostname to use for the validation of the TLS certificate.
+           */
+          tls_server_name?: string;
+          /**
+           * Set key/value pairs of HTTP headers to pass along with the check request.
+           */
+          headers?: {
+            [k: string]: unknown | undefined;
+          };
+          /**
+           * The name of the process group(s) to which this check applies.
+           */
+          processes?: string[];
+          [k: string]: unknown | undefined;
+        }
+      | undefined;
+  };
+  machine_checks?: MachineChecks;
+  /**
+   * What to do when a Machine exits.
+   */
+  restart?: {
+    /**
+     * Whether to restart the Machine: `always`, `never`, or only if the exit code is not zero.
+     */
+    policy?: 'always' | 'never' | 'on-failure';
+    /**
+     * The number of times to retry restarting the Machine before giving up.
+     */
+    retries?: number;
+    /**
+     * The name of the process group(s) to which this policy applies.
+     */
+    processes?: string[];
+    [k: string]: unknown | undefined;
+  }[];
+  /**
+   * Disposable disks. Their contents generally survive stops, restarts and updates of the Machine, but this is not guaranteed.
+   */
+  cache_disk?: {
+    /**
+     * The size of the disk with its unit, such as `512mb` or `1gb`. Changing it discards the contents of the disk.
+     */
+    size: string;
+    /**
+     * The absolute path at which to mount the disk in the Machine.
+     */
+    path: string;
+    /**
+     * The name of the process group(s) to which this disk applies.
+     */
+    processes?: string[];
+    [k: string]: unknown | undefined;
+  }[];
   [k: string]: unknown | undefined;
 }
 export interface Metrics {
@@ -334,6 +567,10 @@ export interface Metrics {
    * Path under which the metrics are exposed, typically '/metrics'.
    */
   path?: string;
+  /**
+   * Whether to use HTTPS to get the metrics.
+   */
+  https?: boolean;
   /**
    * List of process names that this metrics configuration applies to.
    */
@@ -349,6 +586,14 @@ export interface Statics {
    * The URL prefix that should serve the static assets.
    */
   url_prefix: string;
+  /**
+   * The Tigris object storage bucket to serve the files from. `guest_path` is then a path in this bucket.
+   */
+  tigris_bucket?: string;
+  /**
+   * The file to serve for a directory path, such as `index.html`. Only for files served from a Tigris bucket.
+   */
+  index_document?: string;
 }
 /**
  * Configure the mapping of ports from the public Fly proxy to your application.
@@ -377,9 +622,9 @@ export interface Services {
    */
   internal_port?: number;
   /**
-   * The action, if any, that Fly Proxy should take when the app is idle for several minutes. Options are "off", "stop", or "suspend".
+   * The action, if any, that Fly Proxy should take when the app is idle for several minutes. Options are "off", "stop", or "suspend". The old values `true` and `false` mean "stop" and "off".
    */
-  auto_stop_machines?: 'off' | 'stop' | 'suspend';
+  auto_stop_machines?: 'off' | 'stop' | 'suspend' | true | false;
   /**
    * Whether to automatically start an application’s Machines when a new request is made to the application and there’s no excess capacity, per region. If there’s only one Machine in a region, then it’s started whenever a request is made to the application. The default if not set is true.
    */
@@ -427,11 +672,24 @@ export interface Services {
       response?: {
         pristine?: boolean;
         headers?: {
-          [k: string]: (boolean | string | string[]) | undefined;
+          [k: string]: boolean | string | string[] | undefined;
         };
         [k: string]: unknown | undefined;
       };
       h2_backend?: boolean;
+      /**
+       * Whether to compress the response bodies.
+       */
+      compress?: boolean;
+      /**
+       * The number of seconds that a client connection can be idle between requests before it is closed.
+       */
+      idle_timeout?: number;
+      /**
+       * The number of seconds to wait for a client to send the request headers.
+       */
+      headers_read_timeout?: number;
+      replay_cache?: ReplayCache;
       [k: string]: unknown | undefined;
     };
     proxy_proto_options?: {
@@ -446,14 +704,7 @@ export interface Services {
     };
     [k: string]: unknown | undefined;
   }[];
-  machine_checks?: {
-    command: string[];
-    entrypoint: string[];
-    image?: string;
-    kill_signal: string;
-    kill_timeout: string;
-    [k: string]: unknown | undefined;
-  }[];
+  machine_checks?: MachineChecks;
   /**
    * Basic TCP connection health checks. This is the default check that runs against the configured `internal_port`.
    */
@@ -477,6 +728,10 @@ export interface Services {
     [k: string]: unknown | undefined;
   }[];
   http_checks?: HttpChecks;
+  /**
+   * The name of the process group(s) to which this service applies.
+   */
+  processes?: string[];
   [k: string]: unknown | undefined;
 }
 /**
@@ -499,6 +754,10 @@ export interface Mounts {
    * The number of snapshots to retain for the volume. Snapshots are taken daily.
    */
   snapshot_retention?: number;
+  /**
+   * Whether to take automatic daily snapshots of the volume.
+   */
+  scheduled_snapshots?: boolean;
   /**
    * The path at which the `source` volume should be mounted in the running app VM.
    */

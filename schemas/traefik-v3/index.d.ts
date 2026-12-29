@@ -1,5 +1,10 @@
 /* eslint-disable */
 
+/**
+ * A duration, either as an integer number of seconds or as a string understood by `time.ParseDuration`, such as `500ms` or `1m30s`.
+ */
+export type Duration = string | number;
+
 export interface TraefikV3StaticConfiguration {
   accessLog?: TypesAccessLog;
   api?: StaticAPI;
@@ -15,6 +20,7 @@ export interface TraefikV3StaticConfiguration {
   hostResolver?: TypesHostResolverConfig;
   log?: TypesTraefikLog;
   metrics?: TypesMetrics;
+  ocsp?: TlsOCSPConfig;
   ping?: PingHandler;
   providers?: StaticProviders;
   serversTransport?: StaticServersTransport;
@@ -39,6 +45,7 @@ export interface TypesAccessLogFields {
   names?: {
     [k: string]: string | undefined;
   };
+  queryParameters?: TypesFieldQueryParameters;
 }
 export interface TypesFieldHeaders {
   defaultMode?: string;
@@ -46,8 +53,11 @@ export interface TypesFieldHeaders {
     [k: string]: string | undefined;
   };
 }
+export interface TypesFieldQueryParameters {
+  defaultMode?: string;
+}
 export interface TypesAccessLogFilters {
-  minDuration?: string;
+  minDuration?: Duration;
   retryAttempts?: boolean;
   statusCodes?: string[] | null;
 }
@@ -86,6 +96,10 @@ export interface StaticAPI {
   debug?: boolean;
   disableDashboardAd?: boolean;
   insecure?: boolean;
+  /**
+   * Custom name for the dashboard.
+   */
+  dashboardName?: string;
 }
 export interface StaticCertificateResolver {
   acme?: AcmeConfiguration;
@@ -97,8 +111,8 @@ export interface AcmeConfiguration {
   caServerName?: string;
   caSystemCertPool?: boolean;
   certificatesDuration?: number;
-  clientResponseHeaderTimeout?: string;
-  clientTimeout?: string;
+  clientResponseHeaderTimeout?: Duration;
+  clientTimeout?: Duration;
   disableCommonName?: boolean;
   dnsChallenge?: AcmeDNSChallenge;
   eab?: AcmeEAB;
@@ -116,12 +130,20 @@ export interface AcmeConfiguration {
   profile?: string;
   storage?: string;
   tlsChallenge?: AcmeTLSChallenge | boolean;
+  /**
+   * Timeout for obtaining the certificate during the finalization request.
+   */
+  certificateTimeout?: Duration;
+  /**
+   * Reuse the private key from the previous certificate generation during the renewal.
+   */
+  reusePrivateKey?: boolean;
 }
 export interface AcmeDNSChallenge {
   /**
    * DEPRECATED. Delay before checking propagation. Use acme.dnsChallenge.propagation.delayBeforeChecks instead.
    */
-  delayBeforeCheck?: string;
+  delayBeforeCheck?: Duration;
   /**
    * DEPRECATED. Disable propagation check. Use acme.dnsChallenge.propagation.disableChecks instead.
    */
@@ -131,7 +153,7 @@ export interface AcmeDNSChallenge {
   resolvers?: string[] | null;
 }
 export interface AcmePropagation {
-  delayBeforeChecks?: string;
+  delayBeforeChecks?: Duration;
   disableANSChecks?: boolean;
   disableChecks?: boolean;
   requireAllRNS?: boolean;
@@ -144,7 +166,7 @@ export interface AcmeHTTPChallenge {
   /**
    * Delay between the creation of the challenge and the validation (duration format, e.g., 30s, 1m).
    */
-  delay?: string;
+  delay?: Duration;
   entryPoint?: string;
 }
 export interface AcmeTLSChallenge {
@@ -156,6 +178,14 @@ export interface AcmeTLSChallenge {
 export interface CertificateResolverTailscaleStruct {}
 export interface StaticCore {
   defaultRuleSyntax?: string;
+  /**
+   * Disables the unsafe fallback to the default TLS configuration for the invalid HTTP servers transports, whose routers are in error instead.
+   */
+  strictHTTPServersTransport?: boolean;
+  /**
+   * Disables the unsafe fallback to the default TLS options for the routers with conflicting TLS options.
+   */
+  strictTLSOptions?: boolean;
 }
 export interface StaticEntryPoint {
   address?: string;
@@ -176,6 +206,10 @@ export interface StaticForwardedHeaders {
   insecure?: boolean;
   trustedIPs?: string[] | null;
   notAppendXForwardedFor?: boolean;
+  /**
+   * Add the X-Forwarded-Scheme and X-Scheme headers.
+   */
+  addXForwardedSchemeHeaders?: boolean;
 }
 export interface StaticHTTPConfig {
   encodedCharacters?: StaticEncodedCharacters;
@@ -193,6 +227,14 @@ export interface StaticHTTPConfig {
    * DEPRECATED. Defines how request headers with underscores are handled. Use aliasHeadersStrategy instead.
    */
   underscoreHeadersStrategy?: 'keep' | 'delete' | 'reject';
+  /**
+   * Maximum number of request header values.
+   */
+  maxHeaderValueCount?: number;
+  /**
+   * Defines whether to enable request path sanitization (removal of /./, /../ and multiple slash sequences).
+   */
+  sanitizePath?: boolean;
 }
 export interface StaticEncodedCharacters {
   allowEncodedSlash?: boolean;
@@ -223,6 +265,14 @@ export interface TypesDomain {
 }
 export interface StaticHTTP2Config {
   maxConcurrentStreams?: number;
+  /**
+   * Specifies the maximum size of the HTTP2 HPACK header table on the decoding (receiving from client) side.
+   */
+  maxDecoderHeaderTableSize?: number;
+  /**
+   * Specifies the maximum size of the HTTP2 HPACK header table on the encoding (sending to client) side.
+   */
+  maxEncoderHeaderTableSize?: number;
 }
 export interface StaticHTTP3Config {
   advertisedPort?: number;
@@ -231,6 +281,10 @@ export interface StaticObservabilityConfig {
   accessLogs?: boolean;
   metrics?: boolean;
   tracing?: boolean;
+  /**
+   * Defines the tracing verbosity level for this entryPoint.
+   */
+  traceVerbosity?: 'minimal' | 'detailed';
 }
 export interface StaticProxyProtocol {
   insecure?: boolean;
@@ -238,21 +292,21 @@ export interface StaticProxyProtocol {
 }
 export interface StaticEntryPointsTransport {
   keepAliveMaxRequests?: number;
-  keepAliveMaxTime?: string;
+  keepAliveMaxTime?: Duration;
   lifeCycle?: StaticLifeCycle;
   respondingTimeouts?: StaticRespondingTimeouts;
 }
 export interface StaticLifeCycle {
-  graceTimeOut?: string;
-  requestAcceptGraceTimeout?: string;
+  graceTimeOut?: Duration;
+  requestAcceptGraceTimeout?: Duration;
 }
 export interface StaticRespondingTimeouts {
-  idleTimeout?: string;
-  readTimeout?: string;
-  writeTimeout?: string;
+  idleTimeout?: Duration;
+  readTimeout?: Duration;
+  writeTimeout?: Duration;
 }
 export interface StaticUDPConfig {
-  timeout?: string;
+  timeout?: Duration;
 }
 export interface StaticExperimental {
   abortOnPluginFailure?: boolean;
@@ -265,6 +319,18 @@ export interface StaticExperimental {
   plugins?: {
     [k: string]: PluginsDescriptor | undefined;
   };
+  /**
+   * Version of the Yaegi interpreter (v1 or v2) that runs the Yaegi plugins whose manifest does not set runtimeVersion. It has no effect on Wasm plugins.
+   */
+  defaultRuntimeVersion?: 'v1' | 'v2';
+  /**
+   * Allow the Knative provider usage.
+   */
+  knative?: boolean;
+  /**
+   * Allow the Kubernetes Ingress NGINX provider usage.
+   */
+  kubernetesIngressNGINX?: boolean;
 }
 export interface StaticFastProxyConfig {
   debug?: boolean;
@@ -276,15 +342,35 @@ export interface PluginsLocalDescriptor {
 export interface PluginsSettings {
   envs?: string[] | null;
   mounts?: string[] | null;
+  /**
+   * Allow a Yaegi v2 plugin to lock and map its own files (flock, mmap). Requires useUnsafe.
+   */
+  fileMapping?: boolean;
+  /**
+   * Allow the plugin to use unsafe and syscall packages.
+   */
+  useUnsafe?: boolean;
 }
 export interface PluginsDescriptor {
   moduleName?: string;
   settings?: PluginsSettings;
   version?: string;
+  /**
+   * Hash of the plugin archive, used to validate it.
+   */
+  hash?: string;
 }
 export interface StaticGlobal {
   checkNewVersion?: boolean;
   sendAnonymousUsage?: boolean;
+  /**
+   * Defines the default strategy to handle the requests carrying a header whose name aliases another header name (keep, delete, and reject). It applies to every entry point that does not set http.aliasHeadersStrategy explicitly and does not use the deprecated http.underscoreHeadersStrategy.
+   */
+  aliasHeadersStrategy?: 'keep' | 'delete' | 'reject';
+  /**
+   * Disable appending RemoteAddr to X-Forwarded-For header.
+   */
+  notAppendXForwardedFor?: boolean;
 }
 export interface TypesHostResolverConfig {
   cnameFlattening?: boolean;
@@ -316,7 +402,7 @@ export interface TypesDatadog {
   addServicesLabels?: boolean;
   address?: string;
   prefix?: string;
-  pushInterval?: string;
+  pushInterval?: Duration;
 }
 export interface TypesInfluxDB2 {
   addEntryPointsLabels?: boolean;
@@ -328,7 +414,7 @@ export interface TypesInfluxDB2 {
   address?: string;
   bucket?: string;
   org?: string;
-  pushInterval?: string;
+  pushInterval?: Duration;
   token?: string;
 }
 export interface TypesOTLP {
@@ -338,8 +424,14 @@ export interface TypesOTLP {
   explicitBoundaries?: number[] | null;
   grpc?: TypesOTelGRPC;
   http?: TypesOTelHTTP;
-  pushInterval?: string;
+  pushInterval?: Duration;
   serviceName?: string;
+  /**
+   * Defines additional resource attributes (key:value).
+   */
+  resourceAttributes?: {
+    [k: string]: string | undefined;
+  };
 }
 export interface TypesPrometheus {
   addEntryPointsLabels?: boolean;
@@ -358,7 +450,15 @@ export interface TypesStatsd {
   addServicesLabels?: boolean;
   address?: string;
   prefix?: string;
-  pushInterval?: string;
+  pushInterval?: Duration;
+}
+export interface TlsOCSPConfig {
+  /**
+   * Defines a map of OCSP responders to replace for querying OCSP servers.
+   */
+  responderOverrides?: {
+    [k: string]: string | undefined;
+  };
 }
 export interface PingHandler {
   entryPoint?: string;
@@ -384,11 +484,17 @@ export interface StaticProviders {
         }
       | undefined;
   };
-  providersThrottleDuration?: string;
+  providersThrottleDuration?: Duration;
   redis?: RedisProvider;
   rest?: RestProvider;
   swarm?: DockerSwarmProvider;
   zooKeeper?: ZkProvider;
+  knative?: KnativeProvider;
+  kubernetesIngressNGINX?: IngressNGINXProvider;
+  /**
+   * Defines the routing precedence between providers.
+   */
+  precedence?: string[] | null;
 }
 export interface ConsulProviderBuilder {
   endpoints?: string[] | null;
@@ -407,7 +513,7 @@ export interface ConsulcatalogProviderBuilder {
   exposedByDefault?: boolean;
   namespaces?: string[] | null;
   prefix?: string;
-  refreshInterval?: string;
+  refreshInterval?: Duration;
   requireConsistent?: boolean;
   serviceName?: string;
   stale?: boolean;
@@ -417,7 +523,7 @@ export interface ConsulcatalogProviderBuilder {
 export interface ConsulcatalogEndpointConfig {
   address?: string;
   datacenter?: string;
-  endpointWaitTime?: string;
+  endpointWaitTime?: Duration;
   httpAuth?: ConsulcatalogEndpointHTTPAuthConfig;
   scheme?: string;
   tls?: TypesClientTLS;
@@ -433,7 +539,7 @@ export interface DockerProvider {
   defaultRule?: string;
   endpoint?: string;
   exposedByDefault?: boolean;
-  httpClientTimeout?: string;
+  httpClientTimeout?: Duration;
   network?: string;
   password?: string;
   tls?: TypesClientTLS;
@@ -472,9 +578,13 @@ export interface HttpProvider {
   headers?: {
     [k: string]: string | undefined;
   };
-  pollInterval?: string;
-  pollTimeout?: string;
+  pollInterval?: Duration;
+  pollTimeout?: Duration;
   tls?: TypesClientTLS;
+  /**
+   * Defines the maximum size of the response body in bytes.
+   */
+  maxResponseBodySize?: number;
 }
 export interface CrdProvider {
   allowCrossNamespace?: boolean;
@@ -487,8 +597,20 @@ export interface CrdProvider {
   labelSelector?: string;
   namespaces?: string[] | null;
   nativeLBByDefault?: boolean;
-  throttleDuration?: string;
+  throttleDuration?: Duration;
   token?: string;
+  /**
+   * List of namespaces from which IngressRoute, IngressRouteTCP, IngressRouteUDP, and TraefikService are allowed to declare cross-provider references.
+   */
+  crossProviderNamespaces?: string[] | null;
+  /**
+   * Namespace allowed to define the default TLSOption and TLSStore resources. When empty, they can be defined in any namespace.
+   */
+  defaultTLSResourcesNamespace?: string;
+  /**
+   * Enable collision-safe naming for the Kubernetes CRD provider.
+   */
+  safeNaming?: boolean;
 }
 export interface GatewayProvider {
   certAuthFilePath?: string;
@@ -498,8 +620,32 @@ export interface GatewayProvider {
   namespaces?: string[] | null;
   nativeLBByDefault?: boolean;
   statusAddress?: GatewayStatusAddress;
-  throttleDuration?: string;
+  throttleDuration?: Duration;
   token?: string;
+  /**
+   * Defines the maximum burst of requests to the Kubernetes API server.
+   */
+  burst?: number;
+  /**
+   * List of namespaces from which Gateway API routes are allowed to declare TraefikService backendRef references.
+   */
+  crossProviderNamespaces?: string[] | null;
+  /**
+   * Name of the GatewayClass to watch for. If empty, all GatewayClasses are processed.
+   */
+  gatewayClass?: string;
+  /**
+   * Scopes the provider to specific Gateways.
+   */
+  gateways?: GatewayNamespacedName[] | null;
+  /**
+   * Defines the maximum QPS to the Kubernetes API server. Setting this to a negative value will disable client-side ratelimiting.
+   */
+  qps?: number;
+  /**
+   * Defines the maximum request body size (in bytes) buffered for HTTPRoute retries. If negative, the limit is disabled.
+   */
+  retryMaxRequestBodyBytes?: number;
 }
 export interface GatewayStatusAddress {
   hostname?: string;
@@ -507,6 +653,10 @@ export interface GatewayStatusAddress {
   service?: GatewayServiceRef;
 }
 export interface GatewayServiceRef {
+  name?: string;
+  namespace?: string;
+}
+export interface GatewayNamespacedName {
   name?: string;
   namespace?: string;
 }
@@ -522,8 +672,20 @@ export interface IngressProvider {
   labelSelector?: string;
   namespaces?: string[] | null;
   nativeLBByDefault?: boolean;
-  throttleDuration?: string;
+  throttleDuration?: Duration;
   token?: string;
+  /**
+   * List of namespaces from which Ingresses or Services are allowed to declare Middlewares, TLSOptions, or ServersTransport references.
+   */
+  crossProviderNamespaces?: string[] | null;
+  /**
+   * Report node internal IPs in Ingress status.
+   */
+  reportNodeInternalIPs?: boolean;
+  /**
+   * Make prefix matching strictly comply with the Kubernetes Ingress specification (path-element-wise matching instead of character-by-character string matching).
+   */
+  strictPrefixMatching?: boolean;
 }
 export interface IngressEndpointIngress {
   hostname?: string;
@@ -538,14 +700,14 @@ export interface NomadProviderBuilder {
   exposedByDefault?: boolean;
   namespaces?: string[] | null;
   prefix?: string;
-  refreshInterval?: string;
+  refreshInterval?: Duration;
   stale?: boolean;
-  throttleDuration?: string;
+  throttleDuration?: Duration;
   watch?: boolean;
 }
 export interface NomadEndpointConfig {
   address?: string;
-  endpointWaitTime?: string;
+  endpointWaitTime?: Duration;
   region?: string;
   tls?: TypesClientTLS;
   token?: string;
@@ -577,10 +739,10 @@ export interface DockerSwarmProvider {
   defaultRule?: string;
   endpoint?: string;
   exposedByDefault?: boolean;
-  httpClientTimeout?: string;
+  httpClientTimeout?: Duration;
   network?: string;
   password?: string;
-  refreshSeconds?: string;
+  refreshSeconds?: Duration;
   tls?: TypesClientTLS;
   useBindPortIP?: boolean;
   username?: string;
@@ -592,17 +754,233 @@ export interface ZkProvider {
   rootKey?: string;
   username?: string;
 }
+export interface KnativeProvider {
+  /**
+   * Kubernetes certificate authority file path (not needed for in-cluster client).
+   */
+  certAuthFilePath?: string;
+  /**
+   * Kubernetes server endpoint (required for external cluster client).
+   */
+  endpoint?: string;
+  /**
+   * Kubernetes label selector to use.
+   */
+  labelSelector?: string;
+  /**
+   * Kubernetes namespaces.
+   */
+  namespaces?: string[] | null;
+  /**
+   * Entrypoint names used to expose the Ingress privately. If empty local Ingresses are skipped.
+   */
+  privateEntrypoints?: string[] | null;
+  privateService?: KnativeServiceRef;
+  /**
+   * Entrypoint names used to expose the Ingress publicly. If empty an Ingress is exposed on all entrypoints.
+   */
+  publicEntrypoints?: string[] | null;
+  publicService?: KnativeServiceRef;
+  /**
+   * Ingress refresh throttle duration.
+   */
+  throttleDuration?: Duration;
+  /**
+   * Kubernetes bearer token (not needed for in-cluster client).
+   */
+  token?: string;
+}
+export interface KnativeServiceRef {
+  name?: string;
+  namespace?: string;
+}
+export interface IngressNGINXProvider {
+  /**
+   * Allow Ingress to reference resources (e.g. ConfigMaps, Secrets) in different namespaces.
+   */
+  allowCrossNamespaceResources?: boolean;
+  /**
+   * Enables to parse and add -snippet annotations/directives.
+   */
+  allowSnippetAnnotations?: boolean;
+  /**
+   * Kubernetes certificate authority file path (not needed for in-cluster client).
+   */
+  certAuthFilePath?: string;
+  /**
+   * Default buffer size for reading client request body.
+   */
+  clientBodyBufferSize?: number | string;
+  /**
+   * Ingress Class Controller value this controller satisfies.
+   */
+  controllerClass?: string;
+  /**
+   * Defines which status should result in calling the default backend to return an error page.
+   */
+  customHTTPErrors?: string[] | null;
+  /**
+   * Service used to serve HTTP requests not matching any known server name (catch-all). Takes the form 'namespace/name'.
+   */
+  defaultBackendService?: string;
+  /**
+   * Disables the creation of non-TLS routers for Ingress resources. Cannot be used together with httpEntryPoint.
+   */
+  disableNonTLSRouters?: boolean;
+  /**
+   * Disable support for Services of type ExternalName.
+   */
+  disableSvcExternalName?: boolean;
+  /**
+   * Kubernetes server endpoint (required for external cluster client).
+   */
+  endpoint?: string;
+  /**
+   * List of allowed response headers inside the custom headers annotations.
+   */
+  globalAllowedResponseHeaders?: string[] | null;
+  /**
+   * URL to the service that provides authentication for all the locations. Per ingress auth-url annotation has precedence over this option.
+   */
+  globalAuthURL?: string;
+  /**
+   * Defines the EntryPoint to use for HTTP requests.
+   */
+  httpEntryPoint?: string;
+  /**
+   * Defines the EntryPoint to use for HTTPS requests.
+   */
+  httpsEntryPoint?: string;
+  /**
+   * Name of the ingress class this controller satisfies.
+   */
+  ingressClass?: string;
+  /**
+   * Define if Ingress Controller should watch for Ingress Class by Name together with Controller Class.
+   */
+  ingressClassByName?: boolean;
+  ipAllowListStrategy?: DynamicIPStrategy;
+  /**
+   * Default maximum size of a client request body in bytes.
+   */
+  proxyBodySize?: number | string;
+  /**
+   * Defines whether to enable response buffering.
+   */
+  proxyBuffering?: boolean;
+  /**
+   * Default buffer size for reading the response body.
+   */
+  proxyBufferSize?: number | string;
+  /**
+   * Default number of buffers for reading a response.
+   */
+  proxyBuffersNumber?: number;
+  /**
+   * Amount of time to wait until a connection to a server can be established. Timeout value is unitless and in seconds.
+   */
+  proxyConnectTimeout?: number;
+  /**
+   * Defines in which cases a request should be retried.
+   */
+  proxyNextUpstream?: string;
+  /**
+   * Limits the total elapsed time to retry the request if the backend server does not reply. Timeout value is unitless and in seconds.
+   */
+  proxyNextUpstreamTimeout?: number;
+  /**
+   * Limits the number of possible tries if the backend server does not reply.
+   */
+  proxyNextUpstreamTries?: number;
+  /**
+   * Amount of time between two successive read operations. Timeout value is unitless and in seconds.
+   */
+  proxyReadTimeout?: number;
+  /**
+   * Defines whether to enable request buffering.
+   */
+  proxyRequestBuffering?: boolean;
+  /**
+   * Amount of time between two successive write operations. Timeout value is unitless and in seconds.
+   */
+  proxySendTimeout?: number;
+  /**
+   * Service fronting the Ingress controller. Takes the form 'namespace/name'.
+   */
+  publishService?: string;
+  /**
+   * Customized address (or addresses, separated by comma) to set as the load-balancer status of Ingress objects this controller satisfies.
+   */
+  publishStatusAddress?: string[] | null;
+  /**
+   * Defines whether to reject the entire ingress when any path contains regex characters and pathType is Prefix or Exact.
+   */
+  strictValidatePathType?: boolean;
+  /**
+   * Ingress refresh throttle duration.
+   */
+  throttleDuration?: Duration;
+  /**
+   * Kubernetes bearer token (not needed for in-cluster client). It accepts either a token value or a file path to the token.
+   */
+  token?: string;
+  /**
+   * Defines the idle timeout for keep-alive connections to upstream servers. Timeout value is unitless and in seconds.
+   */
+  upstreamKeepaliveTimeout?: number;
+  /**
+   * Define if Ingress Controller should also watch for Ingresses without an IngressClass or the annotation specified.
+   */
+  watchIngressWithoutClass?: boolean;
+  /**
+   * Namespace the controller watches for updates to Kubernetes objects. All namespaces are watched if this parameter is left empty.
+   */
+  watchNamespace?: string;
+  /**
+   * Selector selects namespaces the controller watches for updates to Kubernetes objects.
+   */
+  watchNamespaceSelector?: string;
+}
+export interface DynamicIPStrategy {
+  depth?: number;
+  excludedIPs?: string[] | null;
+  ipv6Subnet?: number;
+}
 export interface StaticServersTransport {
   forwardingTimeouts?: StaticForwardingTimeouts;
   insecureSkipVerify?: boolean;
   maxIdleConnsPerHost?: number;
   rootCAs?: string[] | null;
   spiffe?: StaticSpiffe;
+  /**
+   * Defines the cipher suites to use when contacting backend servers.
+   */
+  cipherSuites?: string[] | null;
+  /**
+   * Defines the key exchanges to offer when contacting backend servers.
+   */
+  curvePreferences?: string[] | null;
+  /**
+   * Defines the maximum TLS version to use when contacting backend servers.
+   */
+  maxVersion?: string;
+  /**
+   * Defines the minimum TLS version to use when contacting backend servers.
+   */
+  minVersion?: string;
 }
 export interface StaticForwardingTimeouts {
-  dialTimeout?: string;
-  idleConnTimeout?: string;
-  responseHeaderTimeout?: string;
+  dialTimeout?: Duration;
+  idleConnTimeout?: Duration;
+  responseHeaderTimeout?: Duration;
+  /**
+   * Defines a timeout for reading a response from the proxied server. The timeout between two successive read operations. If zero, no timeout exists.
+   */
+  readTimeout?: Duration;
+  /**
+   * Defines a timeout for transmitting a request to the proxied server. The timeout between two successive write operations. If zero, no timeout exists.
+   */
+  writeTimeout?: Duration;
 }
 export interface StaticSpiffe {
   ids?: string[] | null;
@@ -612,15 +990,31 @@ export interface StaticSpiffeClientConfig {
   workloadAPIAddr?: string;
 }
 export interface StaticTCPServersTransport {
-  dialKeepAlive?: string;
-  dialTimeout?: string;
-  terminationDelay?: string;
+  dialKeepAlive?: Duration;
+  dialTimeout?: Duration;
+  terminationDelay?: Duration;
   tls?: StaticTLSClientConfig;
 }
 export interface StaticTLSClientConfig {
   insecureSkipVerify?: boolean;
   rootCAs?: string[] | null;
   spiffe?: StaticSpiffe;
+  /**
+   * Defines the cipher suites to use when contacting backend servers.
+   */
+  cipherSuites?: string[] | null;
+  /**
+   * Defines the key exchanges to offer when contacting backend servers.
+   */
+  curvePreferences?: string[] | null;
+  /**
+   * Defines the maximum TLS version to use when contacting backend servers.
+   */
+  maxVersion?: string;
+  /**
+   * Defines the minimum TLS version to use when contacting backend servers.
+   */
+  minVersion?: string;
 }
 export interface StaticTracing {
   addInternals?: boolean;

@@ -86,9 +86,9 @@ export interface App {
     [k: string]: string | undefined;
   };
   /**
-   * Restart the app if an amount of memory is exceeded (format: /0-9?/ K for KB, 'M' for MB, 'G' for GB, default to B)
+   * Restart the app when memory usage exceeds this many bytes. A string may include a K, M or G suffix, for example "512M".
    */
-  max_memory_restart?: number;
+  max_memory_restart?: number | string;
   /**
    * Time in ms to wait before restarting a crashing app
    */
@@ -106,9 +106,9 @@ export interface App {
    */
   wait_ready?: boolean;
   /**
-   * Number of instances to be started in cluster mode
+   * Number of instances to start in cluster mode. Use "max" to run one instance per available CPU.
    */
-  instances?: number;
+  instances?: number | string;
   /**
    * Time in ms before sending the final SIGKILL signal after SIGINT
    */
@@ -130,9 +130,9 @@ export interface App {
    */
   autorestart?: boolean;
   /**
-   * Enable or disable the watch mode
+   * Enable or disable watch mode, or specify the path or paths to watch for changes.
    */
-  watch?: boolean;
+  watch?: boolean | string | string[];
   /**
    * List of paths to ignore (regex)
    */
@@ -144,9 +144,9 @@ export interface App {
     [k: string]: unknown | undefined;
   };
   /**
-   * Minimum uptime of the app to be considered started (format is /[0-9]+(h|m|s)?/, for hours, minutes, seconds, default to ms)
+   * Minimum time the app must run for a successful start, in milliseconds. Strings may end in s, m or h, for example "10s".
    */
-  min_uptime?: number;
+  min_uptime?: number | string;
   /**
    * Number of times a script is restarted when it exits in less than min_uptime
    */
