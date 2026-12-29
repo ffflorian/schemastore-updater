@@ -766,7 +766,7 @@
     "arduino-sketch.json": {
       "generatedFile": "schemas/arduino-sketch/index.d.ts",
       "generatedSha256": "8a9e72eaef565ccb1cc5a7d94c9bba5b6c43473d6d5c55beb09d872212c55244",
-      "published": false,
+      "published": true,
       "sourceSha256": "7bfc8a3f6d12441f6eb074a0c4503bdc1523a9d27744a71b53d65c8e79c29bb2",
       "updatedAt": "2026-12-28T12:50:49.200Z"
     },
@@ -1256,7 +1256,7 @@
     "bunfig.json": {
       "generatedFile": "schemas/bunfig/index.d.ts",
       "generatedSha256": "85ebe22d27d9cd72825f0ff3a5e510aa4d7b4f550c07c03bcc48b65c84df1645",
-      "published": false,
+      "published": true,
       "sourceSha256": "291ac9b5c2ff73f5f80cc8c2b576fcdced52c2c449218a5c6cb4074fc49e328c",
       "updatedAt": "2026-12-28T12:50:50.074Z"
     },
@@ -1417,7 +1417,7 @@
     "cfgd-config-0.13.1.json": {
       "generatedFile": "schemas/cfgd-config-0.13.1/index.d.ts",
       "generatedSha256": "20dd5fd1fa5ebb98f201102eb88206a3183a28b4ad4c9f7b31432a858df3dc72",
-      "published": false,
+      "published": true,
       "sourceSha256": "a3800f6c10c6732a2111df3a9d8afc1e0ec9f9cdebc265046f0c4af579471ddd",
       "updatedAt": "2026-12-28T12:50:50.436Z"
     },
@@ -1466,7 +1466,7 @@
     "cfgd-configsource-0.13.1.json": {
       "generatedFile": "schemas/cfgd-configsource-0.13.1/index.d.ts",
       "generatedSha256": "1ea2f8fcd0a439e0f801991971d37bcd770570948e1d4cc6dbdab8bc114d8c11",
-      "published": false,
+      "published": true,
       "sourceSha256": "2ab56d6f19e75c15a5140361a1db157ab69a6823ad8db2a269ee28d6c9a2f388",
       "updatedAt": "2026-12-28T12:50:50.690Z"
     },
@@ -1515,7 +1515,7 @@
     "cfgd-module-0.13.1.json": {
       "generatedFile": "schemas/cfgd-module-0.13.1/index.d.ts",
       "generatedSha256": "d4c4ae9bfa81a521da1ab72e9881c5990abc8eef3ff8e3bcbb2d30f252dc326e",
-      "published": false,
+      "published": true,
       "sourceSha256": "ab7e095a9a3f65d812e4e83c3f9e1ba3fd47bf9aa46e675d7af51ee176e25676",
       "updatedAt": "2026-12-28T12:50:50.890Z"
     },
@@ -1564,7 +1564,7 @@
     "cfgd-profile-0.13.1.json": {
       "generatedFile": "schemas/cfgd-profile-0.13.1/index.d.ts",
       "generatedSha256": "34dfc3c4255b9016c76f8d651ecdf0f681b1b9d1ecacf3b7ab5fc9f42befd69a",
-      "published": false,
+      "published": true,
       "sourceSha256": "436501675670352f65029ec2097abd2eb25c2221d589cdc951b73dff0218cf80",
       "updatedAt": "2026-12-28T12:50:51.197Z"
     },
@@ -1620,7 +1620,7 @@
     "chrome-manifest.json": {
       "generatedFile": "schemas/chrome-manifest/index.d.ts",
       "generatedSha256": "6395291352407dc2abe52e90b5d3ddc93c5a61ab140f8f5df6f4872eac28155b",
-      "published": false,
+      "published": true,
       "sourceSha256": "5451e432918517f578023f5f78389d38dd18ee71aaeaf9f4436598fbe19b9911",
       "updatedAt": "2026-12-28T12:50:51.453Z"
     },
@@ -1683,7 +1683,7 @@
     "clang-format-23.x.json": {
       "generatedFile": "schemas/clang-format-23.x/index.d.ts",
       "generatedSha256": "f6e1db7e5d1fb2f736aae1acac293857d929578427e4a8152eead990a4266f24",
-      "published": false,
+      "published": true,
       "sourceSha256": "1f62887401bb6bba9969d040b8d30841c96b00a62665818b91d54b3212e40a23",
       "updatedAt": "2026-12-28T12:50:51.721Z"
     },
@@ -1802,7 +1802,7 @@
     "codecov.json": {
       "generatedFile": "schemas/codecov/index.d.ts",
       "generatedSha256": "29b12f60151b51216cc74158d967234e8fbe646c153deb39e825c7205ce606ef",
-      "published": false,
+      "published": true,
       "sourceSha256": "e9840410527adbf38d64d9cea0f7de61518c4895bdfb559011ad5a740b5d00f7",
       "updatedAt": "2026-12-28T12:50:52.840Z"
     },
@@ -2012,7 +2012,7 @@
     "dart-build.json": {
       "generatedFile": "schemas/dart-build/index.d.ts",
       "generatedSha256": "bb1c6882f050b3b579812462e4d1a7f0a6a28e26bceead0636bccbf34e395670",
-      "published": false,
+      "published": true,
       "sourceSha256": "1016f778a06d074e785a4144c45db5ee67a8f0aa84e9dd30e9b08852c8bdad87",
       "updatedAt": "2026-12-28T12:50:53.639Z"
     },
@@ -2082,7 +2082,7 @@
     "dependabot-2.0.json": {
       "generatedFile": "schemas/dependabot-2.0/index.d.ts",
       "generatedSha256": "cf15154764972efd3aa189e39690d6b1f920775aa23326b4a244cf150131e0c8",
-      "published": false,
+      "published": true,
       "sourceSha256": "9cd4cb330a84c55f9793ef68afc11d360ee27ca305aefbfe4c587db8c150cbc3",
       "updatedAt": "2026-12-28T12:50:54.095Z"
     },
@@ -2173,7 +2173,7 @@
     "docfx.json": {
       "generatedFile": "schemas/docfx/index.d.ts",
       "generatedSha256": "5c5e966ebbd5f50c9142fcab107d8de1b2b833544e9f6bd9d3b8cf4a1293bf5e",
-      "published": false,
+      "published": true,
       "sourceSha256": "a06e1506c2bae391400fe4273faabb3a6dffb8ad077893e0cd953757e55b9ec7",
       "updatedAt": "2026-12-28T12:50:54.349Z"
     },
@@ -3006,7 +3006,7 @@
     "flashjson.json": {
       "generatedFile": "schemas/flashjson/index.d.ts",
       "generatedSha256": "41cd27ff0b57f02a4da5ce42c79052cd1217aed3cc60f1a5459fc0c2161c9465",
-      "published": false,
+      "published": true,
       "sourceSha256": "488dbb17ddf0bbef5291f67d3130ca149a7b8fc0d39b7e5cef1695e103d0d416",
       "updatedAt": "2026-12-28T12:50:55.352Z"
     },
@@ -3027,14 +3027,14 @@
     "forgejo-action.json": {
       "generatedFile": "schemas/forgejo-action/index.d.ts",
       "generatedSha256": "6b5aa36b6bd1fb996348bd4c6421795fff02831c27105fc7c61e94b89168fc3c",
-      "published": false,
+      "published": true,
       "sourceSha256": "104f9d815a7ee5bcc077ae59f569a2499b8884108d7895006449cf471fb7916b",
       "updatedAt": "2026-12-28T12:50:55.772Z"
     },
     "forgejo-workflow.json": {
       "generatedFile": "schemas/forgejo-workflow/index.d.ts",
       "generatedSha256": "ad84b6a24d168fc3df9ec9acc2342bd5f1160860be858e00ea693a05e949003d",
-      "published": false,
+      "published": true,
       "sourceSha256": "7546acb089bd72c16e997ff9211a7c600892a0ce0981244c5d3b2738f05f657a",
       "updatedAt": "2026-12-28T12:50:56.027Z"
     },
@@ -3083,7 +3083,7 @@
     "freight-ai-governance.json": {
       "generatedFile": "schemas/freight-ai-governance/index.d.ts",
       "generatedSha256": "f96f8f38b9ca4ddb17bfb177afea475e31b6a3e931c5831f4c24fbbaff3c64cf",
-      "published": false,
+      "published": true,
       "sourceSha256": "e01528fd2ad629437c14d814e2651a0200a3b39986e01657e08543036b9b5d54",
       "updatedAt": "2026-12-28T12:50:56.214Z"
     },
@@ -3328,7 +3328,7 @@
     "gleam.json": {
       "generatedFile": "schemas/gleam/index.d.ts",
       "generatedSha256": "f95b870205621102950c48d0dd0e3f69226deb7d76720bd0348dde2657675cdb",
-      "published": false,
+      "published": true,
       "sourceSha256": "93fb24e71ec115c6928edc3523435b384930002eb6e13f3dcdb3e7cb0c667d47",
       "updatedAt": "2026-12-28T12:50:56.451Z"
     },
@@ -3489,7 +3489,7 @@
     "hatch.json": {
       "generatedFile": "schemas/hatch/index.d.ts",
       "generatedSha256": "78aae4cb1d1c079e8b7e7a6c3f7fde79dfaf8ccb29f952b8ac396104f4fbd61d",
-      "published": false,
+      "published": true,
       "sourceSha256": "7c256b2388ce468bfa2468d0e5fcf1f6da373cf78080e8568526a80e23dadda4",
       "updatedAt": "2026-12-28T12:50:56.716Z"
     },
@@ -3503,7 +3503,7 @@
     "helmfile.json": {
       "generatedFile": "schemas/helmfile/index.d.ts",
       "generatedSha256": "bee9bae125abc3e793401d044aed5e7ecd54e7ab31b68f663ee7aa8777a93498",
-      "published": false,
+      "published": true,
       "sourceSha256": "9909943710697e51268463bb6b24fa0de29d1e3c3e0b2615f54b8473c84e11c2",
       "updatedAt": "2026-12-28T12:50:56.935Z"
     },
@@ -3664,7 +3664,7 @@
     "jest.json": {
       "generatedFile": "schemas/jest/index.d.ts",
       "generatedSha256": "94919385c66ba4984d5b4e344b9fcdd601c6251ab6952edf0a7a918a11704756",
-      "published": false,
+      "published": true,
       "sourceSha256": "228c7ff2d99b35f8750dba2e29ce732946a2ba5e784a89abe2d3d4b7e48a4cf1",
       "updatedAt": "2026-12-28T12:50:57.788Z"
     },
@@ -3881,7 +3881,7 @@
     "jsdoc-1.0.0.json": {
       "generatedFile": "schemas/jsdoc-1.0.0/index.d.ts",
       "generatedSha256": "46d49690a0e17e2c2c529cf4c36fc119ba903df0134063e6d70d742aa27ef91b",
-      "published": false,
+      "published": true,
       "sourceSha256": "3b8903c5b7df2f24edf4dd37882d45b48f654a7913d46f4413639befc3698b48",
       "updatedAt": "2026-12-28T12:50:58.172Z"
     },
@@ -4084,7 +4084,7 @@
     "launchsettings.json": {
       "generatedFile": "schemas/launchsettings/index.d.ts",
       "generatedSha256": "810f6c876e7f54076b723d31e2038658a3d3adc9a6f0024d214659371ad82027",
-      "published": false,
+      "published": true,
       "sourceSha256": "36f034df49aa88d719594c98c2e841080741dcb22ec3c267be4a92fda48b93ba",
       "updatedAt": "2026-12-28T12:50:58.429Z"
     },
@@ -4147,7 +4147,7 @@
     "linkinator-config.json": {
       "generatedFile": "schemas/linkinator-config/index.d.ts",
       "generatedSha256": "817dba524f097d47bd0aa9c569fdca8fae33d9d9722f3c9fda3e8e873aa39ed6",
-      "published": false,
+      "published": true,
       "sourceSha256": "c00998ef64e81bdf6b16f81419b4e6ea31377eaad3594b19389a02113c31551e",
       "updatedAt": "2026-12-28T12:50:58.959Z"
     },
@@ -4854,7 +4854,7 @@
     "obsidian-base.json": {
       "generatedFile": "schemas/obsidian-base/index.d.ts",
       "generatedSha256": "7b5d9d0f840b166a4f4bfb74620e0224f900899f67f653b632d6f74238b7d429",
-      "published": false,
+      "published": true,
       "sourceSha256": "0f9f1197479995b4748a476d7cedfbda52cf0477c03a6bee276ab2fdfe46687a",
       "updatedAt": "2026-12-28T12:51:00.476Z"
     },
@@ -5246,7 +5246,7 @@
     "partial-isort.json": {
       "generatedFile": "schemas/partial-isort/index.d.ts",
       "generatedSha256": "b0ce3fc9cdad030473947ce721e035a939aed899f4b9020bbcc850dfe4f28b33",
-      "published": false,
+      "published": true,
       "sourceSha256": "b43cb1f02375d8aff2f7a564f96bf87cd1590c913fd9135438c2bd6249c01e5a",
       "updatedAt": "2026-12-28T12:51:01.323Z"
     },
@@ -5281,7 +5281,7 @@
     "partial-pdm.json": {
       "generatedFile": "schemas/partial-pdm/index.d.ts",
       "generatedSha256": "6be4913200b393c48a9b17b4256c4ed822d3b7256f97fffe3e386faa841f3ef9",
-      "published": false,
+      "published": true,
       "sourceSha256": "2c3525a35831b0d80605dfc84284e14b1f2d30cae332f9222f5a9ac7ed8e5ed2",
       "updatedAt": "2026-12-28T12:51:01.765Z"
     },
@@ -5302,7 +5302,7 @@
     "partial-poetry-dynamic-versioning.json": {
       "generatedFile": "schemas/partial-poetry-dynamic-versioning/index.d.ts",
       "generatedSha256": "0eed8448e68bb0bead5929f9be36a35fddc6eaafc3ad0ab93761d15dc9c06a7e",
-      "published": false,
+      "published": true,
       "sourceSha256": "ecfb5d31d6eec9f539123a32ac17a4eed2c4729eebdc1d55aedd6b3b09c900d2",
       "updatedAt": "2026-12-28T12:51:01.946Z"
     },
@@ -5323,7 +5323,7 @@
     "partial-pytest.json": {
       "generatedFile": "schemas/partial-pytest/index.d.ts",
       "generatedSha256": "4ff8d4ac2091658b7fe0ef4b4b96afd618a39f4f7337cc42e04dd16d900cca79",
-      "published": false,
+      "published": true,
       "sourceSha256": "ce5150eb091ac4408f28b6302d06d5807472cac686c535b508527d8f36f43b51",
       "updatedAt": "2026-12-28T12:51:02.231Z"
     },
@@ -5351,7 +5351,7 @@
     "partial-semantic-release.json": {
       "generatedFile": "schemas/partial-semantic-release/index.d.ts",
       "generatedSha256": "5d20fc57dfafd291e2628419aab8533f99b982a7b81054d5c02de38e1542c7b0",
-      "published": false,
+      "published": true,
       "sourceSha256": "60d33aace75afd2fcc25829e643542142931d506d2b64aaf597850f69449b38b",
       "updatedAt": "2026-12-28T12:51:02.428Z"
     },
@@ -5435,7 +5435,7 @@
     "periphery.json": {
       "generatedFile": "schemas/periphery/index.d.ts",
       "generatedSha256": "3c66151341c6ea9fd2d0bc6b827e6fa1be23e79836630da9947a0362512e9e02",
-      "published": false,
+      "published": true,
       "sourceSha256": "57c3d76d741c1e3cf91e4110b78c38904159be3ac68dea30bc7582e2f94e904d",
       "updatedAt": "2026-12-28T12:51:02.806Z"
     },
@@ -5498,14 +5498,14 @@
     "pm2-ecosystem.json": {
       "generatedFile": "schemas/pm2-ecosystem/index.d.ts",
       "generatedSha256": "62aeaa4b341d78d4a7e3dc642d1a16ffb61e1130800054798990776e615b94a4",
-      "published": false,
+      "published": true,
       "sourceSha256": "2750490c93434e27dc0d0c6f4f3cc5cf9f40385e1fdb642ae9400b6edbd42d13",
       "updatedAt": "2026-12-28T12:51:03.011Z"
     },
     "pnpm-workspace.json": {
       "generatedFile": "schemas/pnpm-workspace/index.d.ts",
       "generatedSha256": "6c5e8b3d74106e569331d1f2393b70851dfde94b39944d689a62ecaabca78ff9",
-      "published": false,
+      "published": true,
       "sourceSha256": "f8798e5a6431a12e4d47190a93e19c075b3869509987af75bc727ee9fcccd765",
       "updatedAt": "2026-12-28T12:51:03.300Z"
     },
@@ -6044,7 +6044,7 @@
     "rovo-cli-mcp.json": {
       "generatedFile": "schemas/rovo-cli-mcp/index.d.ts",
       "generatedSha256": "00db08ca0863e7e5bf46ce50b68fe22e627cfe6b0087cda40175f8d27afadcb2",
-      "published": false,
+      "published": true,
       "sourceSha256": "23ef7fd96d8d989c42a9ac52d39b0db5b8657c0ac3844766b97181e03406b01b",
       "updatedAt": "2026-12-28T12:51:12.207Z"
     },
@@ -6065,7 +6065,7 @@
     "rumdl.json": {
       "generatedFile": "schemas/rumdl/index.d.ts",
       "generatedSha256": "65e53e2f13af520c863980daa433fc1b21ac044aab2a457d103cca4ba8b14c18",
-      "published": false,
+      "published": true,
       "sourceSha256": "389b6936125c4bf68bbcafca9d5d8ab1fb858021f46be18a1c9227d58661a933",
       "updatedAt": "2026-12-28T12:51:12.650Z"
     },
@@ -6751,7 +6751,7 @@
     "tmlanguage.json": {
       "generatedFile": "schemas/tmlanguage/index.d.ts",
       "generatedSha256": "700d3cc939622a582f62e526c3736592f0c94f03e9f27de38fe7459d7ea74734",
-      "published": false,
+      "published": true,
       "sourceSha256": "ef9e997a62ad9117f81cee61136d224f07e64765b527af9c8c3583b18c3ec281",
       "updatedAt": "2026-12-28T12:51:14.298Z"
     },
