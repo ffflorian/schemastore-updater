@@ -1,3 +1,9 @@
+## [3.8.25](https://github.com/ffflorian/schemastore-updater/compare/v3.8.24...v3.8.25) (2026-12-31)
+
+### Bug Fixes
+
+* **deps:** bump json-schema-to-typescript from 16.0.0 to 18.4.0 ([#1787](https://github.com/ffflorian/schemastore-updater/issues/1787)) ([a58848d](https://github.com/ffflorian/schemastore-updater/commit/a58848d08836bcd8123f6984cf2cd6a3bc7391dd))
+
 ## [3.8.24](https://github.com/ffflorian/schemastore-updater/compare/v3.8.23...v3.8.24) (2026-12-31)
 
 ### Bug Fixes
