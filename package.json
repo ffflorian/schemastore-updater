@@ -2,7 +2,7 @@
   "bin": "./dist/cli.js",
   "dependencies": {
     "commander": "15.1.0",
-    "json-schema-to-typescript": "16.0.0",
+    "json-schema-to-typescript": "18.4.0",
     "semver": "7.8.6",
     "typescript": "6.0.3"
   },
@@ -26,7 +26,7 @@
     "vitest": "5.1.2"
   },
   "engines": {
-    "node": ">=22"
+    "node": ">=22.19"
   },
   "license": "GPL-3.0",
   "name": "schemastore-updater",
