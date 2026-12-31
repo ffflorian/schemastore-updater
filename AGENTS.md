@@ -204,7 +204,7 @@ When touching generation logic (`src/updater.ts`), publishing logic (`src/publis
 
 - Do not manually edit generated files in `schemas/` unless intentionally regenerating.
 - Preserve lockfile semantics in `schema-lock.json`.
-- Keep Node compatibility at `>=22`.
+- Keep Node compatibility at `>=22.19` (required by `json-schema-to-typescript` 18).
 - Keep code ESM (`"type": "module"`, NodeNext TS settings).
 - Keep command behavior idempotent for unchanged schemas.
 - Always accept new workspace changes made by the user between requests and adapt to them instead of reverting them.
@@ -220,17 +220,14 @@ After `compile` produces a `.d.ts` string, one post-processing step runs before 
    - Duplicates are merged into `TypeName` when its body is identical, otherwise into the lowest numbered variant of the family. The latter covers `CoreRule1` ... `CoreRule8`, which are identical to each other but not to `CoreRule`.
    - Renaming runs to a fixed point, because declarations that only differed in references to just-merged types become duplicates themselves.
 
-Pipeline order: `deduplicateGeneratedTypes(await compile(nestCombinatorsBesideTypeArrays(schema), ...))`.
+Pipeline order: `deduplicateGeneratedTypes(await compileFromFile(schemaFilePath, ...))`.
 
 ### Union complexity (TS2590)
 
-`json-schema-to-typescript` 16.0.0 parses a schema with a `type` array once per listed type (`UNION` case in its `parser.js`), and every copy keeps the sibling `anyOf` / `oneOf`. Nested inside each other (and combined with large string enums and `minItems` tuples) this multiplies the output until TypeScript rejects it with `TS2590: Expression produces a union type that is too complex to represent`. `stylelintrc` (`unitRule` and similar) hit this, and `package` inherited it through its `$ref` to `stylelintrc.json`.
+`json-schema-to-typescript` 16.0.0 multiplied the output for `anyOf` / `oneOf` next to a `type` array until TypeScript rejected it with `TS2590: Expression produces a union type that is too complex to represent` (`stylelintrc`, and `package` through its `$ref`). This is fixed upstream since 17.0.0 ([bcherny/json-schema-to-typescript#826](https://github.com/bcherny/json-schema-to-typescript/pull/826)), so the former schema-side workaround `nestCombinatorsBesideTypeArrays` was removed.
 
-This is fixed on the **schema** side, before generation, not by post-processing the generated types:
-
-- **`nestCombinatorsBesideTypeArrays`** moves `anyOf` / `oneOf` that sit next to a `type` array into `allOf: [{anyOf: [...]}]` / `allOf: [{oneOf: [...]}]`. JSON Schema keywords are conjunctive, so this keeps the exact meaning, but the generator parses the combinator once instead of once per type (`stylelintrc`: 86225 -> 3351 lines, no diagnostics).
-- The root schema is read and transformed in `updateSchemas()` and passed to `compile` (with `cwd` set to the schema's directory, matching `compileFromFile`). Referenced schemas get the same transform through a custom JSON parser in `$refOptions.parse.json`.
-- Do not reintroduce a generated-type simplification pass (deduplicating `T & T` / `T | T`, factoring shared intersection members) for this, do not cap recursion depth (the cause is not recursion), and do not pin `json-schema-to-typescript` back to 15.x.
+- Do not re-add a schema transform or a generated-type simplification pass for this, do not cap recursion depth (the cause was not recursion), and do not pin `json-schema-to-typescript` back to 15.x or 16.x.
+- `tests/updater.test.ts` keeps a regression test for it. If it fails after an upgrade, report it upstream.
 
 ### Index signature compatibility (TS2411)
 

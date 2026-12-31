@@ -243,7 +243,7 @@ describe('updateSchemas', () => {
 
     vi.resetModules();
     vi.doMock('json-schema-to-typescript', () => ({
-      compile: vi.fn(async () => '/* eslint-disable */\nexport interface Broken { value: ; }\n'),
+      compileFromFile: vi.fn(async () => '/* eslint-disable */\nexport interface Broken { value: ; }\n'),
     }));
 
     const mockedUpdater = await import('../src/updater.ts');
@@ -342,7 +342,7 @@ describe('updateSchemas', () => {
 
     vi.resetModules();
     vi.doMock('json-schema-to-typescript', () => ({
-      compile: vi.fn(async () => '/* eslint-disable */\nexport interface Broken { value: ; }\n'),
+      compileFromFile: vi.fn(async () => '/* eslint-disable */\nexport interface Broken { value: ; }\n'),
     }));
 
     const mockedUpdater = await import('../src/updater.ts');
@@ -444,7 +444,7 @@ describe('updateSchemas', () => {
 
     vi.resetModules();
     vi.doMock('json-schema-to-typescript', () => ({
-      compile: vi.fn(async () =>
+      compileFromFile: vi.fn(async () =>
         [
           '/* eslint-disable */',
           '',
@@ -706,7 +706,7 @@ async function generateWithCompilerOutput(compilerOutput: string): Promise<strin
 
   vi.resetModules();
   vi.doMock('json-schema-to-typescript', () => ({
-    compile: vi.fn(async () => compilerOutput),
+    compileFromFile: vi.fn(async () => compilerOutput),
   }));
 
   const mockedUpdater = await import('../src/updater.ts');
