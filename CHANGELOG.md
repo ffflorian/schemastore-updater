@@ -1,3 +1,18 @@
+## [3.8.24](https://github.com/ffflorian/schemastore-updater/compare/v3.8.23...v3.8.24) (2026-12-31)
+
+### Bug Fixes
+
+* **deps:** bump @isaacs/nonrecursive-glob-match from 1.1.0 to 1.1.14 ([#1786](https://github.com/ffflorian/schemastore-updater/issues/1786)) ([64d1a50](https://github.com/ffflorian/schemastore-updater/commit/64d1a5078c56ed272c67726bb1bbdd82d28dabbc))
+
+### Miscellaneous Chores
+
+* **deps-dev:** bump the oxc group with 2 updates ([#1782](https://github.com/ffflorian/schemastore-updater/issues/1782)) ([5da3105](https://github.com/ffflorian/schemastore-updater/commit/5da31053b47127ff326e061a4ffb5113e97197fa))
+* **deps-dev:** bump vite from 8.4.4 to 8.4.5 ([#1783](https://github.com/ffflorian/schemastore-updater/issues/1783)) ([a8d8b15](https://github.com/ffflorian/schemastore-updater/commit/a8d8b151915498ecf577d18bfca5697c38df0171))
+* **schema-lock:** update published flags ([#1781](https://github.com/ffflorian/schemastore-updater/issues/1781)) ([b28d8c0](https://github.com/ffflorian/schemastore-updater/commit/b28d8c0d5b9189f76e1f87edc3efd02a2a3a9e3b))
+* **schema-lock:** update published flags ([#1785](https://github.com/ffflorian/schemastore-updater/issues/1785)) ([c562cc9](https://github.com/ffflorian/schemastore-updater/commit/c562cc90493755d9b79f982889e0d87ef46d3759))
+* **schemas:** weekly schema update ([#1780](https://github.com/ffflorian/schemastore-updater/issues/1780)) ([b51bff8](https://github.com/ffflorian/schemastore-updater/commit/b51bff80972dbf96e85d9b139a674d7cdcf28f40))
+* **schemas:** weekly schema update ([#1784](https://github.com/ffflorian/schemastore-updater/issues/1784)) ([0c231f6](https://github.com/ffflorian/schemastore-updater/commit/0c231f667ad9229e3427a21e8c2a899aee12a9ff))
+
 ## [3.8.23](https://github.com/ffflorian/schemastore-updater/compare/v3.8.22...v3.8.23) (2026-12-21)
 
 ### Bug Fixes
