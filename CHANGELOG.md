@@ -1,3 +1,9 @@
+## [3.9.0](https://github.com/ffflorian/schemastore-updater/compare/v3.8.25...v3.9.0) (2027-01-01)
+
+### Features
+
+* add --major option and approve:staged command ([#1788](https://github.com/ffflorian/schemastore-updater/issues/1788)) ([5d946e5](https://github.com/ffflorian/schemastore-updater/commit/5d946e5c4b45622a71efac138958828c73c14cca))
+
 ## [3.8.25](https://github.com/ffflorian/schemastore-updater/compare/v3.8.24...v3.8.25) (2026-12-31)
 
 ### Bug Fixes
