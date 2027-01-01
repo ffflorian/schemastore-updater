@@ -216,18 +216,13 @@ When touching generation logic (`src/updater.ts`), publishing logic (`src/publis
 - Keep command behavior idempotent for unchanged schemas.
 - Always accept new workspace changes made by the user between requests and adapt to them instead of reverting them.
 
-## Post-Processing Pipeline for Generated Declarations
+## Generated Declarations
 
-After `compile` produces a `.d.ts` string, one post-processing step runs before writing to disk:
+`compileFromFile` output is written to disk unchanged, there is no post-processing step. Fix problems in the generated types upstream in `json-schema-to-typescript`.
 
-1. **`deduplicateGeneratedTypes`** — `json-schema-to-typescript` sometimes emits `TypeName`, `TypeName1` … `TypeNameN` for the same sub-schema used multiple times (see [issue #1402](https://github.com/ffflorian/schemastore-updater/issues/1402)). This function removes the numbered duplicates and replaces all references with the base name.
-   - Uses the TypeScript compiler API (`ts.createSourceFile`) to parse type alias **and** interface declarations and compare their bodies.
-   - Bodies are compared comment-free (`ts.createPrinter({removeComments: true})`), so declarations that differ only in their generated `This interface was referenced by ...` provenance notes still count as duplicates.
-   - A `TypeNameN` is only treated as a generated variant when a declaration named `TypeName` also exists. Names like `LVDSConnectorUsage2` come straight from the schema and must be left alone.
-   - Duplicates are merged into `TypeName` when its body is identical, otherwise into the lowest numbered variant of the family. The latter covers `CoreRule1` ... `CoreRule8`, which are identical to each other but not to `CoreRule`.
-   - Renaming runs to a fixed point, because declarations that only differed in references to just-merged types become duplicates themselves.
+### Duplicate types
 
-Pipeline order: `deduplicateGeneratedTypes(await compileFromFile(schemaFilePath, ...))`.
+Older `json-schema-to-typescript` versions emitted `TypeName`, `TypeName1` ... `TypeNameN` for the same sub-schema used multiple times (see [issue #1402](https://github.com/ffflorian/schemastore-updater/issues/1402)). Version 18 no longer does, so the former `deduplicateGeneratedTypes` pass was removed. Do not re-add it: it could not tell generated copies from names defined by the schema and merged `Int64` into `Int`.
 
 ### Union complexity (TS2590)
 
