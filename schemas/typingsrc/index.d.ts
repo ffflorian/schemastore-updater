@@ -11,6 +11,8 @@ export interface JSONSchemaForTypingsrcFiles {
   cert?: string;
   /**
    * Override the default installation source (e.g., when doing 'typings install debug')
+   *
+   * @default "npm"
    */
   defaultSource?: 'file' | 'npm' | 'github' | 'bitbucket' | 'bower' | 'http' | 'https';
   /**
@@ -43,6 +45,8 @@ export interface JSONSchemaForTypingsrcFiles {
   registryURL?: string;
   /**
    * Reject invalid SSL certificates
+   *
+   * @default true
    */
   rejectUnauthorized?: boolean;
   /**

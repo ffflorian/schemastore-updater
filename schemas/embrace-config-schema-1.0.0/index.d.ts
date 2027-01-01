@@ -86,8 +86,6 @@ export interface EmbraceConfigSchema {
       default_capture_limit?: number;
       /**
        * List of domain names and their respective limits.
-       *
-       * @minItems 1
        */
       domains?: [
         {
@@ -119,8 +117,6 @@ export interface EmbraceConfigSchema {
       capture_request_content_length?: boolean;
       /**
        * Specify one or more regular expressions to exclude network request with URLs matching one of the regular expressions from being captured.
-       *
-       * @minItems 1
        */
       disabled_url_patterns?: [string, ...string[]];
       /**
@@ -139,8 +135,6 @@ export interface EmbraceConfigSchema {
     capture_public_key?: string;
     /**
      * List of sensitive keys whose values should be redacted on capture.
-     *
-     * @minItems 1
      */
     sensitive_keys_denylist?: [string, ...string[]];
     anr?: {
@@ -182,8 +176,6 @@ export interface EmbraceConfigSchema {
       components?: string[];
       /**
        * List of events allowed to send a full session payload if the gating feature is enabled.
-       *
-       * @minItems 1
        */
       send_full_for?: [string, ...string[]];
       [k: string]: unknown | undefined;

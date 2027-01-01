@@ -3,7 +3,6 @@
 /**
  * JSON CORS configuration document for an Amazon S3 bucket. Matches the array-of-rules shape accepted by the S3 console and PutBucketCors.
  *
- * @minItems 1
  * @maxItems 100
  */
 export type AmazonS3BucketCORSConfiguration = [
@@ -14,14 +13,10 @@ export type AmazonS3BucketCORSConfiguration = [
     ID?: string;
     /**
      * HTTP methods the origin is allowed to execute.
-     *
-     * @minItems 1
      */
     AllowedMethods: ['GET' | 'PUT' | 'POST' | 'DELETE' | 'HEAD', ...('GET' | 'PUT' | 'POST' | 'DELETE' | 'HEAD')[]];
     /**
      * Origins allowed to make cross-origin requests. Use * to allow all.
-     *
-     * @minItems 1
      */
     AllowedOrigins: [string, ...string[]];
     /**
@@ -44,14 +39,10 @@ export type AmazonS3BucketCORSConfiguration = [
     ID?: string;
     /**
      * HTTP methods the origin is allowed to execute.
-     *
-     * @minItems 1
      */
     AllowedMethods: ['GET' | 'PUT' | 'POST' | 'DELETE' | 'HEAD', ...('GET' | 'PUT' | 'POST' | 'DELETE' | 'HEAD')[]];
     /**
      * Origins allowed to make cross-origin requests. Use * to allow all.
-     *
-     * @minItems 1
      */
     AllowedOrigins: [string, ...string[]];
     /**

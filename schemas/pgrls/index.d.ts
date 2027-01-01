@@ -1,5 +1,7 @@
 /* eslint-disable */
 
+export type Severity = 'error' | 'warning' | 'info';
+
 /**
  * Configuration file (pgrls.toml) for pgrls, the Postgres Row-Level Security linter. Rule reference: https://github.com/pgrls/pgrls/blob/main/AGENTS.md
  */
@@ -18,6 +20,8 @@ export interface PgrlsConfiguration {
     url?: string;
     /**
      * Schemas to lint.
+     *
+     * @default ["public"]
      */
     schemas?: string[];
   };
@@ -27,8 +31,10 @@ export interface PgrlsConfiguration {
   lint?: {
     /**
      * Severity that makes `pgrls lint` exit non-zero. CI gates on this.
+     *
+     * @default "warning"
      */
-    fail_on?: 'error' | 'warning' | 'info';
+    fail_on?: Severity;
     /**
      * Rule IDs to disable entirely (case-insensitive), e.g. ["SEC022", "PERF002"].
      */
@@ -46,6 +52,8 @@ export interface PgrlsConfiguration {
   diff?: {
     /**
      * Change classification at or above which `pgrls diff` exits non-zero.
+     *
+     * @default "dangerous"
      */
     fail_on?: 'safe' | 'breaking' | 'requires-review' | 'dangerous';
   };
@@ -57,7 +65,7 @@ export interface RuleOptions {
   /**
    * Remap this rule's emitted severity without disabling it (promote an info nudge to a CI-blocking error, or demote a noisy warning).
    */
-  severity?: 'error' | 'warning' | 'info';
+  severity?: Severity;
   /**
    * Objects exempt from this rule. Entry shape depends on the rule: a policy ID (schema.table.policy), a table reference (table or schema.table), a role name, a qualified view/function, etc.
    */

@@ -15,30 +15,25 @@ export interface CanonicalChiselSliceDefinition {
   /**
    * A list of slices that are a dependency for all slices of this package. Each slice item is formatted as '<slice_name>_<slice_part>'.
    */
-  essential?: (
-    | unknown[]
+  essential?:
+    | string[]
     | {
-        [k: string]: unknown | undefined;
-      }
-  ) &
-    string[] & {
-      /**
-       * The name of the dependency slice part.
-       *
-       * This interface was referenced by `undefined`'s JSON-Schema definition
-       * via the `patternProperty` "^.+$".
-       */
-      [k: string]:
-        | (({
-            [k: string]: unknown | undefined;
-          } | null) & {
-            /**
-             * Only include this dependency on specific architectures.
-             */
-            arch?: string[];
-          })
-        | undefined;
-    };
+        /**
+         * The name of the dependency slice part.
+         *
+         * This interface was referenced by `CanonicalChiselSliceDefinition`'s JSON-Schema definition
+         * via the `patternProperty` "^.+$".
+         */
+        [k: string]:
+          | {
+              /**
+               * Only include this dependency on specific architectures.
+               */
+              arch?: string[];
+            }
+          | null
+          | undefined;
+      };
   /**
    * Slice definitions for this package.
    */
@@ -46,7 +41,7 @@ export interface CanonicalChiselSliceDefinition {
     /**
      * The name of the slice part.
      *
-     * This interface was referenced by `undefined`'s JSON-Schema definition
+     * This interface was referenced by `CanonicalChiselSliceDefinition`'s JSON-Schema definition
      * via the `patternProperty` "^[_a-zA-Z][a-zA-Z0-9_-]*$".
      */
     [k: string]:
@@ -54,30 +49,25 @@ export interface CanonicalChiselSliceDefinition {
           /**
            * The name of the dependency slice part. The slice part is formatted as '<slice_name>_<slice_part>'.
            */
-          essential?: (
-            | unknown[]
+          essential?:
+            | string[]
             | {
-                [k: string]: unknown | undefined;
-              }
-          ) &
-            string[] & {
-              /**
-               * The name of the dependency slice part.
-               *
-               * This interface was referenced by `undefined`'s JSON-Schema definition
-               * via the `patternProperty` "^.+$".
-               */
-              [k: string]:
-                | (({
-                    [k: string]: unknown | undefined;
-                  } | null) & {
-                    /**
-                     * Only include this dependency on specific architectures.
-                     */
-                    arch?: string[];
-                  })
-                | undefined;
-            };
+                /**
+                 * The name of the dependency slice part.
+                 *
+                 * This interface was referenced by `CanonicalChiselSliceDefinition`'s JSON-Schema definition
+                 * via the `patternProperty` "^.+$".
+                 */
+                [k: string]:
+                  | {
+                      /**
+                       * Only include this dependency on specific architectures.
+                       */
+                      arch?: string[];
+                    }
+                  | null
+                  | undefined;
+              };
           /**
            * A Starlark expression to modify the file contents.
            */
@@ -93,15 +83,15 @@ export interface CanonicalChiselSliceDefinition {
             /**
              * Path description.
              *
-             * This interface was referenced by `undefined`'s JSON-Schema definition
+             * This interface was referenced by `CanonicalChiselSliceDefinition`'s JSON-Schema definition
              * via the `patternProperty` "^.+$".
              */
             [k: string]:
-              | (({
-                  [k: string]: unknown | undefined;
-                } | null) & {
+              | {
                   /**
                    * Make this file or directory if it does not already exist.
+                   *
+                   * @default true
                    */
                   make?: boolean;
                   /**
@@ -122,17 +112,22 @@ export interface CanonicalChiselSliceDefinition {
                   symlink?: string;
                   /**
                    * If true, the file is mutable.
+                   *
+                   * @default true
                    */
                   mutable?: boolean;
                   /**
                    * Only keep this file until this stage.
+                   *
+                   * @default ""
                    */
                   until?: '' | 'mutate';
                   /**
                    * Only include this file on specific architectures.
                    */
                   arch?: string[];
-                })
+                }
+              | null
               | undefined;
           };
         }

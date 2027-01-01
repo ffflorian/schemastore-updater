@@ -175,7 +175,9 @@ export interface AcmeTLSChallenge {
    */
   delay?: string;
 }
-export interface CertificateResolverTailscaleStruct {}
+export interface CertificateResolverTailscaleStruct {
+  [k: string]: never | undefined;
+}
 export interface StaticCore {
   defaultRuleSyntax?: string;
   /**
@@ -220,11 +222,14 @@ export interface StaticHTTPConfig {
   tls?: StaticTLSConfig;
   /**
    * Defines how request headers whose names alias other header names are handled.
+   *
+   * @default "keep"
    */
   aliasHeadersStrategy?: 'keep' | 'delete' | 'reject';
   /**
-   * @deprecated
    * DEPRECATED. Defines how request headers with underscores are handled. Use aliasHeadersStrategy instead.
+   * @deprecated
+   * @default "keep"
    */
   underscoreHeadersStrategy?: 'keep' | 'delete' | 'reject';
   /**
@@ -283,6 +288,8 @@ export interface StaticObservabilityConfig {
   tracing?: boolean;
   /**
    * Defines the tracing verbosity level for this entryPoint.
+   *
+   * @default "minimal"
    */
   traceVerbosity?: 'minimal' | 'detailed';
 }
@@ -321,6 +328,8 @@ export interface StaticExperimental {
   };
   /**
    * Version of the Yaegi interpreter (v1 or v2) that runs the Yaegi plugins whose manifest does not set runtimeVersion. It has no effect on Wasm plugins.
+   *
+   * @default "v1"
    */
   defaultRuntimeVersion?: 'v1' | 'v2';
   /**
@@ -365,6 +374,8 @@ export interface StaticGlobal {
   sendAnonymousUsage?: boolean;
   /**
    * Defines the default strategy to handle the requests carrying a header whose name aliases another header name (keep, delete, and reject). It applies to every entry point that does not set http.aliasHeadersStrategy explicitly and does not use the deprecated http.underscoreHeadersStrategy.
+   *
+   * @default "keep"
    */
   aliasHeadersStrategy?: 'keep' | 'delete' | 'reject';
   /**

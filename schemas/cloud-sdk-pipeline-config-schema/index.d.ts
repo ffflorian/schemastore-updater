@@ -57,6 +57,9 @@ export type NeoTargets = {
   credentialsId?: CredentialsId;
   environment?: Environment;
   vmArguments?: VmArguments;
+  /**
+   * @default "lite"
+   */
   size?: Size;
   runtime: Runtime;
   runtimeVersion: RuntimeVersion;
@@ -95,6 +98,9 @@ export type CfTargets = {
   appName?: AppName;
   manifest?: Manifest;
   credentialsId?: CredentialsId;
+  /**
+   * @default "https://api.cf.eu10.hana.ondemand.com"
+   */
   apiEndpoint?: ApiEndpoint;
   mtaExtensionDescriptor?: MtaExtensionDescriptor;
   mtaExtensionCredentials?: MtaExtensionCredentials;
@@ -111,11 +117,11 @@ export interface SAPCloudSDKPipelineConfigJSONSchema {
   /**
    * The general configuration of the pipeline
    */
-  general?: (null | {
-    [k: string]: unknown | undefined;
-  }) & {
+  general?: null | {
     /**
      * The name of your default branch. This branch will be used for deploying your application. Other branches will skip deployment.
+     *
+     * @default "master"
      */
     productiveBranch?: string;
     /**
@@ -136,10 +142,14 @@ export interface SAPCloudSDKPipelineConfigJSONSchema {
     globalExtensionsRepositoryCredentialsId?: string;
     /**
      * No personal data is collected. For details, consult the analytics documentation.
+     *
+     * @default true
      */
     collectTelemetryData?: boolean;
     /**
      * Enable unsafe mode to skip checking environment variables for insecure elements. Only use this for demo purposes, never for productive usage.
+     *
+     * @default false
      */
     unsafeMode?: boolean;
     /**
@@ -148,6 +158,8 @@ export interface SAPCloudSDKPipelineConfigJSONSchema {
     features?: {
       /**
        * Run E2E Tests in parallel. This feature is disabled by default because it is not supported in Blue Ocean. If this feature is enabled, we suggest not using the Blue Ocean interface and rely on the classic UI instead.
+       *
+       * @default "off"
        */
       parallelTestExecution?: 'on' | 'off';
       [k: string]: unknown | undefined;
@@ -158,6 +170,8 @@ export interface SAPCloudSDKPipelineConfigJSONSchema {
     jenkinsKubernetes?: {
       /**
        * Docker image for jnlp agent to be used.
+       *
+       * @default "jenkins/jnlp-slave:latest"
        */
       jnlpAgent?: string;
       [k: string]: unknown | undefined;
@@ -166,16 +180,18 @@ export interface SAPCloudSDKPipelineConfigJSONSchema {
   /**
    * Configuration, which will modify the behaviour of stages in the SAP Cloud SDK Pipeline.
    */
-  stages?: (null | {
-    [k: string]: unknown | undefined;
-  }) & {
+  stages?: null | {
     backendIntegrationTests?: {
       /**
        * The number of times that integration tests will retry before aborting the build. Note: This will consume more time for the jenkins build.
+       *
+       * @default 1
        */
       retry?: number;
       /**
        * The number of JVM processes that are spawned to run the tests in parallel in case of using a maven based project structure. For more details visit the surefire documentation.
+       *
+       * @default "1C"
        */
       forkCount?: string;
       /**
@@ -268,6 +284,8 @@ export interface SAPCloudSDKPipelineConfigJSONSchema {
       };
       /**
        * A list of checks which should not be executed. Possible values are: checkDeploymentDescriptors (Check for insecure options, such as ALLOW_MOCKED_AUTH_HEADER in deployment descriptors), checkResilience(Check that application is resilient to faults in the network), checkServices (Check that only official APIs are used), checkFrontendCodeCoverage (Ensures high frontend code coverage), checkBackendCodeCoverage (Ensures high backend code coverage)
+       *
+       * @default []
        */
       disabledChecks?: (
         | 'checkDeploymentDescriptors'
@@ -295,22 +313,32 @@ export interface SAPCloudSDKPipelineConfigJSONSchema {
       filterPattern?: string;
       /**
        * Toggle to enable or disable full scan on a certain schedule.
+       *
+       * @default false
        */
       fullScansScheduled?: boolean;
       /**
        * Perform incremental scan with every run. If turned false, complete project is scanned on every submission.
+       *
+       * @default true
        */
       incremental?: boolean;
       /**
        * The threshold for medium level threats. If the findings are greater than this value, pipeline execution will result in failure.
+       *
+       * @default 0
        */
       vulnerabilityThresholdMedium?: number;
       /**
        * The threshold for low level threats. If the findings are greater than this value, pipeline execution will result in failure.
+       *
+       * @default 99999
        */
       vulnerabilityThresholdLow?: number;
       /**
        * Name or numerical ID of Checkmarx preset to be used when scanning this project. When a name (string) is specified, the pipeline will try to discover the corresponding numerical ID via the Checkmarx API. Please also make sure to specify checkmarxCredentialsId and checkmarxServerUrl in such a case. For determining available presets in your Checkmarx webclient, go to Checkmarx -> Management -> Scan Settings -> Preset Manager. Alternatively, you can determine the numerical ID of your targeted preset by following those guides: Token-based Authentication and Get All Preset Details.
+       *
+       * @default 36
        */
       preset?: number | string;
       /**
@@ -339,6 +367,8 @@ export interface SAPCloudSDKPipelineConfigJSONSchema {
       nexus?: {
         /**
          * Version of nexus. Can be nexus2 or nexus3.
+         *
+         * @default "nexus3"
          */
         version?: 'nexus2' | 'nexus3';
         /**
@@ -354,6 +384,7 @@ export interface SAPCloudSDKPipelineConfigJSONSchema {
          */
         npmRepository?: string;
         credentialsId?: CredentialsId;
+        repository: unknown;
         [k: string]: unknown | undefined;
       };
       [k: string]: unknown | undefined;
@@ -399,22 +430,22 @@ export interface SAPCloudSDKPipelineConfigJSONSchema {
     compliance?: {
       /**
        * Define whether the scan should also happen in non productive branches, i.e. if your SonarQube instance supports that.
+       *
+       * @default false
        */
       runInAllBranches?: boolean;
     };
     [k: string]: unknown | undefined;
   };
-  steps?: (null | {
-    [k: string]: unknown | undefined;
-  }) & {
+  steps?: null | {
     /**
      * The mavenExecute step is used for all invocations of the mvn build tool. It is either used directly for executing specific maven phases such as test, or indirectly for steps that execute maven plugins such as checkPmd.
      */
     mavenExecute?: {
       /**
-       * The image used in the step or stage.
+       * @default "maven:3.6.3-jdk-8-slim"
        */
-      dockerImage?: string;
+      dockerImage?: DockerImage;
       /**
        * The project settings.xml to be used for maven builds. You can specify a relative path to your project root or a URL starting with http or https.
        */
@@ -432,6 +463,8 @@ export interface SAPCloudSDKPipelineConfigJSONSchema {
       commitUserName?: string;
       /**
        * Defines if the automatically generated version (versioningType: cloud) should include the commit id hash.
+       *
+       * @default true
        */
       includeCommitId?: boolean;
       /**
@@ -440,6 +473,8 @@ export interface SAPCloudSDKPipelineConfigJSONSchema {
       tagPrefix?: string;
       /**
        * Defines if the Unix timestamp number should be used as build number instead of the standard date format.
+       *
+       * @default false
        */
       unixTimestamp?: boolean;
       /**
@@ -453,20 +488,22 @@ export interface SAPCloudSDKPipelineConfigJSONSchema {
      */
     executeNpm?: {
       /**
-       * The image used in the step or stage.
+       * @default "ppiper/node-browsers:v2"
        */
-      dockerImage?: string;
+      dockerImage?: DockerImage;
       /**
        * The default npm registry url to be used as the remote mirror. Bypasses the local download cache if specified.
+       *
+       * @default "npmjs.com"
        */
       defaultNpmRegistry?: string;
       [k: string]: unknown | undefined;
     };
     executeSourceClearScan?: {
       /**
-       * The image used in the step or stage.
+       * @default "ppiper/mta-archive-builder:v1"
        */
-      dockerImage?: string;
+      dockerImage?: DockerImage;
       [k: string]: unknown | undefined;
     };
     /**
@@ -474,15 +511,19 @@ export interface SAPCloudSDKPipelineConfigJSONSchema {
      */
     cloudFoundryDeploy?: {
       /**
-       * The image used in the step or stage.
+       * @default "ppiper/cf-cli:v2"
        */
-      dockerImage?: string;
+      dockerImage?: DockerImage;
       /**
        * Expected return code for smoke test success.
+       *
+       * @default 200
        */
       smokeTestStatusCode?: number;
       /**
        * In case of a blue-green deployment the old instance will be stopped and will remain in the Cloud Foundry space by default. If this option is set to false, the old instance will be deleted.
+       *
+       * @default true
        */
       keepOldInstance?: boolean;
       cloudFoundry?: CloudFoundry;
@@ -490,9 +531,9 @@ export interface SAPCloudSDKPipelineConfigJSONSchema {
     };
     neoDeploy?: {
       /**
-       * The image used in the step or stage.
+       * @default "ppiper/neo-cli:v2"
        */
-      dockerImage?: string;
+      dockerImage?: DockerImage;
       /**
        * The map for neo.
        */
@@ -503,6 +544,9 @@ export interface SAPCloudSDKPipelineConfigJSONSchema {
         credentialsId?: CredentialsId;
         environment?: Environment;
         vmArguments?: VmArguments;
+        /**
+         * @default "lite"
+         */
         size?: Size;
         runtime: Runtime;
         runtimeVersion: RuntimeVersion;
@@ -515,6 +559,8 @@ export interface SAPCloudSDKPipelineConfigJSONSchema {
     checkGatling?: {
       /**
        * You can enable Gatling tests by turning the flag to true.
+       *
+       * @default false
        */
       enabled?: boolean;
       [k: string]: unknown | undefined;
@@ -529,18 +575,24 @@ export interface SAPCloudSDKPipelineConfigJSONSchema {
       options?: string;
       /**
        * The directory where the test plans reside. Should reside in a subdirectory under performance-tests directory if both JMeter and Gatling are enabled.
+       *
+       * @default "./performance-tests/*"
        */
       testPlan?: string;
       /**
-       * The image used in the step or stage.
+       * @default "famiko/jmeter-base"
        */
-      dockerImage?: string;
+      dockerImage?: DockerImage;
       /**
        * Marks build as FAILURE if the value exceeds the threshold.
+       *
+       * @default 100
        */
       failThreshold?: number;
       /**
        * Marks build as UNSTABLE if the value exceeds the threshold.
+       *
+       * @default 90
        */
       unstableThreshold?: number;
       [k: string]: unknown | undefined;
@@ -549,6 +601,8 @@ export interface SAPCloudSDKPipelineConfigJSONSchema {
       dockerImage?: DockerImage;
       /**
        * Sends the verbose output to the Jenkins log.
+       *
+       * @default false
        */
       verbose?: boolean;
       /**
@@ -569,22 +623,32 @@ export interface SAPCloudSDKPipelineConfigJSONSchema {
       projectName?: string;
       /**
        * The default project versioning model used in case 'projectVersion' parameter is empty for creating the version based on the build descriptor version to report results in SSC, can be one of 'major', 'major-minor', 'semantic', 'full'
+       *
+       * @default "major"
        */
       defaultVersioningModel?: string;
       /**
        * Scan type used for the step which can be 'maven', 'pip'
+       *
+       * @default "maven"
        */
       buildTool?: string;
       /**
        * Whether Fortify project and project version shall be implicitly auto created in case they cannot be found in the backend
+       *
+       * @default false
        */
       autoCreate?: boolean;
       /**
        * Whether results shall be uploaded or not
+       *
+       * @default true
        */
       uploadResults?: boolean;
       /**
        * The amount of memory granted to the translate/scan executions
+       *
+       * @default "-Xmx4G -Xms512M"
        */
       memory?: string;
       /**
@@ -620,15 +684,19 @@ export interface SAPCloudSDKPipelineConfigJSONSchema {
     };
     mtaBuild?: {
       /**
-       * The image used in the step or stage.
+       * @default "ppiper/mta-archive-builder"
        */
-      dockerImage?: string;
+      dockerImage?: DockerImage;
       /**
        * The target platform to which the mtar can be deployed.
+       *
+       * @default "NEO"
        */
       buildTarget?: string;
       /**
        * Choose which tool is used to build your mta project. The default option is `cloudMbt` which is not backwards compatible with the `classic` tool. For more information on migrating from `classic` to `cloudMbt`, please refer to https://sap.github.io/cloud-mta-build-tool/migration/.
+       *
+       * @default "cloudMbt"
        */
       mtaBuildTool?: string;
       /**
@@ -657,6 +725,8 @@ export interface SAPCloudSDKPipelineConfigJSONSchema {
       projectSettingsFile?: string;
       /**
        * The location of the SAP Multitarget Application Archive Builder jar file, including file name and extension. If it is not provided, the SAP Multitarget Application Archive Builder is expected on PATH.
+       *
+       * @default "/opt/sap/mta/lib/mta.jar"
        */
       mtaJarLocation?: string;
       [k: string]: unknown | undefined;
@@ -667,6 +737,8 @@ export interface SAPCloudSDKPipelineConfigJSONSchema {
     debugReportArchive?: {
       /**
        * If set to true, a confidential debug report is being generated with each build.
+       *
+       * @default false
        */
       shareConfidentialInformation?: boolean;
       [k: string]: unknown | undefined;
@@ -688,9 +760,9 @@ export interface SAPCloudSDKPipelineConfigJSONSchema {
        */
       options?: unknown[] | string;
       /**
-       * The image used in the step or stage.
+       * @default "ppiper/node-browsers:v3"
        */
-      dockerImage?: string;
+      dockerImage?: DockerImage;
       [k: string]: unknown | undefined;
     };
     /**
@@ -707,6 +779,8 @@ export interface SAPCloudSDKPipelineConfigJSONSchema {
       credentialsId?: string;
       /**
        * Can be used as the description of a transport request. Will overwrite the default.
+       *
+       * @default "<Corresponding Git Commit-ID>"
        */
       customDescription?: string;
       [k: string]: unknown | undefined;
@@ -730,6 +804,9 @@ export interface CloudFoundry {
   appName?: AppName;
   manifest?: Manifest;
   credentialsId?: CredentialsId;
+  /**
+   * @default "https://api.cf.eu10.hana.ondemand.com"
+   */
   apiEndpoint?: ApiEndpoint;
   mtaExtensionDescriptor?: MtaExtensionDescriptor;
   mtaExtensionCredentials?: MtaExtensionCredentials;

@@ -13,6 +13,211 @@ export type PoetryVersion = string;
  */
 export type PoetryDescription = string;
 /**
+ * This interface was referenced by `Poetry`'s JSON-Schema definition
+ * via the `patternProperty` "^[a-zA-Z-_.0-9]+$".
+ *
+ * This interface was referenced by `Poetry`'s JSON-Schema definition
+ * via the `patternProperty` "^[a-zA-Z-_.0-9]+$".
+ *
+ * This interface was referenced by `Poetry`'s JSON-Schema definition
+ * via the `patternProperty` "^[a-zA-Z-_.0-9]+$".
+ *
+ * This interface was referenced by `Poetry`'s JSON-Schema definition
+ * via the `patternProperty` "^[a-zA-Z-_.0-9]+$".
+ */
+export type PoetryDependencyAny =
+  | PoetryPep440Version
+  | (PoetryLongDependency & {
+      branch?: never;
+      develop?: never;
+      file?: never;
+      git?: never;
+      path?: never;
+      rev?: never;
+      subdirectory?: never;
+      tag?: never;
+      url?: never;
+    })
+  | (PoetryGitDependency & {
+      file?: never;
+      path?: never;
+      source?: never;
+      url?: never;
+      version?: never;
+    })
+  | (PoetryFileDependency & {
+      'allow-prereleases'?: never;
+      'allows-prereleases'?: never;
+      branch?: never;
+      develop?: never;
+      git?: never;
+      path?: never;
+      rev?: never;
+      source?: never;
+      subdirectory?: never;
+      tag?: never;
+      url?: never;
+      version?: never;
+    })
+  | (PoetryPathDependency & {
+      'allow-prereleases'?: never;
+      'allows-prereleases'?: never;
+      branch?: never;
+      file?: never;
+      git?: never;
+      rev?: never;
+      source?: never;
+      subdirectory?: never;
+      tag?: never;
+      url?: never;
+      version?: never;
+    })
+  | (PoetryUrlDependency & {
+      'allow-prereleases'?: never;
+      'allows-prereleases'?: never;
+      branch?: never;
+      develop?: never;
+      file?: never;
+      git?: never;
+      path?: never;
+      rev?: never;
+      source?: never;
+      subdirectory?: never;
+      tag?: never;
+      version?: never;
+    })
+  | PoetryMultipleConstraintsDependency;
+/**
+ * A version constraint. Validates against the PEP 440's version pattern.
+ */
+export type PoetryPep440Version = string;
+export type PoetryMultipleConstraintsDependency = [
+  (
+    | PoetryPep440Version
+    | (PoetryLongDependency & {
+        branch?: never;
+        develop?: never;
+        file?: never;
+        git?: never;
+        path?: never;
+        rev?: never;
+        subdirectory?: never;
+        tag?: never;
+        url?: never;
+      })
+    | (PoetryGitDependency & {
+        file?: never;
+        path?: never;
+        source?: never;
+        url?: never;
+        version?: never;
+      })
+    | (PoetryFileDependency & {
+        'allow-prereleases'?: never;
+        'allows-prereleases'?: never;
+        branch?: never;
+        develop?: never;
+        git?: never;
+        path?: never;
+        rev?: never;
+        source?: never;
+        subdirectory?: never;
+        tag?: never;
+        url?: never;
+        version?: never;
+      })
+    | (PoetryPathDependency & {
+        'allow-prereleases'?: never;
+        'allows-prereleases'?: never;
+        branch?: never;
+        file?: never;
+        git?: never;
+        rev?: never;
+        source?: never;
+        subdirectory?: never;
+        tag?: never;
+        url?: never;
+        version?: never;
+      })
+    | (PoetryUrlDependency & {
+        'allow-prereleases'?: never;
+        'allows-prereleases'?: never;
+        branch?: never;
+        develop?: never;
+        file?: never;
+        git?: never;
+        path?: never;
+        rev?: never;
+        source?: never;
+        subdirectory?: never;
+        tag?: never;
+        version?: never;
+      })
+  ),
+  ...(
+    | PoetryPep440Version
+    | (PoetryLongDependency & {
+        branch?: never;
+        develop?: never;
+        file?: never;
+        git?: never;
+        path?: never;
+        rev?: never;
+        subdirectory?: never;
+        tag?: never;
+        url?: never;
+      })
+    | (PoetryGitDependency & {
+        file?: never;
+        path?: never;
+        source?: never;
+        url?: never;
+        version?: never;
+      })
+    | (PoetryFileDependency & {
+        'allow-prereleases'?: never;
+        'allows-prereleases'?: never;
+        branch?: never;
+        develop?: never;
+        git?: never;
+        path?: never;
+        rev?: never;
+        source?: never;
+        subdirectory?: never;
+        tag?: never;
+        url?: never;
+        version?: never;
+      })
+    | (PoetryPathDependency & {
+        'allow-prereleases'?: never;
+        'allows-prereleases'?: never;
+        branch?: never;
+        file?: never;
+        git?: never;
+        rev?: never;
+        source?: never;
+        subdirectory?: never;
+        tag?: never;
+        url?: never;
+        version?: never;
+      })
+    | (PoetryUrlDependency & {
+        'allow-prereleases'?: never;
+        'allows-prereleases'?: never;
+        branch?: never;
+        develop?: never;
+        file?: never;
+        git?: never;
+        path?: never;
+        rev?: never;
+        source?: never;
+        subdirectory?: never;
+        tag?: never;
+        version?: never;
+      })
+  )[]
+];
+/**
  * Pattern that matches `Name <email>` like 'King Arthur' or 'Miss Islington &lt;miss-islington@python.org&gt;'.
  */
 export type PoetryAuthorPattern = string;
@@ -36,49 +241,6 @@ export type PoetryPackageFormats = PoetryPackageFormat | PoetryPackageFormat[];
  * A Python packaging format.
  */
 export type PoetryPackageFormat = 'sdist' | 'wheel';
-/**
- * This interface was referenced by `undefined`'s JSON-Schema definition
- * via the `patternProperty` "^[a-zA-Z-_.0-9]+$".
- *
- * This interface was referenced by `undefined`'s JSON-Schema definition
- * via the `patternProperty` "^[a-zA-Z-_.0-9]+$".
- */
-export type PoetryDependencyAny =
-  | (
-      | PoetryPep440Version
-      | PoetryLongDependency
-      | PoetryGitDependency
-      | PoetryFileDependency
-      | PoetryPathDependency
-      | PoetryUrlDependency
-      | PoetryMultipleConstraintsDependency
-    )
-  | undefined;
-/**
- * A version constraint. Validates against the PEP 440's version pattern.
- */
-export type PoetryPep440Version = string;
-/**
- * @minItems 1
- */
-export type PoetryMultipleConstraintsDependency = [
-  (
-    | PoetryPep440Version
-    | PoetryLongDependency
-    | PoetryGitDependency
-    | PoetryFileDependency
-    | PoetryPathDependency
-    | PoetryUrlDependency
-  ),
-  ...(
-    | PoetryPep440Version
-    | PoetryLongDependency
-    | PoetryGitDependency
-    | PoetryFileDependency
-    | PoetryPathDependency
-    | PoetryUrlDependency
-  )[]
-];
 export type PoetryBuildSection = PoetryBuildScript | PoetryBuildConfig;
 /**
  * The python script file used to build extensions.
@@ -88,16 +250,29 @@ export type PoetryBuildScript = string;
  * A simple script pointing to a callable object.
  */
 export type PoetryScriptLegacy = string;
-export type PoetryScriptTable = PoetryExtraScriptLegacy | PoetryExtraScripts;
+export type PoetryScriptTable =
+  | (PoetryExtraScriptLegacy & {
+      reference?: never;
+      type?: never;
+    })
+  | (PoetryExtraScripts & {
+      callable?: never;
+    });
+export type PoetryPriority = 'default' | 'primary' | 'secondary' | 'supplemental' | 'explicit';
 
-export interface HttpsJsonSchemastoreOrgPoetryJson {
+export interface Poetry {
   /**
    * Whether Poetry operates in package mode or not.
+   *
+   * @default true
    */
   'package-mode'?: boolean;
   name?: PoetryName;
   version?: PoetryVersion;
   description?: PoetryDescription;
+  /**
+   * Items: A tag/keyword that this package relates to.
+   */
   keywords?: string[];
   /**
    * Homepage URL for the project.
@@ -107,6 +282,16 @@ export interface HttpsJsonSchemastoreOrgPoetryJson {
    * Repository URL for the project.
    */
   repository?: string;
+  /**
+   * Poetry plugins that are required for this project. Poetry installs missing plugins into a project-specific location when it runs.
+   */
+  'requires-plugins'?: {
+    [k: string]: PoetryDependencyAny | undefined;
+  };
+  /**
+   * The version constraint for Poetry itself. Poetry fails if the running version doesn't satisfy it.
+   */
+  'requires-poetry'?: string;
   /**
    * Documentation URL for the project.
    */
@@ -124,6 +309,8 @@ export interface HttpsJsonSchemastoreOrgPoetryJson {
   classifiers?: string[];
   /**
    * A list of packages to include in the final distribution.
+   *
+   * Items: Information about where the package resides.
    */
   packages?: {
     include: PoetryIncludePath;
@@ -156,10 +343,10 @@ export interface HttpsJsonSchemastoreOrgPoetryJson {
    */
   dependencies?: {
     /**
-     * A version constraint. Validates against the PEP 440's version pattern.
+     * The Python versions the package is compatible with.
      */
-    python?: string;
-    [k: string]: PoetryDependencyAny | undefined;
+    python?: PoetryPep440Version;
+    [k: string]: PoetryDependencyAny | PoetryPep440Version | undefined;
   };
   /**
    * This is a hash of package name (keys) and version constraints (values) that this package requires for developing it (testing tools and such).
@@ -169,10 +356,10 @@ export interface HttpsJsonSchemastoreOrgPoetryJson {
   };
   extras?: {
     /**
-     * This interface was referenced by `undefined`'s JSON-Schema definition
+     * This interface was referenced by `Poetry`'s JSON-Schema definition
      * via the `patternProperty` "^[a-zA-Z-_.0-9]+$".
      */
-    [k: string]: string[];
+    [k: string]: string[] | undefined;
   };
   /**
    * This represents groups of dependencies
@@ -181,45 +368,102 @@ export interface HttpsJsonSchemastoreOrgPoetryJson {
     /**
      * This represents a single dependency group
      *
-     * This interface was referenced by `undefined`'s JSON-Schema definition
+     * This interface was referenced by `Poetry`'s JSON-Schema definition
      * via the `patternProperty` "^[a-zA-Z-_.0-9]+$".
      */
-    [k: string]: {
-      /**
-       * Whether the dependency group is optional or not
-       */
-      optional?: boolean;
-      /**
-       * The dependencies of this dependency group
-       */
-      dependencies: {
-        [k: string]: PoetryDependencyAny | undefined;
-      };
-    };
+    [k: string]:
+      | {
+          /**
+           * Whether the dependency group is optional or not
+           */
+          optional?: boolean;
+          /**
+           * The dependencies of this dependency group
+           */
+          dependencies?: {
+            [k: string]: PoetryDependencyAny | undefined;
+          };
+          /**
+           * List of dependency group names included in this group.
+           */
+          'include-groups'?: string[];
+        }
+      | undefined;
   };
   build?: PoetryBuildSection;
+  /**
+   * Package names (keys) and version constraints (values) that restrict the build requirements of a package.
+   */
+  'build-constraints'?: {
+    /**
+     * This interface was referenced by `Poetry`'s JSON-Schema definition
+     * via the `patternProperty` "^[a-zA-Z-_.0-9]+$".
+     */
+    [k: string]:
+      | {
+          [k: string]: PoetryDependencyAny | undefined;
+        }
+      | undefined;
+  };
   /**
    * A hash of scripts to be installed.
    */
   scripts?: {
     /**
-     * This interface was referenced by `undefined`'s JSON-Schema definition
+     * This interface was referenced by `Poetry`'s JSON-Schema definition
      * via the `patternProperty` "^[a-zA-Z-_.0-9]+$".
      */
-    [k: string]: PoetryScriptLegacy | PoetryScriptTable;
+    [k: string]: PoetryScriptLegacy | PoetryScriptTable | undefined;
   };
   /**
    * A hash of hashes representing plugins
    */
-  plugins?: {};
+  plugins?: {
+    /**
+     * Configuration for the poetry-plugin-dotenv
+     */
+    dotenv?: {
+      /**
+       * Flag that prevents the plugin from loading the dotenv file.
+       */
+      ignore?: string;
+      /**
+       * Path to the dotenv file. It can be both absolute or relative.
+       */
+      location?: string;
+    };
+    /**
+     * This interface was referenced by `Poetry`'s JSON-Schema definition
+     * via the `patternProperty` "^[a-zA-Z-_.0-9]+$".
+     */
+    [k: string]:
+      | {
+          /**
+           * This interface was referenced by `Poetry`'s JSON-Schema definition
+           * via the `patternProperty` "^[a-zA-Z-_.0-9]+$".
+           */
+          [k: string]: string | undefined;
+        }
+      | {
+          /**
+           * Flag that prevents the plugin from loading the dotenv file.
+           */
+          ignore?: string;
+          /**
+           * Path to the dotenv file. It can be both absolute or relative.
+           */
+          location?: string;
+        }
+      | undefined;
+  };
   urls?: {
     /**
      * The full url of the custom url.
      *
-     * This interface was referenced by `undefined`'s JSON-Schema definition
+     * This interface was referenced by `Poetry`'s JSON-Schema definition
      * via the `patternProperty` "^.+$".
      */
-    [k: string]: string;
+    [k: string]: string | undefined;
   };
   source?: (
     | {
@@ -230,15 +474,16 @@ export interface HttpsJsonSchemastoreOrgPoetryJson {
         /**
          * The priority of the source.
          */
-        priority?: 'default' | 'primary' | 'secondary' | 'supplemental' | 'explicit';
+        priority?: PoetryPriority;
+        indexed?: never;
+        links?: never;
+        url?: never;
       }
     | {
         /**
          * The name of the source.
          */
-        name: string & {
-          [k: string]: unknown | undefined;
-        };
+        name: string;
         /**
          * The url of the source.
          */
@@ -246,13 +491,21 @@ export interface HttpsJsonSchemastoreOrgPoetryJson {
         /**
          * The priority of the source.
          */
-        priority?: 'default' | 'primary' | 'secondary' | 'supplemental' | 'explicit';
+        priority?: PoetryPriority;
+        /**
+         * Declare this as a link source. Links at the url can point to sdist or bdist archives.
+         */
+        links?: boolean;
+        /**
+         * For PEP 503 simple API repositories, pre-fetch and index the available packages (experimental).
+         */
+        indexed?: boolean;
       }
   )[];
   [k: string]: unknown | undefined;
 }
 export interface PoetryLongDependency {
-  version: PoetryPep440Version;
+  version?: PoetryPep440Version;
   /**
    * The python versions for which the dependency should be installed.
    */
@@ -428,6 +681,8 @@ export interface PoetryUrlDependency {
 export interface PoetryBuildConfig {
   /**
    * Generate and include a setup.py file in sdist.
+   *
+   * @default true
    */
   'generate-setup-file'?: boolean;
   script?: PoetryBuildScript;
@@ -439,7 +694,7 @@ export interface PoetryExtraScriptLegacy {
   /**
    * The entry point of the script. Deprecated in favour of reference.
    */
-  callable?: string;
+  callable?: PoetryScriptLegacy;
   /**
    * The required extras for this script.
    */

@@ -1,9 +1,34 @@
 /* eslint-disable */
 
+export type SchemaVersion =
+  | {
+      major: number;
+      minor: number;
+      [k: string]: unknown | undefined;
+    }
+  | 'latest'
+  | 'v1';
+export type PromptInput =
+  | {
+      /**
+       * Input to the model. This can represent a single input, or multiple inputs.
+       * The structure of the data object is up to the ModelParser. Attachments field should be leveraged for non-text inputs (e.g. image, audio).
+       */
+      data?: unknown;
+      /**
+       * Used to include non-text inputs (e.g. image, audio) of specified MIME types in the prompt
+       */
+      attachments?: Attachment[];
+      [k: string]: unknown | undefined;
+    }
+  | string;
 /**
  * Model inference result.
  */
 export type Output =
+  /**
+   * Result of executing a prompt.
+   */
   | {
       /**
        * Type of output.
@@ -16,9 +41,7 @@ export type Output =
       /**
        * The result of executing the prompt.
        */
-      data: {
-        [k: string]: unknown | undefined;
-      };
+      data: unknown;
       /**
        * The MIME type of the result. If not specified, the MIME type will be assumed to be plain text.
        */
@@ -31,6 +54,9 @@ export type Output =
       };
       [k: string]: unknown | undefined;
     }
+  /**
+   * Output of an error that occurred during inference.
+   */
   | {
       /**
        * Type of output.
@@ -51,7 +77,7 @@ export type Output =
       [k: string]: unknown | undefined;
     };
 
-export interface HttpsJsonSchemastoreOrgAiconfig10Json {
+export interface Aiconfig10 {
   /**
    * Friendly name descriptor for the AIConfig. Could default to the filename if not specified.
    */
@@ -64,13 +90,7 @@ export interface HttpsJsonSchemastoreOrgAiconfig10Json {
   /**
    * The version of the AIConfig schema.
    */
-  schema_version:
-    | {
-        major: number;
-        minor: number;
-        [k: string]: unknown | undefined;
-      }
-    | ('latest' | 'v1');
+  schema_version: SchemaVersion;
   /**
    * Root-level metadata that applies to the entire AIConfig.
    */
@@ -118,22 +138,7 @@ export interface HttpsJsonSchemastoreOrgAiconfig10Json {
     /**
      * The prompt string, or a more complex prompt object.
      */
-    input:
-      | {
-          /**
-           * Input to the model. This can represent a single input, or multiple inputs.
-           * The structure of the data object is up to the ModelParser. Attachments field should be leveraged for non-text inputs (e.g. image, audio).
-           */
-          data?: {
-            [k: string]: unknown | undefined;
-          };
-          /**
-           * Used to include non-text inputs (e.g. image, audio) of specified MIME types in the prompt
-           */
-          attachments?: Attachment[];
-          [k: string]: unknown | undefined;
-        }
-      | string;
+    input: PromptInput;
     metadata?: {
       /**
        * Parameter definitions that are accessible to this prompt.
@@ -189,9 +194,7 @@ export interface Attachment {
   /**
    * Data representing the attachment
    */
-  data: {
-    [k: string]: unknown | undefined;
-  };
+  data: unknown;
   /**
    * Attachment metadata.
    */

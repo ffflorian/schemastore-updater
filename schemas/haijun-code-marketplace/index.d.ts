@@ -1,6 +1,6 @@
 /* eslint-disable */
 
-export interface HttpsJsonSchemastoreOrgHaijunCodeMarketplaceJson {
+export interface HaijunCodeMarketplace {
   /**
    * JSON Schema reference for editor autocomplete/validation; ignored at load time
    */
@@ -99,6 +99,9 @@ export interface HttpsJsonSchemastoreOrgHaijunCodeMarketplaceJson {
     )[];
     hooks?:
       | string
+      /**
+       * Additional hooks (in addition to those in hooks/hooks.json, if it exists)
+       */
       | {
           [k: string]:
             | {
@@ -293,6 +296,9 @@ export interface HttpsJsonSchemastoreOrgHaijunCodeMarketplaceJson {
     commands?:
       | string
       | string[]
+      /**
+       * Object mapping of command names to their metadata and source files. Command name becomes the slash command name (e.g., "about" → "/plugin:about")
+       */
       | {
           [k: string]:
             | {
@@ -388,6 +394,9 @@ export interface HttpsJsonSchemastoreOrgHaijunCodeMarketplaceJson {
     }[];
     mcpServers?:
       | string
+      /**
+       * Inline MCP server configuration
+       */
       | {
           [k: string]:
             | {

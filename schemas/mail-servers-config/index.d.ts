@@ -19,6 +19,8 @@ export interface MailServersConfiguration {
           host: string;
           /**
            * POP3 server port
+           *
+           * @default 995
            */
           port: number;
         };
@@ -32,6 +34,8 @@ export interface MailServersConfiguration {
           host: string;
           /**
            * IMAP server port
+           *
+           * @default 993
            */
           port: number;
         };
@@ -45,6 +49,8 @@ export interface MailServersConfiguration {
           host: string;
           /**
            * SMTP server port
+           *
+           * @default 587
            */
           port: number;
         };

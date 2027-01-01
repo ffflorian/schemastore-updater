@@ -1,6 +1,6 @@
 /* eslint-disable */
 
-export interface HttpsGithubComGoogleCloudPlatformCloudFoundationToolkitCliBpmetadataBlueprintMetadata {
+export interface GcpBlueprintMetadata {
   apiVersion?: string;
   kind?: string;
   metadata?: ResourceTypeMeta;

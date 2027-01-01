@@ -1,6 +1,6 @@
 /* eslint-disable */
 
-export interface HttpsJsonSchemastoreOrgSkypilotTaskJson {
+export interface SkypilotTask {
   name?: string;
   workdir?: string;
   event_callback?: string;
@@ -24,6 +24,8 @@ export interface HttpsJsonSchemastoreOrgSkypilotTaskJson {
       store?: 's3' | 'gcs';
       /**
        * Defaults to True; can be set to false. Optional.
+       *
+       * @default true
        */
       persistent?: boolean;
       /**
@@ -40,7 +42,7 @@ export interface HttpsJsonSchemastoreOrgSkypilotTaskJson {
   run?: string;
   envs?: {
     /**
-     * This interface was referenced by `undefined`'s JSON-Schema definition
+     * This interface was referenced by `SkypilotTask`'s JSON-Schema definition
      * via the `patternProperty` "^[a-zA-Z_][a-zA-Z0-9_]*$".
      */
     [k: string]: string | undefined;
@@ -112,6 +114,8 @@ export interface HttpsJsonSchemastoreOrgSkypilotTaskJson {
   };
   /**
    * Inject API server credentials into the task environment so that it can run nested SkyPilot operations.
+   *
+   * @default true
    */
   api_server_access?: boolean;
 }

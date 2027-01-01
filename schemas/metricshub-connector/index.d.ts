@@ -33,6 +33,9 @@ export type Computes = (
       column?: number;
       translationTable?:
         | string
+        /**
+         * Inline Translation Table
+         */
         | {
             /**
              * Translation key-value pairs
@@ -269,7 +272,7 @@ export type ResultContent = 'http_status' | 'header' | 'body' | 'all';
 export type DeviceKind =
   'hp' | 'nt' | 'linux' | 'osf1' | 'solaris' | 'sunos' | 'rs6000' | 'storage' | 'vms' | 'oob' | 'other';
 
-export interface HttpsJsonSchemastoreOrgMetricshubConnectorJson {
+export interface MetricshubConnector {
   metrics?: Metrics;
   /**
    * Declared Connector Constants
@@ -10608,7 +10611,7 @@ export interface HttpsJsonSchemastoreOrgMetricshubConnectorJson {
             /**
              * HTTP Method
              */
-            method?: 'get' | 'post' | 'delete' | 'put';
+            method?: HttpMethod;
             /**
              * HTTP Url
              */
@@ -10805,8 +10808,6 @@ export interface HttpsJsonSchemastoreOrgMetricshubConnectorJson {
             objectName?: string;
             /**
              * Attributes to fetch from the MBean
-             *
-             * @minItems 1
              */
             attributes?: [string, ...string[]];
             /**
@@ -10852,7 +10853,7 @@ export interface HttpsJsonSchemastoreOrgMetricshubConnectorJson {
           /**
            * HTTP Method
            */
-          method?: 'get' | 'post' | 'delete' | 'put';
+          method?: HttpMethod;
           /**
            * HTTP Url
            */
@@ -11049,8 +11050,6 @@ export interface HttpsJsonSchemastoreOrgMetricshubConnectorJson {
           objectName?: string;
           /**
            * Attributes to fetch from the MBean
-           *
-           * @minItems 1
            */
           attributes?: [string, ...string[]];
           /**
@@ -11090,7 +11089,13 @@ export interface Metrics {
          * Defines the metric type being collected. Can be a simple string type (Gauge, Counter, UpDownCounter) or an object with state set mapping.
          */
         type?:
+          /**
+           * A simple metric type. • 'Gauge' measures a value at a point in time. • 'Counter' represents a monotonically increasing value. • 'UpDownCounter' can both increase and decrease over time.
+           */
           | ('Gauge' | 'Counter' | 'UpDownCounter')
+          /**
+           * A metric type definition that allows state set mapping.
+           */
           | {
               /**
                * A list defining the possible states that this metric can represent (e.g., ['ok', 'degraded', 'failed']). Typically used when the metric indicates a binary value (0 or 1) corresponding to each defined state.
@@ -11429,6 +11434,8 @@ export interface Sources {
         levels?: (string | number)[];
         /**
          * Maximum number of events to retrieve per poll (default: 50, -1 for unlimited)
+         *
+         * @default 50
          */
         maxEventsPerPoll?: number;
         [k: string]: unknown | undefined;
@@ -11442,9 +11449,14 @@ export interface Sources {
          * File path patterns to read (e.g., C:\logs\*.log, /var/log/app/*.log). Supports wildcards.
          */
         paths?: string[];
+        /**
+         * @default 5242880
+         */
         maxSizePerPoll?: number | string;
         /**
          * Processing mode: LOG for incremental reading with cursors, or FLAT for full-file read on each poll (default: LOG).
+         *
+         * @default "LOG"
          */
         mode?: 'LOG' | 'FLAT';
         [k: string]: unknown | undefined;
@@ -11457,7 +11469,9 @@ export interface Sources {
 export interface ExecuteForEachEntryOf {
   source?: string;
   concatMethod?:
-    | ('list' | 'json_array' | 'json_array_extended')
+    | 'list'
+    | 'json_array'
+    | 'json_array_extended'
     | {
         concatStart?: string;
         concatEnd?: string;

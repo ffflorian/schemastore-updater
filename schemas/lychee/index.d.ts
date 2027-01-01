@@ -25,11 +25,44 @@ export type StatsFormat = 'compact' | 'detailed' | 'json' | 'junit' | 'markdown'
  * What to generate when providing the --generate flag
  */
 export type GenerateMode =
-  'man' | 'complete-bash' | 'complete-elvish' | 'complete-fish' | 'complete-powershell' | 'complete-zsh';
+  /**
+   * Generate roff used for the man page
+   */
+  | 'man'
+  /**
+   * Generate a JSON schema for the configuration file
+   */
+  | 'config-schema'
+  /**
+   * Generate shell completion for Bash
+   */
+  | 'complete-bash'
+  /**
+   * Generate shell completion for Elvish
+   */
+  | 'complete-elvish'
+  /**
+   * Generate shell completion for Fish
+   */
+  | 'complete-fish'
+  /**
+   * Generate shell completion for PowerShell
+   */
+  | 'complete-powershell'
+  /**
+   * Generate shell completion for Zsh
+   */
+  | 'complete-zsh';
 /**
  * Values for `--include-fragments` option, which controls how URL fragments are checked.
  */
 export type FragmentMode = 'none' | 'anchor-only' | 'text-only' | 'full';
+/**
+ * Request methods accept either a comma-separated string or a non-empty list.
+ */
+export type Methods = HttpMethodsString | [HttpMethod, ...HttpMethod[]];
+export type HttpMethodsString = string;
+export type HttpMethod = string;
 export type TlsVersion = 'TLSv1_0' | 'TLSv1_1' | 'TLSv1_2' | 'TLSv1_3';
 /**
  * The different formatter modes
@@ -37,16 +70,52 @@ export type TlsVersion = 'TLSv1_0' | 'TLSv1_1' | 'TLSv1_2' | 'TLSv1_3';
  * This decides over whether to use color,
  * emojis, or plain text for the output.
  */
-export type OutputMode = 'plain' | 'color' | 'emoji' | 'task';
+export type OutputMode =
+  /**
+   * Plain text output.
+   *
+   * This is the most basic output mode for terminals that do not support
+   * color or emojis. It can also be helpful for scripting or when you want
+   * to pipe the output to another program.
+   */
+  | 'plain'
+  /**
+   * Colorful output.
+   *
+   * This mode uses colors to highlight the status of the requests.
+   * It is useful for terminals that support colors and you want to
+   * provide a more visually appealing output.
+   *
+   * This is the default output mode.
+   */
+  | 'color'
+  /**
+   * Emoji output.
+   *
+   * This mode uses emojis to represent the status of the requests.
+   * Some people may find this mode more intuitive and fun to use.
+   */
+  | 'emoji'
+  /**
+   * Task output.
+   *
+   * This mode uses Markdown-styled checkboxes to represent the status of the requests.
+   * Some people may find this mode more intuitive and useful for task tracking.
+   */
+  | 'task';
 /**
  * Log levels accepted by the case-insensitive verbosity deserializer.
  */
 export type Verbosity = string;
 
 /**
- * Configuration for lychee v0.24.2 (lychee.toml).
+ * The main configuration for lychee
+ *
+ * This mirrors the structure of the `lychee.toml` configuration file. It is
+ * also used to derive a JSON schema (see `lychee --generate config-schema`),
+ * which editors can use for autocompletion and validation of the config file.
  */
-export interface LycheeV0242Configuration {
+export interface Config {
   /**
    * A List of accepted status codes for valid links
    *
@@ -69,6 +138,8 @@ export interface LycheeV0242Configuration {
   /**
    * Accept timed out requests and return exit code 0
    * when encountering timeouts but not any other errors.
+   *
+   * @default null
    */
   accept_timeouts?: boolean | null;
   /**
@@ -103,6 +174,9 @@ export interface LycheeV0242Configuration {
    * Basic authentication support. E.g. `http://example.com username:password`
    */
   basic_auth?: BasicAuthSelector[] | null;
+  /**
+   * @default null
+   */
   cache?: boolean | null;
   /**
    * A list of status codes that will be ignored from the cache
@@ -122,61 +196,86 @@ export interface LycheeV0242Configuration {
    */
   cache_exclude_status?: StatusCodeSelector | null;
   /**
+   * Filesystem path used to store the on-disk request cache
+   *
+   * [default: .lycheecache]
+   */
+  cache_location?: string | null;
+  /**
    * Read and write cookies using the given file. Cookies will be stored in the
    * cookie jar and sent with requests. New cookies will be stored in the cookie jar
    * and existing cookies will be updated.
    */
   cookie_jar?: string | null;
   /**
-   * This is the default file extension that is applied to files without an extension.
+   * Parse input sources without a recognised file type by using the given
+   * file extension.
    *
-   * This is useful for files without extensions or with unknown extensions.
-   * The extension will be used to determine the file type for processing.
+   * This affects how links are extracted from certain input sources. This
+   * is useful for stdin inputs, files without extensions, and files with
+   * unknown extensions.
    *
    * Examples:
    *   --default-extension md
    *   --default-extension html
+   *
+   * To automatically append file extensions when locating files, see
+   * `--fallback-extensions`.
    */
   default_extension?: string | null;
   /**
    * Don't perform any link checking.
    * Instead, dump all the links extracted from inputs that would be checked
+   *
+   * With `--format json`, each link is printed as a JSON object on its own line
+   *
+   * @default null
    */
   dump?: boolean | null;
   /**
    * Don't perform any link extraction and checking.
    * Instead, dump all input sources from which links would be collected
+   *
+   * @default null
    */
   dump_inputs?: boolean | null;
   /**
    * Exclude URLs and mail addresses from checking.
    * The values are treated as regular expressions.
+   *
+   * @default []
    */
   exclude?: string[];
   /**
    * Exclude all private IPs from checking.
    * Equivalent to `--exclude-private --exclude-link-local --exclude-loopback`
+   *
+   * @default null
    */
   exclude_all_private?: boolean | null;
   /**
-   * Deprecated. Read URL exclusion patterns from the specified files. Prefer .lycheeignore; use exclude_path to exclude input paths.
-   */
-  exclude_file?: string[];
-  /**
    * Exclude link-local IP address range from checking
+   *
+   * @default null
    */
   exclude_link_local?: boolean | null;
   /**
    * Exclude loopback IP address range and localhost from checking
+   *
+   * @default null
    */
   exclude_loopback?: boolean | null;
   /**
    * Exclude paths from getting checked.
    * The values are treated as regular expressions.
+   *
+   * @default []
    */
   exclude_path?: string[];
   /**
    * Exclude private IP address ranges from checking
+   *
+   * @default null
    */
   exclude_private?: boolean | null;
   /**
@@ -190,7 +289,7 @@ export interface LycheeV0242Configuration {
    * This is useful when the default extensions are not enough and you don't
    * want to provide a long list of inputs (e.g. file1.html, file2.md, etc.)
    *
-   * [default: md,mkd,mdx,mdown,mdwn,mkdn,mkdown,markdown,html,htm,css,txt,xml]
+   * [default: md,markdown,mdx,qmd,rmd,mkd,mkdn,mdwn,mdown,mkdown,html,htm,css,txt,xml]
    */
   extensions?: string[] | null;
   /**
@@ -198,11 +297,19 @@ export interface LycheeV0242Configuration {
    * fallback extensions. Multiple extensions can be separated by commas. Extensions
    * will be checked in order of appearance.
    *
+   * The path itself is tried first, then every extension appended to the full
+   * file name, then every extension replacing an existing one. So `a.b` with
+   * `html,htm` is looked up as `a.b`, `a.b.html`, `a.b.htm`, `a.html`,
+   * `a.htm`. An existing extension containing ASCII whitespace is never
+   * replaced, since replacing it could discard part of the file name.
+   *
    * Example: --fallback-extensions html,htm,php,asp,aspx,jsp,cgi
    *
    * Note: This option takes effect on `file://` URIs which do not exist and on
    *       `file://` URIs pointing to directories which resolve to themself (by the
    *       --index-files logic).
+   *
+   * @default []
    */
   fallback_extensions?: string[];
   /**
@@ -241,6 +348,8 @@ export interface LycheeV0242Configuration {
   github_token?: string | null;
   /**
    * Ignore case when expanding filesystem path glob inputs
+   *
+   * @default null
    */
   glob_ignore_case?: boolean | null;
   /**
@@ -252,12 +361,16 @@ export interface LycheeV0242Configuration {
    * Multiple headers can be specified by using the flag multiple times.
    * The specified headers are used for ALL requests.
    * Use the `hosts` option to configure headers on a per-host basis.
+   *
+   * @default {}
    */
   header?: {
     [k: string]: string | undefined;
   };
   /**
    * Do not skip hidden directories and files.
+   *
+   * @default null
    */
   hidden?: boolean | null;
   /**
@@ -284,10 +397,14 @@ export interface LycheeV0242Configuration {
    * Examples:
    *   --host-request-interval 50ms   # Fast for robust APIs
    *   --host-request-interval 1s     # Conservative for rate-limited APIs
+   *
+   * @default null
    */
   host_request_interval?: string | null;
   /**
    * Show per-host statistics at the end of the run
+   *
+   * @default null
    */
   host_stats?: boolean | null;
   /**
@@ -298,6 +415,8 @@ export interface LycheeV0242Configuration {
   };
   /**
    * URLs to check (supports regex). Has preference over all excludes.
+   *
+   * @default []
    */
   include?: string[];
   /**
@@ -317,14 +436,20 @@ export interface LycheeV0242Configuration {
   include_fragments?: FragmentMode | null;
   /**
    * Also check email addresses
+   *
+   * @default null
    */
   include_mail?: boolean | null;
   /**
    * Find links in verbatim sections like `pre`- and `code` blocks
+   *
+   * @default null
    */
   include_verbatim?: boolean | null;
   /**
    * Check WikiLinks in Markdown files, this requires specifying --base-url
+   *
+   * @default null
    */
   include_wikilinks?: boolean | null;
   /**
@@ -354,12 +479,16 @@ export interface LycheeV0242Configuration {
   index_files?: string[] | null;
   /**
    * Proceed for server connections considered insecure (invalid TLS)
+   *
+   * @default null
    */
   insecure?: boolean | null;
   /**
    * Discard all cached requests older than this duration
    *
    * [default: 1d]
+   *
+   * @default null
    */
   max_cache_age?: string | null;
   /**
@@ -381,11 +510,20 @@ export interface LycheeV0242Configuration {
    */
   max_retries?: number | null;
   /**
-   * Request method. Must be a single HTTP method, not a list.
+   * Request method(s)
+   *
+   * Accepts a single method or a comma-separated list. When multiple methods
+   * are given, lychee tries each one in order and returns the first success.
+   * This is useful for servers that reject `HEAD` requests: `--method head,get`
+   * falls back to `GET` when `HEAD` fails.
+   *
+   * Note: checking URL fragments requires the response body, which is only
+   * fetched for `GET` requests. When a link succeeds with a non-`GET` method
+   * (e.g. `HEAD`), its fragment is not checked.
    *
    * [default: get]
    */
-  method?: string | null;
+  method?: Methods | null;
   /**
    * Minimum accepted TLS Version
    */
@@ -399,15 +537,21 @@ export interface LycheeV0242Configuration {
   /**
    * Do not skip files that would otherwise be ignored by
    * '.gitignore', '.ignore', or the global ignore file.
+   *
+   * @default null
    */
   no_ignore?: boolean | null;
   /**
    * Do not show progress bar.
    * This is recommended for non-interactive shells (e.g. for continuous integration)
+   *
+   * @default null
    */
   no_progress?: boolean | null;
   /**
    * Only check local files and block network requests.
+   *
+   * @default null
    */
   offline?: boolean | null;
   /**
@@ -444,10 +588,14 @@ export interface LycheeV0242Configuration {
   preprocess?: Preprocessor | null;
   /**
    * Remap URI matching pattern to different URI
+   *
+   * @default []
    */
   remap?: string[];
   /**
    * When HTTPS is available, treat HTTP links as errors
+   *
+   * @default null
    */
   require_https?: boolean | null;
   /**
@@ -475,15 +623,21 @@ export interface LycheeV0242Configuration {
    * Only test links with the given schemes (e.g. https).
    * Omit to check links with any other scheme.
    * At the moment, we support http, https, file, and mailto.
+   *
+   * @default []
    */
   scheme?: string[];
   /**
    * Skip missing input files (default is to error if they don't exist)
+   *
+   * @default null
    */
   skip_missing?: boolean | null;
   /**
    * Suggest link replacements for broken links, using a web archive.
    * The web archive can be specified with `--archive`
+   *
+   * @default null
    */
   suggest?: boolean | null;
   /**
@@ -512,7 +666,11 @@ export interface LycheeV0242Configuration {
  * Per-host request settings accepted below the `hosts` table.
  */
 export interface HostConfig {
+  accept?: StatusCodeSelector | null;
   concurrency?: number | null;
+  /**
+   * @default {}
+   */
   headers?: {
     [k: string]: string | undefined;
   };

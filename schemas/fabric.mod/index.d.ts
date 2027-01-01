@@ -8,6 +8,8 @@ export type Entrypoint =
   | {
       /**
        * The language adapter to use
+       *
+       * @default "default"
        */
       adapter?: string;
       /**
@@ -17,7 +19,7 @@ export type Entrypoint =
       [k: string]: unknown | undefined;
     }
   | string;
-export type VersionRanges = (VersionRange | VersionRange[]) | undefined;
+export type VersionRanges = VersionRange | VersionRange[];
 /**
  * A version range that matches versions. The following variants are supported:
  *
@@ -33,11 +35,14 @@ export type Person =
        * The name of the person
        */
       name: string;
+      /**
+       * Contact information for the person
+       */
       contact?: ContactInfo;
       [k: string]: unknown | undefined;
     };
 
-export interface HttpsJsonSchemastoreOrgFabricModJson {
+export interface FabricMod {
   /**
    * The mod identifier
    */
@@ -155,13 +160,19 @@ export interface HttpsJsonSchemastoreOrgFabricModJson {
    * Contributors to this mod
    */
   contributors?: Person[];
-  contact?: ContactInfo1;
+  /**
+   * Contact information for the mod
+   */
+  contact?: ContactInfo;
   /**
    * The license the mod uses
    */
   license?: string | string[];
   icon?:
     | string
+    /**
+     * A string→string dictionary, where the keys conform to widths of each PNG file, and the values are said files' paths
+     */
     | {
         /**
          * The path to a single .PNG file from the root of the JAR
@@ -183,39 +194,7 @@ export interface NestedJar {
   file: string;
   [k: string]: unknown | undefined;
 }
-/**
- * Contact information for the person
- */
 export interface ContactInfo {
-  /**
-   * Contact e-mail pertaining to the mod
-   */
-  email?: string;
-  /**
-   * IRC channel pertaining to the mod. Must be of a valid URL format
-   */
-  irc?: string;
-  /**
-   * Project or user homepage. Must be a valid HTTP/HTTPS address
-   */
-  homepage?: string;
-  /**
-   * Project issue tracker. Must be a valid HTTP/HTTPS address
-   */
-  issues?: string;
-  /**
-   * Project source code repository. Must be a valid URL
-   */
-  sources?: string;
-  /**
-   * Custom contact or profile information
-   */
-  [k: string]: string | undefined;
-}
-/**
- * Contact information for the mod
- */
-export interface ContactInfo1 {
   /**
    * Contact e-mail pertaining to the mod
    */

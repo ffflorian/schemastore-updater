@@ -5,13 +5,11 @@ export type Label =
   | (
       | string
       | {
-          any?: Any;
-          all?: All;
+          any?: string[];
+          all?: string[];
           [k: string]: unknown | undefined;
         }
     )[];
-export type Any = string[];
-export type All = string[];
 
 /**
  * A GitHub Action for automatically labelling pull requests.

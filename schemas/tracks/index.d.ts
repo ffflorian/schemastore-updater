@@ -3,7 +3,7 @@
 /**
  * Tracks are Markdown-based knowledge modules for AI agents. They provide context, instructions, and capabilities to AI systems.
  */
-export interface HttpsJsonSchemastoreOrgTracksJson {
+export interface Tracks {
   /**
    * JSON Schema reference for editor autocomplete/validation
    */
@@ -52,6 +52,8 @@ export interface HttpsJsonSchemastoreOrgTracksJson {
   repository?: string;
   /**
    * Track type
+   *
+   * @default "knowledge"
    */
   type?: 'knowledge' | 'instruction' | 'capability' | 'workflow' | 'integration' | 'template';
   /**
@@ -74,8 +76,6 @@ export interface HttpsJsonSchemastoreOrgTracksJson {
     | 'other';
   /**
    * Tags for discovery and categorization
-   *
-   * @maxItems 20
    */
   tags?:
     | []
@@ -216,10 +216,14 @@ export interface HttpsJsonSchemastoreOrgTracksJson {
   files?: {
     /**
      * Main entry point file (TRACK.md)
+     *
+     * @default "TRACK.md"
      */
     main?: string;
     /**
      * README file path
+     *
+     * @default "README.md"
      */
     readme?: string;
     /**
@@ -250,6 +254,8 @@ export interface HttpsJsonSchemastoreOrgTracksJson {
     version?: string;
     /**
      * Whether this dependency is optional
+     *
+     * @default false
      */
     optional?: boolean;
     [k: string]: unknown | undefined;
@@ -328,6 +334,8 @@ export interface HttpsJsonSchemastoreOrgTracksJson {
       description?: string;
       /**
        * Whether variable is required
+       *
+       * @default true
        */
       required?: boolean;
       /**

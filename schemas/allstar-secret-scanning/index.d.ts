@@ -1,6 +1,10 @@
 /* eslint-disable */
 
-export type AllstarSecretScanningPolicyConfiguration = OrgConfig | RepoConfig;
+export type AllstarSecretScanningPolicyConfiguration =
+  | OrgConfig
+  | (RepoConfig & {
+      baseConfig?: never;
+    });
 /**
  * OptOutStrategy : set to true to change from opt-in to opt-out.
  */
@@ -42,6 +46,8 @@ export interface OrgConfig {
   optConfig?: OrgOptConfig;
   /**
    * Which action to take. Default log; other options include issue and fix. The fix action enables GitHub secret scanning.
+   *
+   * @default "log"
    */
   action?: string;
   baseConfig?: BaseConfig;

@@ -9,14 +9,26 @@ export type Config = {
    * Path on the local machine (either absolute or relative to the solution directory) which is projected into the remote environment. If not specified, this will default to the repo root within the context of a git repo (on VS 17.1 and above). Outside a git repo, this would default to the solution directory.
    */
   localRoot?: string;
+  type: unknown;
   [k: string]: unknown | undefined;
-} & Config1;
-export type Config1 = Docker | Wsl | Ssh | Remote;
+} & (
+  | (Docker & {
+      type: 'docker';
+    })
+  | (Wsl & {
+      type: 'wsl';
+    })
+  | (Ssh & {
+      type: 'ssh';
+    })
+  | (Remote & {
+      type: 'remote';
+    })
+);
 export type Docker = {
   type?: 'docker';
   [k: string]: unknown | undefined;
-} & Docker1;
-export type Docker1 =
+} & (
   | {
       /**
        * Name of a docker image to load in a docker env. dockerImage or dockerFile must be specified, but not both.
@@ -30,7 +42,8 @@ export type Docker1 =
        */
       dockerFile: string;
       [k: string]: unknown | undefined;
-    };
+    }
+);
 
 export interface SchemaForVisualStudioSTestEnvironmentConfig {
   version?: string;

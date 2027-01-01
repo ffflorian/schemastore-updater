@@ -5,12 +5,19 @@
  */
 export type ToxRoot =
   | string
-  | RefReplacement
+  | (RefReplacement & {
+      name?: never;
+      pattern?: never;
+    })
   | (ReplaceIf & {
       then?: ToxRoot;
       else?: ToxRoot;
       marker?: never;
       [k: string]: unknown | undefined;
+    } & {
+      default?: never;
+      name?: never;
+      pattern?: never;
     })
   | TextReplacement;
 /**
@@ -31,7 +38,6 @@ export type TextValue =
       | ReplaceRef
       | (ReplaceGlob & {
           extend?: false;
-          [k: string]: unknown | undefined;
         })
       | ReplaceIf
     ) & {
@@ -41,40 +47,45 @@ export type TextValue =
 /**
  * a replacement that yields a list of strings
  */
-export type ListReplacement = ListReplacement1 & {
-  marker?: never;
-  [k: string]: unknown | undefined;
-};
-export type ListReplacement1 =
+export type ListReplacement = (
   | ReplacePosargs
   | (ReplaceGlob & {
       extend: true;
-      [k: string]: unknown | undefined;
-    });
-/**
- * a replacement that yields text
- */
-export type TextReplacement = TextReplacement1 & {
+    })
+) & {
   marker?: never;
   [k: string]: unknown | undefined;
 };
-export type TextReplacement1 =
+/**
+ * a replacement that yields text
+ */
+export type TextReplacement = (
   | ReplaceEnv
   | (ReplaceGlob & {
       extend?: false;
-      [k: string]: unknown | undefined;
-    });
+    })
+) & {
+  marker?: never;
+  [k: string]: unknown | undefined;
+};
 /**
  * working directory
  */
 export type WorkDir =
   | string
-  | RefReplacement
+  | (RefReplacement & {
+      name?: never;
+      pattern?: never;
+    })
   | (ReplaceIf & {
       then?: WorkDir;
       else?: WorkDir;
       marker?: never;
       [k: string]: unknown | undefined;
+    } & {
+      default?: never;
+      name?: never;
+      pattern?: never;
     })
   | TextReplacement;
 /**
@@ -82,12 +93,19 @@ export type WorkDir =
  */
 export type TempDir =
   | string
-  | RefReplacement
+  | (RefReplacement & {
+      name?: never;
+      pattern?: never;
+    })
   | (ReplaceIf & {
       then?: TempDir;
       else?: TempDir;
       marker?: never;
       [k: string]: unknown | undefined;
+    } & {
+      default?: never;
+      name?: never;
+      pattern?: never;
     })
   | TextReplacement;
 /**
@@ -107,12 +125,19 @@ export type VenvRedirect =
  */
 export type VenvRedirectEnv =
   | string
-  | RefReplacement
+  | (RefReplacement & {
+      name?: never;
+      pattern?: never;
+    })
   | (ReplaceIf & {
       then?: VenvRedirectEnv;
       else?: VenvRedirectEnv;
       marker?: never;
       [k: string]: unknown | undefined;
+    } & {
+      default?: never;
+      name?: never;
+      pattern?: never;
     })
   | TextReplacement;
 /**
@@ -120,12 +145,19 @@ export type VenvRedirectEnv =
  */
 export type EnvList =
   | EnvListItem[]
-  | RefReplacement
+  | (RefReplacement & {
+      pattern?: never;
+      substitute?: never;
+    })
   | (ReplaceIf & {
       then?: EnvList;
       else?: EnvList;
       marker?: never;
       [k: string]: unknown | undefined;
+    } & {
+      default?: never;
+      pattern?: never;
+      substitute?: never;
     })
   | ListReplacement;
 export type EnvListItem =
@@ -139,8 +171,39 @@ export type EnvListItem =
        * environment names to exclude from product
        */
       exclude?: string[];
+      condition?: never;
+      default?: never;
+      else?: never;
+      env?: never;
+      extend?: never;
+      key?: never;
+      marker?: never;
+      name?: never;
+      of?: never;
+      pattern?: never;
+      prefix?: never;
+      replace?: never;
+      start?: never;
+      stop?: never;
+      substitute?: never;
+      then?: never;
     }
-  | FactorRangeDict
+  | (FactorRangeDict & {
+      condition?: never;
+      else?: never;
+      env?: never;
+      exclude?: never;
+      extend?: never;
+      key?: never;
+      marker?: never;
+      name?: never;
+      of?: never;
+      pattern?: never;
+      product?: never;
+      replace?: never;
+      substitute?: never;
+      then?: never;
+    })
   | FactorLabeledDict;
 export type ProductFactorGroup = string[] | FactorRangeDict | FactorLabeledDict;
 /**
@@ -148,12 +211,19 @@ export type ProductFactorGroup = string[] | FactorRangeDict | FactorLabeledDict;
  */
 export type Base =
   | Subs[]
-  | RefReplacement
+  | (RefReplacement & {
+      pattern?: never;
+      substitute?: never;
+    })
   | (ReplaceIf & {
       then?: Base;
       else?: Base;
       marker?: never;
       [k: string]: unknown | undefined;
+    } & {
+      default?: never;
+      pattern?: never;
+      substitute?: never;
     })
   | ListReplacement;
 /**
@@ -161,12 +231,19 @@ export type Base =
  */
 export type MinVersion =
   | string
-  | RefReplacement
+  | (RefReplacement & {
+      name?: never;
+      pattern?: never;
+    })
   | (ReplaceIf & {
       then?: MinVersion;
       else?: MinVersion;
       marker?: never;
       [k: string]: unknown | undefined;
+    } & {
+      default?: never;
+      name?: never;
+      pattern?: never;
     })
   | TextReplacement;
 /**
@@ -174,12 +251,19 @@ export type MinVersion =
  */
 export type ProvisionToxEnv =
   | string
-  | RefReplacement
+  | (RefReplacement & {
+      name?: never;
+      pattern?: never;
+    })
   | (ReplaceIf & {
       then?: ProvisionToxEnv;
       else?: ProvisionToxEnv;
       marker?: never;
       [k: string]: unknown | undefined;
+    } & {
+      default?: never;
+      name?: never;
+      pattern?: never;
     })
   | TextReplacement;
 /**
@@ -187,36 +271,50 @@ export type ProvisionToxEnv =
  */
 export type Requires =
   | Subs[]
-  | RefReplacement
+  | (RefReplacement & {
+      pattern?: never;
+      substitute?: never;
+    })
   | (ReplaceIf & {
       then?: Requires;
       else?: Requires;
       marker?: never;
       [k: string]: unknown | undefined;
+    } & {
+      default?: never;
+      pattern?: never;
+      substitute?: never;
     })
   | ListReplacement;
 /**
  * core labels
  */
-export type Labels =
+export type ToxConfigurationLabels =
   | {
       [k: string]: AdditionalProperties | undefined;
     }
   | RefReplacement
   | (ReplaceIf & {
-      then?: Labels;
-      else?: Labels;
+      then?: ToxConfigurationLabels;
+      else?: ToxConfigurationLabels;
       marker?: never;
       [k: string]: unknown | undefined;
     });
 export type AdditionalProperties =
   | EnvListItem[]
-  | RefReplacement
+  | (RefReplacement & {
+      pattern?: never;
+      substitute?: never;
+    })
   | (ReplaceIf & {
       then?: AdditionalProperties;
       else?: AdditionalProperties;
       marker?: never;
       [k: string]: unknown | undefined;
+    } & {
+      default?: never;
+      pattern?: never;
+      substitute?: never;
     })
   | ListReplacement;
 /**
@@ -234,12 +332,12 @@ export type IgnoreBasePythonConflict =
 /**
  * skip running missing interpreters
  */
-export type SkipMissingInterpreters =
+export type ToxConfigurationSkipMissingInterpreters =
   | boolean
   | RefReplacement
   | (ReplaceIf & {
-      then?: SkipMissingInterpreters;
-      else?: SkipMissingInterpreters;
+      then?: ToxConfigurationSkipMissingInterpreters;
+      else?: ToxConfigurationSkipMissingInterpreters;
       marker?: never;
       [k: string]: unknown | undefined;
     });
@@ -260,12 +358,19 @@ export type NoPackage =
  */
 export type PackageEnv =
   | string
-  | RefReplacement
+  | (RefReplacement & {
+      name?: never;
+      pattern?: never;
+    })
   | (ReplaceIf & {
       then?: PackageEnv;
       else?: PackageEnv;
       marker?: never;
       [k: string]: unknown | undefined;
+    } & {
+      default?: never;
+      name?: never;
+      pattern?: never;
     })
   | TextReplacement;
 /**
@@ -273,19 +378,28 @@ export type PackageEnv =
  */
 export type PackageRoot =
   | string
-  | RefReplacement
+  | (RefReplacement & {
+      name?: never;
+      pattern?: never;
+    })
   | (ReplaceIf & {
       then?: PackageRoot;
       else?: PackageRoot;
       marker?: never;
       [k: string]: unknown | undefined;
+    } & {
+      default?: never;
+      name?: never;
+      pattern?: never;
     })
   | TextReplacement;
 /**
  * environment variables to set when running commands in the tox environment
  */
 export type SetEnv =
-  | (string | SetEnvTable | SetEnvItem[])
+  | string
+  | SetEnvTable
+  | SetEnvItem[]
   | RefReplacement
   | (ReplaceIf & {
       then?: SetEnv;
@@ -298,24 +412,48 @@ export type SetEnv =
  */
 export type SetEnvValue =
   | string
-  | SetEnvReplaceEnv
-  | ReplaceRef
-  | SetEnvReplaceGlob
+  | (SetEnvReplaceEnv & {
+      value?: never;
+    })
+  | (ReplaceRef & {
+      value?: never;
+    })
+  | (SetEnvReplaceGlob & {
+      value?: never;
+    })
   | (ReplaceIf & {
       then?: SetEnvValue;
       else?: SetEnvValue;
       marker?: '';
       [k: string]: unknown | undefined;
+    } & {
+      value?: never;
     })
   | (ReplaceIf & {
       then?: SetEnvText;
       else?: SetEnvText;
       marker: string;
       [k: string]: unknown | undefined;
+    } & {
+      value?: never;
     })
+  /**
+   * a value set only where the marker holds
+   */
   | {
       value: SetEnvText;
       marker?: string;
+      condition?: never;
+      default?: never;
+      else?: never;
+      env?: never;
+      extend?: never;
+      key?: never;
+      name?: never;
+      of?: never;
+      pattern?: never;
+      replace?: never;
+      then?: never;
     };
 /**
  * unmarked text in set_env
@@ -329,7 +467,6 @@ export type SetEnvText =
       | (ReplaceIf & {
           then?: SetEnvText;
           else?: SetEnvText;
-          [k: string]: unknown | undefined;
         })
     ) & {
       marker?: '';
@@ -340,7 +477,12 @@ export type SetEnvText =
  */
 export type SetEnvItem =
   | SetEnvTable
-  | SetEnvRef
+  | (SetEnvRef & {
+      condition?: never;
+      else?: never;
+      marker?: never;
+      then?: never;
+    })
   | (SetEnvEntry & {
       extend?: false;
       [k: string]: unknown | undefined;
@@ -366,6 +508,9 @@ export type SetEnvEntry =
  */
 export type SetEnvEntries =
   | SetEnvItem[]
+  /**
+   * an empty branch, which adds nothing
+   */
   | ''
   | SetEnvRef
   | (ReplaceIf & {
@@ -375,29 +520,23 @@ export type SetEnvEntries =
       [k: string]: unknown | undefined;
     });
 /**
- * inherit missing keys from these sections
- */
-export type Base1 =
-  | Subs[]
-  | RefReplacement
-  | (ReplaceIf & {
-      then?: Base1;
-      else?: Base1;
-      marker?: never;
-      [k: string]: unknown | undefined;
-    })
-  | ListReplacement;
-/**
  * the tox execute used to evaluate this environment
  */
 export type Runner =
   | string
-  | RefReplacement
+  | (RefReplacement & {
+      name?: never;
+      pattern?: never;
+    })
   | (ReplaceIf & {
       then?: Runner;
       else?: Runner;
       marker?: never;
       [k: string]: unknown | undefined;
+    } & {
+      default?: never;
+      name?: never;
+      pattern?: never;
     })
   | TextReplacement;
 /**
@@ -405,12 +544,19 @@ export type Runner =
  */
 export type Description =
   | string
-  | RefReplacement
+  | (RefReplacement & {
+      name?: never;
+      pattern?: never;
+    })
   | (ReplaceIf & {
       then?: Description;
       else?: Description;
       marker?: never;
       [k: string]: unknown | undefined;
+    } & {
+      default?: never;
+      name?: never;
+      pattern?: never;
     })
   | TextReplacement;
 /**
@@ -418,25 +564,39 @@ export type Description =
  */
 export type Depends =
   | EnvListItem[]
-  | RefReplacement
+  | (RefReplacement & {
+      pattern?: never;
+      substitute?: never;
+    })
   | (ReplaceIf & {
       then?: Depends;
       else?: Depends;
       marker?: never;
       [k: string]: unknown | undefined;
+    } & {
+      default?: never;
+      pattern?: never;
+      substitute?: never;
     })
   | ListReplacement;
 /**
  * labels attached to the tox environment
  */
-export type Labels1 =
+export type EnvRunBaseLabels =
   | Subs[]
-  | RefReplacement
+  | (RefReplacement & {
+      pattern?: never;
+      substitute?: never;
+    })
   | (ReplaceIf & {
-      then?: Labels1;
-      else?: Labels1;
+      then?: EnvRunBaseLabels;
+      else?: EnvRunBaseLabels;
       marker?: never;
       [k: string]: unknown | undefined;
+    } & {
+      default?: never;
+      pattern?: never;
+      substitute?: never;
     })
   | ListReplacement;
 /**
@@ -444,12 +604,19 @@ export type Labels1 =
  */
 export type EnvDir =
   | string
-  | RefReplacement
+  | (RefReplacement & {
+      name?: never;
+      pattern?: never;
+    })
   | (ReplaceIf & {
       then?: EnvDir;
       else?: EnvDir;
       marker?: never;
       [k: string]: unknown | undefined;
+    } & {
+      default?: never;
+      name?: never;
+      pattern?: never;
     })
   | TextReplacement;
 /**
@@ -457,12 +624,19 @@ export type EnvDir =
  */
 export type EnvTmpDir =
   | string
-  | RefReplacement
+  | (RefReplacement & {
+      name?: never;
+      pattern?: never;
+    })
   | (ReplaceIf & {
       then?: EnvTmpDir;
       else?: EnvTmpDir;
       marker?: never;
       [k: string]: unknown | undefined;
+    } & {
+      default?: never;
+      name?: never;
+      pattern?: never;
     })
   | TextReplacement;
 /**
@@ -470,12 +644,19 @@ export type EnvTmpDir =
  */
 export type EnvLogDir =
   | string
-  | RefReplacement
+  | (RefReplacement & {
+      name?: never;
+      pattern?: never;
+    })
   | (ReplaceIf & {
       then?: EnvLogDir;
       else?: EnvLogDir;
       marker?: never;
       [k: string]: unknown | undefined;
+    } & {
+      default?: never;
+      name?: never;
+      pattern?: never;
     })
   | TextReplacement;
 /**
@@ -483,12 +664,19 @@ export type EnvLogDir =
  */
 export type SuicideTimeout =
   | number
-  | RefReplacement
+  | (RefReplacement & {
+      name?: never;
+      pattern?: never;
+    })
   | (ReplaceIf & {
       then?: SuicideTimeout;
       else?: SuicideTimeout;
       marker?: never;
       [k: string]: unknown | undefined;
+    } & {
+      default?: never;
+      name?: never;
+      pattern?: never;
     })
   | TextReplacement;
 /**
@@ -496,12 +684,19 @@ export type SuicideTimeout =
  */
 export type InterruptTimeout =
   | number
-  | RefReplacement
+  | (RefReplacement & {
+      name?: never;
+      pattern?: never;
+    })
   | (ReplaceIf & {
       then?: InterruptTimeout;
       else?: InterruptTimeout;
       marker?: never;
       [k: string]: unknown | undefined;
+    } & {
+      default?: never;
+      name?: never;
+      pattern?: never;
     })
   | TextReplacement;
 /**
@@ -509,12 +704,19 @@ export type InterruptTimeout =
  */
 export type TerminateTimeout =
   | number
-  | RefReplacement
+  | (RefReplacement & {
+      name?: never;
+      pattern?: never;
+    })
   | (ReplaceIf & {
       then?: TerminateTimeout;
       else?: TerminateTimeout;
       marker?: never;
       [k: string]: unknown | undefined;
+    } & {
+      default?: never;
+      name?: never;
+      pattern?: never;
     })
   | TextReplacement;
 /**
@@ -522,12 +724,19 @@ export type TerminateTimeout =
  */
 export type Platform =
   | string
-  | RefReplacement
+  | (RefReplacement & {
+      name?: never;
+      pattern?: never;
+    })
   | (ReplaceIf & {
       then?: Platform;
       else?: Platform;
       marker?: never;
       [k: string]: unknown | undefined;
+    } & {
+      default?: never;
+      name?: never;
+      pattern?: never;
     })
   | TextReplacement;
 /**
@@ -535,12 +744,19 @@ export type Platform =
  */
 export type PassEnv =
   | Subs[]
-  | RefReplacement
+  | (RefReplacement & {
+      pattern?: never;
+      substitute?: never;
+    })
   | (ReplaceIf & {
       then?: PassEnv;
       else?: PassEnv;
       marker?: never;
       [k: string]: unknown | undefined;
+    } & {
+      default?: never;
+      pattern?: never;
+      substitute?: never;
     })
   | ListReplacement;
 /**
@@ -548,12 +764,19 @@ export type PassEnv =
  */
 export type DisallowPassEnv =
   | Subs[]
-  | RefReplacement
+  | (RefReplacement & {
+      pattern?: never;
+      substitute?: never;
+    })
   | (ReplaceIf & {
       then?: DisallowPassEnv;
       else?: DisallowPassEnv;
       marker?: never;
       [k: string]: unknown | undefined;
+    } & {
+      default?: never;
+      pattern?: never;
+      substitute?: never;
     })
   | ListReplacement;
 /**
@@ -585,12 +808,19 @@ export type Recreate =
  */
 export type AllowlistExternals =
   | Subs[]
-  | RefReplacement
+  | (RefReplacement & {
+      pattern?: never;
+      substitute?: never;
+    })
   | (ReplaceIf & {
       then?: AllowlistExternals;
       else?: AllowlistExternals;
       marker?: never;
       [k: string]: unknown | undefined;
+    } & {
+      default?: never;
+      pattern?: never;
+      substitute?: never;
     })
   | ListReplacement;
 /**
@@ -598,12 +828,19 @@ export type AllowlistExternals =
  */
 export type ListDependenciesCommand =
   | Subs[]
-  | RefReplacement
+  | (RefReplacement & {
+      pattern?: never;
+      substitute?: never;
+    })
   | (ReplaceIf & {
       then?: ListDependenciesCommand;
       else?: ListDependenciesCommand;
       marker?: never;
       [k: string]: unknown | undefined;
+    } & {
+      default?: never;
+      pattern?: never;
+      substitute?: never;
     })
   | ListReplacement;
 /**
@@ -623,12 +860,19 @@ export type PipPre =
  */
 export type InstallCommand =
   | Subs[]
-  | RefReplacement
+  | (RefReplacement & {
+      pattern?: never;
+      substitute?: never;
+    })
   | (ReplaceIf & {
       then?: InstallCommand;
       else?: InstallCommand;
       marker?: never;
       [k: string]: unknown | undefined;
+    } & {
+      default?: never;
+      pattern?: never;
+      substitute?: never;
     })
   | ListReplacement;
 /**
@@ -636,12 +880,19 @@ export type InstallCommand =
  */
 export type Constraints =
   | string
-  | RefReplacement
+  | (RefReplacement & {
+      name?: never;
+      pattern?: never;
+    })
   | (ReplaceIf & {
       then?: Constraints;
       else?: Constraints;
       marker?: never;
       [k: string]: unknown | undefined;
+    } & {
+      default?: never;
+      name?: never;
+      pattern?: never;
     })
   | TextReplacement;
 /**
@@ -737,12 +988,19 @@ export type RecreateCommands =
  */
 export type ChangeDir =
   | string
-  | RefReplacement
+  | (RefReplacement & {
+      name?: never;
+      pattern?: never;
+    })
   | (ReplaceIf & {
       then?: ChangeDir;
       else?: ChangeDir;
       marker?: never;
       [k: string]: unknown | undefined;
+    } & {
+      default?: never;
+      name?: never;
+      pattern?: never;
     })
   | TextReplacement;
 /**
@@ -774,12 +1032,19 @@ export type IgnoreErrors =
  */
 export type CommandsRetry =
   | number
-  | RefReplacement
+  | (RefReplacement & {
+      name?: never;
+      pattern?: never;
+    })
   | (ReplaceIf & {
       then?: CommandsRetry;
       else?: CommandsRetry;
       marker?: never;
       [k: string]: unknown | undefined;
+    } & {
+      default?: never;
+      name?: never;
+      pattern?: never;
     })
   | TextReplacement;
 /**
@@ -810,13 +1075,23 @@ export type FailFast =
  * fallback python interpreter used when no factor or explicit base_python is defined
  */
 export type DefaultBasePython =
-  | (Subs[] | string)
-  | RefReplacement
+  | Subs[]
+  | string
+  | (RefReplacement & {
+      name?: never;
+      pattern?: never;
+      substitute?: never;
+    })
   | (ReplaceIf & {
       then?: DefaultBasePython;
       else?: DefaultBasePython;
       marker?: never;
       [k: string]: unknown | undefined;
+    } & {
+      default?: never;
+      name?: never;
+      pattern?: never;
+      substitute?: never;
     })
   | TextReplacement
   | ListReplacement;
@@ -824,13 +1099,23 @@ export type DefaultBasePython =
  * file(s) containing the Python version to use (e.g. .python-version), first one found wins; used when base_python is not explicitly set and the env name has no Python factor
  */
 export type BasePythonFile =
-  | (Subs[] | string)
-  | RefReplacement
+  | Subs[]
+  | string
+  | (RefReplacement & {
+      name?: never;
+      pattern?: never;
+      substitute?: never;
+    })
   | (ReplaceIf & {
       then?: BasePythonFile;
       else?: BasePythonFile;
       marker?: never;
       [k: string]: unknown | undefined;
+    } & {
+      default?: never;
+      name?: never;
+      pattern?: never;
+      substitute?: never;
     })
   | TextReplacement
   | ListReplacement;
@@ -838,13 +1123,23 @@ export type BasePythonFile =
  * environment identifier for python, first one found wins
  */
 export type BasePython =
-  | (Subs[] | string)
-  | RefReplacement
+  | Subs[]
+  | string
+  | (RefReplacement & {
+      name?: never;
+      pattern?: never;
+      substitute?: never;
+    })
   | (ReplaceIf & {
       then?: BasePython;
       else?: BasePython;
       marker?: never;
       [k: string]: unknown | undefined;
+    } & {
+      default?: never;
+      name?: never;
+      pattern?: never;
+      substitute?: never;
     })
   | TextReplacement
   | ListReplacement;
@@ -852,13 +1147,23 @@ export type BasePython =
  * python dependencies with optional version specifiers, as specified by PEP-440
  */
 export type Deps =
-  | (string | Subs[])
-  | RefReplacement
+  | string
+  | Subs[]
+  | (RefReplacement & {
+      name?: never;
+      pattern?: never;
+      substitute?: never;
+    })
   | (ReplaceIf & {
       then?: Deps;
       else?: Deps;
       marker?: never;
       [k: string]: unknown | undefined;
+    } & {
+      default?: never;
+      name?: never;
+      pattern?: never;
+      substitute?: never;
     })
   | TextReplacement
   | ListReplacement;
@@ -867,12 +1172,19 @@ export type Deps =
  */
 export type DependencyGroups =
   | Subs[]
-  | RefReplacement
+  | (RefReplacement & {
+      pattern?: never;
+      substitute?: never;
+    })
   | (ReplaceIf & {
       then?: DependencyGroups;
       else?: DependencyGroups;
       marker?: never;
       [k: string]: unknown | undefined;
+    } & {
+      default?: never;
+      pattern?: never;
+      substitute?: never;
     })
   | ListReplacement;
 /**
@@ -880,12 +1192,19 @@ export type DependencyGroups =
  */
 export type Extras =
   | Subs[]
-  | RefReplacement
+  | (RefReplacement & {
+      pattern?: never;
+      substitute?: never;
+    })
   | (ReplaceIf & {
       then?: Extras;
       else?: Extras;
       marker?: never;
       [k: string]: unknown | undefined;
+    } & {
+      default?: never;
+      pattern?: never;
+      substitute?: never;
     })
   | ListReplacement;
 /**
@@ -893,12 +1212,19 @@ export type Extras =
  */
 export type Pylock =
   | string
-  | RefReplacement
+  | (RefReplacement & {
+      name?: never;
+      pattern?: never;
+    })
   | (ReplaceIf & {
       then?: Pylock;
       else?: Pylock;
       marker?: never;
       [k: string]: unknown | undefined;
+    } & {
+      default?: never;
+      name?: never;
+      pattern?: never;
     })
   | TextReplacement;
 /**
@@ -916,12 +1242,12 @@ export type ExtraSetupCommands =
 /**
  * override core skip_missing_interpreters for this environment
  */
-export type SkipMissingInterpreters1 =
+export type EnvRunBaseSkipMissingInterpreters =
   | boolean
   | RefReplacement
   | (ReplaceIf & {
-      then?: SkipMissingInterpreters1;
-      else?: SkipMissingInterpreters1;
+      then?: EnvRunBaseSkipMissingInterpreters;
+      else?: EnvRunBaseSkipMissingInterpreters;
       marker?: never;
       [k: string]: unknown | undefined;
     });
@@ -966,12 +1292,19 @@ export type Download =
  */
 export type VirtualenvSpec =
   | string
-  | RefReplacement
+  | (RefReplacement & {
+      name?: never;
+      pattern?: never;
+    })
   | (ReplaceIf & {
       then?: VirtualenvSpec;
       else?: VirtualenvSpec;
       marker?: never;
       [k: string]: unknown | undefined;
+    } & {
+      default?: never;
+      name?: never;
+      pattern?: never;
     })
   | TextReplacement;
 /**
@@ -1003,25 +1336,19 @@ export type UseDevelop =
  */
 export type Package =
   | string
-  | RefReplacement
+  | (RefReplacement & {
+      name?: never;
+      pattern?: never;
+    })
   | (ReplaceIf & {
       then?: Package;
       else?: Package;
       marker?: never;
       [k: string]: unknown | undefined;
-    })
-  | TextReplacement;
-/**
- * tox environment used to package
- */
-export type PackageEnv1 =
-  | string
-  | RefReplacement
-  | (ReplaceIf & {
-      then?: PackageEnv1;
-      else?: PackageEnv1;
-      marker?: never;
-      [k: string]: unknown | undefined;
+    } & {
+      default?: never;
+      name?: never;
+      pattern?: never;
     })
   | TextReplacement;
 
@@ -1031,136 +1358,75 @@ export type PackageEnv1 =
 export interface ToxConfiguration {
   tox_root?: ToxRoot;
   /**
-   * @deprecated
    * Deprecated: use 'tox_root' instead
+   * @deprecated
    */
-  toxinidir?:
-    | string
-    | RefReplacement
-    | (ReplaceIf & {
-        then?: ToxRoot;
-        else?: ToxRoot;
-        marker?: never;
-        [k: string]: unknown | undefined;
-      })
-    | TextReplacement;
+  toxinidir?: ToxRoot;
   work_dir?: WorkDir;
   /**
-   * @deprecated
    * Deprecated: use 'work_dir' instead
+   * @deprecated
    */
-  toxworkdir?:
-    | string
-    | RefReplacement
-    | (ReplaceIf & {
-        then?: WorkDir;
-        else?: WorkDir;
-        marker?: never;
-        [k: string]: unknown | undefined;
-      })
-    | TextReplacement;
+  toxworkdir?: WorkDir;
   temp_dir?: TempDir;
   venv_redirect?: VenvRedirect;
   venv_redirect_env?: VenvRedirectEnv;
   env_list?: EnvList;
   /**
-   * @deprecated
    * Deprecated: use 'env_list' instead
+   * @deprecated
    */
-  envlist?:
-    | EnvListItem[]
-    | RefReplacement
-    | (ReplaceIf & {
-        then?: EnvList;
-        else?: EnvList;
-        marker?: never;
-        [k: string]: unknown | undefined;
-      })
-    | ListReplacement;
+  envlist?: EnvList;
   base?: Base;
   min_version?: MinVersion;
   /**
-   * @deprecated
    * Deprecated: use 'min_version' instead
+   * @deprecated
    */
-  minversion?:
-    | string
-    | RefReplacement
-    | (ReplaceIf & {
-        then?: MinVersion;
-        else?: MinVersion;
-        marker?: never;
-        [k: string]: unknown | undefined;
-      })
-    | TextReplacement;
+  minversion?: MinVersion;
   provision_tox_env?: ProvisionToxEnv;
   requires?: Requires;
-  labels?: Labels;
+  labels?: ToxConfigurationLabels;
   ignore_base_python_conflict?: IgnoreBasePythonConflict;
   /**
-   * @deprecated
    * Deprecated: use 'ignore_base_python_conflict' instead
+   * @deprecated
    */
-  ignore_basepython_conflict?:
-    | boolean
-    | RefReplacement
-    | (ReplaceIf & {
-        then?: IgnoreBasePythonConflict;
-        else?: IgnoreBasePythonConflict;
-        marker?: never;
-        [k: string]: unknown | undefined;
-      });
-  skip_missing_interpreters?: SkipMissingInterpreters;
+  ignore_basepython_conflict?: IgnoreBasePythonConflict;
+  skip_missing_interpreters?: ToxConfigurationSkipMissingInterpreters;
   no_package?: NoPackage;
   /**
-   * @deprecated
    * Deprecated: use 'no_package' instead
+   * @deprecated
    */
-  skipsdist?:
-    | boolean
-    | RefReplacement
-    | (ReplaceIf & {
-        then?: NoPackage;
-        else?: NoPackage;
-        marker?: never;
-        [k: string]: unknown | undefined;
-      });
+  skipsdist?: NoPackage;
   package_env?: PackageEnv;
   /**
-   * @deprecated
    * Deprecated: use 'package_env' instead
+   * @deprecated
    */
-  isolated_build_env?:
-    | string
-    | RefReplacement
-    | (ReplaceIf & {
-        then?: PackageEnv;
-        else?: PackageEnv;
-        marker?: never;
-        [k: string]: unknown | undefined;
-      })
-    | TextReplacement;
+  isolated_build_env?: PackageEnv;
   package_root?: PackageRoot;
   /**
-   * @deprecated
    * Deprecated: use 'package_root' instead
+   * @deprecated
    */
-  setupdir?:
-    | string
-    | RefReplacement
-    | (ReplaceIf & {
-        then?: PackageRoot;
-        else?: PackageRoot;
-        marker?: never;
-        [k: string]: unknown | undefined;
-      })
-    | TextReplacement;
+  setupdir?: PackageRoot;
+  /**
+   * base configuration for run environments
+   */
   env_run_base?: EnvRunBase;
+  /**
+   * base configuration for packaging environments
+   */
   env_pkg_base?: EnvRunBase;
   /**
    * per-environment overrides (keyed by environment name)
    */
   env?: {
+    /**
+     * base configuration for run environments
+     */
     [k: string]: EnvRunBase | undefined;
   };
   /**
@@ -1207,6 +1473,9 @@ export interface ReplaceGlob {
 export interface ReplacePosargs {
   replace: 'posargs';
   default?: Subs[];
+  /**
+   * @default false
+   */
   substitute?: boolean;
   extend?: boolean;
   marker?: string;
@@ -1235,7 +1504,18 @@ export interface FactorRangeDict {
  * labeled factor group for {factor:label} substitution
  */
 export interface FactorLabeledDict {
-  [k: string]: string[] | FactorRangeDict | FactorValuesDict | undefined;
+  prefix?: never;
+  [k: string]:
+    | string[]
+    | (FactorRangeDict & {
+        values?: never;
+      })
+    | (FactorValuesDict & {
+        prefix?: never;
+        start?: never;
+        stop?: never;
+      })
+    | undefined;
 }
 /**
  * factor group with an explicit list and a default used when none of it is active
@@ -1244,96 +1524,46 @@ export interface FactorValuesDict {
   values: string[];
   default?: string;
 }
-/**
- * base configuration for run environments
- *
- * This interface was referenced by `undefined`'s JSON-Schema definition
- * via the `patternProperty` "^.*$".
- */
 export interface EnvRunBase {
   set_env?: SetEnv;
   /**
-   * @deprecated
    * Deprecated: use 'set_env' instead
+   * @deprecated
    */
-  setenv?:
-    | (string | SetEnvTable | SetEnvItem[])
-    | RefReplacement
-    | (ReplaceIf & {
-        then?: SetEnv;
-        else?: SetEnv;
-        marker?: never;
-        [k: string]: unknown | undefined;
-      });
-  base?: Base1;
+  setenv?: SetEnv;
+  base?: Base;
   runner?: Runner;
   description?: Description;
   depends?: Depends;
-  labels?: Labels1;
+  labels?: EnvRunBaseLabels;
   env_dir?: EnvDir;
   /**
-   * @deprecated
    * Deprecated: use 'env_dir' instead
+   * @deprecated
    */
-  envdir?:
-    | string
-    | RefReplacement
-    | (ReplaceIf & {
-        then?: EnvDir;
-        else?: EnvDir;
-        marker?: never;
-        [k: string]: unknown | undefined;
-      })
-    | TextReplacement;
+  envdir?: EnvDir;
   env_tmp_dir?: EnvTmpDir;
   /**
-   * @deprecated
    * Deprecated: use 'env_tmp_dir' instead
+   * @deprecated
    */
-  envtmpdir?:
-    | string
-    | RefReplacement
-    | (ReplaceIf & {
-        then?: EnvTmpDir;
-        else?: EnvTmpDir;
-        marker?: never;
-        [k: string]: unknown | undefined;
-      })
-    | TextReplacement;
+  envtmpdir?: EnvTmpDir;
   env_log_dir?: EnvLogDir;
   /**
-   * @deprecated
    * Deprecated: use 'env_log_dir' instead
+   * @deprecated
    */
-  envlogdir?:
-    | string
-    | RefReplacement
-    | (ReplaceIf & {
-        then?: EnvLogDir;
-        else?: EnvLogDir;
-        marker?: never;
-        [k: string]: unknown | undefined;
-      })
-    | TextReplacement;
+  envlogdir?: EnvLogDir;
   suicide_timeout?: SuicideTimeout;
   interrupt_timeout?: InterruptTimeout;
   terminate_timeout?: TerminateTimeout;
   platform?: Platform;
   pass_env?: PassEnv;
   /**
-   * @deprecated
    * Deprecated: use 'pass_env' instead
+   * @deprecated
    */
-  passenv?:
-    | Subs[]
-    | RefReplacement
-    | (ReplaceIf & {
-        then?: PassEnv;
-        else?: PassEnv;
-        marker?: never;
-        [k: string]: unknown | undefined;
-      })
-    | ListReplacement;
+  passenv?: PassEnv;
   disallow_pass_env?: DisallowPassEnv;
   parallel_show_output?: ParallelShowOutput;
   recreate?: Recreate;
@@ -1351,19 +1581,10 @@ export interface EnvRunBase {
   recreate_commands?: RecreateCommands;
   change_dir?: ChangeDir;
   /**
-   * @deprecated
    * Deprecated: use 'change_dir' instead
+   * @deprecated
    */
-  changedir?:
-    | string
-    | RefReplacement
-    | (ReplaceIf & {
-        then?: ChangeDir;
-        else?: ChangeDir;
-        marker?: never;
-        [k: string]: unknown | undefined;
-      })
-    | TextReplacement;
+  changedir?: ChangeDir;
   args_are_paths?: ArgsArePaths;
   ignore_errors?: IgnoreErrors;
   commands_retry?: CommandsRetry;
@@ -1373,73 +1594,39 @@ export interface EnvRunBase {
   base_python_file?: BasePythonFile;
   base_python?: BasePython;
   /**
-   * @deprecated
    * Deprecated: use 'base_python' instead
+   * @deprecated
    */
-  basepython?:
-    | (Subs[] | string)
-    | RefReplacement
-    | (ReplaceIf & {
-        then?: BasePython;
-        else?: BasePython;
-        marker?: never;
-        [k: string]: unknown | undefined;
-      })
-    | TextReplacement
-    | ListReplacement;
+  basepython?: BasePython;
   deps?: Deps;
   dependency_groups?: DependencyGroups;
   extras?: Extras;
   pylock?: Pylock;
   extra_setup_commands?: ExtraSetupCommands;
-  skip_missing_interpreters?: SkipMissingInterpreters1;
+  skip_missing_interpreters?: EnvRunBaseSkipMissingInterpreters;
   system_site_packages?: SystemSitePackages;
   /**
-   * @deprecated
    * Deprecated: use 'system_site_packages' instead
+   * @deprecated
    */
-  sitepackages?:
-    | boolean
-    | RefReplacement
-    | (ReplaceIf & {
-        then?: SystemSitePackages;
-        else?: SystemSitePackages;
-        marker?: never;
-        [k: string]: unknown | undefined;
-      });
+  sitepackages?: SystemSitePackages;
   always_copy?: AlwaysCopy;
   /**
-   * @deprecated
    * Deprecated: use 'always_copy' instead
+   * @deprecated
    */
-  alwayscopy?:
-    | boolean
-    | RefReplacement
-    | (ReplaceIf & {
-        then?: AlwaysCopy;
-        else?: AlwaysCopy;
-        marker?: never;
-        [k: string]: unknown | undefined;
-      });
+  alwayscopy?: AlwaysCopy;
   download?: Download;
   virtualenv_spec?: VirtualenvSpec;
   skip_install?: SkipInstall;
   use_develop?: UseDevelop;
   /**
-   * @deprecated
    * Deprecated: use 'use_develop' instead
+   * @deprecated
    */
-  usedevelop?:
-    | boolean
-    | RefReplacement
-    | (ReplaceIf & {
-        then?: UseDevelop;
-        else?: UseDevelop;
-        marker?: never;
-        [k: string]: unknown | undefined;
-      });
+  usedevelop?: UseDevelop;
   package?: Package;
-  package_env?: PackageEnv1;
+  package_env?: PackageEnv;
   [k: string]: unknown | undefined;
 }
 export interface SetEnvTable {

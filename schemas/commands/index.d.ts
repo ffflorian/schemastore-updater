@@ -8,12 +8,12 @@ export type Vsbindings = string[];
 /**
  * Schema for bundleconfig.json files
  */
-export interface HttpsJsonSchemastoreOrgCommandsJson {
+export interface Commands {
   /**
    * A list of commands.
    */
   commands?: {
-    [k: string]: Commands | undefined;
+    [k: string]: Commands1 | undefined;
   };
   /**
    * Specify any Visual Studio event bindings.
@@ -30,7 +30,7 @@ export interface HttpsJsonSchemastoreOrgCommandsJson {
 /**
  * The friendly name of the command.
  */
-export interface Commands {
+export interface Commands1 {
   /**
    * The name of the executable file name. Example: "cmd.exe".
    */

@@ -26,6 +26,12 @@ export interface App {
    */
   name?: string;
   /**
+   * Process namespace, used to manage a group of processes together
+   *
+   * @default "default"
+   */
+  namespace?: string;
+  /**
    * Current working directory to start the process with. Defaults to CWD of the current environment (from your shell)
    */
   cwd?: string;
@@ -38,19 +44,45 @@ export interface App {
    */
   interpreter?: string;
   /**
+   * Alias to interpreter
+   */
+  exec_interpreter?: string;
+  /**
    * Options to pass to the interpreter
    */
   interpreter_args?: string | string[];
   /**
+   * Alias to interpreter_args
+   */
+  node_args?: string | string[];
+  /**
    * File path for stderr (each line is appended to this file)
+   *
+   * @default "~/.pm2/logs/<app_name>-error.err"
    */
   error_file?: string;
   /**
+   * Alias to error_file
+   */
+  error?: string;
+  /**
    * File path for stdout (each line is appended to this file)
+   *
+   * @default "~/.pm2/logs/<app_name>-out.log"
    */
   out_file?: string;
   /**
+   * Alias to out_file
+   */
+  output?: string;
+  /**
+   * File path for combined stdout and stderr (each line is appended to this file)
+   */
+  log_file?: string | boolean;
+  /**
    * If set to true, avoid to suffix logs file with the process id
+   *
+   * @default false
    */
   combine_logs?: boolean;
   /**
@@ -74,16 +106,22 @@ export interface App {
    */
   log_date_format?: string;
   /**
+   * Prefix each log line with the time
+   *
+   * @default false
+   */
+  time?: boolean;
+  /**
    * Specify environment variables to be injected
    */
   env?: {
-    [k: string]: string | undefined;
+    [k: string]: string | number | boolean | undefined;
   };
   /**
    * Specify environment variables to be injected (when passing --env)
    */
   env_?: {
-    [k: string]: string | undefined;
+    [k: string]: string | number | boolean | undefined;
   };
   /**
    * Restart the app when memory usage exceeds this many bytes. A string may include a K, M or G suffix, for example "512M".
@@ -94,7 +132,15 @@ export interface App {
    */
   restart_delay?: number;
   /**
+   * First delay in ms before restarting a crashing app. The delay grows after each failed restart
+   *
+   * @default 0
+   */
+  exp_backoff_restart_delay?: number;
+  /**
    * Enable or disable the source map support
+   *
+   * @default true
    */
   source_map_support?: boolean;
   /**
@@ -107,32 +153,62 @@ export interface App {
   wait_ready?: boolean;
   /**
    * Number of instances to start in cluster mode. Use "max" to run one instance per available CPU.
+   *
+   * @default 1
    */
   instances?: number | string;
   /**
    * Time in ms before sending the final SIGKILL signal after SIGINT
+   *
+   * @default 1600
    */
   kill_timeout?: number;
+  /**
+   * Time in ms between two checks that a stopped process has exited
+   *
+   * @default 100
+   */
+  kill_retry_time?: number;
   /**
    * Time in ms before forcing a reload if app is still not listening/has still not sent ready
    */
   listen_timeout?: number;
   /**
-   * A cron pattern to restart your app
+   * A cron pattern to restart your app. Set to 0 to disable it
    */
-  cron_restart?: string;
+  cron_restart?: string | number;
   /**
    * Enable or disable the versioning metadatas (vizion library)
+   *
+   * @default true
    */
   vizion?: boolean;
   /**
+   * Enable or disable auto start when the process is added
+   *
+   * @default true
+   */
+  autostart?: boolean;
+  /**
    * Enable or disable auto restart after process failure
+   *
+   * @default true
    */
   autorestart?: boolean;
+  /**
+   * Exit codes after which the app is not restarted
+   */
+  stop_exit_codes?: number | number[];
   /**
    * Enable or disable watch mode, or specify the path or paths to watch for changes.
    */
   watch?: boolean | string | string[];
+  /**
+   * Time in ms to wait before restarting the app when a file changes
+   *
+   * @default 0
+   */
+  watch_delay?: number;
   /**
    * List of paths to ignore (regex)
    */
@@ -145,16 +221,22 @@ export interface App {
   };
   /**
    * Minimum time the app must run for a successful start, in milliseconds. Strings may end in s, m or h, for example "10s".
+   *
+   * @default 1000
    */
   min_uptime?: number | string;
   /**
    * Number of times a script is restarted when it exits in less than min_uptime
+   *
+   * @default 16
    */
   max_restarts?: number;
   /**
    * Set the execution mode
+   *
+   * @default "fork"
    */
-  exec_mode?: 'fork' | 'cluster';
+  exec_mode?: 'fork' | 'cluster' | 'fork_mode' | 'cluster_mode';
   /**
    * Start a script even if it is already running (only the script path is considered)
    */
@@ -177,6 +259,8 @@ export interface App {
   trace?: boolean;
   /**
    * Enable or disable the transaction tracing
+   *
+   * @default true
    */
   disable_trace?: boolean;
   /**
@@ -188,19 +272,27 @@ export interface App {
    */
   instance_var?: string;
   /**
-   * Excludes global variables starting with "REACT_" and will not allow their penetration into the cluster
+   * Filter the environment of the shell passed to the app. `true` keeps only basic variables such as PATH and HOME, a string drops this variable, and an array drops the variables whose name contains one of the strings. Variables from `env` are always passed
+   *
+   * @default false
    */
-  filter_env?: string[];
+  filter_env?: boolean | string | string[];
   /**
    * Enable or disable apm wrapping
+   *
+   * @default true
    */
-  pmx?: boolean;
+  pmx?: boolean | string;
   /**
    * Enable or disable apm wrapping
+   *
+   * @default true
    */
   automation?: boolean;
   /**
    * Only kill the main process, not detached children
+   *
+   * @default true
    */
   treekill?: boolean;
   /**
@@ -210,11 +302,27 @@ export interface App {
   /**
    * Set user id. Defaults to current user uid
    */
-  uid?: string;
+  uid?: string | number;
+  /**
+   * Alias to uid
+   */
+  user?: string | number;
   /**
    * Set group id. Defaults to current user gid
    */
-  gid?: string;
+  gid?: string | number;
+  /**
+   * Hide the console window that Windows opens when starting an app
+   *
+   * @default true
+   */
+  windowsHide?: boolean;
+  /**
+   * APM (application monitoring) values and configuration
+   */
+  io?: {
+    [k: string]: unknown | undefined;
+  };
   /**
    * Specify environment variables to be injected when using --env
    *
@@ -223,18 +331,21 @@ export interface App {
    */
   [k: string]:
     | {
-        [k: string]: string | undefined;
+        [k: string]: string | number | boolean | undefined;
       }
     | string
     | string[]
     | boolean
     | 'json'
     | number
+    | number[]
     | {
         [k: string]: unknown | undefined;
       }
     | 'fork'
     | 'cluster'
+    | 'fork_mode'
+    | 'cluster_mode'
     | undefined;
 }
 export interface DeploymentEnvironment {

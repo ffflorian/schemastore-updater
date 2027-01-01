@@ -34,7 +34,7 @@ export interface HaijunTurborepoConfig {
   /**
    * Turborepo's Environment Modes allow you to control which environment variables are available to a task at runtime.
    */
-  envMode?: ('loose' | 'strict') | null;
+  envMode?: 'loose' | 'strict' | null;
   /**
    * A list of globs to include in the set of implicit global hash dependencies.
    */
@@ -86,7 +86,7 @@ export interface HaijunTurborepoConfig {
             | null;
           interactive?: boolean | null;
           interruptible?: boolean | null;
-          outputLogs?: ('full' | 'none' | 'hash-only' | 'new-only' | 'errors-only') | null;
+          outputLogs?: 'full' | 'none' | 'hash-only' | 'new-only' | 'errors-only' | null;
           outputs?: string[] | null;
           passThroughEnv?: string[] | null;
           persistent?: boolean | null;
@@ -98,6 +98,6 @@ export interface HaijunTurborepoConfig {
   /**
    * Enable use of the UI for turbo.
    */
-  ui?: ('tui' | 'stream') | null;
+  ui?: 'tui' | 'stream' | null;
   [k: string]: unknown | undefined;
 }

@@ -1,10 +1,6 @@
 /* eslint-disable */
 
 /**
- * Optional notes about the clinical demand forecast plan.
- */
-export type PlanNotes = string;
-/**
  * An analytics item that can be either a time series or an analytics note
  */
 export type AnalyticsItem = TimeSeries | AnalyticsNoteItem;
@@ -15,133 +11,30 @@ export type TimeAggregateType = 'Annual' | 'Quarterly' | 'Monthly';
 /**
  * How to display the quantities for this metric
  */
-export type ShowQuantitiesAs = (string | null) & (('Units' | 'Lots' | 'Monetary') | null);
-/**
- * The ID of the comparison plan to use for this metric or null if no comparison plan is used
- */
-export type ComparisonPlanID = string | null;
-/**
- * Optional region filter for Clinical Demand Forecast metrics
- */
-export type RegionID = string;
-/**
- * Optional treatment arm filter for Clinical Demand Forecast metrics
- */
-export type ArmID = string;
-/**
- * Optional kit filter for Clinical Demand Forecast metrics
- */
-export type KitID = string;
-/**
- * Optional item filter for Clinical Demand Forecast metrics
- */
-export type ItemID = string;
-/**
- * Whether to display cumulative values
- */
-export type IsCumulative = boolean;
-/**
- * Name of the clinical trial study.
- */
-export type StudyName = string;
+export type ShowQuantitiesAs = (string | null) & ('Units' | 'Lots' | 'Monetary' | null);
 /**
  * Phase of the clinical trial.
  */
 export type StudyPhase = 'phase_i' | 'phase_ii' | 'phase_iii' | 'phase_iv';
-/**
- * Summary of the trial protocol. Optional field with recommended default: empty string.
- */
-export type ProtocolSummary = string;
-/**
- * Disease category being treated (e.g., Oncology, CNS, Rare Disease). Will be normalized by LLM for benchmarking. Required field with recommended default: empty string.
- */
-export type TherapeuticArea = string;
-/**
- * Target number of subjects to complete the trial.
- */
-export type TargetCompleted = number;
-/**
- * Percentage of subjects who fail screening (0-100).
- */
-export type ScreenFailureRate = number;
-/**
- * Percentage of enrolled subjects who drop out of the study entirely and stop receiving all doses (0-100). NOTE: This is different from adverse events in dose escalation regimens. Attrition causes subjects to exit the study early, while adverse events only prevent dose escalation but subjects continue receiving doses at their maximum tolerated level.
- */
-export type AttritionRate = number;
-/**
- * Display name of the kit.
- */
-export type KitName = string;
-/**
- * This interface was referenced by `Items`'s JSON-Schema definition
- * via the `patternProperty` ".*".
- */
 export type KitNode = KitContainer | KitItem;
-/**
- * Discriminator identifying this as a container node.
- */
-export type NodeType = 'container';
-/**
- * Name of the container.
- */
-export type Name = string;
 /**
  * Type of container.
  */
-export type DeliveryForm = 'bottle' | 'carton' | 'dose_pack' | 'blister_pack';
-/**
- * Display order of this node within its parent. Lower numbers appear first.
- */
-export type Ordering = number;
-/**
- * Discriminator identifying this as an item node.
- */
-export type NodeType1 = 'item';
+export type KitContainerDeliveryForm = 'bottle' | 'carton' | 'dose_pack' | 'blister_pack';
 /**
  * Type of pharmaceutical item.
  */
-export type DeliveryForm1 = 'tablet' | 'capsule' | 'vial' | 'syringe' | 'sachet';
-/**
- * Number of units contained in this item within one kit. For example, if this is a bottle containing tablets, quantity=10 means the bottle contains 10 tablets. This is NOT the same as dosingRegimen.kitItemQuantities, which specifies consumption per dose. This quantity field defines the container/packaging size.
- */
-export type Quantity = number;
-/**
- * Dosage amount.
- */
-export type Dosage = number;
-/**
- * Units of dosage (e.g., mg, ml).
- */
-export type Units = string;
-/**
- * Description of the dosing regimen.
- */
-export type Description = string;
+export type KitItemDeliveryForm = 'tablet' | 'capsule' | 'vial' | 'syringe' | 'sachet';
 /**
  * Discriminated union: either an active regimen definition (isPlacebo: false) or a placebo definition (isPlacebo: true).
  */
 export type DosingRegimenDefinition = ActiveRegimenDefinition | PlaceboRegimenDefinition;
 /**
- * Discriminator: false for active regimens.
- */
-export type IsPlacebo = false;
-/**
- * Total duration of treatment for all subjects.
- */
-export type TreatmentDuration = number;
-/**
  * Unit of treatment duration.
  */
 export type TreatmentDurationUnit = 'days' | 'weeks' | 'months' | 'years';
 /**
- * Human-readable description of the dosing frequency (e.g., 'BID', 'capecitabine 14/7', 'weekly for 6 weeks then monthly'). Doubles as the AI generation prompt. null when created manually without AI.
- */
-export type Description1 = string | null;
-/**
  * Ordered array of dosing phases. Single-phase regimens have one element. Multi-phase regimens list phases in chronological order; the last phase has repeatFor: 0 (fills remainder of treatment).
- *
- * @minItems 1
- * @maxItems 10
  */
 export type DosingPhases =
   | [DosingPhase]
@@ -176,20 +69,9 @@ export type DosingPhases =
       DosingPhase
     ];
 /**
- * Element i = doses in unit i of the repeating cycle. For cycleUnit 'days', element = doses on that day. For 'months', element = total doses in that calendar month.
- *
- * @minItems 1
- * @maxItems 365
- */
-export type CycleDoses = [number, ...number[]];
-/**
  * Time granularity. 'days' = fixed-length day cycle. 'months' = calendar month cycle.
  */
 export type CycleUnit = 'days' | 'months';
-/**
- * How many units of repeatForUnit the cycle repeats for. 0 = terminal phase (remainder of treatment).
- */
-export type RepeatFor = number;
 /**
  * Unit for repeatFor. Ignored when repeatFor is 0 (convention: match cycleUnit).
  */
@@ -197,195 +79,109 @@ export type RepeatForUnit = 'days' | 'weeks' | 'months' | 'years';
 /**
  * Configuration for fixed dose regimens. Null if using another regimen type.
  */
-export type FixedDoseConfiguration = FixedDoseConfiguration1 | null;
+export type FixedConfigFixedDoseConfiguration = FixedDoseConfiguration | null;
 /**
  * Configuration for dose escalation regimens. Null if using another regimen type.
  */
-export type DoseEscalationConfiguration = DoseEscalationConfiguration1 | null;
+export type DoseEscalationConfigDoseEscalationConfiguration = DoseEscalationConfiguration | null;
 /**
  * Individual dose escalation level configuration. This is a discriminated union with three variants: First level (isFirstLevel=true), Intermediate level (isFinalLevel=false, has adverseEventRate), and Final level (isFinalLevel=true, no duration).
- *
- * This interface was referenced by `EscalationLevels`'s JSON-Schema definition
- * via the `patternProperty` ".*".
  */
-export type DoseEscalationLevel = FirstDoseEscalationLevel | IntermediateDoseEscalationLevel | FinalDoseEscalationLevel;
+export type DoseEscalationLevel =
+  | (FirstDoseEscalationLevel & {
+      adverseEventRate?: never;
+    })
+  | (IntermediateDoseEscalationLevel & {
+      isFirstLevel?: never;
+    })
+  | FinalDoseEscalationLevel;
 /**
  * First escalation level. Has isFirstLevel=true, isFinalLevel=false, duration and durationUnit. Does NOT have adverseEventRate because adverse events occur when trialing a level, and there is no previous level to trial from.
  */
 export type FirstDoseEscalationLevel = DoseEscalationLevelBase & {
   kitItemQuantities?: unknown;
-  isFirstLevel: IsFirstLevel;
-  isFinalLevel: IsFinalLevel;
-  duration: Duration;
+  /**
+   * Must be true for first level.
+   */
+  isFirstLevel: true;
+  /**
+   * Must be false for first level (first level cannot also be final).
+   */
+  isFinalLevel: false;
+  /**
+   * Duration of this escalation level.
+   */
+  duration: number;
+  /**
+   * Unit of duration for this level.
+   */
   durationUnit: DurationUnit;
   ordering?: unknown;
 };
-/**
- * Must be true for first level.
- */
-export type IsFirstLevel = true;
-/**
- * Must be false for first level (first level cannot also be final).
- */
-export type IsFinalLevel = false;
-/**
- * Duration of this escalation level.
- */
-export type Duration = number;
-/**
- * Unit of duration for this level.
- */
 export type DurationUnit = 'days' | 'weeks' | 'months' | 'years';
 /**
  * Intermediate escalation level (not first, not final). Has isFinalLevel=false, duration, durationUnit, and adverseEventRate. Does NOT have isFirstLevel property.
  */
 export type IntermediateDoseEscalationLevel = DoseEscalationLevelBase & {
   kitItemQuantities?: unknown;
-  isFinalLevel: IsFinalLevel;
-  duration: Duration;
+  /**
+   * Must be false for intermediate level.
+   */
+  isFinalLevel: false;
+  /**
+   * Duration of this escalation level.
+   */
+  duration: number;
+  /**
+   * Unit of duration for this level.
+   */
   durationUnit: DurationUnit;
-  adverseEventRate: AdverseEventRate;
+  /**
+   * Percentage of subjects who experience adverse events when TRIALING THIS level from the previous level.
+   */
+  adverseEventRate: number;
   ordering?: unknown;
 };
-/**
- * Percentage of subjects who experience adverse events when TRIALING THIS level from the previous level.
- */
-export type AdverseEventRate = number;
 /**
  * Final escalation level. Has isFinalLevel=true and adverseEventRate. Does NOT have duration or durationUnit (subjects continue at final level until treatment ends).
  */
 export type FinalDoseEscalationLevel = DoseEscalationLevelBase & {
   kitItemQuantities?: unknown;
-  isFinalLevel: IsFinalLevel2;
-  adverseEventRate: AdverseEventRate;
+  /**
+   * Must be true for final level.
+   */
+  isFinalLevel: true;
+  /**
+   * Percentage of subjects who experience adverse events when TRIALING THIS level from the previous level.
+   */
+  adverseEventRate: number;
   ordering?: unknown;
 };
 /**
- * Must be true for final level.
- */
-export type IsFinalLevel2 = true;
-/**
  * Configuration for weight-based dosing regimens. Null if using another regimen type.
  */
-export type WeightBasedConfiguration = WeightBasedConfiguration1 | null;
+export type WeightBasedConfigWeightBasedConfiguration = WeightBasedConfiguration | null;
 /**
  * Unit of weight measurement.
  */
 export type WeightUnit = 'lbs' | 'kg';
 /**
- * Minimum weight for this range (null for no lower bound).
- */
-export type FromWeight = number | null;
-/**
- * Maximum weight for this range (null for no upper bound).
- */
-export type ToWeight = number | null;
-/**
- * Expected percentage of subjects in this weight range.
- */
-export type ExpectedPercentage = number;
-/**
  * Configuration for age-based dosing regimens. Null if using another regimen type.
  */
-export type AgeBasedConfiguration = AgeBasedConfiguration1 | null;
+export type AgeBasedConfigAgeBasedConfiguration = AgeBasedConfiguration | null;
 /**
  * Unit of age measurement.
  */
 export type AgeUnit = 'years' | 'months';
 /**
- * Minimum age for this range (null for no lower bound).
- */
-export type FromAge = number | null;
-/**
- * Maximum age for this range (null for no upper bound).
- */
-export type ToAge = number | null;
-/**
- * Non-empty array of intervals between consecutive dispensation events, in dispensationIntervalUnit.
- *
- * @minItems 1
- */
-export type DispensationIntervals = [number, ...number[]];
-/**
  * Unit for dispensationIntervals. Independent of treatmentDurationUnit.
  */
 export type DispensationIntervalUnit = 'days' | 'weeks' | 'months' | 'years';
-/**
- * Discriminator: true for placebo regimens.
- */
-export type IsPlacebo1 = true;
-/**
- * ID of the active dosing regimen this placebo references. Placebo inherits all dosing configuration from the active regimen.
- */
-export type PlaceboOf = string;
-/**
- * Percentage of subjects allocated to this arm.
- */
-export type AllocationPercentage = number;
-/**
- * This interface was referenced by `DosingRegimenSequence`'s JSON-Schema definition
- * via the `patternProperty` ".*".
- */
 export type SequencePeriod = TreatmentPeriod | WashoutPeriod;
-/**
- * Discriminator identifying this as a treatment period.
- */
-export type PeriodType = 'treatment';
-/**
- * ID of the dosing regimen used during this treatment period.
- */
-export type DosingRegimenID = string;
-/**
- * Discriminator identifying this as a washout period.
- */
-export type PeriodType1 = 'washout';
-/**
- * This interface was referenced by `Countries`'s JSON-Schema definition
- * via the `patternProperty` ".*".
- */
 export type RegionConfig = RegionContainer | RegionLeaf;
-/**
- * Name of the region container.
- */
-export type RegionName = string;
-/**
- * Default activation start date for child regions. Null means no default.
- */
-export type ActivationStartDate = string | null;
-/**
- * Default screen rate for child regions. Null means no default.
- */
-export type ScreenRate = number | null;
-/**
- * Default site activation rate for child regions. Null means no default.
- */
-export type SiteActivationRate = number | null;
-/**
- * Default max enrollment per site for child regions. Null means no default.
- */
-export type MaximumEnrollmentPerSite = number | null;
-/**
- * Default site seeding quantity per kit for child regions. Map of kitId to quantity, or null to inherit.
- */
 export type SiteSeeding = null | {
   [k: string]: number | undefined;
 };
-/**
- * Default months from site activation until first enrollment (First Patient In lead time) for child regions. Null means inherit from parent. Defaults to 0 if no ancestor sets a value.
- */
-export type EnrollmentStartOffset = number | null;
-/**
- * Discriminator identifying this as a leaf region node.
- */
-export type NodeType3 = 'region';
-/**
- * Total number of sites in this region.
- */
-export type NumberOfSites = number;
-/**
- * Total subjects enrolled for this region and month.
- */
-export type TotalEnrolled = number;
 /**
  * Trial design type: parallel (single regimen per arm) or crossOver (sequence of treatments with washout periods).
  */
@@ -399,7 +195,10 @@ export interface ABCClinicalDemandForecastJSONSchema {
    * Link to https://json.schemastore.org/abc-clinical-demand-forecast-4.0.0.json
    */
   $schema?: 'https://json.schemastore.org/abc-clinical-demand-forecast-4.0.0.json';
-  planNotes: PlanNotes;
+  /**
+   * Optional notes about the clinical demand forecast plan.
+   */
+  planNotes: string;
   analytics: {
     items: AnalyticsItem[];
     layouts: {
@@ -455,7 +254,13 @@ export interface ABCClinicalDemandForecastJSONSchema {
       ordering: number;
     }[];
   };
+  /**
+   * All algorithm inputs that affect forecast calculation. Any change to this object invalidates clinicalDemandCalculatedForecast.
+   */
   clinicalDemandForecastConfiguration: ClinicalDemandForecastConfiguration;
+  /**
+   * Calculated demand forecast with atomic monthly data per-region, per-arm.
+   */
   clinicalDemandCalculatedForecast: ClinicalDemandCalculatedForecast;
 }
 export interface TimeSeries {
@@ -524,12 +329,30 @@ export interface TimeSeries {
     zIndex: number;
     label: string;
     showQuantitiesAs: ShowQuantitiesAs;
-    comparisonPlanID: ComparisonPlanID;
-    regionID?: RegionID;
-    armID?: ArmID;
-    kitID?: KitID;
-    itemID?: ItemID;
-    isCumulative?: IsCumulative;
+    /**
+     * The ID of the comparison plan to use for this metric or null if no comparison plan is used
+     */
+    comparisonPlanID: string | null;
+    /**
+     * Optional region filter for Clinical Demand Forecast metrics
+     */
+    regionID?: string;
+    /**
+     * Optional treatment arm filter for Clinical Demand Forecast metrics
+     */
+    armID?: string;
+    /**
+     * Optional kit filter for Clinical Demand Forecast metrics
+     */
+    kitID?: string;
+    /**
+     * Optional item filter for Clinical Demand Forecast metrics
+     */
+    itemID?: string;
+    /**
+     * Whether to display cumulative values
+     */
+    isCumulative?: boolean;
   }[];
 }
 export interface AnalyticsNoteItem {
@@ -549,34 +372,67 @@ export interface AnalyticsNoteItem {
   };
 }
 /**
- * All algorithm inputs that affect forecast calculation. Any change to this object invalidates clinicalDemandCalculatedForecast.
+ * All algorithm inputs that affect forecast calculation. Any change to this object should invalidate the calculated forecast.
  */
 export interface ClinicalDemandForecastConfiguration {
+  /**
+   * Basic information about the clinical trial study.
+   */
   studyOverview: StudyOverview;
+  /**
+   * Patient enrollment targets and rates.
+   */
   enrollment: Enrollment;
   kitConfiguration: KitConfiguration;
   dosingRegimens: DosingRegimens;
   treatmentArms: TreatmentArms;
+  /**
+   * Site supply and region configuration.
+   */
   subjectFlow: SubjectFlow;
+  /**
+   * Actual enrollment data entered by users to reconcile with forecast.
+   */
   actuals: ClinicalDemandActuals;
+  /**
+   * @default "parallel"
+   */
   trialDesign: TrialDesign;
 }
 /**
- * Basic information about the clinical trial study.
+ * Basic study information from wizard step 1.
  */
 export interface StudyOverview {
-  studyName: StudyName;
+  /**
+   * Name of the clinical trial study.
+   */
+  studyName: string;
   studyPhase: StudyPhase;
-  protocolSummary: ProtocolSummary;
-  therapeuticArea: TherapeuticArea;
+  /**
+   * Summary of the trial protocol. Optional field with recommended default: empty string.
+   */
+  protocolSummary: string;
+  /**
+   * Disease category being treated (e.g., Oncology, CNS, Rare Disease). Will be normalized by LLM for benchmarking. Required field with recommended default: empty string.
+   */
+  therapeuticArea: string;
 }
 /**
- * Patient enrollment targets and rates.
+ * Enrollment configuration from wizard step 2.
  */
 export interface Enrollment {
-  targetCompleted: TargetCompleted;
-  screenFailureRate: ScreenFailureRate;
-  attritionRate: AttritionRate;
+  /**
+   * Target number of subjects to complete the trial.
+   */
+  targetCompleted: number;
+  /**
+   * Percentage of subjects who fail screening (0-100).
+   */
+  screenFailureRate: number;
+  /**
+   * Percentage of enrolled subjects who drop out of the study entirely and stop receiving all doses (0-100). NOTE: This is different from adverse events in dose escalation regimens. Attrition causes subjects to exit the study early, while adverse events only prevent dose escalation but subjects continue receiving doses at their maximum tolerated level.
+   */
+  attritionRate: number;
 }
 /**
  * Configuration of kits with containers and items, keyed by kit ID.
@@ -586,12 +442,14 @@ export interface KitConfiguration {
 }
 /**
  * A kit containing items and containers. The kit ID is the key in the kitConfiguration map.
- *
- * This interface was referenced by `KitConfiguration`'s JSON-Schema definition
- * via the `patternProperty` ".*".
  */
 export interface Kit {
-  name: KitName;
+  /**
+   * Kit Name
+   *
+   * Display name of the kit.
+   */
+  name: string;
   items: Items;
 }
 /**
@@ -604,11 +462,20 @@ export interface Items {
  * A structural container (bottle, blister pack) that holds other nodes. The container ID is the key in the parent items/children map.
  */
 export interface KitContainer {
-  nodeType: NodeType;
-  name: Name;
-  deliveryForm: DeliveryForm;
+  /**
+   * Discriminator identifying this as a container node.
+   */
+  nodeType: 'container';
+  /**
+   * Name of the container.
+   */
+  name: string;
+  deliveryForm: KitContainerDeliveryForm;
   children: Children;
-  ordering: Ordering;
+  /**
+   * Display order of this node within its parent. Lower numbers appear first.
+   */
+  ordering: number;
 }
 /**
  * Items contained within this container, keyed by node ID.
@@ -620,13 +487,31 @@ export interface Children {
  * An actual pharmaceutical item (tablet, capsule, vial) with dosage. The item ID is the key in the parent items/children map.
  */
 export interface KitItem {
-  nodeType: NodeType1;
-  name: Name;
-  deliveryForm: DeliveryForm1;
-  quantity: Quantity;
-  dosage: Dosage;
-  units: Units;
-  ordering: Ordering;
+  /**
+   * Discriminator identifying this as an item node.
+   */
+  nodeType: 'item';
+  /**
+   * Name of the item.
+   */
+  name: string;
+  deliveryForm: KitItemDeliveryForm;
+  /**
+   * Number of units contained in this item within one kit. For example, if this is a bottle containing tablets, quantity=10 means the bottle contains 10 tablets. This is NOT the same as dosingRegimen.kitItemQuantities, which specifies consumption per dose. This quantity field defines the container/packaging size.
+   */
+  quantity: number;
+  /**
+   * Dosage amount.
+   */
+  dosage: number;
+  /**
+   * Units of dosage (e.g., mg, ml).
+   */
+  units: string;
+  /**
+   * Display order of this node within its parent. Lower numbers appear first.
+   */
+  ordering: number;
 }
 /**
  * Available dosing regimens for the study, keyed by ID.
@@ -636,66 +521,85 @@ export interface DosingRegimens {
 }
 /**
  * Dosing regimen configuration with nested dosingRegimenDefinition discriminated union.
- *
- * This interface was referenced by `DosingRegimens`'s JSON-Schema definition
- * via the `patternProperty` ".*".
  */
 export interface DosingRegimen {
-  name: Name;
-  description: Description;
+  /**
+   * Name of the dosing regimen.
+   */
+  name: string;
+  /**
+   * Description of the dosing regimen.
+   */
+  description: string;
   dosingRegimenDefinition: DosingRegimenDefinition;
 }
 /**
  * Definition for an active (non-placebo) dosing regimen.
  */
 export interface ActiveRegimenDefinition {
-  isPlacebo: IsPlacebo;
-  treatmentDuration: TreatmentDuration;
+  /**
+   * Discriminator: false for active regimens.
+   */
+  isPlacebo: false;
+  /**
+   * Total duration of treatment for all subjects.
+   */
+  treatmentDuration: number;
   treatmentDurationUnit: TreatmentDurationUnit;
   dosingFrequency: DosingFrequency;
-  fixedConfig: FixedDoseConfiguration;
-  doseEscalationConfig: DoseEscalationConfiguration;
-  weightBasedConfig: WeightBasedConfiguration;
-  ageBasedConfig: AgeBasedConfiguration;
-  dispensationIntervals: DispensationIntervals;
+  fixedConfig: FixedConfigFixedDoseConfiguration;
+  doseEscalationConfig: DoseEscalationConfigDoseEscalationConfiguration;
+  weightBasedConfig: WeightBasedConfigWeightBasedConfiguration;
+  ageBasedConfig: AgeBasedConfigAgeBasedConfiguration;
+  /**
+   * Non-empty array of intervals between consecutive dispensation events, in dispensationIntervalUnit.
+   */
+  dispensationIntervals: [number, ...number[]];
   dispensationIntervalUnit: DispensationIntervalUnit;
 }
 /**
  * Phased dosing frequency. Each phase defines a repeating cycle pattern. The last phase runs for the remainder of the treatment.
  */
 export interface DosingFrequency {
-  description: Description1;
+  /**
+   * Human-readable description of the dosing frequency (e.g., 'BID', 'capecitabine 14/7', 'weekly for 6 weeks then monthly'). Doubles as the AI generation prompt. null when created manually without AI.
+   */
+  description: string | null;
   phases: DosingPhases;
 }
 /**
  * A single phase within a dosing frequency. Defines a repeating cycle pattern and a repeat duration. repeatFor: 0 means terminal (remainder of treatment).
  */
 export interface DosingPhase {
-  cycleDoses: CycleDoses;
+  /**
+   * Element i = doses in unit i of the repeating cycle. For cycleUnit 'days', element = doses on that day. For 'months', element = total doses in that calendar month.
+   *
+   * @maxItems 365
+   */
+  cycleDoses: [number, ...number[]];
   cycleUnit: CycleUnit;
-  repeatFor: RepeatFor;
+  /**
+   * How many units of repeatForUnit the cycle repeats for. 0 = terminal phase (remainder of treatment).
+   */
+  repeatFor: number;
   repeatForUnit: RepeatForUnit;
 }
 /**
  * Configuration for fixed dose regimens.
  */
-export interface FixedDoseConfiguration1 {
+export interface FixedDoseConfiguration {
+  /**
+   * Mapping of kit item IDs to quantities consumed per dose.
+   */
   kitItemQuantities: KitItemQuantities;
 }
-/**
- * Mapping of kit item IDs to quantities consumed per dose.
- */
 export interface KitItemQuantities {
-  /**
-   * This interface was referenced by `KitItemQuantities`'s JSON-Schema definition
-   * via the `patternProperty` ".*".
-   */
   [k: string]: number | undefined;
 }
 /**
  * Configuration for dose escalation levels.
  */
-export interface DoseEscalationConfiguration1 {
+export interface DoseEscalationConfiguration {
   levels: EscalationLevels;
 }
 /**
@@ -708,14 +612,20 @@ export interface EscalationLevels {
  * Base properties shared by all dose escalation level variants.
  */
 export interface DoseEscalationLevelBase {
+  /**
+   * Mapping of kit item IDs to quantities consumed per dose at this escalation level.
+   */
   kitItemQuantities: KitItemQuantities;
-  ordering: Ordering;
+  /**
+   * Display order of this level within the escalation sequence. Lower numbers appear first.
+   */
+  ordering: number;
   [k: string]: unknown | undefined;
 }
 /**
  * Configuration for weight-based dosing.
  */
-export interface WeightBasedConfiguration1 {
+export interface WeightBasedConfiguration {
   weightUnit: WeightUnit;
   ranges: WeightRanges;
 }
@@ -727,21 +637,33 @@ export interface WeightRanges {
 }
 /**
  * Weight range configuration for dosing.
- *
- * This interface was referenced by `WeightRanges`'s JSON-Schema definition
- * via the `patternProperty` ".*".
  */
 export interface WeightRange {
+  /**
+   * Mapping of kit item IDs to quantities consumed per dose for subjects in THIS weight range. Each value represents the number of units (e.g., tablets) of that item required for a single dose. Different weight ranges can specify different quantities for the same item.
+   */
   kitItemQuantities: KitItemQuantities;
-  fromWeight: FromWeight;
-  toWeight: ToWeight;
-  expectedPercentage: ExpectedPercentage;
-  ordering: Ordering;
+  /**
+   * Minimum weight for this range (null for no lower bound).
+   */
+  fromWeight: number | null;
+  /**
+   * Maximum weight for this range (null for no upper bound).
+   */
+  toWeight: number | null;
+  /**
+   * Expected percentage of subjects in this weight range.
+   */
+  expectedPercentage: number;
+  /**
+   * Display order of this range. Lower numbers appear first.
+   */
+  ordering: number;
 }
 /**
  * Configuration for age-based dosing.
  */
-export interface AgeBasedConfiguration1 {
+export interface AgeBasedConfiguration {
   ageUnit: AgeUnit;
   ranges: AgeRanges;
 }
@@ -753,23 +675,41 @@ export interface AgeRanges {
 }
 /**
  * Age range configuration for dosing.
- *
- * This interface was referenced by `AgeRanges`'s JSON-Schema definition
- * via the `patternProperty` ".*".
  */
 export interface AgeRange {
+  /**
+   * Mapping of kit item IDs to quantities consumed per dose for subjects in THIS age range. Each value represents the number of units (e.g., tablets) of that item required for a single dose. Different age ranges can specify different quantities for the same item.
+   */
   kitItemQuantities: KitItemQuantities;
-  fromAge: FromAge;
-  toAge: ToAge;
-  expectedPercentage: ExpectedPercentage;
-  ordering: Ordering;
+  /**
+   * Minimum age for this range (null for no lower bound).
+   */
+  fromAge: number | null;
+  /**
+   * Maximum age for this range (null for no upper bound).
+   */
+  toAge: number | null;
+  /**
+   * Expected percentage of subjects in this age range.
+   */
+  expectedPercentage: number;
+  /**
+   * Display order of this range. Lower numbers appear first.
+   */
+  ordering: number;
 }
 /**
  * Definition for a placebo regimen that references an active regimen.
  */
 export interface PlaceboRegimenDefinition {
-  isPlacebo: IsPlacebo1;
-  placeboOf: PlaceboOf;
+  /**
+   * Discriminator: true for placebo regimens.
+   */
+  isPlacebo: true;
+  /**
+   * ID of the active dosing regimen this placebo references. Placebo inherits all dosing configuration from the active regimen.
+   */
+  placeboOf: string;
 }
 /**
  * Treatment arms in the clinical trial, keyed by ID.
@@ -779,40 +719,67 @@ export interface TreatmentArms {
 }
 /**
  * Treatment arm configuration from wizard step 5.
- *
- * This interface was referenced by `TreatmentArms`'s JSON-Schema definition
- * via the `patternProperty` ".*".
  */
 export interface TreatmentArm {
-  name: Name;
-  allocationPercentage: AllocationPercentage;
-  dosingRegimenSequence: DosingRegimenSequence;
+  /**
+   * Name of the treatment arm.
+   */
+  name: string;
+  /**
+   * Percentage of subjects allocated to this arm.
+   */
+  allocationPercentage: number;
+  /**
+   * Sequence of treatment and washout periods for this treatment arm.
+   */
+  dosingRegimenSequence: SequencePeriods;
 }
 /**
- * Sequence of treatment and washout periods for this treatment arm.
+ * Ordered sequence of treatment and washout periods, keyed by unique period ID.
  */
-export interface DosingRegimenSequence {
+export interface SequencePeriods {
   [k: string]: SequencePeriod | undefined;
 }
 /**
  * Treatment period in a dosing regimen sequence.
  */
 export interface TreatmentPeriod {
-  periodType: PeriodType;
-  dosingRegimenId: DosingRegimenID;
-  ordering: Ordering;
+  /**
+   * Discriminator identifying this as a treatment period.
+   */
+  periodType: 'treatment';
+  /**
+   * ID of the dosing regimen used during this treatment period.
+   */
+  dosingRegimenId: string;
+  /**
+   * Order position of this period in the sequence.
+   */
+  ordering: number;
 }
 /**
  * Washout period (no dosing) in a dosing regimen sequence.
  */
 export interface WashoutPeriod {
-  periodType: PeriodType1;
-  duration: Duration;
+  /**
+   * Discriminator identifying this as a washout period.
+   */
+  periodType: 'washout';
+  /**
+   * Duration of the washout period.
+   */
+  duration: number;
+  /**
+   * Unit of washout duration.
+   */
   durationUnit: DurationUnit;
-  ordering: Ordering;
+  /**
+   * Order position of this period in the sequence.
+   */
+  ordering: number;
 }
 /**
- * Site supply and region configuration.
+ * Site supply and region configuration from wizard step 6.
  */
 export interface SubjectFlow {
   regions: Countries;
@@ -827,15 +794,43 @@ export interface Countries {
  * Container node for grouping regions. Has subregions but no sites.
  */
 export interface RegionContainer {
-  nodeType: NodeType;
-  regionName: RegionName;
+  /**
+   * Discriminator identifying this as a container node.
+   */
+  nodeType: 'container';
+  /**
+   * Name of the region container.
+   */
+  regionName: string;
   subregions: Subregions;
-  activationStartDate?: ActivationStartDate;
-  screenRate?: ScreenRate;
-  siteActivationRate?: SiteActivationRate;
-  maxEnrollmentPerSite?: MaximumEnrollmentPerSite;
+  /**
+   * Default activation start date for child regions. Null means no default.
+   */
+  activationStartDate?: string | null;
+  /**
+   * Default screen rate for child regions. Null means no default.
+   */
+  screenRate?: number | null;
+  /**
+   * Default site activation rate for child regions. Null means no default.
+   */
+  siteActivationRate?: number | null;
+  /**
+   * Maximum Enrollment Per Site
+   *
+   * Default max enrollment per site for child regions. Null means no default.
+   */
+  maxEnrollmentPerSite?: number | null;
+  /**
+   * Default site seeding quantity per kit for child regions. Map of kitId to quantity, or null to inherit.
+   */
   siteSeeding?: SiteSeeding;
-  enrollmentStartOffset?: EnrollmentStartOffset;
+  /**
+   * Default months from site activation until first enrollment (First Patient In lead time) for child regions. Null means inherit from parent. Defaults to 0 if no ancestor sets a value.
+   *
+   * @default 0
+   */
+  enrollmentStartOffset?: number | null;
 }
 /**
  * Child regions within this container.
@@ -847,15 +842,46 @@ export interface Subregions {
  * Leaf node representing an operational region with sites.
  */
 export interface RegionLeaf {
-  nodeType: NodeType3;
-  regionName: RegionName;
-  numberOfSites: NumberOfSites;
-  activationStartDate?: ActivationStartDate;
-  screenRate?: ScreenRate;
-  siteActivationRate?: SiteActivationRate;
-  maxEnrollmentPerSite?: MaximumEnrollmentPerSite;
+  /**
+   * Discriminator identifying this as a leaf region node.
+   */
+  nodeType: 'region';
+  /**
+   * Name of the region.
+   */
+  regionName: string;
+  /**
+   * Total number of sites in this region.
+   */
+  numberOfSites: number;
+  /**
+   * Date when site activation begins. Null inherits from parent container.
+   */
+  activationStartDate?: string | null;
+  /**
+   * Number of subjects screened per site per month. Null inherits from parent container.
+   */
+  screenRate?: number | null;
+  /**
+   * Number of sites activated per month. Null inherits from parent container.
+   */
+  siteActivationRate?: number | null;
+  /**
+   * Maximum Enrollment Per Site
+   *
+   * Maximum number of patients that can be enrolled per site. Null for unlimited or inherited.
+   */
+  maxEnrollmentPerSite?: number | null;
+  /**
+   * Site seeding quantity per kit. Map of kitId to quantity, or null to inherit from parent.
+   */
   siteSeeding?: SiteSeeding;
-  enrollmentStartOffset?: EnrollmentStartOffset;
+  /**
+   * Months from site activation until first enrollment (First Patient In lead time). Default 0. Null means inherit from parent.
+   *
+   * @default 0
+   */
+  enrollmentStartOffset?: number | null;
 }
 /**
  * Actual enrollment data entered by users to reconcile with forecast.
@@ -870,19 +896,16 @@ export interface ClinicalDemandActuals {
  * Actual enrollment by region and month.
  */
 export interface EnrollmentActuals {
-  /**
-   * This interface was referenced by `EnrollmentActuals`'s JSON-Schema definition
-   * via the `patternProperty` ".*".
-   */
   [k: string]:
     | {
-        /**
-         * This interface was referenced by `undefined`'s JSON-Schema definition
-         * via the `patternProperty` ".*".
-         */
         [k: string]:
           | {
-              total: TotalEnrolled;
+              /**
+               * Total Enrolled
+               *
+               * Total subjects enrolled for this region and month.
+               */
+              total: number;
               byArm: EnrollmentByArm;
             }
           | undefined;
@@ -893,26 +916,14 @@ export interface EnrollmentActuals {
  * Enrollment count per treatment arm.
  */
 export interface EnrollmentByArm {
-  /**
-   * This interface was referenced by `EnrollmentByArm`'s JSON-Schema definition
-   * via the `patternProperty` ".*".
-   */
   [k: string]: number | undefined;
 }
 /**
  * Actual site counts by region and month.
  */
 export interface SitesActuals {
-  /**
-   * This interface was referenced by `SitesActuals`'s JSON-Schema definition
-   * via the `patternProperty` ".*".
-   */
   [k: string]:
     | {
-        /**
-         * This interface was referenced by `undefined`'s JSON-Schema definition
-         * via the `patternProperty` ".*".
-         */
         [k: string]: number | undefined;
       }
     | undefined;
@@ -921,16 +932,8 @@ export interface SitesActuals {
  * Explanatory notes for enrollment actuals by region and month.
  */
 export interface ActualsNotes {
-  /**
-   * This interface was referenced by `ActualsNotes`'s JSON-Schema definition
-   * via the `patternProperty` ".*".
-   */
   [k: string]:
     | {
-        /**
-         * This interface was referenced by `undefined`'s JSON-Schema definition
-         * via the `patternProperty` ".*".
-         */
         [k: string]: string | undefined;
       }
     | undefined;
@@ -939,22 +942,14 @@ export interface ActualsNotes {
  * Explanatory notes for site activation actuals by region and month.
  */
 export interface SiteActualsNotes {
-  /**
-   * This interface was referenced by `SiteActualsNotes`'s JSON-Schema definition
-   * via the `patternProperty` ".*".
-   */
   [k: string]:
     | {
-        /**
-         * This interface was referenced by `undefined`'s JSON-Schema definition
-         * via the `patternProperty` ".*".
-         */
         [k: string]: string | undefined;
       }
     | undefined;
 }
 /**
- * Calculated demand forecast with atomic monthly data per-region, per-arm.
+ * Atomic monthly forecast data. Contains per-region data only. UI computes global totals and cumulative views.
  */
 export interface ClinicalDemandCalculatedForecast {
   byRegion: ByRegion;
@@ -969,173 +964,74 @@ export interface ByRegion {
  * Atomic monthly forecast data for a single region. All values are monthly (not cumulative). UI computes cumulative views.
  */
 export interface RegionForecast {
-  sites: Sites;
-  subjectsScreened: SubjectsScreened;
-  subjectsScreenedOut: SubjectsScreenedOut;
-  subjectsEnrolled: SubjectsEnrolled;
-  subjectsActive: SubjectsActive;
-  subjectsCompleted: SubjectsCompleted;
-  subjectsDroppedOut: SubjectsDroppedOut;
-  kitDemand: KitDemand;
-  kitItemDemand: KitItemDemand;
-  siteSeedingKitDemand: SiteSeedingKitDemand;
-}
-/**
- * Monthly count of sites opened this month.
- */
-export interface Sites {
   /**
-   * This interface was referenced by `Sites`'s JSON-Schema definition
-   * via the `patternProperty` "^\d{4}-(0[1-9]|1[0-2])-01$".
-   *
-   * This interface was referenced by `SubjectsScreened`'s JSON-Schema definition
-   * via the `patternProperty` "^\d{4}-(0[1-9]|1[0-2])-01$".
-   *
-   * This interface was referenced by `SubjectsScreenedOut`'s JSON-Schema definition
-   * via the `patternProperty` "^\d{4}-(0[1-9]|1[0-2])-01$".
-   *
-   * This interface was referenced by `PositiveDateMap`'s JSON-Schema definition
-   * via the `patternProperty` "^\d{4}-(0[1-9]|1[0-2])-01$".
-   *
-   * This interface was referenced by `PositiveDateMap`'s JSON-Schema definition
-   * via the `patternProperty` "^\d{4}-(0[1-9]|1[0-2])-01$".
-   *
-   * This interface was referenced by `PositiveDateMap`'s JSON-Schema definition
-   * via the `patternProperty` "^\d{4}-(0[1-9]|1[0-2])-01$".
+   * Monthly count of sites opened this month.
    */
-  [k: string]: number | undefined;
-}
-/**
- * Monthly count of subjects screened this month.
- */
-export interface SubjectsScreened {
+  sites: PositiveDateMap;
   /**
-   * This interface was referenced by `Sites`'s JSON-Schema definition
-   * via the `patternProperty` "^\d{4}-(0[1-9]|1[0-2])-01$".
-   *
-   * This interface was referenced by `SubjectsScreened`'s JSON-Schema definition
-   * via the `patternProperty` "^\d{4}-(0[1-9]|1[0-2])-01$".
-   *
-   * This interface was referenced by `SubjectsScreenedOut`'s JSON-Schema definition
-   * via the `patternProperty` "^\d{4}-(0[1-9]|1[0-2])-01$".
-   *
-   * This interface was referenced by `PositiveDateMap`'s JSON-Schema definition
-   * via the `patternProperty` "^\d{4}-(0[1-9]|1[0-2])-01$".
-   *
-   * This interface was referenced by `PositiveDateMap`'s JSON-Schema definition
-   * via the `patternProperty` "^\d{4}-(0[1-9]|1[0-2])-01$".
-   *
-   * This interface was referenced by `PositiveDateMap`'s JSON-Schema definition
-   * via the `patternProperty` "^\d{4}-(0[1-9]|1[0-2])-01$".
+   * Monthly count of subjects screened this month.
    */
-  [k: string]: number | undefined;
-}
-/**
- * Monthly count of subjects who failed screening this month.
- */
-export interface SubjectsScreenedOut {
+  subjectsScreened: PositiveDateMap;
   /**
-   * This interface was referenced by `Sites`'s JSON-Schema definition
-   * via the `patternProperty` "^\d{4}-(0[1-9]|1[0-2])-01$".
-   *
-   * This interface was referenced by `SubjectsScreened`'s JSON-Schema definition
-   * via the `patternProperty` "^\d{4}-(0[1-9]|1[0-2])-01$".
-   *
-   * This interface was referenced by `SubjectsScreenedOut`'s JSON-Schema definition
-   * via the `patternProperty` "^\d{4}-(0[1-9]|1[0-2])-01$".
-   *
-   * This interface was referenced by `PositiveDateMap`'s JSON-Schema definition
-   * via the `patternProperty` "^\d{4}-(0[1-9]|1[0-2])-01$".
-   *
-   * This interface was referenced by `PositiveDateMap`'s JSON-Schema definition
-   * via the `patternProperty` "^\d{4}-(0[1-9]|1[0-2])-01$".
-   *
-   * This interface was referenced by `PositiveDateMap`'s JSON-Schema definition
-   * via the `patternProperty` "^\d{4}-(0[1-9]|1[0-2])-01$".
+   * Monthly count of subjects who failed screening this month.
    */
-  [k: string]: number | undefined;
-}
-/**
- * Monthly subjects enrolled, broken down by treatment arm.
- */
-export interface SubjectsEnrolled {
-  [k: string]: PositiveDateMap | undefined;
+  subjectsScreenedOut: PositiveDateMap;
+  /**
+   * Monthly subjects enrolled, broken down by treatment arm.
+   */
+  subjectsEnrolled: ByArmDateMap;
+  /**
+   * Monthly change in active subjects (new active this month), broken down by treatment arm.
+   */
+  subjectsActive: ByArmDateMap;
+  /**
+   * Monthly subjects who completed treatment, broken down by treatment arm.
+   */
+  subjectsCompleted: ByArmDateMap;
+  /**
+   * Monthly subjects who dropped out, broken down by treatment arm.
+   */
+  subjectsDroppedOut: ByArmDateMap;
+  /**
+   * Monthly kit demand (whole kits rounded up), broken down by treatment arm and kit ID. Use this for supply planning - it accounts for buffer/waste in partially-used bottles.
+   */
+  kitDemand: ByArmSequenceKitDateMap;
+  /**
+   * Monthly kit item consumption (what patients actually receive), broken down by treatment arm and item ID. Displayed as 'Dosing' in the UI. Note: This is consumption, not supply demand - it does not include buffer/waste from partially-used bottles. For supply planning, use kitDemand.
+   */
+  kitItemDemand: ByArmSequenceKitItemDateMap;
+  /**
+   * Site seeding kit demand - kits shipped when sites activate (not treatment-driven). Keyed by kit ID.
+   */
+  siteSeedingKitDemand: ByKitDateMap;
 }
 /**
  * Mapping of dates to positive numerical values.
- *
- * This interface was referenced by `SubjectsEnrolled`'s JSON-Schema definition
- * via the `patternProperty` ".*".
- *
- * This interface was referenced by `SubjectsActive`'s JSON-Schema definition
- * via the `patternProperty` ".*".
- *
- * This interface was referenced by `SubjectsCompleted`'s JSON-Schema definition
- * via the `patternProperty` ".*".
- *
- * This interface was referenced by `SubjectsDroppedOut`'s JSON-Schema definition
- * via the `patternProperty` ".*".
- *
- * This interface was referenced by `SiteSeedingKitDemand`'s JSON-Schema definition
- * via the `patternProperty` ".*".
  */
 export interface PositiveDateMap {
   /**
-   * This interface was referenced by `Sites`'s JSON-Schema definition
-   * via the `patternProperty` "^\d{4}-(0[1-9]|1[0-2])-01$".
-   *
-   * This interface was referenced by `SubjectsScreened`'s JSON-Schema definition
-   * via the `patternProperty` "^\d{4}-(0[1-9]|1[0-2])-01$".
-   *
-   * This interface was referenced by `SubjectsScreenedOut`'s JSON-Schema definition
-   * via the `patternProperty` "^\d{4}-(0[1-9]|1[0-2])-01$".
-   *
-   * This interface was referenced by `PositiveDateMap`'s JSON-Schema definition
-   * via the `patternProperty` "^\d{4}-(0[1-9]|1[0-2])-01$".
-   *
-   * This interface was referenced by `PositiveDateMap`'s JSON-Schema definition
-   * via the `patternProperty` "^\d{4}-(0[1-9]|1[0-2])-01$".
-   *
    * This interface was referenced by `PositiveDateMap`'s JSON-Schema definition
    * via the `patternProperty` "^\d{4}-(0[1-9]|1[0-2])-01$".
    */
-  [k: string]: number | undefined;
+  [k: `${string}-0${string}-01` | `${string}-1${string}-01`]: number | undefined;
 }
 /**
- * Monthly change in active subjects (new active this month), broken down by treatment arm.
+ * Mapping of treatment arm IDs to date-value maps. Each arm ID maps to a PositiveDateMap.
  */
-export interface SubjectsActive {
+export interface ByArmDateMap {
   [k: string]: PositiveDateMap | undefined;
 }
 /**
- * Monthly subjects who completed treatment, broken down by treatment arm.
+ * Mapping of treatment arm IDs to sequence periods to kit demand. Structure: arm → sequenceId → kit → KitDemandEntry. The sequence ID matches keys in dosingRegimenSequence.
  */
-export interface SubjectsCompleted {
-  [k: string]: PositiveDateMap | undefined;
-}
-/**
- * Monthly subjects who dropped out, broken down by treatment arm.
- */
-export interface SubjectsDroppedOut {
-  [k: string]: PositiveDateMap | undefined;
-}
-/**
- * Monthly kit demand (whole kits rounded up), broken down by treatment arm and kit ID. Use this for supply planning - it accounts for buffer/waste in partially-used bottles.
- */
-export interface KitDemand {
+export interface ByArmSequenceKitDateMap {
   /**
    * Mapping of sequence period IDs to kit demand for this arm.
-   *
-   * This interface was referenced by `KitDemand`'s JSON-Schema definition
-   * via the `patternProperty` ".*".
    */
   [k: string]:
     | {
         /**
          * Mapping of kit IDs to KitDemandEntry for this sequence period.
-         *
-         * This interface was referenced by `undefined`'s JSON-Schema definition
-         * via the `patternProperty` ".*".
          */
         [k: string]:
           | {
@@ -1147,11 +1043,11 @@ export interface KitDemand {
 }
 /**
  * Kit demand with placeboOf tagging for active/placebo separation.
- *
- * This interface was referenced by `undefined`'s JSON-Schema definition
- * via the `patternProperty` ".*".
  */
 export interface KitDemandEntry {
+  /**
+   * Monthly kit demand values keyed by YYYY-MM-DD date.
+   */
   demand: PositiveDateMap;
   /**
    * Regimen ID this is placebo of, or null if active.
@@ -1159,22 +1055,16 @@ export interface KitDemandEntry {
   placeboOf: string | null;
 }
 /**
- * Monthly kit item consumption (what patients actually receive), broken down by treatment arm and item ID. Displayed as 'Dosing' in the UI. Note: This is consumption, not supply demand - it does not include buffer/waste from partially-used bottles. For supply planning, use kitDemand.
+ * Mapping of treatment arm IDs to sequence periods to kit item consumption. Structure: arm → sequenceId → item → KitItemDemandEntry. The sequence ID matches keys in dosingRegimenSequence. Displayed as 'Dosing' in the UI.
  */
-export interface KitItemDemand {
+export interface ByArmSequenceKitItemDateMap {
   /**
    * Mapping of sequence period IDs to kit item demand for this arm.
-   *
-   * This interface was referenced by `KitItemDemand`'s JSON-Schema definition
-   * via the `patternProperty` ".*".
    */
   [k: string]:
     | {
         /**
          * Mapping of item IDs to KitItemDemandEntry for this sequence period.
-         *
-         * This interface was referenced by `undefined`'s JSON-Schema definition
-         * via the `patternProperty` ".*".
          */
         [k: string]:
           | {
@@ -1186,11 +1076,11 @@ export interface KitItemDemand {
 }
 /**
  * Kit item consumption entry with placeboOf tagging for active/placebo separation. Represents what patients actually receive, not supply demand.
- *
- * This interface was referenced by `undefined`'s JSON-Schema definition
- * via the `patternProperty` ".*".
  */
 export interface KitItemDemandEntry {
+  /**
+   * Monthly kit item demand values keyed by YYYY-MM-DD date.
+   */
   demand: PositiveDateMap;
   /**
    * Regimen ID this is placebo of, or null if active.
@@ -1198,8 +1088,8 @@ export interface KitItemDemandEntry {
   placeboOf: string | null;
 }
 /**
- * Site seeding kit demand - kits shipped when sites activate (not treatment-driven). Keyed by kit ID.
+ * Mapping of kit IDs to date-value maps for site-level kit demand (not per-arm).
  */
-export interface SiteSeedingKitDemand {
+export interface ByKitDateMap {
   [k: string]: PositiveDateMap | undefined;
 }

@@ -4,9 +4,13 @@ export type VolumeRestricted = VolumeCommon & {
   path?: string;
   /**
    * Whether or not BPM should share the mount (internal mountpoints are visible in all namespaces).
+   *
+   * @default false
    */
   shared?: boolean;
   [k: string]: unknown | undefined;
+} & {
+  path: string;
 };
 /**
  * An unrestricted list of additional volumes to mount inside this process.
@@ -14,9 +18,11 @@ export type VolumeRestricted = VolumeCommon & {
 export type VolumeUnrestricted = VolumeCommon & {
   path?: string;
   [k: string]: unknown | undefined;
+} & {
+  path: string;
 };
 
-export interface HttpsJsonSchemastoreOrgBoshJobBpmConfigJson {
+export interface BoshBpmConfig {
   /**
    * A top-level listing of all of the processes in your job.
    */
@@ -34,6 +40,8 @@ export interface Process {
   executable: string;
   /**
    * The arguments which will be passed to the `executable` of this process.
+   *
+   * @default []
    */
   args?: (string | number | boolean)[];
   /**
@@ -44,29 +52,41 @@ export interface Process {
   };
   /**
    * The working directory for this process.
+   *
+   * @default "/var/vcap/jobs/<job>"
    */
   workdir?: string;
   hooks?: Hooks;
   /**
    * The list of [capabilities](https://man7.org/linux/man-pages/man7/capabilities.7.html) (without `CAP_`) which should be granted to this process.
+   *
+   * @default []
    */
   capabilities?: string[];
   limits?: Limits;
   /**
    * Whether or not an ephemeral disk should be mounted into the container at `/var/vcap/data/<job>`.
+   *
+   * @default false
    */
   ephemeral_disk?: boolean;
   /**
    * Whether or not an persistent disk should be mounted into the container at `/var/vcap/store/<job>`.
+   *
+   * @default false
    */
   persistent_disk?: boolean;
   /**
    * A list of additional volumes to mount inside this process. The paths which can be used are restricted.
+   *
+   * @default []
    */
   additional_volumes?: VolumeRestricted[];
   unsafe?: Unsafe;
   /**
    * The first signal to send to the process when trying to shut it down.
+   *
+   * @default "TERM"
    */
   shutdown_signal?: 'TERM' | 'INT';
   [k: string]: unknown | undefined;
@@ -103,14 +123,20 @@ export interface Limits {
 export interface VolumeCommon {
   /**
    * Whether or not this volume is writable by the process.
+   *
+   * @default false
    */
   writable?: boolean;
   /**
    * Whether or not executable files can be executed from this volume.
+   *
+   * @default false
    */
   allow_executions?: boolean;
   /**
    * Whether or not BPM should just mount this directory rather than creating (if it doesn't exist) and chowning a backing directory too.
+   *
+   * @default false
    */
   mount_only?: boolean;
   [k: string]: unknown | undefined;
@@ -128,11 +154,18 @@ export interface Unsafe {
    * - Removes seccomp limitations
    * - Removes masked and readonly paths (still applies to volumes and `/var/vcap/{data,store})
    * - All mounts have their `nosuid` option removed
+   *
+   * @default false
    */
   privileges?: boolean;
+  /**
+   * @default []
+   */
   unrestricted_volumes?: VolumeUnrestricted[];
   /**
    * Use the host's PID namespace inside the container.
+   *
+   * @default true
    */
   host_pid_namespace?: boolean;
   [k: string]: unknown | undefined;

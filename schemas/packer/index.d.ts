@@ -3,22 +3,21 @@
 export type Provisioner = {
   type: 'shell' | 'ansible-local';
   [k: string]: unknown | undefined;
-} & Provisioner1;
-export type Provisioner1 = ProvisionerAnsibleLocal | ProvisionerShell;
+} & (ProvisionerAnsibleLocal | ProvisionerShell);
 
-export interface HttpsJsonSchemastoreOrgPackerJson {
+export interface Packer {
   min_packer_version?: string;
   description?: string;
   variables?: {
     /**
-     * This interface was referenced by `undefined`'s JSON-Schema definition
+     * This interface was referenced by `Packer`'s JSON-Schema definition
      * via the `patternProperty` "[a-zA-Z0-9_-]".
      */
-    [k: string]: string;
+    [k: string]: string | undefined;
   };
   builders: (BuilderVagrant | BuilderVirtualboxIso)[];
   provisioners?: Provisioner[];
-  'post-processors'?: (('vagrant' | 'compress') | PostProcessor)[];
+  'post-processors'?: ('vagrant' | 'compress' | PostProcessor)[];
   [k: string]: unknown | undefined;
 }
 export interface BuilderVagrant {

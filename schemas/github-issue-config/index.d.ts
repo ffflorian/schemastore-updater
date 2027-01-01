@@ -3,8 +3,6 @@
 /**
  * Contact links
  * https://docs.github.com/en/communities/using-templates-to-encourage-useful-issues-and-pull-requests/configuring-issue-templates-for-your-repository#configuring-the-template-chooser
- *
- * @minItems 1
  */
 export type ContactLinks = [
   {

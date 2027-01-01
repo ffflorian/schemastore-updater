@@ -1,42 +1,27 @@
 /* eslint-disable */
 
-export type SourceSchema = SourceSchema1 & {
-  path: string;
-  matchCase?: boolean;
-};
-export type SourceSchema1 =
+export type SourceSchema =
   | string
   | {
-      [k: string]: unknown | undefined;
+      path: string;
+      matchCase?: boolean;
     };
-/**
- * @minItems 1
- */
-export type ScopesSchema = ScopesSchema1 & {
-  GET?: ScopeTemplate;
-  POST?: ScopeTemplate;
-  HEAD?: ScopeTemplate;
-  PUT?: ScopeTemplate;
-  DELETE?: ScopeTemplate;
-  TRACE?: ScopeTemplate;
-  PATCH?: ScopeTemplate;
-  OPTIONS?: ScopeTemplate;
-  CONNECT?: ScopeTemplate;
-  default?: ScopeTemplate;
-} & ScopesSchema2;
-export type ScopesSchema1 =
+export type ScopesSchema =
   | string
-  | unknown[]
+  | [string, ...string[]]
   | {
-      [k: string]: unknown | undefined;
+      GET?: ScopeTemplate;
+      POST?: ScopeTemplate;
+      HEAD?: ScopeTemplate;
+      PUT?: ScopeTemplate;
+      DELETE?: ScopeTemplate;
+      TRACE?: ScopeTemplate;
+      PATCH?: ScopeTemplate;
+      OPTIONS?: ScopeTemplate;
+      CONNECT?: ScopeTemplate;
+      default?: ScopeTemplate;
     };
-/**
- * @minItems 1
- */
-export type ScopeTemplate = ScopeTemplate1 & ScopeTemplate2;
-export type ScopeTemplate1 = string | unknown[];
-export type ScopeTemplate2 = [string, ...string[]];
-export type ScopesSchema2 = [string, ...string[]];
+export type ScopeTemplate = string | [string, ...string[]];
 export type HostPatternSchema =
   | string
   | {
@@ -54,15 +39,15 @@ export interface SAPApplicationRouterConfiguration {
   pluginMetadataEndpoint?: string;
   routes?: {
     source: SourceSchema;
-    /**
-     * @minItems 1
-     */
     httpMethods?: [
       'DELETE' | 'GET' | 'HEAD' | 'OPTIONS' | 'POST' | 'PUT' | 'TRACE' | 'PATCH',
       ...('DELETE' | 'GET' | 'HEAD' | 'OPTIONS' | 'POST' | 'PUT' | 'TRACE' | 'PATCH')[]
     ];
     target?: string;
     destination?: string;
+    /**
+     * @default "xsuaa"
+     */
     destinationAuth?: 'ias' | 'xsuaa';
     setBackendSessionCookies?: boolean;
     localDir?: string;
@@ -125,20 +110,21 @@ export interface SAPApplicationRouterConfiguration {
   websockets?: {
     enabled: boolean;
   };
-  errorPage?: ({
-    [k: string]: unknown | undefined;
-  } & {
-    /**
-     * @minItems 1
-     */
-    status: (number | unknown[]) & [number, ...number[]];
+  errorPage?: ((
+    | {
+        file: string;
+        path?: never;
+      }
+    | {
+        path: string;
+        file?: never;
+      }
+  ) & {
+    status: number | [number, ...number[]];
     file?: string;
     path?: string;
     [k: string]: unknown | undefined;
   })[];
-  /**
-   * @minItems 1
-   */
   cors?: [CorsConfigItem, ...CorsConfigItem[]];
   [k: string]: unknown | undefined;
 }
@@ -146,21 +132,12 @@ export interface CorsConfigItem {
   uriPattern: SourceSchema;
   hostPattern?: HostPatternSchema;
   allowedOrigin: AllowedOriginItem[];
-  /**
-   * @minItems 1
-   */
   allowedMethods?: [
     'DELETE' | 'GET' | 'HEAD' | 'OPTIONS' | 'POST' | 'PUT' | 'TRACE' | 'PATCH',
     ...('DELETE' | 'GET' | 'HEAD' | 'OPTIONS' | 'POST' | 'PUT' | 'TRACE' | 'PATCH')[]
   ];
-  /**
-   * @minItems 1
-   */
   allowedHeaders?: [string, ...string[]];
   allowedCredentials?: boolean;
-  /**
-   * @minItems 1
-   */
   exposeHeaders?: [string, ...string[]];
   maxAge?: number;
 }

@@ -12,6 +12,9 @@ export interface KustomizeValueAddTransformer {
    * The kind of the transformer
    */
   kind: 'ValueAddTransformer';
+  /**
+   * Standard object metadata
+   */
   metadata?: Metadata;
   /**
    * A file path to a file containing a slice of Target which will be appended to anything specified in the targets field
@@ -27,22 +30,11 @@ export interface KustomizeValueAddTransformer {
   value?: string;
   [k: string]: unknown | undefined;
 }
-/**
- * Standard object metadata
- */
 export interface Metadata {
   annotations?: {
-    /**
-     * This interface was referenced by `undefined`'s JSON-Schema definition
-     * via the `patternProperty` ".*".
-     */
     [k: string]: string | undefined;
   };
   labels?: {
-    /**
-     * This interface was referenced by `undefined`'s JSON-Schema definition
-     * via the `patternProperty` ".*".
-     */
     [k: string]: string | undefined;
   };
   name?: string;
@@ -60,10 +52,14 @@ export interface Target {
    * Position of the field path in the file path
    */
   filePathPosition?: number;
+  /**
+   * Selector selects the resources to modify. If omitted, all resources are modified
+   */
   selector?: Selector;
 }
 /**
- * Selector selects the resources to modify. If omitted, all resources are modified
+ * Selector specifies a set of resources.
+ * Any resource that matches intersection of all conditions is included in this set.
  */
 export interface Selector {
   /**

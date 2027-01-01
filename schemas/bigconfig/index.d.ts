@@ -1,9 +1,6 @@
 /* eslint-disable */
 
 export type Type = 'BIGCONFIG_FILE' & string;
-export type AutoApplyOnIndexing = boolean;
-export type TagId = string;
-export type Name = string;
 export type SimpleFieldType =
   | 'UNSPECIFIED'
   | 'STRING'
@@ -17,13 +14,9 @@ export type SimpleFieldType =
   | 'UNKNOWN'
   | 'ARRAY'
   | 'STRUCT';
-export type Exclude = string;
-export type Regex = string;
 export type ColumnSelectors = ColumnSelector[];
 export type TagDefinitions = TagDefinition[];
-export type RowCreationTimes = RowCreationTimes1;
-export type TagIds = string[];
-export type SavedMetricId = string;
+export type BigconfigRowCreationTimes = RowCreationTimes;
 export type PredefinedMetric =
   | 'PERCENT_NULL'
   | 'COUNT_NULL'
@@ -98,43 +91,55 @@ export type PredefinedMetric =
   | 'FRESHNESS'
   | 'VOLUME';
 export type Metrics = SimpleMetricDefinition[];
-export type Deployments = TagDeployment[];
+export type TagDeploymentSuiteDeployments = TagDeployment[];
 export type TagDeployments = TagDeploymentSuite[];
-export type FqTableName = string;
-export type ColumnName = string;
 export type Columns = ColumnMetricDeployment[];
 export type TableMetrics = SimpleMetricDefinition[];
-export type RowCreationTime = string;
-export type Deployments1 = TableDeployment[];
+export type TableDeploymentSuiteDeployments = TableDeployment[];
 export type TableDeployments = TableDeploymentSuite[];
 
 /**
  * Bigconfig is a yaml-based declarative monitoring as code solution. Data engineers can deploy Bigeye metrics from the command-line for convenient and scalable data quality monitoring.
  */
 export interface Bigconfig {
+  /**
+   * @default "BIGCONFIG_FILE"
+   */
   type: Type;
-  auto_apply_on_indexing?: AutoApplyOnIndexing;
+  /**
+   * @default true
+   */
+  auto_apply_on_indexing?: boolean;
   tag_definitions?: TagDefinitions;
-  row_creation_times?: RowCreationTimes;
+  /**
+   * @default {"tag_ids":[],"column_selectors":[]}
+   */
+  row_creation_times?: BigconfigRowCreationTimes;
   saved_metric_definitions?: SavedMetricDefinitions;
   tag_deployments?: TagDeployments;
   table_deployments?: TableDeployments;
   [k: string]: unknown | undefined;
 }
 export interface TagDefinition {
-  tag_id: TagId;
+  tag_id: string;
+  /**
+   * @default [{"name":"*.*.*.*"}]
+   */
   column_selectors: ColumnSelectors;
   [k: string]: unknown | undefined;
 }
 export interface ColumnSelector {
-  name?: Name;
+  /**
+   * @default "*.*.*.*"
+   */
+  name?: string;
   type?: SimpleFieldType;
-  exclude?: Exclude;
-  regex?: Regex;
+  exclude?: string;
+  regex?: string;
   [k: string]: unknown | undefined;
 }
-export interface RowCreationTimes1 {
-  tag_ids?: TagIds;
+export interface RowCreationTimes {
+  tag_ids?: string[];
   column_selectors?: ColumnSelectors;
   [k: string]: unknown | undefined;
 }
@@ -143,12 +148,21 @@ export interface SavedMetricDefinitions {
   [k: string]: unknown | undefined;
 }
 export interface SimpleMetricDefinition {
-  saved_metric_id?: SavedMetricId;
+  saved_metric_id?: string;
   metric_type?: MetricType;
   metric_name?: string;
   description?: string;
+  /**
+   * @default {"interval_type":"HOURS","interval_value":24}
+   */
   schedule_frequency?: {
+    /**
+     * @default "HOURS"
+     */
     interval_type: 'HOURS' | 'MINUTES';
+    /**
+     * @default 24
+     */
     interval_value: number;
     [k: string]: unknown | undefined;
   };
@@ -236,7 +250,7 @@ export interface MetricParameters {
 }
 export interface TagDeploymentSuite {
   collection?: SimpleCollection;
-  deployments?: Deployments;
+  deployments?: TagDeploymentSuiteDeployments;
   [k: string]: unknown | undefined;
 }
 export interface SimpleCollection {
@@ -248,23 +262,23 @@ export interface SimpleCollection {
 export interface TagDeployment {
   column_selectors?: ColumnSelectors;
   metrics: Metrics;
-  tag_id?: TagId;
+  tag_id?: string;
   [k: string]: unknown | undefined;
 }
 export interface TableDeploymentSuite {
   collection?: SimpleMetricDefinition;
-  deployments: Deployments1;
+  deployments: TableDeploymentSuiteDeployments;
   [k: string]: unknown | undefined;
 }
 export interface TableDeployment {
-  fq_table_name: FqTableName;
+  fq_table_name: string;
   columns?: Columns;
   table_metrics?: TableMetrics;
-  row_creation_time?: RowCreationTime;
+  row_creation_time?: string;
   [k: string]: unknown | undefined;
 }
 export interface ColumnMetricDeployment {
-  column_name: ColumnName;
+  column_name: string;
   metrics: Metrics;
   [k: string]: unknown | undefined;
 }

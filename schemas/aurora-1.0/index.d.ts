@@ -6,6 +6,8 @@
 export interface AuroraAgileMetaFramework {
   /**
    * Schema version
+   *
+   * @default "0.0.1"
    */
   version?: string;
   /**
@@ -26,14 +28,20 @@ export interface AuroraAgileMetaFramework {
   aggregateName: string;
   /**
    * Enabled authentication for this module
+   *
+   * @default false
    */
   hasOAuth?: boolean;
   /**
    * Enabled tenant for this module
+   *
+   * @default false
    */
   hasTenant?: boolean;
   /**
    * Enabled auditing for this module
+   *
+   * @default false
    */
   hasAuditing?: boolean;
   aggregateProperties?: Property[];

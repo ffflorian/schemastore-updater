@@ -34,6 +34,8 @@ export interface MicrosoftServiceHubService {
          * The config file used to initialize the service's AppDomain. It may be omitted if the config file has the same name (+.config) as the service assembly, and resides in the same directory. It is also possible to have the service without the config file.
          */
         configPath?: string;
+        constructorFunction?: never;
+        scriptPath?: never;
       }
     | {
         /**
@@ -44,6 +46,10 @@ export interface MicrosoftServiceHubService {
          * The name of the constructor function to use (that accepts a stream) when a new client requests this service.
          */
         constructorFunction: string;
+        appBasePath?: never;
+        assemblyPath?: never;
+        configPath?: never;
+        fullClassName?: never;
       };
   /**
    * Defines the version of the service.

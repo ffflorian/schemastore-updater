@@ -1,6 +1,57 @@
 /* eslint-disable */
 
-export interface HttpsJsonSchemastoreOrgTmuxinatorJson {
+export type WindowEntry =
+  | string
+  /**
+   * The name of the window with its commands or options
+   */
+  | {
+      [k: string]: Window | undefined;
+    };
+export type Window =
+  | Command
+  | unknown[]
+  | {
+      /**
+       * Root directory of the window. A relative path starts from the root of the project.
+       */
+      root?: string;
+      /**
+       * The layout setting gets handed down to tmux directly, so you can choose from one of the five tmux standard layouts or specify your own.
+       */
+      layout?: string;
+      /**
+       * Runs in each pane of the window, before the commands of the pane.
+       */
+      pre?: string | (string | null)[];
+      /**
+       * Synchronize all panes of the window, before or after the commands of the panes run. `true` is the same as `before`.
+       *
+       * @default false
+       */
+      synchronize?: true | false | 'before' | 'after';
+      /**
+       * Specifies (by title or zero-based index) which pane of the window is selected. If not set, the first pane is used.
+       */
+      focused_pane?: string | number;
+      /**
+       * Panes are optional and are children of window entries.
+       */
+      panes?: Pane[];
+      [k: string]: unknown | undefined;
+    };
+export type Command = string | number | null;
+export type Pane =
+  | Command
+  | Command[]
+  /**
+   * The title of the pane and its commands
+   */
+  | {
+      [k: string]: Command | Command[] | undefined;
+    };
+
+export interface Tmuxinator {
   defaults?: {
     [k: string]: unknown | undefined;
   };
@@ -18,6 +69,10 @@ export interface HttpsJsonSchemastoreOrgTmuxinatorJson {
    * Optional tmux socket.
    */
   socket_name?: string;
+  /**
+   * Optional path of the tmux socket. Takes precedence over `socket_name`.
+   */
+  socket_path?: string;
   /**
    * Runs on project start, always.
    */
@@ -41,15 +96,23 @@ export interface HttpsJsonSchemastoreOrgTmuxinatorJson {
   /**
    * Runs before everything (deprecated).
    */
-  pre?: string;
+  pre?: string | string[];
   /**
    * Runs after everything (deprecated).
    */
-  post?: string;
+  post?: string | string[];
   /**
    * Specify version for rbenv (deprecated)
    */
-  rbenv?: string;
+  rbenv?: string | number;
+  /**
+   * Specify version for rvm (deprecated)
+   */
+  rvm?: string | number;
+  /**
+   * Runs in each window and pane before window/pane specific commands. Takes precedence over `pre_window`.
+   */
+  pre_tab?: string | string[];
   /**
    * Pass arguments to tmux (deprecated)
    */
@@ -57,16 +120,11 @@ export interface HttpsJsonSchemastoreOrgTmuxinatorJson {
   /**
    * Specify tabs (deprecated)
    */
-  tabs?: (
-    | string
-    | {
-        [k: string]: unknown | undefined;
-      }
-  )[];
+  tabs?: WindowEntry[];
   /**
    * Runs in each window and pane before window/pane specific commands. Useful for setting up interpreter versions.
    */
-  pre_window?: string;
+  pre_window?: string | string[];
   /**
    * Pass command line options to tmux. Useful for specifying a different tmux.conf.
    */
@@ -85,6 +143,8 @@ export interface HttpsJsonSchemastoreOrgTmuxinatorJson {
   startup_pane?: number;
   /**
    * Controls whether the tmux session should be attached to automatically. Defaults to true.
+   *
+   * @default true
    */
   attach?: boolean;
   /**
@@ -93,42 +153,21 @@ export interface HttpsJsonSchemastoreOrgTmuxinatorJson {
   tmux_detached?: boolean;
   /**
    * Enables the display of pane titles.
+   *
+   * @default false
    */
   enable_pane_titles?: boolean;
   /**
    * Configures pane title position.
+   *
+   * @default "top"
    */
   pane_title_position?: string;
   /**
    * Configures pane title format.
+   *
+   * @default "#{pane_index}: #{pane_title}"
    */
   pane_title_format?: string;
-  windows?: (
-    | string
-    | {
-        pre?: string[];
-        /**
-         * The layout setting gets handed down to tmux directly, so you can choose from one of the five tmux standard layouts or specify your own.
-         */
-        layout?: string;
-        /**
-         * Panes are optional and are children of window entries.
-         */
-        panes?: (
-          | number
-          | string
-          | (
-              | string
-              | {
-                  /**
-                   * This interface was referenced by `undefined`'s JSON-Schema definition
-                   * via the `patternProperty` ".".
-                   */
-                  [k: string]: string | string[];
-                }
-            )[]
-        )[];
-        [k: string]: unknown | undefined;
-      }
-  )[];
+  windows?: WindowEntry[];
 }

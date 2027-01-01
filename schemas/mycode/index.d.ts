@@ -6,16 +6,22 @@ export type Includes = string[];
 export interface JSONSchemaForMycodeJsFiles {
   /**
    * Script that is executed by passing a string to the host-provided eval function.
+   *
+   * @default "MyCode"
    */
-  Eval?: Classification & string;
+  Eval?: Classification;
   /**
    * Script that is executed by passing a string to the 'Function' constructor.
+   *
+   * @default "LibraryCode"
    */
-  Function?: Classification & string;
+  Function?: Classification;
   /**
    * Script that is executed by passing a string to the 'setTimeout', 'setImmediate', or 'setInterval' functions.
+   *
+   * @default "UnrelatedCode"
    */
-  ScriptBlock?: Classification & string;
+  ScriptBlock?: Classification;
   /**
    * An array of urls or files that are classified as 'MyCode'.
    */

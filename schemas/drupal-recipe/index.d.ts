@@ -1,6 +1,5 @@
 /* eslint-disable */
 
-export type UserInterfaceNameForTheRecipe = string;
 export type TheTypeOfTheRecipeUsedForAdministrativePurposes =
   | 'Administration'
   | 'Block type'
@@ -22,17 +21,16 @@ export type TheTypeOfTheRecipeUsedForAdministrativePurposes =
   | 'User role'
   | 'User type'
   | 'Users'
-  | 'Workflow';
-export type ListOfRecipesThatThisRecipeDependsOnRecipesMustBeInstalledRelativeToTheDrupalRootDirectory = string[];
-export type ListOfModulesToBeInstalled = string[];
+  | 'Workflow'
+  | (string & {});
 /**
  * The same as set, but accepts multiple property/value pairs.
  */
-export type SetMultiple = [] | [Set];
+export type SetMultiple = [] | [Set1, ...unknown[]];
 /**
  * The same as setThirdPartySetting, but accepts multiple property/value pairs.
  */
-export type SetThirdPartySettings = [] | [SetThirdPartySetting];
+export type SetThirdPartySettings = [] | [SetThirdPartySetting, ...unknown[]];
 /**
  * Value: The component id
  */
@@ -40,23 +38,44 @@ export type HidesAComponentFromAnEntityViewDisplayOrEntityFormDisplay = string;
 /**
  * Value: The list of component ids
  */
-export type HideComponents = [] | [string];
+export type HideComponents = [] | [string, ...unknown[]];
 /**
  * Allows adding adding the configuration for multiple fields.
  */
-export type SetComponents = [] | [SetComponent];
-export type SetsWhetherLayoutBuilderOverridesAreAllowed = boolean;
+export type SetComponents = [] | [SetComponent, ...unknown[]];
+/**
+ * The value has to be an empty array. Requires Drupal 11.1.
+ */
+export type EnablesLayoutBuilderForTheDisplay = [];
+/**
+ * The value has to be an empty array. Requires Drupal 11.1.
+ */
+export type DisablesLayoutBuilderForTheDisplay = [];
 /**
  * The contents are stored in a directory relative to the recipe file.
  */
-export type ListOfContentToBeCreated = [] | [string];
+export type ListOfContentToBeCreated = [] | [string, ...unknown[]];
 
 export interface NewRecipe {
-  name: UserInterfaceNameForTheRecipe;
-  description: string;
-  type: TheTypeOfTheRecipeUsedForAdministrativePurposes;
-  recipes?: ListOfRecipesThatThisRecipeDependsOnRecipesMustBeInstalledRelativeToTheDrupalRootDirectory;
-  install?: ListOfModulesToBeInstalled;
+  /**
+   * User interface name for the recipe
+   *
+   * @default "''"
+   */
+  name: string;
+  /**
+   * @default "''"
+   */
+  description?: string;
+  type?: TheTypeOfTheRecipeUsedForAdministrativePurposes;
+  /**
+   * List of recipes that this recipe depends on. Recipes must be installed relative to the Drupal root directory.
+   */
+  recipes?: string[];
+  /**
+   * List of modules to be installed.
+   */
+  install?: string[];
   config?: {
     import?: AListOfConfigurationsToBeInstalled;
     actions?: KeyValue;
@@ -77,8 +96,8 @@ export interface AListOfConfigurationsToBeInstalled {
 export interface KeyValue {
   [k: string]:
     | BlockBlock
-    | FormDisplay
-    | FormDisplay1
+    | CoreEntityFormDisplay
+    | CoreEntityViewDisplay
     | ContactForm
     | EditorEditor
     | FieldField
@@ -86,7 +105,7 @@ export interface KeyValue {
     | WorkflowsWorkflow
     | UserRole
     | {
-        set?: Set;
+        set?: Set1;
         setMultiple?: SetMultiple;
         /**
          * Creates a clone of any config entity with a new ID.
@@ -110,6 +129,8 @@ export interface KeyValue {
 export interface BlockBlock {
   /**
    * Sets the region in which a block should be. Which regions are available depends on which theme the block is in. Only works on blocks.
+   *
+   * @default "content"
    */
   setRegion?:
     | 'sidebar_first'
@@ -123,7 +144,8 @@ export interface BlockBlock {
     | 'help'
     | 'page_top'
     | 'page_bottom'
-    | 'breadcrumb';
+    | 'breadcrumb'
+    | (string & {});
   /**
    * Sets status
    */
@@ -142,8 +164,9 @@ export interface BlockBlock {
   createIfNotExists?: CreateIfNotExists;
   createForEach?: CreateForEach;
   createForEachIfNotExists?: CreateForEachIfNotExists;
-  set?: Set;
+  set?: Set1;
   setMultiple?: SetMultiple;
+  setProperties?: SetProperties;
   setThirdPartySetting?: SetThirdPartySetting;
   setThirdPartySettings?: SetThirdPartySettings;
   simpleConfigUpdate?: SimpleConfigUpdate;
@@ -152,23 +175,31 @@ export interface PlaceBlockInDefaultTheme {
   /**
    * The block id
    */
-  id: string;
+  id?: string;
   /**
-   * The region accepts an array keyed by theme name.
+   * The name of the region, or an object with the region for each theme name.
    */
-  region: {
-    [k: string]: unknown | undefined;
-  };
+  region:
+    | string
+    | {
+        [k: string]: unknown | undefined;
+      };
   /**
    * A fallback used if no match found in the region array.
+   *
+   * @default "content"
    */
-  default_region: string;
+  default_region?: string;
   /**
    * Place the block before/after any blocks already in the region.
+   *
+   * @default "first"
    */
-  position: 'first' | 'last';
+  position?: 'first' | 'last';
   /**
    * The plugin id
+   *
+   * @default "system_powered_by_block"
    */
   plugin: string;
   [k: string]: unknown | undefined;
@@ -200,7 +231,7 @@ export interface CreateForEachIfNotExists {
 /**
  * Changes a property of a config entity. This is a pretty low-level method and should generally only be used if no dedicated method exists. Works on all config entities.
  */
-export interface Set {
+export interface Set1 {
   /**
    * The property name i.e. label
    */
@@ -208,7 +239,20 @@ export interface Set {
   /**
    * The property value i.e. Logged-in user
    */
-  value: string | number | boolean | unknown[];
+  value:
+    | string
+    | number
+    | boolean
+    | unknown[]
+    | {
+        [k: string]: unknown | undefined;
+      };
+  [k: string]: unknown | undefined;
+}
+/**
+ * Sets one or more properties of a config entity. Use dots for nested properties, i.e. settings.label. Requires Drupal 11.2.
+ */
+export interface SetProperties {
   [k: string]: unknown | undefined;
 }
 /**
@@ -226,7 +270,14 @@ export interface SetThirdPartySetting {
   /**
    * The property value i.e. true
    */
-  value: string | number | boolean | unknown[];
+  value:
+    | string
+    | number
+    | boolean
+    | unknown[]
+    | {
+        [k: string]: unknown | undefined;
+      };
   [k: string]: unknown | undefined;
 }
 /**
@@ -239,7 +290,10 @@ export interface SimpleConfigUpdate {
  * This interface was referenced by `KeyValue`'s JSON-Schema definition
  * via the `patternProperty` "core.entity_form_display.*.*.*".
  */
-export interface FormDisplay {
+export interface CoreEntityFormDisplay {
+  /**
+   * @default "uid"
+   */
   hideComponent?: HidesAComponentFromAnEntityViewDisplayOrEntityFormDisplay;
   hideComponents?: HideComponents;
   setComponent?: SetComponent;
@@ -252,8 +306,9 @@ export interface FormDisplay {
   createIfNotExists?: CreateIfNotExists;
   createForEach?: CreateForEach;
   createForEachIfNotExists?: CreateForEachIfNotExists;
-  set?: Set;
+  set?: Set1;
   setMultiple?: SetMultiple;
+  setProperties?: SetProperties;
   setThirdPartySetting?: SetThirdPartySetting;
   setThirdPartySettings?: SetThirdPartySettings;
   simpleConfigUpdate?: SimpleConfigUpdate;
@@ -295,7 +350,8 @@ export interface SetComponent {
       | 'help'
       | 'page_top'
       | 'page_bottom'
-      | 'breadcrumb';
+      | 'breadcrumb'
+      | (string & {});
     [k: string]: unknown | undefined;
   };
 }
@@ -303,8 +359,16 @@ export interface SetComponent {
  * This interface was referenced by `KeyValue`'s JSON-Schema definition
  * via the `patternProperty` "core.entity_view_display.*.*.*".
  */
-export interface FormDisplay1 {
-  allowLayoutOverrides?: SetsWhetherLayoutBuilderOverridesAreAllowed;
+export interface CoreEntityViewDisplay {
+  /**
+   * Sets whether layout builder overrides are allowed.
+   */
+  allowLayoutOverrides?: boolean;
+  enableLayoutBuilder?: EnablesLayoutBuilderForTheDisplay;
+  disableLayoutBuilder?: DisablesLayoutBuilderForTheDisplay;
+  /**
+   * @default "uid"
+   */
   hideComponent?: HidesAComponentFromAnEntityViewDisplayOrEntityFormDisplay;
   hideComponents?: HideComponents;
   setComponent?: SetComponent;
@@ -317,8 +381,9 @@ export interface FormDisplay1 {
   createIfNotExists?: CreateIfNotExists;
   createForEach?: CreateForEach;
   createForEachIfNotExists?: CreateForEachIfNotExists;
-  set?: Set;
+  set?: Set1;
   setMultiple?: SetMultiple;
+  setProperties?: SetProperties;
   setThirdPartySetting?: SetThirdPartySetting;
   setThirdPartySettings?: SetThirdPartySettings;
   simpleConfigUpdate?: SimpleConfigUpdate;
@@ -330,18 +395,24 @@ export interface FormDisplay1 {
 export interface ContactForm {
   /**
    * Sets the message that a contact form should display to users when they submit the form. Only works on contact forms.
+   *
+   * @default "'Hello world'"
    */
   setMessage?: string;
   /**
    * Sets the email addresses that should be notified when a user submits a contact form. Accepts an array of email addresses. Only works on contact forms.
    */
-  setRecipients?: [] | [string];
+  setRecipients?: [] | [string, ...unknown[]];
   /**
    * Sets the path (URL) where users should be redirected when they submit a contact form. Must start with a slash. Only works on contact forms.
+   *
+   * @default "'/thank-you'"
    */
   setRedirectPath?: string;
   /**
    * Sets a message to be emailed to the person who submitted a contact form. Only works on contact forms.
+   *
+   * @default "'Thanks for your message.'"
    */
   setReply?: string;
   /**
@@ -356,8 +427,9 @@ export interface ContactForm {
   createIfNotExists?: CreateIfNotExists;
   createForEach?: CreateForEach;
   createForEachIfNotExists?: CreateForEachIfNotExists;
-  set?: Set;
+  set?: Set1;
   setMultiple?: SetMultiple;
+  setProperties?: SetProperties;
   setThirdPartySetting?: SetThirdPartySetting;
   setThirdPartySettings?: SetThirdPartySettings;
   simpleConfigUpdate?: SimpleConfigUpdate;
@@ -393,8 +465,9 @@ export interface EditorEditor {
   createIfNotExists?: CreateIfNotExists;
   createForEach?: CreateForEach;
   createForEachIfNotExists?: CreateForEachIfNotExists;
-  set?: Set;
+  set?: Set1;
   setMultiple?: SetMultiple;
+  setProperties?: SetProperties;
   setThirdPartySetting?: SetThirdPartySetting;
   setThirdPartySettings?: SetThirdPartySettings;
   simpleConfigUpdate?: SimpleConfigUpdate;
@@ -406,29 +479,45 @@ export interface EditorEditor {
 export interface FieldField {
   /**
    * Sets the default value of a field, which can be changed by users when editing content. Exactly what the default value should look like, varies by field type. Works on fields and base field overrides.
+   *
+   * @default "''"
    */
   setDefaultValue?: string;
   /**
    * Changes the user-facing description of a field. Works on fields and base field overrides.
+   *
+   * @default "''"
    */
   setDescription?: string;
   /**
    * Changes the human-readable label of a field. Works on fields and base field overrides.
+   *
+   * @default "''"
    */
   setLabel?: string;
   /**
    * Sets whether users must enter a value for a field. Works on fields and base field overrides.
+   *
+   * @default true
    */
   setRequired?: boolean;
   /**
    * Sets whether a field should be translatable in the UI, or not. Works on fields and base field overrides. (Note that most fields are translatable by default.)
+   *
+   * @default true
    */
   setTranslatable?: boolean;
   /**
    * Changes field settings. Exactly which settings are available, and what they mean, varies by the field type. Any preexisting settings are added automatically, with the incoming settings taking precedence. Works on fields and base field overrides.
    */
   setSettings?: {
+    /**
+     * @default true
+     */
     display_summary?: boolean;
+    /**
+     * @default true
+     */
     required_summary?: boolean;
     [k: string]: unknown | undefined;
   };
@@ -440,8 +529,9 @@ export interface FieldField {
   createIfNotExists?: CreateIfNotExists;
   createForEach?: CreateForEach;
   createForEachIfNotExists?: CreateForEachIfNotExists;
-  set?: Set;
+  set?: Set1;
   setMultiple?: SetMultiple;
+  setProperties?: SetProperties;
   setThirdPartySetting?: SetThirdPartySetting;
   setThirdPartySettings?: SetThirdPartySettings;
   simpleConfigUpdate?: SimpleConfigUpdate;
@@ -455,10 +545,18 @@ export interface FieldStorage {
    * If you have a field that you want to add to every content type, but you don't know how many content types there are, or what they're called, there's an addToAllBundles config action that will automatically add a field to every content type.
    */
   addToAllBundles?: {
+    /**
+     * @default "''"
+     */
     label?: string;
+    /**
+     * @default "''"
+     */
     description?: string;
     /**
      * If field_meta_tags already exists on any content type, you'll get an error.
+     *
+     * @default false
      */
     fail_if_exists?: boolean;
     [k: string]: unknown | undefined;
@@ -471,8 +569,9 @@ export interface FieldStorage {
   createIfNotExists?: CreateIfNotExists;
   createForEach?: CreateForEach;
   createForEachIfNotExists?: CreateForEachIfNotExists;
-  set?: Set;
+  set?: Set1;
   setMultiple?: SetMultiple;
+  setProperties?: SetProperties;
   setThirdPartySetting?: SetThirdPartySetting;
   setThirdPartySettings?: SetThirdPartySettings;
   simpleConfigUpdate?: SimpleConfigUpdate;
@@ -484,12 +583,12 @@ export interface FieldStorage {
 export interface WorkflowsWorkflow {
   /**
    * If you have an entity type or entity bundle that you want to add to a content moderation workflow, you can use config actions.
-   *
-   * Items: Opt only certain content types into moderation.
    */
-  addNodeTypes?: [] | [string];
+  addNodeTypes?: [] | [string, ...unknown[]];
   /**
    * Opt every taxonomy vocabulary into moderation.
+   *
+   * @default "'*'"
    */
   addTaxonomyVocabularies?: string;
   /**
@@ -500,8 +599,9 @@ export interface WorkflowsWorkflow {
   createIfNotExists?: CreateIfNotExists;
   createForEach?: CreateForEach;
   createForEachIfNotExists?: CreateForEachIfNotExists;
-  set?: Set;
+  set?: Set1;
   setMultiple?: SetMultiple;
+  setProperties?: SetProperties;
   setThirdPartySetting?: SetThirdPartySetting;
   setThirdPartySettings?: SetThirdPartySettings;
   simpleConfigUpdate?: SimpleConfigUpdate;
@@ -513,14 +613,14 @@ export interface WorkflowsWorkflow {
 export interface UserRole {
   /**
    * Used to add permissions to user roles.
+   *
+   * @default "''"
    */
   grantPermission?: string;
   /**
    * Add multiple roles.
-   *
-   * Items: Used to add permissions to user roles.
    */
-  grantPermissions?: [] | [string];
+  grantPermissions?: [] | [string, ...unknown[]];
   /**
    * Grants permissions for every bundle of an entity type.
    */
@@ -541,8 +641,9 @@ export interface UserRole {
   createIfNotExists?: CreateIfNotExists;
   createForEach?: CreateForEach;
   createForEachIfNotExists?: CreateForEachIfNotExists;
-  set?: Set;
+  set?: Set1;
   setMultiple?: SetMultiple;
+  setProperties?: SetProperties;
   setThirdPartySetting?: SetThirdPartySetting;
   setThirdPartySettings?: SetThirdPartySettings;
   simpleConfigUpdate?: SimpleConfigUpdate;

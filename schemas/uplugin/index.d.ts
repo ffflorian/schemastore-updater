@@ -1,5 +1,6 @@
 /* eslint-disable */
 
+export type URL = string;
 /**
  * Enumerates build target types.
  */
@@ -15,50 +16,74 @@ export type BuildConfiguration = 'Unknown' | 'Debug' | 'DebugGame' | 'Developmen
 export interface JSONSchemaForUnrealEngineUplugin {
   /**
    * Determine the initial feature state for a built-in plugin
+   *
+   * @default "Active"
    */
   BuiltInInitialFeatureState?: 'Installed' | 'Registered' | 'Loaded' | 'Active';
   /**
    * Can this plugin contain content?
+   *
+   * @default false
    */
   CanContainContent?: boolean;
   /**
    * Can this plugin contain Verse code?
+   *
+   * @default false
    */
   CanContainVerse?: boolean;
   /**
    * When true, this plugin's modules will not be loaded automatically nor will it's content be mounted automatically.
+   *
+   * @default false
    */
   ExplicitlyLoaded?: boolean;
   /**
    * When true, an empty SupportedTargetPlatforms is interpreted as 'no platforms' with the expectation that explicit platforms will be added in plugin platform extensions
+   *
+   * @default false
    */
   HasExplicitPlatforms?: boolean;
   /**
    * Signifies that the plugin was installed on top of the engine
+   *
+   * @default false
    */
   Installed?: boolean;
   /**
    * Marks the plugin as beta in the UI
+   *
+   * @default false
    */
   IsBetaVersion?: boolean;
   /**
    * Marks the plugin as experimental in the UI
+   *
+   * @default false
    */
   IsExperimentalVersion?: boolean;
   /**
    * For auto-generated plugins that should not be listed in the plugin browser for users to disable freely.
+   *
+   * @default false
    */
   IsHidden?: boolean;
   /**
    * If true, this plugin from a platform extension extending another plugin
+   *
+   * @default false
    */
   bIsPluginExtension?: boolean;
   /**
    * For plugins that are under a platform folder (eg. /PS4/), determines whether compiling the plugin requires the build platform and/or SDK to be available
+   *
+   * @default false
    */
   RequiresBuildPlatform?: boolean;
   /**
    * The name of the category this plugin
+   *
+   * @default "Other"
    */
   Category?: string;
   /**
@@ -68,7 +93,7 @@ export interface JSONSchemaForUnrealEngineUplugin {
   /**
    * Hyperlink URL string for the company or individual who created this plugin. This is optional.
    */
-  CreatedByURL?: string;
+  CreatedByURL?: URL;
   /**
    * Description of the plugin
    */
@@ -76,13 +101,15 @@ export interface JSONSchemaForUnrealEngineUplugin {
   /**
    * Documentation URL string.
    */
-  DocsURL?: string;
+  DocsURL?: URL;
   /**
    * Optional custom virtual path to display in editor to better organize.
    */
   EditorCustomVirtualPath?: string;
   /**
    * Whether this plugin should be enabled by default for all projects
+   *
+   * @default false
    */
   EnabledByDefault?: boolean;
   /**
@@ -91,6 +118,8 @@ export interface JSONSchemaForUnrealEngineUplugin {
   EngineVersion?: string;
   /**
    * Descriptor version number.
+   *
+   * @default 3
    */
   FileVersion: number;
   /**
@@ -153,10 +182,14 @@ export interface JSONSchemaForUnrealEngineUplugin {
   SupportURL?: string;
   /**
    * Version number for the plugin.
+   *
+   * @default 1
    */
   Version?: number;
   /**
    * Name of the version for this plugin.
+   *
+   * @default "1.0"
    */
   VersionName?: string;
 }
@@ -170,6 +203,8 @@ export interface ModuleDescriptor {
   AdditionalDependencies?: string[];
   /**
    * When true, an empty PlatformAllowList is interpreted as 'no platforms' with the expectation that explicit platforms will be added in plugin extensions
+   *
+   * @default false
    */
   HasExplicitPlatforms?: boolean;
   /**
@@ -250,14 +285,20 @@ export interface ModuleDescriptor {
 export interface PluginReferenceDescriptor {
   /**
    * Whether it should be enabled by default
+   *
+   * @default true
    */
   Enabled: boolean;
   /**
    * When true, empty `SupportedTargetPlatforms` and `PlatformAllowList` are interpreted as *no platforms* with the expectation that explicit platforms will be added in plugin platform extensions
+   *
+   * @default false
    */
   HasExplicitPlatforms?: boolean;
   /**
    * Whether this plugin is optional, and the game should silently ignore it not being present
+   *
+   * @default false
    */
   Optional?: boolean;
   /**

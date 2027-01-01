@@ -1,6 +1,11 @@
 /* eslint-disable */
 
 export type KeyValue = string;
+/**
+ * The value of an attribute. Bake converts booleans and numbers to a string.
+ */
+export type AttributeValue = string | boolean | number;
+export type ShmSize = string;
 export type Ulimit = string;
 
 /**
@@ -104,15 +109,15 @@ export interface Target {
   /**
    * The attest attribute lets you apply build attestations to the target. This attribute accepts the long-form CSV version of attestation parameters.
    */
-  attest?: KeyValue[];
+  attest?: (KeyValue | AttestEntry)[];
   /**
    * Build cache sources. The builder imports cache from the locations you specify. It uses the Buildx cache storage backends, and it works the same way as the --cache-from flag. This takes a list value, so you can specify multiple cache sources.
    */
-  'cache-from'?: string[];
+  'cache-from'?: (string | CacheEntry)[];
   /**
    * Build cache export destinations. The builder exports its build cache to the locations you specify. It uses the Buildx cache storage backends, and it works the same way as the --cache-to flag. This takes a list value, so you can specify multiple cache export targets.
    */
-  'cache-to'?: string[];
+  'cache-to'?: (string | CacheEntry)[];
   /**
    * Specifies the frontend method to use. Frontend methods let you, for example, execute build checks only, instead of running a build. This is the same as the --call flag.
    * Supported values include build (default), check, outline and targets.
@@ -120,6 +125,8 @@ export interface Target {
   call?: string;
   /**
    * Specifies the location of the build context to use for this target. Accepts a URL or a directory path. This is the same as the build context positional argument that you pass to the build command.
+   *
+   * @default "."
    */
   context?: string;
   /**
@@ -140,6 +147,8 @@ export interface Target {
   'dockerfile-inline'?: string;
   /**
    * Name of the Dockerfile to use for the build. This is the same as the --file flag for the docker build command.
+   *
+   * @default "Dockerfile"
    */
   dockerfile?: string;
   /**
@@ -190,7 +199,7 @@ export interface Target {
   /**
    * Configuration for exporting the build output. This is the same as the --output flag.
    */
-  output?: string[];
+  output?: (string | OutputEntry)[];
   /**
    * Policies to validate build sources and metadata. Each entry uses the same keys as the --policy flag for docker buildx build.
    */
@@ -228,17 +237,17 @@ export interface Target {
   /**
    * Defines secrets to expose to the build target. This is the same as the --secret flag.
    */
-  secret?: string[];
+  secret?: (string | SecretEntry)[];
   /**
    * Sets the size of the shared memory allocated for build containers when using RUN instructions.
    * The format is <number><unit>. number must be greater than 0. Unit is optional and can be b (bytes), k (kilobytes), m (megabytes), or g (gigabytes). If you omit the unit, the system uses bytes.
    * This is the same as the --shm-size flag for docker build.
    */
-  'shm-size'?: string;
+  'shm-size'?: ShmSize;
   /**
    * Defines SSH agent sockets or keys to expose to the build. This is the same as the --ssh flag. This can be useful if you need to access private repositories during a build.
    */
-  ssh?: string[];
+  ssh?: (string | SshEntry)[];
   /**
    * Image names and tags to use for the build target. This is the same as the --tag flag.
    */
@@ -251,6 +260,59 @@ export interface Target {
    * Ulimits overrides the default ulimits of build's containers when using RUN instructions and are specified with a soft and hard limit as such: <type>=<soft limit>[:<hard limit>].
    */
   ulimits?: Ulimit[];
+}
+export interface AttestEntry {
+  /**
+   * The type of the attestation, for example provenance or sbom.
+   */
+  type: string;
+  [k: string]: AttributeValue | string | undefined;
+}
+export interface CacheEntry {
+  /**
+   * The cache storage backend, for example registry, local, gha or s3.
+   */
+  type: string;
+  [k: string]: AttributeValue | string | undefined;
+}
+export interface OutputEntry {
+  /**
+   * The exporter, for example image, registry, local, tar, oci, docker or cacheonly.
+   */
+  type: string;
+  /**
+   * The path where the output is written.
+   */
+  dest?: string;
+  [k: string]: AttributeValue | string | undefined;
+}
+export interface SecretEntry {
+  /**
+   * Where the secret comes from.
+   */
+  type?: 'file' | 'env';
+  /**
+   * The ID of the secret.
+   */
+  id?: string;
+  /**
+   * The path of the file with the secret.
+   */
+  src?: string;
+  /**
+   * The environment variable with the secret.
+   */
+  env?: string;
+}
+export interface SshEntry {
+  /**
+   * The ID of the SSH agent socket or key.
+   */
+  id?: string;
+  /**
+   * The paths of the agent sockets or keys.
+   */
+  paths?: string[];
 }
 export interface Group {
   /**

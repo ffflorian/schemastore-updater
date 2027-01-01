@@ -2,11 +2,11 @@
 
 /**
  * A command line script or scripts.
-
-Available variables:
-%project:Directory% - The project directory
-%project:Name% - The project name
-%project:Version% - The project version
+ *
+ * Available variables:
+ * %project:Directory% - The project directory
+ * %project:Name% - The project name
+ * %project:Version% - The project version
  */
 export type Script = string | string[];
 
@@ -14,10 +14,14 @@ export interface JSONSchemaForASPNETProjectJsonFiles {
   authors?: string[];
   /**
    * List of files to exclude from publish output (kpm bundle).
+   *
+   * @default ""
    */
   bundleExclude?: string | string[];
   /**
    * Glob pattern to specify all the code files that needs to be compiled. (data type: string or array with glob pattern(s)). Example: [ "Folder1\*.cs", "Folder2\*.cs" ]
+   *
+   * @default "**\\*.cs"
    */
   code?: string | string[];
   commands?: {
@@ -50,6 +54,8 @@ export interface JSONSchemaForASPNETProjectJsonFiles {
   licenseUrl?: string;
   /**
    * A Boolean value that specifies whether the client needs to ensure that the package license (described by licenseUrl) is accepted before the package is installed.
+   *
+   * @default false
    */
   requireLicenseAcceptance?: boolean;
   owners?: string[];
@@ -80,6 +86,8 @@ export interface JSONSchemaForASPNETProjectJsonFiles {
   description?: string;
   /**
    * Glob pattern to indicate all the code files to be excluded from compilation. (data type: string or array with glob pattern(s)).
+   *
+   * @default ["bin/**\/*.*","obj/**\/*.*"]
    */
   exclude?: string | string[];
   frameworks?: {
@@ -93,6 +101,8 @@ export interface JSONSchemaForASPNETProjectJsonFiles {
   };
   /**
    * Glob pattern to indicate all the code files to be preprocessed. (data type: string with glob pattern).
+   *
+   * @default "Compiler\\Preprocess\\**\\*.cs"
    */
   preprocess?: string;
   /**
@@ -104,6 +114,8 @@ export interface JSONSchemaForASPNETProjectJsonFiles {
   };
   /**
    * Glob pattern to indicate all the files that need to be compiled as resources.
+   *
+   * @default "Compiler\\Resources\\**\\*.cs"
    */
   resources?: string | string[];
   /**
@@ -121,6 +133,8 @@ export interface JSONSchemaForASPNETProjectJsonFiles {
   };
   /**
    * Glob pattern to specify the code files to share with dependent projects. Example: [ "Folder1\*.cs", "Folder2\*.cs" ]
+   *
+   * @default "Compiler\\Shared\\**\\*.cs"
    */
   shared?: string | string[];
   /**
@@ -135,12 +149,27 @@ export interface JSONSchemaForASPNETProjectJsonFiles {
 }
 export interface CompilationOptions {
   define?: string[];
+  /**
+   * @default false
+   */
   warningsAsErrors?: boolean;
+  /**
+   * @default false
+   */
   allowUnsafe?: boolean;
+  /**
+   * @default false
+   */
   optimize?: boolean;
   languageVersion?: 'csharp1' | 'csharp2' | 'csharp3' | 'csharp4' | 'csharp5' | 'csharp6' | 'experimental';
   keyFile?: string;
+  /**
+   * @default false
+   */
   delaySign?: boolean;
+  /**
+   * @default false
+   */
   strongName?: boolean;
   [k: string]: unknown | undefined;
 }
@@ -149,6 +178,9 @@ export interface Dependencies {
     | string
     | {
         version?: string;
+        /**
+         * @default "default"
+         */
         type?: 'default' | 'build';
         [k: string]: unknown | undefined;
       }

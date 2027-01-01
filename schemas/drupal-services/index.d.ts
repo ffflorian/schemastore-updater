@@ -8,19 +8,7 @@ export type DrupalServiceAliasShorthand = string;
  * A service defined only by the file's _defaults, e.g. with autowiring, written as '~'.
  */
 export type DrupalServiceWithDefaultsShorthand = null;
-export type ServiceClass = string;
-export type ParentServiceToExtend = string;
-export type AFactoryToCreateTheObject = string | unknown[];
-export type ServiceNameToDecorate = string;
-export type PriorityOfThisDecoratorRelativeToOthersDecoratingTheSameService = number;
-export type OverridesTheDefaultIdInnerNameForTheDecoratedInnerService = string;
 export type BehaviorWhenTheDecoratedServiceDoesNotExist = 'exception' | 'ignore' | 'null';
-export type AFlagIndicatingThatTheServiceIsDeprecated = string;
-export type LazyServiceInstantiation = boolean;
-export type SharedService = boolean;
-export type AbstractService = boolean;
-export type AFlagIndicationThatTheServiceCannotBeAccessedDirectlyFromTheContainerObject = boolean;
-export type AShortcutToAccessSomeServices = string;
 /**
  * Positional arguments as a list, or named arguments as a map of '$parameterName: value'.
  */
@@ -29,9 +17,6 @@ export type ServiceArguments =
   | {
       [k: string]: unknown | undefined;
     };
-export type ACallableToConfigureAServiceAfterItsInstantiation = string[];
-export type ServiceDependenciesCanBeAutowired = boolean;
-export type ServiceHandlerCanBeAutomaticallyConfigured = boolean;
 export type ListOfTagsTellDrupalThatYourServiceCanBeProcessedInSomeSpecialWay = {
   name?: string;
   call?: string;
@@ -48,7 +33,6 @@ export type ListOfTagsTellDrupalThatYourServiceCanBeProcessedInSomeSpecialWay = 
   scheme?: string;
   [k: string]: unknown | undefined;
 }[];
-export type MethodsToSetOptionalDependencies = unknown[];
 
 export interface JSONSchemaForDrupalServicesFile {
   parameters?: ServiceParameters;
@@ -60,23 +44,71 @@ export interface ServiceParameters {
   [k: string]: unknown | undefined;
 }
 export interface DrupalServices {
-  class?: ServiceClass;
-  parent?: ParentServiceToExtend;
-  factory?: AFactoryToCreateTheObject;
-  decorates?: ServiceNameToDecorate;
-  decoration_priority?: PriorityOfThisDecoratorRelativeToOthersDecoratingTheSameService;
-  decoration_inner_name?: OverridesTheDefaultIdInnerNameForTheDecoratedInnerService;
+  /**
+   * Service class
+   */
+  class?: string;
+  /**
+   * Parent service to extend
+   */
+  parent?: string;
+  /**
+   * A factory to create the object
+   */
+  factory?: string | unknown[];
+  /**
+   * Service name to decorate
+   */
+  decorates?: string;
+  /**
+   * Priority of this decorator relative to others decorating the same service
+   */
+  decoration_priority?: number;
+  /**
+   * Overrides the default '<id>.inner' name for the decorated inner service
+   */
+  decoration_inner_name?: string;
   decoration_on_invalid?: BehaviorWhenTheDecoratedServiceDoesNotExist;
-  deprecated?: AFlagIndicatingThatTheServiceIsDeprecated;
-  lazy?: LazyServiceInstantiation;
-  shared?: SharedService;
-  abstract?: AbstractService;
-  public?: AFlagIndicationThatTheServiceCannotBeAccessedDirectlyFromTheContainerObject;
-  alias?: AShortcutToAccessSomeServices;
+  /**
+   * A flag indicating that the service is deprecated
+   */
+  deprecated?: string;
+  /**
+   * Lazy service instantiation
+   */
+  lazy?: boolean;
+  /**
+   * Shared service
+   */
+  shared?: boolean;
+  /**
+   * Abstract service
+   */
+  abstract?: boolean;
+  /**
+   * A flag indication that the service cannot be accessed directly from the container object
+   */
+  public?: boolean;
+  /**
+   * A shortcut to access some services
+   */
+  alias?: string;
   arguments?: ServiceArguments;
-  configurator?: ACallableToConfigureAServiceAfterItsInstantiation;
-  autowire?: ServiceDependenciesCanBeAutowired;
-  autoconfigure?: ServiceHandlerCanBeAutomaticallyConfigured;
+  /**
+   * A callable to configure a service after its instantiation
+   */
+  configurator?: string[];
+  /**
+   * Service dependencies can be autowired
+   */
+  autowire?: boolean;
+  /**
+   * Service handler can be automatically configured
+   */
+  autoconfigure?: boolean;
   tags?: ListOfTagsTellDrupalThatYourServiceCanBeProcessedInSomeSpecialWay;
-  calls?: MethodsToSetOptionalDependencies;
+  /**
+   * Methods to set optional dependencies
+   */
+  calls?: unknown[];
 }

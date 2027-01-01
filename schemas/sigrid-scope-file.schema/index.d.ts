@@ -1,19 +1,11 @@
 /* eslint-disable */
 
-/**
- * List of file and directory patterns to manually exclude from the analysis.
- */
 export type FilePatternList = string[];
 export type ComponentList = {
   name?: string;
   include?: FilePatternList;
   exclude?: FilePatternList;
 }[];
-/**
- * A list of technologies that should be included as part of the analysis.
- *
- * @minItems 1
- */
 export type LanguageList = [Language, ...Language[]];
 export type Language =
   | {
@@ -30,44 +22,28 @@ export type Component = null | {
   exclude?: FilePatternList;
   override?: boolean;
 };
+export type Model = string | number;
 export type DependencyCheckerSource = 'all' | 'sbom';
-/**
- * List of system elements that are manually defined and added to the architecture graph.
- */
 export type SystemElementList = SystemElement[];
-/**
- * List of manually added dependencies on top of the ones detected automatically by the analysis.
- */
 export type DependencyList = Dependency[];
-/**
- * Annotate all top-level components matching the pattern, in order to divide them into logical groups.
- */
 export type ArchitectureGroupList = ArchitectureGroup[];
-export type ArchitectureComponentRole = ArchitectureComponentRole1 & {
+export type ArchitectureComponentRole = (
+  | {
+      include: unknown;
+    }
+  | {
+      exclude: unknown;
+    }
+) & {
   role: string;
   include?: FilePatternList;
   exclude?: FilePatternList;
 };
-export type ArchitectureComponentRole1 =
-  | {
-      include: unknown;
-      [k: string]: unknown | undefined;
-    }
-  | {
-      exclude: unknown;
-      [k: string]: unknown | undefined;
-    };
-/**
- * Attaches role labels to all matching components, describing their role in the architecture.
- */
 export type ArchitectureComponentRoleList = ArchitectureComponentRole[];
-/**
- * Adds additional custom patterns to the architecture knowledge base used for the analysis.
- */
+export type Yyyymmdd = string | number;
+export type Interval = 'week' | 'month';
+export type Branches = string;
 export type ArchitecturePatterns = ArchitecturePattern[];
-/**
- * List of third-party analyzers that should not be ran.
- */
 export type AnalyzerList = string[];
 
 /**
@@ -78,6 +54,9 @@ export interface SigridScopeConfigurationFile {
    * When true, excludes files and directories from the analysis scope based on common conventions.
    */
   default_excludes?: boolean;
+  /**
+   * List of file and directory patterns to manually exclude from the analysis.
+   */
   exclude?: FilePatternList;
   /**
    * Directory depth that will be used to define components.
@@ -89,11 +68,14 @@ export interface SigridScopeConfigurationFile {
    * Enable experimental analysis features.
    */
   experimental?: boolean;
+  /**
+   * A list of technologies that should be included as part of the analysis.
+   */
   languages?: LanguageList;
   /**
    * SIG Maintainability Model that should be used for the analysis, defaults to latest.
    */
-  model?: string | number;
+  model?: Model;
   dependencychecker?: {
     /**
      * When this *or* the 'blocklist' option is provided, OSH analysis is performed for every upload.
@@ -162,7 +144,7 @@ export interface SigridScopeConfigurationFile {
     /**
      * SIG Open Source Health model version that should be used for the analysis, defaults to latest.
      */
-    model?: string | number;
+    model?: Model;
     /**
      * List of additional technologies to analyze, which are not enabled by default.
      */
@@ -181,7 +163,10 @@ export interface SigridScopeConfigurationFile {
     /**
      * SIG Architecture Quality Model that should be used for the analysis, defaults to latest.
      */
-    model?: string | number;
+    model?: Model;
+    /**
+     * List of exclude patterns that applies only to Architecture Quality, not globally.
+     */
     exclude?: FilePatternList;
     /**
      * Deprecated. This option is obsolete.
@@ -191,11 +176,29 @@ export interface SigridScopeConfigurationFile {
      * Automatic componentization based on @sigrid:component annotations in source files.
      */
     file_annotation_components?: boolean;
+    /**
+     * List of directory names that should be flattened and not considered as components during the analysis.
+     */
     flatten_directories?: FilePatternList;
+    /**
+     * List of system elements that are manually defined and added to the architecture graph.
+     */
     add_system_elements?: SystemElementList;
+    /**
+     * List of system elements to manually remove from the architecture graph.
+     */
     remove_system_elements?: SystemElementList;
+    /**
+     * List of manually added dependencies on top of the ones detected automatically by the analysis.
+     */
     add_dependencies?: DependencyList;
+    /**
+     * List of dependencies that manually overrides the analysis and removes them from the results.
+     */
     remove_dependencies?: DependencyList;
+    /**
+     * List of dependencies considered undesirable, and should therefore be highlighted in the visualization.
+     */
     undesirable_dependencies?: DependencyList;
     /**
      * Map of system elements for which to manually override the name.
@@ -207,7 +210,13 @@ export interface SigridScopeConfigurationFile {
      * Default is false. When true, skips automated data store detection and assumes one monolithic data store.
      */
     merge_data_stores?: boolean;
+    /**
+     * Annotate all top-level components matching the pattern, in order to divide them into logical groups.
+     */
     grouping?: ArchitectureGroupList;
+    /**
+     * Attaches role labels to all matching components, describing their role in the architecture.
+     */
     component_roles?: ArchitectureComponentRoleList;
     /**
      * Deprecated. This option is obsolete.
@@ -224,15 +233,15 @@ export interface SigridScopeConfigurationFile {
     /**
      * Repository history start date in the format 'yyyy-mm-dd', default is last year.
      */
-    history_start?: string | number;
+    history_start?: Yyyymmdd;
     /**
      * Repository history end date in the format 'yyyy-mm-dd', default is current date.
      */
-    history_end?: string | number;
+    history_end?: Yyyymmdd;
     /**
      * Either 'week' (default) or ‘month’.
      */
-    history_interval?: 'week' | 'month';
+    history_interval?: Interval;
     /**
      * Filters commits with an abnormally large amount of churn from the history analysis.
      */
@@ -240,7 +249,7 @@ export interface SigridScopeConfigurationFile {
     /**
      * Deprecated. This option is obsolete.
      */
-    branch?: string;
+    branch?: Branches;
     /**
      * Set to false to disable duplication detection, improves performance for huge systems.
      */
@@ -253,6 +262,9 @@ export interface SigridScopeConfigurationFile {
      * List of metrics that should be removed from the analysis and set to N/A.
      */
     disabled_metrics?: string[];
+    /**
+     * Adds additional custom patterns to the architecture knowledge base used for the analysis.
+     */
     custom_patterns?: ArchitecturePatterns;
   };
   thirdpartyfindings?: {
@@ -260,17 +272,29 @@ export interface SigridScopeConfigurationFile {
      * When true, third party findings analysis will be triggered for each incoming upload.
      */
     enabled?: boolean;
+    /**
+     * List of third-party analyzers that should not be ran.
+     */
     disabled_analyzers?: AnalyzerList;
     /**
      * List of rule IDs that should not be reported by Sigrid.
      */
     disabled_rules?: string[];
+    /**
+     * List of third-party analyzer names that should be ran even though they are disabled by default.
+     */
     enabled_analyzers?: AnalyzerList;
     /**
      * List of rule IDs that should be reported by Sigrid, even though they are disabled by default.
      */
     enabled_rules?: string[];
+    /**
+     * List of file/directory patterns to explicitly include beyond the files normally in scope.
+     */
     include?: FilePatternList;
+    /**
+     * List of file/directory patterns that should be excluded from the third party findings analysis.
+     */
     exclude?: FilePatternList;
   };
   checkmarx?: never;

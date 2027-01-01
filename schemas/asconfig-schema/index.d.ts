@@ -2,6 +2,7 @@
 
 export type NonEmptyString = string;
 export type ArrayOfNonEmptyStrings = NonEmptyString[];
+export type NonEmptyStringOrArrayOfNonEmptyStrings = NonEmptyString | ArrayOfNonEmptyStrings;
 export type WebAssemblyFeatures =
   | 'sign-extension'
   | 'mutable-globals'
@@ -21,7 +22,7 @@ export interface JSONSchemaForAsconfigJson {
   entries?: ArrayOfNonEmptyStrings;
   options?: CompilerOptions;
   targets?: {
-    [k: string]: CompilerOptions;
+    [k: string]: CompilerOptions | undefined;
   };
 }
 export interface CompilerOptions {
@@ -44,19 +45,19 @@ export interface CompilerOptions {
   /**
    * Specifies the base directory of input and output files
    */
-  baseDir?: string;
+  baseDir?: NonEmptyString;
   /**
    * Specifies the WebAssembly output file (.wasm)
    */
-  outFile?: string;
+  outFile?: NonEmptyString;
   /**
    * Specifies the WebAssembly text output file (.wat)
    */
-  textFile?: string;
+  textFile?: NonEmptyString;
   /**
    * Specified the bindings to generate
    */
-  bindings?: ('esm' | 'raw') | ('esm' | 'raw')[];
+  bindings?: 'esm' | 'raw' | ('esm' | 'raw')[];
   /**
    * Enables source map generation. Optionally takes the URL
    */
@@ -64,7 +65,7 @@ export interface CompilerOptions {
   /**
    * Specifies the runtime variant to include in the program
    */
-  runtime?: ('incremental' | 'minimal' | 'stub') | NonEmptyString;
+  runtime?: 'incremental' | 'minimal' | 'stub' | (NonEmptyString & {});
   /**
    * Disallows the use of unsafe features in user code
    */
@@ -120,19 +121,19 @@ export interface CompilerOptions {
   /**
    * Exports the start function instead of calling it implicitly
    */
-  exportStart?: string;
+  exportStart?: NonEmptyString;
   /**
    * Adds one or multiple paths to custom library components
    */
-  lib?: NonEmptyString | ArrayOfNonEmptyStrings;
+  lib?: NonEmptyStringOrArrayOfNonEmptyStrings;
   /**
    * Adds one or multiple paths to package resolution
    */
-  path?: NonEmptyString | ArrayOfNonEmptyStrings;
+  path?: NonEmptyStringOrArrayOfNonEmptyStrings;
   /**
    * Aliases a global object under another name
    */
-  use?: NonEmptyString | ArrayOfNonEmptyStrings;
+  use?: NonEmptyStringOrArrayOfNonEmptyStrings;
   /**
    * Sets the trap mode to use
    */
@@ -140,7 +141,7 @@ export interface CompilerOptions {
   /**
    * Specifies additional Binaryen passes to run
    */
-  runPasses?: NonEmptyString | ArrayOfNonEmptyStrings;
+  runPasses?: NonEmptyStringOrArrayOfNonEmptyStrings;
   /**
    * Skips validating the module using Binaryen
    */
@@ -156,7 +157,7 @@ export interface CompilerOptions {
   /**
    * Specifies the path to a custom transform to 'require'
    */
-  transform?: NonEmptyString | ArrayOfNonEmptyStrings;
+  transform?: NonEmptyStringOrArrayOfNonEmptyStrings;
   /**
    * Make yourself sad for no good reason
    */
@@ -188,5 +189,5 @@ export interface CompilerOptions {
   /**
    * Uses the specified Wasm binary of the compiler
    */
-  wasm?: string;
+  wasm?: NonEmptyString;
 }

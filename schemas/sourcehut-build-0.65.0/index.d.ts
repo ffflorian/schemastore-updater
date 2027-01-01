@@ -39,8 +39,6 @@ export interface SourcehutBuildManifest {
    * A list of scripts to execute in the build environment.
    * Task names must use only lowercase alphanumeric characters, underscores or dashes and must be <=128 characters in length. Tasks are executed in the order specified.
    * Each task is run in a separate login session, so if you modify the groups of the build user they will be effective starting from the subsequent task.
-   *
-   * @minItems 1
    */
   tasks: [
     {

@@ -5,7 +5,7 @@
  * Defines the desired state of an immutable revision.
  * Any changes to this section Will result in a new revision being created
  */
-export interface HttpsJsonSchemastoreOrgAzureContainerappTemplateJson {
+export interface AzureContainerappTemplate {
   /**
    * List of container definitions for the Container App
    */
@@ -59,6 +59,9 @@ export interface HttpsJsonSchemastoreOrgAzureContainerappTemplateJson {
                * HTTPGet specifies the http request to perform
                */
               httpGet?:
+                /**
+                 * HTTPGet specifies the http request to perform
+                 */
                 | {
                     /**
                      * Host name to connect to, defaults to the pod IP. You probably want to set "Host" in httpHeaders instead
@@ -90,7 +93,7 @@ export interface HttpsJsonSchemastoreOrgAzureContainerappTemplateJson {
                     /**
                      * Scheme to use for connecting to the host. Defaults to HTTP
                      */
-                    scheme?: ('HTTP' | 'HTTPS') | string;
+                    scheme?: 'HTTP' | 'HTTPS' | (string & {});
                   }
                 | string;
               /**
@@ -109,6 +112,9 @@ export interface HttpsJsonSchemastoreOrgAzureContainerappTemplateJson {
                * TCPSocket specifies an action involving a TCP port. TCP hooks not yet supported
                */
               tcpSocket?:
+                /**
+                 * TCPSocket specifies an action involving a TCP port. TCP hooks not yet supported
+                 */
                 | {
                     /**
                      * Optional: Host name to connect to, defaults to the pod IP
@@ -131,13 +137,16 @@ export interface HttpsJsonSchemastoreOrgAzureContainerappTemplateJson {
               /**
                * The type of probe
                */
-              type?: ('Liveness' | 'Readiness' | 'Startup') | string;
+              type?: 'Liveness' | 'Readiness' | 'Startup' | (string & {});
             }[]
           | string;
         /**
          * Container App container resource requirements
          */
         resources?:
+          /**
+           * Container App container resource requirements
+           */
           | {
               /**
                * Required CPU in cores, e.g. 0.5
@@ -219,6 +228,9 @@ export interface HttpsJsonSchemastoreOrgAzureContainerappTemplateJson {
          * Container App container resource requirements
          */
         resources?:
+          /**
+           * Container App container resource requirements
+           */
           | {
               /**
                * Required CPU in cores, e.g. 0.5
@@ -259,6 +271,9 @@ export interface HttpsJsonSchemastoreOrgAzureContainerappTemplateJson {
    * Container App scaling configurations
    */
   scale?:
+    /**
+     * Container App scaling configurations
+     */
     | {
         /**
          * Optional. Maximum number of container replicas. Defaults to 10 if not set
@@ -277,6 +292,9 @@ export interface HttpsJsonSchemastoreOrgAzureContainerappTemplateJson {
                * Container App container Azure Queue based scaling rule
                */
               azureQueue?:
+                /**
+                 * Container App container Azure Queue based scaling rule
+                 */
                 | {
                     /**
                      * Authentication secrets for the queue scale rule
@@ -307,6 +325,9 @@ export interface HttpsJsonSchemastoreOrgAzureContainerappTemplateJson {
                * Container App container Custom scaling rule
                */
               custom?:
+                /**
+                 * Container App container Custom scaling rule
+                 */
                 | {
                     /**
                      * Authentication secrets for the custom scale rule
@@ -342,6 +363,9 @@ export interface HttpsJsonSchemastoreOrgAzureContainerappTemplateJson {
                * Container App container Http scaling rule
                */
               http?:
+                /**
+                 * Container App container Http scaling rule
+                 */
                 | {
                     /**
                      * Authentication secrets for the custom scale rule
@@ -376,6 +400,9 @@ export interface HttpsJsonSchemastoreOrgAzureContainerappTemplateJson {
                * Container App container Tcp scaling rule
                */
               tcp?:
+                /**
+                 * Container App container Tcp scaling rule
+                 */
                 | {
                     /**
                      * Authentication secrets for the tcp scale rule
@@ -462,7 +489,7 @@ export interface HttpsJsonSchemastoreOrgAzureContainerappTemplateJson {
         /**
          * Storage type for the volume. If not provided, use EmptyDir
          */
-        storageType?: ('AzureFile' | 'EmptyDir' | 'Secret') | string;
+        storageType?: 'AzureFile' | 'EmptyDir' | 'Secret' | (string & {});
       }[]
     | null
     | string;

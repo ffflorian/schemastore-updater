@@ -20,6 +20,8 @@ export interface JSONSchemaForExpoSDK37AppManifest {
     owner?: string;
     /**
      * Either `public` or `unlisted`. If not provided, defaults to `unlisted`. In the future `private` will be supported. `unlisted` hides the experience from search results.
+     *
+     * @default "unlisted"
      */
     privacy?:
       | unknown[]
@@ -28,7 +30,8 @@ export interface JSONSchemaForExpoSDK37AppManifest {
       | {
           [k: string]: unknown | undefined;
         }
-      | ('public' | 'unlisted')
+      | 'public'
+      | 'unlisted'
       | null;
     /**
      * The Expo sdkVersion to run the project on. This should line up with the version specified in your package.json.
@@ -102,7 +105,8 @@ export interface JSONSchemaForExpoSDK37AppManifest {
         | {
             [k: string]: unknown | undefined;
           }
-        | ('default' | 'collapse')
+        | 'default'
+        | 'collapse'
         | null;
       /**
        * If `androidMode` is set to `collapse`, this title is used for the collapsed notification message. eg: `'#{unread_notifications} new interactions'`.
@@ -127,7 +131,8 @@ export interface JSONSchemaForExpoSDK37AppManifest {
         | {
             [k: string]: unknown | undefined;
           }
-        | ('white' | 'blue')
+        | 'white'
+        | 'blue'
         | null;
       /**
        * Similar to `exponentIconColor` but instead indicate if it should be grayscale (`1`) or not (`0`).
@@ -232,7 +237,8 @@ export interface JSONSchemaForExpoSDK37AppManifest {
         | {
             [k: string]: unknown | undefined;
           }
-        | ('ON_ERROR_RECOVERY' | 'ON_LOAD')
+        | 'ON_ERROR_RECOVERY'
+        | 'ON_LOAD'
         | null;
       /**
        * How long (in ms) to allow for fetching OTA updates before falling back to a cached version of the app. Defaults to 30000 (30 sec).
@@ -318,8 +324,8 @@ export interface JSONSchemaForExpoSDK37AppManifest {
         };
       };
       /**
-       * @deprecated
        * DEPRECATED: use `updates.enabled` instead.
+       * @deprecated
        */
       isRemoteJSEnabled?: boolean;
       /**
@@ -327,8 +333,8 @@ export interface JSONSchemaForExpoSDK37AppManifest {
        */
       googleServicesFile?: string;
       /**
-       * @deprecated
        * DEPRECATED: use `updates` key with `fallbackToCacheTimeout: 0` instead.
+       * @deprecated
        */
       loadJSInBackgroundExperimental?: boolean;
       /**
@@ -391,7 +397,8 @@ export interface JSONSchemaForExpoSDK37AppManifest {
           | {
               [k: string]: unknown | undefined;
             }
-          | ('cover' | 'contain')
+          | 'cover'
+          | 'contain'
           | null;
         /**
          * Local path or remote url to an image to fill the background of the loading screen. Image size and aspect ratio are up to you. Must be a .png.
@@ -563,7 +570,9 @@ export interface JSONSchemaForExpoSDK37AppManifest {
           | {
               [k: string]: unknown | undefined;
             }
-          | ('cover' | 'contain' | 'native')
+          | 'cover'
+          | 'contain'
+          | 'native'
           | null;
         /**
          * Local path or remote url to an image to fill the background of the loading screen. Image size and aspect ratio are up to you. Must be a .png.
@@ -797,7 +806,8 @@ export interface JSONSchemaForExpoSDK37AppManifest {
           | {
               [k: string]: unknown | undefined;
             }
-          | ('cover' | 'contain')
+          | 'cover'
+          | 'contain'
           | null;
         /**
          * Local path or remote url to an image to fill the background of the loading screen. Image size and aspect ratio are up to you. Must be a .png.
@@ -859,7 +869,8 @@ export interface JSONSchemaForExpoSDK37AppManifest {
         | {
             [k: string]: unknown | undefined;
           }
-        | ('cover' | 'contain')
+        | 'cover'
+        | 'contain'
         | null;
       /**
        * Local path or remote url to an image to fill the background of the loading screen. Image size and aspect ratio are up to you. Must be a .png.

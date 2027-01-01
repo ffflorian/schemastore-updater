@@ -1,10 +1,5 @@
 /* eslint-disable */
 
-/**
- * The block comment character pair, like `/* block comment *&#47;`
- *
- * @minItems 2
- */
 export type CharPair = [string, string];
 
 /**
@@ -19,6 +14,9 @@ export interface LanguageConfiguration {
      * The line comment token, like `// this is a comment`.
      */
     lineComment?: string;
+    /**
+     * The block comment character pair, like `/* block comment *&#47;`
+     */
     blockComment?: CharPair;
     [k: string]: unknown | undefined;
   };

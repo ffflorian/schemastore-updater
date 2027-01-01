@@ -8,6 +8,10 @@ export type Backend = 'cpu' | 'gpu' | 'npu';
  * Target platform of a recommendation.
  */
 export type Platform = 'android' | 'ios' | 'macos' | 'windows' | 'linux';
+/**
+ * A measured value: a number, or a "lo-hi" range string when the runs spread (CPU rows on phones spread with thermal throttling).
+ */
+export type Speed = number | string;
 
 /**
  * litertlm_manifest.json sits at the root of a Hugging Face model repo that ships .litertlm bundles for the LiteRT-LM runtime. It describes every bundle in the repo: the backends each file is verified on, which file a device should pick, what it requires, and how fast it measured.
@@ -33,8 +37,6 @@ export interface LitertlmDeploymentManifest {
   model: Model;
   /**
    * One entry per .litertlm file in the repo.
-   *
-   * @minItems 1
    */
   variants: [Variant, ...Variant[]];
   [k: string]: unknown | undefined;
@@ -184,14 +186,12 @@ export interface Variant {
   quantization: string;
   /**
    * Backends this file is verified to generate on, not merely load. A resolver never returns a backend absent from this list.
-   *
-   * @minItems 1
    */
   backends: [Backend, ...Backend[]];
   /**
-   * LiteRT-LM execution backend.
+   * Backend to pick with no device knowledge.
    */
-  default_backend?: 'cpu' | 'gpu' | 'npu';
+  default_backend?: Backend;
   /**
    * Earliest LiteRT-LM release the file is verified on, e.g. "0.15.0".
    */
@@ -225,9 +225,9 @@ export interface Recommendation {
    */
   device_class?: string;
   /**
-   * LiteRT-LM execution backend.
+   * Backend to use on this platform. Must be one of the variant's verified backends; resolvers ignore a recommendation naming an unlisted backend.
    */
-  backend: 'cpu' | 'gpu' | 'npu';
+  backend: Backend;
   /**
    * Why this backend wins on this platform, in words that carry the evidence.
    */
@@ -261,9 +261,9 @@ export interface MeasuredRow {
    */
   os?: string;
   /**
-   * LiteRT-LM execution backend.
+   * Backend the row was measured on.
    */
-  backend: 'cpu' | 'gpu' | 'npu';
+  backend: Backend;
   /**
    * LiteRT-LM release and build the row was measured with.
    */
@@ -279,15 +279,15 @@ export interface MeasuredRow {
   /**
    * Prefill throughput in tokens per second.
    */
-  prefill_tps?: number | string;
+  prefill_tps?: Speed;
   /**
    * Decode throughput in tokens per second.
    */
-  decode_tps?: number | string;
+  decode_tps?: Speed;
   /**
    * Time to first token in seconds.
    */
-  ttft_s?: number | string;
+  ttft_s?: Speed;
   /**
    * Context budget (max_num_tokens) the run used.
    */

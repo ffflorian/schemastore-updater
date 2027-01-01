@@ -6,18 +6,26 @@
 export interface AzureStaticWebAppsConfigurationFile {
   /**
    * JSON schema
+   *
+   * @default "https://www.schemastore.org/staticwebapp.config.json"
    */
   $schema?: string;
   /**
    * Route definitions to modify routing behavior
+   *
+   * @default [{"route":"/example","rewrite":"/example.html"}]
    */
   routes?: Route[];
   /**
    * A default file to return if the request does not match a resource
+   *
+   * @default {"rewrite":"/index.html"}
    */
   navigationFallback?: {
     /**
      * The default file to return if the request does not match a resource
+     *
+     * @default "/index.html"
      */
     rewrite: string;
     /**
@@ -29,35 +37,35 @@ export interface AzureStaticWebAppsConfigurationFile {
    * Custom error pages or redirects
    */
   responseOverrides?: {
-    /**
-     * This interface was referenced by `undefined`'s JSON-Schema definition
-     * via the `patternProperty` ".*".
-     */
-    [k: string]: {
-      /**
-       * Redirect to a relative or absolute path, or an external URI. Default status code is 302, override with 301.
-       */
-      redirect?: string;
-      /**
-       * Status code
-       */
-      statusCode?: number;
-      /**
-       * A path to rewrite the request route to
-       */
-      rewrite?: string;
-      [k: string]: unknown | undefined;
-    };
+    [k: string]:
+      | {
+          /**
+           * Redirect to a relative or absolute path, or an external URI. Default status code is 302, override with 301.
+           */
+          redirect?: string;
+          /**
+           * Status code
+           */
+          statusCode?: number;
+          /**
+           * A path to rewrite the request route to
+           */
+          rewrite?: string;
+          [k: string]: unknown | undefined;
+        }
+      | undefined;
   };
   /**
    * Custom mime types configuration
+   *
+   * @default {}
    */
   mimeTypes?: {
     /**
-     * This interface was referenced by `undefined`'s JSON-Schema definition
+     * This interface was referenced by `AzureStaticWebAppsConfigurationFile`'s JSON-Schema definition
      * via the `patternProperty` "^\..+$".
      */
-    [k: string]: string;
+    [k: `.${string}`]: string | undefined;
   };
   /**
    * Default headers to set on all responses
@@ -100,18 +108,22 @@ export interface AzureStaticWebAppsConfigurationFile {
     apiRuntime?:
       | 'dotnet:3.1'
       | 'dotnet:6.0'
+      | 'dotnet:8.0'
       | 'dotnet-isolated:6.0'
       | 'dotnet-isolated:7.0'
       | 'dotnet-isolated:8.0'
       | 'dotnet-isolated:9.0'
+      | 'dotnet-isolated:10.0'
       | 'node:12'
       | 'node:14'
       | 'node:16'
       | 'node:18'
       | 'node:20'
+      | 'node:22'
       | 'python:3.8'
       | 'python:3.9'
-      | 'python:3.10';
+      | 'python:3.10'
+      | 'python:3.11';
   };
   /**
    * Trailing slash configuration
@@ -159,6 +171,8 @@ export interface Auth {
     azureActiveDirectory?: {
       /**
        * <false> if the azureActiveDirectory provider is not enabled, <true> otherwise
+       *
+       * @default true
        */
       enabled?: boolean;
       registration: {
@@ -194,6 +208,8 @@ export interface Auth {
     apple?: {
       /**
        * <false> if the apple provider is not enabled, <true> otherwise
+       *
+       * @default true
        */
       enabled?: boolean;
       registration: {
@@ -217,6 +233,8 @@ export interface Auth {
     facebook?: {
       /**
        * <false> if the facebook provider is not enabled, <true> otherwise
+       *
+       * @default true
        */
       enabled?: boolean;
       registration: {
@@ -240,6 +258,8 @@ export interface Auth {
     github?: {
       /**
        * <false> if the gitHub provider is not enabled, <true> otherwise
+       *
+       * @default true
        */
       enabled?: boolean;
       registration: {
@@ -263,6 +283,8 @@ export interface Auth {
     google?: {
       /**
        * <false> if the google provider is not enabled, <true> otherwise
+       *
+       * @default true
        */
       enabled?: boolean;
       registration: {
@@ -286,6 +308,8 @@ export interface Auth {
     twitter?: {
       /**
        * <false> if the twitter provider is not enabled, <true> otherwise
+       *
+       * @default true
        */
       enabled?: boolean;
       registration: {
@@ -304,57 +328,57 @@ export interface Auth {
       userDetailsClaim?: string;
     };
     customOpenIdConnectProviders?: {
-      /**
-       * This interface was referenced by `undefined`'s JSON-Schema definition
-       * via the `patternProperty` ".*".
-       */
-      [k: string]: {
-        /**
-         * <false> if the custom OpenID Connect provider is not enabled, <true> otherwise
-         */
-        enabled?: boolean;
-        registration: {
-          /**
-           * The name of the application setting containing the Client ID
-           */
-          clientIdSettingName?: string;
-          clientCredential: {
+      [k: string]:
+        | {
             /**
-             * The name of the application setting containing the Client Secret
+             * <false> if the custom OpenID Connect provider is not enabled, <true> otherwise
+             *
+             * @default true
              */
-            clientSecretSettingName: string;
-            [k: string]: unknown | undefined;
-          };
-          openIdConnectConfiguration: {
-            /**
-             * The path to the authorization endpoint
-             */
-            authorizationEndpoint?: string;
-            /**
-             * The path to the token endpoint
-             */
-            tokenEndpoint?: string;
-            /**
-             * The path to the issuer endpoint
-             */
-            issuer?: string;
-            /**
-             * The path to the jwks uri
-             */
-            certificationUri?: string;
-            /**
-             * The path to the well known configuration endpoint
-             */
-            wellKnownOpenIdConfiguration?: string;
-            [k: string]: unknown | undefined;
-          };
-        };
-        login: {
-          nameClaimType?: string;
-          scopes?: string[];
-          loginParameterNames?: string[];
-        };
-      };
+            enabled?: boolean;
+            registration: {
+              /**
+               * The name of the application setting containing the Client ID
+               */
+              clientIdSettingName?: string;
+              clientCredential: {
+                /**
+                 * The name of the application setting containing the Client Secret
+                 */
+                clientSecretSettingName: string;
+                [k: string]: unknown | undefined;
+              };
+              openIdConnectConfiguration: {
+                /**
+                 * The path to the authorization endpoint
+                 */
+                authorizationEndpoint?: string;
+                /**
+                 * The path to the token endpoint
+                 */
+                tokenEndpoint?: string;
+                /**
+                 * The path to the issuer endpoint
+                 */
+                issuer?: string;
+                /**
+                 * The path to the jwks uri
+                 */
+                certificationUri?: string;
+                /**
+                 * The path to the well known configuration endpoint
+                 */
+                wellKnownOpenIdConfiguration?: string;
+                [k: string]: unknown | undefined;
+              };
+            };
+            login: {
+              nameClaimType?: string;
+              scopes?: string[];
+              loginParameterNames?: string[];
+            };
+          }
+        | undefined;
     };
   };
 }

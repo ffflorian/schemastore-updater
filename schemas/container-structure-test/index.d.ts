@@ -6,6 +6,8 @@
 export interface ContainerStructureTests {
   /**
    * The schema version of Structure Tests.
+   *
+   * @default "2.0.0"
    */
   schemaVersion: string;
   /**
@@ -35,26 +37,18 @@ export interface ContainerStructureTests {
     args?: string[];
     /**
      * List of regexes that should match the stdout from running the command.
-     *
-     * @minItems 1
      */
     expectedOutput?: [string, ...string[]];
     /**
      * List of regexes that should not match the stdout from running the command..
-     *
-     * @minItems 1
      */
     excludedOutput?: [string, ...string[]];
     /**
      * List of regexes that should match the stderr from running the command.
-     *
-     * @minItems 1
      */
     expectedError?: [string, ...string[]];
     /**
      * List of regexes that should not match the stderr from running the command.
-     *
-     * @minItems 1
      */
     excludedError?: [string, ...string[]];
     /**
@@ -73,10 +67,14 @@ export interface ContainerStructureTests {
     name: string;
     /**
      * Path to the file or directory under test
+     *
+     * @default "/"
      */
     path: string;
     /**
      * Whether or not the specified file or directory should exist in the file system
+     *
+     * @default true
      */
     shouldExist: boolean;
     /**
@@ -111,14 +109,10 @@ export interface ContainerStructureTests {
     path: string;
     /**
      * List of regexes that should match the contents of the file
-     *
-     * @minItems 1
      */
     expectedContents?: [string, ...string[]];
     /**
      * List of regexes that should not match the contents of the file
-     *
-     * @minItems 1
      */
     excludedContents?: [string, ...string[]];
     [k: string]: unknown | undefined;
@@ -129,12 +123,12 @@ export interface ContainerStructureTests {
   licenseTests?: {
     /**
      * if the image is based on Debian, check where Debian lists all licenses.
+     *
+     * @default true
      */
     debian: boolean;
     /**
      * A list of other files to check.
-     *
-     * @minItems 1
      */
     files?: [string, ...string[]];
     [k: string]: unknown | undefined;
@@ -142,50 +136,34 @@ export interface ContainerStructureTests {
   metadataTest?: {
     /**
      * A list of environment variable key/value pairs that should be set in the container.
-     *
-     * @minItems 1
      */
     env?: [DefinitionsEnvVar, ...DefinitionsEnvVar[]];
     /**
      * A list of image labels key/value pairs that should be set on the container.
-     *
-     * @minItems 1
      */
     labels?: [DefinitionsLabel, ...DefinitionsLabel[]];
     /**
      * The entrypoint of the container
-     *
-     * @minItems 1
      */
     entrypoint?: [string, ...string[]];
     /**
      * The CMD specified in the container
-     *
-     * @minItems 1
      */
     cmd?: [string, ...string[]];
     /**
      * The ports exposed in the container.
-     *
-     * @minItems 1
      */
     exposedPorts?: [string, ...string[]];
     /**
      * The ports NOT exposed in the container.
-     *
-     * @minItems 1
      */
     unexposedPorts?: [string, ...string[]];
     /**
      * The volumes exposed in the container.
-     *
-     * @minItems 1
      */
     volumes?: [string, ...string[]];
     /**
      * The volumes NOT exposed in the container
-     *
-     * @minItems 1
      */
     unmountedVolumes?: [string, ...string[]];
     /**
@@ -196,8 +174,6 @@ export interface ContainerStructureTests {
   };
   /**
    * A list of environment variables can optionally be specified as part of the test setup.
-   *
-   * @minItems 1
    */
   globalEnvVars?: [DefinitionsEnvVar, ...DefinitionsEnvVar[]];
   /**
@@ -211,10 +187,14 @@ export interface ContainerStructureTests {
     user?: string;
     /**
      * Set the --privileged flag
+     *
+     * @default false
      */
     privileged?: boolean;
     /**
      * Set the --tty flag
+     *
+     * @default false
      */
     allocateTty?: boolean;
     /**

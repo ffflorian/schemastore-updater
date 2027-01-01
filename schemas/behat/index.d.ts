@@ -1,14 +1,5 @@
 /* eslint-disable */
 
-export type HowToFormatTestsOutput = string & {
-  pretty?: PrintsTheFeatureAsIs;
-  progress?: PrintsOneCharacterPerStep;
-  junit?: OutputsTheFailuresInJUnitCompatibleFiles;
-};
-export type PrintsTheFeatureAsIs = boolean;
-export type PrintsOneCharacterPerStep = boolean;
-export type OutputsTheFailuresInJUnitCompatibleFiles = boolean;
-export type PathsToExecute = string[];
 export type SuiteContexts = (
   | string
   | {
@@ -17,24 +8,44 @@ export type SuiteContexts = (
 )[];
 
 export interface JSONSchemaForBehatConfigurationFiles {
-  default?: DefaultProfile;
+  default?: Profile;
   imports?: string[];
-  [k: string]: ProfileName | DefaultProfile | string[] | undefined;
+  [k: string]: Profile | string[] | undefined;
 }
-export interface DefaultProfile {
+export interface Profile {
   autoload?: {
     [k: string]: string | undefined;
   };
+  /**
+   * @default "pretty"
+   */
   formatters?: HowToFormatTestsOutput;
   suites?: TestSuites;
   extensions?: BehatExtensions;
   [k: string]: unknown | undefined;
 }
+export interface HowToFormatTestsOutput {
+  /**
+   * Prints the feature as is
+   */
+  pretty?: boolean;
+  /**
+   * Prints one character per step
+   */
+  progress?: boolean;
+  /**
+   * Outputs the failures in JUnit compatible files.
+   */
+  junit?: boolean;
+}
 export interface TestSuites {
   [k: string]: TestSuite | undefined;
 }
 export interface TestSuite {
-  paths?: PathsToExecute;
+  /**
+   * Paths to execute
+   */
+  paths?: string[];
   contexts?: SuiteContexts;
   filters?: SuiteFilters;
   [k: string]: unknown | undefined;
@@ -50,13 +61,4 @@ export interface BehatExtensions {
         [k: string]: unknown | undefined;
       }
     | undefined;
-}
-export interface ProfileName {
-  autoload?: {
-    [k: string]: string | undefined;
-  };
-  formatters?: HowToFormatTestsOutput;
-  suites?: TestSuites;
-  extensions?: BehatExtensions;
-  [k: string]: unknown | undefined;
 }

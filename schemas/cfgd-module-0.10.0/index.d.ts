@@ -1,13 +1,62 @@
 /* eslint-disable */
 
 /**
+ * Controls when encryption is required for a managed file.
+ */
+export type EncryptionMode =
+  /**
+   * File must be encrypted when stored in the repository.
+   */
+  | 'InRepo'
+  /**
+   * File must always be encrypted, including at rest on disk.
+   */
+  | 'Always';
+/**
  * File format used to interpret and re-serialize a `Patch`-strategy target.
  */
-export type PatchFormat = 'Ini' | 'Json' | 'Yaml' | 'Toml';
+export type PatchFormat =
+  /**
+   * INI sections/keys, edited line-by-line to preserve comments and layout.
+   */
+  | 'Ini'
+  /**
+   * JSON, re-serialized on write (no comments to preserve).
+   */
+  | 'Json'
+  /**
+   * YAML; comments are NOT preserved across a merge (see docs for the caveat).
+   */
+  | 'Yaml'
+  /**
+   * TOML, edited in place to preserve comments and layout.
+   */
+  | 'Toml';
 /**
  * File deployment strategy.
  */
-export type FileStrategy = 'Symlink' | 'Copy' | 'Template' | 'Hardlink' | 'Patch';
+export type FileStrategy =
+  /**
+   * Create a symbolic link from target to source (default).
+   */
+  | 'Symlink'
+  /**
+   * Copy source content to target.
+   */
+  | 'Copy'
+  /**
+   * Render a Tera template and write the output (auto-selected for .tera files).
+   */
+  | 'Template'
+  /**
+   * Create a hard link from target to source.
+   */
+  | 'Hardlink'
+  /**
+   * Merge structured keys/values into the target, or pipe it through a
+   * script, leaving everything else untouched. Requires a `patch:` block.
+   */
+  | 'Patch';
 /**
  * A lifecycle script entry: either a bare command string, or a mapping for
  * one that needs a timeout, shell, or guard condition.
@@ -22,6 +71,19 @@ export type FileStrategy = 'Symlink' | 'Copy' | 'Template' | 'Hardlink' | 'Patch
  * ```
  */
 export type ScriptEntry = string | ScriptCommand;
+/**
+ * Interpreter for inline lifecycle scripts.
+ */
+export type ScriptShell =
+  | 'sh'
+  | 'bash'
+  | 'zsh'
+  | 'pwsh'
+  | 'cmd'
+  /**
+   * Platform default: `sh` on Unix, `cmd.exe` on Windows.
+   */
+  | 'auto';
 
 /**
  * Schema for cfgd Module documents (kind: Module)
@@ -35,11 +97,17 @@ export interface CfgdModule {
    * Document kind. Always `Module` for this file.
    */
   kind: string;
+  /**
+   * Identifying metadata for this module.
+   */
   metadata: ModuleMetadata;
+  /**
+   * The module's declared surface.
+   */
   spec: ModuleSpec;
 }
 /**
- * Identifying metadata for this module.
+ * `metadata`: identifying information for a module.
  */
 export interface ModuleMetadata {
   /**
@@ -61,7 +129,8 @@ export interface ModuleMetadata {
   version?: string | null;
 }
 /**
- * The module's declared surface.
+ * `spec`: the declared surface of a module — everything it contributes to a
+ * profile that includes it.
  */
 export interface ModuleSpec {
   /**
@@ -186,6 +255,8 @@ export interface ModuleFileEntry {
   /**
    * Path to the source file, relative to the module directory. Not
    * required when `strategy` is `Patch`; required otherwise.
+   *
+   * @default ""
    */
   source?: string;
   /**
@@ -209,8 +280,10 @@ export interface EncryptionSpec {
   backend: string;
   /**
    * When encryption must be enforced. Defaults to `InRepo`.
+   *
+   * @default "InRepo"
    */
-  mode?: 'InRepo' | 'Always';
+  mode?: EncryptionMode;
 }
 /**
  * Configuration for the `Patch` file strategy: a structured merge (`ensure`)
@@ -223,9 +296,7 @@ export interface PatchSpec {
    * untouched. Values are literal (no template rendering). Mutually
    * exclusive with `script`.
    */
-  ensure?: {
-    [k: string]: unknown | undefined;
-  };
+  ensure?: unknown;
   /**
    * File format to parse the target as. Inferred from the target's
    * extension when omitted.
@@ -278,6 +349,8 @@ export interface ModulePackageEntry {
   minVersion?: string | null;
   /**
    * The package name as the chosen manager knows it.
+   *
+   * @default ""
    */
   name?: string;
   /**
@@ -325,31 +398,44 @@ export interface ModulePackageEntry {
 export interface ScriptSpec {
   /**
    * Run when a watched file changes on disk (requires `daemon.reconcile.onChange`).
+   *
+   * @default []
    */
   onChange?: ScriptEntry[];
   /**
    * Run when the daemon detects drift, before any auto-apply decision.
+   *
+   * @default []
    */
   onDrift?: ScriptEntry[];
   /**
    * Run once after every action in an apply completes.
+   *
+   * @default []
    */
   postApply?: ScriptEntry[];
   /**
    * Run once after a daemon reconcile tick completes.
+   *
+   * @default []
    */
   postReconcile?: ScriptEntry[];
   /**
    * Run once before any action in an apply.
+   *
+   * @default []
    */
   preApply?: ScriptEntry[];
   /**
    * Run once before a daemon reconcile tick begins.
+   *
+   * @default []
    */
   preReconcile?: ScriptEntry[];
 }
 /**
- * The mapping form, carrying the body and its knobs.
+ * The mapping form of a script entry: a command with a timeout, shell,
+ * guard condition or working directory.
  */
 export interface ScriptCommand {
   /**
@@ -390,7 +476,7 @@ export interface ScriptCommand {
   /**
    * Interpreter to use for inline commands. Ignored (and rejected) on file scripts.
    */
-  shell?: ('sh' | 'bash' | 'zsh' | 'pwsh' | 'cmd') | 'auto';
+  shell?: ScriptShell;
   /**
    * Kill the script if it runs longer than this duration (`"30s"`, `"2m"`).
    * Unset means no timeout.

@@ -1,9 +1,18 @@
 /* eslint-disable */
 
 /**
+ * The type of value used for a property
+ */
+export type ContributionPropertyType = 0 | 1 | 128 | 16 | 2 | 256 | 32 | 4 | 512 | 64 | 8;
+/**
+ * Represents different ways of including contributions based on licensing
+ */
+export type ContributionLicensingBehaviorType = 0 | 1 | 2;
+
+/**
  * Base class for extension properties which are shared by the extension manifest and the extension model
  */
-export interface HttpsJsonSchemastoreOrgAzureDevopsExtensionManifest10Json {
+export interface AzureDevopsExtensionManifest10 {
   /**
    * Array of links to external metadata badges like TravisCI, Appveyor, and so on, from the approved badges sites.
    */
@@ -15,8 +24,6 @@ export interface HttpsJsonSchemastoreOrgAzureDevopsExtensionManifest10Json {
   branding?: Branding;
   /**
    * Array of strings representing the categories your extension belongs to. At least one category must be provided and there's no limit to how many categories you may include. Valid values: Azure Repos, Azure Boards, Azure Pipelines, Azure Test Plans, and Azure Artifacts.
-   *
-   * @minItems 1
    */
   categories?: [
     'Azure Repos' | 'Azure Boards' | 'Azure Pipelines' | 'Azure Test Plans' | 'Azure Artifacts',
@@ -26,7 +33,7 @@ export interface HttpsJsonSchemastoreOrgAzureDevopsExtensionManifest10Json {
    * List of shared constraints defined by this extension
    */
   constraints?: ContributionConstraint[];
-  content?: Content;
+  content?: AzureDevopsExtensionManifest10Content;
   /**
    * List of contribution types defined by this extension
    */
@@ -43,6 +50,9 @@ export interface HttpsJsonSchemastoreOrgAzureDevopsExtensionManifest10Json {
    * A few sentences describing the extensions. Limited to 200 characters.
    */
   description?: string;
+  /**
+   * Collection of endpoints that get called when particular extension events occur
+   */
   eventCallbacks?: ExtensionEventCallbackCollection;
   /**
    * Secondary location that can be used as base for other relative uri's defined in extension
@@ -70,6 +80,9 @@ export interface HttpsJsonSchemastoreOrgAzureDevopsExtensionManifest10Json {
    * Language Culture Name set by the Gallery
    */
   language?: string;
+  /**
+   * How this extension behaves with respect to licensing
+   */
   licensing?: ExtensionLicensing;
   /**
    * Version of the extension manifest format/content. Should be 1.
@@ -88,7 +101,7 @@ export interface HttpsJsonSchemastoreOrgAzureDevopsExtensionManifest10Json {
     license?: Link;
     privacypolicy?: Link;
     support?: Link;
-    [k: string]: Link;
+    [k: string]: Link | undefined;
   };
   /**
    * The identifier of the publisher. This identifier must match the identifier the extension is published under.
@@ -119,7 +132,7 @@ export interface HttpsJsonSchemastoreOrgAzureDevopsExtensionManifest10Json {
   /**
    * Array of images that couldn't be included in your content.
    */
-  screenshots?: Content1[];
+  screenshots?: Content[];
   /**
    * The ServiceInstanceType(Guid) of the VSTS service that must be available to an account in order for the extension to be installed
    */
@@ -130,8 +143,6 @@ export interface HttpsJsonSchemastoreOrgAzureDevopsExtensionManifest10Json {
   tags?: string[];
   /**
    * The products and services supported by your integration or extension.
-   *
-   * @minItems 1
    */
   targets?: [Target, ...Target[]];
   /**
@@ -195,9 +206,7 @@ export interface ContributionConstraint {
   /**
    * Properties that are fed to the contribution filter class
    */
-  properties?: {
-    [k: string]: unknown | undefined;
-  };
+  properties?: unknown;
   /**
    * Constraints can be optionally be applied to one or more of the relationships defined in the contribution. If no relationships are defined then all relationships are associated with the constraint. This means the default behaviour will eliminate the contribution from the tree completely if the constraint is applied.
    */
@@ -207,14 +216,14 @@ export interface ContributionConstraint {
 /**
  * Dictionary of content files that describe your extension to users.
  */
-export interface Content {
-  details?: Content1;
-  [k: string]: Content1;
+export interface AzureDevopsExtensionManifest10Content {
+  details?: Content;
+  [k: string]: Content | undefined;
 }
 /**
  * A content file that describes the extension to users.
  */
-export interface Content1 {
+export interface Content {
   /**
    * The path to the file in the extension.
    */
@@ -272,7 +281,7 @@ export interface ContributionPropertyDescription {
   /**
    * The type of value used for this property
    */
-  type?: 0 | 1 | 128 | 16 | 2 | 256 | 32 | 4 | 512 | 64 | 8;
+  type?: ContributionPropertyType;
   [k: string]: unknown | undefined;
 }
 /**
@@ -298,9 +307,7 @@ export interface Contribution {
   /**
    * Properties/attributes of this contribution
    */
-  properties?: {
-    [k: string]: unknown | undefined;
-  };
+  properties?: unknown;
   /**
    * List of demanded claims in order for the user to see this contribution (like anonymous, public, member...).
    */
@@ -320,82 +327,43 @@ export interface Contribution {
   [k: string]: unknown | undefined;
 }
 /**
- * Collection of endpoints that get called when particular extension events occur
+ * Collection of event callbacks - endpoints called when particular extension events occur.
  */
 export interface ExtensionEventCallbackCollection {
+  /**
+   * Optional.  Defines an endpoint that gets called via a POST request to notify that an extension disable has occurred.
+   */
   postDisable?: ExtensionEventCallback;
-  postEnable?: ExtensionEventCallback1;
-  postInstall?: ExtensionEventCallback2;
-  postUninstall?: ExtensionEventCallback3;
-  postUpdate?: ExtensionEventCallback4;
-  preInstall?: ExtensionEventCallback5;
-  versionCheck?: ExtensionEventCallback6;
+  /**
+   * Optional.  Defines an endpoint that gets called via a POST request to notify that an extension enable has occurred.
+   */
+  postEnable?: ExtensionEventCallback;
+  /**
+   * Optional.  Defines an endpoint that gets called via a POST request to notify that an extension install has completed.
+   */
+  postInstall?: ExtensionEventCallback;
+  /**
+   * Optional.  Defines an endpoint that gets called via a POST request to notify that an extension uninstall has occurred.
+   */
+  postUninstall?: ExtensionEventCallback;
+  /**
+   * Optional.  Defines an endpoint that gets called via a POST request to notify that an extension update has occurred.
+   */
+  postUpdate?: ExtensionEventCallback;
+  /**
+   * Optional.  Defines an endpoint that gets called via a POST request to notify that an extension install is about to occur.  Response indicates whether to proceed or abort.
+   */
+  preInstall?: ExtensionEventCallback;
+  /**
+   * For multi-version extensions, defines an endpoint that gets called via an OPTIONS request to determine the particular version of the extension to be used
+   */
+  versionCheck?: ExtensionEventCallback;
   [k: string]: unknown | undefined;
 }
 /**
- * Optional.  Defines an endpoint that gets called via a POST request to notify that an extension disable has occurred.
+ * Base class for an event callback for an extension
  */
 export interface ExtensionEventCallback {
-  /**
-   * The uri of the endpoint that is hit when an event occurs
-   */
-  uri?: string;
-  [k: string]: unknown | undefined;
-}
-/**
- * Optional.  Defines an endpoint that gets called via a POST request to notify that an extension enable has occurred.
- */
-export interface ExtensionEventCallback1 {
-  /**
-   * The uri of the endpoint that is hit when an event occurs
-   */
-  uri?: string;
-  [k: string]: unknown | undefined;
-}
-/**
- * Optional.  Defines an endpoint that gets called via a POST request to notify that an extension install has completed.
- */
-export interface ExtensionEventCallback2 {
-  /**
-   * The uri of the endpoint that is hit when an event occurs
-   */
-  uri?: string;
-  [k: string]: unknown | undefined;
-}
-/**
- * Optional.  Defines an endpoint that gets called via a POST request to notify that an extension uninstall has occurred.
- */
-export interface ExtensionEventCallback3 {
-  /**
-   * The uri of the endpoint that is hit when an event occurs
-   */
-  uri?: string;
-  [k: string]: unknown | undefined;
-}
-/**
- * Optional.  Defines an endpoint that gets called via a POST request to notify that an extension update has occurred.
- */
-export interface ExtensionEventCallback4 {
-  /**
-   * The uri of the endpoint that is hit when an event occurs
-   */
-  uri?: string;
-  [k: string]: unknown | undefined;
-}
-/**
- * Optional.  Defines an endpoint that gets called via a POST request to notify that an extension install is about to occur.  Response indicates whether to proceed or abort.
- */
-export interface ExtensionEventCallback5 {
-  /**
-   * The uri of the endpoint that is hit when an event occurs
-   */
-  uri?: string;
-  [k: string]: unknown | undefined;
-}
-/**
- * For multi-version extensions, defines an endpoint that gets called via an OPTIONS request to determine the particular version of the extension to be used
- */
-export interface ExtensionEventCallback6 {
   /**
    * The uri of the endpoint that is hit when an event occurs
    */
@@ -430,7 +398,7 @@ export interface File {
   [k: string]: unknown | undefined;
 }
 /**
- * How this extension behaves with respect to licensing
+ * How an extension should handle including contributions based on licensing
  */
 export interface ExtensionLicensing {
   /**
@@ -446,7 +414,7 @@ export interface LicensingOverride {
   /**
    * How the inclusion of this contribution should change based on licensing
    */
-  behavior?: 0 | 1 | 2;
+  behavior?: ContributionLicensingBehaviorType;
   /**
    * Fully qualified contribution id which we want to define licensing behavior for
    */

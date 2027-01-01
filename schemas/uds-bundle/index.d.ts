@@ -1,25 +1,24 @@
 /* eslint-disable */
 
-export interface HttpsWwwSchemastoreOrgUdsBundleJson {
+export interface UdsBundle {
   /**
    * The kind of UDS package
    */
   kind: 'UDSBundle';
+  /**
+   * UDSBundle metadata
+   */
   metadata: UDSMetadata;
+  /**
+   * Generated bundle build data
+   */
   build?: UDSBuildData;
   /**
    * List of Zarf packages
    */
   packages: Package[];
-  /**
-   * This interface was referenced by `HttpsWwwSchemastoreOrgUdsBundleJson`'s JSON-Schema definition
-   * via the `patternProperty` "^x-".
-   */
-  [k: string]: unknown | undefined;
+  [k: `x-${string}`]: unknown | undefined;
 }
-/**
- * UDSBundle metadata
- */
 export interface UDSMetadata {
   /**
    * Name to identify this UDS bundle
@@ -65,15 +64,8 @@ export interface UDSMetadata {
    * Checksum of a checksums.txt file that contains checksums all the layers within the package.
    */
   aggregateChecksum?: string;
-  /**
-   * This interface was referenced by `UDSMetadata`'s JSON-Schema definition
-   * via the `patternProperty` "^x-".
-   */
-  [k: string]: unknown | undefined;
+  [k: `x-${string}`]: unknown | undefined;
 }
-/**
- * Generated bundle build data
- */
 export interface UDSBuildData {
   /**
    * The machine name that created this package
@@ -95,11 +87,7 @@ export interface UDSBuildData {
    * The version of Zarf used to build this package
    */
   version: string;
-  /**
-   * This interface was referenced by `UDSBuildData`'s JSON-Schema definition
-   * via the `patternProperty` "^x-".
-   */
-  [k: string]: unknown | undefined;
+  [k: `x-${string}`]: unknown | undefined;
 }
 export interface Package {
   name: string;
@@ -139,6 +127,9 @@ export interface Package {
    * The public key to use to verify the package. Mutually exclusive with keylessVerification.
    */
   publicKey?: string;
+  /**
+   * Keyless signature verification config. Mutually exclusive with publicKey.
+   */
   keylessVerification?: KeylessVerification;
   /**
    * List of Zarf variables to import from another Zarf package
@@ -152,25 +143,14 @@ export interface Package {
    * Map of Helm chart overrides to set. The format is <component>:
    */
   overrides?: {
-    /**
-     * This interface was referenced by `undefined`'s JSON-Schema definition
-     * via the `patternProperty` ".*".
-     */
     [k: string]:
       | {
           [k: string]: BundleChartOverrides | undefined;
         }
       | undefined;
   };
-  /**
-   * This interface was referenced by `Package`'s JSON-Schema definition
-   * via the `patternProperty` "^x-".
-   */
-  [k: string]: unknown | undefined;
+  [k: `x-${string}`]: unknown | undefined;
 }
-/**
- * Keyless signature verification config. Mutually exclusive with publicKey.
- */
 export interface KeylessVerification {
   /**
    * Required identity claim in the signing certificate.
@@ -200,35 +180,19 @@ export interface KeylessVerification {
    * Verify RFC3161 signed timestamps in the bundle. Use when signing was done with a TSA and Rekor was not used.
    */
   useSignedTimestamps?: boolean;
-  /**
-   * This interface was referenced by `KeylessVerification`'s JSON-Schema definition
-   * via the `patternProperty` "^x-".
-   */
-  [k: string]: unknown | undefined;
+  [k: `x-${string}`]: unknown | undefined;
 }
 export interface BundleVariableImport {
   name: string;
   package: string;
   description?: string;
-  /**
-   * This interface was referenced by `BundleVariableImport`'s JSON-Schema definition
-   * via the `patternProperty` "^x-".
-   */
-  [k: string]: unknown | undefined;
+  [k: `x-${string}`]: unknown | undefined;
 }
 export interface BundleVariableExport {
   name: string;
   description?: string;
-  /**
-   * This interface was referenced by `BundleVariableExport`'s JSON-Schema definition
-   * via the `patternProperty` "^x-".
-   */
-  [k: string]: unknown | undefined;
+  [k: `x-${string}`]: unknown | undefined;
 }
-/**
- * This interface was referenced by `undefined`'s JSON-Schema definition
- * via the `patternProperty` ".*".
- */
 export interface BundleChartOverrides {
   /**
    * List of Helm chart values to set statically
@@ -246,20 +210,12 @@ export interface BundleChartOverrides {
    * List of Helm chart value file  paths to set statically
    */
   valuesFiles?: string[];
-  /**
-   * This interface was referenced by `BundleChartOverrides`'s JSON-Schema definition
-   * via the `patternProperty` "^x-".
-   */
-  [k: string]: unknown | undefined;
+  [k: `x-${string}`]: unknown | undefined;
 }
 export interface BundleChartValue {
   path: string;
   value: unknown;
-  /**
-   * This interface was referenced by `BundleChartValue`'s JSON-Schema definition
-   * via the `patternProperty` "^x-".
-   */
-  [k: string]: unknown | undefined;
+  [k: `x-${string}`]: unknown | undefined;
 }
 export interface BundleChartVariable {
   path: string;
@@ -278,9 +234,5 @@ export interface BundleChartVariable {
    * Where the value is set from
    */
   source?: 'config' | 'env' | 'cli' | 'bundle';
-  /**
-   * This interface was referenced by `BundleChartVariable`'s JSON-Schema definition
-   * via the `patternProperty` "^x-".
-   */
-  [k: string]: unknown | undefined;
+  [k: `x-${string}`]: unknown | undefined;
 }

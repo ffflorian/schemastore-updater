@@ -21,10 +21,8 @@ export interface PnpmWorkspaceSpecification {
    * Delegates settings to other YAML files and to config dependencies. Added in pnpm v12.15.0.
    */
   include?: {
-    /**
-     * This interface was referenced by `undefined`'s JSON-Schema definition
-     * via the `patternProperty` "^\.\.?/.*\.(ya?ml)$".
-     */
+    [k: `../${string}.yaml` | `../${string}.yml` | `./${string}.yaml` | `./${string}.yml`]:
+      IncludedSettings | '*' | undefined;
     [k: string]: IncludedSettings | '*' | undefined;
   };
   /**
@@ -66,14 +64,20 @@ export interface PnpmWorkspaceSpecification {
         };
         /**
          * Controls if and how dependencies are added to the default catalog, when running pnpm add. strict - only allows dependency versions from the catalog; adding a dependency outside the catalog's version range causes an error. prefer - prefers catalog versions, but falls back to direct dependencies if no compatible version is found. manual (default) - does not automatically add dependencies to the catalog. When a file sets both catalog.mode and the top-level catalogMode setting, catalog.mode wins.
+         *
+         * @default "manual"
          */
         mode?: 'strict' | 'prefer' | 'manual';
         /**
          * Chooses where pnpm add saves a dependency: default for the default catalog, or the name of a named catalog under catalogs. The command-line flags --save-catalog and --save-catalog-name take precedence. When a file sets both catalog.defaultSaveTarget and the top-level saveCatalogName setting, catalog.defaultSaveTarget wins.
+         *
+         * @default "default"
          */
         defaultSaveTarget?: string;
         /**
          * ignore (the default) or prune. Pruning removes unused catalog entries during installation and covers the default catalog and all named catalogs in catalogs. When a file sets both catalog.unused and catalogPrune, catalog.unused wins.
+         *
+         * @default "ignore"
          */
         unused?: 'ignore' | 'prune';
       }
@@ -108,6 +112,8 @@ export interface PnpmWorkspaceSpecification {
   };
   /**
    * When true, an install that resolves the whole dependency graph warns about every entry in overrides that matched no dependency. Only overrides declared in pnpm-workspace.yaml are checked; entries added by a config dependency or an updateConfig hook are not. Added in pnpm v12.23.0. Deprecated: pnpm 13 will not read this setting; pnpm v12.28.0 warns when it is set and names what to use instead.
+   *
+   * @default true
    */
   warnUnusedOverrides?: boolean;
   /**
@@ -115,7 +121,7 @@ export interface PnpmWorkspaceSpecification {
    */
   packageExtensions?: {
     /**
-     * This interface was referenced by `undefined`'s JSON-Schema definition
+     * This interface was referenced by `PnpmWorkspaceSpecification`'s JSON-Schema definition
      * via the `patternProperty` "^.+$".
      */
     [k: string]:
@@ -264,6 +270,8 @@ export interface PnpmWorkspaceSpecification {
     | {
         /**
          * How pnpm handles patches that match no installed package. error (the default) fails the install, warn reports it, ignore keeps the patch silently, and prune removes the patch entry and patch file.
+         *
+         * @default "error"
          */
         unused?: 'error' | 'warn' | 'ignore' | 'prune';
         /**
@@ -299,10 +307,14 @@ export interface PnpmWorkspaceSpecification {
     ignoreDeps?: string[];
     /**
      * When true, pnpm update writes a change intent after updating workspace manifests.
+     *
+     * @default false
      */
     changeset?: boolean;
     /**
      * When true, pnpm update and pnpm outdated also check the GitHub Actions referenced by the repository's workflow files.
+     *
+     * @default false
      */
     githubActions?: boolean;
     /**
@@ -328,6 +340,8 @@ export interface PnpmWorkspaceSpecification {
   audit?: {
     /**
      * Only print advisories with severity greater than or equal to this level.
+     *
+     * @default "low"
      */
     level?: 'low' | 'moderate' | 'high' | 'critical';
     /**
@@ -336,6 +350,8 @@ export interface PnpmWorkspaceSpecification {
     ignore?: string[];
     /**
      * When `true`, `pnpm audit --fix` removes the `audit.ignore` entries whose GHSA no longer appears in the audit report, so a list of tolerated advisories doesn't accumulate entries for dependencies that are long gone. Added in: v11.25.0 and v12.0.0.
+     *
+     * @default false
      */
     ignorePrune?: boolean;
   };
@@ -384,6 +400,8 @@ export interface PnpmWorkspaceSpecification {
   ignoredOptionalDependencies?: string[];
   /**
    * When true, pnpm install --force also installs optional dependencies whose os, cpu, or libc do not match the host. When false, --force refetches every package but still skips optional dependencies built for other platforms. pnpm v11 behaved as if this setting were true; prefer supportedArchitectures to install optional dependencies for other platforms on purpose. Added in pnpm v12.7.0.
+   *
+   * @default false
    */
   forceIgnoresPlatform?: boolean;
   executionEnv?: {
@@ -420,35 +438,36 @@ export interface PnpmWorkspaceSpecification {
    * Defines what linker should be used for installing Node packages. Scalar values remain supported. The object form selects a linker with type and groups linker-specific options with it: isolated accepts hoist, hoisted accepts hoistingLimits, and loaded accepts excluded. Configuration sources replace the selected linker; options from a higher-priority object override the same options from lower-priority sources. PNPM_CONFIG_NODE_LINKER and --config.node-linker accept the object as JSON.
    */
   nodeLinker?:
-    | ('isolated' | 'hoisted' | 'pnp' | 'loaded')
-    | (
-        | {
-            type: 'isolated';
-            /**
-             * true selects the defaults: public: [] and private: ['*']. false disables both. An object sets the public and private pattern lists; public patterns take precedence when both match.
-             */
-            hoist?:
-              | boolean
-              | {
-                  public?: string[];
-                  private?: string[];
-                };
-          }
-        | {
-            type: 'hoisted';
-            /**
-             * none hoists as far as possible, workspaces only as far as each workspace package, dependencies only up to each workspace package's direct dependencies.
-             */
-            hoistingLimits?: 'none' | 'workspaces' | 'dependencies';
-          }
-        | {
-            type: 'loaded';
-            /**
-             * With nodeLinker.type: loaded, materialize these package names and their complete dependency trees in the global virtual store. Names match all installed versions and peer contexts. Packages outside these trees load directly from the store. Build approval settings still apply.
-             */
-            excluded?: string[];
-          }
-      );
+    | 'isolated'
+    | 'hoisted'
+    | 'pnp'
+    | 'loaded'
+    | {
+        type: 'isolated';
+        /**
+         * true selects the defaults: public: [] and private: ['*']. false disables both. An object sets the public and private pattern lists; public patterns take precedence when both match.
+         */
+        hoist?:
+          | boolean
+          | {
+              public?: string[];
+              private?: string[];
+            };
+      }
+    | {
+        type: 'hoisted';
+        /**
+         * none hoists as far as possible, workspaces only as far as each workspace package, dependencies only up to each workspace package's direct dependencies.
+         */
+        hoistingLimits?: 'none' | 'workspaces' | 'dependencies';
+      }
+    | {
+        type: 'loaded';
+        /**
+         * With nodeLinker.type: loaded, materialize these package names and their complete dependency trees in the global virtual store. Names match all installed versions and peer contexts. Packages outside these trees load directly from the store. Build approval settings still apply.
+         */
+        excluded?: string[];
+      };
   /**
    * When true, pnpm injects the generated node_modules/.package-map.json into pnpm-managed Node.js script environments by adding Node's --experimental-package-map option to NODE_OPTIONS. see https://pnpm.io/settings/node-modules#nodeexperimentalpackagemap. Deprecated since pnpm v12.13.0: use nodePackageMap.mode instead. true is the same as mode: load and false the same as mode: off; nodePackageMap wins when both are set in the same place. pnpm 13 will not read this setting; pnpm v12.28.0 warns when it is set.
    */
@@ -463,10 +482,14 @@ export interface PnpmWorkspaceSpecification {
   nodePackageMap?: {
     /**
      * off - pnpm writes no package map, and an install removes a map that an earlier install left. write-only - pnpm writes the package map for other tools to read; Node.js does not load it. load - pnpm also adds Node's --experimental-package-map option to NODE_OPTIONS in pnpm-managed Node.js script environments.
+     *
+     * @default "off"
      */
     mode?: 'off' | 'write-only' | 'load';
     /**
      * Controls how node_modules/.package-map.json is generated. standard - only declared dependencies are available through the package map. loose - also maps packages that are reachable through the installed node_modules layout, which can allow undeclared hoisted dependencies to resolve.
+     *
+     * @default "standard"
      */
     type?: 'standard' | 'loose';
   };
@@ -480,6 +503,8 @@ export interface PnpmWorkspaceSpecification {
   enableModulesDir?: boolean;
   /**
    * Controls whether pnpm asks for confirmation before removing and reinstalling a modules directory that is incompatible with the current install settings. Confirmation is disabled in CI. Supported by pnpm v11.
+   *
+   * @default true
    */
   confirmModulesPurge?: boolean;
   /**
@@ -493,7 +518,7 @@ export interface PnpmWorkspaceSpecification {
   /**
    * Determines where the virtual store is located. When set to project, a separate virtual store is created in each project's node_modules/.pnpm. When set to global, a single store is shared by every project on the machine, with each project's node_modules holding only symlinks into it. The value may also be an environment variable placeholder such as ${PNPM_VIRTUAL_STORE_TYPE:-global}. Added in pnpm v11.23.0.
    */
-  virtualStoreType?: ('project' | 'global') | EnvVariable;
+  virtualStoreType?: 'project' | 'global' | (EnvVariable & {});
   /**
    * Controls the way packages are imported from the store (if you want to disable symlinks inside node_modules, then you need to change the nodeLinker setting, not this one).
    */
@@ -524,6 +549,8 @@ export interface PnpmWorkspaceSpecification {
   frozenStore?: boolean;
   /**
    * How the store records which files each package has. sqlite - one index.db database; SQLite's locking only works between processes on one machine, so this format is for a store on a local disk. files - one file per package in the store's index directory, for a store on a network filesystem that several machines use at once, such as a store shared by CI jobs; each entry is written to a temporary file and renamed into place, so concurrent jobs need no locks. The format belongs to the store: once the index directory exists, every pnpm process uses it whatever its own setting says, and the packages recorded in an existing index.db are not carried over when switching. pnpm v11 reads only index.db. Added in pnpm v12.13.0.
+   *
+   * @default "sqlite"
    */
   storeIndexFormat?: 'sqlite' | 'files';
   /**
@@ -542,6 +569,8 @@ export interface PnpmWorkspaceSpecification {
     | {
         /**
          * When set to true, pnpm records autoDedupe, dedupeInjectedDeps, dedupePeerDependents and linkWorkspacePackages in the settings section of pnpm-lock.yaml. A lockfile that records other values than the current settings is outdated: pnpm install resolves it again, and pnpm install --frozen-lockfile fails. Added in pnpm v12.10.0.
+         *
+         * @default false
          */
         includeResolutionSettings?: boolean;
         /**
@@ -550,6 +579,8 @@ export interface PnpmWorkspaceSpecification {
         integrityTarget?: 'tar';
         /**
          * The format pnpm writes pnpm-lock.yaml in. v13 is the experimental JSON-like format planned for pnpm 13: JSON indented with tabs, with a trailing comma after every entry, which is still valid YAML. It has one packages entry per package version in place of the packages and snapshots sections, so updating a peer dependency changes only the lines that record its version. pnpm reads lockfiles in both formats whatever this setting is, but pnpm versions without this setting cannot read a v13 lockfile. Added in pnpm v12.19.0.
+         *
+         * @default "v9"
          */
         format?: 'v9' | 'v13';
       };
@@ -571,6 +602,8 @@ export interface PnpmWorkspaceSpecification {
   lockfileIncludeTarballUrl?: boolean;
   /**
    * Caps the total number of bytes the files of one package may unpack to. Added in pnpm v12.15.0.
+   *
+   * @default 4294967296
    */
   maxTarballUnpackedSize?: number;
   /**
@@ -675,6 +708,8 @@ export interface PnpmWorkspaceSpecification {
   autoInstallPeers?: boolean;
   /**
    * When set to true, pnpm joins conflicting peer dependency ranges with || and installs the highest version that satisfies any of them. For example, if one dependency requires react@^16.0.0 and another requires react@^17.0.0, pnpm installs the highest react@17. Only semver ranges can be joined; conflicting paths, aliases, or tags leave the peer dependency missing, and identical non-semver specifiers are preserved.
+   *
+   * @default false
    */
   autoInstallPeersFromHighestMatch?: boolean;
   /**
@@ -683,10 +718,14 @@ export interface PnpmWorkspaceSpecification {
   dedupePeerDependents?: boolean;
   /**
    * When true, a project gets a missing optional peer dependency only if the project's own dependencies already install a version of it. The workspace root's dependencies also count if resolvePeersFromWorkspaceRoot is true; a version that only another workspace project's dependencies install does not. dedupePeerDependents keeps deduplicating everything else, and this setting has no effect when dedupePeerDependents is false, because optional peers are already resolved only from the project's own dependencies then. Changing this setting changes the lockfile. Added in pnpm v12.19.0.
+   *
+   * @default false
    */
   projectScopedOptionalPeers?: boolean;
   /**
    * When true, every peer dependency of a dependency also makes the matching @types package an optional peer of it: pnpm links the project's @types package (e.g. @types/react for a peer dependency on react) next to every package that peer-depends on the library, as with any optional peer dependency. This lets TypeScript find the types of a peer dependency when the global virtual store is on. A package that already declares the @types package keeps its own declaration, and no @types package nothing in the workspace depends on is installed. Changing this setting changes the lockfile. Added in pnpm v12.12.0.
+   *
+   * @default false
    */
   addMissingPeerTypes?: boolean;
   /**
@@ -703,6 +742,8 @@ export interface PnpmWorkspaceSpecification {
   color?: 'always' | 'auto' | 'never';
   /**
    * Controls whether dependency and download progress lines are printed during installation. When set to false (or --no-progress is passed), progress output is suppressed. Warnings, lifecycle script output, and the dependency summary are still printed. Added in pnpm v12.6.0.
+   *
+   * @default true
    */
   progress?: boolean;
   /**
@@ -797,6 +838,8 @@ export interface PnpmWorkspaceSpecification {
           env?: string[];
           /**
            * true leaves the Node.js major out of the key, for a project whose builds target a runtime other than the Node.js that runs pnpm. The platform and the architecture stay in the key.
+           *
+           * @default false
            */
           excludeNodeVersion?: boolean;
         };
@@ -825,7 +868,7 @@ export interface PnpmWorkspaceSpecification {
   /**
    * This setting allows the checking of the state of dependencies before running scripts.
    */
-  verifyDepsBeforeRun?: ('install' | 'warn' | 'error' | 'prompt') | false;
+  verifyDepsBeforeRun?: 'install' | 'warn' | 'error' | 'prompt' | false;
   /**
    * When strictDepBuilds is enabled, the installation will exit with a non-zero exit code if any dependencies have unreviewed build scripts (aka postinstall scripts).
    */
@@ -880,6 +923,8 @@ export interface PnpmWorkspaceSpecification {
   disallowWorkspaceCycles?: boolean;
   /**
    * Set the maximum number of tasks to run simultaneously. For unlimited concurrency use Infinity. You can set the value to <= 0 and it will use amount of CPU cores of the host minus the absolute value of the provided number as: max(1, (number of cores) - abs(workspaceConcurrency)).
+   *
+   * @default 4
    */
   workspaceConcurrency?: number;
   /**
@@ -902,6 +947,8 @@ export interface PnpmWorkspaceSpecification {
           concurrencyGroup?: string;
           /**
            * Waiting tasks take available slots in order of descending priority, with higher values running first. Ties are broken by arrival order. Added in pnpm v12.6.0.
+           *
+           * @default 0
            */
           priority?: number;
           /**
@@ -941,6 +988,8 @@ export interface PnpmWorkspaceSpecification {
   };
   /**
    * The git ref the affected selection of `pnpm pipeline` resolves its merge base against. Overridden by the `--base <ref>` option.
+   *
+   * @default "origin/main"
    */
   pipelineBase?: string;
   /**
@@ -949,23 +998,33 @@ export interface PnpmWorkspaceSpecification {
   cargo?: {
     /**
      * Whether pnpm install resolves and installs the workspace's Cargo dependencies.
+     *
+     * @default false
      */
     enabled?: boolean;
   };
   /**
    * If true, pnpm will fail if no packages match the filter
+   *
+   * @default false
    */
   failIfNoMatch?: boolean;
   /**
    * Glob patterns of changed files to ignore when filtering for the projects changed since a commit or branch.
+   *
+   * @default []
    */
   changedFilesIgnorePattern?: string[];
   /**
    * Glob patterns of test files. When the changed files of a project all match them, the "changed since" filter leaves out the projects that depend on it.
+   *
+   * @default []
    */
   testPattern?: string[];
   /**
    * When true, `{<dir>}` filter selectors use the legacy behavior: the selector names a directory and matches every project in the subtree below it. By default `{<dir>}` is matched as a glob pattern, so `{packages/*}` selects the projects one level below packages/ and a `**` reaches deeper. Only applies to user-written selectors; the workspace-root selectors pnpm generates are always matched as globs.
+   *
+   * @default false
    */
   legacyDirFiltering?: boolean;
   /**
@@ -978,6 +1037,8 @@ export interface PnpmWorkspaceSpecification {
   savePrefix?: '^' | '~' | '' | '=';
   /**
    * When set to true, pnpm add saves available @types/* packages in devDependencies alongside registry dependencies. Packages that declare bundled TypeScript types are skipped. Added in pnpm v12.6.0.
+   *
+   * @default false
    */
   saveTypes?: boolean;
   /**
@@ -1026,10 +1087,14 @@ export interface PnpmWorkspaceSpecification {
   macosBackup?: {
     /**
      * When true on macOS, newly created node_modules, virtual-store, and similar directories are marked so Time Machine skips them.
+     *
+     * @default false
      */
     excludeModulesDir?: boolean;
     /**
      * When true on macOS, newly created package-store directories are marked so Time Machine skips them.
+     *
+     * @default false
      */
     excludeStoreDir?: boolean;
   };
@@ -1059,6 +1124,8 @@ export interface PnpmWorkspaceSpecification {
   deployAllFiles?: boolean;
   /**
    * When set to true, pnpm install and pnpm add deduplicate compatible dependency versions during installation. If a dependency appears at multiple versions and one version satisfies every range in the workspace, pnpm picks that version for all of them. Frozen installs (--frozen-lockfile) leave the lockfile unchanged; deduplication only runs when the lockfile is being written. Added in pnpm v12.6.0.
+   *
+   * @default false
    */
   autoDedupe?: boolean;
   /**
@@ -1087,6 +1154,8 @@ export interface PnpmWorkspaceSpecification {
   publishBranch?: string;
   /**
    * After uploading a package, wait up to this many milliseconds for the published version and its tarball to become available from the registry. If they are not available in time, the command fails. 0 disables the check. When publishing recursively, pnpm confirms that a package is available before it publishes the packages that depend on it. Added in pnpm v12.7.0.
+   *
+   * @default 0
    */
   publishWaitTimeout?: number;
   /**
@@ -1107,6 +1176,8 @@ export interface PnpmWorkspaceSpecification {
     ignore?: string[];
     /**
      * When false, pnpm change leaves private packages out of the packages it offers, and naming one on the command line fails. A private package can still be bumped as a dependent. Added in pnpm v12.23.0.
+     *
+     * @default true
      */
     includePrivatePackages?: boolean;
     /**
@@ -1254,6 +1325,9 @@ export interface PnpmWorkspaceSpecification {
    * https://pnpm.io/settings#registries
    */
   registries?:
+    /**
+     * Registries keyed by URL, each declaring the routes that reach it and how it serves packages.
+     */
     | {
         /**
          * Declares one registry: the routes that reach it and how it serves packages.
@@ -1283,6 +1357,9 @@ export interface PnpmWorkspaceSpecification {
             }
           | undefined;
       }
+    /**
+     * The older `scope: url` shape. The `default` key sets the main registry (equivalent to the `registry` `.npmrc` setting); each other key routes a scope to a registry URL.
+     */
     | {
         [k: string]: string | undefined;
       };

@@ -14,9 +14,7 @@ export type JSONSchemaForJSONPatchFiles = (
       /**
        * The value to add, replace or test.
        */
-      value: {
-        [k: string]: unknown | undefined;
-      };
+      value: unknown;
     }
   | {
       path: Path;
@@ -32,7 +30,7 @@ export type JSONSchemaForJSONPatchFiles = (
        */
       op: 'move' | 'copy';
       /**
-       * A JSON Pointer path.
+       * A JSON Pointer path pointing to the location to move/copy from.
        */
       from: string;
     }

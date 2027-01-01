@@ -9,22 +9,12 @@ export type JSONSchemaForAzureDeviceUpdateForIoTHubUpdateManifestVersion40 = {
    */
   $schema?: string;
   updateId: UpdateIdentity;
-  manifestVersion: UpdateManifestSchemaVersion;
+  /**
+   * Update manifest schema version
+   */
+  manifestVersion: '4';
   [k: string]: unknown | undefined;
 } & (MiniUpdateManifest | CompleteUpdateManifest);
-/**
- * Entity who is creating or directly responsible for the update. It can be a company name.
- */
-export type UpdateProvider = string;
-/**
- * Identifier for a class of update. It can be a device class or model name.
- */
-export type UpdateName = string;
-/**
- * Two to four part dot separated numerical version numbers. Each part must be a number between 0 and 2147483647 and leading zeroes will be dropped.
- */
-export type UpdateVersion = string;
-export type UpdateManifestSchemaVersion = '4';
 /**
  * Server generated file identifier to be used for retrieving file metadata and download URL.
  */
@@ -32,24 +22,28 @@ export type UpdateFileId = string;
 /**
  * Update payload file, e.g. binary, firmware, script, etc. Must be unique within update.
  */
-export type UpdateFile = BasicUpdateFileInformation | undefined;
+export type UpdateFile = BasicUpdateFileInformation & {
+  /**
+   * Optional related files metadata used together with DownloadHandler metadata to download payload file.
+   */
+  relatedFiles?:
+    | []
+    | [BasicUpdateFileInformation]
+    | [BasicUpdateFileInformation, BasicUpdateFileInformation]
+    | [BasicUpdateFileInformation, BasicUpdateFileInformation, BasicUpdateFileInformation]
+    | [BasicUpdateFileInformation, BasicUpdateFileInformation, BasicUpdateFileInformation, BasicUpdateFileInformation];
+  /**
+   * Optional download handler for utilizing related files to download payload file.
+   */
+  downloadHandler?: FileDownloadHandler;
+  [k: string]: unknown | undefined;
+};
 /**
  * Update payload file name.
  */
 export type UpdateFileName = string;
 /**
- * File size in number of bytes.
- */
-export type FileSize = number;
-/**
- * Base64-encoded file hash value using SHA-256 algorithm.
- */
-export type SHA256HashValue = string;
-/**
  * List of device property sets this update is compatible with.
- *
- * @minItems 1
- * @maxItems 10
  */
 export type UpdateCompatibility =
   | [UpdateCompatibilityInfo]
@@ -113,80 +107,61 @@ export type UpdateCompatibility =
       UpdateCompatibilityInfo,
       UpdateCompatibilityInfo
     ];
-/**
- * @minItems 1
- * @maxItems 10
- */
 export type InstallationSteps =
-  | [InlineInstallationStep | ReferenceInstallationStep]
-  | [InlineInstallationStep | ReferenceInstallationStep, InlineInstallationStep | ReferenceInstallationStep]
+  | [InstallationStepsItem]
+  | [InstallationStepsItem, InstallationStepsItem]
+  | [InstallationStepsItem, InstallationStepsItem, InstallationStepsItem]
+  | [InstallationStepsItem, InstallationStepsItem, InstallationStepsItem, InstallationStepsItem]
+  | [InstallationStepsItem, InstallationStepsItem, InstallationStepsItem, InstallationStepsItem, InstallationStepsItem]
   | [
-      InlineInstallationStep | ReferenceInstallationStep,
-      InlineInstallationStep | ReferenceInstallationStep,
-      InlineInstallationStep | ReferenceInstallationStep
+      InstallationStepsItem,
+      InstallationStepsItem,
+      InstallationStepsItem,
+      InstallationStepsItem,
+      InstallationStepsItem,
+      InstallationStepsItem
     ]
   | [
-      InlineInstallationStep | ReferenceInstallationStep,
-      InlineInstallationStep | ReferenceInstallationStep,
-      InlineInstallationStep | ReferenceInstallationStep,
-      InlineInstallationStep | ReferenceInstallationStep
+      InstallationStepsItem,
+      InstallationStepsItem,
+      InstallationStepsItem,
+      InstallationStepsItem,
+      InstallationStepsItem,
+      InstallationStepsItem,
+      InstallationStepsItem
     ]
   | [
-      InlineInstallationStep | ReferenceInstallationStep,
-      InlineInstallationStep | ReferenceInstallationStep,
-      InlineInstallationStep | ReferenceInstallationStep,
-      InlineInstallationStep | ReferenceInstallationStep,
-      InlineInstallationStep | ReferenceInstallationStep
+      InstallationStepsItem,
+      InstallationStepsItem,
+      InstallationStepsItem,
+      InstallationStepsItem,
+      InstallationStepsItem,
+      InstallationStepsItem,
+      InstallationStepsItem,
+      InstallationStepsItem
     ]
   | [
-      InlineInstallationStep | ReferenceInstallationStep,
-      InlineInstallationStep | ReferenceInstallationStep,
-      InlineInstallationStep | ReferenceInstallationStep,
-      InlineInstallationStep | ReferenceInstallationStep,
-      InlineInstallationStep | ReferenceInstallationStep,
-      InlineInstallationStep | ReferenceInstallationStep
+      InstallationStepsItem,
+      InstallationStepsItem,
+      InstallationStepsItem,
+      InstallationStepsItem,
+      InstallationStepsItem,
+      InstallationStepsItem,
+      InstallationStepsItem,
+      InstallationStepsItem,
+      InstallationStepsItem
     ]
   | [
-      InlineInstallationStep | ReferenceInstallationStep,
-      InlineInstallationStep | ReferenceInstallationStep,
-      InlineInstallationStep | ReferenceInstallationStep,
-      InlineInstallationStep | ReferenceInstallationStep,
-      InlineInstallationStep | ReferenceInstallationStep,
-      InlineInstallationStep | ReferenceInstallationStep,
-      InlineInstallationStep | ReferenceInstallationStep
-    ]
-  | [
-      InlineInstallationStep | ReferenceInstallationStep,
-      InlineInstallationStep | ReferenceInstallationStep,
-      InlineInstallationStep | ReferenceInstallationStep,
-      InlineInstallationStep | ReferenceInstallationStep,
-      InlineInstallationStep | ReferenceInstallationStep,
-      InlineInstallationStep | ReferenceInstallationStep,
-      InlineInstallationStep | ReferenceInstallationStep,
-      InlineInstallationStep | ReferenceInstallationStep
-    ]
-  | [
-      InlineInstallationStep | ReferenceInstallationStep,
-      InlineInstallationStep | ReferenceInstallationStep,
-      InlineInstallationStep | ReferenceInstallationStep,
-      InlineInstallationStep | ReferenceInstallationStep,
-      InlineInstallationStep | ReferenceInstallationStep,
-      InlineInstallationStep | ReferenceInstallationStep,
-      InlineInstallationStep | ReferenceInstallationStep,
-      InlineInstallationStep | ReferenceInstallationStep,
-      InlineInstallationStep | ReferenceInstallationStep
-    ]
-  | [
-      InlineInstallationStep | ReferenceInstallationStep,
-      InlineInstallationStep | ReferenceInstallationStep,
-      InlineInstallationStep | ReferenceInstallationStep,
-      InlineInstallationStep | ReferenceInstallationStep,
-      InlineInstallationStep | ReferenceInstallationStep,
-      InlineInstallationStep | ReferenceInstallationStep,
-      InlineInstallationStep | ReferenceInstallationStep,
-      InlineInstallationStep | ReferenceInstallationStep,
-      InlineInstallationStep | ReferenceInstallationStep,
-      InlineInstallationStep | ReferenceInstallationStep
+      InstallationStepsItem,
+      InstallationStepsItem,
+      InstallationStepsItem,
+      InstallationStepsItem,
+      InstallationStepsItem,
+      InstallationStepsItem,
+      InstallationStepsItem,
+      InstallationStepsItem,
+      InstallationStepsItem,
+      InstallationStepsItem
     ];
 /**
  * Instruction step type that performs code execution.
@@ -198,9 +173,6 @@ export type InlineStepType = 'inline';
 export type StepHandler = string;
 /**
  * 'fileId' of update files that agent will pass to handler.
- *
- * @minItems 1
- * @maxItems 10
  */
 export type StepUpdateFiles =
   | [UpdateFileId]
@@ -238,18 +210,29 @@ export type StepUpdateFiles =
  * Instruction step type that installs another update.
  */
 export type ReferenceStepType = 'reference';
-/**
- * Date & time update was created in ISO 8601 format.
- */
-export type CreatedDateTime = string;
 
 /**
  * Unique update identifier.
  */
 export interface UpdateIdentity {
-  provider: UpdateProvider;
-  name: UpdateName;
-  version: UpdateVersion;
+  /**
+   * Update provider
+   *
+   * Entity who is creating or directly responsible for the update. It can be a company name.
+   */
+  provider: string;
+  /**
+   * Update name
+   *
+   * Identifier for a class of update. It can be a device class or model name.
+   */
+  name: string;
+  /**
+   * Update version
+   *
+   * Two to four part dot separated numerical version numbers. Each part must be a number between 0 and 2147483647 and leading zeroes will be dropped.
+   */
+  version: string;
 }
 /**
  * Manifest containing metadata of the detached, downloadable, complete update manifest.
@@ -270,7 +253,12 @@ export interface UpdateManifestFile {
  */
 export interface BasicUpdateFileInformation {
   filename: UpdateFileName;
-  sizeInBytes: FileSize;
+  /**
+   * File size
+   *
+   * File size in number of bytes.
+   */
+  sizeInBytes: number;
   hashes: FileHashes;
   /**
    * Optional file properties (not consumed by service but pass-through to device).
@@ -284,8 +272,28 @@ export interface BasicUpdateFileInformation {
  * Base64-encoded file hashes with algorithm name as key. At least SHA-256 algorithm must be specified, and additional algorithm may be specified if supported by agent.
  */
 export interface FileHashes {
-  sha256: SHA256HashValue;
-  [k: string]: string | undefined;
+  /**
+   * SHA-256 hash value
+   *
+   * Base64-encoded file hash value using SHA-256 algorithm.
+   */
+  sha256: string;
+  [k: string]:
+    | string
+    | {
+        [k: string]: unknown | undefined;
+      }
+    | undefined;
+}
+/**
+ * Download handler for utilizing related files to download payload file.
+ */
+export interface FileDownloadHandler {
+  /**
+   * Download handler identifier.
+   */
+  id: string;
+  [k: string]: unknown | undefined;
 }
 /**
  * Full update manifest containing metadata of the update being deployed.
@@ -294,14 +302,22 @@ export interface CompleteUpdateManifest {
   compatibility: UpdateCompatibility;
   instructions: InstallationInstructions;
   files: UpdateFiles;
-  createdDateTime: CreatedDateTime;
+  /**
+   * Date & time update was created in ISO 8601 format.
+   */
+  createdDateTime: string;
   [k: string]: unknown | undefined;
 }
 /**
  * Properties of a device this update is compatible with.
  */
 export interface UpdateCompatibilityInfo {
-  [k: string]: string | undefined;
+  [k: string]:
+    | string
+    | {
+        [k: string]: unknown | undefined;
+      }
+    | undefined;
 }
 export interface InstallationInstructions {
   steps: InstallationSteps;
@@ -335,3 +351,13 @@ export interface ReferenceInstallationStep {
 export interface UpdateFiles {
   [k: string]: UpdateFile | undefined;
 }
+
+export type InstallationStepsItem =
+  | (InlineInstallationStep & {
+      detachedManifestFileId?: never;
+    })
+  | (ReferenceInstallationStep & {
+      files?: never;
+      handler?: never;
+      handlerProperties?: never;
+    });

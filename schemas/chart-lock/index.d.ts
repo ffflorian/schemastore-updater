@@ -25,6 +25,6 @@ export interface HelmChartLock {
     /**
      * The repository URL or alias
      */
-    repository: string;
+    repository: (string & {}) | '';
   }[];
 }

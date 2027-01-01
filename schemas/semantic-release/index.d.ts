@@ -25,6 +25,8 @@ export interface SemanticReleaseSchema {
   repositoryUrl?: string;
   /**
    * The Git tag format used by semantic-release to identify releases. The tag name is generated with Lodash template and will be compiled with the version variable.
+   *
+   * @default "v${version}"
    */
   tagFormat?: string;
   /**
@@ -50,6 +52,8 @@ export interface SemanticReleaseSchema {
   dryRun?: boolean;
   /**
    * Set to false to skip Continuous Integration environment verifications. This allows for making releases from a local machine
+   *
+   * @default true
    */
   ci?: boolean;
   /**

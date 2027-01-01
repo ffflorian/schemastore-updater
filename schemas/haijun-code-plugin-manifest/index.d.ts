@@ -67,6 +67,9 @@ export interface HaijunCodePluginManifest {
   )[];
   hooks?:
     | string
+    /**
+     * Additional hooks (in addition to those in hooks/hooks.json, if it exists)
+     */
     | {
         [k: string]:
           | {
@@ -260,6 +263,9 @@ export interface HaijunCodePluginManifest {
       }
     | (
         | string
+        /**
+         * Additional hooks (in addition to those in hooks/hooks.json, if it exists)
+         */
         | {
             [k: string]:
               | {
@@ -455,6 +461,9 @@ export interface HaijunCodePluginManifest {
   commands?:
     | string
     | string[]
+    /**
+     * Object mapping of command names to their metadata and source files. Command name becomes the slash command name (e.g., "about" → "/plugin:about")
+     */
     | {
         [k: string]:
           | {
@@ -550,11 +559,17 @@ export interface HaijunCodePluginManifest {
   }[];
   mcpServers?:
     | string
+    /**
+     * MCP server configurations keyed by server name
+     */
     | {
         [k: string]:
           | {
               type?: 'stdio';
               command: string;
+              /**
+               * @default []
+               */
               args?: string[];
               env?: {
                 [k: string]: string | undefined;
@@ -608,11 +623,17 @@ export interface HaijunCodePluginManifest {
       }
     | (
         | string
+        /**
+         * Inline MCP server configurations
+         */
         | {
             [k: string]:
               | {
                   type?: 'stdio';
                   command: string;
+                  /**
+                   * @default []
+                   */
                   args?: string[];
                   env?: {
                     [k: string]: string | undefined;
@@ -667,6 +688,9 @@ export interface HaijunCodePluginManifest {
       )[];
   lspServers?:
     | string
+    /**
+     * LSP server configurations keyed by server name
+     */
     | {
         [k: string]:
           | {
@@ -686,6 +710,8 @@ export interface HaijunCodePluginManifest {
               };
               /**
                * Communication transport mechanism
+               *
+               * @default "stdio"
                */
               transport?: 'stdio' | 'socket';
               /**
@@ -697,15 +723,11 @@ export interface HaijunCodePluginManifest {
               /**
                * Initialization options passed to the server during initialization
                */
-              initializationOptions?: {
-                [k: string]: unknown | undefined;
-              };
+              initializationOptions?: unknown;
               /**
                * Settings passed to the server via workspace/didChangeConfiguration
                */
-              settings?: {
-                [k: string]: unknown | undefined;
-              };
+              settings?: unknown;
               /**
                * Workspace folder path to use for the server
                */
@@ -731,6 +753,9 @@ export interface HaijunCodePluginManifest {
       }
     | (
         | string
+        /**
+         * Inline LSP server configurations
+         */
         | {
             [k: string]:
               | {
@@ -750,6 +775,8 @@ export interface HaijunCodePluginManifest {
                   };
                   /**
                    * Communication transport mechanism
+                   *
+                   * @default "stdio"
                    */
                   transport?: 'stdio' | 'socket';
                   /**
@@ -761,15 +788,11 @@ export interface HaijunCodePluginManifest {
                   /**
                    * Initialization options passed to the server during initialization
                    */
-                  initializationOptions?: {
-                    [k: string]: unknown | undefined;
-                  };
+                  initializationOptions?: unknown;
                   /**
                    * Settings passed to the server via workspace/didChangeConfiguration
                    */
-                  settings?: {
-                    [k: string]: unknown | undefined;
-                  };
+                  settings?: unknown;
                   /**
                    * Workspace folder path to use for the server
                    */
@@ -814,8 +837,10 @@ export interface HaijunCodePluginManifest {
         description: string;
         /**
          * Arm trigger. "always" arms at session start and on plugin reload. "on-track-invoke:<track>" arms the first time that track is dispatched (via Track tool or slash command).
+         *
+         * @default "always"
          */
-        when?: 'always' | string;
+        when?: 'always' | (string & {});
       }[];
   /**
    * Settings to merge into the user settings while this plugin is enabled. Only the documented allowlisted keys are applied.

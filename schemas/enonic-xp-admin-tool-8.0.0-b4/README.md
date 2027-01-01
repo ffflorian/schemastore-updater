@@ -10,5 +10,5 @@ Files were exported from https://github.com/ffflorian/schemastore-updater/tree/m
 
 ## Additional Details
 
-* Last updated: Mon, May 25, 2026, 06:29:33 GMT
+* Last updated: Fri, Jan 1, 2027, 11:08:54 GMT
 * Dependencies: none

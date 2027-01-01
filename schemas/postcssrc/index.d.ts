@@ -8,7 +8,7 @@ export type ConfigPlugin =
   | string
   | null;
 
-export interface HttpsJsonSchemastoreOrgPostcssrcJson {
+export interface Postcssrc {
   $schema?: string;
   /**
    * A special syntax parser (for example, SCSS).
@@ -25,7 +25,7 @@ export interface HttpsJsonSchemastoreOrgPostcssrcJson {
   /**
    * Source map options.
    */
-  map?: boolean | ('absolute' | 'inline' | 'sourcesContent') | SourceMapOptions;
+  map?: boolean | 'absolute' | 'inline' | 'sourcesContent' | SourceMapOptions;
   /**
    * The input file name (most runners set it automatically).
    */
@@ -36,6 +36,9 @@ export interface HttpsJsonSchemastoreOrgPostcssrcJson {
   to?: string;
   plugins?:
     | ConfigPlugin[]
+    /**
+     * An object of options.
+     */
     | {
         [k: string]: ConfigPlugin | undefined;
       };

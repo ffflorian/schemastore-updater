@@ -11,7 +11,7 @@ export type LocalizedTextDef =
  * YAML descriptor for Enonic XP Universal and Harmonized APIs.
  * https://developer.enonic.com/docs/code/stable/apis
  */
-export interface HttpsJsonSchemastoreOrgEnonicXpApi800Json {
+export interface EnonicXpApi800 {
   kind: 'API';
   allow?: string[];
   title?: LocalizedTextDef;
@@ -21,9 +21,5 @@ export interface HttpsJsonSchemastoreOrgEnonicXpApi800Json {
   config?: GenericValueDef;
 }
 export interface GenericValueDef {
-  [k: string]:
-    | {
-        [k: string]: unknown | undefined;
-      }
-    | undefined;
+  [k: string]: unknown | undefined;
 }

@@ -1,20 +1,85 @@
 /* eslint-disable */
 
-export type JSONSchemaForWebApplicationManifestFiles = JSONSchemaForWebApplicationManifestFiles1 &
+export type JSONSchemaForWebApplicationManifestFiles = WebManifestJSONSchemaForWebApplicationManifestFiles &
   JSONSchemaForWebApplicationManifestFilesWithAppInformationExtensions &
   JSONSchemaForWebApplicationManifestFilesWithWebShareTargetAndWebShareTargetLevel2Extensions;
+/**
+ * A localized value is either a plain string or an object that carries the localized string together with an optional language tag and text direction.
+ */
+export type LocalizedValue =
+  | string
+  | {
+      /**
+       * The localized string.
+       */
+      value: string;
+      /**
+       * The language tag of the localized value.
+       */
+      lang?: string;
+      /**
+       * The base direction of the localized value.
+       */
+      dir?: 'ltr' | 'rtl' | 'auto';
+      [k: string]: unknown | undefined;
+    };
+/**
+ * Describes how the application receives share data.
+ */
+export type ShareTarget = (
+  | {
+      enctype?: 'application/x-www-form-urlencoded' | 'APPLICATION/X-WWW-FORM-URLENCODED';
+    }
+  | {
+      enctype: 'multipart/form-data' | 'MULTIPART/FORM-DATA';
+      /**
+       * The HTTP request method for the web share target.
+       */
+      method: 'GET' | 'POST' | 'get' | 'post';
+    }
+) & {
+  /**
+   * The URL for the web share target.
+   */
+  action: string;
+  /**
+   * The HTTP request method for the web share target.
+   *
+   * @default "GET"
+   */
+  method?: 'GET' | 'POST' | 'get' | 'post';
+  /**
+   * This member specifies the encoding in the share request.
+   *
+   * @default "application/x-www-form-urlencoded"
+   */
+  enctype?:
+    | 'application/x-www-form-urlencoded'
+    | 'multipart/form-data'
+    | 'APPLICATION/X-WWW-FORM-URLENCODED'
+    | 'MULTIPART/FORM-DATA';
+  /**
+   * Specifies what data gets shared in the request.
+   */
+  params: ShareTargetParams;
+  [k: string]: unknown | undefined;
+};
 
-export interface JSONSchemaForWebApplicationManifestFiles1 {
+export interface WebManifestJSONSchemaForWebApplicationManifestFiles {
   /**
    * The background_color member describes the expected background color of the web application.
    */
   background_color?: string;
   /**
    * The base direction of the manifest.
+   *
+   * @default "auto"
    */
   dir?: 'ltr' | 'rtl' | 'auto';
   /**
    * The item represents the developer's preferred display mode for the web application.
+   *
+   * @default "browser"
    */
   display?: 'fullscreen' | 'standalone' | 'minimal-ui' | 'browser';
   /**
@@ -33,13 +98,37 @@ export interface JSONSchemaForWebApplicationManifestFiles1 {
    * The orientation member is a string that serves as the default orientation for all  top-level browsing contexts of the web application.
    */
   orientation?:
+    /**
+     * Displays the web app in any orientation allowed by the device's operating system or user settings. It allows the app to rotate freely to match the orientation of the device when it is rotated.
+     */
     | 'any'
+    /**
+     * Displays the web app in the orientation considered most natural for the device, as determined by the browser, operating system, user settings, or the screen itself. It corresponds to how the device is most commonly held or used: On devices typically held vertically, such as mobile phones, natural is usually portrait-primary.  On devices typically used horizontally, such as computer monitors and tablets, natural is usually landscape-primary.  When the device is rotated, the app may or may not rotate so as to match the device's natural orientation; this behavior may vary depending on the specific device, browser implementation, and user settings.
+     */
     | 'natural'
+    /**
+     * Displays the web app with width greater than height. It allows the app to switch between landscape-primary and landscape-secondary orientations when the device is rotated.
+     */
     | 'landscape'
+    /**
+     * Displays the web app with height greater than width. It allows the app to switch between portrait-primary and portrait-secondary orientations when the device is rotated.
+     */
     | 'portrait'
+    /**
+     * Displays the web app in portrait mode, typically with the device held upright. This is usually the default app orientation on devices that are naturally portrait. Depending on the device and browser implementation, the app will typically maintain this orientation even when the device is rotated.
+     */
     | 'portrait-primary'
+    /**
+     * Displays the web app in inverted portrait mode, which is portrait-primary rotated 180 degrees. Depending on the device and browser implementation, the app will typically maintain this orientation even when the device is rotated.
+     */
     | 'portrait-secondary'
+    /**
+     * Displays the web app in landscape mode, typically with the device held in its standard horizontal position. This is usually the default app orientation on devices that are naturally landscape. Depending on the device and browser implementation, the app will typically maintain this orientation even when the device is rotated.
+     */
     | 'landscape-primary'
+    /**
+     * Displays the web app in inverted landscape mode, which is landscape-primary rotated 180 degrees. Depending on the device and browser implementation, the app will typically maintain this orientation even when the device is rotated.
+     */
     | 'landscape-secondary';
   /**
    * Boolean value that is used as a hint for the user agent to say that related applications should be preferred over the web application.
@@ -91,57 +180,13 @@ export interface JSONSchemaForWebApplicationManifestFiles1 {
    * A language map that provides localized overrides of the name member. Each key is a language tag and each value is the localized name for that language.
    */
   name_localized?: {
-    /**
-     * A localized value is either a plain string or an object that carries the localized string together with an optional language tag and text direction.
-     */
-    [k: string]:
-      | (
-          | string
-          | {
-              /**
-               * The localized string.
-               */
-              value: string;
-              /**
-               * The language tag of the localized value.
-               */
-              lang?: string;
-              /**
-               * The base direction of the localized value.
-               */
-              dir?: 'ltr' | 'rtl' | 'auto';
-              [k: string]: unknown | undefined;
-            }
-        )
-      | undefined;
+    [k: string]: LocalizedValue | undefined;
   };
   /**
    * A language map that provides localized overrides of the short_name member. Each key is a language tag and each value is the localized short name for that language.
    */
   short_name_localized?: {
-    /**
-     * A localized value is either a plain string or an object that carries the localized string together with an optional language tag and text direction.
-     */
-    [k: string]:
-      | (
-          | string
-          | {
-              /**
-               * The localized string.
-               */
-              value: string;
-              /**
-               * The language tag of the localized value.
-               */
-              lang?: string;
-              /**
-               * The base direction of the localized value.
-               */
-              dir?: 'ltr' | 'rtl' | 'auto';
-              [k: string]: unknown | undefined;
-            }
-        )
-      | undefined;
+    [k: string]: LocalizedValue | undefined;
   };
   /**
    * A language map that provides localized overrides of the icons member. Each key is a language tag and each value is the localized array of icon objects for that language.
@@ -155,7 +200,7 @@ export interface ManifestImageResource {
   /**
    * The sizes member is a string consisting of an unordered set of unique space-separated tokens which are ASCII case-insensitive that represents the dimensions of an image for visual media.
    */
-  sizes?: string | 'any';
+  sizes?: (string & {}) | 'any';
   /**
    * The src member of an image is a URL from which a user agent can fetch the icon's data.
    */
@@ -164,6 +209,9 @@ export interface ManifestImageResource {
    * The type member of an image is a hint as to the media type of the image.
    */
   type?: string;
+  /**
+   * @default "any"
+   */
   purpose?:
     | 'monochrome'
     | 'maskable'
@@ -255,30 +303,10 @@ export interface JSONSchemaForWebApplicationManifestFilesWithAppInformationExten
   [k: string]: unknown | undefined;
 }
 export interface JSONSchemaForWebApplicationManifestFilesWithWebShareTargetAndWebShareTargetLevel2Extensions {
+  /**
+   * Declares the application to be a web share target, and describes how it receives share data.
+   */
   share_target?: ShareTarget;
-  [k: string]: unknown | undefined;
-}
-/**
- * Declares the application to be a web share target, and describes how it receives share data.
- */
-export interface ShareTarget {
-  /**
-   * The URL for the web share target.
-   */
-  action: string;
-  /**
-   * The HTTP request method for the web share target.
-   */
-  method?: 'GET' | 'POST' | 'get' | 'post';
-  /**
-   * This member specifies the encoding in the share request.
-   */
-  enctype?:
-    | 'application/x-www-form-urlencoded'
-    | 'multipart/form-data'
-    | 'APPLICATION/X-WWW-FORM-URLENCODED'
-    | 'MULTIPART/FORM-DATA';
-  params: ShareTargetParams;
   [k: string]: unknown | undefined;
 }
 /**

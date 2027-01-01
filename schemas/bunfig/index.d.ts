@@ -7,11 +7,11 @@ export type LintRuleSetting = LintSeverity | [unknown, ...unknown[]];
 /**
  * `"off"`, `"warn"`, `"error"`, or the matching number
  */
-export type LintSeverity = ('off' | 'warn' | 'error') | (0 | 1 | 2);
+export type LintSeverity = 'off' | 'warn' | 'error' | 0 | 1 | 2;
 /**
  * A global is `"readonly"`, `"writable"`, or `"off"`. As in ESLint, `true` means writable and `false` readonly
  */
-export type LintGlobal = ('readonly' | 'writable' | 'off') | boolean;
+export type LintGlobal = 'readonly' | 'writable' | 'off' | boolean;
 export type LintFixType = 'directive' | 'problem' | 'suggestion' | 'layout';
 
 /**
@@ -48,6 +48,8 @@ export interface BunConfiguration {
   /**
    * Enable `smol` mode. This reduces memory usage at the cost of performance
    * https://bun.sh/docs/runtime/bunfig#smol
+   *
+   * @default false
    */
   smol?: boolean;
   /**
@@ -118,6 +120,8 @@ export interface BunConfiguration {
   /**
    * The `telemetry` field permit to enable/disable the analytics records. Bun records bundle timings (so we can answer with data, "is Bun getting faster?") and feature usage (e.g., "are people actually using macros?"). The request body size is about 60 bytes, so it's not a lot of data. By default the telemetry is enabled.
    * https://bun.sh/docs/runtime/bunfig#telemetry
+   *
+   * @default true
    */
   telemetry?: boolean;
   /**
@@ -141,6 +145,8 @@ export interface BunConfiguration {
     /**
      * Set the default depth for `console.log()` object inspection. Default `2`
      * https://bun.sh/docs/runtime/bunfig#console-depth
+     *
+     * @default 2
      */
     depth?: number;
   };
@@ -152,6 +158,8 @@ export interface BunConfiguration {
     /**
      * The default port for `Bun.serve` to listen on. Default `3000`. Can also be set via the `BUN_PORT` or `PORT` environment variables, or the `--port` flag.
      * https://bun.com/docs/runtime/bunfig#serve-port
+     *
+     * @default 3000
      */
     port?: number;
     /**
@@ -168,20 +176,12 @@ export interface BunConfiguration {
        * Select how Bun emits sourcemaps for static routes.
        * https://bun.com/docs/bundler/fullstack#sourcemaps
        */
-      sourcemap?: boolean | ('none' | 'linked' | 'inline' | 'external');
+      sourcemap?: boolean | 'none' | 'linked' | 'inline' | 'external';
       /**
        * Select which environment variables Bun inlines into static routes. Use `inline` for all variables, `disable` for none, or a prefix with `*` for matching variables.
        * https://bun.com/docs/bundler/fullstack#inline-environment-variables
        */
-      env?:
-        | boolean
-        | ((
-            | ('inline' | 'disable')
-            | {
-                [k: string]: unknown | undefined;
-              }
-          ) &
-            string);
+      env?: boolean | ('inline' | 'disable' | (string & {}));
       [k: string]: unknown | undefined;
     };
   };
@@ -197,15 +197,21 @@ export interface BunConfiguration {
     root?: string;
     /**
      * The DOM environment for test files. A file's @vitest-environment comment overrides this setting.
+     *
+     * @default "node"
      */
     environment?: 'happy-dom' | 'jsdom' | 'node';
     /**
      * Which module provides the test globals. With bun, files importing vitest use vitest globals and other files use bun:test. With vitest, every file uses vitest globals.
+     *
+     * @default "bun"
      */
     globals?: 'bun' | 'vitest';
     /**
      * Compile components and hooks with Bun's built-in React Compiler. Experimental. `true` compiles every JavaScript and TypeScript file except test files, preload scripts and `node_modules`. A folder, a glob pattern or an array of them compiles only the files in them. A table with `include` and `exclude` compiles the files that `include` matches and `exclude` doesn't. Default `false`. Equivalent to the `--react-compiler` flag
      * https://bun.com/docs/runtime/bunfig#test-reactcompiler
+     *
+     * @default false
      */
     reactCompiler?:
       | boolean
@@ -234,11 +240,15 @@ export interface BunConfiguration {
     /**
      * Same as the top-level `smol` field, but only applies to `bun test`
      * https://bun.sh/docs/runtime/bunfig#test-smol
+     *
+     * @default false
      */
     smol?: boolean;
     /**
      * Enables coverage reporting. Default `false`. Use `--coverage` to override
      * https://bun.sh/docs/runtime/bunfig#test-coverage
+     *
+     * @default false
      */
     coverage?: boolean;
     /**
@@ -272,26 +282,36 @@ export interface BunConfiguration {
     /**
      * Whether to skip test files when computing coverage statistics. Default false
      * https://bun.sh/docs/runtime/bunfig#test-coverageskiptestfiles
+     *
+     * @default false
      */
     coverageSkipTestFiles?: boolean;
     /**
      * Whether to report coverage against transpiled output instead of remapping line numbers through sourcemaps back to the original source. Default `false`. Primarily useful for debugging.
      * https://bun.com/docs/runtime/bunfig#test-coverageignoresourcemaps
+     *
+     * @default false
      */
     coverageIgnoreSourcemaps?: boolean;
     /**
      * Select console or LCOV coverage reports. Use one reporter name or an array of names.
      * https://bun.com/docs/test/code-coverage#coverage-reporters
+     *
+     * @default ["text"]
      */
-    coverageReporter?: ('text' | 'lcov') | ('text' | 'lcov')[];
+    coverageReporter?: 'text' | 'lcov' | ('text' | 'lcov')[];
     /**
      * Set path where coverage reports will be saved. Please notice, that it works only for persistent `coverageReporter` like `lcov`
      * https://bun.sh/docs/runtime/bunfig#test-coveragedir
+     *
+     * @default "coverage"
      */
     coverageDir?: string;
     /**
      * Run tests in random order. Default `false`
      * https://bun.sh/docs/runtime/bunfig#test-randomize
+     *
+     * @default false
      */
     randomize?: boolean;
     /**
@@ -302,11 +322,15 @@ export interface BunConfiguration {
     /**
      * Re-run each test file a specified number of times. Default `0` (run once).
      * https://bun.sh/docs/runtime/bunfig#test-reruneach
+     *
+     * @default 0
      */
     rerunEach?: number;
     /**
      * Default retry count for all tests. Failed tests will be retried up to this many times. Default `0` (no retries).
      * https://bun.sh/docs/runtime/bunfig#test-retry
+     *
+     * @default 0
      */
     retry?: number;
     /**
@@ -317,21 +341,29 @@ export interface BunConfiguration {
     /**
      * Call `vi.resetAllMocks()` before each test. Default `false`
      * https://bun.com/docs/runtime/bunfig#test-clearmocks
+     *
+     * @default false
      */
     mockReset?: boolean;
     /**
      * Call `vi.restoreAllMocks()` before each test. Default `false`
      * https://bun.com/docs/runtime/bunfig#test-clearmocks
+     *
+     * @default false
      */
     restoreMocks?: boolean;
     /**
      * Call `vi.unstubAllEnvs()` before each test. Default `false`
      * https://bun.com/docs/runtime/bunfig#test-clearmocks
+     *
+     * @default false
      */
     unstubEnvs?: boolean;
     /**
      * Call `vi.unstubAllGlobals()` before each test. Default `false`
      * https://bun.com/docs/runtime/bunfig#test-clearmocks
+     *
+     * @default false
      */
     unstubGlobals?: boolean;
     /**
@@ -342,6 +374,8 @@ export interface BunConfiguration {
     /**
      * When enabled, only failed tests are displayed in the output. Default `false`
      * https://bun.sh/docs/runtime/bunfig#test-onlyfailures
+     *
+     * @default false
      */
     onlyFailures?: boolean;
     /**
@@ -352,6 +386,8 @@ export interface BunConfiguration {
       /**
        * Enable the dots reporter. Default `false`
        * https://bun.sh/docs/runtime/bunfig#test-reporter-dots
+       *
+       * @default false
        */
       dots?: boolean;
       /**
@@ -362,12 +398,16 @@ export interface BunConfiguration {
       /**
        * How the JUnit report represents `describe` blocks. `"nested"` gives each block its own `<testsuite>` inside its file's `<testsuite>`. `"flat"` gives each file one `<testsuite>` and prefixes each test's name with the names of its blocks. Equivalent to the `--reporter-junit-suites` flag
        * https://bun.com/docs/runtime/bunfig#test-reporter-junitsuites
+       *
+       * @default "nested"
        */
       junitSuites?: 'nested' | 'flat';
     };
     /**
      * Set the default timeout in milliseconds for all tests. This can be overridden by individual tests. Default `5000`
      * https://bun.com/docs/test/configuration#default-timeout
+     *
+     * @default 5000
      */
     timeout?: number;
   };
@@ -400,37 +440,37 @@ export interface BunConfiguration {
      */
     categories?: {
       /**
-       * `"off"`, `"warn"`, `"error"`, or the matching number
+       * Code that is wrong or useless
        */
-      correctness?: ('off' | 'warn' | 'error') | (0 | 1 | 2);
+      correctness?: LintSeverity;
       /**
-       * `"off"`, `"warn"`, `"error"`, or the matching number
+       * Code that is probably wrong or useless
        */
-      suspicious?: ('off' | 'warn' | 'error') | (0 | 1 | 2);
+      suspicious?: LintSeverity;
       /**
-       * `"off"`, `"warn"`, `"error"`, or the matching number
+       * Strict checks, with some false positives
        */
-      pedantic?: ('off' | 'warn' | 'error') | (0 | 1 | 2);
+      pedantic?: LintSeverity;
       /**
-       * `"off"`, `"warn"`, `"error"`, or the matching number
+       * Code that could run faster
        */
-      perf?: ('off' | 'warn' | 'error') | (0 | 1 | 2);
+      perf?: LintSeverity;
       /**
-       * `"off"`, `"warn"`, `"error"`, or the matching number
+       * Code that could be more idiomatic
        */
-      style?: ('off' | 'warn' | 'error') | (0 | 1 | 2);
+      style?: LintSeverity;
       /**
-       * `"off"`, `"warn"`, `"error"`, or the matching number
+       * Language features and patterns you want to ban
        */
-      restriction?: ('off' | 'warn' | 'error') | (0 | 1 | 2);
+      restriction?: LintSeverity;
       /**
-       * `"off"`, `"warn"`, `"error"`, or the matching number
+       * New rules that are still changing
        */
-      nursery?: ('off' | 'warn' | 'error') | (0 | 1 | 2);
+      nursery?: LintSeverity;
       /**
-       * `"off"`, `"warn"`, `"error"`, or the matching number
+       * Every category at once
        */
-      all?: ('off' | 'warn' | 'error') | (0 | 1 | 2);
+      all?: LintSeverity;
     };
     /**
      * Use different rules for some files. Later overrides win over earlier ones, and all of them win over `[lint.rules]`
@@ -459,11 +499,15 @@ export interface BunConfiguration {
     /**
      * Turn on typescript-eslint's recommended type-aware rules, such as `@typescript-eslint/no-floating-promises`. `false` skips every type-aware rule. Equivalent to the `--type-aware` and `--no-type-aware` flags
      * https://bun.com/docs/runtime/bunfig#lint-typeaware
+     *
+     * @default false
      */
     typeAware?: boolean;
     /**
      * Also report type errors, like `bun check`. Equivalent to the `--type-check` flag
      * https://bun.com/docs/runtime/bunfig#lint-typecheck
+     *
+     * @default false
      */
     typeCheck?: boolean;
     /**
@@ -532,9 +576,10 @@ export interface BunConfiguration {
      */
     reportUnusedDisableDirectives?: boolean | LintSeverity;
     /**
-     * `"off"`, `"warn"`, `"error"`, or the matching number
+     * Report config comments that change nothing, with this severity. Equivalent to the `--report-unused-inline-configs` flag
+     * https://bun.com/docs/runtime/bunfig#all-keys
      */
-    reportUnusedInlineConfigs?: ('off' | 'warn' | 'error') | (0 | 1 | 2);
+    reportUnusedInlineConfigs?: LintSeverity;
     /**
      * Only apply fixes from rules of these types. Equivalent to the `--fix-type` flag
      * https://bun.com/docs/runtime/bunfig#all-keys
@@ -631,101 +676,141 @@ export interface BunConfiguration {
     /**
      * Wrap lines at this column. Default `80`
      * https://bun.com/docs/runtime/bunfig#style-options
+     *
+     * @default 80
      */
     printWidth?: number;
     /**
      * Spaces per indentation level. Default `2`
      * https://bun.com/docs/runtime/bunfig#style-options
+     *
+     * @default 2
      */
     tabWidth?: number;
     /**
      * Indent with tabs
      * https://bun.com/docs/runtime/bunfig#style-options
+     *
+     * @default false
      */
     useTabs?: boolean;
     /**
      * Print semicolons
      * https://bun.com/docs/runtime/bunfig#style-options
+     *
+     * @default true
      */
     semi?: boolean;
     /**
      * Use single quotes
      * https://bun.com/docs/runtime/bunfig#style-options
+     *
+     * @default false
      */
     singleQuote?: boolean;
     /**
      * Use single quotes in JSX
      * https://bun.com/docs/runtime/bunfig#style-options
+     *
+     * @default false
      */
     jsxSingleQuote?: boolean;
     /**
      * Quote object keys
      * https://bun.com/docs/runtime/bunfig#style-options
+     *
+     * @default "as-needed"
      */
     quoteProps?: 'as-needed' | 'consistent' | 'preserve';
     /**
      * Print trailing commas
      * https://bun.com/docs/runtime/bunfig#style-options
+     *
+     * @default "all"
      */
     trailingComma?: 'all' | 'es5' | 'none';
     /**
      * Print spaces between brackets in object literals: `{ a }` or `{a}`
      * https://bun.com/docs/runtime/bunfig#style-options
+     *
+     * @default true
      */
     bracketSpacing?: boolean;
     /**
      * Put the `>` of a multi-line element at the end of the last line
      * https://bun.com/docs/runtime/bunfig#style-options
+     *
+     * @default false
      */
     bracketSameLine?: boolean;
     /**
      * `(x) => x` or, with `"avoid"`, `x => x`
      * https://bun.com/docs/runtime/bunfig#style-options
+     *
+     * @default "always"
      */
     arrowParens?: 'always' | 'avoid';
     /**
      * `"collapse"` puts an object on one line whenever it fits
      * https://bun.com/docs/runtime/bunfig#style-options
+     *
+     * @default "preserve"
      */
     objectWrap?: 'preserve' | 'collapse';
     /**
      * One attribute per line in HTML, Vue, and JSX
      * https://bun.com/docs/runtime/bunfig#style-options
+     *
+     * @default false
      */
     singleAttributePerLine?: boolean;
     /**
      * Wrap Markdown text
      * https://bun.com/docs/runtime/bunfig#style-options
+     *
+     * @default "preserve"
      */
     proseWrap?: 'always' | 'never' | 'preserve';
     /**
      * Line endings
      * https://bun.com/docs/runtime/bunfig#style-options
+     *
+     * @default "lf"
      */
     endOfLine?: 'lf' | 'crlf' | 'cr' | 'auto';
     /**
      * How whitespace in HTML is treated
      * https://bun.com/docs/runtime/bunfig#style-options
+     *
+     * @default "css"
      */
     htmlWhitespaceSensitivity?: 'css' | 'strict' | 'ignore';
     /**
      * Indent the code in `<script>` and `<style>` of Vue files
      * https://bun.com/docs/runtime/bunfig#style-options
+     *
+     * @default false
      */
     vueIndentScriptAndStyle?: boolean;
     /**
      * `"off"` leaves embedded code alone, like CSS in a template literal
      * https://bun.com/docs/runtime/bunfig#style-options
+     *
+     * @default "auto"
      */
     embeddedLanguageFormatting?: 'auto' | 'off';
     /**
      * Prettier's new style for nested ternaries
      * https://bun.com/docs/runtime/bunfig#style-options
+     *
+     * @default false
      */
     experimentalTernaries?: boolean;
     /**
      * `"start"` puts a binary operator at the start of the next line
      * https://bun.com/docs/runtime/bunfig#style-options
+     *
+     * @default "end"
      */
     experimentalOperatorPosition?: 'end' | 'start';
     /**
@@ -746,11 +831,15 @@ export interface BunConfiguration {
     /**
      * End files with a newline. Default `true`. Equivalent to the `--no-insert-final-newline` flag
      * https://bun.com/docs/runtime/bunfig#every-other-flag
+     *
+     * @default true
      */
     insertFinalNewline?: boolean;
     /**
      * Sort, group, and merge imports. Use a table to change the groups. Default `false`
      * https://bun.com/docs/runtime/bunfig#format-sortimports
+     *
+     * @default false
      */
     sortImports?:
       | boolean
@@ -761,40 +850,58 @@ export interface BunConfiguration {
           groups?: (string | string[])[];
           /**
            * Your own groups
+           *
+           * @default []
            */
           customGroups?: unknown[];
           /**
            * The prefixes that count as `internal`
+           *
+           * @default ["~/","@/","#"]
            */
           internalPattern?: string[];
           /**
            * A blank line between groups
+           *
+           * @default true
            */
           newlinesBetween?: boolean;
           /**
            * The sort order
+           *
+           * @default "asc"
            */
           order?: 'asc' | 'desc';
           /**
            * `a` and `A` sort together
+           *
+           * @default true
            */
           ignoreCase?: boolean;
           /**
            * Also move side-effect imports, like `import "./setup"`
+           *
+           * @default false
            */
           sortSideEffects?: boolean;
           /**
            * Sort the imports before and after a comment line separately
+           *
+           * @default false
            */
           partitionByComment?: boolean;
           /**
            * Sort the imports before and after a blank line separately. Needs `newlinesBetween = false`
+           *
+           * @default false
            */
           partitionByNewline?: boolean;
         };
     /**
      * Sort Tailwind CSS classes with the project's `tailwindcss`, version 3 or 4. Default `false`
      * https://bun.com/docs/runtime/bunfig#format-sorttailwindcss
+     *
+     * @default false
      */
     sortTailwindcss?:
       | boolean
@@ -809,6 +916,8 @@ export interface BunConfiguration {
           config?: string;
           /**
            * Sort the strings passed to these functions. Replaces the default list
+           *
+           * @default ["clsx","cn","cva","cx","classNames","classnames","twMerge","twJoin","tv"]
            */
           functions?: string[];
           /**
@@ -827,6 +936,8 @@ export interface BunConfiguration {
     /**
      * Sort the keys of `package.json`. Default `false`
      * https://bun.com/docs/runtime/bunfig#format-sortpackagejson
+     *
+     * @default false
      */
     sortPackageJson?:
       | boolean
@@ -839,52 +950,76 @@ export interface BunConfiguration {
     /**
      * Format JSDoc comments. Default `false`
      * https://bun.com/docs/runtime/bunfig#format-jsdoc
+     *
+     * @default false
      */
     jsdoc?:
       | boolean
       | {
           /**
            * Start descriptions with a capital letter
+           *
+           * @default true
            */
           capitalizeDescriptions?: boolean;
           /**
            * End descriptions with a period
+           *
+           * @default false
            */
           descriptionWithDot?: boolean;
           /**
            * Put `@description` before the description
+           *
+           * @default false
            */
           descriptionTag?: boolean;
           /**
            * Add the default value of an optional `@param` to its description
+           *
+           * @default true
            */
           addDefaultToDescription?: boolean;
           /**
            * Put a short comment on one line
+           *
+           * @default "singleLine"
            */
           commentLineStrategy?: 'singleLine' | 'multiline' | 'keep';
           /**
            * A blank line between different tags
+           *
+           * @default false
            */
           separateTagGroups?: boolean;
           /**
            * A blank line between `@param` and `@returns`
+           *
+           * @default false
            */
           separateReturnsFromParam?: boolean;
           /**
            * `{ number }` instead of `{number}`
+           *
+           * @default false
            */
           bracketSpacing?: boolean;
           /**
            * Turn indented code into a fenced code block
+           *
+           * @default false
            */
           preferCodeFences?: boolean;
           /**
            * `"balance"` makes wrapped lines about the same length
+           *
+           * @default "greedy"
            */
           lineWrappingStyle?: 'greedy' | 'balance';
           /**
            * Keep the indentation of an `@example` that doesn't parse
+           *
+           * @default false
            */
           keepUnparsableExampleIndent?: boolean;
         };
@@ -897,14 +1032,20 @@ export interface BunConfiguration {
       | {
           /**
            * The order of `<svelte:options>`, the scripts, the markup, and the styles. `"none"` keeps it
+           *
+           * @default "options-scripts-markup-styles"
            */
           sortOrder?: string;
           /**
            * Print `a={a}` as `{a}`
+           *
+           * @default true
            */
           allowShorthand?: boolean;
           /**
            * Indent the code in `<script>` and `<style>`
+           *
+           * @default true
            */
           indentScriptAndStyle?: boolean;
         };
@@ -933,101 +1074,141 @@ export interface BunConfiguration {
         /**
          * Wrap lines at this column. Default `80`
          * https://bun.com/docs/runtime/bunfig#style-options
+         *
+         * @default 80
          */
         printWidth?: number;
         /**
          * Spaces per indentation level. Default `2`
          * https://bun.com/docs/runtime/bunfig#style-options
+         *
+         * @default 2
          */
         tabWidth?: number;
         /**
          * Indent with tabs
          * https://bun.com/docs/runtime/bunfig#style-options
+         *
+         * @default false
          */
         useTabs?: boolean;
         /**
          * Print semicolons
          * https://bun.com/docs/runtime/bunfig#style-options
+         *
+         * @default true
          */
         semi?: boolean;
         /**
          * Use single quotes
          * https://bun.com/docs/runtime/bunfig#style-options
+         *
+         * @default false
          */
         singleQuote?: boolean;
         /**
          * Use single quotes in JSX
          * https://bun.com/docs/runtime/bunfig#style-options
+         *
+         * @default false
          */
         jsxSingleQuote?: boolean;
         /**
          * Quote object keys
          * https://bun.com/docs/runtime/bunfig#style-options
+         *
+         * @default "as-needed"
          */
         quoteProps?: 'as-needed' | 'consistent' | 'preserve';
         /**
          * Print trailing commas
          * https://bun.com/docs/runtime/bunfig#style-options
+         *
+         * @default "all"
          */
         trailingComma?: 'all' | 'es5' | 'none';
         /**
          * Print spaces between brackets in object literals: `{ a }` or `{a}`
          * https://bun.com/docs/runtime/bunfig#style-options
+         *
+         * @default true
          */
         bracketSpacing?: boolean;
         /**
          * Put the `>` of a multi-line element at the end of the last line
          * https://bun.com/docs/runtime/bunfig#style-options
+         *
+         * @default false
          */
         bracketSameLine?: boolean;
         /**
          * `(x) => x` or, with `"avoid"`, `x => x`
          * https://bun.com/docs/runtime/bunfig#style-options
+         *
+         * @default "always"
          */
         arrowParens?: 'always' | 'avoid';
         /**
          * `"collapse"` puts an object on one line whenever it fits
          * https://bun.com/docs/runtime/bunfig#style-options
+         *
+         * @default "preserve"
          */
         objectWrap?: 'preserve' | 'collapse';
         /**
          * One attribute per line in HTML, Vue, and JSX
          * https://bun.com/docs/runtime/bunfig#style-options
+         *
+         * @default false
          */
         singleAttributePerLine?: boolean;
         /**
          * Wrap Markdown text
          * https://bun.com/docs/runtime/bunfig#style-options
+         *
+         * @default "preserve"
          */
         proseWrap?: 'always' | 'never' | 'preserve';
         /**
          * Line endings
          * https://bun.com/docs/runtime/bunfig#style-options
+         *
+         * @default "lf"
          */
         endOfLine?: 'lf' | 'crlf' | 'cr' | 'auto';
         /**
          * How whitespace in HTML is treated
          * https://bun.com/docs/runtime/bunfig#style-options
+         *
+         * @default "css"
          */
         htmlWhitespaceSensitivity?: 'css' | 'strict' | 'ignore';
         /**
          * Indent the code in `<script>` and `<style>` of Vue files
          * https://bun.com/docs/runtime/bunfig#style-options
+         *
+         * @default false
          */
         vueIndentScriptAndStyle?: boolean;
         /**
          * `"off"` leaves embedded code alone, like CSS in a template literal
          * https://bun.com/docs/runtime/bunfig#style-options
+         *
+         * @default "auto"
          */
         embeddedLanguageFormatting?: 'auto' | 'off';
         /**
          * Prettier's new style for nested ternaries
          * https://bun.com/docs/runtime/bunfig#style-options
+         *
+         * @default false
          */
         experimentalTernaries?: boolean;
         /**
          * `"start"` puts a binary operator at the start of the next line
          * https://bun.com/docs/runtime/bunfig#style-options
+         *
+         * @default "end"
          */
         experimentalOperatorPosition?: 'end' | 'start';
         /**
@@ -1048,11 +1229,15 @@ export interface BunConfiguration {
         /**
          * End files with a newline. Default `true`. Equivalent to the `--no-insert-final-newline` flag
          * https://bun.com/docs/runtime/bunfig#every-other-flag
+         *
+         * @default true
          */
         insertFinalNewline?: boolean;
         /**
          * Sort, group, and merge imports. Use a table to change the groups. Default `false`
          * https://bun.com/docs/runtime/bunfig#format-sortimports
+         *
+         * @default false
          */
         sortImports?:
           | boolean
@@ -1063,40 +1248,58 @@ export interface BunConfiguration {
               groups?: (string | string[])[];
               /**
                * Your own groups
+               *
+               * @default []
                */
               customGroups?: unknown[];
               /**
                * The prefixes that count as `internal`
+               *
+               * @default ["~/","@/","#"]
                */
               internalPattern?: string[];
               /**
                * A blank line between groups
+               *
+               * @default true
                */
               newlinesBetween?: boolean;
               /**
                * The sort order
+               *
+               * @default "asc"
                */
               order?: 'asc' | 'desc';
               /**
                * `a` and `A` sort together
+               *
+               * @default true
                */
               ignoreCase?: boolean;
               /**
                * Also move side-effect imports, like `import "./setup"`
+               *
+               * @default false
                */
               sortSideEffects?: boolean;
               /**
                * Sort the imports before and after a comment line separately
+               *
+               * @default false
                */
               partitionByComment?: boolean;
               /**
                * Sort the imports before and after a blank line separately. Needs `newlinesBetween = false`
+               *
+               * @default false
                */
               partitionByNewline?: boolean;
             };
         /**
          * Sort Tailwind CSS classes with the project's `tailwindcss`, version 3 or 4. Default `false`
          * https://bun.com/docs/runtime/bunfig#format-sorttailwindcss
+         *
+         * @default false
          */
         sortTailwindcss?:
           | boolean
@@ -1111,6 +1314,8 @@ export interface BunConfiguration {
               config?: string;
               /**
                * Sort the strings passed to these functions. Replaces the default list
+               *
+               * @default ["clsx","cn","cva","cx","classNames","classnames","twMerge","twJoin","tv"]
                */
               functions?: string[];
               /**
@@ -1129,6 +1334,8 @@ export interface BunConfiguration {
         /**
          * Sort the keys of `package.json`. Default `false`
          * https://bun.com/docs/runtime/bunfig#format-sortpackagejson
+         *
+         * @default false
          */
         sortPackageJson?:
           | boolean
@@ -1141,52 +1348,76 @@ export interface BunConfiguration {
         /**
          * Format JSDoc comments. Default `false`
          * https://bun.com/docs/runtime/bunfig#format-jsdoc
+         *
+         * @default false
          */
         jsdoc?:
           | boolean
           | {
               /**
                * Start descriptions with a capital letter
+               *
+               * @default true
                */
               capitalizeDescriptions?: boolean;
               /**
                * End descriptions with a period
+               *
+               * @default false
                */
               descriptionWithDot?: boolean;
               /**
                * Put `@description` before the description
+               *
+               * @default false
                */
               descriptionTag?: boolean;
               /**
                * Add the default value of an optional `@param` to its description
+               *
+               * @default true
                */
               addDefaultToDescription?: boolean;
               /**
                * Put a short comment on one line
+               *
+               * @default "singleLine"
                */
               commentLineStrategy?: 'singleLine' | 'multiline' | 'keep';
               /**
                * A blank line between different tags
+               *
+               * @default false
                */
               separateTagGroups?: boolean;
               /**
                * A blank line between `@param` and `@returns`
+               *
+               * @default false
                */
               separateReturnsFromParam?: boolean;
               /**
                * `{ number }` instead of `{number}`
+               *
+               * @default false
                */
               bracketSpacing?: boolean;
               /**
                * Turn indented code into a fenced code block
+               *
+               * @default false
                */
               preferCodeFences?: boolean;
               /**
                * `"balance"` makes wrapped lines about the same length
+               *
+               * @default "greedy"
                */
               lineWrappingStyle?: 'greedy' | 'balance';
               /**
                * Keep the indentation of an `@example` that doesn't parse
+               *
+               * @default false
                */
               keepUnparsableExampleIndent?: boolean;
             };
@@ -1199,14 +1430,20 @@ export interface BunConfiguration {
           | {
               /**
                * The order of `<svelte:options>`, the scripts, the markup, and the styles. `"none"` keeps it
+               *
+               * @default "options-scripts-markup-styles"
                */
               sortOrder?: string;
               /**
                * Print `a={a}` as `{a}`
+               *
+               * @default true
                */
               allowShorthand?: boolean;
               /**
                * Indent the code in `<script>` and `<style>`
+               *
+               * @default true
                */
               indentScriptAndStyle?: boolean;
             };
@@ -1224,11 +1461,15 @@ export interface BunConfiguration {
     /**
      * Read `.editorconfig`. Default `true`. Equivalent to the `--no-editorconfig` flag
      * https://bun.com/docs/runtime/bunfig#every-other-flag
+     *
+     * @default true
      */
     editorconfig?: boolean;
     /**
      * Whether the command line or the config file wins. Equivalent to the `--config-precedence` flag
      * https://bun.com/docs/runtime/bunfig#every-other-flag
+     *
+     * @default "cli-override"
      */
     configPrecedence?: 'cli-override' | 'file-override' | 'prefer-file';
     /**
@@ -1254,6 +1495,8 @@ export interface BunConfiguration {
     /**
      * Set to `false` to not fail when an argument matches no file. Equivalent to the `--no-error-on-unmatched-pattern` flag
      * https://bun.com/docs/runtime/bunfig#every-other-flag
+     *
+     * @default true
      */
     errorOnUnmatchedPattern?: boolean;
     /**
@@ -1269,6 +1512,8 @@ export interface BunConfiguration {
     /**
      * Equivalent to the `--log-level` flag
      * https://bun.com/docs/runtime/bunfig#every-other-flag
+     *
+     * @default "log"
      */
     logLevel?: 'silent' | 'error' | 'warn' | 'log' | 'debug';
     /**
@@ -1285,16 +1530,22 @@ export interface BunConfiguration {
     /**
      * Whether to install optional dependencies. Default `true`
      * https://bun.sh/docs/runtime/bunfig#install-optional
+     *
+     * @default true
      */
     optional?: boolean;
     /**
      * Whether to install development dependencies. Default `true`
      * https://bun.sh/docs/runtime/bunfig#install-dev
+     *
+     * @default true
      */
     dev?: boolean;
     /**
      * Whether to install peer dependencies. Default `true`
      * https://bun.sh/docs/runtime/bunfig#install-peer
+     *
+     * @default true
      */
     peer?: boolean;
     /**
@@ -1302,6 +1553,8 @@ export interface BunConfiguration {
      *
      * In production mode, `"devDependencies"` are not installed. You can use `--production` in the CLI to override this setting
      * https://bun.sh/docs/runtime/bunfig#install-production
+     *
+     * @default false
      */
     production?: boolean;
     /**
@@ -1309,6 +1562,8 @@ export interface BunConfiguration {
      *
      * By default Bun uses caret ranges; if the `latest` version of a package is `2.4.1`, the version range in your `package.json` will be `^2.4.1`. This indicates that any version from `2.4.1` up to (but not including) `3.0.0` is acceptable
      * https://bun.sh/docs/runtime/bunfig#install-exact
+     *
+     * @default false
      */
     exact?: boolean;
     /**
@@ -1316,6 +1571,8 @@ export interface BunConfiguration {
      *
      * When `true`, Bun will not run any `preinstall` / `install` / `postinstall` / `prepare` scripts — both for your project and for packages in `trustedDependencies`.
      * https://bun.com/docs/runtime/bunfig#install-ignorescripts
+     *
+     * @default false
      */
     ignoreScripts?: boolean;
     /**
@@ -1327,13 +1584,17 @@ export interface BunConfiguration {
      * If false, generate a binary `bun.lockb` instead of a text-based `bun.lock` file when running `bun install` and no lockfile is present
      * Default `true` (since Bun v1.2)
      * https://bun.sh/docs/runtime/bunfig#install-savetextlockfile
+     *
+     * @default true
      */
     saveTextLockfile?: boolean;
     /**
      * Set auto-install behavior. The default `"auto"` installs dependencies when `node_modules` is absent. Bun also accepts a boolean.
      * https://bun.com/docs/runtime/bunfig#install-auto
+     *
+     * @default "auto"
      */
-    auto?: boolean | ('auto' | 'force' | 'disable' | 'fallback');
+    auto?: boolean | 'auto' | 'force' | 'disable' | 'fallback';
     /**
      * Configure how Bun resolves package versions against the npm registry when running scripts. Default `"online"`.
      *
@@ -1341,36 +1602,50 @@ export interface BunConfiguration {
      * - `"offline"` — Skip staleness checks and resolve packages from the local cache. Equivalent to `--prefer-offline`.
      * - `"latest"` — Always check npm for the latest matching versions. Equivalent to `--prefer-latest`.
      * https://bun.com/docs/runtime/bunfig#install-prefer
+     *
+     * @default "online"
      */
     prefer?: 'online' | 'offline' | 'latest';
     /**
      * Use only packages and metadata in the local cache. Fail if an item is missing. Default `false`.
      * https://bun.com/docs/runtime/bunfig#install-offline
+     *
+     * @default false
      */
     offline?: boolean;
     /**
      * When true, `bun install` will not update `bun.lock`. Default `false`. If `package.json` and the existing `bun.lock` are not in agreement, this will error
      * https://bun.sh/docs/runtime/bunfig#install-frozenlockfile
+     *
+     * @default false
      */
     frozenLockfile?: boolean;
     /**
      * Whether `bun install` will actually install dependencies. Default `false`. When true, it's equivalent to setting `--dry-run` on all `bun install` commands
      * https://bun.sh/docs/runtime/bunfig#install-dryrun
+     *
+     * @default false
      */
     dryRun?: boolean;
     /**
      * To configure the directory where Bun puts globally installed packages
      * https://bun.sh/docs/runtime/bunfig#install-globaldir
+     *
+     * @default "~/.bun/install/global"
      */
     globalDir?: string;
     /**
      * To configure the directory where Bun installs globally installed binaries and CLIs
      * https://bun.sh/docs/runtime/bunfig#install-globalbindir
+     *
+     * @default "~/.bun/bin"
      */
     globalBinDir?: string;
     /**
      * The default registry is `https://registry.npmjs.org/`. This can be globally configured in `bunfig.toml`
      * https://bun.sh/docs/runtime/bunfig#install-registry
+     *
+     * @default "https://registry.npmjs.org/"
      */
     registry?:
       | string
@@ -1399,6 +1674,8 @@ export interface BunConfiguration {
     /**
      * Whether to link workspace packages from the monorepo root to their respective `node_modules` directories. Default `true`
      * https://bun.sh/docs/runtime/bunfig#install-linkworkspacepackages
+     *
+     * @default true
      */
     linkWorkspacePackages?: boolean;
     /**
@@ -1457,6 +1734,8 @@ export interface BunConfiguration {
           /**
            * The directory to use for the cache
            * https://bun.sh/docs/runtime/bunfig#install-cache
+           *
+           * @default "~/.bun/install/cache"
            */
           dir?: string;
           /**
@@ -1464,11 +1743,15 @@ export interface BunConfiguration {
            *
            * Bun may still write to `node_modules/.cache`
            * https://bun.sh/docs/runtime/bunfig#install-cache
+           *
+           * @default false
            */
           disable?: boolean;
           /**
            * When true, always resolve the latest versions from the registry
            * https://bun.sh/docs/runtime/bunfig#install-cache
+           *
+           * @default false
            */
           disableManifest?: boolean;
         };
@@ -1480,6 +1763,8 @@ export interface BunConfiguration {
       /**
        * Whether to generate a lockfile on `bun install`. Default `true`
        * https://bun.sh/docs/runtime/bunfig#install-lockfile
+       *
+       * @default true
        */
       save?: boolean;
       /**
@@ -1496,21 +1781,29 @@ export interface BunConfiguration {
     /**
      * When using the `"isolated"` linker, share package installations across projects in a global virtual store at `<cache>/links/` and link `node_modules/.bun/<pkg>@<ver>` into it instead of materializing each package into the project. Default `false`. Can also be set with the `BUN_INSTALL_GLOBAL_STORE` environment variable.
      * https://bun.com/docs/runtime/bunfig#install-globalstore
+     *
+     * @default false
      */
     globalStore?: boolean;
     /**
      * When using the `"isolated"` linker, packages matching these glob patterns are hoisted to the root `node_modules` directory so they can be resolved by any package in the project. Default `[]`. Similar to pnpm's `public-hoist-pattern`.
      * https://bun.com/docs/runtime/bunfig#install-publichoistpattern
+     *
+     * @default []
      */
     publicHoistPattern?: string[];
     /**
      * When using the `"isolated"` linker, Bun links matching packages into the fallback directory (`node_modules/.bun/node_modules`). By default, Bun links all packages, equivalent to `["*"]`.
      * https://bun.com/docs/runtime/bunfig#install-hoistpattern
+     *
+     * @default ["*"]
      */
     hoistPattern?: string[];
     /**
      * Create a fallback directory for packages in isolated installs. Default `true`. Set to `false` to prevent undeclared packages from resolving through this directory.
      * https://bun.com/docs/runtime/bunfig#install-hoist
+     *
+     * @default true
      */
     hoist?: boolean;
     /**
@@ -1557,16 +1850,22 @@ export interface BunConfiguration {
      * This means that if you have a script that runs `node`, it will actually run `bun` instead, without needing to change your script. This works recursively, so if your script runs another script that runs `node`, it will also run `bun` instead. This applies to shebangs as well, so if you have a script with a shebang that points to `node`, it will actually run `bun` instead.
      * By default, this is enabled if `node` is not already in your `$PATH`
      * https://bun.sh/docs/runtime/bunfig#run-bun-auto-alias-node-to-bun
+     *
+     * @default false
      */
     bun?: boolean;
     /**
      * When `true`, suppresses the output of the command being run by `bun run` or `bun`
      * https://bun.sh/docs/runtime/bunfig#run-silent-suppress-reporting-the-command-being-run
+     *
+     * @default false
      */
     silent?: boolean;
     /**
      * The number of lines of script output shown per script when using `--filter`. Default `10`. Set to `0` to show all lines. Equivalent to the `--elide-lines` flag.
      * https://bun.com/docs/runtime/bunfig#run-elide-lines-truncate-filtered-output
+     *
+     * @default 10
      */
     'elide-lines'?: number;
     /**
@@ -1574,6 +1873,8 @@ export interface BunConfiguration {
      *
      * Linux and macOS only (no-op on Windows and other platforms). Equivalent to the `--no-orphans` CLI flag or the `BUN_FEATURE_FLAG_NO_ORPHANS=1` environment variable.
      * https://bun.com/docs/runtime/bunfig#run-noorphans-don-t-leave-orphan-processes-behind
+     *
+     * @default false
      */
     noOrphans?: boolean;
   };

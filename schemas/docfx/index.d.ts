@@ -88,6 +88,8 @@ export interface MetadataConfigItem {
   output?: string;
   /**
    * Defines the output file format.
+   *
+   * @default "mref"
    */
   outputFormat?: 'mref' | 'markdown' | 'apiPage';
   references?: FileMappingReferences;
@@ -115,10 +117,14 @@ export interface MetadataConfigItem {
   useCompatibilityFileName?: boolean;
   /**
    * Include private or internal APIs.
+   *
+   * @default false
    */
   includePrivateMembers?: boolean;
   /**
    * Include explicit interface implementations.
+   *
+   * @default false
    */
   includeExplicitInterfaceImplementations?: boolean;
   /**
@@ -141,30 +147,44 @@ export interface MetadataConfigItem {
   codeSourceBasePath?: string;
   /**
    * Do not run `dotnet restore` before building the projects.
+   *
+   * @default false
    */
   noRestore?: boolean;
   /**
    * Defines how categories in TOC are organized. Used by the `apiPage` and `markdown` output formats.
+   *
+   * @default "flattened"
    */
   categoryLayout?: 'flattened' | 'nested' | 'none';
   /**
    * Defines how namespaces in TOC are organized.
+   *
+   * @default "flattened"
    */
   namespaceLayout?: 'flattened' | 'nested';
   /**
    * Defines how member pages are organized.
+   *
+   * @default "samePage"
    */
   memberLayout?: 'samePage' | 'separatePages';
   /**
    * Defines how enum members are sorted.
+   *
+   * @default "alphabetic"
    */
   enumSortOrder?: 'alphabetic' | 'declaringOrder';
   /**
    * Continue documentation generation in case of compilation errors.
+   *
+   * @default false
    */
   allowCompilationErrors?: boolean;
   /**
    * Use CLR type names instead of language aliases.
+   *
+   * @default false
    */
   useClrTypeNames?: boolean;
 }
@@ -388,10 +408,14 @@ export interface Sitemap {
   baseUrl?: string;
   /**
    * How frequently the page is likely to change.
+   *
+   * @default "daily"
    */
   changefreq?: 'always' | 'hourly' | 'daily' | 'weekly' | 'monthly' | 'yearly' | 'never';
   /**
    * The priority of this URL relative to other URLs on the site.
+   *
+   * @default 0.5
    */
   priority?: number;
   /**
@@ -412,10 +436,14 @@ export interface SitemapElement {
   baseUrl?: string;
   /**
    * How frequently the page is likely to change.
+   *
+   * @default "daily"
    */
   changefreq?: 'always' | 'hourly' | 'daily' | 'weekly' | 'monthly' | 'yearly' | 'never';
   /**
    * The priority of this URL relative to other URLs on the site.
+   *
+   * @default 0.5
    */
   priority?: number;
   /**

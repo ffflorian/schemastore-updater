@@ -6,7 +6,35 @@ export type LocalizedTextDef =
       text: string;
       i18n?: string;
     };
-export type FormItemsDef = InputsDef | FieldSetDef;
+export type FormItemsDef =
+  | InputsDef
+  | (FieldSetDef & {
+      alignment?: never;
+      allowContentType?: never;
+      allowHeadings?: never;
+      allowPath?: never;
+      attributes?: never;
+      context?: never;
+      default?: never;
+      exclude?: never;
+      extension?: never;
+      galleryMode?: never;
+      helpText?: never;
+      hideToggleIcon?: never;
+      include?: never;
+      max?: never;
+      maxLength?: never;
+      min?: never;
+      name?: never;
+      occurrences?: never;
+      options?: never;
+      params?: never;
+      principalType?: never;
+      regexp?: never;
+      service?: never;
+      showCounter?: never;
+      treeMode?: never;
+    });
 export type InputsDef =
   | TextLineDef
   | TextAreaDef
@@ -37,8 +65,8 @@ export type CustomSelectorDef = {
   attributes?: GenericValueDef;
   type: 'CustomSelector';
   /**
-   * @deprecated
    * Deprecated. Use 'extension' instead.
+   * @deprecated
    */
   service?: string;
   extension?: string;
@@ -47,10 +75,14 @@ export type CustomSelectorDef = {
   };
   galleryMode?: boolean;
   default?: string;
-} & CustomSelectorDef1;
-export type CustomSelectorDef1 = {
-  [k: string]: unknown | undefined;
-};
+} & (
+  | {
+      extension?: never;
+    }
+  | {
+      service?: never;
+    }
+);
 export type FieldSetDef = FormItemDef & {
   label: LocalizedTextDef;
   items?: FormItemsDef[];
@@ -62,7 +94,7 @@ export type FormDef = FormItemsDef[];
  * YAML descriptor for Enonic XP Macros.
  * https://developer.enonic.com/docs/cms/stable/richtext/macros
  */
-export interface HttpsJsonSchemastoreOrgEnonicXpMacro800B4Json {
+export interface EnonicXpMacro800B4 {
   kind: 'Macro';
   title: LocalizedTextDef;
   description?: LocalizedTextDef;
@@ -86,11 +118,7 @@ export interface OccurrencesDef {
   max: number;
 }
 export interface GenericValueDef {
-  [k: string]:
-    | {
-        [k: string]: unknown | undefined;
-      }
-    | undefined;
+  [k: string]: unknown | undefined;
 }
 export interface TextAreaDef {
   name: string;

@@ -1,9 +1,6 @@
 /* eslint-disable */
 
 export type DevDependency = string;
-/**
- * The default dev dependencies
- */
 export type DevDependencyGroup = DevDependency[];
 /**
  * A UTC date, an RFC 3339 timestamp, or a duration before now in days, hours or weeks
@@ -35,56 +32,81 @@ export type ScriptSitePackages = boolean;
  * PDM script definition
  */
 export type PdmScript =
-  | (
-      | {
-          /**
-           * Call to a python callable
-           */
-          call: string;
-          env?: EnvVars;
-          env_file?: EnvFile;
-          help?: ScriptHelp;
-          working_dir?: ScriptWorkingDir;
-          site_packages?: ScriptSitePackages;
-        }
-      | {
-          /**
-           * Command that can be run from PDM's environment
-           */
-          cmd: string | string[];
-          env?: EnvVars;
-          env_file?: EnvFile;
-          help?: ScriptHelp;
-          working_dir?: ScriptWorkingDir;
-          site_packages?: ScriptSitePackages;
-        }
-      | {
-          /**
-           * Command that will be run in a shell environment
-           */
-          shell: string;
-          env?: EnvVars;
-          env_file?: EnvFile;
-          help?: ScriptHelp;
-          working_dir?: ScriptWorkingDir;
-          site_packages?: ScriptSitePackages;
-        }
-      | {
-          /**
-           * List of PDM scripts that should be run with this script
-           */
-          composite: string[];
-          env?: EnvVars;
-          env_file?: EnvFile;
-          help?: ScriptHelp;
-          working_dir?: ScriptWorkingDir;
-          site_packages?: ScriptSitePackages;
-          /**
-           * continue the execution of the remaining scripts after a failure
-           */
-          keep_going?: boolean;
-        }
-    )
+  | {
+      /**
+       * Call to a python callable
+       */
+      call: string;
+      env?: EnvVars;
+      env_file?: EnvFile;
+      help?: ScriptHelp;
+      working_dir?: ScriptWorkingDir;
+      /**
+       * @default false
+       */
+      site_packages?: ScriptSitePackages;
+      cmd?: never;
+      composite?: never;
+      keep_going?: never;
+      shell?: never;
+    }
+  | {
+      /**
+       * Command that can be run from PDM's environment
+       */
+      cmd: string | string[];
+      env?: EnvVars;
+      env_file?: EnvFile;
+      help?: ScriptHelp;
+      working_dir?: ScriptWorkingDir;
+      /**
+       * @default false
+       */
+      site_packages?: ScriptSitePackages;
+      call?: never;
+      composite?: never;
+      keep_going?: never;
+      shell?: never;
+    }
+  | {
+      /**
+       * Command that will be run in a shell environment
+       */
+      shell: string;
+      env?: EnvVars;
+      env_file?: EnvFile;
+      help?: ScriptHelp;
+      working_dir?: ScriptWorkingDir;
+      /**
+       * @default false
+       */
+      site_packages?: ScriptSitePackages;
+      call?: never;
+      cmd?: never;
+      composite?: never;
+      keep_going?: never;
+    }
+  | {
+      /**
+       * List of PDM scripts that should be run with this script
+       */
+      composite: string[];
+      env?: EnvVars;
+      env_file?: EnvFile;
+      help?: ScriptHelp;
+      working_dir?: ScriptWorkingDir;
+      /**
+       * @default false
+       */
+      site_packages?: ScriptSitePackages;
+      /**
+       * continue the execution of the remaining scripts after a failure
+       */
+      keep_going?: boolean;
+      call?: never;
+      cmd?: never;
+      shell?: never;
+    }
   | string;
 /**
  * Help text for the script
@@ -106,10 +128,17 @@ export type WheelDataArray = (
     }
   | string
 )[];
+export type Selector = FnmatchFilter | FnmatchFilter[];
+/**
+ * A Unix filename pattern filter
+ */
+export type FnmatchFilter = string;
 
-export interface HttpsJsonSchemastoreOrgPartialPdmJson {
+export interface PartialPdm {
   /**
    * Whether the project needs to be distributed
+   *
+   * @default true
    */
   distribution?: boolean;
   /**
@@ -120,8 +149,11 @@ export interface HttpsJsonSchemastoreOrgPartialPdmJson {
    * Development dependencies
    */
   'dev-dependencies'?: {
+    /**
+     * The default dev dependencies
+     */
     dev?: DevDependencyGroup;
-    [k: string]: DevDependencyGroup | DevDependencyGroup | undefined;
+    [k: string]: DevDependencyGroup | undefined;
   };
   /**
    * Configuration related to package resolution
@@ -129,6 +161,8 @@ export interface HttpsJsonSchemastoreOrgPartialPdmJson {
   resolution?: {
     /**
      * Whether to allow the use of pre-releases when resolving packages
+     *
+     * @default false
      */
     'allow-prereleases'?: boolean;
     /**
@@ -137,6 +171,8 @@ export interface HttpsJsonSchemastoreOrgPartialPdmJson {
     excludes?: string[];
     /**
      * Whether PDM prefers package sources by order
+     *
+     * @default false
      */
     'respect-source-order'?: boolean;
     /**
@@ -160,6 +196,8 @@ export interface HttpsJsonSchemastoreOrgPartialPdmJson {
     };
     /**
      * Whether to check if the lock file is up to date from its recorded inputs instead of a content hash
+     *
+     * @default false
      */
     lock_inputs?: boolean;
   };
@@ -191,6 +229,8 @@ export interface HttpsJsonSchemastoreOrgPartialPdmJson {
       implementation?: string;
       /**
        * Whether to lock for free-threaded Python
+       *
+       * @default false
        */
       'gil-disabled'?: boolean;
     }[];
@@ -244,6 +284,9 @@ export interface HttpsJsonSchemastoreOrgPartialPdmJson {
       env?: EnvVars;
       env_file?: EnvFile;
       working_dir?: ScriptWorkingDir;
+      /**
+       * @default false
+       */
       site_packages?: ScriptSitePackages;
     };
     post_init?: PdmScript;
@@ -265,6 +308,9 @@ export interface HttpsJsonSchemastoreOrgPartialPdmJson {
           env?: EnvVars;
           env_file?: EnvFile;
           working_dir?: ScriptWorkingDir;
+          /**
+           * @default false
+           */
           site_packages?: ScriptSitePackages;
         }
       | undefined;
@@ -336,10 +382,14 @@ export interface HttpsJsonSchemastoreOrgPartialPdmJson {
     'package-dir'?: string;
     /**
      * Python file that should be run before every build
+     *
+     * @default "pdm_build.py"
      */
     'custom-hook'?: string;
     /**
      * Whether to auto-generate setup.py and run setuptools with it. Useful for building C extensions
+     *
+     * @default false
      */
     'run-setuptools'?: boolean;
     /**
@@ -348,6 +398,8 @@ export interface HttpsJsonSchemastoreOrgPartialPdmJson {
     'is-purelib'?: boolean;
     /**
      * Format of editable wheels
+     *
+     * @default "path"
      */
     'editable-backend'?: 'path' | 'editables';
     /**
@@ -373,24 +425,30 @@ export interface HttpsJsonSchemastoreOrgPartialPdmJson {
     /**
      * Dependency groups to export
      *
-     * @minItems 1
+     * @default ["default"]
      */
     groups?: [string, ...string[]];
     /**
      * Output format for pdm export
+     *
+     * @default "requirements"
      */
     format?: string;
     /**
      * Omit hashes from the exported requirements
+     *
+     * @default false
      */
     'without-hashes'?: boolean;
     /**
      * Read dependencies from pyproject.toml instead of the lock file
+     *
+     * @default false
      */
     pyproject?: boolean;
     [k: string]: unknown | undefined;
   }[];
-  dockerize?: HttpsJsonSchemastoreOrgPartialPdmDockerizeJson;
+  dockerize?: PartialPdmDockerize;
   /**
    * Configuration of the workspace (experimental)
    */
@@ -427,6 +485,8 @@ export interface PackageSource {
   password?: string;
   /**
    * index or find_links
+   *
+   * @default "index"
    */
   type?: 'index' | 'find_links';
   /**
@@ -444,23 +504,23 @@ export interface PackageSource {
 export interface EnvVars {
   [k: string]: string | undefined;
 }
-export interface HttpsJsonSchemastoreOrgPartialPdmDockerizeJson {
+export interface PartialPdmDockerize {
   /**
    * fnmatch filter patterns for included PDM scripts
    */
-  include?: string | string[];
+  include?: Selector;
   /**
    * fnmatch filter patterns for excluded PDM scripts
    */
-  exclude?: string | string[];
+  exclude?: Selector;
   /**
    * fnmatch filter patterns for included binaries
    */
-  include_bins?: string | string[];
+  include_bins?: Selector;
   /**
    * fnmatch filter patterns for excluded binaries
    */
-  exclude_bins?: string | string[];
+  exclude_bins?: Selector;
   /**
    * Path to a file with environment variables
    */

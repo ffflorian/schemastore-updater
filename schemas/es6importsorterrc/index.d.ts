@@ -15,14 +15,20 @@ export interface JSONSchemaForES6ImportSorter {
   sectionNames?: string[];
   /**
    * The sign to mark the start of import block. Default is '' - the start of the file
+   *
+   * @default ""
    */
   startImportBlockSign?: string;
   /**
    * The sign to mark the end of import block. Default is '' - the first empty line
+   *
+   * @default ""
    */
   endImportBlockSign?: string;
   /**
    * The sign to mark the end of an import statement. Default is ';'
+   *
+   * @default ";"
    */
   statementTerminator?: string;
   /**
@@ -30,6 +36,9 @@ export interface JSONSchemaForES6ImportSorter {
    */
   preCommands?: (
     | string
+    /**
+     * Define command with vscode command option
+     */
     | {
         /**
          * the command you need to execute before sorting. It can be terminal command or vscode command
@@ -37,8 +46,18 @@ export interface JSONSchemaForES6ImportSorter {
         command: string;
         /**
          * Define the system will execute the command
+         *
+         * @default "terminal"
          */
-        system?: 'vscode' | 'terminal';
+        system?:
+          /**
+           * Command will be executed as vscode command
+           */
+          | 'vscode'
+          /**
+           * Command will be executed as terminal command
+           */
+          | 'terminal';
       }
   )[];
 }

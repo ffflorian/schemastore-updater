@@ -1,16 +1,20 @@
 /* eslint-disable */
 
-export interface HttpsJsonSchemastoreOrgBpkgJson {
+export interface Bpkg {
   /**
    * Where the dependency is located in `deps/`.
    *
    * See more: https://github.com/bpkg/bpkg#name
+   *
+   * @default ""
    */
   name: string;
   /**
    * The current version of the dependency.
    *
    * See more: https://github.com/bpkg/bpkg#version-optional
+   *
+   * @default "v0.1.0"
    */
   version?: string;
   /**
@@ -23,12 +27,16 @@ export interface HttpsJsonSchemastoreOrgBpkgJson {
    * Whether the package is only intended be installed as a global script. Allows the omission of the `--global` flag when installing.
    *
    * See more: https://github.com/bpkg/bpkg#global
+   *
+   * @default ""
    */
   global: string;
   /**
    * Shell script used to invoke in the install script. Required if package is being installed as a global script.
    *
    * See more: https://github.com/bpkg/bpkg#install-1
+   *
+   * @default "make install"
    */
   install: string;
   /**

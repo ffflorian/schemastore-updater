@@ -1,6 +1,6 @@
 /* eslint-disable */
 
-export type Boolean = boolean | ('true' | 'false') | EnvironmentValue;
+export type Boolean = boolean | 'true' | 'false' | (EnvironmentValue & {});
 /**
  * Coverage.py expands environment variables in quoted values before converting them.
  */

@@ -6,7 +6,7 @@ export interface JSONSchemaForBungeeCordPluginYAML {
   /**
    * The name of the plugin.
    */
-  name: string;
+  name: PluginName;
   /**
    * Plugin main class.
    */

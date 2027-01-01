@@ -1,6 +1,6 @@
 /* eslint-disable */
 
-export interface HttpsJsonSchemastoreOrgSamtJson {
+export interface Samt {
   /**
    * Path to the source directory, defaults to ./src
    */
@@ -15,10 +15,16 @@ export interface HttpsJsonSchemastoreOrgSamtJson {
     maven?: string;
   };
   plugins?: (
+    /**
+     * A local plugin, should most likely not be used in production
+     */
     | {
         type: 'local';
         path: string;
       }
+    /**
+     * A maven plugin in POM-like notation, will be downloaded from the provided repository
+     */
     | {
         type: 'maven';
         groupId: string;
@@ -26,6 +32,9 @@ export interface HttpsJsonSchemastoreOrgSamtJson {
         version: string;
         repository?: string;
       }
+    /**
+     * A maven plugin in gradle-like notation, will be downloaded from the provided repository
+     */
     | {
         type: 'gradle';
         dependency: string;

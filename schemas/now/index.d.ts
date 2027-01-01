@@ -8,13 +8,15 @@ export type Alias = string;
 /**
  * ZEIT Now project configuration file
  */
-export interface HttpsJsonSchemastoreOrgNowJson {
+export interface Now {
   /**
    * name for the deployment
    */
   name?: string;
   /**
    * the Now Platform version that the deployment should use and is known to work with
+   *
+   * @default 2
    */
   version?: 1 | 2;
   alias?: Alias[] | Alias;
@@ -22,9 +24,15 @@ export interface HttpsJsonSchemastoreOrgNowJson {
    * an ID or slug for teams, or an email address, username, or ID for users
    */
   scope?: string;
+  /**
+   * environment variables passed to the invoked Serverless Functions
+   */
   env?: Env;
   build?: {
-    env?: Env1;
+    /**
+     * environment variables passed to the Build processes
+     */
+    env?: Env;
     [k: string]: unknown | undefined;
   };
   /**
@@ -107,18 +115,26 @@ export interface HttpsJsonSchemastoreOrgNowJson {
   github?: {
     /**
      * When set to false, Now for GitHub will not deploy the given project regardless of the GitHub app being installed.
+     *
+     * @default true
      */
     enabled?: boolean;
     /**
      * When set to false, Now for GitHub will not apply the alias upon merge.
+     *
+     * @default true
      */
     autoAlias?: boolean;
     /**
      * When set to true, Now for GitHub will stop commenting on pull requests and commits.
+     *
+     * @default false
      */
     silent?: boolean;
     /**
      * When set to false, Now for GitHub will always build pushes in sequence without cancelling a build for the most recent commit.
+     *
+     * @default true
      */
     autoJobCancelation?: boolean;
     [k: string]: unknown | undefined;
@@ -126,14 +142,8 @@ export interface HttpsJsonSchemastoreOrgNowJson {
   [k: string]: unknown | undefined;
 }
 /**
- * environment variables passed to the invoked Serverless Functions
+ * environment keys and values
  */
 export interface Env {
-  [k: string]: string | undefined;
-}
-/**
- * environment variables passed to the Build processes
- */
-export interface Env1 {
   [k: string]: string | undefined;
 }

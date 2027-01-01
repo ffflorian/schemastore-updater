@@ -1,7 +1,7 @@
 /* eslint-disable */
 
-export interface HttpsJsonSchemastoreOrgTldrJson {
-  platform?: 'linux' | string;
+export interface Tldr {
+  platform?: 'linux' | (string & {});
   pagesRepository?: string;
   repository?: string;
   skipUpdateWhenPageNotFound?: boolean;

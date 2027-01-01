@@ -22,6 +22,8 @@ export type ReplayCache = {
   name: string;
   /**
    * Whether clients can bypass the cache with the `fly-replay-cache-control: skip` request header.
+   *
+   * @default false
    */
   allow_bypass?: boolean;
   [k: string]: unknown | undefined;
@@ -40,6 +42,8 @@ export type HttpChecks = {
   interval?: number | string;
   /**
    * The number of consecutive check failures to allow before attempting to restart the VM. The default is `0`, which disables restarts based on failed health checks.
+   *
+   * @default 0
    */
   restart_limit?: number;
   /**
@@ -60,6 +64,8 @@ export type HttpChecks = {
   protocol?: 'http' | 'https';
   /**
    * When set to `true` (and `protocol` is set to `https`), skip verifying the certificates sent by the server.
+   *
+   * @default false
    */
   tls_skip_verify?: boolean;
   /**
@@ -131,6 +137,8 @@ export interface FlyIoConfigSchemaFlyToml {
   http_service?: {
     /**
      * The port this service (and application) will use to communicate with clients. Default is 8080.
+     *
+     * @default 8080
      */
     internal_port?: number;
     /**
@@ -139,6 +147,8 @@ export interface FlyIoConfigSchemaFlyToml {
     force_https?: boolean;
     /**
      * Whether to automatically stop or suspend an application’s Machines when there’s excess capacity, per region. Options are "off", "stop", and "suspend". If there’s only one Machine in a region, then the Machine is stopped or suspended if it has no traffic. The Fly Proxy runs a process to automatically stop Machines every few minutes. The default if not set is "off". The old values `true` and `false` mean "stop" and "off".
+     *
+     * @default "off"
      */
     auto_stop_machines?: 'off' | 'stop' | 'suspend' | true | false;
     /**
@@ -184,6 +194,8 @@ export interface FlyIoConfigSchemaFlyToml {
       h2_backend?: boolean;
       /**
        * Whether to compress the response bodies.
+       *
+       * @default true
        */
       compress?: boolean;
       /**
@@ -202,6 +214,8 @@ export interface FlyIoConfigSchemaFlyToml {
       versions?: string[];
       /**
        * When `true`, serve a self-signed certificate if no certificate exists. Default is `false`.
+       *
+       * @default false
        */
       default_self_signed?: boolean;
       [k: string]: unknown | undefined;
@@ -269,6 +283,8 @@ export interface FlyIoConfigSchemaFlyToml {
     host_dedication_id?: string;
     /**
      * The persistence of the root filesystem across restarts and updates.
+     *
+     * @default "never"
      */
     persist_rootfs?: 'never' | 'restart' | 'always';
     processes?: string[];
@@ -299,6 +315,8 @@ export interface FlyIoConfigSchemaFlyToml {
     release_command?: string;
     /**
      * The time that the release command has to complete before it is killed.
+     *
+     * @default "5m"
      */
     release_command_timeout?: number | string;
     /**
@@ -335,10 +353,14 @@ export interface FlyIoConfigSchemaFlyToml {
     max_unavailable?: number;
     /**
      * Strategy for replacing VMs during a deployment.
+     *
+     * @default "canary"
      */
     strategy?: 'canary' | 'rolling' | 'bluegreen' | 'immediate';
     /**
      * Timeout for waiting for the Machine to be in a started state during a deploy.
+     *
+     * @default "5m"
      */
     wait_timeout?: string;
   };
@@ -373,6 +395,8 @@ export interface FlyIoConfigSchemaFlyToml {
     auto_rollback?: boolean;
     /**
      * Enables private network access to the Fly organization. Defaults to `true`.
+     *
+     * @default true
      */
     private_network?: boolean;
     [k: string]: unknown | undefined;
@@ -399,8 +423,6 @@ export interface FlyIoConfigSchemaFlyToml {
     builder?: string;
     /**
      * Buildpacks to be run by the 'builder' Docker image
-     *
-     * @minItems 1
      */
     buildpacks?: [string, ...string[]];
     /**
@@ -499,6 +521,8 @@ export interface FlyIoConfigSchemaFlyToml {
           protocol?: 'http' | 'https';
           /**
            * When set to `true` (and `protocol` is set to `https`), skip verifying the certificates sent by the server.
+           *
+           * @default false
            */
           tls_skip_verify?: boolean;
           /**
@@ -508,9 +532,7 @@ export interface FlyIoConfigSchemaFlyToml {
           /**
            * Set key/value pairs of HTTP headers to pass along with the check request.
            */
-          headers?: {
-            [k: string]: unknown | undefined;
-          };
+          headers?: unknown;
           /**
            * The name of the process group(s) to which this check applies.
            */
@@ -526,6 +548,8 @@ export interface FlyIoConfigSchemaFlyToml {
   restart?: {
     /**
      * Whether to restart the Machine: `always`, `never`, or only if the exit code is not zero.
+     *
+     * @default "on-failure"
      */
     policy?: 'always' | 'never' | 'on-failure';
     /**
@@ -569,6 +593,8 @@ export interface Metrics {
   path?: string;
   /**
    * Whether to use HTTPS to get the metrics.
+   *
+   * @default false
    */
   https?: boolean;
   /**
@@ -605,45 +631,58 @@ export interface Statics {
  */
 export interface Services {
   /**
-   * @deprecated
    * Health checks that run as one-off commands directly on the VM.
    *
    * This type of check is **deprecated**. See `tcp_checks` or `http_checks` for alternatives.
+   * @deprecated
    */
-  script_checks?: {
-    [k: string]: unknown | undefined;
-  };
+  script_checks?: unknown;
   /**
    * The protocol used to communicate with your application. Can be: `tcp` or `udp`.
    */
   protocol?: 'tcp' | 'udp';
   /**
    * The port this application listens on to communicate with clients. The default is 8080. We recommend applications use the default.
+   *
+   * @default 8080
    */
   internal_port?: number;
   /**
    * The action, if any, that Fly Proxy should take when the app is idle for several minutes. Options are "off", "stop", or "suspend". The old values `true` and `false` mean "stop" and "off".
+   *
+   * @default "off"
    */
   auto_stop_machines?: 'off' | 'stop' | 'suspend' | true | false;
   /**
    * Whether to automatically start an application’s Machines when a new request is made to the application and there’s no excess capacity, per region. If there’s only one Machine in a region, then it’s started whenever a request is made to the application. The default if not set is true.
+   *
+   * @default true
    */
   auto_start_machines?: boolean;
   /**
    * The number of Machines to keep running, in the primary region only, when auto_stop_machines = true.
+   *
+   * @default 0
    */
   min_machines_running?: number;
   /**
    * Control autoscaling metrics (connections or requests) and limits (hard and soft).
    */
   concurrency?: {
+    /**
+     * @default "connections"
+     */
     type?: 'connections' | 'requests';
     /**
      * When an application instance is __at__ or __over__ this number, the system will bring up another instance.
+     *
+     * @default 25
      */
     hard_limit?: number;
     /**
      * When an application instance is __at__ or __over__ this number, the system is likely to bring up another instance.
+     *
+     * @default 20
      */
     soft_limit?: number;
     [k: string]: unknown | undefined;
@@ -660,6 +699,8 @@ export interface Services {
     handlers?: ('http' | 'tls' | 'proxy_proto' | 'pg_tls' | 'edge_http')[];
     /**
      * The port to accept traffic on. Valid ports: 1-65535
+     *
+     * @default 8080
      */
     port?: number;
     start_port?: number;
@@ -679,6 +720,8 @@ export interface Services {
       h2_backend?: boolean;
       /**
        * Whether to compress the response bodies.
+       *
+       * @default true
        */
       compress?: boolean;
       /**
@@ -693,12 +736,18 @@ export interface Services {
       [k: string]: unknown | undefined;
     };
     proxy_proto_options?: {
+      /**
+       * @default "v1"
+       */
       version?: string;
       [k: string]: unknown | undefined;
     };
     tls_options?: {
       alpn?: string[];
       versions?: string[];
+      /**
+       * @default false
+       */
       default_self_signed?: boolean;
       [k: string]: unknown | undefined;
     };
@@ -719,6 +768,8 @@ export interface Services {
     interval?: number | string;
     /**
      * The number of consecutive TCP check failures to allow before attempting to restart the VM. The default is `0`, which disables restarts based on failed TCP health checks.
+     *
+     * @default 0
      */
     restart_limit?: number;
     /**
@@ -756,6 +807,8 @@ export interface Mounts {
   snapshot_retention?: number;
   /**
    * Whether to take automatic daily snapshots of the volume.
+   *
+   * @default true
    */
   scheduled_snapshots?: boolean;
   /**

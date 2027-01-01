@@ -118,6 +118,10 @@ export interface OptionsIncomplete {
    */
   reorder_arrays?: boolean | null;
   /**
+   * Alphabetically reorder inline table values.
+   */
+  reorder_inline_tables?: boolean | null;
+  /**
    * Alphabetically reorder keys that are not separated by blank lines.
    */
   reorder_keys?: boolean | null;
@@ -133,10 +137,10 @@ export interface OptionsIncomplete {
 export interface Plugin {
   /**
    * Optional settings for the plugin.
+   *
+   * @default null
    */
-  settings?: {
-    [k: string]: unknown | undefined;
-  };
+  settings?: unknown;
   [k: string]: unknown | undefined;
 }
 /**

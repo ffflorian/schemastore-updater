@@ -18,6 +18,8 @@ export type SubstitutionPatterns = (
       value: string;
       /**
        * How the version is inserted. `str` serializes the version as-is; `tuple` serializes `0.1.2.dev0+a.b` as `0, 1, 2, "dev0", "a.b"`.
+       *
+       * @default "str"
        */
       mode?: 'str' | 'tuple';
     }
@@ -31,11 +33,15 @@ export interface PoetryDynamicVersioning {
   /**
    * Since the plugin has to be installed globally, this setting is an opt-in per project.
    * https://github.com/mtkennerly/poetry-dynamic-versioning#configuration
+   *
+   * @default false
    */
   enable?: boolean;
   /**
    * Version control system to check for a version.
    * https://github.com/mtkennerly/poetry-dynamic-versioning#configuration
+   *
+   * @default "any"
    */
   vcs?: 'any' | 'git' | 'mercurial' | 'darcs' | 'bazaar' | 'subversion' | 'fossil' | 'pijul';
   /**
@@ -46,11 +52,15 @@ export interface PoetryDynamicVersioning {
   /**
    * If true, include any tagged metadata discovered as the first part of the metadata segment. Has no effect when `metadata` is set to false. This is ignored when `format` or `format-jinja` is used.
    * https://github.com/mtkennerly/poetry-dynamic-versioning#configuration
+   *
+   * @default false
    */
   'tagged-metadata'?: boolean;
   /**
    * If true, include a dirty flag in the metadata, indicating whether there are any uncommitted changes. Has no effect when `metadata` is set to false. This is ignored when `format` or `format-jinja` is used.
    * https://github.com/mtkennerly/poetry-dynamic-versioning#configuration
+   *
+   * @default false
    */
   dirty?: boolean;
   /**
@@ -76,6 +86,8 @@ export interface PoetryDynamicVersioning {
   /**
    * Additional modules or items to import and make available to the `format-jinja` template.
    * https://github.com/mtkennerly/poetry-dynamic-versioning#configuration
+   *
+   * @default []
    */
   'format-jinja-imports'?: {
     /**
@@ -95,32 +107,44 @@ export interface PoetryDynamicVersioning {
   /**
    * If true, only check the latest tag for a version, rather than looking through all the tags until a suitable one is found to match the `pattern`.
    * https://github.com/mtkennerly/poetry-dynamic-versioning#configuration
+   *
+   * @default false
    */
   'latest-tag'?: boolean;
   /**
    * If true, select the numerically highest version, even if it is not the chronologically latest tag.
    * https://github.com/mtkennerly/poetry-dynamic-versioning#configuration
+   *
+   * @default false
    */
   'highest-tag'?: boolean;
   /**
    * If enabled, increment the last part of the version `base` by 1, unless the `stage` is set, in which case increment the `revision` by 1 or set it to 2 if there was no `revision`. Does nothing when on a commit with a version tag.
    * https://github.com/mtkennerly/poetry-dynamic-versioning#configuration
+   *
+   * @default false
    */
   bump?:
     | boolean
     | {
         /**
          * If true, enable bumping.
+         *
+         * @default false
          */
         enable?: boolean;
         /**
          * Position to increment in the base, following Python indexing rules: positive numbers count up from 0 on the left, negative numbers count down from -1 on the right.
+         *
+         * @default -1
          */
         index?: number;
       };
   /**
    * Location of tags relative to the root. Only used for Subversion.
    * https://github.com/mtkennerly/poetry-dynamic-versioning#configuration
+   *
+   * @default "tags"
    */
   'tag-dir'?: string;
   /**
@@ -131,6 +155,8 @@ export interface PoetryDynamicVersioning {
   /**
    * If true, get the full commit hash instead of the short form. Only used for Git and Mercurial.
    * https://github.com/mtkennerly/poetry-dynamic-versioning#configuration
+   *
+   * @default false
    */
   'full-commit'?: boolean;
   /**
@@ -146,16 +172,22 @@ export interface PoetryDynamicVersioning {
   /**
    * If true, fail instead of falling back to 0.0.0 when there are no tags.
    * https://github.com/mtkennerly/poetry-dynamic-versioning#configuration
+   *
+   * @default false
    */
   strict?: boolean;
   /**
    * If true, automatically try to fix shallow repositories. Currently only supports Git, by running `git fetch --unshallow`.
    * https://github.com/mtkennerly/poetry-dynamic-versioning#configuration
+   *
+   * @default false
    */
   'fix-shallow-repository'?: boolean;
   /**
    * If true, ignore untracked files when determining whether the repository is dirty.
    * https://github.com/mtkennerly/poetry-dynamic-versioning#configuration
+   *
+   * @default false
    */
   'ignore-untracked'?: boolean;
   /**
@@ -173,6 +205,8 @@ export interface PoetryDynamicVersioning {
     /**
      * Additional folders to check for substitutions.
      * https://github.com/mtkennerly/poetry-dynamic-versioning#configuration
+     *
+     * @default []
      */
     folders?: {
       /**
@@ -186,6 +220,8 @@ export interface PoetryDynamicVersioning {
   /**
    * Behavior for individual files. Each key is a path to a specific file (no globs) relative to the project root.
    * https://github.com/mtkennerly/poetry-dynamic-versioning#configuration
+   *
+   * @default {}
    */
   files?: {
     [k: string]:

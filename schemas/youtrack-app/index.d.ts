@@ -1,6 +1,13 @@
 /* eslint-disable */
 
 export type Url = string;
+export type Icon = string;
+/**
+ * The path to the JSON file that stores the settings scheme for Markdown and dashboard widgets.
+ */
+export type SettingsSchemaPath = string;
+export type FractionValue = string;
+export type PixelOrPercentValue = string;
 export type ExtensionPoints =
   | 'ADMINISTRATION_MENU_ITEM'
   | 'ARTICLE_ABOVE_ACTIVITY_STREAM'
@@ -122,11 +129,11 @@ export interface JetBrainsYouTrackAppManifestSchema {
   /**
    * The name of the file with the app icon. Store this file at the root level of the app package.
    */
-  icon?: string;
+  icon?: Icon;
   /**
    * The name of the file with the app icon for the dark theme. Store this file at the root level of the app package. If you don't include a separate icon for the dark theme, YouTrack will use the icon image for both dark and light themes.
    */
-  iconDark?: string;
+  iconDark?: Icon;
   /**
    * The minimum YouTrack version with which the app is compatible. If you attempt to upload or install an app in a YouTrack installation that runs a version lower than the value specified in the manifest, the operation fails.
    */
@@ -142,7 +149,7 @@ export interface JetBrainsYouTrackAppManifestSchema {
   /**
    * The website for the app. For example, a GitHub page or landing page for your company or product.
    */
-  url?: string;
+  url?: Url;
   visual?: boolean;
   /**
    * YouTrack REST API requests that the app widgets can make. Only declared requests are eligible for central approval by an administrator, so users won't be asked to confirm them.
@@ -163,11 +170,59 @@ export interface JetBrainsYouTrackAppManifestSchema {
   }[];
   /**
    * An array of widget objects included in the app. Each widget represents a frontend extension.
-   *
-   * @minItems 1
    */
   widgets?: [
-    {
+    (
+      | {
+          extensionPoint:
+            | 'ADMINISTRATION_MENU_ITEM'
+            | 'ARTICLE_ABOVE_ACTIVITY_STREAM'
+            | 'ARTICLE_BELOW_SUMMARY'
+            | 'ARTICLE_OPTIONS_MENU_ITEM'
+            | 'ISSUE_ABOVE_ACTIVITY_STREAM'
+            | 'ISSUE_BELOW_SUMMARY'
+            | 'ISSUE_FIELD_PANEL_FIRST'
+            | 'ISSUE_FIELD_PANEL_LAST'
+            | 'ISSUE_OPTIONS_MENU_ITEM'
+            | 'MAIN_MENU_ITEM'
+            | 'PROJECT_TAB'
+            | 'PROJECT_SETTINGS'
+            | 'USER_CARD'
+            | 'USER_PROFILE_SETTINGS';
+          expectedDimensions?: ExpectedDimensions;
+        }
+      | {
+          extensionPoint: 'DASHBOARD_WIDGET';
+          settingsSchemaPath?: SettingsSchemaPath;
+          defaultDimensions?: DefaultDimensions & {
+            width?: FractionValue;
+            height?: FractionValue;
+            [k: string]: unknown | undefined;
+          };
+        }
+      | {
+          extensionPoint: 'HELPDESK_CHANNEL';
+          expectedDimensions?: ExpectedDimensions;
+          iconPath: {} | null;
+          /**
+           * The description of the widget.
+           */
+          description: string;
+        }
+      | {
+          extensionPoint: 'MARKDOWN';
+          settingsSchemaPath?: SettingsSchemaPath;
+          /**
+           * When set to true, the widget is rendered without a border (no dashboard-like wrapping island around the widget).
+           */
+          borderless?: boolean;
+          defaultDimensions?: DefaultDimensions & {
+            width?: PixelOrPercentValue;
+            height?: PixelOrPercentValue;
+            [k: string]: unknown | undefined;
+          };
+        }
+    ) & {
       /**
        * The unique key identifier of the widget. This is a mandatory field that must be unique within the app.
        */
@@ -191,47 +246,9 @@ export interface JetBrainsYouTrackAppManifestSchema {
       /**
        * The relative path to the file with the icon for the widget inside the app package.
        */
-      iconPath?: string;
+      iconPath?: Icon;
       /**
        * The set of permissions required to view and use the widget. Depending on the app scope, these permissions can be required at the global or project level.
-       *
-       * @minItems 1
-       */
-      permissions?: [Permissions, ...Permissions[]];
-      /**
-       * Controls the global top bar for full screen widgets. If set to false, the app must implement a visually consistent custom header or breadcrumbs.
-       */
-      showHeader?: boolean;
-      [k: string]: unknown | undefined;
-    } & {
-      /**
-       * The unique key identifier of the widget. This is a mandatory field that must be unique within the app.
-       */
-      key: string;
-      /**
-       * The name of the widget shown in the app settings in YouTrack.
-       */
-      name: string;
-      /**
-       * The path to the index.html file that defines the content and structure of the widget. The path is relative to the widgets folder inside the app package.
-       */
-      indexPath: string;
-      /**
-       * The location in the YouTrack UI where the widget will be embedded.
-       */
-      extensionPoint: ExtensionPoints & string;
-      /**
-       * The description of the widget.
-       */
-      description?: string;
-      /**
-       * The relative path to the file with the icon for the widget inside the app package.
-       */
-      iconPath?: string;
-      /**
-       * The set of permissions required to view and use the widget. Depending on the app scope, these permissions can be required at the global or project level.
-       *
-       * @minItems 1
        */
       permissions?: [Permissions, ...Permissions[]];
       /**
@@ -240,7 +257,57 @@ export interface JetBrainsYouTrackAppManifestSchema {
       showHeader?: boolean;
       [k: string]: unknown | undefined;
     },
-    ...({
+    ...((
+      | {
+          extensionPoint:
+            | 'ADMINISTRATION_MENU_ITEM'
+            | 'ARTICLE_ABOVE_ACTIVITY_STREAM'
+            | 'ARTICLE_BELOW_SUMMARY'
+            | 'ARTICLE_OPTIONS_MENU_ITEM'
+            | 'ISSUE_ABOVE_ACTIVITY_STREAM'
+            | 'ISSUE_BELOW_SUMMARY'
+            | 'ISSUE_FIELD_PANEL_FIRST'
+            | 'ISSUE_FIELD_PANEL_LAST'
+            | 'ISSUE_OPTIONS_MENU_ITEM'
+            | 'MAIN_MENU_ITEM'
+            | 'PROJECT_TAB'
+            | 'PROJECT_SETTINGS'
+            | 'USER_CARD'
+            | 'USER_PROFILE_SETTINGS';
+          expectedDimensions?: ExpectedDimensions;
+        }
+      | {
+          extensionPoint: 'DASHBOARD_WIDGET';
+          settingsSchemaPath?: SettingsSchemaPath;
+          defaultDimensions?: DefaultDimensions & {
+            width?: FractionValue;
+            height?: FractionValue;
+            [k: string]: unknown | undefined;
+          };
+        }
+      | {
+          extensionPoint: 'HELPDESK_CHANNEL';
+          expectedDimensions?: ExpectedDimensions;
+          iconPath: {} | null;
+          /**
+           * The description of the widget.
+           */
+          description: string;
+        }
+      | {
+          extensionPoint: 'MARKDOWN';
+          settingsSchemaPath?: SettingsSchemaPath;
+          /**
+           * When set to true, the widget is rendered without a border (no dashboard-like wrapping island around the widget).
+           */
+          borderless?: boolean;
+          defaultDimensions?: DefaultDimensions & {
+            width?: PixelOrPercentValue;
+            height?: PixelOrPercentValue;
+            [k: string]: unknown | undefined;
+          };
+        }
+    ) & {
       /**
        * The unique key identifier of the widget. This is a mandatory field that must be unique within the app.
        */
@@ -264,47 +331,9 @@ export interface JetBrainsYouTrackAppManifestSchema {
       /**
        * The relative path to the file with the icon for the widget inside the app package.
        */
-      iconPath?: string;
+      iconPath?: Icon;
       /**
        * The set of permissions required to view and use the widget. Depending on the app scope, these permissions can be required at the global or project level.
-       *
-       * @minItems 1
-       */
-      permissions?: [Permissions, ...Permissions[]];
-      /**
-       * Controls the global top bar for full screen widgets. If set to false, the app must implement a visually consistent custom header or breadcrumbs.
-       */
-      showHeader?: boolean;
-      [k: string]: unknown | undefined;
-    } & {
-      /**
-       * The unique key identifier of the widget. This is a mandatory field that must be unique within the app.
-       */
-      key: string;
-      /**
-       * The name of the widget shown in the app settings in YouTrack.
-       */
-      name: string;
-      /**
-       * The path to the index.html file that defines the content and structure of the widget. The path is relative to the widgets folder inside the app package.
-       */
-      indexPath: string;
-      /**
-       * The location in the YouTrack UI where the widget will be embedded.
-       */
-      extensionPoint: ExtensionPoints & string;
-      /**
-       * The description of the widget.
-       */
-      description?: string;
-      /**
-       * The relative path to the file with the icon for the widget inside the app package.
-       */
-      iconPath?: string;
-      /**
-       * The set of permissions required to view and use the widget. Depending on the app scope, these permissions can be required at the global or project level.
-       *
-       * @minItems 1
        */
       permissions?: [Permissions, ...Permissions[]];
       /**
@@ -314,5 +343,19 @@ export interface JetBrainsYouTrackAppManifestSchema {
       [k: string]: unknown | undefined;
     })[]
   ];
+  [k: string]: unknown | undefined;
+}
+/**
+ * The expected dimensions of the widget in pixels. YouTrack will try to display the widget according to these dimensions if the monitor settings allow.
+ */
+export interface ExpectedDimensions {
+  width?: number;
+  height?: number;
+  [k: string]: unknown | undefined;
+}
+/**
+ * The default width and height of the widget.
+ */
+export interface DefaultDimensions {
   [k: string]: unknown | undefined;
 }

@@ -1,31 +1,16 @@
 /* eslint-disable */
 
-/**
- * Configuration parameters that are used when deploying the module to the target runtime environment.
- */
 export type ModuleParameters = ModuleParametersCf | ModuleParametersXsa | ModuleParametersCfXsa;
-/**
- * [CF] An array of buildpacks. If a buildpack parameter already exists, it will be overwritten by the buildpacks listed in the buildpacks parameter.
- */
 export type ModuleParametersBuildpacks = string[];
-/**
- * [CF] The domains on which the idle application will be available during blue-green deploy.
- */
 export type ModuleParametersDomains = string[];
-/**
- * [CF] The hostnames or subdomain where the idle application will be available during blue-green deploy.
- */
 export type ModuleParametersHosts = string[];
 /**
- * [CF] Valid for blue-green deployment with temporary routes.
+ * List of idle-route objects for the module
  */
 export type ModuleParametersIdleRoutes = {
   'idle-route': string;
   [k: string]: unknown | undefined;
 }[];
-/**
- * [CF/XSA] Restart app if environment variables change.
- */
 export type ModuleParametersRestartOnEnvChange = {
   /**
    * Restart on vcap-application env change
@@ -41,9 +26,6 @@ export type ModuleParametersRestartOnEnvChange = {
   'user-provided'?: boolean;
   [k: string]: unknown | undefined;
 }[];
-/**
- * [CF/XSA] A parameter that lists multiple HTTP routes.
- */
 export type ModuleParametersRoutes = {
   route: string;
   protocol?: ('http1' | 'http2') & string;
@@ -54,9 +36,6 @@ export type ModuleParametersRoutes = {
   'apply-namespace'?: boolean;
   [k: string]: unknown | undefined;
 }[];
-/**
- * [CF/XSA] Specify tasks available for execution in the current droplet of the application.
- */
 export type ModuleParametersTasks = {
   /**
    * [CF/XSA] The task name.
@@ -76,9 +55,6 @@ export type ModuleParametersTasks = {
   'disk-quota'?: string;
   [k: string]: unknown | undefined;
 }[];
-/**
- * A list of hooks that will be executed for the module.
- */
 export type Hooks = {
   /**
    * An internal name which can be used for documentation purposes and shown by the deployer.
@@ -86,6 +62,8 @@ export type Hooks = {
   name: string;
   /**
    * Defines the type of action that should be executed by the deployer.
+   *
+   * @default "task"
    */
   type: 'task';
   /**
@@ -105,8 +83,14 @@ export type Hooks = {
     | 'blue-green.application.before-start.idle'
     | 'blue-green.application.before-start.live'
   )[];
+  /**
+   * Configuration parameters that are used when executing the hook to the target runtime environment.
+   */
   parameters?: HooksParameters;
-  'parameters-metadata'?: PropertiesMetadata1;
+  /**
+   * Additional information about the hook's parameters.
+   */
+  'parameters-metadata'?: PropertiesMetadata;
   /**
    * List of names either matching a resource name or a provided dependency name provided within the same MTA that are required by this hook.
    */
@@ -121,14 +105,14 @@ export type Hooks = {
     parameters?: {
       [k: string]: unknown | undefined;
     };
-    'parameters-metadata'?: PropertiesMetadata2;
+    /**
+     * Additional information about the hook's parameters.
+     */
+    'parameters-metadata'?: PropertiesMetadata;
     [k: string]: unknown | undefined;
   }[];
   [k: string]: unknown | undefined;
 }[];
-/**
- * List of provided names (MTA internal) to which properties can be attached
- */
 export type ModuleProvides = {
   /**
    * An MTA internal name which can used by a requiring module.
@@ -144,14 +128,20 @@ export type ModuleProvides = {
   properties?: {
     [k: string]: unknown | undefined;
   };
-  'properties-metadata'?: PropertiesMetadata3;
+  /**
+   * Additional information about the provided dependency's properties.
+   */
+  'properties-metadata'?: PropertiesMetadata;
+  /**
+   * Parameters can be used to influence the behavior of tools which interpret this descriptor. Parameters are not made available to the module at runtime. Provided property values can be accessed by "~{<provided-property-name>}". Such expressions can be part of an arbitrary string
+   */
   parameters?: ModuleProvidesParameters;
-  'parameters-metadata'?: PropertiesMetadata4;
+  /**
+   * Additional information about the provided dependency's parameters.
+   */
+  'parameters-metadata'?: PropertiesMetadata;
   [k: string]: unknown | undefined;
 }[];
-/**
- * List of names either matching a resource name or a name provided by another module within the same MTA that are required by this module.
- */
 export type ModuleRequires = {
   /**
    * An MTA internal name which must match either a provided name, a resource name, or a module name within the same MTA.
@@ -167,14 +157,20 @@ export type ModuleRequires = {
   properties?: {
     [k: string]: unknown | undefined;
   };
-  'properties-metadata'?: PropertiesMetadata5;
+  /**
+   * Additional information about the required dependency's properties.
+   */
+  'properties-metadata'?: PropertiesMetadata;
+  /**
+   * Parameters can be used to influence the behavior of tools which interpret this descriptor. Parameters are not made available to the module at runtime. Provided property values can be accessed by "~{<provided-property-name>}". Such expressions can be part of an arbitrary string
+   */
   parameters?: ModuleRequiresParameters;
-  'parameters-metadata'?: PropertiesMetadata6;
+  /**
+   * Additional information about the required dependency's parameters.
+   */
+  'parameters-metadata'?: PropertiesMetadata;
   [k: string]: unknown | undefined;
 }[];
-/**
- * Configuration parameters that are used when provisioning the resource in the target runtime environment.
- */
 export type ResourceParameters = ResourceParametersCf | ResourceParametersCfXsa | ResourceParametersXsa;
 
 /**
@@ -232,12 +228,22 @@ export interface ComSapMtaMtaSchema_33 {
     /**
      * A collection of key-value pairs that are available to the module at runtime.
      */
-    properties?: {
-      [k: string]: unknown | undefined;
-    };
+    properties?: Properties;
+    /**
+     * Additional information about the module's properties.
+     */
     'properties-metadata'?: PropertiesMetadata;
+    /**
+     * Configuration parameters that are used when deploying the module to the target runtime environment.
+     */
     parameters?: ModuleParameters;
-    'parameters-metadata'?: ParametersMetadata;
+    /**
+     * Additional information about the module's parameters.
+     */
+    'parameters-metadata'?: PropertiesMetadata;
+    /**
+     * A list of hooks that will be executed for the module.
+     */
     hooks?: Hooks;
     /**
      * The build parameters define how the module is built by the corresponding tool.
@@ -259,7 +265,13 @@ export interface ComSapMtaMtaSchema_33 {
       path: string;
       [k: string]: unknown | undefined;
     }[];
+    /**
+     * List of provided names (MTA internal) to which properties can be attached
+     */
     provides?: ModuleProvides;
+    /**
+     * List of names either matching a resource name or a name provided by another module within the same MTA that are required by this module.
+     */
     requires?: ModuleRequires;
     [k: string]: unknown | undefined;
   }[];
@@ -282,12 +294,19 @@ export interface ComSapMtaMtaSchema_33 {
     /**
      * A collection of key-value pairs that can be required by modules and/or other resources as configuration data at runtime.
      */
-    properties?: {
-      [k: string]: unknown | undefined;
-    };
-    'properties-metadata'?: PropertiesMetadata7;
+    properties?: Properties;
+    /**
+     * Additional information about the resource's properties.
+     */
+    'properties-metadata'?: PropertiesMetadata;
+    /**
+     * Configuration parameters that are used when provisioning the resource in the target runtime environment.
+     */
     parameters?: ResourceParameters;
-    'parameters-metadata'?: ParametersMetadata1;
+    /**
+     * Additional information about the resource's parameters.
+     */
+    'parameters-metadata'?: PropertiesMetadata;
     /**
      * It is possible to define parameters in external files. The "includes" section is used to point to those files.
      */
@@ -304,6 +323,8 @@ export interface ComSapMtaMtaSchema_33 {
     }[];
     /**
      * If the resource is set to optional and the deployment tools are unable to allocate it, then the tools will issue a warning and continue the deployment process.
+     *
+     * @default false
      */
     optional?: boolean;
     /**
@@ -312,6 +333,8 @@ export interface ComSapMtaMtaSchema_33 {
     'processed-after'?: string[];
     /**
      * If a resource is declared to be inactive, the resource will not be allocated during the deployment process.
+     *
+     * @default true
      */
     active?: boolean;
     /**
@@ -325,12 +348,19 @@ export interface ComSapMtaMtaSchema_33 {
       /**
        * Resource properties whose values are determined by the provided properties. These properties can be referenced by the tilde notation: "~{<provided-property-name>}"
        */
-      properties?: {
-        [k: string]: unknown | undefined;
-      };
-      'properties-metadata'?: PropertiesMetadata8;
+      properties?: Properties;
+      /**
+       * Additional information about the required properties.
+       */
+      'properties-metadata'?: PropertiesMetadata;
+      /**
+       * Configuration parameters that are used when provisioning the resource in the target runtime environment.
+       */
       parameters?: Parameters;
-      'parameters-metadata'?: ParametersMetadata2;
+      /**
+       * Additional information about the required parameters.
+       */
+      'parameters-metadata'?: PropertiesMetadata;
       /**
        * It is possible to define parameters in external files. The "includes" section is used to point to those files.
        */
@@ -349,8 +379,14 @@ export interface ComSapMtaMtaSchema_33 {
     }[];
     [k: string]: unknown | undefined;
   }[];
-  parameters?: Parameters1;
-  'parameters-metadata'?: ParametersMetadata3;
+  /**
+   * Global parameters that are used when building or deploying the application
+   */
+  parameters?: Parameters;
+  /**
+   * Additional information about the global parameters.
+   */
+  'parameters-metadata'?: PropertiesMetadata;
   /**
    * It is possible to define parameters in external files. The "includes" section is used to point to those files.
    */
@@ -367,9 +403,9 @@ export interface ComSapMtaMtaSchema_33 {
   }[];
   [k: string]: unknown | undefined;
 }
-/**
- * Additional information about the module's properties.
- */
+export interface Properties {
+  [k: string]: unknown | undefined;
+}
 export interface PropertiesMetadata {
   [k: string]:
     | {
@@ -386,16 +422,25 @@ export interface PropertiesMetadata {
     | undefined;
 }
 export interface ModuleParametersCf {
+  /**
+   * [CF] A set of features that can be enabled for the application module (This is not applicable for module type com.sap.application.content). The features are not mandatory and can be used to enable additional functionality for the application.
+   */
   'app-features'?: ModuleParametersAppFeatures;
   /**
    * [CF] Apply namespace to application name.
    */
   'apply-namespace'?: boolean;
+  /**
+   * [CF] An array of buildpacks. If a buildpack parameter already exists, it will be overwritten by the buildpacks listed in the buildpacks parameter.
+   */
   buildpacks?: ModuleParametersBuildpacks;
   /**
    * [CF] Specifies whether a service broker should be registered for the application module; default value is: false.
    */
   'create-service-broker'?: boolean;
+  /**
+   * [CF] Creates a module from a docker image. When using a docker image parameter, the module content is not needed.
+   */
   docker?: ModuleParametersDocker;
   /**
    * [CF] Enables or disables the parallel binding or unbinding of services during deployment.
@@ -409,13 +454,25 @@ export interface ModuleParametersCf {
    * [CF] The idle domain on which the idle application will be available during blue-green deploy.
    */
   'idle-domain'?: string;
+  /**
+   * [CF] The domains on which the idle application will be available during blue-green deploy.
+   */
   'idle-domains'?: ModuleParametersDomains;
   /**
    * [CF] The hostname or subdomain where the idle application will be available during blue-green deploy.
    */
   'idle-host'?: string;
+  /**
+   * [CF] The hostnames or subdomain where the idle application will be available during blue-green deploy.
+   */
   'idle-hosts'?: ModuleParametersHosts;
+  /**
+   * [CF] Valid for blue-green deployment with temporary routes.
+   */
   'idle-routes'?: ModuleParametersIdleRoutes;
+  /**
+   * [CF] Defines application attributes kept after deployment or blue-green deployment.
+   */
   'keep-existing'?: ModuleParametersKeepExisting;
   /**
    * [CF] The endpoint called to determine if the app is ready for HTTP checks.
@@ -459,9 +516,6 @@ export interface ModuleParametersCf {
   'start-timeout'?: number;
   [k: string]: unknown | undefined;
 }
-/**
- * [CF] A set of features that can be enabled for the application module (This is not applicable for module type com.sap.application.content). The features are not mandatory and can be used to enable additional functionality for the application.
- */
 export interface ModuleParametersAppFeatures {
   /**
    * Enable SSH access to the application.
@@ -473,9 +527,6 @@ export interface ModuleParametersAppFeatures {
   'file-based-vcap-services'?: boolean;
   [k: string]: unknown | undefined;
 }
-/**
- * [CF] Creates a module from a docker image. When using a docker image parameter, the module content is not needed.
- */
 export interface ModuleParametersDocker {
   /**
    * An image parameter is a docker image from the Docker Hub or somewhere else. eg. cloudfoundry/test-app
@@ -491,9 +542,6 @@ export interface ModuleParametersDocker {
   password?: string;
   [k: string]: unknown | undefined;
 }
-/**
- * [CF] Defines application attributes kept after deployment or blue-green deployment.
- */
 export interface ModuleParametersKeepExisting {
   /**
    * Keep the existing environment
@@ -528,8 +576,6 @@ export interface ModuleParametersXsa {
   port?: number;
   /**
    * [XSA] Overwrite the default ports of application.
-   *
-   * @minItems 1
    */
   ports?: [number, ...number[]];
   /**
@@ -579,6 +625,9 @@ export interface ModuleParametersCfXsa {
    * [CF/XSA] The domain on which the application will be available later.
    */
   domain?: string;
+  /**
+   * [CF/XSA] The domains on which the application will be available later.
+   */
   domains?: ModuleParametersDomains;
   /**
    * [CF/XSA] Enables use of SSH within an application.
@@ -596,6 +645,9 @@ export interface ModuleParametersCfXsa {
    * [CF/XSA] The hostname or subdomain where an application is available later.
    */
   host?: string;
+  /**
+   * [CF/XSA] The hostnames or subdomain where an application is available later.
+   */
   hosts?: ModuleParametersHosts;
   /**
    * [CF/XSA] The number of application instances that will be started during deployment.
@@ -617,11 +669,17 @@ export interface ModuleParametersCfXsa {
    * [CF/XSA] Start/do not start the application during deployment.
    */
   'no-start'?: boolean;
+  /**
+   * [CF/XSA] Restart app if environment variables change.
+   */
   'restart-on-env-change'?: ModuleParametersRestartOnEnvChange;
   /**
    * [CF/XSA] The context 'route-path' part of the default URI.
    */
   'route-path'?: string;
+  /**
+   * [CF/XSA] A parameter that lists multiple HTTP routes.
+   */
   routes?: ModuleParametersRoutes;
   /**
    * [CF/XSA] The password used for authentication by the XS controller at the service broker.
@@ -639,30 +697,12 @@ export interface ModuleParametersCfXsa {
    * [CF/XSA] The name of the user required for authentication by the XS controller.
    */
   'service-broker-user'?: string;
+  /**
+   * [CF/XSA] Specify tasks available for execution in the current droplet of the application.
+   */
   tasks?: ModuleParametersTasks;
   [k: string]: unknown | undefined;
 }
-/**
- * Additional information about the module's parameters.
- */
-export interface ParametersMetadata {
-  [k: string]:
-    | {
-        /**
-         * Default value is true.
-         */
-        overwritable?: boolean;
-        /**
-         * Default value is false.
-         */
-        optional?: boolean;
-        [k: string]: unknown | undefined;
-      }
-    | undefined;
-}
-/**
- * Configuration parameters that are used when executing the hook to the target runtime environment.
- */
 export interface HooksParameters {
   /**
    * Defines the name of the Cloud Foundry task that should be executed.
@@ -682,63 +722,6 @@ export interface HooksParameters {
   'disk-quota'?: string;
   [k: string]: unknown | undefined;
 }
-/**
- * Additional information about the hook's parameters.
- */
-export interface PropertiesMetadata1 {
-  [k: string]:
-    | {
-        /**
-         * Default value is true.
-         */
-        overwritable?: boolean;
-        /**
-         * Default value is false.
-         */
-        optional?: boolean;
-        [k: string]: unknown | undefined;
-      }
-    | undefined;
-}
-/**
- * Additional information about the hook's parameters.
- */
-export interface PropertiesMetadata2 {
-  [k: string]:
-    | {
-        /**
-         * Default value is true.
-         */
-        overwritable?: boolean;
-        /**
-         * Default value is false.
-         */
-        optional?: boolean;
-        [k: string]: unknown | undefined;
-      }
-    | undefined;
-}
-/**
- * Additional information about the provided dependency's properties.
- */
-export interface PropertiesMetadata3 {
-  [k: string]:
-    | {
-        /**
-         * Default value is true.
-         */
-        overwritable?: boolean;
-        /**
-         * Default value is false.
-         */
-        optional?: boolean;
-        [k: string]: unknown | undefined;
-      }
-    | undefined;
-}
-/**
- * Parameters can be used to influence the behavior of tools which interpret this descriptor. Parameters are not made available to the module at runtime. Provided property values can be accessed by "~{<provided-property-name>}". Such expressions can be part of an arbitrary string
- */
 export interface ModuleProvidesParameters {
   visibility?: ResourceConfigurationTarget[];
   /**
@@ -758,45 +741,6 @@ export interface ResourceConfigurationTarget {
   space?: string;
   [k: string]: unknown | undefined;
 }
-/**
- * Additional information about the provided dependency's parameters.
- */
-export interface PropertiesMetadata4 {
-  [k: string]:
-    | {
-        /**
-         * Default value is true.
-         */
-        overwritable?: boolean;
-        /**
-         * Default value is false.
-         */
-        optional?: boolean;
-        [k: string]: unknown | undefined;
-      }
-    | undefined;
-}
-/**
- * Additional information about the required dependency's properties.
- */
-export interface PropertiesMetadata5 {
-  [k: string]:
-    | {
-        /**
-         * Default value is true.
-         */
-        overwritable?: boolean;
-        /**
-         * Default value is false.
-         */
-        optional?: boolean;
-        [k: string]: unknown | undefined;
-      }
-    | undefined;
-}
-/**
- * Parameters can be used to influence the behavior of tools which interpret this descriptor. Parameters are not made available to the module at runtime. Provided property values can be accessed by "~{<provided-property-name>}". Such expressions can be part of an arbitrary string
- */
 export interface ModuleRequiresParameters {
   /**
    * [CF] Specify that the resource would be used as a target for the module content deployment.
@@ -816,42 +760,6 @@ export interface ModuleRequiresParameters {
   'env-var-name'?: string;
   [k: string]: unknown | undefined;
 }
-/**
- * Additional information about the required dependency's parameters.
- */
-export interface PropertiesMetadata6 {
-  [k: string]:
-    | {
-        /**
-         * Default value is true.
-         */
-        overwritable?: boolean;
-        /**
-         * Default value is false.
-         */
-        optional?: boolean;
-        [k: string]: unknown | undefined;
-      }
-    | undefined;
-}
-/**
- * Additional information about the resource's properties.
- */
-export interface PropertiesMetadata7 {
-  [k: string]:
-    | {
-        /**
-         * Default value is true.
-         */
-        overwritable?: boolean;
-        /**
-         * Default value is false.
-         */
-        optional?: boolean;
-        [k: string]: unknown | undefined;
-      }
-    | undefined;
-}
 export interface ResourceParametersCf {
   /**
    * [CF] Apply namespace to service name.
@@ -861,13 +769,16 @@ export interface ResourceParametersCf {
    * [CF] URL to which logs for bound applications are streamed.
    */
   'syslog-drain-url'?: string;
+  /**
+   * [CF] Map value, containing the service components (parameters, plan, tags) to skip when updating a service.
+   */
   'skip-service-updates'?: ResourceSkipServiceUpdates;
+  /**
+   * [CF] Map value specifying which service components (parameters, plan, tags) should cause the deployment to fail if their update fails.
+   */
   'fail-on-service-update'?: ResourceFailOnServiceUpdate;
   [k: string]: unknown | undefined;
 }
-/**
- * [CF] Map value, containing the service components (parameters, plan, tags) to skip when updating a service.
- */
 export interface ResourceSkipServiceUpdates {
   /**
    * The configuration parameters which will be passed to the service broker.
@@ -887,9 +798,6 @@ export interface ResourceSkipServiceUpdates {
   'syslog-drain-url'?: boolean;
   [k: string]: unknown | undefined;
 }
-/**
- * [CF] Map value specifying which service components (parameters, plan, tags) should cause the deployment to fail if their update fails.
- */
 export interface ResourceFailOnServiceUpdate {
   /**
    * Specifies whether the deployment should fail if updating the service instance parameters fails.
@@ -909,29 +817,25 @@ export interface ResourceParametersCfXsa {
   /**
    * [CF/XSA] Name of the service to create.
    */
-  service?: (
-    | (
-        | 'application-logs'
-        | 'auditlog'
-        | 'rabbitmq'
-        | 'autoscaler'
-        | 'portal-services'
-        | 'fs-storage'
-        | 'hana'
-        | 'jobscheduler'
-        | 'xsuaa'
-        | 'connectivity'
-        | 'destination'
-        | 'feature-flags'
-        | 'redis'
-        | 'ml-foundation-services'
-        | 'mongodb'
-        | 'objectstore'
-        | 'postgresql'
-      )
-    | string
-  ) &
-    string;
+  service?:
+    | 'application-logs'
+    | 'auditlog'
+    | 'rabbitmq'
+    | 'autoscaler'
+    | 'portal-services'
+    | 'fs-storage'
+    | 'hana'
+    | 'jobscheduler'
+    | 'xsuaa'
+    | 'connectivity'
+    | 'destination'
+    | 'feature-flags'
+    | 'redis'
+    | 'ml-foundation-services'
+    | 'mongodb'
+    | 'objectstore'
+    | 'postgresql'
+    | (string & {});
   /**
    * [CF/XSA] Used when consuming an existing service key. Specifies the name of the service key.
    */
@@ -974,21 +878,10 @@ export interface ResourceParametersCfXsa {
    * [CF/XSA] The version of the provider MTA.
    */
   version?: string;
-  target?: ResourceConfigurationTarget1;
-  [k: string]: unknown | undefined;
-}
-/**
- * [CF/XSA] The name of the organization and space in which the provider MTA is deployed.
- */
-export interface ResourceConfigurationTarget1 {
   /**
-   * [CF/XSA] The org in which the configuration will be looked for
+   * [CF/XSA] The name of the organization and space in which the provider MTA is deployed.
    */
-  org?: string;
-  /**
-   * [CF/XSA] The space in which the configuration will be looked for
-   */
-  space?: string;
+  target?: ResourceConfigurationTarget;
   [k: string]: unknown | undefined;
 }
 export interface ResourceParametersXsa {
@@ -1002,8 +895,6 @@ export interface ResourceParametersXsa {
   database_id?: string;
   /**
    * [XSA] List of alternatives for a default service offering defined in the deploy service configuration. If a default service offering does not exist for the current org/space or creating a service fails (with a specific error), service alternatives are used. The order of service alternatives is considered.
-   *
-   * @minItems 1
    */
   'service-alternatives'?: [string, ...string[]];
   /**
@@ -1013,43 +904,7 @@ export interface ResourceParametersXsa {
   [k: string]: unknown | undefined;
 }
 /**
- * Additional information about the resource's parameters.
- */
-export interface ParametersMetadata1 {
-  [k: string]:
-    | {
-        /**
-         * Default value is true.
-         */
-        overwritable?: boolean;
-        /**
-         * Default value is false.
-         */
-        optional?: boolean;
-        [k: string]: unknown | undefined;
-      }
-    | undefined;
-}
-/**
- * Additional information about the required properties.
- */
-export interface PropertiesMetadata8 {
-  [k: string]:
-    | {
-        /**
-         * Default value is true.
-         */
-        overwritable?: boolean;
-        /**
-         * Default value is false.
-         */
-        optional?: boolean;
-        [k: string]: unknown | undefined;
-      }
-    | undefined;
-}
-/**
- * Configuration parameters that are used when provisioning the resource in the target runtime environment.
+ * Global parameters related to the MTA application.
  */
 export interface Parameters {
   /**
@@ -1104,78 +959,4 @@ export interface ApplyNamespaceValues {
    */
   'as-suffix'?: boolean;
   [k: string]: unknown | undefined;
-}
-/**
- * Additional information about the required parameters.
- */
-export interface ParametersMetadata2 {
-  [k: string]:
-    | {
-        /**
-         * Default value is true.
-         */
-        overwritable?: boolean;
-        /**
-         * Default value is false.
-         */
-        optional?: boolean;
-        [k: string]: unknown | undefined;
-      }
-    | undefined;
-}
-/**
- * Global parameters that are used when building or deploying the application
- */
-export interface Parameters1 {
-  /**
-   * Apply namespace to application names, service names and application routes.
-   */
-  'apply-namespace'?: ApplyNamespaceValues[];
-  /**
-   * [CF] Defines how long, in seconds, your application can take during staging before the MTA operation times out.
-   */
-  'apps-stage-timeout'?: number;
-  /**
-   * [CF] Defines how long, in seconds, your application can take to start before the MTA operation times out.
-   */
-  'apps-start-timeout'?: number;
-  /**
-   * [CF] Defines how long, in seconds, your application can take to execute a task before the MTA operation times out
-   */
-  'apps-task-execution-timeout'?: number;
-  /**
-   * [CF] Defines how long, in seconds, you can upload your application binary before the MTA operation times out.
-   */
-  'apps-upload-timeout'?: number;
-  /**
-   * [CF/XSA] Defines if parallel deployment of modules is enabled. When enabled, modules without explicitly set deployed-after parameter are deployed in parallel.
-   */
-  'enable-parallel-deployments'?: boolean;
-  /**
-   * [CF/XSA] Indicates if the existing routes of all applications within that MTA should be kept.
-   */
-  'keep-existing-routes'?: boolean;
-  /**
-   * [CF] Enables dependency-aware stop ordering during the final phase of blue-green deployments.
-   */
-  'bg-dependency-aware-stop-order'?: boolean;
-  [k: string]: unknown | undefined;
-}
-/**
- * Additional information about the global parameters.
- */
-export interface ParametersMetadata3 {
-  [k: string]:
-    | {
-        /**
-         * Default value is true.
-         */
-        overwritable?: boolean;
-        /**
-         * Default value is false.
-         */
-        optional?: boolean;
-        [k: string]: unknown | undefined;
-      }
-    | undefined;
 }

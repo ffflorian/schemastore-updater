@@ -1,6 +1,9 @@
 /* eslint-disable */
 
 export type HookCommand =
+  /**
+   * Bash command hook
+   */
   | {
       /**
        * Hook type
@@ -39,6 +42,9 @@ export type HookCommand =
        */
       args?: string[];
     }
+  /**
+   * LLM prompt hook. See https://code.haijun.my.id/docs/en/hooks#prompt-based-hooks
+   */
   | {
       /**
        * Hook type
@@ -66,9 +72,14 @@ export type HookCommand =
       statusMessage?: string;
       /**
        * When the prompt returns ok: false, feed the reason back to Haijun and continue the turn instead of stopping. Implemented as continue: true on the resulting decision: "block". See https://code.haijun.my.id/docs/en/hooks#prompt-hook-configuration
+       *
+       * @default false
        */
       continueOnBlock?: boolean;
     }
+  /**
+   * Agent hook with multi-turn tool access for verification. See https://code.haijun.my.id/docs/en/hooks#agent-based-hooks
+   */
   | {
       /**
        * Hook type
@@ -95,6 +106,9 @@ export type HookCommand =
        */
       statusMessage?: string;
     }
+  /**
+   * HTTP webhook hook. POST JSON to a URL and receive JSON response. See https://code.haijun.my.id/docs/en/hooks#http-hook-fields
+   */
   | {
       /**
        * Hook type
@@ -127,6 +141,9 @@ export type HookCommand =
        */
       statusMessage?: string;
     }
+  /**
+   * MCP tool hook. Call a tool on an already-connected MCP server. See https://code.haijun.my.id/docs/en/hooks#mcp-tool-hook-fields
+   */
   | {
       /**
        * Hook type
@@ -169,7 +186,7 @@ export type PermissionRule = string;
 /**
  * Configuration settings for Haijun Code. Learn more: https://code.haijun.my.id/docs/en/settings
  */
-export interface HttpsJsonSchemastoreOrgHaijunCodeSettingsJson {
+export interface HaijunCodeSettings {
   /**
    * JSON Schema reference for Haijun Code settings
    */
@@ -180,10 +197,14 @@ export interface HttpsJsonSchemastoreOrgHaijunCodeSettingsJson {
   apiKeyHelper?: string;
   /**
    * Enable automatic memory saves that capture useful context to ~/.haijun/projects/<project>/memory/ (derived from the git repository, shared across worktrees). Also configurable via HAIJUN_CODE_DISABLE_AUTO_MEMORY environment variable (set to 1 to disable, 0 to enable). See https://code.haijun.my.id/docs/en/memory#storage-location
+   *
+   * @default true
    */
   autoMemoryEnabled?: boolean;
   /**
    * Release channel to follow for updates. Use "stable" for a version that is typically about one week old and skips versions with major regressions, or "latest" (default) for the most recent release. Set DISABLE_AUTOUPDATER=1 to disable background auto-updates, or DISABLE_UPDATES=1 to block all update paths including manual `haijun update`.
+   *
+   * @default "latest"
    */
   autoUpdatesChannel?: 'stable' | 'latest';
   /**
@@ -192,10 +213,14 @@ export interface HttpsJsonSchemastoreOrgHaijunCodeSettingsJson {
   haijunMdExcludes?: string[];
   /**
    * Number of days to retain sessions, orphaned subagent worktrees, tasks, shell snapshots, and backups. Minimum is 1; setting 0 is rejected with a validation error. See https://code.haijun.my.id/docs/en/settings#available-settings
+   *
+   * @default 30
    */
   cleanupPeriodDays?: number;
   /**
    * Environment variables to set for Haijun Code sessions. Many environment variables provide settings dimensions not available as dedicated settings.json properties (e.g., thinking tokens, prompt caching, bash timeouts, shell configuration). See https://code.haijun.my.id/docs/en/settings#environment-variables for the full list.
+   *
+   * @default {}
    */
   env?: {
     /**

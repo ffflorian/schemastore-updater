@@ -1,6 +1,11 @@
 /* eslint-disable */
 
-export type AllstarRepositoryAdministratorsPolicyConfiguration = OrgConfig | RepoConfig;
+export type AllstarRepositoryAdministratorsPolicyConfiguration =
+  | OrgConfig
+  | (RepoConfig & {
+      baseConfig?: never;
+      exemptions?: never;
+    });
 /**
  * OptOutStrategy : set to true to change from opt-in to opt-out.
  */
@@ -42,14 +47,20 @@ export interface OrgConfig {
   optConfig?: OrgOptConfig;
   /**
    * Which action to take. Default log; other options include issue.
+   *
+   * @default "log"
    */
   action?: string;
   /**
    * Whether repositories are allowed to have no administrators.
+   *
+   * @default false
    */
   ownerlessAllowed?: boolean;
   /**
    * Whether users are allowed to be admins on a repository. If false then only teams can be admins.
+   *
+   * @default true
    */
   userAdminsAllowed?: boolean;
   /**
@@ -58,6 +69,8 @@ export interface OrgConfig {
   maxNumberUserAdmins?: number;
   /**
    * Whether teams are allowed to be admins on a repository. If false then only users can be admins.
+   *
+   * @default true
    */
   teamAdminsAllowed?: boolean;
   /**
@@ -90,10 +103,14 @@ export interface AdministratorExemption {
   repo?: string;
   /**
    * Whether repositories are allowed to have no administrators.
+   *
+   * @default false
    */
   ownerlessAllowed?: boolean;
   /**
    * Whether users are allowed to be admins on the repository. If false then only teams can be admins.
+   *
+   * @default true
    */
   userAdminsAllowed?: boolean;
   /**
@@ -106,6 +123,8 @@ export interface AdministratorExemption {
   maxNumberUserAdmins?: number;
   /**
    * Whether teams are allowed to be admins on the repository. If false then only users can be admins.
+   *
+   * @default true
    */
   teamAdminsAllowed?: boolean;
   /**

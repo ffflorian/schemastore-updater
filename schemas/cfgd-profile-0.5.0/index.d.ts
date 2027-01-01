@@ -7,11 +7,56 @@
  * the current user, `spec.system.environment` targets all users (privileged).
  * This knob narrows the *current-user* reach; it never widens beyond the user.
  */
-export type EnvScope = 'All' | 'Login' | 'Interactive';
+export type EnvScope =
+  /**
+   * Every standard user entry point cfgd can safely touch: interactive +
+   * login shells, `systemd --user` / Wayland GUI sessions, macOS GUI apps,
+   * and an immediate live-session refresh. The default — no gotchas.
+   */
+  | 'All'
+  /**
+   * Interactive shells plus login shells (`~/.zshenv`, `~/.profile`, and an
+   * existing `~/.bash_profile`). Excludes the GUI / `systemd --user` session
+   * surfaces and the live-session refresh.
+   */
+  | 'Login'
+  /**
+   * Interactive shells only (`~/.bashrc` / `~/.zshrc`, fish conf.d) — the
+   * historical behavior before full reach.
+   */
+  | 'Interactive';
+/**
+ * Controls when encryption is required for a managed file.
+ */
+export type EncryptionMode =
+  /**
+   * File must be encrypted when stored in the repository.
+   */
+  | 'InRepo'
+  /**
+   * File must always be encrypted, including at rest on disk.
+   */
+  | 'Always';
 /**
  * File deployment strategy.
  */
-export type FileStrategy = 'Symlink' | 'Copy' | 'Template' | 'Hardlink';
+export type FileStrategy =
+  /**
+   * Create a symbolic link from target to source (default).
+   */
+  | 'Symlink'
+  /**
+   * Copy source content to target.
+   */
+  | 'Copy'
+  /**
+   * Render a Tera template and write the output (auto-selected for .tera files).
+   */
+  | 'Template'
+  /**
+   * Create a hard link from target to source.
+   */
+  | 'Hardlink';
 export type ScriptEntry =
   | string
   | {
@@ -46,7 +91,7 @@ export type ScriptEntry =
       /**
        * Interpreter to use for inline commands. Ignored (and rejected) on file scripts.
        */
-      shell?: ('sh' | 'bash' | 'zsh' | 'pwsh' | 'cmd') | 'auto';
+      shell?: ScriptShell;
       timeout?: string | null;
       /**
        * Run the script only if this command exits NON-zero. A zero exit
@@ -67,6 +112,19 @@ export type ScriptEntry =
       workdir?: string | null;
       [k: string]: unknown | undefined;
     };
+/**
+ * Interpreter for inline lifecycle scripts.
+ */
+export type ScriptShell =
+  | 'sh'
+  | 'bash'
+  | 'zsh'
+  | 'pwsh'
+  | 'cmd'
+  /**
+   * Platform default: `sh` on Unix, `cmd.exe` on Windows.
+   */
+  | 'auto';
 
 /**
  * Profile document for cfgd (profiles/*.yaml)
@@ -81,7 +139,13 @@ export interface ProfileMetadata {
   name: string;
 }
 export interface ProfileSpec {
+  /**
+   * @default []
+   */
   aliases?: ShellAlias[];
+  /**
+   * @default []
+   */
   env?: EnvVar[];
   /**
    * How far `spec.env` exports reach across the current user's environment.
@@ -91,12 +155,33 @@ export interface ProfileSpec {
    * to opt out of the broader session surfaces.
    */
   envScope?: EnvScope | null;
+  /**
+   * @default null
+   */
   files?: FilesSpec | null;
+  /**
+   * @default []
+   */
   inherits?: string[];
+  /**
+   * @default []
+   */
   modules?: string[];
+  /**
+   * @default null
+   */
   packages?: PackagesSpec | null;
+  /**
+   * @default null
+   */
   scripts?: ScriptSpec | null;
+  /**
+   * @default []
+   */
   secrets?: SecretSpec[];
+  /**
+   * @default {}
+   */
   system?: {
     [k: string]: unknown | undefined;
   };
@@ -112,7 +197,13 @@ export interface EnvVar {
   [k: string]: unknown | undefined;
 }
 export interface FilesSpec {
+  /**
+   * @default []
+   */
   managed?: ManagedFileSpec[];
+  /**
+   * @default {}
+   */
   permissions?: {
     [k: string]: string | undefined;
   };
@@ -148,38 +239,115 @@ export interface EncryptionSpec {
   backend: string;
   /**
    * When encryption must be enforced. Defaults to `InRepo`.
+   *
+   * @default "InRepo"
    */
-  mode?: 'InRepo' | 'Always';
+  mode?: EncryptionMode;
 }
 export interface PackagesSpec {
+  /**
+   * @default []
+   */
   apk?: string[];
+  /**
+   * @default null
+   */
   apt?: AptSpec | null;
+  /**
+   * @default null
+   */
   brew?: BrewSpec | null;
+  /**
+   * @default null
+   */
   cargo?: CargoSpec | null;
+  /**
+   * @default []
+   */
   chocolatey?: string[];
+  /**
+   * @default []
+   */
   custom?: CustomManagerSpec[];
+  /**
+   * @default []
+   */
   dnf?: string[];
+  /**
+   * @default null
+   */
   flatpak?: FlatpakSpec | null;
+  /**
+   * @default []
+   */
   go?: string[];
+  /**
+   * @default []
+   */
   nix?: string[];
+  /**
+   * @default null
+   */
   npm?: NpmSpec | null;
+  /**
+   * @default []
+   */
   pacman?: string[];
+  /**
+   * @default []
+   */
   pipx?: string[];
+  /**
+   * @default []
+   */
   pkg?: string[];
+  /**
+   * @default []
+   */
   scoop?: string[];
+  /**
+   * @default null
+   */
   snap?: SnapSpec | null;
+  /**
+   * @default []
+   */
   winget?: string[];
+  /**
+   * @default []
+   */
   yum?: string[];
+  /**
+   * @default []
+   */
   zypper?: string[];
 }
 export interface AptSpec {
+  /**
+   * @default null
+   */
   file?: string | null;
+  /**
+   * @default []
+   */
   packages?: string[];
 }
 export interface BrewSpec {
+  /**
+   * @default []
+   */
   casks?: string[];
+  /**
+   * @default null
+   */
   file?: string | null;
+  /**
+   * @default []
+   */
   formulae?: string[];
+  /**
+   * @default []
+   */
   taps?: string[];
 }
 /**
@@ -189,6 +357,9 @@ export interface BrewSpec {
  */
 export interface CargoSpec {
   file?: string | null;
+  /**
+   * @default []
+   */
   packages?: string[];
 }
 export interface CustomManagerSpec {
@@ -196,28 +367,70 @@ export interface CustomManagerSpec {
   install: string;
   listInstalled: string;
   name: string;
+  /**
+   * @default []
+   */
   packages?: string[];
   uninstall: string;
+  /**
+   * @default null
+   */
   update?: string | null;
 }
 export interface FlatpakSpec {
+  /**
+   * @default []
+   */
   packages?: string[];
+  /**
+   * @default null
+   */
   remote?: string | null;
 }
 export interface NpmSpec {
+  /**
+   * @default null
+   */
   file?: string | null;
+  /**
+   * @default []
+   */
   global?: string[];
 }
 export interface SnapSpec {
+  /**
+   * @default []
+   */
   classic?: string[];
+  /**
+   * @default []
+   */
   packages?: string[];
 }
 export interface ScriptSpec {
+  /**
+   * @default []
+   */
   onChange?: ScriptEntry[];
+  /**
+   * @default []
+   */
   onDrift?: ScriptEntry[];
+  /**
+   * @default []
+   */
   postApply?: ScriptEntry[];
+  /**
+   * @default []
+   */
   postReconcile?: ScriptEntry[];
+  /**
+   * @default []
+   */
   preApply?: ScriptEntry[];
+  /**
+   * @default []
+   */
   preReconcile?: ScriptEntry[];
 }
 export interface SecretSpec {

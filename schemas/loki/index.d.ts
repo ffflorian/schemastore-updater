@@ -24,6 +24,9 @@ export type Loki = {
    * The amount of virtual memory in bytes to reserve as ballast in order to optimize garbage collection. Larger ballasts result in fewer garbage collection passes, reducing CPU overhead at the cost of heap size. The ballast will not consume physical memory, because it is never read from. It will, however, distort metrics, because it is counted as live memory. Default: 0.
    */
   ballast_bytes?: number;
+  /**
+   * Configures the server of the launched module(s).
+   */
   server?: Server;
   ui?: {
     /**
@@ -106,6 +109,9 @@ export type Loki = {
        * Results storage backend (gcs, s3) for fetching stored query results.
        */
       results_backend?: string;
+      /**
+       * The thanos_object_store_config block configures the connection to object storage backend using thanos-io/objstore clients. This will become the default way of configuring object store clients in future releases. Currently this is opt-in and takes effect only when `-use-thanos-objstore` is set to true.
+       */
       results_bucket?: ThanosObjectStoreConfig;
       [k: string]: unknown | undefined;
     };
@@ -119,7 +125,13 @@ export type Loki = {
          * The prefix for the keys in the store. Should end with a /.
          */
         prefix?: string;
+        /**
+         * Configuration for a Consul client. Only applies if the selected kvstore is consul.
+         */
         consul?: Consul;
+        /**
+         * Configuration for an ETCD v3 client. Only applies if the selected kvstore is etcd.
+         */
         etcd?: Etcd;
         multi?: {
           /**
@@ -137,7 +149,7 @@ export type Loki = {
           /**
            * Timeout for storing a value to the secondary store.
            */
-          mirror_timeout?: string | number;
+          mirror_timeout?: Duration;
           [k: string]: unknown | undefined;
         };
         [k: string]: unknown | undefined;
@@ -145,11 +157,11 @@ export type Loki = {
       /**
        * Period at which to heartbeat to the ring.
        */
-      heartbeat_period?: string | number;
+      heartbeat_period?: Duration;
       /**
        * The heartbeat timeout after which compactors are considered unhealthy within the ring. 0 = never (timeout disabled).
        */
-      heartbeat_timeout?: string | number;
+      heartbeat_timeout?: Duration;
       /**
        * File path where tokens are stored. If empty, tokens are not stored at shutdown and restored at startup.
        */
@@ -194,7 +206,13 @@ export type Loki = {
     };
     [k: string]: unknown | undefined;
   };
+  /**
+   * Configures the distributor.
+   */
   distributor?: Distributor;
+  /**
+   * Configures the querier. Only appropriate when running all modules or just the querier.
+   */
   querier?: Querier;
   query_engine?: {
     /**
@@ -216,7 +234,7 @@ export type Loki = {
     /**
      * Experimental: Number of bytes to prefetch when opening a data object for decoding metadata and overlapping section reads. Clamps to at least 16KiB. Default: 16KiB.
      */
-    prefetch_bytes?: string | number;
+    prefetch_bytes?: ByteSize;
     /**
      * Experimental: The number of inputs that are prefetched simultaneously by any Merge node. A value of 0 means that only the currently processed input is prefetched, 1 means that only the next input is prefetched, and so on. A negative value means that all inputs are be prefetched in parallel. Default: 0.
      */
@@ -254,11 +272,11 @@ export type Loki = {
     /**
      * Experimental: Interval at which to lookup new schedulers by DNS SRV records.
      */
-    scheduler_lookup_interval?: string | number;
+    scheduler_lookup_interval?: Duration;
     /**
      * Amount of time until data objects are available.
      */
-    storage_lag?: string | number;
+    storage_lag?: Duration;
     /**
      * Initial date when data objects became available. Format YYYY-MM-DD. If not set, assume data objects are always available no matter how far back.
      */
@@ -292,6 +310,9 @@ export type Loki = {
      */
     enforce_max_query_series_limit?: boolean;
     results_cache?: {
+      /**
+       * The cache_config block configures the cache backend for a specific Loki component. query-engine.results-cache
+       */
       cache?: CacheConfig;
       /**
        * Use compression in cache. The default is an empty value '', which disables compression. Supported values are: 'snappy' and ''.
@@ -301,9 +322,21 @@ export type Loki = {
     };
     [k: string]: unknown | undefined;
   };
+  /**
+   * The query_scheduler block configures the Loki query scheduler. When configured it separates the tenant query queues from the query-frontend.
+   */
   query_scheduler?: QueryScheduler;
+  /**
+   * The frontend block configures the Loki query-frontend.
+   */
   frontend?: Frontend;
+  /**
+   * The query_range block configures the query splitting and caching in the Loki query-frontend.
+   */
   query_range?: QueryRange;
+  /**
+   * The ruler block configures the Loki ruler.
+   */
   ruler?: Ruler;
   /**
    * The thanos_object_store_config block configures the connection to object storage backend using thanos-io/objstore clients. This will become the default way of configuring object store clients in future releases. Currently this is opt-in and takes effect only when `-use-thanos-objstore` is set to true.
@@ -322,7 +355,13 @@ export type Loki = {
     };
     [k: string]: unknown | undefined;
   };
+  /**
+   * The ingester_client block configures how the distributor will connect to ingesters. Only appropriate when running all components, the distributor, or the querier.
+   */
   ingester_client?: IngesterClient;
+  /**
+   * The ingester block configures the ingester and how the ingester will register itself to a key value store.
+   */
   ingester?: Ingester;
   block_builder?: {
     /**
@@ -336,11 +375,11 @@ export type Loki = {
     /**
      * The targeted _uncompressed_ size in bytes of a chunk block When this threshold is exceeded the head block will be cut and compressed inside the chunk. Default: 256KB.
      */
-    chunk_block_size?: string | number;
+    chunk_block_size?: ByteSize;
     /**
      * A target _compressed_ size in bytes for chunks. This is a desired size not an exact size, chunks may be slightly bigger or significantly smaller if they get flushed for other reasons (e.g. chunk_idle_period). A value of 0 creates chunks with a fixed 10 blocks, a non zero value will create chunks with a variable number of blocks to meet the target size. Default: 1536KB.
      */
-    chunk_target_size?: string | number;
+    chunk_target_size?: ByteSize;
     /**
      * The algorithm to use for compressing chunk. (none, gzip, lz4-64k, snappy, lz4-256k, lz4-1M, lz4, flate, zstd)
      */
@@ -348,16 +387,16 @@ export type Loki = {
     /**
      * The maximum duration of a timeseries chunk in memory. If a timeseries runs for longer than this, the current chunk will be flushed to the store and a new chunk created.
      */
-    max_chunk_age?: string | number;
+    max_chunk_age?: Duration;
     backoff_config?: {
       /**
        * Minimum delay when backing off.
        */
-      min_period?: string | number;
+      min_period?: Duration;
       /**
        * Maximum delay when backing off.
        */
-      max_period?: string | number;
+      max_period?: Duration;
       /**
        * Number of times to backoff and retry before failing. Default: 10.
        */
@@ -371,15 +410,18 @@ export type Loki = {
     /**
      * The interval at which to sync job status with the scheduler.
      */
-    sync_interval?: string | number;
+    sync_interval?: Duration;
     /**
      * The interval at which to poll for new jobs.
      */
-    poll_interval?: string | number;
+    poll_interval?: Duration;
     /**
      * Address of the scheduler in the format described here: https://github.com/grpc/grpc/blob/master/doc/naming.md
      */
     scheduler_address?: string;
+    /**
+     * The grpc_client block configures the gRPC client used to communicate between a client and server component in Loki. blockbuilder.scheduler-grpc-client.
+     */
     scheduler_grpc_client_config?: GrpcClient;
     [k: string]: unknown | undefined;
   };
@@ -387,11 +429,11 @@ export type Loki = {
     /**
      * How often the scheduler should plan jobs.
      */
-    interval?: string | number;
+    interval?: Duration;
     /**
      * Lookback period used by the scheduler to plan jobs when the consumer group has no commits. 0 consumes from the start of the partition.
      */
-    lookback_period?: string | number;
+    lookback_period?: Duration;
     /**
      * Strategy used by the planner to plan jobs. One of record-count
      */
@@ -404,11 +446,11 @@ export type Loki = {
       /**
        * Interval to check for expired job leases
        */
-      lease_expiry_check_interval?: string | number;
+      lease_expiry_check_interval?: Duration;
       /**
        * Duration after which a job lease is considered expired if the scheduler receives no updates from builders about the job. Expired jobs are re-enqueued
        */
-      lease_duration?: string | number;
+      lease_duration?: Duration;
       [k: string]: unknown | undefined;
     };
     [k: string]: unknown | undefined;
@@ -432,7 +474,13 @@ export type Loki = {
            * The prefix for the keys in the store. Should end with a /.
            */
           prefix?: string;
+          /**
+           * Configuration for a Consul client. Only applies if the selected kvstore is consul.
+           */
           consul?: Consul;
+          /**
+           * Configuration for an ETCD v3 client. Only applies if the selected kvstore is etcd.
+           */
           etcd?: Etcd;
           multi?: {
             /**
@@ -450,7 +498,7 @@ export type Loki = {
             /**
              * Timeout for storing value to secondary store.
              */
-            mirror_timeout?: string | number;
+            mirror_timeout?: Duration;
             [k: string]: unknown | undefined;
           };
           [k: string]: unknown | undefined;
@@ -458,7 +506,7 @@ export type Loki = {
         /**
          * The heartbeat timeout after which ingesters are skipped for reads/writes. 0 = never (timeout disabled).
          */
-        heartbeat_timeout?: string | number;
+        heartbeat_timeout?: Duration;
         /**
          * The number of ingesters to write to and read from. Default: 1.
          */
@@ -480,23 +528,23 @@ export type Loki = {
       /**
        * Period at which to heartbeat to consul. 0 = disabled.
        */
-      heartbeat_period?: string | number;
+      heartbeat_period?: Duration;
       /**
        * Heartbeat timeout after which instance is assumed to be unhealthy. 0 = disabled.
        */
-      heartbeat_timeout?: string | number;
+      heartbeat_timeout?: Duration;
       /**
        * Observe tokens after generating to resolve collisions. Useful when using gossiping ring.
        */
-      observe_period?: string | number;
+      observe_period?: Duration;
       /**
        * Period to wait for a claim from another member; will join automatically after this.
        */
-      join_after?: string | number;
+      join_after?: Duration;
       /**
        * Minimum duration to wait after the internal readiness checks have passed but before succeeding the readiness endpoint. This is used to slowdown deployment controllers (eg. Kubernetes) after an instance is ready and before they proceed with a rolling update, to give the rest of the cluster instances enough time to receive ring updates.
        */
-      min_ready_duration?: string | number;
+      min_ready_duration?: Duration;
       /**
        * Name of network interface to read address from.
        */
@@ -508,7 +556,7 @@ export type Loki = {
       /**
        * Duration to sleep for before exiting, to ensure metrics are scraped.
        */
-      final_sleep?: string | number;
+      final_sleep?: Duration;
       /**
        * File path where tokens are stored. If empty, tokens are not stored at shutdown and restored at startup.
        */
@@ -550,7 +598,7 @@ export type Loki = {
         /**
          * How frequently to clean up clients for ingesters that have gone away.
          */
-        client_cleanup_period?: string | number;
+        client_cleanup_period?: Duration;
         /**
          * Run a health check on each ingester client during periodic cleanup.
          */
@@ -558,13 +606,16 @@ export type Loki = {
         /**
          * Timeout for the health check.
          */
-        remote_timeout?: string | number;
+        remote_timeout?: Duration;
         [k: string]: unknown | undefined;
       };
       /**
        * The remote request timeout on the client side.
        */
-      remote_timeout?: string | number;
+      remote_timeout?: Duration;
+      /**
+       * Configures how the gRPC connection to ingesters work as a client.
+       */
       grpc_client_config?: GrpcClient;
       [k: string]: unknown | undefined;
     };
@@ -575,7 +626,7 @@ export type Loki = {
     /**
      * How often should the ingester see if there are any blocks to flush. The first flush check is delayed by a random time up to 0.8x the flush check period. Additionally, there is +/- 1% jitter added to the interval.
      */
-    flush_check_period?: string | number;
+    flush_check_period?: Duration;
     /**
      * The maximum number of detected pattern clusters that can be created by streams. Default: 300.
      */
@@ -591,7 +642,7 @@ export type Loki = {
       /**
        * How often to sample metrics and patterns from raw push observations.
        */
-      sample_period?: string | number;
+      sample_period?: Duration;
       /**
        * The address of the Loki instance to push aggregated metrics to.
        */
@@ -599,11 +650,14 @@ export type Loki = {
       /**
        * The timeout for writing to Loki.
        */
-      timeout?: string | number;
+      timeout?: Duration;
       /**
        * How long to wait in between pushes to Loki.
        */
-      push_period?: string | number;
+      push_period?: Duration;
+      /**
+       * The HTTP client configuration for pushing metrics to Loki.
+       */
       http_client_config?: HttpClientConfig;
       /**
        * Whether to use TLS for pushing metrics to Loki.
@@ -630,11 +684,11 @@ export type Loki = {
         /**
          * Minimum delay when backing off.
          */
-        min_period?: string | number;
+        min_period?: Duration;
         /**
          * Maximum delay when backing off.
          */
-        max_period?: string | number;
+        max_period?: Duration;
         /**
          * Number of times to backoff and retry before failing. Default: 10.
          */
@@ -654,11 +708,14 @@ export type Loki = {
       /**
        * The timeout for writing patterns to Loki.
        */
-      timeout?: string | number;
+      timeout?: Duration;
       /**
        * How long to wait between pattern pushes to Loki.
        */
-      push_period?: string | number;
+      push_period?: Duration;
+      /**
+       * The HTTP client configuration for pushing patterns to Loki.
+       */
       http_client_config?: HttpClientConfig;
       /**
        * Whether to use TLS for pushing patterns to Loki.
@@ -685,11 +742,11 @@ export type Loki = {
         /**
          * Minimum delay when backing off.
          */
-        min_period?: string | number;
+        min_period?: Duration;
         /**
          * Maximum delay when backing off.
          */
-        max_period?: string | number;
+        max_period?: Duration;
         /**
          * Number of times to backoff and retry before failing. Default: 10.
          */
@@ -713,7 +770,7 @@ export type Loki = {
       /**
        * The max time between batches of raw logs to send for template mining
        */
-      batch_flush_interval?: string | number;
+      batch_flush_interval?: Duration;
       /**
        * The number of log flushes to queue before dropping. Default: 1000.
        */
@@ -729,13 +786,13 @@ export type Loki = {
       /**
        * The max time we will try to flush any remaining logs to be mined when the service is stopped
        */
-      stop_flush_timeout?: string | number;
+      stop_flush_timeout?: Duration;
       [k: string]: unknown | undefined;
     };
     /**
      * Timeout for connections between the Loki and the pattern ingester.
      */
-    connection_timeout?: string | number;
+    connection_timeout?: Duration;
     /**
      * The maximum length of log lines that can be used for pattern detection. Default: 3000.
      */
@@ -743,15 +800,15 @@ export type Loki = {
     /**
      * How long to retain patterns in the pattern ingester after they are pushed.
      */
-    retain_for?: string | number;
+    retain_for?: Duration;
     /**
      * The maximum time span for a single pattern chunk.
      */
-    max_chunk_age?: string | number;
+    max_chunk_age?: Duration;
     /**
      * The time resolution for pattern samples within chunks.
      */
-    pattern_sample_interval?: string | number;
+    pattern_sample_interval?: Duration;
     /**
      * The threshold for filtering patterns by volume. Only patterns representing the top X% of log volume will be persisted (0-1). Default: 0.99.
      */
@@ -771,18 +828,42 @@ export type Loki = {
       /**
        * The session timeout of the consumer group. A pattern ingester that restarts and rejoins within this time gets its partitions back without a rebalance, but if it does not rejoin, its partitions are not consumed until the timeout expires.
        */
-      session_timeout?: string | number;
+      session_timeout?: Duration;
       [k: string]: unknown | undefined;
     };
     [k: string]: unknown | undefined;
   };
+  /**
+   * The index_gateway block configures the Loki index gateway server, responsible for serving index queries without the need to constantly interact with the object store.
+   */
   index_gateway?: IndexGateway;
+  /**
+   * Deprecated: The bloom_build block configures the Loki bloom planner and builder servers, responsible for building bloom filters.
+   */
   bloom_build?: BloomBuild;
+  /**
+   * Experimental: The bloom_compactor block configures the Loki bloom compactor server, responsible for compacting stream indexes into bloom filters and merging them as bloom blocks.
+   */
   bloom_compactor?: BloomCompactor;
+  /**
+   * Experimental: The bloom_gateway block configures the Loki bloom gateway server, responsible for serving queries for filtering chunks based on filter expressions.
+   */
   bloom_gateway?: BloomGateway;
+  /**
+   * The storage_config block configures one of many possible stores for both the index and chunks. Which configuration to be picked should be defined in schema_config block.
+   */
   storage_config?: StorageConfig;
+  /**
+   * The chunk_store_config block configures how chunks will be cached and how long to wait before saving them to the backing store.
+   */
   chunk_store_config?: ChunkStoreConfig;
+  /**
+   * Configures the chunk index schema and where it is stored.
+   */
   schema_config?: SchemaConfig;
+  /**
+   * The compactor block configures the compactor component, which compacts index shards for performance.
+   */
   compactor?: Compactor;
   compactor_grpc_client?: {
     /**
@@ -813,11 +894,11 @@ export type Loki = {
       /**
        * Minimum delay when backing off.
        */
-      min_period?: string | number;
+      min_period?: Duration;
       /**
        * Maximum delay when backing off.
        */
-      max_period?: string | number;
+      max_period?: Duration;
       /**
        * Number of times to backoff and retry before failing. Default: 10.
        */
@@ -827,11 +908,11 @@ export type Loki = {
     /**
      * Initial stream window size. Values less than the default are not supported and are ignored. Setting this to a value other than the default disables the BDP estimator. Default: 63KiB1023B.
      */
-    initial_stream_window_size?: string | number;
+    initial_stream_window_size?: ByteSize;
     /**
      * Initial connection window size. Values less than the default are not supported and are ignored. Setting this to a value other than the default disables the BDP estimator. Default: 63KiB1023B.
      */
-    initial_connection_window_size?: string | number;
+    initial_connection_window_size?: ByteSize;
     /**
      * Enable TLS in the gRPC client. This flag needs to be enabled when any other TLS flag is set. If set to false, insecure connection to gRPC server will be used.
      */
@@ -897,23 +978,23 @@ export type Loki = {
     /**
      * The maximum amount of time to establish a connection. A value of 0 means default gRPC client connect timeout and backoff.
      */
-    connect_timeout?: string | number;
+    connect_timeout?: Duration;
     /**
      * Initial backoff delay after first connection failure. Only relevant if ConnectTimeout > 0.
      */
-    connect_backoff_base_delay?: string | number;
+    connect_backoff_base_delay?: Duration;
     /**
      * Maximum backoff delay when establishing a connection. Only relevant if ConnectTimeout > 0.
      */
-    connect_backoff_max_delay?: string | number;
+    connect_backoff_max_delay?: Duration;
     /**
      * After a duration of this time if the client doesn't see any activity it pings the server to see if the transport is still alive. This also determines the socket's TCP_USER_TIMEOUT together with keepalive-timeout.
      */
-    keepalive_time?: string | number;
+    keepalive_time?: Duration;
     /**
      * After having pinged for keepalive check, the client waits for a duration of this time and if no activity is seen even after that the connection is closed.
      */
-    keepalive_timeout?: string | number;
+    keepalive_timeout?: Duration;
     cluster_validation?: {
       /**
        * Primary cluster validation label.
@@ -923,9 +1004,23 @@ export type Loki = {
     };
     [k: string]: unknown | undefined;
   };
+  /**
+   * The limits_config block configures global and per-tenant limits in Loki. The values here can be overridden in the `overrides` section of the runtime_config file
+   */
   limits_config?: LimitsConfig;
+  /**
+   * The frontend_worker configures the worker - running within the Loki querier - picking up and executing queries enqueued by the query-frontend.
+   */
   frontend_worker?: FrontendWorker;
+  /**
+   * The table_manager block configures the table manager for retention.
+   */
   table_manager?: TableManager;
+  /**
+   * Configuration for memberlist client. Only applies if the selected kvstore is memberlist.
+   *
+   * When a memberlist config with at least 1 join_members is defined, kvstore of type memberlist is automatically selected for all the components that require a ring unless otherwise specified in the component's configuration section.
+   */
   memberlist?: Memberlist;
   kafka_config?: {
     /**
@@ -935,11 +1030,11 @@ export type Loki = {
     /**
      * The maximum time allowed to open a connection to a Kafka broker.
      */
-    dial_timeout?: string | number;
+    dial_timeout?: Duration;
     /**
      * How long to wait for an incoming write request to be successfully committed to the Kafka backend.
      */
-    write_timeout?: string | number;
+    write_timeout?: Duration;
     reader_config?: {
       /**
        * The Kafka backend address.
@@ -981,11 +1076,11 @@ export type Loki = {
     /**
      * How frequently a consumer should commit the consumed offset to Kafka. The last committed offset is used at startup to continue the consumption from where it was left.
      */
-    consumer_group_offset_commit_interval?: string | number;
+    consumer_group_offset_commit_interval?: Duration;
     /**
      * How long to retry a failed request to get the last produced offset.
      */
-    last_produced_offset_retry_timeout?: string | number;
+    last_produced_offset_retry_timeout?: Duration;
     /**
      * Enable auto-creation of Kafka topic if it doesn't exist.
      */
@@ -1009,11 +1104,11 @@ export type Loki = {
     /**
      * How long the producer waits, buffering records for the same partition, before sending a Produce request. The product of this value and -kafka.producer-max-inflight-requests-per-broker should exceed the maximum Produce latency expected from the Kafka backend in steady state. If the backend takes longer than that to process a Produce request, the client will buffer data and stop issuing new Produce requests until some in-flight ones complete, which surfaces as added latency to callers.
      */
-    producer_linger?: string | number;
+    producer_linger?: Duration;
     /**
      * The guaranteed maximum lag before a consumer is considered to have caught up reading from a partition at startup, becomes ACTIVE in the hash ring and passes the readiness check. Set -kafka.max-consumer-lag-at-startup to 0 to disable waiting for maximum consumer lag being honored at startup.
      */
-    max_consumer_lag_at_startup?: string | number;
+    max_consumer_lag_at_startup?: Duration;
     /**
      * The maximum number of workers to use for processing records from Kafka. Default: 1.
      */
@@ -1040,25 +1135,25 @@ export type Loki = {
     consumer?: {
       builderconfig?: {
         /**
-         * A size in bytes, as a number or with a unit, such as '256KB' or '4MB'.
+         * The target maximum amount of uncompressed data to hold in data pages (for columnar sections). Uncompressed size is used for consistent I/O and planning. Default: 2MiB.
          */
-        target_page_size?: string | number;
+        target_page_size?: ByteSize;
         /**
          * The maximum row count for pages to use for the data object builder. A value of 0 means no limit. Default: 0.
          */
         max_page_rows?: number;
         /**
-         * A size in bytes, as a number or with a unit, such as '256KB' or '4MB'.
+         * The target maximum size of the encoded object and all of its encoded sections (after compression), to limit memory usage of a builder. Default: 1GiB.
          */
-        target_object_size?: string | number;
+        target_object_size?: ByteSize;
         /**
-         * A size in bytes, as a number or with a unit, such as '256KB' or '4MB'.
+         * The target maximum amount of uncompressed data to hold in sections, for sections that support being limited by size. Uncompressed size is used for consistent I/O and planning. Default: 128MiB.
          */
-        target_section_size?: string | number;
+        target_section_size?: ByteSize;
         /**
-         * A size in bytes, as a number or with a unit, such as '256KB' or '4MB'.
+         * The size of logs to buffer in memory before adding into columnar builders, used to reduce CPU load of sorting. Default: 16MiB.
          */
-        buffer_size?: string | number;
+        buffer_size?: ByteSize;
         /**
          * The maximum number of dataobj section stripes to merge into a section at once. Must be greater than 1. Default: 2.
          */
@@ -1076,7 +1171,13 @@ export type Loki = {
              * The prefix for the keys in the store. Should end with a /.
              */
             prefix?: string;
+            /**
+             * Configuration for a Consul client. Only applies if the selected kvstore is consul. dataobj-consumer
+             */
             consul?: Consul;
+            /**
+             * Configuration for an ETCD v3 client. Only applies if the selected kvstore is etcd. dataobj-consumer
+             */
             etcd?: Etcd;
             multi?: {
               /**
@@ -1094,7 +1195,7 @@ export type Loki = {
               /**
                * Timeout for storing a value to the secondary store.
                */
-              mirror_timeout?: string | number;
+              mirror_timeout?: Duration;
               [k: string]: unknown | undefined;
             };
             [k: string]: unknown | undefined;
@@ -1102,7 +1203,7 @@ export type Loki = {
           /**
            * The heartbeat timeout after which ingesters are skipped for reads/writes.
            */
-          heartbeat_timeout?: string | number;
+          heartbeat_timeout?: Duration;
           /**
            * The number of ingesters to write to and read from. Default: 3.
            */
@@ -1124,23 +1225,23 @@ export type Loki = {
         /**
          * Period at which to heartbeat to consul.
          */
-        heartbeat_period?: string | number;
+        heartbeat_period?: Duration;
         /**
          * Heartbeat timeout after which instance is assumed to be unhealthy.
          */
-        heartbeat_timeout?: string | number;
+        heartbeat_timeout?: Duration;
         /**
          * Observe tokens after generating to resolve collisions. Useful when using gossiping ring.
          */
-        observe_period?: string | number;
+        observe_period?: Duration;
         /**
          * Period to wait for a claim from another member; will join automatically after this.
          */
-        join_after?: string | number;
+        join_after?: Duration;
         /**
          * Minimum duration to wait after the internal readiness checks have passed but before succeeding the readiness endpoint. This is used to slowdown deployment controllers (eg. Kubernetes) after an instance is ready and before they proceed with a rolling update, to give the rest of the cluster instances enough time to receive ring updates.
          */
-        min_ready_duration?: string | number;
+        min_ready_duration?: Duration;
         /**
          * Name of network interface to read address from.
          */
@@ -1152,7 +1253,7 @@ export type Loki = {
         /**
          * Duration to sleep for before exiting, to ensure metrics are scraped.
          */
-        final_sleep?: string | number;
+        final_sleep?: Duration;
         /**
          * File path where tokens are stored. If empty, tokens are not stored at shutdown and restored at startup.
          */
@@ -1196,7 +1297,13 @@ export type Loki = {
            * The prefix for the keys in the store. Should end with a /.
            */
           prefix?: string;
+          /**
+           * Configuration for a Consul client. Only applies if the selected kvstore is consul. dataobj-consumer.partition-ring
+           */
           consul?: Consul;
+          /**
+           * Configuration for an ETCD v3 client. Only applies if the selected kvstore is etcd. dataobj-consumer.partition-ring
+           */
           etcd?: Etcd;
           multi?: {
             /**
@@ -1214,7 +1321,7 @@ export type Loki = {
             /**
              * Timeout for storing a value to the secondary store.
              */
-            mirror_timeout?: string | number;
+            mirror_timeout?: Duration;
             [k: string]: unknown | undefined;
           };
           [k: string]: unknown | undefined;
@@ -1226,11 +1333,11 @@ export type Loki = {
         /**
          * How long the minimum number of owners are enforced before a PENDING partition gets switched to ACTIVE.
          */
-        min_partition_owners_duration?: string | number;
+        min_partition_owners_duration?: Duration;
         /**
          * How long to wait before an INACTIVE partition is eligible for deletion. The partition is deleted only if it has been in INACTIVE state for at least the configured duration and it has no owners registered. A value of 0 disables partitions deletion.
          */
-        delete_inactive_partition_after?: string | number;
+        delete_inactive_partition_after?: Duration;
         /**
          * Experimental: The size of the cache used for shuffle sharding. If zero or negative, an unbounded cache is used. If positive, an LRU cache with the specified size is used. Default: 0.
          */
@@ -1247,11 +1354,11 @@ export type Loki = {
       /**
        * The maximum amount of time to wait in seconds before flushing an object that is no longer receiving new writes.
        */
-      idle_flush_timeout?: string | number;
+      idle_flush_timeout?: Duration;
       /**
        * The maximum amount of time to accumulate data in a builder before flushing it. Defaults to 1 hour.
        */
-      max_builder_age?: string | number;
+      max_builder_age?: Duration;
       /**
        * The name of the Kafka topic.
        */
@@ -1260,25 +1367,25 @@ export type Loki = {
     };
     index?: {
       /**
-       * A size in bytes, as a number or with a unit, such as '256KB' or '4MB'.
+       * The target maximum amount of uncompressed data to hold in data pages (for columnar sections). Uncompressed size is used for consistent I/O and planning. Default: 128KiB.
        */
-      target_page_size?: string | number;
+      target_page_size?: ByteSize;
       /**
        * The maximum row count for pages to use for the data object builder. A value of 0 means no limit. Default: 0.
        */
       max_page_rows?: number;
       /**
-       * A size in bytes, as a number or with a unit, such as '256KB' or '4MB'.
+       * The target maximum size of the encoded object and all of its encoded sections (after compression), to limit memory usage of a builder. Default: 64MiB.
        */
-      target_object_size?: string | number;
+      target_object_size?: ByteSize;
       /**
-       * A size in bytes, as a number or with a unit, such as '256KB' or '4MB'.
+       * The target maximum amount of uncompressed data to hold in sections, for sections that support being limited by size. Uncompressed size is used for consistent I/O and planning. Default: 16MiB.
        */
-      target_section_size?: string | number;
+      target_section_size?: ByteSize;
       /**
-       * A size in bytes, as a number or with a unit, such as '256KB' or '4MB'.
+       * The size of logs to buffer in memory before adding into columnar builders, used to reduce CPU load of sorting. Default: 2MiB.
        */
-      buffer_size?: string | number;
+      buffer_size?: ByteSize;
       /**
        * The maximum number of dataobj section stripes to merge into a section at once. Must be greater than 1. Default: 2.
        */
@@ -1290,31 +1397,31 @@ export type Loki = {
       /**
        * Experimental: How often to check for stale partitions to flush
        */
-      flush_interval?: string | number;
+      flush_interval?: Duration;
       /**
        * Experimental: Maximum time to wait before flushing buffered events
        */
-      max_idle_time?: string | number;
+      max_idle_time?: Duration;
       [k: string]: unknown | undefined;
     };
     builder?: {
       logsobj_builder?: {
         /**
-         * A size in bytes, as a number or with a unit, such as '256KB' or '4MB'.
+         * Experimental: The target maximum amount of uncompressed data to hold in data pages (for columnar sections). Uncompressed size is used for consistent I/O and planning. Default: 1MiB.
          */
-        target_page_size?: string | number;
+        target_page_size?: ByteSize;
         /**
          * Experimental: The maximum row count for pages to use for the data object builder. A value of 0 means no limit. Default: 10000.
          */
         max_page_rows?: number;
         /**
-         * A size in bytes, as a number or with a unit, such as '256KB' or '4MB'.
+         * Experimental: The target maximum size of the encoded object and all of its encoded sections (after compression), to limit memory usage of a builder. Default: 512MiB.
          */
-        target_object_size?: string | number;
+        target_object_size?: ByteSize;
         /**
-         * A size in bytes, as a number or with a unit, such as '256KB' or '4MB'.
+         * Experimental: The target maximum amount of uncompressed data to hold in sections, for sections that support being limited by size. Uncompressed size is used for consistent I/O and planning. Default: 512MiB.
          */
-        target_section_size?: string | number;
+        target_section_size?: ByteSize;
         /**
          * Experimental: Expected compression ratio for log data, used to estimate compressed output size from uncompressed buffered records. Set to either 0 or 1 to disable. Default: 8.
          */
@@ -1323,21 +1430,21 @@ export type Loki = {
       };
       indexobj_builder?: {
         /**
-         * A size in bytes, as a number or with a unit, such as '256KB' or '4MB'.
+         * Experimental: The target maximum amount of uncompressed data to hold in data pages (for columnar sections). Uncompressed size is used for consistent I/O and planning. Default: 128KiB.
          */
-        target_page_size?: string | number;
+        target_page_size?: ByteSize;
         /**
          * Experimental: The maximum row count for pages to use for the data object builder. A value of 0 means no limit. Default: 10000.
          */
         max_page_rows?: number;
         /**
-         * A size in bytes, as a number or with a unit, such as '256KB' or '4MB'.
+         * Experimental: The target maximum size of the encoded object and all of its encoded sections (after compression), to limit memory usage of a builder. Default: 512MiB.
          */
-        target_object_size?: string | number;
+        target_object_size?: ByteSize;
         /**
-         * A size in bytes, as a number or with a unit, such as '256KB' or '4MB'.
+         * Experimental: The target maximum amount of uncompressed data to hold in sections, for sections that support being limited by size. Uncompressed size is used for consistent I/O and planning. Default: 512MiB.
          */
-        target_section_size?: string | number;
+        target_section_size?: ByteSize;
         /**
          * Experimental: Expected compression ratio for log data, used to estimate compressed output size from uncompressed buffered records. Set to either 0 or 1 to disable. Default: 1.
          */
@@ -1347,15 +1454,15 @@ export type Loki = {
       /**
        * Experimental: The maximum amount of time to wait in seconds before flushing an object that is no longer receiving new writes.
        */
-      idle_flush_timeout?: string | number;
+      idle_flush_timeout?: Duration;
       /**
        * Experimental: The maximum amount of time to accumulate data in a builder before flushing it. Defaults to 1 hour.
        */
-      max_builder_age?: string | number;
+      max_builder_age?: Duration;
       /**
        * Experimental: How long the builder holds the offset of dropped records before it commits it, while it buffers no record. 0 turns it off.
        */
-      dropped_records_commit_interval?: string | number;
+      dropped_records_commit_interval?: Duration;
       /**
        * Experimental: The maximum number of ToCs (a tenant and a time window) that one flush builds, uploads and indexes at the same time. The in-time and the late data object of one ToC run one after the other, so a value above the number of ToCs in a flush gives no speed-up. Each extra ToC in progress adds the memory to sort, upload and index one object. If one ToC fails, the flush cancels the others. The builder commits the Kafka offset only after every ToC succeeds. Default: 1.
        */
@@ -1375,7 +1482,7 @@ export type Loki = {
       /**
        * Experimental: How often the builder that consumes partition 0 reads the offsets of every partition to refresh the loki_dataobj_builder_required_replicas metric.
        */
-      required_replicas_refresh_interval?: string | number;
+      required_replicas_refresh_interval?: Duration;
       [k: string]: unknown | undefined;
     };
     uploader?: {
@@ -1402,15 +1509,15 @@ export type Loki = {
         /**
          * Experimental: How often the resolver refreshes the ToCs in memory. A query reads a ToC that is older than twice this interval from object storage. A refresh reads through the data object metadata cache when one is configured (-dataobj.metadata-cache.*). The refresh accepts a cached ToC that is at most half this interval old. The interval must be at least one second, and twice the interval must not exceed a tenth of -dataobj.storage-lag.
          */
-        refresh_interval?: string | number;
+        refresh_interval?: Duration;
         /**
          * Experimental: A ToC is refreshed while a query requested it within this time. The resolver drops a ToC that no query requested for longer. It must not be shorter than the refresh interval.
          */
-        active_window?: string | number;
+        active_window?: Duration;
         /**
-         * A size in bytes, as a number or with a unit, such as '256KB' or '4MB'.
+         * Experimental: Size limit of the ToCs kept in memory. It must be positive. The resolver does not store a ToC that would take the size over the limit. When the size is over nine tenths of the limit, a refresh drops the least recently requested ToCs. It stops once the size is at most nine tenths of the limit. Default: 64MB.
          */
-        max_memory_cache_bytes?: string | number;
+        max_memory_cache_bytes?: ByteSize;
         [k: string]: unknown | undefined;
       };
       sections_resolver_cache?: {
@@ -1419,13 +1526,13 @@ export type Loki = {
          */
         enabled?: boolean;
         /**
-         * A size in bytes, as a number or with a unit, such as '256KB' or '4MB'.
+         * Experimental: Size limit of the memory that the sections resolver cache uses for its values. The cache estimates the size of each value and adds the overhead of the cache. When a new value does not fit, the cache drops the least recently used values. It does not keep a value whose size, with the overhead of the cache, exceeds the limit. It must be positive. Default: 1GB.
          */
-        max_memory_bytes?: string | number;
+        max_memory_bytes?: ByteSize;
         /**
          * Experimental: Maximum time of one load of a value from the index objects of an index run. When the time ends, the lookups that wait for the value get an error. The load runs until it ends or the time ends, even when no lookup waits for it any more. It must be positive.
          */
-        resolve_timeout?: string | number;
+        resolve_timeout?: Duration;
         [k: string]: unknown | undefined;
       };
       /**
@@ -1436,6 +1543,9 @@ export type Loki = {
          * Experimental: Resolve the logs sections of the index runs that a data object query reads via the dataobj-metastore-gateway. The metastore finds the gateways in the ring that -dataobj.metastore-gateway.ring.* configures. It does not read an index run itself, so a query fails when the gateways cannot resolve a run. It has no effect unless -dataobj.enabled is set.
          */
         enabled?: boolean;
+        /**
+         * Experimental: Configures the gRPC connections from the metastore to the dataobj-metastore-gateways. dataobj-metastore.remote-sections-resolver.grpc
+         */
         grpc_client_config?: GrpcClient;
         [k: string]: unknown | undefined;
       };
@@ -1461,7 +1571,13 @@ export type Loki = {
            * Experimental: The prefix for the keys in the store. Should end with a /.
            */
           prefix?: string;
+          /**
+           * Configuration for a Consul client. Only applies if the selected kvstore is consul. dataobj.metastore-gateway.ring
+           */
           consul?: Consul;
+          /**
+           * Configuration for an ETCD v3 client. Only applies if the selected kvstore is etcd. dataobj.metastore-gateway.ring
+           */
           etcd?: Etcd;
           multi?: {
             /**
@@ -1479,7 +1595,7 @@ export type Loki = {
             /**
              * Experimental: Timeout for storing a value to the secondary store.
              */
-            mirror_timeout?: string | number;
+            mirror_timeout?: Duration;
             [k: string]: unknown | undefined;
           };
           [k: string]: unknown | undefined;
@@ -1487,11 +1603,11 @@ export type Loki = {
         /**
          * Experimental: How often a gateway sends a heartbeat to the ring. Must be greater than 0 and less than the heartbeat timeout.
          */
-        heartbeat_period?: string | number;
+        heartbeat_period?: Duration;
         /**
          * Experimental: The heartbeat timeout after which a gateway is unhealthy in the ring. A running gateway removes from the ring each gateway whose last heartbeat is older than 10 times this timeout. Must be greater than 0. Use the same value on the gateways and on the processes that read the ring.
          */
-        heartbeat_timeout?: string | number;
+        heartbeat_timeout?: Duration;
         /**
          * Experimental: True to choose the gateways that own the same index objects from different availability zones. Use the same value on the gateways and on the processes that read the ring.
          */
@@ -1535,11 +1651,11 @@ export type Loki = {
       /**
        * Experimental: The time limit of a lookup in the cache. When a lookup takes longer, the querier reads the object from object storage. The timeout of the cache backend, for example memcached.timeout, applies as well.
        */
-      lookup_timeout?: string | number;
+      lookup_timeout?: Duration;
       /**
        * Experimental: The time limit of the read from object storage after a cache miss, including the write of the result to the cache. Concurrent queries for one object share the read.
        */
-      load_timeout?: string | number;
+      load_timeout?: Duration;
       [k: string]: unknown | undefined;
     };
     metadata_prefetcher?: {
@@ -1564,19 +1680,19 @@ export type Loki = {
        */
       max_region_bytes?: number;
       /**
-       * A size in bytes, as a number or with a unit, such as '256KB' or '4MB'.
+       * Experimental: The largest memory, in bytes, that the metadata prefetcher uses to remember the size of the metadata region of each data object that has been opened. Default: 50MB.
        */
-      max_region_size_cache_bytes?: string | number;
+      max_region_size_cache_bytes?: ByteSize;
       /**
        * Experimental: The time limit of the load that follows a cache miss.
        */
-      load_timeout?: string | number;
+      load_timeout?: Duration;
       [k: string]: unknown | undefined;
     };
     /**
-     * A size in bytes, as a number or with a unit, such as '256KB' or '4MB'.
+     * Experimental: maximum total size of the idle buffers that one buffer pool keeps for reuse when it reads data objects. A query has one pool for each combination of a log streams selector and a tenant that it reads from data objects, and a compaction task has one pool. Set to 0 to disable memory pooling. A value above 0 must be at least 65536 bytes. Default: 64MB.
      */
-    rangeio_buffer_pool_max_idle_bytes?: string | number;
+    rangeio_buffer_pool_max_idle_bytes?: ByteSize;
     compaction?: {
       /**
        * Experimental: Enable dataobj compaction modules (planner and worker targets when selected via -target).
@@ -1593,39 +1709,39 @@ export type Loki = {
       /**
        * Experimental: Shortest wait before the first retry of a failed compaction task. The wait grows exponentially with each retry, with jitter, up to task-retry-max-backoff.
        */
-      task_retry_min_backoff?: string | number;
+      task_retry_min_backoff?: Duration;
       /**
        * Experimental: Longest wait before a retry of a failed compaction task.
        */
-      task_retry_max_backoff?: string | number;
+      task_retry_max_backoff?: Duration;
       /**
        * Experimental: How often the coordinator lists the tenants with a ToC and starts or stops the worker of each tenant.
        */
-      polling_interval?: string | number;
+      polling_interval?: Duration;
       /**
        * Experimental: How far before the current 12h metastore window to compact. The coordinator compacts the current window and every older window that the lookback reaches into, so the lookback rounds up to whole windows. Must be at least 12h, which compacts the current and immediately prior window.
        */
-      lookback?: string | number;
+      lookback?: Duration;
       /**
        * Experimental: Log and index pairs per planned merge (K), before max-log-task-size and max-index-task-size split it into tasks. The planner merges only groups of K pairs from one size level, so a larger K leaves more overlapping runs per window. Must be at least 2. Default: 8.
        */
       max_runs_per_task?: number;
       /**
-       * A size in bytes, as a number or with a unit, such as '256KB' or '4MB'.
+       * Experimental: Maximum uncompressed postings size of one IndexMerge task. The planner splits a larger merge into tasks by posting key. The tasks run in parallel and together write one index run. The planner estimates sizes from a sample of the posting keys and cuts only at sampled keys, so a task can exceed the maximum. The estimate shares the size of each postings section evenly over its rows, so a task over large bloom filters can exceed the maximum by more. Each task also merges the stats rows of some of the source indexes, which the maximum does not count. A worker that does not support the split fails its tasks, so upgrade every worker before you set it. 0 disables the split. Default: 0B.
        */
-      max_index_task_size?: string | number;
+      max_index_task_size?: ByteSize;
       /**
-       * A size in bytes, as a number or with a unit, such as '256KB' or '4MB'.
+       * Experimental: Maximum uncompressed input size of one LogMerge task. The planner splits a larger merge into tasks by stream sort prefix and never splits one sort prefix. A task exceeds the maximum in two cases: a sort prefix above it gets a task of its own, and the last task of a merge can take in a leftover of up to 10% of it. 0 disables the split. Default: 0B.
        */
-      max_log_task_size?: string | number;
+      max_log_task_size?: ByteSize;
       /**
-       * A size in bytes, as a number or with a unit, such as '256KB' or '4MB'.
+       * Experimental: Maximum uncompressed input of one stream sort prefix in a planned merge. A merge writes all records of one sort prefix into one object, so this limits the size of the objects and the memory of a task. The planner skips a merge with a larger sort prefix and keeps its runs unmerged. 0 disables the check. Default: 100GiB.
        */
-      max_log_key_size?: string | number;
+      max_log_key_size?: ByteSize;
       /**
        * Experimental: Coordinator-side timeout around the inline ToC ReplaceIndexPointers call. Not a task TTL.
        */
-      toc_consolidate_timeout?: string | number;
+      toc_consolidate_timeout?: Duration;
       /**
        * Experimental: Skip the post-compaction ToC ReplaceIndexPointers swap. Planning, task execution, and per-output audit logging still run, but the ToC is never mutated.
        */
@@ -1633,7 +1749,7 @@ export type Loki = {
       /**
        * Experimental: How often the planner scans the windows of a tenant and plans new merges. Merges planned by earlier scans keep running between scans.
        */
-      rescan_interval?: string | number;
+      rescan_interval?: Duration;
       scheduler?: {
         /**
          * Experimental: host:port the embedded compaction scheduler advertises to compaction workers. Empty string keeps the scheduler in-process-only.
@@ -1687,7 +1803,7 @@ export type Loki = {
         /**
          * Experimental: Interval at which to re-run the DNS-SRV lookup.
          */
-        scheduler_lookup_interval?: string | number;
+        scheduler_lookup_interval?: Duration;
         /**
          * Experimental: host:port the embedded compaction worker advertises to schedulers. Required when -target=dataobj-compaction-worker.
          */
@@ -1700,21 +1816,21 @@ export type Loki = {
       };
       indexobj_builder?: {
         /**
-         * A size in bytes, as a number or with a unit, such as '256KB' or '4MB'.
+         * Experimental: The target maximum amount of uncompressed data to hold in data pages (for columnar sections). Uncompressed size is used for consistent I/O and planning. Default: 128KiB.
          */
-        target_page_size?: string | number;
+        target_page_size?: ByteSize;
         /**
          * Experimental: The maximum row count for pages to use for the data object builder. A value of 0 means no limit. Default: 10000.
          */
         max_page_rows?: number;
         /**
-         * A size in bytes, as a number or with a unit, such as '256KB' or '4MB'.
+         * Experimental: The target maximum size of the encoded object and all of its encoded sections (after compression), to limit memory usage of a builder. Default: 512MiB.
          */
-        target_object_size?: string | number;
+        target_object_size?: ByteSize;
         /**
-         * A size in bytes, as a number or with a unit, such as '256KB' or '4MB'.
+         * Experimental: The target maximum amount of uncompressed data to hold in sections, for sections that support being limited by size. Uncompressed size is used for consistent I/O and planning. Default: 512MiB.
          */
-        target_section_size?: string | number;
+        target_section_size?: ByteSize;
         /**
          * Experimental: Expected compression ratio for log data, used to estimate compressed output size from uncompressed buffered records. Set to either 0 or 1 to disable. Default: 8.
          */
@@ -1723,21 +1839,21 @@ export type Loki = {
       };
       logsobj_builder?: {
         /**
-         * A size in bytes, as a number or with a unit, such as '256KB' or '4MB'.
+         * Experimental: The target maximum amount of uncompressed data to hold in data pages (for columnar sections). Uncompressed size is used for consistent I/O and planning. Default: 1MiB.
          */
-        target_page_size?: string | number;
+        target_page_size?: ByteSize;
         /**
          * Experimental: The maximum row count for pages to use for the data object builder. A value of 0 means no limit. Default: 10000.
          */
         max_page_rows?: number;
         /**
-         * A size in bytes, as a number or with a unit, such as '256KB' or '4MB'.
+         * Experimental: The target maximum size of the encoded object and all of its encoded sections (after compression), to limit memory usage of a builder. Default: 512MiB.
          */
-        target_object_size?: string | number;
+        target_object_size?: ByteSize;
         /**
-         * A size in bytes, as a number or with a unit, such as '256KB' or '4MB'.
+         * Experimental: The target maximum amount of uncompressed data to hold in sections, for sections that support being limited by size. Uncompressed size is used for consistent I/O and planning. Default: 512MiB.
          */
-        target_section_size?: string | number;
+        target_section_size?: ByteSize;
         /**
          * Experimental: Expected compression ratio for log data, used to estimate compressed output size from uncompressed buffered records. Set to either 0 or 1 to disable. Default: 8.
          */
@@ -1757,9 +1873,12 @@ export type Loki = {
     /**
      * Experimental: Delay after which data objects hold all the data.
      */
-    storage_lag?: string | number;
+    storage_lag?: Duration;
     [k: string]: unknown | undefined;
   };
+  /**
+   * The logline block configures experimental logline indexing and query filtering.
+   */
   logline?: Logline;
   ingest_limits?: {
     /**
@@ -1769,23 +1888,23 @@ export type Loki = {
     /**
      * The duration for which which streams are considered active. Streams that have not been updated within this window are considered inactive and not counted towards limits.
      */
-    active_window?: string | number;
+    active_window?: Duration;
     /**
      * The time window for rate calculation. This should match the window used in Prometheus rate() queries for consistency.
      */
-    rate_window?: string | number;
+    rate_window?: Duration;
     /**
      * The size of the buckets used to calculate stream rates. Smaller buckets provide more precise rates but require more memory.
      */
-    bucket_size?: string | number;
+    bucket_size?: Duration;
     /**
      * The interval at which old streams are evicted.
      */
-    eviction_interval?: string | number;
+    eviction_interval?: Duration;
     /**
      * How often to evict the streams of ingestion policies with a limits_service_streams_expiry that have been idle for longer than that expiry.
      */
-    policies_custom_eviction_interval?: string | number;
+    policies_custom_eviction_interval?: Duration;
     /**
      * The number of partitions for the Kafka topic used to read and write stream metadata. It is fixed, not a maximum. Default: 64.
      */
@@ -1801,7 +1920,13 @@ export type Loki = {
            * The prefix for the keys in the store. Should end with a /.
            */
           prefix?: string;
+          /**
+           * Configuration for a Consul client. Only applies if the selected kvstore is consul.
+           */
           consul?: Consul;
+          /**
+           * Configuration for an ETCD v3 client. Only applies if the selected kvstore is etcd.
+           */
           etcd?: Etcd;
           multi?: {
             /**
@@ -1819,7 +1944,7 @@ export type Loki = {
             /**
              * Timeout for storing a value to the secondary store.
              */
-            mirror_timeout?: string | number;
+            mirror_timeout?: Duration;
             [k: string]: unknown | undefined;
           };
           [k: string]: unknown | undefined;
@@ -1827,7 +1952,7 @@ export type Loki = {
         /**
          * The heartbeat timeout after which ingesters are skipped for reads/writes.
          */
-        heartbeat_timeout?: string | number;
+        heartbeat_timeout?: Duration;
         /**
          * The number of ingesters to write to and read from. Default: 3.
          */
@@ -1849,23 +1974,23 @@ export type Loki = {
       /**
        * Period at which to heartbeat to consul.
        */
-      heartbeat_period?: string | number;
+      heartbeat_period?: Duration;
       /**
        * Heartbeat timeout after which instance is assumed to be unhealthy.
        */
-      heartbeat_timeout?: string | number;
+      heartbeat_timeout?: Duration;
       /**
        * Observe tokens after generating to resolve collisions. Useful when using gossiping ring.
        */
-      observe_period?: string | number;
+      observe_period?: Duration;
       /**
        * Period to wait for a claim from another member; will join automatically after this.
        */
-      join_after?: string | number;
+      join_after?: Duration;
       /**
        * Minimum duration to wait after the internal readiness checks have passed but before succeeding the readiness endpoint. This is used to slowdown deployment controllers (eg. Kubernetes) after an instance is ready and before they proceed with a rolling update, to give the rest of the cluster instances enough time to receive ring updates.
        */
-      min_ready_duration?: string | number;
+      min_ready_duration?: Duration;
       /**
        * Name of network interface to read address from.
        */
@@ -1877,7 +2002,7 @@ export type Loki = {
       /**
        * Duration to sleep for before exiting, to ensure metrics are scraped.
        */
-      final_sleep?: string | number;
+      final_sleep?: Duration;
       /**
        * File path where tokens are stored. If empty, tokens are not stored at shutdown and restored at startup.
        */
@@ -1920,6 +2045,9 @@ export type Loki = {
   };
   ingest_limits_frontend?: {
     client_config?: {
+      /**
+       * Configures client gRPC connections to limits service. ingest-limits-frontend.limits-client
+       */
       grpc_client_config?: GrpcClient;
       /**
        * Configures client gRPC connections pool to limits service.
@@ -1928,7 +2056,7 @@ export type Loki = {
         /**
          * How frequently to clean up clients for ingest-limits that have gone away.
          */
-        client_cleanup_period?: string | number;
+        client_cleanup_period?: Duration;
         /**
          * Run a health check on each ingest-limits client during periodic cleanup.
          */
@@ -1936,7 +2064,7 @@ export type Loki = {
         /**
          * Timeout for the health check.
          */
-        remote_timeout?: string | number;
+        remote_timeout?: Duration;
         [k: string]: unknown | undefined;
       };
       [k: string]: unknown | undefined;
@@ -1952,7 +2080,13 @@ export type Loki = {
            * The prefix for the keys in the store. Should end with a /.
            */
           prefix?: string;
+          /**
+           * Configuration for a Consul client. Only applies if the selected kvstore is consul. ingest-limits-frontend
+           */
           consul?: Consul;
+          /**
+           * Configuration for an ETCD v3 client. Only applies if the selected kvstore is etcd. ingest-limits-frontend
+           */
           etcd?: Etcd;
           multi?: {
             /**
@@ -1970,7 +2104,7 @@ export type Loki = {
             /**
              * Timeout for storing a value to the secondary store.
              */
-            mirror_timeout?: string | number;
+            mirror_timeout?: Duration;
             [k: string]: unknown | undefined;
           };
           [k: string]: unknown | undefined;
@@ -1978,7 +2112,7 @@ export type Loki = {
         /**
          * The heartbeat timeout after which ingesters are skipped for reads/writes.
          */
-        heartbeat_timeout?: string | number;
+        heartbeat_timeout?: Duration;
         /**
          * The number of ingesters to write to and read from. Default: 3.
          */
@@ -2000,23 +2134,23 @@ export type Loki = {
       /**
        * Period at which to heartbeat to consul.
        */
-      heartbeat_period?: string | number;
+      heartbeat_period?: Duration;
       /**
        * Heartbeat timeout after which instance is assumed to be unhealthy.
        */
-      heartbeat_timeout?: string | number;
+      heartbeat_timeout?: Duration;
       /**
        * Observe tokens after generating to resolve collisions. Useful when using gossiping ring.
        */
-      observe_period?: string | number;
+      observe_period?: Duration;
       /**
        * Period to wait for a claim from another member; will join automatically after this.
        */
-      join_after?: string | number;
+      join_after?: Duration;
       /**
        * Minimum duration to wait after the internal readiness checks have passed but before succeeding the readiness endpoint. This is used to slowdown deployment controllers (eg. Kubernetes) after an instance is ready and before they proceed with a rolling update, to give the rest of the cluster instances enough time to receive ring updates.
        */
-      min_ready_duration?: string | number;
+      min_ready_duration?: Duration;
       /**
        * Name of network interface to read address from.
        */
@@ -2028,7 +2162,7 @@ export type Loki = {
       /**
        * Duration to sleep for before exiting, to ensure metrics are scraped.
        */
-      final_sleep?: string | number;
+      final_sleep?: Duration;
       /**
        * File path where tokens are stored. If empty, tokens are not stored at shutdown and restored at startup.
        */
@@ -2070,7 +2204,7 @@ export type Loki = {
     /**
      * The TTL for the assigned partitions cache.
      */
-    assigned_partitions_cache_ttl?: string | number;
+    assigned_partitions_cache_ttl?: Duration;
     /**
      * [Experimental]: Enable the accepted streams cache.
      */
@@ -2078,14 +2212,17 @@ export type Loki = {
     /**
      * The TTL for the accepted streams cache.
      */
-    accepted_streams_cache_ttl?: string | number;
+    accepted_streams_cache_ttl?: Duration;
     /**
      * The jitter to add to the accepted streams cache.
      */
-    accepted_streams_cache_ttl_jitter?: string | number;
+    accepted_streams_cache_ttl_jitter?: Duration;
     [k: string]: unknown | undefined;
   };
   ingest_limits_frontend_client?: {
+    /**
+     * Configures client gRPC connections to limits service. ingest-limits-frontend-client
+     */
     grpc_client_config?: GrpcClient;
     /**
      * Configures client gRPC connections pool to limits service.
@@ -2094,7 +2231,7 @@ export type Loki = {
       /**
        * How frequently to clean up clients for ingest-limits-frontend that have gone away.
        */
-      client_cleanup_period?: string | number;
+      client_cleanup_period?: Duration;
       /**
        * Run a health check on each ingest-limits-frontend client during periodic cleanup.
        */
@@ -2102,7 +2239,7 @@ export type Loki = {
       /**
        * Timeout for the health check.
        */
-      remote_timeout?: string | number;
+      remote_timeout?: Duration;
       [k: string]: unknown | undefined;
     };
     /**
@@ -2115,10 +2252,25 @@ export type Loki = {
     shuffle_shard_size?: number;
     [k: string]: unknown | undefined;
   };
+  /**
+   * Configuration for 'runtime config' module, responsible for reloading runtime configuration file.
+   */
   runtime_config?: RuntimeConfig;
+  /**
+   * These are values which allow you to control aspects of Loki's operation, most commonly used for controlling types of higher verbosity logging, the values here can be overridden in the `configs` section of the `runtime_config` file.
+   */
   operational_config?: OperationalConfig;
+  /**
+   * Configuration for tracing.
+   */
   tracing?: Tracing;
+  /**
+   * Configuration for analytics.
+   */
   analytics?: Analytics;
+  /**
+   * Configuration for profiling options.
+   */
   profiling?: Profiling;
   /**
    * List of limit fields to publish from the tenant limits endpoint. If empty, all fields are returned. Use YAML field names (e.g., 'retention_period', 'max_query_series').
@@ -2128,28 +2280,28 @@ export type Loki = {
    * List of /config fields to expose via /loki/api/v1/exposed-config, addressed by dot-separated path (e.g. 'distributor.otlp_config.default_resource_attributes_as_index_labels'). Empty by default, meaning nothing is exposed.
    */
   exposed_fields?: string[] | null;
+  /**
+   * Common configuration to be shared between multiple modules. If a more specific configuration is given in other sections, the related configuration within this section will be ignored.
+   */
   common?: Common;
   /**
-   * A duration, such as '30s', '5m' or '24h'. Only 0 can be written without a unit.
+   * How long to wait between SIGTERM and shutdown. After receiving SIGTERM, Loki will report 503 Service Unavailable status via /ready endpoint.
    */
-  shutdown_delay?: string | number;
+  shutdown_delay?: Duration;
   /**
    * Namespace of the metrics that in previous releases had cortex as namespace. This setting is deprecated and will be removed in the next minor release.
    */
   metrics_namespace?: string;
 } | null;
 /**
- * A size in bytes, as a number or with a unit, such as '256KB' or '4MB'.
- */
-export type ByteSize = string | number;
-/**
  * A duration, such as '30s', '5m' or '24h'. Only 0 can be written without a unit.
  */
 export type Duration = string | number;
-
 /**
- * Configures the server of the launched module(s).
+ * A size in bytes, as a number or with a unit, such as '256KB' or '4MB'.
  */
+export type ByteSize = string | number;
+
 export interface Server {
   /**
    * HTTP server listen network, default tcp
@@ -2272,7 +2424,7 @@ export interface Server {
   /**
    * Cache successful /metrics responses for this duration. Zero disables caching. Cached metrics may lag behind live values by up to this duration; consider scrape intervals and alerts. Only applies when -server.register-instrumentation is true.
    */
-  metrics_cache_duration?: string | number;
+  metrics_cache_duration?: Duration;
   /**
    * If set to true, gRPC statuses will be reported in instrumentation labels with their string representations. Otherwise, they will be reported as "error".
    */
@@ -2280,23 +2432,23 @@ export interface Server {
   /**
    * Timeout for graceful shutdowns
    */
-  graceful_shutdown_timeout?: string | number;
+  graceful_shutdown_timeout?: Duration;
   /**
    * Read timeout for entire HTTP request, including headers and body.
    */
-  http_server_read_timeout?: string | number;
+  http_server_read_timeout?: Duration;
   /**
    * Read timeout for HTTP request headers. If set to 0, value of -server.http-read-timeout is used.
    */
-  http_server_read_header_timeout?: string | number;
+  http_server_read_header_timeout?: Duration;
   /**
    * Write timeout for HTTP server
    */
-  http_server_write_timeout?: string | number;
+  http_server_write_timeout?: Duration;
   /**
    * Idle timeout for HTTP server
    */
-  http_server_idle_timeout?: string | number;
+  http_server_idle_timeout?: Duration;
   /**
    * Log closed connections that did not receive any response, most likely because client didn't send any request within timeout.
    */
@@ -2316,27 +2468,27 @@ export interface Server {
   /**
    * The duration after which an idle connection should be closed. Default: infinity
    */
-  grpc_server_max_connection_idle?: string | number;
+  grpc_server_max_connection_idle?: Duration;
   /**
    * The duration for the maximum amount of time a connection may exist before it will be closed. Default: infinity
    */
-  grpc_server_max_connection_age?: string | number;
+  grpc_server_max_connection_age?: Duration;
   /**
    * An additive period after max-connection-age after which the connection will be forcibly closed. Default: infinity
    */
-  grpc_server_max_connection_age_grace?: string | number;
+  grpc_server_max_connection_age_grace?: Duration;
   /**
    * Duration after which a keepalive probe is sent in case of no activity over the connection., Default: 2h
    */
-  grpc_server_keepalive_time?: string | number;
+  grpc_server_keepalive_time?: Duration;
   /**
    * After having pinged for keepalive check, the duration after which an idle connection should be closed, Default: 20s
    */
-  grpc_server_keepalive_timeout?: string | number;
+  grpc_server_keepalive_timeout?: Duration;
   /**
    * Minimum amount of time a client should wait before sending a keepalive ping. If client sends keepalive ping more often, server will send GOAWAY and close the connection.
    */
-  grpc_server_min_time_between_pings?: string | number;
+  grpc_server_min_time_between_pings?: Duration;
   /**
    * If true, server allows keepalive pings even when there are no active streams(RPCs). If false, and client sends ping when there are no active streams, server will send GOAWAY and close the connection.
    */
@@ -2460,9 +2612,6 @@ export interface Server {
   enable_open_metrics_text_created_samples?: boolean;
   [k: string]: unknown | undefined;
 }
-/**
- * The thanos_object_store_config block configures the connection to object storage backend using thanos-io/objstore clients. This will become the default way of configuring object store clients in future releases. Currently this is opt-in and takes effect only when `-use-thanos-objstore` is set to true.
- */
 export interface ThanosObjectStoreConfig {
   s3?: {
     /**
@@ -2689,11 +2838,11 @@ export interface ThanosObjectStoreConfig {
     /**
      * Time after which a connection attempt is aborted.
      */
-    connect_timeout?: string | number;
+    connect_timeout?: Duration;
     /**
      * Time after which an idle request is aborted. The timeout watchdog is reset each time some data is received, so the timeout triggers after X time no data is received on a request.
      */
-    request_timeout?: string | number;
+    request_timeout?: Duration;
     http?: ObjstoreHttpConfig;
     [k: string]: unknown | undefined;
   };
@@ -2752,11 +2901,11 @@ export interface ObjstoreHttpConfig {
   /**
    * The time an idle connection will remain idle before closing.
    */
-  idle_conn_timeout?: string | number;
+  idle_conn_timeout?: Duration;
   /**
    * The amount of time the client will wait for a servers response headers.
    */
-  response_header_timeout?: string | number;
+  response_header_timeout?: Duration;
   /**
    * If the client connects via HTTPS and this option is enabled, the client will accept any certificate and hostname.
    */
@@ -2764,11 +2913,11 @@ export interface ObjstoreHttpConfig {
   /**
    * Maximum time to wait for a TLS handshake. 0 means no limit.
    */
-  tls_handshake_timeout?: string | number;
+  tls_handshake_timeout?: Duration;
   /**
    * The time to wait for a server's first response headers after fully writing the request headers if the request has an Expect header. 0 to send the request body immediately.
    */
-  expect_continue_timeout?: string | number;
+  expect_continue_timeout?: Duration;
   /**
    * Maximum number of idle (keep-alive) connections across all hosts. 0 means no limit. Default: 100.
    */
@@ -2799,9 +2948,6 @@ export interface ObjstoreHttpConfig {
   tls_server_name?: string;
   [k: string]: unknown | undefined;
 }
-/**
- * Configuration for a Consul client. Only applies if the selected kvstore is consul.
- */
 export interface Consul {
   /**
    * Hostname and port of Consul.
@@ -2814,7 +2960,7 @@ export interface Consul {
   /**
    * HTTP timeout when talking to Consul
    */
-  http_client_timeout?: string | number;
+  http_client_timeout?: Duration;
   /**
    * Enable consistent reads to Consul.
    */
@@ -2830,12 +2976,9 @@ export interface Consul {
   /**
    * Maximum duration to wait before retrying a Compare And Swap (CAS) operation.
    */
-  cas_retry_delay?: string | number;
+  cas_retry_delay?: Duration;
   [k: string]: unknown | undefined;
 }
-/**
- * Configuration for an ETCD v3 client. Only applies if the selected kvstore is etcd.
- */
 export interface Etcd {
   /**
    * The etcd endpoints to connect to.
@@ -2844,7 +2987,7 @@ export interface Etcd {
   /**
    * The dial timeout for the etcd connection.
    */
-  dial_timeout?: string | number;
+  dial_timeout?: Duration;
   /**
    * The maximum number of retries to do for failed ops. Default: 10.
    */
@@ -2921,9 +3064,6 @@ export interface Etcd {
   password?: string;
   [k: string]: unknown | undefined;
 }
-/**
- * Configures the distributor.
- */
 export interface Distributor {
   ring?: {
     kvstore?: {
@@ -2935,7 +3075,13 @@ export interface Distributor {
        * The prefix for the keys in the store. Should end with a /.
        */
       prefix?: string;
+      /**
+       * Configuration for a Consul client. Only applies if the selected kvstore is consul.
+       */
       consul?: Consul;
+      /**
+       * Configuration for an ETCD v3 client. Only applies if the selected kvstore is etcd.
+       */
       etcd?: Etcd;
       multi?: {
         /**
@@ -2953,7 +3099,7 @@ export interface Distributor {
         /**
          * Timeout for storing value to secondary store.
          */
-        mirror_timeout?: string | number;
+        mirror_timeout?: Duration;
         [k: string]: unknown | undefined;
       };
       [k: string]: unknown | undefined;
@@ -2961,11 +3107,11 @@ export interface Distributor {
     /**
      * Period at which to heartbeat to the ring. 0 = disabled.
      */
-    heartbeat_period?: string | number;
+    heartbeat_period?: Duration;
     /**
      * The heartbeat timeout after which distributors are considered unhealthy within the ring. 0 = never (timeout disabled).
      */
-    heartbeat_timeout?: string | number;
+    heartbeat_timeout?: Duration;
     /**
      * Name of network interface to read address from.
      */
@@ -3000,11 +3146,11 @@ export interface Distributor {
     /**
      * The interval on which distributors will update current stream rates from ingesters
      */
-    stream_rate_update_interval?: string | number;
+    stream_rate_update_interval?: Duration;
     /**
      * Timeout for communication between distributors and any given ingester when updating rates
      */
-    ingester_request_timeout?: string | number;
+    ingester_request_timeout?: Duration;
     /**
      * If enabled, detailed logs and spans will be emitted.
      */
@@ -3018,7 +3164,7 @@ export interface Distributor {
     /**
      * Log volume allowed (per second). Default: 1KB. Default: 1KB.
      */
-    rate?: string | number;
+    rate?: ByteSize;
     /**
      * Whether a insight=true key should be logged or not. Default: false.
      */
@@ -3108,7 +3254,7 @@ export interface Distributor {
     /**
      * Duration to accumulate rate updates before sending to limits frontend. Set to 0 to disable batching.
      */
-    rate_batch_window?: string | number;
+    rate_batch_window?: Duration;
     [k: string]: unknown | undefined;
   };
   /**
@@ -3118,11 +3264,11 @@ export interface Distributor {
   /**
    * Experimental. How long to wait for more requests from the same tenant before sending a batch to the ingest-limits service.
    */
-  ingest_limits_batch_interval?: string | number;
+  ingest_limits_batch_interval?: Duration;
   /**
    * Experimental. How long a batch request to the ingest-limits service can take once it has been sent.
    */
-  ingest_limits_batch_timeout?: string | number;
+  ingest_limits_batch_timeout?: Duration;
   circuit_breaker?: {
     /**
      * Enable circuit breakers.
@@ -3131,7 +3277,7 @@ export interface Distributor {
     /**
      * The open period.
      */
-    open_period?: string | number;
+    open_period?: Duration;
     /**
      * The minimum number of successive failures required to open the circuit breaker. Default: 1.
      */
@@ -3144,27 +3290,24 @@ export interface Distributor {
   };
   [k: string]: unknown | undefined;
 }
-/**
- * Configures the querier. Only appropriate when running all modules or just the querier.
- */
 export interface Querier {
   /**
    * Maximum duration for which the live tailing requests are served.
    */
-  tail_max_duration?: string | number;
+  tail_max_duration?: Duration;
   /**
    * Time to wait before sending more than the minimum successful query requests.
    */
-  extra_query_delay?: string | number;
+  extra_query_delay?: Duration;
   /**
    * Maximum lookback beyond which queries are not sent to ingester. 0 means all queries are sent to ingester.
    */
-  query_ingesters_within?: string | number;
+  query_ingesters_within?: Duration;
   engine?: {
     /**
      * The maximum amount of time to look back for log lines. Used only for instant log queries.
      */
-    max_look_back_period?: string | number;
+    max_look_back_period?: Duration;
     /**
      * The maximum number of labels the heap of a topk query using a count min sketch can track. Default: 10000.
      */
@@ -3209,14 +3352,11 @@ export interface Querier {
   query_partition_ingesters?: boolean;
   [k: string]: unknown | undefined;
 }
-/**
- * The cache_config block configures the cache backend for a specific Loki component. query-engine.results-cache
- */
 export interface CacheConfig {
   /**
    * The default validity of entries for caches unless overridden.
    */
-  default_validity?: string | number;
+  default_validity?: Duration;
   background?: {
     /**
      * At what concurrency to write back to cache. Default: 1.
@@ -3229,14 +3369,14 @@ export interface CacheConfig {
     /**
      * Size limit in bytes for background write-back. Default: 500MB.
      */
-    writeback_size_limit?: string | number;
+    writeback_size_limit?: ByteSize;
     [k: string]: unknown | undefined;
   };
   memcached?: {
     /**
      * How long keys stay in the memcache.
      */
-    expiration?: string | number;
+    expiration?: Duration;
     /**
      * How many keys to fetch in each batch. Default: 4.
      */
@@ -3263,7 +3403,7 @@ export interface CacheConfig {
     /**
      * Maximum time to wait before giving up on memcached requests.
      */
-    timeout?: string | number;
+    timeout?: Duration;
     /**
      * Maximum number of idle connections in pool. Default: 16.
      */
@@ -3275,7 +3415,7 @@ export interface CacheConfig {
     /**
      * Period with which to poll DNS for memcache servers.
      */
-    update_interval?: string | number;
+    update_interval?: Duration;
     /**
      * Use consistent hashing to distribute to memcache servers.
      */
@@ -3287,11 +3427,11 @@ export interface CacheConfig {
     /**
      * Duration circuit-breaker remains open after tripping (if zero then 60 seconds is used).
      */
-    circuit_breaker_timeout?: string | number;
+    circuit_breaker_timeout?: Duration;
     /**
      * Reset circuit-breaker counts after this long (if zero then never reset).
      */
-    circuit_breaker_interval?: string | number;
+    circuit_breaker_interval?: Duration;
     /**
      * Enable connecting to Memcached with TLS.
      */
@@ -3368,11 +3508,11 @@ export interface CacheConfig {
     /**
      * Maximum time to wait before giving up on redis requests.
      */
-    timeout?: string | number;
+    timeout?: Duration;
     /**
      * How long keys stay in the redis.
      */
-    expiration?: string | number;
+    expiration?: Duration;
     /**
      * Database index. Default: 0.
      */
@@ -3400,11 +3540,11 @@ export interface CacheConfig {
     /**
      * Close connections after remaining idle for this duration. If the value is zero, then idle connections are not closed.
      */
-    idle_timeout?: string | number;
+    idle_timeout?: Duration;
     /**
      * Close connections older than this duration. If the value is zero, then the pool does not close connections based on age.
      */
-    max_connection_age?: string | number;
+    max_connection_age?: Duration;
     /**
      * By default, the Redis client only reads from the master node. Enabling this option can lower pressure on the master node by randomly routing read-only commands to the master and any available replicas.
      */
@@ -3427,14 +3567,11 @@ export interface CacheConfig {
     /**
      * The time to live for items in the cache before they get purged.
      */
-    ttl?: string | number;
+    ttl?: Duration;
     [k: string]: unknown | undefined;
   };
   [k: string]: unknown | undefined;
 }
-/**
- * The query_scheduler block configures the Loki query scheduler. When configured it separates the tenant query queues from the query-frontend.
- */
 export interface QueryScheduler {
   /**
    * Maximum number of outstanding requests per tenant per query-scheduler. In-flight requests above this limit will fail with HTTP response status code 429. Default: 32000.
@@ -3447,7 +3584,10 @@ export interface QueryScheduler {
   /**
    * If a querier disconnects without sending notification about graceful shutdown, the query-scheduler will keep the querier in the tenant's shard until the forget delay has passed. This feature is useful to reduce the blast radius when shuffle-sharding is enabled.
    */
-  querier_forget_delay?: string | number;
+  querier_forget_delay?: Duration;
+  /**
+   * This configures the gRPC client used to report errors back to the query-frontend.
+   */
   grpc_client_config?: GrpcClient;
   /**
    * Set to true to have the query schedulers create and place themselves in a ring. If no frontend_address or scheduler_address are present anywhere else in the configuration, Loki will toggle this value to true.
@@ -3466,7 +3606,13 @@ export interface QueryScheduler {
        * The prefix for the keys in the store. Should end with a /.
        */
       prefix?: string;
+      /**
+       * Configuration for a Consul client. Only applies if the selected kvstore is consul.
+       */
       consul?: Consul;
+      /**
+       * Configuration for an ETCD v3 client. Only applies if the selected kvstore is etcd.
+       */
       etcd?: Etcd;
       multi?: {
         /**
@@ -3484,7 +3630,7 @@ export interface QueryScheduler {
         /**
          * Timeout for storing value to secondary store.
          */
-        mirror_timeout?: string | number;
+        mirror_timeout?: Duration;
         [k: string]: unknown | undefined;
       };
       [k: string]: unknown | undefined;
@@ -3492,11 +3638,11 @@ export interface QueryScheduler {
     /**
      * Period at which to heartbeat to the ring. 0 = disabled.
      */
-    heartbeat_period?: string | number;
+    heartbeat_period?: Duration;
     /**
      * The heartbeat timeout after which compactors are considered unhealthy within the ring. 0 = never (timeout disabled).
      */
-    heartbeat_timeout?: string | number;
+    heartbeat_timeout?: Duration;
     /**
      * File path where tokens are stored. If empty, tokens are not stored at shutdown and restored at startup.
      */
@@ -3535,9 +3681,6 @@ export interface QueryScheduler {
   };
   [k: string]: unknown | undefined;
 }
-/**
- * This configures the gRPC client used to report errors back to the query-frontend.
- */
 export interface GrpcClient {
   /**
    * gRPC client max receive message size (bytes). Default: 104857600.
@@ -3567,11 +3710,11 @@ export interface GrpcClient {
     /**
      * Minimum delay when backing off.
      */
-    min_period?: string | number;
+    min_period?: Duration;
     /**
      * Maximum delay when backing off.
      */
-    max_period?: string | number;
+    max_period?: Duration;
     /**
      * Number of times to backoff and retry before failing. Default: 10.
      */
@@ -3581,11 +3724,11 @@ export interface GrpcClient {
   /**
    * Initial stream window size. Values less than the default are not supported and are ignored. Setting this to a value other than the default disables the BDP estimator. Default: 63KiB1023B.
    */
-  initial_stream_window_size?: string | number;
+  initial_stream_window_size?: ByteSize;
   /**
    * Initial connection window size. Values less than the default are not supported and are ignored. Setting this to a value other than the default disables the BDP estimator. Default: 63KiB1023B.
    */
-  initial_connection_window_size?: string | number;
+  initial_connection_window_size?: ByteSize;
   /**
    * Enable TLS in the gRPC client. This flag needs to be enabled when any other TLS flag is set. If set to false, insecure connection to gRPC server will be used.
    */
@@ -3651,23 +3794,23 @@ export interface GrpcClient {
   /**
    * The maximum amount of time to establish a connection. A value of 0 means default gRPC client connect timeout and backoff.
    */
-  connect_timeout?: string | number;
+  connect_timeout?: Duration;
   /**
    * Initial backoff delay after first connection failure. Only relevant if ConnectTimeout > 0.
    */
-  connect_backoff_base_delay?: string | number;
+  connect_backoff_base_delay?: Duration;
   /**
    * Maximum backoff delay when establishing a connection. Only relevant if ConnectTimeout > 0.
    */
-  connect_backoff_max_delay?: string | number;
+  connect_backoff_max_delay?: Duration;
   /**
    * After a duration of this time if the client doesn't see any activity it pings the server to see if the transport is still alive. This also determines the socket's TCP_USER_TIMEOUT together with keepalive-timeout.
    */
-  keepalive_time?: string | number;
+  keepalive_time?: Duration;
   /**
    * After having pinged for keepalive check, the client waits for a duration of this time and if no activity is seen even after that the connection is closed.
    */
-  keepalive_timeout?: string | number;
+  keepalive_timeout?: Duration;
   cluster_validation?: {
     /**
      * Primary cluster validation label.
@@ -3677,14 +3820,11 @@ export interface GrpcClient {
   };
   [k: string]: unknown | undefined;
 }
-/**
- * The frontend block configures the Loki query-frontend.
- */
 export interface Frontend {
   /**
    * Log queries that are slower than the specified duration. Set to 0 to disable. Set to < 0 to enable on all queries.
    */
-  log_queries_longer_than?: string | number;
+  log_queries_longer_than?: Duration;
   /**
    * Comma-separated list of request header names to include in query logs. Applies to both query stats and slow queries logs.
    */
@@ -3704,7 +3844,7 @@ export interface Frontend {
   /**
    * In the event a tenant is repeatedly sending queries that lead the querier to crash or be killed due to an out-of-memory error, the crashed querier will be disconnected from the query frontend and a new querier will be immediately assigned to the tenant’s shard. This invalidates the assumption that shuffle sharding can be used to reduce the impact on tenants. This option mitigates the impact by configuring a delay between when a querier disconnects because of a crash and when the crashed querier is actually removed from the tenant's shard.
    */
-  querier_forget_delay?: string | number;
+  querier_forget_delay?: Duration;
   /**
    * DNS hostname used for finding query-schedulers.
    */
@@ -3712,16 +3852,19 @@ export interface Frontend {
   /**
    * How often to resolve the scheduler-address, in order to look for new query-scheduler instances. Also used to determine how often to poll the scheduler-ring for addresses if the scheduler-ring is configured.
    */
-  scheduler_dns_lookup_period?: string | number;
+  scheduler_dns_lookup_period?: Duration;
   /**
    * Number of concurrent workers forwarding queries to single query-scheduler. Default: 5.
    */
   scheduler_worker_concurrency?: number;
+  /**
+   * The grpc_client block configures the gRPC client used to communicate between a client and server component in Loki.
+   */
   grpc_client_config?: GrpcClient;
   /**
    * Time to wait for inflight requests to finish before forcefully shutting down. This needs to be aligned with the query timeout and the graceful termination period of the process orchestrator.
    */
-  graceful_shutdown_timeout?: string | number;
+  graceful_shutdown_timeout?: Duration;
   /**
    * Name of network interface to read address from. This address is sent to query-scheduler and querier, which uses it to send the query response back to query-frontend.
    */
@@ -3746,6 +3889,9 @@ export interface Frontend {
    * URL of querier for tail proxy.
    */
   tail_proxy_url?: string;
+  /**
+   * The TLS configuration.
+   */
   tail_tls_config?: TlsConfig;
   /**
    * Support 'application/vnd.apache.parquet' content type in HTTP responses.
@@ -3753,9 +3899,6 @@ export interface Frontend {
   support_parquet_encoding?: boolean;
   [k: string]: unknown | undefined;
 }
-/**
- * The TLS configuration.
- */
 export interface TlsConfig {
   /**
    * Path to the client certificate, which will be used for authenticating with the server. Also requires the key path to be configured.
@@ -3817,15 +3960,15 @@ export interface TlsConfig {
   tls_min_version?: string;
   [k: string]: unknown | undefined;
 }
-/**
- * The query_range block configures the query splitting and caching in the Loki query-frontend.
- */
 export interface QueryRange {
   /**
    * Mutate incoming queries to align their start and end with their step.
    */
   align_queries_with_step?: boolean;
   results_cache?: {
+    /**
+     * The cache_config block configures the cache backend for a specific Loki component.
+     */
     cache?: CacheConfig;
     /**
      * Use compression in cache. The default is an empty value '', which disables compression. Supported values are: 'snappy' and ''.
@@ -3857,6 +4000,9 @@ export interface QueryRange {
    * If a cache config is not specified and cache_index_stats_results is true, the config for the results cache is used.
    */
   index_stats_results_cache?: {
+    /**
+     * The cache_config block configures the cache backend for a specific Loki component.
+     */
     cache?: CacheConfig;
     /**
      * Use compression in cache. The default is an empty value '', which disables compression. Supported values are: 'snappy' and ''.
@@ -3872,6 +4018,9 @@ export interface QueryRange {
    * If a cache config is not specified and cache_volume_results is true, the config for the results cache is used.
    */
   volume_results_cache?: {
+    /**
+     * The cache_config block configures the cache backend for a specific Loki component.
+     */
     cache?: CacheConfig;
     /**
      * Use compression in cache. The default is an empty value '', which disables compression. Supported values are: 'snappy' and ''.
@@ -3887,6 +4036,9 @@ export interface QueryRange {
    * If a cache config is not specified and cache_instant_metric_results is true, the config for the results cache is used.
    */
   instant_metric_results_cache?: {
+    /**
+     * The cache_config block configures the cache backend for a specific Loki component.
+     */
     cache?: CacheConfig;
     /**
      * Use compression in cache. The default is an empty value '', which disables compression. Supported values are: 'snappy' and ''.
@@ -3906,6 +4058,9 @@ export interface QueryRange {
    * If series_results_cache is not configured and cache_series_results is true, the config for the results cache is used.
    */
   series_results_cache?: {
+    /**
+     * The cache_config block configures the cache backend for a specific Loki component.
+     */
     cache?: CacheConfig;
     /**
      * Use compression in cache. The default is an empty value '', which disables compression. Supported values are: 'snappy' and ''.
@@ -3921,6 +4076,9 @@ export interface QueryRange {
    * If label_results_cache is not configured and cache_label_results is true, the config for the results cache is used.
    */
   label_results_cache?: {
+    /**
+     * The cache_config block configures the cache backend for a specific Loki component.
+     */
     cache?: CacheConfig;
     /**
      * Use compression in cache. The default is an empty value '', which disables compression. Supported values are: 'snappy' and ''.
@@ -3935,12 +4093,9 @@ export interface QueryRange {
   /**
    * Experimental: The minimum split interval of a query that prefers data objects. A longer interval is rounded up to a multiple of this value. A range query is the exception when every range vector is shorter than the step and the step is at least the smallest value above 0 of -querier.split-queries-by-interval among the tenants. The query then gets one split per step, and the interval is neither raised to the minimum nor rounded up. Must be greater than 0.
    */
-  dataobj_min_split_interval?: string | number;
+  dataobj_min_split_interval?: Duration;
   [k: string]: unknown | undefined;
 }
-/**
- * The ruler block configures the Loki ruler.
- */
 export interface Ruler {
   /**
    * Base URL of the Grafana instance.
@@ -3956,15 +4111,18 @@ export interface Ruler {
   external_labels?: {
     [k: string]: string | number | boolean | undefined;
   };
+  /**
+   * The grpc_client block configures the gRPC client used to communicate between a client and server component in Loki.
+   */
   ruler_client?: GrpcClient;
   /**
    * How frequently to evaluate rules.
    */
-  evaluation_interval?: string | number;
+  evaluation_interval?: Duration;
   /**
    * How frequently to poll for rule changes.
    */
-  poll_interval?: string | number;
+  poll_interval?: Duration;
   /**
    * Deprecated: Use -ruler-storage. CLI flags and their respective YAML config options instead.
    */
@@ -3973,12 +4131,33 @@ export interface Ruler {
      * Method to use for backend rule storage (configdb, azure, gcs, s3, swift, local, bos, cos)
      */
     type?: string;
+    /**
+     * Configures backend rule storage for Azure.
+     */
     azure?: AzureStorageConfig;
+    /**
+     * Configures backend rule storage for AlibabaCloud Object Storage (OSS).
+     */
     alibabacloud?: AlibabacloudStorageConfig;
+    /**
+     * Configures backend rule storage for GCS.
+     */
     gcs?: GcsStorageConfig;
+    /**
+     * Configures backend rule storage for S3.
+     */
     s3?: S3StorageConfig;
+    /**
+     * Configures backend rule storage for Baidu Object Storage (BOS).
+     */
     bos?: BosStorageConfig;
+    /**
+     * Configures backend rule storage for Swift.
+     */
     swift?: SwiftStorageConfig;
+    /**
+     * Configures backend rule storage for IBM Cloud Object Storage (COS).
+     */
     cos?: CosStorageConfig;
     /**
      * Configures backend rule storage for a local file system directory.
@@ -4007,7 +4186,7 @@ export interface Ruler {
   /**
    * How long to wait between refreshing DNS resolutions of Alertmanager hosts.
    */
-  alertmanager_refresh_interval?: string | number;
+  alertmanager_refresh_interval?: Duration;
   /**
    * If enabled requests to Alertmanager will utilize the V2 API.
    */
@@ -4027,7 +4206,7 @@ export interface Ruler {
   /**
    * HTTP timeout duration when sending notifications to the Alertmanager.
    */
-  notification_timeout?: string | number;
+  notification_timeout?: Duration;
   alertmanager_client?: {
     /**
      * Path to the client certificate, which will be used for authenticating with the server. Also requires the key path to be configured.
@@ -4112,15 +4291,15 @@ export interface Ruler {
   /**
    * Max time to tolerate outage for restoring "for" state of alert.
    */
-  for_outage_tolerance?: string | number;
+  for_outage_tolerance?: Duration;
   /**
    * Minimum duration between alert and restored "for" state. This is maintained only for alerts with configured "for" time greater than the grace period.
    */
-  for_grace_period?: string | number;
+  for_grace_period?: Duration;
   /**
    * Minimum amount of time to wait before resending an alert to Alertmanager.
    */
-  resend_delay?: string | number;
+  resend_delay?: Duration;
   /**
    * Distribute rule evaluation using ring backend.
    */
@@ -4136,7 +4315,7 @@ export interface Ruler {
   /**
    * Time to spend searching for a pending ruler when shutting down.
    */
-  search_pending_for?: string | number;
+  search_pending_for?: Duration;
   /**
    * Ring used by Loki ruler. The CLI flags prefix for this block configuration is 'ruler.ring'.
    */
@@ -4150,7 +4329,13 @@ export interface Ruler {
        * The prefix for the keys in the store. Should end with a /.
        */
       prefix?: string;
+      /**
+       * Configuration for a Consul client. Only applies if the selected kvstore is consul.
+       */
       consul?: Consul;
+      /**
+       * Configuration for an ETCD v3 client. Only applies if the selected kvstore is etcd.
+       */
       etcd?: Etcd;
       multi?: {
         /**
@@ -4168,7 +4353,7 @@ export interface Ruler {
         /**
          * Timeout for storing value to secondary store.
          */
-        mirror_timeout?: string | number;
+        mirror_timeout?: Duration;
         [k: string]: unknown | undefined;
       };
       [k: string]: unknown | undefined;
@@ -4176,11 +4361,11 @@ export interface Ruler {
     /**
      * Interval between heartbeats sent to the ring. 0 = disabled.
      */
-    heartbeat_period?: string | number;
+    heartbeat_period?: Duration;
     /**
      * The heartbeat timeout after which ruler ring members are considered unhealthy within the ring. 0 = never (timeout disabled).
      */
-    heartbeat_timeout?: string | number;
+    heartbeat_timeout?: Duration;
     /**
      * Name of network interface to read addresses from.
      */
@@ -4194,7 +4379,7 @@ export interface Ruler {
   /**
    * Period with which to attempt to flush rule groups.
    */
-  flush_period?: string | number;
+  flush_period?: Duration;
   /**
    * Enable the ruler API.
    */
@@ -4223,28 +4408,31 @@ export interface Ruler {
     /**
      * Frequency with which to run the WAL truncation process.
      */
-    truncate_frequency?: string | number;
+    truncate_frequency?: Duration;
     /**
      * Minimum age that samples must exist in the WAL before being truncated.
      */
-    min_age?: string | number;
+    min_age?: Duration;
     /**
      * Maximum age that samples must exist in the WAL before being truncated.
      */
-    max_age?: string | number;
+    max_age?: Duration;
     [k: string]: unknown | undefined;
   };
   wal_cleaner?: {
     /**
      * The minimum age of a WAL to consider for cleaning.
      */
-    min_age?: string | number;
+    min_age?: Duration;
     /**
      * How often to run the WAL cleaner. 0 = disabled.
      */
-    period?: string | number;
+    period?: Duration;
     [k: string]: unknown | undefined;
   };
+  /**
+   * Remote-write configuration to send rule samples to a Prometheus remote-write endpoint.
+   */
   remote_write?: RemoteWrite;
   /**
    * Configuration for rule evaluation.
@@ -4257,7 +4445,7 @@ export interface Ruler {
     /**
      * Upper bound of random duration to wait before rule evaluation to avoid contention during concurrent execution of rules. Jitter is calculated consistently for a given rule. Set 0 to disable (default).
      */
-    max_jitter?: string | number;
+    max_jitter?: Duration;
     query_frontend?: {
       /**
        * GRPC listen address of the query-frontend(s). Must be a DNS address (prefixed with dns:///) to enable client side load balancing.
@@ -4270,23 +4458,23 @@ export interface Ruler {
       /**
        * The maximum amount of time to establish a connection. A value of 0 means default gRPC client connect timeout and backoff.
        */
-      connect_timeout?: string | number;
+      connect_timeout?: Duration;
       /**
        * Initial backoff delay after first connection failure. Only relevant if ConnectTimeout > 0.
        */
-      connect_backoff_base_delay?: string | number;
+      connect_backoff_base_delay?: Duration;
       /**
        * Maximum backoff delay when establishing a connection. Only relevant if ConnectTimeout > 0.
        */
-      connect_backoff_max_delay?: string | number;
+      connect_backoff_max_delay?: Duration;
       /**
        * After a duration of this time if the client doesn't see any activity it pings the server to see if the transport is still alive. This also determines the socket's TCP_USER_TIMEOUT together with keepalive-timeout.
        */
-      keepalive_time?: string | number;
+      keepalive_time?: Duration;
       /**
        * After having pinged for keepalive check, the client waits for a duration of this time and if no activity is seen even after that the connection is closed.
        */
-      keepalive_timeout?: string | number;
+      keepalive_timeout?: Duration;
       cluster_validation?: {
         /**
          * Primary cluster validation label.
@@ -4380,11 +4568,11 @@ export interface Ruler {
         /**
          * Minimum delay when backing off.
          */
-        min_period?: string | number;
+        min_period?: Duration;
         /**
          * Maximum delay when backing off.
          */
-        max_period?: string | number;
+        max_period?: Duration;
         /**
          * Number of times to backoff and retry before failing. Default: 10.
          */
@@ -4394,20 +4582,17 @@ export interface Ruler {
       /**
        * Initial stream window size. Values less than the default are not supported and are ignored. Setting this to a value other than the default disables the BDP estimator. Default: 63KiB1023B.
        */
-      initial_stream_window_size?: string | number;
+      initial_stream_window_size?: ByteSize;
       /**
        * Initial connection window size. Values less than the default are not supported and are ignored. Setting this to a value other than the default disables the BDP estimator. Default: 63KiB1023B.
        */
-      initial_connection_window_size?: string | number;
+      initial_connection_window_size?: ByteSize;
       [k: string]: unknown | undefined;
     };
     [k: string]: unknown | undefined;
   };
   [k: string]: unknown | undefined;
 }
-/**
- * Configures backend rule storage for Azure.
- */
 export interface AzureStorageConfig {
   /**
    * Azure Cloud environment. Supported values are: AzureGlobal, AzureChinaCloud, AzureGermanCloud, AzureUSGovernment.
@@ -4484,7 +4669,7 @@ export interface AzureStorageConfig {
   /**
    * Timeout for requests made against azure blob storage.
    */
-  request_timeout?: string | number;
+  request_timeout?: Duration;
   /**
    * Number of retries for a request which times out. Default: 5.
    */
@@ -4492,11 +4677,11 @@ export interface AzureStorageConfig {
   /**
    * Minimum time to wait before retrying a request.
    */
-  min_retry_delay?: string | number;
+  min_retry_delay?: Duration;
   /**
    * Maximum time to wait before retrying a request.
    */
-  max_retry_delay?: string | number;
+  max_retry_delay?: Duration;
   http_config?: {
     /**
      * Skip TLS certificate verification for Azure blob storage connections.
@@ -4522,9 +4707,6 @@ export interface AzureStorageConfig {
   };
   [k: string]: unknown | undefined;
 }
-/**
- * Configures backend rule storage for AlibabaCloud Object Storage (OSS).
- */
 export interface AlibabacloudStorageConfig {
   /**
    * Name of OSS bucket.
@@ -4564,9 +4746,6 @@ export interface AlibabacloudStorageConfig {
   signature_version?: string;
   [k: string]: unknown | undefined;
 }
-/**
- * Configures backend rule storage for GCS.
- */
 export interface GcsStorageConfig {
   /**
    * Name of GCS bucket. Please refer to https://cloud.google.com/docs/authentication/production for more information about how to configure authentication.
@@ -4587,7 +4766,7 @@ export interface GcsStorageConfig {
   /**
    * The duration after which the requests to GCS should be timed out.
    */
-  request_timeout?: string | number;
+  request_timeout?: Duration;
   /**
    * Enable OpenCensus (OC) instrumentation for all requests.
    */
@@ -4602,9 +4781,6 @@ export interface GcsStorageConfig {
   enable_retries?: boolean;
   [k: string]: unknown | undefined;
 }
-/**
- * Configures backend rule storage for S3.
- */
 export interface S3StorageConfig {
   /**
    * S3 endpoint URL with escaped Key and Secret encoded. If only region is specified as a host, proper endpoint will be deduced. Use inmemory:///<bucket-name> to use a mock in-memory implementation.
@@ -4650,15 +4826,15 @@ export interface S3StorageConfig {
     /**
      * Timeout specifies a time limit for requests made by s3 Client.
      */
-    timeout?: string | number;
+    timeout?: Duration;
     /**
      * The maximum amount of time an idle connection will be held open.
      */
-    idle_conn_timeout?: string | number;
+    idle_conn_timeout?: Duration;
     /**
      * If non-zero, specifies the amount of time to wait for a server's response headers after fully writing the request.
      */
-    response_header_timeout?: string | number;
+    response_header_timeout?: Duration;
     /**
      * Set to true to skip verifying the certificate chain and hostname.
      */
@@ -4699,11 +4875,11 @@ export interface S3StorageConfig {
     /**
      * Minimum backoff time when s3 get Object
      */
-    min_period?: string | number;
+    min_period?: Duration;
     /**
      * Maximum backoff time when s3 get Object
      */
-    max_period?: string | number;
+    max_period?: Duration;
     /**
      * Maximum number of times to retry when s3 get Object. Default: 5.
      */
@@ -4716,9 +4892,6 @@ export interface S3StorageConfig {
   disable_dualstack?: boolean;
   [k: string]: unknown | undefined;
 }
-/**
- * Configures backend rule storage for Baidu Object Storage (BOS).
- */
 export interface BosStorageConfig {
   /**
    * Name of BOS bucket.
@@ -4738,9 +4911,6 @@ export interface BosStorageConfig {
   secret_access_key?: string;
   [k: string]: unknown | undefined;
 }
-/**
- * Configures backend rule storage for Swift.
- */
 export interface SwiftStorageConfig {
   /**
    * OpenStack Swift authentication API version. 0 to autodetect. Default: 0.
@@ -4813,11 +4983,11 @@ export interface SwiftStorageConfig {
   /**
    * Time after which a connection attempt is aborted.
    */
-  connect_timeout?: string | number;
+  connect_timeout?: Duration;
   /**
    * Time after which an idle request is aborted. The timeout watchdog is reset each time some data is received, so the timeout triggers after X time no data is received on a request.
    */
-  request_timeout?: string | number;
+  request_timeout?: Duration;
   http?: {
     /**
      * Path to the CA certificates to validate server certificate against. If not set, the host's root CA certificates are used.
@@ -4827,9 +4997,6 @@ export interface SwiftStorageConfig {
   };
   [k: string]: unknown | undefined;
 }
-/**
- * Configures backend rule storage for IBM Cloud Object Storage (COS).
- */
 export interface CosStorageConfig {
   /**
    * Set this to `true` to force the request to use path-style addressing.
@@ -4859,11 +5026,11 @@ export interface CosStorageConfig {
     /**
      * The maximum amount of time an idle connection will be held open.
      */
-    idle_conn_timeout?: string | number;
+    idle_conn_timeout?: Duration;
     /**
      * If non-zero, specifies the amount of time to wait for a server's response headers after fully writing the request.
      */
-    response_header_timeout?: string | number;
+    response_header_timeout?: Duration;
     [k: string]: unknown | undefined;
   };
   /**
@@ -4873,11 +5040,11 @@ export interface CosStorageConfig {
     /**
      * Minimum backoff time when cos get Object.
      */
-    min_period?: string | number;
+    min_period?: Duration;
     /**
      * Maximum backoff time when cos get Object.
      */
-    max_period?: string | number;
+    max_period?: Duration;
     /**
      * Maximum number of times to retry when cos get Object. Default: 5.
      */
@@ -4910,15 +5077,18 @@ export interface CosStorageConfig {
   trusted_profile_id?: string;
   [k: string]: unknown | undefined;
 }
-/**
- * Remote-write configuration to send rule samples to a Prometheus remote-write endpoint.
- */
 export interface RemoteWrite {
+  /**
+   * Deprecated: Use 'clients' instead. Configure remote write client.
+   */
   client?: RemoteWrite;
   /**
    * Configure remote write clients. A map with remote client id as key.
    */
   clients?: {
+    /**
+     * Remote-write configuration to send rule samples to a Prometheus remote-write endpoint.
+     */
     [k: string]: RemoteWrite | undefined;
   };
   /**
@@ -4928,16 +5098,13 @@ export interface RemoteWrite {
   /**
    * Minimum period to wait between refreshing remote-write reconfigurations. This should be greater than or equivalent to -limits.per-user-override-period.
    */
-  config_refresh_period?: string | number;
+  config_refresh_period?: Duration;
   /**
    * Add X-Scope-OrgID header in remote write requests.
    */
   add_org_id_header?: boolean;
   [k: string]: unknown | undefined;
 }
-/**
- * The ingester_client block configures how the distributor will connect to ingesters. Only appropriate when running all components, the distributor, or the querier.
- */
 export interface IngesterClient {
   /**
    * Configures how connections are pooled.
@@ -4946,7 +5113,7 @@ export interface IngesterClient {
     /**
      * How frequently to clean up clients for ingesters that have gone away.
      */
-    client_cleanup_period?: string | number;
+    client_cleanup_period?: Duration;
     /**
      * Run a health check on each ingester client during periodic cleanup.
      */
@@ -4954,19 +5121,19 @@ export interface IngesterClient {
     /**
      * How quickly a dead client will be removed after it has been detected to disappear. Set this to a value to allow time for a secondary health check to recover the missing client.
      */
-    remote_timeout?: string | number;
+    remote_timeout?: Duration;
     [k: string]: unknown | undefined;
   };
   /**
    * The remote request timeout on the client side.
    */
-  remote_timeout?: string | number;
+  remote_timeout?: Duration;
+  /**
+   * Configures how the gRPC connection to ingesters work as a client.
+   */
   grpc_client_config?: GrpcClient;
   [k: string]: unknown | undefined;
 }
-/**
- * The ingester block configures the ingester and how the ingester will register itself to a key value store.
- */
 export interface Ingester {
   /**
    * Configures how the lifecycle of the ingester will operate and where it will register for discovery.
@@ -4982,7 +5149,13 @@ export interface Ingester {
          * The prefix for the keys in the store. Should end with a /.
          */
         prefix?: string;
+        /**
+         * Configuration for a Consul client. Only applies if the selected kvstore is consul.
+         */
         consul?: Consul;
+        /**
+         * Configuration for an ETCD v3 client. Only applies if the selected kvstore is etcd.
+         */
         etcd?: Etcd;
         multi?: {
           /**
@@ -5000,7 +5173,7 @@ export interface Ingester {
           /**
            * Timeout for storing value to secondary store.
            */
-          mirror_timeout?: string | number;
+          mirror_timeout?: Duration;
           [k: string]: unknown | undefined;
         };
         [k: string]: unknown | undefined;
@@ -5008,7 +5181,7 @@ export interface Ingester {
       /**
        * The heartbeat timeout after which ingesters are skipped for reads/writes. 0 = never (timeout disabled).
        */
-      heartbeat_timeout?: string | number;
+      heartbeat_timeout?: Duration;
       /**
        * The number of ingesters to write to and read from. Default: 3.
        */
@@ -5030,23 +5203,23 @@ export interface Ingester {
     /**
      * Period at which to heartbeat to consul. 0 = disabled.
      */
-    heartbeat_period?: string | number;
+    heartbeat_period?: Duration;
     /**
      * Heartbeat timeout after which instance is assumed to be unhealthy. 0 = disabled.
      */
-    heartbeat_timeout?: string | number;
+    heartbeat_timeout?: Duration;
     /**
      * Observe tokens after generating to resolve collisions. Useful when using gossiping ring.
      */
-    observe_period?: string | number;
+    observe_period?: Duration;
     /**
      * Period to wait for a claim from another member; will join automatically after this.
      */
-    join_after?: string | number;
+    join_after?: Duration;
     /**
      * Minimum duration to wait after the internal readiness checks have passed but before succeeding the readiness endpoint. This is used to slowdown deployment controllers (eg. Kubernetes) after an instance is ready and before they proceed with a rolling update, to give the rest of the cluster instances enough time to receive ring updates.
      */
-    min_ready_duration?: string | number;
+    min_ready_duration?: Duration;
     /**
      * Name of network interface to read address from.
      */
@@ -5058,7 +5231,7 @@ export interface Ingester {
     /**
      * Duration to sleep for before exiting, to ensure metrics are scraped.
      */
-    final_sleep?: string | number;
+    final_sleep?: Duration;
     /**
      * File path where tokens are stored. If empty, tokens are not stored at shutdown and restored at startup.
      */
@@ -5096,16 +5269,16 @@ export interface Ingester {
   /**
    * How often should the ingester see if there are any blocks to flush. The first flush check is delayed by a random time up to 0.8x the flush check period. Additionally, there is +/- 1% jitter added to the interval.
    */
-  flush_check_period?: string | number;
+  flush_check_period?: Duration;
   flush_op_backoff?: {
     /**
      * Minimum backoff period when a flush fails. Each concurrent flush has its own backoff, see `ingester.concurrent-flushes`.
      */
-    min_period?: string | number;
+    min_period?: Duration;
     /**
      * Maximum backoff period when a flush fails. Each concurrent flush has its own backoff, see `ingester.concurrent-flushes`.
      */
-    max_period?: string | number;
+    max_period?: Duration;
     /**
      * Maximum retries for failed flushes. Default: 10.
      */
@@ -5115,15 +5288,15 @@ export interface Ingester {
   /**
    * The timeout before a flush is cancelled.
    */
-  flush_op_timeout?: string | number;
+  flush_op_timeout?: Duration;
   /**
    * How long chunks should be retained in-memory after they've been flushed.
    */
-  chunk_retain_period?: string | number;
+  chunk_retain_period?: Duration;
   /**
    * How long chunks should sit in-memory with no updates before being flushed if they don't hit the max block size. This means that half-empty chunks will still be flushed after a certain period as long as they receive no further activity.
    */
-  chunk_idle_period?: string | number;
+  chunk_idle_period?: Duration;
   /**
    * The targeted _uncompressed_ size in bytes of a chunk block When this threshold is exceeded the head block will be cut and compressed inside the chunk. Default: 262144.
    */
@@ -5139,7 +5312,7 @@ export interface Ingester {
   /**
    * The maximum duration of a timeseries chunk in memory. If a timeseries runs for longer than this, the current chunk will be flushed to the store and a new chunk created.
    */
-  max_chunk_age?: string | number;
+  max_chunk_age?: Duration;
   /**
    * Forget about ingesters having heartbeat timestamps older than `ring.kvstore.heartbeat_timeout`. This is equivalent to clicking on the `/ring` `forget` button in the UI: the ingester is removed from the ring. This is a useful setting when you are sure that an unhealthy node won't return. An example is when not using stateful sets or the equivalent. Use `memberlist.rejoin_interval` > 0 to handle network partition cases when using a memberlist.
    */
@@ -5147,7 +5320,7 @@ export interface Ingester {
   /**
    * Parameters used to synchronize ingesters to cut chunks at the same moment. Sync period is used to roll over incoming entry to a new chunk. If chunk's utilization isn't high enough (eg. less than 50% when sync_min_utilization is set to 0.5), then this chunk rollover doesn't happen.
    */
-  sync_period?: string | number;
+  sync_period?: Duration;
   /**
    * Minimum utilization of chunk when doing synchronization. Default: 0.1.
    */
@@ -5159,7 +5332,7 @@ export interface Ingester {
   /**
    * How far back should an ingester be allowed to query the store for data, for use only with boltdb-shipper/tsdb index and filesystem object store. -1 for infinite.
    */
-  query_store_max_look_back_period?: string | number;
+  query_store_max_look_back_period?: Duration;
   /**
    * The ingester WAL (Write Ahead Log) records incoming logs and stores them on the local file systems in order to guarantee persistence of acknowledged data in the event of a process crash.
    */
@@ -5175,7 +5348,7 @@ export interface Ingester {
     /**
      * Interval at which checkpoints should be created.
      */
-    checkpoint_duration?: string | number;
+    checkpoint_duration?: Duration;
     /**
      * When WAL is enabled, should chunks be flushed to long-term storage on shutdown.
      */
@@ -5183,7 +5356,7 @@ export interface Ingester {
     /**
      * Maximum memory size the WAL may use during replay. After hitting this, it will flush data to storage before continuing. A unit suffix (KB, MB, GB) may be applied. Default: 4GB.
      */
-    replay_memory_ceiling?: string | number;
+    replay_memory_ceiling?: ByteSize;
     /**
      * Threshold for disk usage (0.0 to 1.0) at which the WAL will throttle incoming writes. Set to 0 to disable throttling. Default: 0.9.
      */
@@ -5213,7 +5386,7 @@ export interface Ingester {
   /**
    * Interval at which the ingester ownedStreamService checks for changes in the ring to recalculate owned streams.
    */
-  owned_streams_check_interval?: string | number;
+  owned_streams_check_interval?: Duration;
   /**
    * Deprecated: use the per-tenant limit delegate_stream_limits_enabled instead. It provides the default for that limit, so the ingester skips stream count limit checks for all tenants that do not set the per-tenant limit, delegating them entirely to the ingest-limits service. Requires ingest-limits service to be enabled.
    */
@@ -5236,7 +5409,13 @@ export interface Ingester {
          * The prefix for the keys in the store. Should end with a /.
          */
         prefix?: string;
+        /**
+         * Configuration for a Consul client. Only applies if the selected kvstore is consul. ingester.partition-ring
+         */
         consul?: Consul;
+        /**
+         * Configuration for an ETCD v3 client. Only applies if the selected kvstore is etcd. ingester.partition-ring
+         */
         etcd?: Etcd;
         multi?: {
           /**
@@ -5254,7 +5433,7 @@ export interface Ingester {
           /**
            * Timeout for storing a value to the secondary store.
            */
-          mirror_timeout?: string | number;
+          mirror_timeout?: Duration;
           [k: string]: unknown | undefined;
         };
         [k: string]: unknown | undefined;
@@ -5266,11 +5445,11 @@ export interface Ingester {
       /**
        * How long the minimum number of owners are enforced before a PENDING partition gets switched to ACTIVE.
        */
-      min_partition_owners_duration?: string | number;
+      min_partition_owners_duration?: Duration;
       /**
        * How long to wait before an INACTIVE partition is eligible for deletion. The partition is deleted only if it has been in INACTIVE state for at least the configured duration and it has no owners registered. A value of 0 disables partitions deletion.
        */
-      delete_inactive_partition_after?: string | number;
+      delete_inactive_partition_after?: Duration;
       /**
        * Experimental: The size of the cache used for shuffle sharding. If zero or negative, an unbounded cache is used. If positive, an LRU cache with the specified size is used. Default: 0.
        */
@@ -5281,9 +5460,6 @@ export interface Ingester {
   };
   [k: string]: unknown | undefined;
 }
-/**
- * The HTTP client configuration for pushing metrics to Loki.
- */
 export interface HttpClientConfig {
   basic_auth?: {
     username?: string;
@@ -5383,9 +5559,6 @@ export interface HttpClientConfig {
   };
   [k: string]: unknown | undefined;
 }
-/**
- * The index_gateway block configures the Loki index gateway server, responsible for serving index queries without the need to constantly interact with the object store.
- */
 export interface IndexGateway {
   /**
    * Defines in which mode the index gateway server will operate (default to 'simple'). It supports two modes:
@@ -5410,7 +5583,13 @@ export interface IndexGateway {
        * The prefix for the keys in the store. Should end with a /.
        */
       prefix?: string;
+      /**
+       * Configuration for a Consul client. Only applies if the selected kvstore is consul.
+       */
       consul?: Consul;
+      /**
+       * Configuration for an ETCD v3 client. Only applies if the selected kvstore is etcd.
+       */
       etcd?: Etcd;
       multi?: {
         /**
@@ -5428,7 +5607,7 @@ export interface IndexGateway {
         /**
          * Timeout for storing value to secondary store.
          */
-        mirror_timeout?: string | number;
+        mirror_timeout?: Duration;
         [k: string]: unknown | undefined;
       };
       [k: string]: unknown | undefined;
@@ -5436,11 +5615,11 @@ export interface IndexGateway {
     /**
      * Period at which to heartbeat to the ring. 0 = disabled.
      */
-    heartbeat_period?: string | number;
+    heartbeat_period?: Duration;
     /**
      * The heartbeat timeout after which compactors are considered unhealthy within the ring. 0 = never (timeout disabled).
      */
-    heartbeat_timeout?: string | number;
+    heartbeat_timeout?: Duration;
     /**
      * File path where tokens are stored. If empty, tokens are not stored at shutdown and restored at startup.
      */
@@ -5487,12 +5666,9 @@ export interface IndexGateway {
   /**
    * Experimental: Maximum time a request waits for a free slot when the index gateway is already executing -index-gateway.max-concurrent requests. If no slot becomes free in that time, the index gateway rejects the request. Bursts shorter than this timeout are absorbed without errors. Clients retry rejected requests against other replicas. When every replica is saturated, a request can wait up to this long per replica, so prefer a low value. 0 means requests wait indefinitely, bounded only by the request's own timeout. Only used when -index-gateway.max-concurrent is greater than 0.
    */
-  max_concurrent_queue_timeout?: string | number;
+  max_concurrent_queue_timeout?: Duration;
   [k: string]: unknown | undefined;
 }
-/**
- * Deprecated: The bloom_build block configures the Loki bloom planner and builder servers, responsible for building bloom filters.
- */
 export interface BloomBuild {
   /**
    * Flag to enable or disable the usage of the bloom-planner and bloom-builder components.
@@ -5502,7 +5678,7 @@ export interface BloomBuild {
     /**
      * Interval at which to re-run the bloom creation planning.
      */
-    planning_interval?: string | number;
+    planning_interval?: Duration;
     /**
      * Newest day-table offset (from today, inclusive) to build blooms for. 0 start building from today, 1 from yesterday and so on. Increase to lower cost by not re-writing data to object storage too frequently since recent data changes more often at the cost of not having blooms available as quickly. Default: 0.
      */
@@ -5540,6 +5716,9 @@ export interface BloomBuild {
     [k: string]: unknown | undefined;
   };
   builder?: {
+    /**
+     * The grpc_client block configures the gRPC client used to communicate between a client and server component in Loki. bloom-build.builder.grpc
+     */
     grpc_config?: GrpcClient;
     /**
      * Hostname (and port) of the bloom planner
@@ -5549,11 +5728,11 @@ export interface BloomBuild {
       /**
        * Minimum delay when backing off.
        */
-      min_period?: string | number;
+      min_period?: Duration;
       /**
        * Maximum delay when backing off.
        */
-      max_period?: string | number;
+      max_period?: Duration;
       /**
        * Number of times to backoff and retry before failing. Default: 10.
        */
@@ -5564,9 +5743,6 @@ export interface BloomBuild {
   };
   [k: string]: unknown | undefined;
 }
-/**
- * Experimental: The bloom_compactor block configures the Loki bloom compactor server, responsible for compacting stream indexes into bloom filters and merging them as bloom blocks.
- */
 export interface BloomCompactor {
   /**
    * Defines the ring to be used by the bloom-compactor servers. In case this isn't configured, this block supports inheriting configuration from the common ring section.
@@ -5581,7 +5757,13 @@ export interface BloomCompactor {
        * The prefix for the keys in the store. Should end with a /.
        */
       prefix?: string;
+      /**
+       * Configuration for a Consul client. Only applies if the selected kvstore is consul.
+       */
       consul?: Consul;
+      /**
+       * Configuration for an ETCD v3 client. Only applies if the selected kvstore is etcd.
+       */
       etcd?: Etcd;
       multi?: {
         /**
@@ -5700,9 +5882,6 @@ export interface BloomCompactor {
   };
   [k: string]: unknown | undefined;
 }
-/**
- * Experimental: The bloom_gateway block configures the Loki bloom gateway server, responsible for serving queries for filtering chunks based on filter expressions.
- */
 export interface BloomGateway {
   /**
    * Flag to enable or disable the bloom gateway component globally.
@@ -5716,7 +5895,7 @@ export interface BloomGateway {
       /**
        * How frequently to clean up clients for servers that have gone away or are unhealthy.
        */
-      check_interval?: string | number;
+      check_interval?: Duration;
       /**
        * Run a health check on each server during periodic cleanup.
        */
@@ -5727,8 +5906,14 @@ export interface BloomGateway {
       health_check_timeout?: string;
       [k: string]: unknown | undefined;
     };
+    /**
+     * The grpc_client block configures the gRPC client used to communicate between a client and server component in Loki.
+     */
     grpc_client_config?: GrpcClient;
     results_cache?: {
+      /**
+       * The cache_config block configures the cache backend for a specific Loki component.
+       */
       cache?: CacheConfig;
       /**
        * Use compression in cache. The default is an empty value '', which disables compression. Supported values are: 'snappy' and ''.
@@ -5764,13 +5949,22 @@ export interface BloomGateway {
   num_multiplex_tasks?: number;
   [k: string]: unknown | undefined;
 }
-/**
- * The storage_config block configures one of many possible stores for both the index and chunks. Which configuration to be picked should be defined in schema_config block.
- */
 export interface StorageConfig {
+  /**
+   * The alibabacloud_storage_config block configures the connection to Alibaba Cloud Storage object storage backend.
+   */
   alibabacloud?: AlibabacloudStorageConfig;
+  /**
+   * The aws_storage_config block configures the connection to dynamoDB and S3 object storage. Either one of them or both can be configured.
+   */
   aws?: AwsStorageConfig;
+  /**
+   * The azure_storage_config block configures the connection to Azure object storage backend.
+   */
   azure?: AzureStorageConfig;
+  /**
+   * The bos_storage_config block configures the connection to Baidu Object Storage (BOS) object storage backend.
+   */
   bos?: BosStorageConfig;
   /**
    * Deprecated: Configures storing indexes in Bigtable. Required fields only required when bigtable is defined in config.
@@ -5784,6 +5978,9 @@ export interface StorageConfig {
      * Bigtable instance ID. Please refer to https://cloud.google.com/docs/authentication/production for more information about how to configure authentication.
      */
     instance?: string;
+    /**
+     * The grpc_client block configures the gRPC client used to communicate between a client and server component in Loki.
+     */
     grpc_client_config?: GrpcClient;
     /**
      * If enabled, once a tables info is fetched, it is cached.
@@ -5792,9 +5989,12 @@ export interface StorageConfig {
     /**
      * Duration to cache tables before checking again.
      */
-    table_cache_expiration?: string | number;
+    table_cache_expiration?: Duration;
     [k: string]: unknown | undefined;
   };
+  /**
+   * Configures storing chunks in GCS. Required fields only required when gcs is defined in config.
+   */
   gcs?: GcsStorageConfig;
   /**
    * Deprecated: Configures storing chunks and/or the index in Cassandra.
@@ -5871,15 +6071,15 @@ export interface StorageConfig {
     /**
      * Timeout when connecting to cassandra.
      */
-    timeout?: string | number;
+    timeout?: Duration;
     /**
      * Initial connection timeout, used during initial dial to server.
      */
-    connect_timeout?: string | number;
+    connect_timeout?: Duration;
     /**
      * Interval to retry connecting to cassandra nodes marked as DOWN.
      */
-    reconnect_interval?: string | number;
+    reconnect_interval?: Duration;
     /**
      * Number of retries to perform on a request. Set to 0 to disable retries. Default: 0.
      */
@@ -5887,11 +6087,11 @@ export interface StorageConfig {
     /**
      * Maximum time to wait before retrying a failed request.
      */
-    retry_max_backoff?: string | number;
+    retry_max_backoff?: Duration;
     /**
      * Minimum time to wait before retrying a failed request.
      */
-    retry_min_backoff?: string | number;
+    retry_min_backoff?: Duration;
     /**
      * Limit number of concurrent queries to Cassandra. Set to 0 to disable the limit. Default: 0.
      */
@@ -5920,7 +6120,13 @@ export interface StorageConfig {
     directory?: string;
     [k: string]: unknown | undefined;
   };
+  /**
+   * Configures storing the chunks on the local file system. Required fields only required when filesystem is present in the configuration.
+   */
   filesystem?: LocalStorageConfig;
+  /**
+   * The swift_storage_config block configures the connection to OpenStack Object Storage (Swift) object storage backend.
+   */
   swift?: SwiftStorageConfig;
   /**
    * Deprecated:
@@ -5936,7 +6142,7 @@ export interface StorageConfig {
     /**
      * If set to a non-zero value a second request will be issued at the provided duration. Default is 0 (disabled)
      */
-    at?: string | number;
+    at?: Duration;
     /**
      * The maximum of hedge requests allowed. Default: 2.
      */
@@ -5947,7 +6153,22 @@ export interface StorageConfig {
     max_per_second?: number;
     [k: string]: unknown | undefined;
   };
+  /**
+   * Configures additional object stores for a given storage provider.
+   * Supported stores: aws, azure, bos, filesystem, gcs, swift.
+   * Example:
+   * storage_config:
+   *   named_stores:
+   *     aws:
+   *       store-1:
+   *         endpoint: s3://foo-bucket
+   *         region: us-west1
+   * Named store from this example can be used by setting object_store to store-1 in period_config.
+   */
   named_stores?: NamedStoresConfig;
+  /**
+   * The cos_storage_config block configures the connection to IBM Cloud Object Storage (COS) backend.
+   */
   cos?: CosStorageConfig;
   /**
    * Cache validity for active index entries. Should be no higher than -ingester.max-chunk-idle.
@@ -6010,6 +6231,9 @@ export interface StorageConfig {
    * Experimental. Sets a constant prefix for all keys inserted into object storage. Example: loki/
    */
   object_prefix?: string;
+  /**
+   * The cache_config block configures the cache backend for a specific Loki component.
+   */
   index_queries_cache_config?: CacheConfig;
   /**
    * Disable broad index queries which results in reduced cache usage and faster query performance at the expense of somewhat higher QPS on the index store.
@@ -6048,6 +6272,9 @@ export interface StorageConfig {
      */
     query_ready_num_days?: number;
     index_gateway_client?: {
+      /**
+       * The grpc_client block configures the gRPC client used to communicate between a client and server component in Loki.
+       */
       grpc_client_config?: GrpcClient;
       /**
        * Hostname or IP of the Index Gateway gRPC server running in simple mode. Can also be prefixed with dns+, dnssrv+, or dnssrvnoa+ to resolve a DNS A record with multiple IP's, a DNS SRV record with a followup A record lookup, or a DNS SRV record without a followup A record lookup, respectively.
@@ -6093,6 +6320,9 @@ export interface StorageConfig {
      */
     query_ready_num_days?: number;
     index_gateway_client?: {
+      /**
+       * The grpc_client block configures the gRPC client used to communicate between a client and server component in Loki.
+       */
       grpc_client_config?: GrpcClient;
       /**
        * Hostname or IP of the Index Gateway gRPC server running in simple mode. Can also be prefixed with dns+, dnssrv+, or dnssrvnoa+ to resolve a DNS A record with multiple IP's, a DNS SRV record with a followup A record lookup, or a DNS SRV record without a followup A record lookup, respectively.
@@ -6140,14 +6370,14 @@ export interface StorageConfig {
       ttl?: string;
       [k: string]: unknown | undefined;
     };
+    /**
+     * The cache_config block configures the cache backend for a specific Loki component.
+     */
     metas_cache?: CacheConfig;
     [k: string]: unknown | undefined;
   };
   [k: string]: unknown | undefined;
 }
-/**
- * The aws_storage_config block configures the connection to dynamoDB and S3 object storage. Either one of them or both can be configured.
- */
 export interface AwsStorageConfig {
   /**
    * Deprecated: Configures storing indexes in DynamoDB.
@@ -6216,11 +6446,11 @@ export interface AwsStorageConfig {
       /**
        * Minimum backoff time
        */
-      min_period?: string | number;
+      min_period?: Duration;
       /**
        * Maximum backoff time
        */
-      max_period?: string | number;
+      max_period?: Duration;
       /**
        * Maximum number of times to retry an operation. Default: 20.
        */
@@ -6277,15 +6507,15 @@ export interface AwsStorageConfig {
     /**
      * Timeout specifies a time limit for requests made by s3 Client.
      */
-    timeout?: string | number;
+    timeout?: Duration;
     /**
      * The maximum amount of time an idle connection will be held open.
      */
-    idle_conn_timeout?: string | number;
+    idle_conn_timeout?: Duration;
     /**
      * If non-zero, specifies the amount of time to wait for a server's response headers after fully writing the request.
      */
-    response_header_timeout?: string | number;
+    response_header_timeout?: Duration;
     /**
      * Set to true to skip verifying the certificate chain and hostname.
      */
@@ -6326,11 +6556,11 @@ export interface AwsStorageConfig {
     /**
      * Minimum backoff time when s3 get Object
      */
-    min_period?: string | number;
+    min_period?: Duration;
     /**
      * Maximum backoff time when s3 get Object
      */
-    max_period?: string | number;
+    max_period?: Duration;
     /**
      * Maximum number of times to retry when s3 get Object. Default: 5.
      */
@@ -6343,9 +6573,6 @@ export interface AwsStorageConfig {
   disable_dualstack?: boolean;
   [k: string]: unknown | undefined;
 }
-/**
- * Configures storing the chunks on the local file system. Required fields only required when filesystem is present in the configuration.
- */
 export interface LocalStorageConfig {
   /**
    * Directory to store chunks in.
@@ -6353,18 +6580,6 @@ export interface LocalStorageConfig {
   directory?: string;
   [k: string]: unknown | undefined;
 }
-/**
- * Configures additional object stores for a given storage provider.
- * Supported stores: aws, azure, bos, filesystem, gcs, swift.
- * Example:
- * storage_config:
- *   named_stores:
- *     aws:
- *       store-1:
- *         endpoint: s3://foo-bucket
- *         region: us-west1
- * Named store from this example can be used by setting object_store to store-1 in period_config.
- */
 export interface NamedStoresConfig {
   aws?: {
     [k: string]: AwsStorageConfig | undefined;
@@ -6392,30 +6607,34 @@ export interface NamedStoresConfig {
   };
   [k: string]: unknown | undefined;
 }
-/**
- * The chunk_store_config block configures how chunks will be cached and how long to wait before saving them to the backing store.
- */
 export interface ChunkStoreConfig {
+  /**
+   * The cache_config block configures the cache backend for a specific Loki component.
+   */
   chunk_cache_config?: CacheConfig;
+  /**
+   * The cache_config block configures the cache backend for a specific Loki component.
+   */
   chunk_cache_config_l2?: CacheConfig;
   /**
    * Chunks fetched from queriers before this duration will not be written to the cache. A value of 0 will write all chunks to the cache
    */
-  skip_query_writeback_cache_older_than?: string | number;
+  skip_query_writeback_cache_older_than?: Duration;
+  /**
+   * Write dedupe cache is deprecated along with legacy index types (aws, aws-dynamo, bigtable, bigtable-hashed, cassandra, gcp, gcp-columnkey, grpc-store).
+   * Consider using TSDB index which does not require a write dedupe cache.
+   */
   write_dedupe_cache_config?: CacheConfig;
   /**
    * Chunks will be handed off to the L2 cache after this duration. 0 to disable L2 cache.
    */
-  l2_chunk_cache_handoff?: string | number;
+  l2_chunk_cache_handoff?: Duration;
   /**
    * Cache index entries older than this period. 0 to disable.
    */
-  cache_lookups_older_than?: string | number;
+  cache_lookups_older_than?: Duration;
   [k: string]: unknown | undefined;
 }
-/**
- * Configures the chunk index schema and where it is stored.
- */
 export interface SchemaConfig {
   configs?: PeriodConfig[] | null;
   [k: string]: unknown | undefined;
@@ -6487,9 +6706,6 @@ export interface PeriodConfig {
   row_shards?: number;
   [k: string]: unknown | undefined;
 }
-/**
- * The compactor block configures the compactor component, which compacts index shards for performance.
- */
 export interface Compactor {
   /**
    * Directory where files can be downloaded for compaction.
@@ -6498,11 +6714,11 @@ export interface Compactor {
   /**
    * Interval at which to re-run the compaction operation.
    */
-  compaction_interval?: string | number;
+  compaction_interval?: Duration;
   /**
    * Interval at which to apply/enforce retention. 0 means run at same interval as compaction. If non-zero, it should always be a multiple of compaction interval.
    */
-  apply_retention_interval?: string | number;
+  apply_retention_interval?: Duration;
   /**
    * Activate custom (per-stream,per-tenant) retention.
    */
@@ -6510,7 +6726,7 @@ export interface Compactor {
   /**
    * Delay after which chunks will be fully deleted during retention.
    */
-  retention_delete_delay?: string | number;
+  retention_delete_delay?: Duration;
   /**
    * The total amount of worker to use to delete chunks. Default: 150.
    */
@@ -6518,16 +6734,16 @@ export interface Compactor {
   /**
    * The maximum amount of time to spend running retention and deletion on any given table in the index.
    */
-  retention_table_timeout?: string | number;
+  retention_table_timeout?: Duration;
   retention_backoff_config?: {
     /**
      * Minimum delay when backing off.
      */
-    min_period?: string | number;
+    min_period?: Duration;
     /**
      * Maximum delay when backing off.
      */
-    max_period?: string | number;
+    max_period?: Duration;
     /**
      * Number of times to backoff and retry before failing. Default: 10.
      */
@@ -6557,11 +6773,11 @@ export interface Compactor {
   /**
    * Allow cancellation of delete request until duration after they are created. Data would be deleted only after delete requests have been older than this duration. Ideally this should be set to at least 24h.
    */
-  delete_request_cancel_period?: string | number;
+  delete_request_cancel_period?: Duration;
   /**
    * Constrain the size of any single delete request with line filters. When a delete request > delete_max_interval is input, the request is sharded into smaller requests of no more than delete_max_interval
    */
-  delete_max_interval?: string | number;
+  delete_max_interval?: Duration;
   /**
    * Do not fail processing of a delete request with a line filter when a chunk it needs to rebuild is indexed but missing from the object storage. When enabled, the missing chunk is skipped and its index entry is left as is for diagnosing the issue. Chunks skipped this way are counted by the loki_compactor_deletion_missing_chunks_total metric and logged with their chunk IDs. This setting has no effect when horizontal_scaling_mode is not disabled. CAUTION: enable this only as a temporary escape hatch to unblock delete requests, and only after verifying against the object storage that the chunks really are missing. If a chunk gets skipped while it is in fact still present, the data it holds is left undeleted even though the delete request is reported as processed.
    */
@@ -6587,7 +6803,13 @@ export interface Compactor {
        * The prefix for the keys in the store. Should end with a /.
        */
       prefix?: string;
+      /**
+       * Configuration for a Consul client. Only applies if the selected kvstore is consul.
+       */
       consul?: Consul;
+      /**
+       * Configuration for an ETCD v3 client. Only applies if the selected kvstore is etcd.
+       */
       etcd?: Etcd;
       multi?: {
         /**
@@ -6605,7 +6827,7 @@ export interface Compactor {
         /**
          * Timeout for storing value to secondary store.
          */
-        mirror_timeout?: string | number;
+        mirror_timeout?: Duration;
         [k: string]: unknown | undefined;
       };
       [k: string]: unknown | undefined;
@@ -6613,11 +6835,11 @@ export interface Compactor {
     /**
      * Period at which to heartbeat to the ring. 0 = disabled.
      */
-    heartbeat_period?: string | number;
+    heartbeat_period?: Duration;
     /**
      * The heartbeat timeout after which compactors are considered unhealthy within the ring. 0 = never (timeout disabled).
      */
-    heartbeat_timeout?: string | number;
+    heartbeat_timeout?: Duration;
     /**
      * File path where tokens are stored. If empty, tokens are not stored at shutdown and restored at startup.
      */
@@ -6686,7 +6908,7 @@ export interface Compactor {
       /**
        * Maximum time to wait for a job before considering it failed and retrying.
        */
-      timeout?: string | number;
+      timeout?: Duration;
       /**
        * Maximum number of times to retry a failed or timed out job. Default: 3.
        */
@@ -6701,9 +6923,6 @@ export interface Compactor {
   deletion_marker_object_store_prefix?: string;
   [k: string]: unknown | undefined;
 }
-/**
- * The limits_config block configures global and per-tenant limits in Loki. The values here can be overridden in the `overrides` section of the runtime_config file
- */
 export interface LimitsConfig {
   /**
    * Whether the ingestion rate limit should be applied individually to each distributor instance (local), or evenly shared across the cluster (global). The ingestion rate strategy cannot be overridden on a per-tenant basis.
@@ -6738,15 +6957,15 @@ export interface LimitsConfig {
   /**
    * Maximum accepted sample age before rejecting.
    */
-  reject_old_samples_max_age?: string | number;
+  reject_old_samples_max_age?: Duration;
   /**
    * Duration which table will be created/deleted before/after it's needed; we won't accept sample from before this time.
    */
-  creation_grace_period?: string | number;
+  creation_grace_period?: Duration;
   /**
    * Maximum line size on ingestion path. Example: 256kb. Any log line exceeding this limit will be discarded unless `distributor.max-line-size-truncate` is set which in case it is truncated instead of discarding it completely. There is no limit when unset or set to 0. Default: 256KB.
    */
-  max_line_size?: string | number;
+  max_line_size?: ByteSize;
   /**
    * Whether to truncate lines that exceed max_line_size.
    */
@@ -6758,7 +6977,7 @@ export interface LimitsConfig {
   /**
    * The maximum size of a Push request. Default: 2GB.
    */
-  max_push_size?: string | number;
+  max_push_size?: ByteSize;
   /**
    * Alter the log line timestamp during ingestion when the timestamp is the same as the previous entry for the same stream. When enabled, if a log line in a push request has the same timestamp as the previous line for the same stream, one nanosecond is added to the log line. This will preserve the received order of log lines with the exact same timestamp when they are queried, by slightly altering their stored timestamp. NOTE: This is imperfect, because Loki accepts out of order writes, and another push request for the same stream could contain duplicate timestamps to existing entries and they will not be incremented.
    */
@@ -6766,7 +6985,7 @@ export interface LimitsConfig {
   /**
    * Simulated latency to add to push requests. Used for testing. Set to 0s to disable.
    */
-  simulated_push_latency?: string | number;
+  simulated_push_latency?: Duration;
   /**
    * Enable experimental support for running multiple query variants over the same underlying data. For example, running both a rate() and count_over_time() query over the same range selector.
    */
@@ -6819,11 +7038,11 @@ export interface LimitsConfig {
   /**
    * Maximum byte rate per second per stream, also expressible in human readable forms (1MB, 256KB, etc). Default: 3MB.
    */
-  per_stream_rate_limit?: string | number;
+  per_stream_rate_limit?: ByteSize;
   /**
    * Maximum burst bytes per stream, also expressible in human readable forms (1MB, 256KB, etc). This is how far above the rate limit a stream can 'burst' before the stream is limited. Default: 15MB.
    */
-  per_stream_rate_limit_burst?: string | number;
+  per_stream_rate_limit_burst?: ByteSize;
   /**
    * Maximum number of chunks that can be fetched in a single query. Default: 2000000.
    */
@@ -6839,15 +7058,15 @@ export interface LimitsConfig {
   /**
    * Limit how far back in time series data and metadata can be queried, up until lookback duration ago. This limit is enforced in the query frontend, the querier and the ruler. If the requested time range is outside the allowed range, the request will not fail, but will be modified to only query data within the allowed time range. The default value of 0 does not set a limit.
    */
-  max_query_lookback?: string | number;
+  max_query_lookback?: Duration;
   /**
    * The limit to length of chunk store queries. 0 to disable.
    */
-  max_query_length?: string | number;
+  max_query_length?: Duration;
   /**
    * Limit the length of the [range] inside a range query. Default is 0 or unlimited
    */
-  max_query_range?: string | number;
+  max_query_range?: Duration;
   /**
    * Maximum number of queries that will be scheduled in parallel by the frontend. Default: 32.
    */
@@ -6859,7 +7078,7 @@ export interface LimitsConfig {
   /**
    * Target maximum number of bytes assigned to a single sharded query. Also expressible in human readable forms (1GB, etc). Note: This is a _target_ and not an absolute limit. The actual limit can be higher, but the query planner will try to build shards up to this limit. Default: 600MB.
    */
-  tsdb_max_bytes_per_shard?: string | number;
+  tsdb_max_bytes_per_shard?: ByteSize;
   /**
    * sharding strategy to use in query planning. Suggested to use bounded once all nodes can recognize it.
    */
@@ -6887,15 +7106,15 @@ export interface LimitsConfig {
   /**
    * Most recent allowed cacheable result per-tenant, to prevent caching very recent results that might still be in flux.
    */
-  max_cache_freshness_per_query?: string | number;
+  max_cache_freshness_per_query?: Duration;
   /**
    * Do not cache metadata request if the end time is within the frontend.max-metadata-cache-freshness window. Set this to 0 to apply no such limits. Defaults to 24h.
    */
-  max_metadata_cache_freshness?: string | number;
+  max_metadata_cache_freshness?: Duration;
   /**
    * Do not cache requests with an end time that falls within Now minus this duration. 0 disables this feature (default).
    */
-  max_stats_cache_freshness?: string | number;
+  max_stats_cache_freshness?: Duration;
   /**
    * Maximum number of queriers that can handle requests for a single tenant. If set to 0 or value higher than number of available queriers, *all* queriers will handle requests for the tenant. Each frontend (or query-scheduler, if used) will select the same set of queriers for the same tenant (given that all queriers are connected to all frontends / query-schedulers). This option only works with queriers connecting to the query-frontend / query-scheduler, not when using downstream URL. Default: 0.
    */
@@ -6911,7 +7130,7 @@ export interface LimitsConfig {
   /**
    * Timeout when querying backends (ingesters or storage) during the execution of a query request. When a specific per-tenant timeout is used, the global timeout is ignored.
    */
-  query_timeout?: string | number;
+  query_timeout?: Duration;
   /**
    * When enabled, Loki evaluates eligible metric queries in stream-first order, which reads samples one stream at a time instead of in timestamp order. The query-frontend and the querier read this setting.
    */
@@ -6923,49 +7142,49 @@ export interface LimitsConfig {
   /**
    * Experimental: Target maximum number of bytes assigned to a single sharded query that reads data objects. Also expressible in human readable forms (1GB, etc). Note: This is a _target_ and not an absolute limit. The query-frontend reads this setting. The query-frontend uses it only with the power-of-two sharding strategy. The bounded strategy uses -querier.tsdb-max-bytes-per-shard. Default: 6000MB.
    */
-  dataobj_max_bytes_per_shard?: string | number;
+  dataobj_max_bytes_per_shard?: ByteSize;
   /**
    * Split queries by a time interval and execute in parallel. The value 0 disables splitting by time. This also determines how cache keys are chosen when result caching is enabled.
    */
-  split_queries_by_interval?: string | number;
+  split_queries_by_interval?: Duration;
   /**
    * Split metadata queries by a time interval and execute in parallel. The value 0 disables splitting metadata queries by time. This also determines how cache keys are chosen when label/series result caching is enabled.
    */
-  split_metadata_queries_by_interval?: string | number;
+  split_metadata_queries_by_interval?: Duration;
   /**
    * Experimental. Split interval to use for the portion of metadata request that falls within `recent_metadata_query_window`. Rest of the request which is outside the window still uses `split_metadata_queries_by_interval`. If set to 0, the entire request defaults to using a split interval of `split_metadata_queries_by_interval.`.
    */
-  split_recent_metadata_queries_by_interval?: string | number;
+  split_recent_metadata_queries_by_interval?: Duration;
   /**
    * Experimental. Metadata query window inside which `split_recent_metadata_queries_by_interval` gets applied, portion of the metadata request that falls in this window is split using `split_recent_metadata_queries_by_interval`. The value 0 disables using a different split interval for recent metadata queries.
    *
    * This is added to improve cacheability of recent metadata queries. Query split interval also determines the interval used in cache key. The default split interval of 24h is useful for caching long queries, each cache key holding 1 day's results. But metadata queries are often shorter than 24h, to cache them effectively we need a smaller split interval. `recent_metadata_query_window` along with `split_recent_metadata_queries_by_interval` help configure a shorter split interval for recent metadata queries.
    */
-  recent_metadata_query_window?: string | number;
+  recent_metadata_query_window?: Duration;
   /**
    * Split instant metric queries by a time interval and execute in parallel. The value 0 disables splitting instant metric queries by time. This also determines how cache keys are chosen when instant metric query result caching is enabled.
    */
-  split_instant_metric_queries_by_interval?: string | number;
+  split_instant_metric_queries_by_interval?: Duration;
   /**
    * Time bucket interval used for cache key generation in the Thor (V2) query engine. Queries starting within the same bucket share the same cache key.
    */
-  engine_results_cache_time_bucket_interval?: string | number;
+  engine_results_cache_time_bucket_interval?: Duration;
   /**
    * Interval to use for time-based splitting when a request is within the `query_ingesters_within` window; defaults to `split-queries-by-interval` by setting to 0.
    */
-  split_ingester_queries_by_interval?: string | number;
+  split_ingester_queries_by_interval?: Duration;
   /**
    * Limit queries that can be sharded. Queries within the time range of now and now minus this sharding lookback are not sharded. The default value of 0s disables the lookback, causing sharding of all queries at all times.
    */
-  min_sharding_lookback?: string | number;
+  min_sharding_lookback?: Duration;
   /**
    * Max number of bytes a query can fetch. Enforced in log and metric queries only when TSDB is used. The default value of 0 disables this limit. Default: 0B.
    */
-  max_query_bytes_read?: string | number;
+  max_query_bytes_read?: ByteSize;
   /**
    * Max number of bytes a query can fetch after splitting and sharding. Enforced in log and metric queries only when TSDB is used. The default value of 0 disables this limit. Default: 150GB.
    */
-  max_querier_bytes_read?: string | number;
+  max_querier_bytes_read?: ByteSize;
   /**
    * Enable log-volume endpoints.
    */
@@ -7001,7 +7220,7 @@ export interface LimitsConfig {
   /**
    * Deprecated: Use 'ruler_remote_write_config' instead. Timeout for requests to the remote write endpoint.
    */
-  ruler_remote_write_timeout?: string | number;
+  ruler_remote_write_timeout?: Duration;
   /**
    * Deprecated: Use 'ruler_remote_write_config' instead. Custom HTTP headers to be sent along with each remote write request. Be aware that headers that are set by Loki itself can't be overwritten.
    */
@@ -7035,15 +7254,15 @@ export interface LimitsConfig {
   /**
    * Deprecated: Use 'ruler_remote_write_config' instead. Maximum time a sample will wait in buffer.
    */
-  ruler_remote_write_queue_batch_send_deadline?: string | number;
+  ruler_remote_write_queue_batch_send_deadline?: Duration;
   /**
    * Deprecated: Use 'ruler_remote_write_config' instead. Initial retry delay. Gets doubled for every retry.
    */
-  ruler_remote_write_queue_min_backoff?: string | number;
+  ruler_remote_write_queue_min_backoff?: Duration;
   /**
    * Deprecated: Use 'ruler_remote_write_config' instead. Maximum retry delay.
    */
-  ruler_remote_write_queue_max_backoff?: string | number;
+  ruler_remote_write_queue_max_backoff?: Duration;
   /**
    * Deprecated: Use 'ruler_remote_write_config' instead. Retry upon receiving a 429 status code from the remote-write storage. This is experimental and might change in the future.
    */
@@ -7063,12 +7282,15 @@ export interface LimitsConfig {
    * Configures global and per-tenant limits for remote write clients. A map with remote client id as key.
    */
   ruler_remote_write_config?: {
+    /**
+     * Remote-write configuration to send rule samples to a Prometheus remote-write endpoint.
+     */
     [k: string]: RemoteWrite | undefined;
   };
   /**
    * Timeout for a remote rule evaluation. Defaults to the value of 'querier.query-timeout'.
    */
-  ruler_remote_evaluation_timeout?: string | number;
+  ruler_remote_evaluation_timeout?: Duration;
   /**
    * Maximum size (in bytes) of the allowable response size from a remote rule evaluation. Set to 0 to allow any response size (default).
    */
@@ -7080,7 +7302,7 @@ export interface LimitsConfig {
   /**
    * Retention period to apply to stored data, only applies if retention_enabled is true in the compactor config. As of version 2.8.0, a zero value of 0 or 0s disables retention. In previous releases, Loki did not properly honor a zero value to disable retention and a really large value should be used instead.
    */
-  retention_period?: string | number;
+  retention_period?: Duration;
   /**
    * Per-stream retention to apply, if the retention is enable on the compactor side.
    * Example:
@@ -7105,7 +7327,7 @@ export interface LimitsConfig {
   /**
    * Feature renamed to 'runtime configuration'; flag deprecated in favor of -runtime-config.reload-period (runtime_config.period in YAML).
    */
-  per_tenant_override_period?: string | number;
+  per_tenant_override_period?: Duration;
   /**
    * Deprecated: Use deletion_mode per tenant configuration instead.
    */
@@ -7119,7 +7341,7 @@ export interface LimitsConfig {
     /**
      * Logs with timestamps that are newer than this value will not be time-sharded.
      */
-    time_sharding_ignore_recent?: string | number;
+    time_sharding_ignore_recent?: Duration;
     logging_enabled?: boolean;
     desired_rate?: ByteSize;
     /**
@@ -7133,7 +7355,7 @@ export interface LimitsConfig {
     /**
      * Deprecated: Has no effect: the ingest-limits service only uses it to decide shard counts, which the distributor no longer asks for. Must not be negative.
      */
-    limits_service_stream_sharding_rate_window?: string | number;
+    limits_service_stream_sharding_rate_window?: Duration;
     [k: string]: unknown | undefined;
   };
   blocked_queries?:
@@ -7176,7 +7398,7 @@ export interface LimitsConfig {
   /**
    * Deprecated: Timeout for a builder to finish a task. If a builder does not respond within this time, it is considered failed and the task will be requeued. 0 disables the timeout.
    */
-  bloom_build_builder_response_timeout?: string | number;
+  bloom_build_builder_response_timeout?: Duration;
   /**
    * Deprecated: Whether to create blooms for the tenant.
    */
@@ -7194,9 +7416,9 @@ export interface LimitsConfig {
    */
   dataobj_retention_enabled?: boolean;
   /**
-   * A size in bytes, as a number or with a unit, such as '256KB' or '4MB'.
+   * Experimental: Exclusive upper bound of the uncompressed size of a run that dataobj log compaction writes for the tenant. Log compaction merges runs of a similar size in groups. It merges a group only if the summed size of its runs is below this value, and otherwise keeps the runs as they are. Units are powers of 2, so 1TB is 2^40 bytes. 0 means no maximum. Default: 8TB.
    */
-  dataobj_compaction_max_logs_run_size_uncompressed_bytes?: string | number;
+  dataobj_compaction_max_logs_run_size_uncompressed_bytes?: ByteSize;
   /**
    * Deprecated: Bloom planning strategy to use in bloom creation. Can be one of: 'split_keyspace_by_factor', 'split_by_series_chunks_size'
    */
@@ -7206,9 +7428,9 @@ export interface LimitsConfig {
    */
   bloom_split_series_keyspace_by?: number;
   /**
-   * A size in bytes, as a number or with a unit, such as '256KB' or '4MB'.
+   * Deprecated: Target chunk size in bytes for bloom tasks. Default is 20GB. Default: 20GB.
    */
-  bloom_task_target_series_chunk_size?: string | number;
+  bloom_task_target_series_chunk_size?: ByteSize;
   /**
    * Experimental. Interval for computing the cache key in the Bloom Gateway.
    */
@@ -7250,21 +7472,21 @@ export interface LimitsConfig {
    */
   bloom_prefetch_blocks?: boolean;
   /**
-   * A size in bytes, as a number or with a unit, such as '256KB' or '4MB'.
+   * Deprecated: The maximum bloom block size. A value of 0 sets an unlimited size. Default is 200MB. The actual block size might exceed this limit since blooms will be added to blocks until the block exceeds the maximum block size. Default: 200MB.
    */
-  bloom_max_block_size?: string | number;
+  bloom_max_block_size?: ByteSize;
   /**
-   * A size in bytes, as a number or with a unit, such as '256KB' or '4MB'.
+   * Deprecated: The maximum bloom size per log stream. A log stream whose generated bloom filter exceeds this size will be discarded. A value of 0 sets an unlimited size. Default is 128MB. Default: 128MB.
    */
-  bloom_max_bloom_size?: string | number;
+  bloom_max_bloom_size?: ByteSize;
   /**
    * Allow user to send structured metadata in push payload.
    */
   allow_structured_metadata?: boolean;
   /**
-   * A size in bytes, as a number or with a unit, such as '256KB' or '4MB'.
+   * Maximum size accepted for structured metadata per log line. Default: 64KB.
    */
-  max_structured_metadata_size?: string | number;
+  max_structured_metadata_size?: ByteSize;
   /**
    * Maximum number of structured metadata entries per log line. Default: 128.
    */
@@ -7371,7 +7593,7 @@ export interface LimitsConfig {
   /**
    * The time granularity for persisting patterns. Controls how many data points are written when patterns are flushed. Set to 0 to use the default from the pattern ingester configuration.
    */
-  pattern_persistence_granularity?: string | number;
+  pattern_persistence_granularity?: Duration;
   /**
    * Minimum pattern rate (samples per second) required for a pattern to be persisted. Patterns with lower rates will be filtered out during persistence. Default: 1.
    */
@@ -7407,7 +7629,7 @@ export interface LimitsConfig {
   /**
    * Experimental: Age of a log line, measured at the time its Kafka record was written, above which the dataobj-builder writes the line to a separate data object. 0 turns the separation off.
    */
-  dataobj_late_logs_threshold?: string | number;
+  dataobj_late_logs_threshold?: Duration;
   /**
    * Experimental: Whether the dataobj-builder builds data objects for the tenant. If false, the dataobj-builder drops the records of the tenant and commits their offsets. Enabling it again does not rebuild them. Data objects that the builder already wrote stay as they are. A tenant that has no override uses this default.
    */
@@ -7429,9 +7651,6 @@ export interface AttributesConfig {
   regex?: string;
   [k: string]: unknown | undefined;
 }
-/**
- * The frontend_worker configures the worker - running within the Loki querier - picking up and executing queries enqueued by the query-frontend.
- */
 export interface FrontendWorker {
   /**
    * Address of query frontend service, in host:port format. If -querier.scheduler-address is set as well, querier will use scheduler instead. Only one of -querier.frontend-address or -querier.scheduler-address can be set. If neither is set, queries are only received via HTTP endpoint.
@@ -7444,19 +7663,25 @@ export interface FrontendWorker {
   /**
    * How often to query DNS for query-frontend or query-scheduler address. Also used to determine how often to poll the scheduler-ring for addresses if the scheduler-ring is configured.
    */
-  dns_lookup_duration?: string | number;
+  dns_lookup_duration?: Duration;
   /**
    * Querier ID, sent to frontend service to identify requests from the same querier. Defaults to hostname.
    */
   id?: string;
+  /**
+   * Configures the querier gRPC client used to communicate with the query-frontend. This can't be used in conjunction with 'grpc_client_config'. querier.frontend-grpc-client
+   */
   query_frontend_grpc_client?: GrpcClient;
+  /**
+   * The grpc_client block configures the gRPC client used to communicate between a client and server component in Loki.
+   */
   grpc_client_config?: GrpcClient;
+  /**
+   * Configures the querier gRPC client used to communicate with the query-scheduler. This can't be used in conjunction with 'grpc_client_config'. querier.scheduler-grpc-client
+   */
   query_scheduler_grpc_client?: GrpcClient;
   [k: string]: unknown | undefined;
 }
-/**
- * The table_manager block configures the table manager for retention.
- */
 export interface TableManager {
   /**
    * If true, disable all changes to DB capacity
@@ -7469,15 +7694,15 @@ export interface TableManager {
   /**
    * Tables older than this retention period are deleted. Must be either 0 (disabled) or a multiple of 24h. When enabled, be aware this setting is destructive to data!
    */
-  retention_period?: string | number;
+  retention_period?: Duration;
   /**
    * How frequently to poll backend to learn our capacity.
    */
-  poll_interval?: string | number;
+  poll_interval?: Duration;
   /**
    * Periodic tables grace period (duration which table will be created/deleted before/after it's needed).
    */
-  creation_grace_period?: string | number;
+  creation_grace_period?: Duration;
   index_tables_provisioning?: {
     /**
      * Enables on demand throughput provisioning for the storage provider (if supported). Applies only to tables which are not autoscaled. Supported by DynamoDB
@@ -7798,11 +8023,6 @@ export interface TableManager {
   };
   [k: string]: unknown | undefined;
 }
-/**
- * Configuration for memberlist client. Only applies if the selected kvstore is memberlist.
- *
- * When a memberlist config with at least 1 join_members is defined, kvstore of type memberlist is automatically selected for all the components that require a ring unless otherwise specified in the component's configuration section.
- */
 export interface Memberlist {
   /**
    * Name of the node in memberlist cluster. Defaults to hostname.
@@ -7815,7 +8035,7 @@ export interface Memberlist {
   /**
    * The timeout for establishing a connection with a remote node, and for read/write operations.
    */
-  stream_timeout?: string | number;
+  stream_timeout?: Duration;
   /**
    * Multiplication factor used when sending out messages (factor * log(N+1)). Default: 4.
    */
@@ -7823,11 +8043,11 @@ export interface Memberlist {
   /**
    * How often to use pull/push sync.
    */
-  pull_push_interval?: string | number;
+  pull_push_interval?: Duration;
   /**
    * How often to gossip.
    */
-  gossip_interval?: string | number;
+  gossip_interval?: Duration;
   /**
    * How many nodes to gossip to. Default: 3.
    */
@@ -7835,11 +8055,11 @@ export interface Memberlist {
   /**
    * How long to keep gossiping to dead nodes, to give them chance to refute their death.
    */
-  gossip_to_dead_nodes_time?: string | number;
+  gossip_to_dead_nodes_time?: Duration;
   /**
    * How soon can dead node's name be reclaimed with new address. 0 to disable.
    */
-  dead_node_reclaim_time?: string | number;
+  dead_node_reclaim_time?: Duration;
   /**
    * Enable message compression. This can be used to reduce bandwidth usage at the cost of slightly more CPU utilization.
    */
@@ -7847,7 +8067,7 @@ export interface Memberlist {
   /**
    * How frequently to notify watchers when a key changes. Can reduce CPU activity in large memberlist deployments. 0 to notify without delay.
    */
-  notify_interval?: string | number;
+  notify_interval?: Duration;
   /**
    * Size of the internal queue for messages received from other nodes. Increasing this value may help to avoid dropping messages when the node is processing a large number of messages from other nodes. Default: 1024.
    */
@@ -7883,11 +8103,11 @@ export interface Memberlist {
   /**
    * Min backoff duration to join other cluster members.
    */
-  min_join_backoff?: string | number;
+  min_join_backoff?: Duration;
   /**
    * Max backoff duration to join other cluster members.
    */
-  max_join_backoff?: string | number;
+  max_join_backoff?: Duration;
   /**
    * Max number of retries to join other cluster members. Default: 10.
    */
@@ -7907,7 +8127,7 @@ export interface Memberlist {
   /**
    * If not 0, how often to rejoin the cluster. Occasional rejoin can help to fix the cluster split issue, and is harmless otherwise. For example when using only few components as a seed nodes (via -memberlist.join), then it's recommended to use rejoin. If -memberlist.join points to dynamic service that resolves to all gossiping nodes (eg. Kubernetes headless service), then rejoin is not needed.
    */
-  rejoin_interval?: string | number;
+  rejoin_interval?: Duration;
   /**
    * Seed nodes to use for periodic rejoin. Takes precedence over -memberlist.join for rejoining. If not specified, -memberlist.join is used. Can be specified multiple times or as a comma-separated list. Supports IP, hostname, or DNS Service Discovery format.
    */
@@ -7915,19 +8135,19 @@ export interface Memberlist {
   /**
    * How long to keep LEFT ingesters in the ring.
    */
-  left_ingesters_timeout?: string | number;
+  left_ingesters_timeout?: Duration;
   /**
    * How long to keep obsolete entries in the KV store.
    */
-  obsolete_entries_timeout?: string | number;
+  obsolete_entries_timeout?: Duration;
   /**
    * Timeout for leaving memberlist cluster.
    */
-  leave_timeout?: string | number;
+  leave_timeout?: Duration;
   /**
    * Timeout for broadcasting all remaining locally-generated updates to other nodes when shutting down. Only used if there are nodes left in the memberlist cluster, and only applies to locally-generated updates, not to broadcast messages that are result of incoming gossip updates. 0 = no timeout, wait until all locally-generated updates are sent.
    */
-  broadcast_timeout_for_local_updates_on_shutdown?: string | number;
+  broadcast_timeout_for_local_updates_on_shutdown?: Duration;
   /**
    * How much space to use for keeping received and sent messages in memory for troubleshooting (two buffers). 0 to disable. Default: 0.
    */
@@ -7939,11 +8159,11 @@ export interface Memberlist {
   /**
    * Minimum delay between CAS retries after a version mismatch. 0 disables the delay.
    */
-  cas_retry_min_backoff?: string | number;
+  cas_retry_min_backoff?: Duration;
   /**
    * Maximum delay between CAS retries after a version mismatch. Only takes effect if cas-retry-min-backoff is also set.
    */
-  cas_retry_max_backoff?: string | number;
+  cas_retry_max_backoff?: Duration;
   /**
    * Cache the serialized form of each key, so that push/pull sync doesn't re-encode entries that haven't changed since the last sync. Reduces CPU and lock contention in large clusters, at the cost of memory proportional to the size of the KV store.
    */
@@ -7959,11 +8179,11 @@ export interface Memberlist {
   /**
    * Timeout used when connecting to other nodes to send packet.
    */
-  packet_dial_timeout?: string | number;
+  packet_dial_timeout?: Duration;
   /**
    * Timeout for writing 'packet' data.
    */
-  packet_write_timeout?: string | number;
+  packet_write_timeout?: Duration;
   /**
    * Maximum number of concurrent writes to other nodes. Default: 3.
    */
@@ -7971,7 +8191,7 @@ export interface Memberlist {
   /**
    * Timeout for acquiring one of the concurrent write slots. After this time, the message will be dropped.
    */
-  acquire_writer_timeout?: string | number;
+  acquire_writer_timeout?: Duration;
   /**
    * Enable TLS on the memberlist transport layer.
    */
@@ -7999,15 +8219,15 @@ export interface Memberlist {
     /**
      * How often to publish beacons for propagation tracking.
      */
-    beacon_interval?: string | number;
+    beacon_interval?: Duration;
     /**
      * How long a beacon lives before being garbage collected.
      */
-    beacon_lifetime?: string | number;
+    beacon_lifetime?: Duration;
     /**
      * Log warning when beacon propagation delay exceeds this threshold. 0 disables logging.
      */
-    log_beacons_latency_longer_than?: string | number;
+    log_beacons_latency_longer_than?: Duration;
     [k: string]: unknown | undefined;
   };
   /**
@@ -8070,9 +8290,6 @@ export interface Memberlist {
   tls_min_version?: string;
   [k: string]: unknown | undefined;
 }
-/**
- * The logline block configures experimental logline indexing and query filtering.
- */
 export interface Logline {
   index?: {
     /**
@@ -8086,7 +8303,7 @@ export interface Logline {
     /**
      * Time range each document covers, for example 1s or 16s.
      */
-    document_interval?: string | number;
+    document_interval?: Duration;
     /**
      * Number of high stream-fingerprint bits that select a document shard (index version v5 only). Each document interval is split into 2^bits shards, and a document covers one interval of the streams in one shard. From 0 to 7; 0 disables document sharding. v3 and v4 ignore it. Default: 5.
      */
@@ -8113,7 +8330,7 @@ export interface Logline {
     /**
      * How often to poll object storage for new indexes. The logline-scheduler target also plans compaction and deletes indexes at this interval.
      */
-    poll_interval?: string | number;
+    poll_interval?: Duration;
     /**
      * Number of concurrent meta.json fetches during poll. Default: 50.
      */
@@ -8141,7 +8358,7 @@ export interface Logline {
       /**
        * Kafka dial timeout. Defaults to the root kafka_config dial timeout.
        */
-      dial_timeout?: string | number;
+      dial_timeout?: Duration;
       /**
        * Kafka SASL username. Defaults to the root kafka_config username.
        */
@@ -8161,7 +8378,7 @@ export interface Logline {
       /**
        * Kafka consumer-group session timeout. A pod absent for longer than this is evicted from the group and its partitions rebalanced. Must not exceed the broker's group.max.session.timeout.ms.
        */
-      session_timeout?: string | number;
+      session_timeout?: Duration;
       /**
        * Kafka static-membership ID (defaults to os.Hostname() if empty). Pod restarts within session-timeout rejoin without rebalance.
        */
@@ -8179,11 +8396,11 @@ export interface Logline {
     /**
      * Duration of inactivity before flushing
      */
-    flush_on_idle?: string | number;
+    flush_on_idle?: Duration;
     /**
      * Maximum age of the builder before flushing
      */
-    flush_on_max_age?: string | number;
+    flush_on_max_age?: Duration;
     /**
      * Full-flush trigger based on cumulative bytes of run files spilled to scratch disk by the active builder. Peak scratch usage reaches 2-3x this value during a flush (retiring builder's runs + its merged .lidx output + the fresh builder's runs), so size the scratch volume with that headroom. Default: 21474836480.
      */
@@ -8191,7 +8408,7 @@ export interface Logline {
     /**
      * Interval for periodic flush checks independent of the poll loop
      */
-    flush_check_interval?: string | number;
+    flush_check_interval?: Duration;
     /**
      * Capacity of the in-memory postings buffer in (ngram, docID) pairs. Resident memory is ~24 bytes per pair, allocated up front (~460 MiB at the default), and a builder swap briefly holds two buffers — budget GOMEMLIMIT accordingly. Minimum 65536. Default: 20000000.
      */
@@ -8215,7 +8432,7 @@ export interface Logline {
     /**
      * Maximum time to wait at startup for the partition ring to be populated. Service startup fails if the ring is still empty after this — there is no silent fallback.
      */
-    wait_ring_populated_timeout?: string | number;
+    wait_ring_populated_timeout?: Duration;
     [k: string]: unknown | undefined;
   };
   query?: {
@@ -8242,11 +8459,11 @@ export interface Logline {
     /**
      * Maximum time to wait for logline index hint lookup (default 15s)
      */
-    hint_timeout?: string | number;
+    hint_timeout?: Duration;
     /**
      * TTL for cached hint results. Uses Loki results cache backend; set to 0 to disable.
      */
-    hint_cache_ttl?: string | number;
+    hint_cache_ttl?: Duration;
     /**
      * Max size in MB for embedded hint cache when no external backend is configured (default 100). Default: 0.
      */
@@ -8269,35 +8486,35 @@ export interface Logline {
     /**
      * Delay between correctness verification cycles
      */
-    query_interval?: string | number;
+    query_interval?: Duration;
     /**
      * Minimum randomized query range duration
      */
-    query_range_min?: string | number;
+    query_range_min?: Duration;
     /**
      * Maximum randomized query range duration
      */
-    query_range_max?: string | number;
+    query_range_max?: Duration;
     /**
      * Maximum lookback from now for randomized query ranges. Combined with started_at as max(started_at, now-max_lookback).
      */
-    max_lookback?: string | number;
+    max_lookback?: Duration;
     /**
      * HTTP timeout for each Loki request
      */
-    request_timeout?: string | number;
+    request_timeout?: Duration;
     /**
      * Timeout for a full correctness cycle
      */
-    cycle_timeout?: string | number;
+    cycle_timeout?: Duration;
     /**
      * Minimum backoff delay after cycle failures
      */
-    error_backoff_min?: string | number;
+    error_backoff_min?: Duration;
     /**
      * Maximum backoff delay after cycle failures
      */
-    error_backoff_max?: string | number;
+    error_backoff_max?: Duration;
     /**
      * Maximum log lines requested from Loki when selecting a test needle. Default: 200.
      */
@@ -8310,13 +8527,13 @@ export interface Logline {
   };
   compaction?: {
     /**
-     * A size in bytes, as a number or with a unit, such as '256KB' or '4MB'.
+     * Maximum total size of the indexes merged by one compaction job. Indexes larger than this are never compacted. Default: 2GiB.
      */
-    max_job_size?: string | number;
+    max_job_size?: ByteSize;
     /**
      * How long a compaction job may run before it is considered failed and reassigned.
      */
-    job_timeout?: string | number;
+    job_timeout?: Duration;
     /**
      * Directory holding the state of in-flight compaction jobs. Required by the logline-scheduler target. It must be on durable storage, otherwise a restart can merge the same indexes twice.
      */
@@ -8343,7 +8560,7 @@ export interface Logline {
     /**
      * How long an index is kept after compaction merged it into a larger index. Readers holding an older view of the store can still open it during this window.
      */
-    compacted_source_delete_delay?: string | number;
+    compacted_source_delete_delay?: Duration;
     /**
      * Number of indexes deleted in parallel. Default: 20.
      */
@@ -8352,14 +8569,11 @@ export interface Logline {
   };
   [k: string]: unknown | undefined;
 }
-/**
- * Configuration for 'runtime config' module, responsible for reloading runtime configuration file.
- */
 export interface RuntimeConfig {
   /**
    * How often to check runtime config files.
    */
-  period?: string | number;
+  period?: Duration;
   /**
    * Comma separated list of yaml files with the configuration that can be updated at runtime. Runtime config files will be merged from left to right.
    */
@@ -8367,7 +8581,7 @@ export interface RuntimeConfig {
   /**
    * HTTP client timeout when fetching runtime config from URLs.
    */
-  http_client_timeout?: string | number;
+  http_client_timeout?: Duration;
   http_client_cluster_validation?: {
     /**
      * Primary cluster validation label.
@@ -8381,9 +8595,6 @@ export interface RuntimeConfig {
   http_client_disable_keep_alives?: boolean;
   [k: string]: unknown | undefined;
 }
-/**
- * These are values which allow you to control aspects of Loki's operation, most commonly used for controlling types of higher verbosity logging, the values here can be overridden in the `configs` section of the `runtime_config` file.
- */
 export interface OperationalConfig {
   /**
    * Log every new stream created by a push request (very verbose, recommend to enable via runtime config only).
@@ -8427,9 +8638,6 @@ export interface OperationalConfig {
   limited_log_push_errors?: boolean;
   [k: string]: unknown | undefined;
 }
-/**
- * Configuration for tracing.
- */
 export interface Tracing {
   /**
    * Set to false to disable tracing.
@@ -8437,9 +8645,6 @@ export interface Tracing {
   enabled?: boolean;
   [k: string]: unknown | undefined;
 }
-/**
- * Configuration for analytics.
- */
 export interface Analytics {
   /**
    * Enable anonymous usage reporting.
@@ -8453,12 +8658,12 @@ export interface Analytics {
    * URL to the proxy server
    */
   proxy_url?: string;
+  /**
+   * The TLS configuration.
+   */
   tls_config?: TlsConfig;
   [k: string]: unknown | undefined;
 }
-/**
- * Configuration for profiling options.
- */
 export interface Profiling {
   /**
    * Sets the value for runtime.SetBlockProfilingRate. Default: 0.
@@ -8474,17 +8679,32 @@ export interface Profiling {
   mutex_profile_fraction?: number;
   [k: string]: unknown | undefined;
 }
-/**
- * Common configuration to be shared between multiple modules. If a more specific configuration is given in other sections, the related configuration within this section will be ignored.
- */
 export interface Common {
   path_prefix?: string;
   storage?: {
+    /**
+     * The s3_storage_config block configures the connection to Amazon S3 object storage backend.
+     */
     s3?: S3StorageConfig;
+    /**
+     * The gcs_storage_config block configures the connection to Google Cloud Storage object storage backend.
+     */
     gcs?: GcsStorageConfig;
+    /**
+     * The azure_storage_config block configures the connection to Azure object storage backend.
+     */
     azure?: AzureStorageConfig;
+    /**
+     * The alibabacloud_storage_config block configures the connection to Alibaba Cloud Storage object storage backend.
+     */
     alibabacloud?: AlibabacloudStorageConfig;
+    /**
+     * The bos_storage_config block configures the connection to Baidu Object Storage (BOS) object storage backend.
+     */
     bos?: BosStorageConfig;
+    /**
+     * The swift_storage_config block configures the connection to OpenStack Object Storage (Swift) object storage backend.
+     */
     swift?: SwiftStorageConfig;
     filesystem?: {
       /**
@@ -8501,7 +8721,7 @@ export interface Common {
       /**
        * If set to a non-zero value a second request will be issued at the provided duration. Default is 0 (disabled)
        */
-      at?: string | number;
+      at?: Duration;
       /**
        * The maximum of hedge requests allowed. Default: 2.
        */
@@ -8512,6 +8732,9 @@ export interface Common {
       max_per_second?: number;
       [k: string]: unknown | undefined;
     };
+    /**
+     * The cos_storage_config block configures the connection to IBM Cloud Object Storage (COS) backend.
+     */
     cos?: CosStorageConfig;
     congestion_control?: {
       /**
@@ -8566,6 +8789,9 @@ export interface Common {
       };
       [k: string]: unknown | undefined;
     };
+    /**
+     * The thanos_object_store_config block configures the connection to object storage backend using thanos-io/objstore clients. This will become the default way of configuring object store clients in future releases. Currently this is opt-in and takes effect only when `-use-thanos-objstore` is set to true. common.storage.object-store
+     */
     object_store?: ThanosObjectStoreConfig;
     [k: string]: unknown | undefined;
   };
@@ -8581,7 +8807,13 @@ export interface Common {
        * The prefix for the keys in the store. Should end with a /.
        */
       prefix?: string;
+      /**
+       * Configuration for a Consul client. Only applies if the selected kvstore is consul.
+       */
       consul?: Consul;
+      /**
+       * Configuration for an ETCD v3 client. Only applies if the selected kvstore is etcd.
+       */
       etcd?: Etcd;
       multi?: {
         /**
@@ -8597,21 +8829,21 @@ export interface Common {
          */
         mirror_enabled?: boolean;
         /**
-         * A duration, such as '30s', '5m' or '24h'. Only 0 can be written without a unit.
+         * Timeout for storing value to secondary store.
          */
-        mirror_timeout?: string | number;
+        mirror_timeout?: Duration;
         [k: string]: unknown | undefined;
       };
       [k: string]: unknown | undefined;
     };
     /**
-     * A duration, such as '30s', '5m' or '24h'. Only 0 can be written without a unit.
+     * Period at which to heartbeat to the ring. 0 = disabled.
      */
-    heartbeat_period?: string | number;
+    heartbeat_period?: Duration;
     /**
-     * A duration, such as '30s', '5m' or '24h'. Only 0 can be written without a unit.
+     * The heartbeat timeout after which compactors are considered unhealthy within the ring. 0 = never (timeout disabled).
      */
-    heartbeat_timeout?: string | number;
+    heartbeat_timeout?: Duration;
     /**
      * File path where tokens are stored. If empty, tokens are not stored at shutdown and restored at startup.
      */

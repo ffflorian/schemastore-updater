@@ -1,12 +1,6 @@
 /* eslint-disable */
 
 /**
- * Folder which contains files which should override regular files when Fusion is loaded
- * https://github.com/SuperMartijn642/Fusion/wiki/Optional-Fusion-Overwrites
- */
-export type FusionOverridesFolder = string;
-
-/**
  * Fusion extension for Minecraft resource pack metadata
  */
 export interface FusionResourcePackMetadata {
@@ -42,24 +36,31 @@ export interface Pattern {
  * https://github.com/SuperMartijn642/Fusion/wiki
  */
 export interface FusionOptions {
-  overrides_folder?: FusionOverridesFolder;
+  /**
+   * Fusion Overrides Folder
+   *
+   * Folder which contains files which should override regular files when Fusion is loaded
+   * https://github.com/SuperMartijn642/Fusion/wiki/Optional-Fusion-Overwrites
+   *
+   * @default "fusion"
+   */
+  overrides_folder?: string;
 }
 /**
  * Options for the current pack
  * https://minecraft.wiki/w/Data_pack#Contents
  */
 export interface PackOptions {
-  description?: Description;
+  /**
+   * A description for the current pack
+   * https://minecraft.wiki/w/Data_pack#Contents
+   */
+  description?: unknown;
   /**
    * A version for the current pack
    * https://minecraft.wiki/w/Data_pack#Contents
+   *
+   * @default 4
    */
   pack_format?: number;
-}
-/**
- * A description for the current pack
- * https://minecraft.wiki/w/Data_pack#Contents
- */
-export interface Description {
-  [k: string]: unknown | undefined;
 }

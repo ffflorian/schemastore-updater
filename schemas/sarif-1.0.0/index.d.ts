@@ -1,6 +1,190 @@
 /* eslint-disable */
 
 /**
+ * A single file. In some cases, this file might be nested within another file.
+ */
+export type File = (
+  | {
+      uriBaseId?: never;
+    }
+  | {
+      /**
+       * The path to the file within its containing file.
+       */
+      uri: string;
+    }
+) & {
+  /**
+   * The path to the file within its containing file.
+   */
+  uri?: string;
+  /**
+   * A string that identifies the conceptual base for the 'uri' property (if it is relative), e.g.,'$(SolutionDir)' or '%SRCROOT%'.
+   */
+  uriBaseId?: string;
+  /**
+   * Identifies the key of the immediate parent of the file, if this file is nested.
+   */
+  parentKey?: string;
+  /**
+   * The offset in bytes of the file within its containing file.
+   */
+  offset?: number;
+  /**
+   * The length of the file in bytes.
+   */
+  length?: number;
+  /**
+   * The MIME type (RFC 2045) of the file.
+   */
+  mimeType?: string;
+  /**
+   * The contents of the file, expressed as a MIME Base64-encoded byte sequence.
+   */
+  contents?: string;
+  /**
+   * An array of hash objects, each of which specifies a hashed value for the file, along with the name of the algorithm used to compute the hash.
+   */
+  hashes?: [Hash, ...Hash[]];
+  /**
+   * Key/value pairs that provide additional information about the file.
+   */
+  properties?: {
+    /**
+     * A set of distinct strings that provide additional information.
+     *
+     * @default []
+     */
+    tags?: string[];
+    [k: string]: unknown | undefined;
+  };
+};
+/**
+ * A physical location relevant to a result. Specifies a reference to a programming artifact together with a range of bytes or characters within that artifact.
+ */
+export type PhysicalLocation = (
+  | {
+      uriBaseId?: never;
+    }
+  | {
+      /**
+       * The location of the file as a valid URI.
+       */
+      uri: string;
+    }
+) & {
+  /**
+   * The location of the file as a valid URI.
+   */
+  uri?: string;
+  /**
+   * A string that identifies the conceptual base for the 'uri' property (if it is relative), e.g.,'$(SolutionDir)' or '%SRCROOT%'.
+   */
+  uriBaseId?: string;
+  /**
+   * The region within the file where the result was detected.
+   */
+  region?: Region;
+};
+/**
+ * A function call within a stack trace.
+ */
+export type StackFrame = (
+  | {
+      uriBaseId?: never;
+    }
+  | {
+      /**
+       * The uri of the source code file to which this stack frame refers.
+       */
+      uri: string;
+    }
+) &
+  (
+    | {
+        line?: never;
+      }
+    | {
+        /**
+         * The uri of the source code file to which this stack frame refers.
+         */
+        uri: string;
+      }
+  ) &
+  (
+    | {
+        column?: never;
+      }
+    | {
+        /**
+         * The line of the location to which this stack frame refers.
+         */
+        line: number;
+      }
+  ) & {
+    /**
+     * A message relevant to this stack frame.
+     */
+    message?: string;
+    /**
+     * The uri of the source code file to which this stack frame refers.
+     */
+    uri?: string;
+    /**
+     * A string that identifies the conceptual base for the 'uri' property (if it is relative), e.g.,'$(SolutionDir)' or '%SRCROOT%'.
+     */
+    uriBaseId?: string;
+    /**
+     * The line of the location to which this stack frame refers.
+     */
+    line?: number;
+    /**
+     * The line of the location to which this stack frame refers.
+     */
+    column?: number;
+    /**
+     * The name of the module that contains the code of this stack frame.
+     */
+    module?: string;
+    /**
+     * The thread identifier of the stack frame.
+     */
+    threadId?: number;
+    /**
+     * The fully qualified name of the method or function that is executing.
+     */
+    fullyQualifiedLogicalName: string;
+    /**
+     * A key used to retrieve the stack frame logicalLocation from the logicalLocations dictionary, when the 'fullyQualifiedLogicalName' is not unique.
+     */
+    logicalLocationKey?: string;
+    /**
+     * The address of the method or function that is executing.
+     */
+    address?: number;
+    /**
+     * The offset from the method or function that is executing.
+     */
+    offset?: number;
+    /**
+     * The parameters of the call that is executing.
+     */
+    parameters?: string[];
+    /**
+     * Key/value pairs that provide additional information about the stack frame.
+     */
+    properties?: {
+      /**
+       * A set of distinct strings that provide additional information.
+       *
+       * @default []
+       */
+      tags?: string[];
+      [k: string]: unknown | undefined;
+    };
+  };
+
+/**
  * Static Analysis Results Format (SARIF) Version 1.0.0 JSON Schema: a standard format for the output of static analysis and other tools.
  */
 export interface StaticAnalysisResultsFormatSARIFVersion100JSONSchema {
@@ -14,8 +198,6 @@ export interface StaticAnalysisResultsFormatSARIFVersion100JSONSchema {
   version: '1.0.0';
   /**
    * The set of runs contained in this log file.
-   *
-   * @minItems 1
    */
   runs: [Run, ...Run[]];
 }
@@ -23,7 +205,13 @@ export interface StaticAnalysisResultsFormatSARIFVersion100JSONSchema {
  * Describes a single run of an analysis tool, and contains the output of that run.
  */
 export interface Run {
+  /**
+   * Information about the tool or tool pipeline that generated the results in this run. A run can only contain results produced by a single tool or tool pipeline. A run can aggregate results from multiple log files, as long as context around the tool run (tool command-line arguments and the like) is identical for all aggregated files.
+   */
   tool: Tool;
+  /**
+   * Describes the runtime environment, including parameterization, of the analysis tool run.
+   */
   invocation?: Invocation;
   /**
    * A dictionary, each of whose keys is a URI and each of whose values is an array of file objects representing the location of a single file scanned during the run.
@@ -39,8 +227,6 @@ export interface Run {
   };
   /**
    * The set of results contained in an SARIF log. The results array can be omitted when a run is solely exporting rules metadata. It must be present (but may be empty) in the event that a log file represents an actual scan.
-   *
-   * @minItems 0
    */
   results?: Result[];
   /**
@@ -79,7 +265,7 @@ export interface Run {
   architecture?: string;
 }
 /**
- * Information about the tool or tool pipeline that generated the results in this run. A run can only contain results produced by a single tool or tool pipeline. A run can aggregate results from multiple log files, as long as context around the tool run (tool command-line arguments and the like) is identical for all aggregated files.
+ * The analysis tool that was run.
  */
 export interface Tool {
   /**
@@ -116,13 +302,15 @@ export interface Tool {
   properties?: {
     /**
      * A set of distinct strings that provide additional information.
+     *
+     * @default []
      */
     tags?: string[];
     [k: string]: unknown | undefined;
   };
 }
 /**
- * Describes the runtime environment, including parameterization, of the analysis tool run.
+ * The runtime environment of the analysis tool run.
  */
 export interface Invocation {
   /**
@@ -165,6 +353,8 @@ export interface Invocation {
   workingDirectory?: string;
   /**
    * The environment variables associated with the analysis tool process, expressed as key/value pairs.
+   *
+   * @default {}
    */
   environmentVariables?: {
     [k: string]: unknown | undefined;
@@ -175,55 +365,8 @@ export interface Invocation {
   properties?: {
     /**
      * A set of distinct strings that provide additional information.
-     */
-    tags?: string[];
-    [k: string]: unknown | undefined;
-  };
-}
-/**
- * A single file. In some cases, this file might be nested within another file.
- */
-export interface File {
-  /**
-   * The path to the file within its containing file.
-   */
-  uri?: string;
-  /**
-   * A string that identifies the conceptual base for the 'uri' property (if it is relative), e.g.,'$(SolutionDir)' or '%SRCROOT%'.
-   */
-  uriBaseId?: string;
-  /**
-   * Identifies the key of the immediate parent of the file, if this file is nested.
-   */
-  parentKey?: string;
-  /**
-   * The offset in bytes of the file within its containing file.
-   */
-  offset?: number;
-  /**
-   * The length of the file in bytes.
-   */
-  length?: number;
-  /**
-   * The MIME type (RFC 2045) of the file.
-   */
-  mimeType?: string;
-  /**
-   * The contents of the file, expressed as a MIME Base64-encoded byte sequence.
-   */
-  contents?: string;
-  /**
-   * An array of hash objects, each of which specifies a hashed value for the file, along with the name of the algorithm used to compute the hash.
-   *
-   * @minItems 1
-   */
-  hashes?: [Hash, ...Hash[]];
-  /**
-   * Key/value pairs that provide additional information about the file.
-   */
-  properties?: {
-    /**
-     * A set of distinct strings that provide additional information.
+     *
+     * @default []
      */
     tags?: string[];
     [k: string]: unknown | undefined;
@@ -307,17 +450,20 @@ export interface Result {
   ruleKey?: string;
   /**
    * A value specifying the severity level of the result. If this property is not present, its implied value is 'warning'.
+   *
+   * @default "warning"
    */
   level?: 'notApplicable' | 'pass' | 'note' | 'warning' | 'error';
   /**
    * A string that describes the result. The first sentence of the message only will be displayed when visible space is limited.
    */
   message?: string;
+  /**
+   * A 'formattedRuleMessage' object that can be used to construct a formatted message that describes the result. If the 'formattedMessage' property is present on a result, the 'fullMessage' property shall not be present. If the 'fullMessage' property is present on an result, the 'formattedMessage' property shall not be present
+   */
   formattedRuleMessage?: FormattedRuleMessage;
   /**
    * One or more locations where the result occurred. Specify only one location unless the problem indicated by the result can only be corrected by making a change at every specified location.
-   *
-   * @minItems 1
    */
   locations?: [Location, ...Location[]];
   /**
@@ -334,20 +480,14 @@ export interface Result {
   toolFingerprintContribution?: string;
   /**
    * An array of 'stack' objects relevant to the result.
-   *
-   * @minItems 1
    */
   stacks?: [Stack, ...Stack[]];
   /**
    * An array of 'codeFlow' objects relevant to the result.
-   *
-   * @minItems 1
    */
   codeFlows?: [CodeFlow, ...CodeFlow[]];
   /**
    * A grouped set of locations and messages, if available, that represent code areas that are related to this result.
-   *
-   * @minItems 1
    */
   relatedLocations?: [AnnotatedCodeLocation, ...AnnotatedCodeLocation[]];
   /**
@@ -360,8 +500,6 @@ export interface Result {
   baselineState?: 'new' | 'existing' | 'absent';
   /**
    * An array of 'fix' objects, each of which represents a proposed fix to the problem indicated by the result.
-   *
-   * @minItems 1
    */
   fixes?: [Fix, ...Fix[]];
   /**
@@ -370,13 +508,15 @@ export interface Result {
   properties?: {
     /**
      * A set of distinct strings that provide additional information.
+     *
+     * @default []
      */
     tags?: string[];
     [k: string]: unknown | undefined;
   };
 }
 /**
- * A 'formattedRuleMessage' object that can be used to construct a formatted message that describes the result. If the 'formattedMessage' property is present on a result, the 'fullMessage' property shall not be present. If the 'fullMessage' property is present on an result, the 'formattedMessage' property shall not be present
+ * Contains information that can be used to construct a formatted message that describes a result.
  */
 export interface FormattedRuleMessage {
   /**
@@ -392,7 +532,13 @@ export interface FormattedRuleMessage {
  * The location where an analysis tool produced a result.
  */
 export interface Location {
+  /**
+   * Identifies the file that the analysis tool was instructed to scan. This need not be the same as the file where the result actually occurred.
+   */
   analysisTarget?: PhysicalLocation;
+  /**
+   * Identifies the file where the analysis tool produced the result.
+   */
   resultFile?: PhysicalLocation;
   /**
    * The human-readable fully qualified name of the logical location where the analysis tool produced the result. If 'logicalLocationKey' is not specified, this member is can used to retrieve the location logicalLocation from the logicalLocations dictionary, if one exists.
@@ -412,27 +558,15 @@ export interface Location {
   properties?: {
     /**
      * A set of distinct strings that provide additional information.
+     *
+     * @default []
      */
     tags?: string[];
     [k: string]: unknown | undefined;
   };
 }
 /**
- * A physical location relevant to a result. Specifies a reference to a programming artifact together with a range of bytes or characters within that artifact.
- */
-export interface PhysicalLocation {
-  /**
-   * The location of the file as a valid URI.
-   */
-  uri?: string;
-  /**
-   * A string that identifies the conceptual base for the 'uri' property (if it is relative), e.g.,'$(SolutionDir)' or '%SRCROOT%'.
-   */
-  uriBaseId?: string;
-  region?: Region;
-}
-/**
- * The region within the file where the result was detected.
+ * A region within a file where a result was detected.
  */
 export interface Region {
   /**
@@ -470,8 +604,6 @@ export interface Stack {
   message?: string;
   /**
    * An array of stack frames that represent a sequence of calls, rendered in reverse chronological order, that comprise the call stack.
-   *
-   * @minItems 1
    */
   frames: [StackFrame, ...StackFrame[]];
   /**
@@ -480,69 +612,8 @@ export interface Stack {
   properties?: {
     /**
      * A set of distinct strings that provide additional information.
-     */
-    tags?: string[];
-    [k: string]: unknown | undefined;
-  };
-}
-/**
- * A function call within a stack trace.
- */
-export interface StackFrame {
-  /**
-   * A message relevant to this stack frame.
-   */
-  message?: string;
-  /**
-   * The uri of the source code file to which this stack frame refers.
-   */
-  uri?: string;
-  /**
-   * A string that identifies the conceptual base for the 'uri' property (if it is relative), e.g.,'$(SolutionDir)' or '%SRCROOT%'.
-   */
-  uriBaseId?: string;
-  /**
-   * The line of the location to which this stack frame refers.
-   */
-  line?: number;
-  /**
-   * The line of the location to which this stack frame refers.
-   */
-  column?: number;
-  /**
-   * The name of the module that contains the code of this stack frame.
-   */
-  module?: string;
-  /**
-   * The thread identifier of the stack frame.
-   */
-  threadId?: number;
-  /**
-   * The fully qualified name of the method or function that is executing.
-   */
-  fullyQualifiedLogicalName: string;
-  /**
-   * A key used to retrieve the stack frame logicalLocation from the logicalLocations dictionary, when the 'fullyQualifiedLogicalName' is not unique.
-   */
-  logicalLocationKey?: string;
-  /**
-   * The address of the method or function that is executing.
-   */
-  address?: number;
-  /**
-   * The offset from the method or function that is executing.
-   */
-  offset?: number;
-  /**
-   * The parameters of the call that is executing.
-   */
-  parameters?: string[];
-  /**
-   * Key/value pairs that provide additional information about the stack frame.
-   */
-  properties?: {
-    /**
-     * A set of distinct strings that provide additional information.
+     *
+     * @default []
      */
     tags?: string[];
     [k: string]: unknown | undefined;
@@ -555,8 +626,6 @@ export interface CodeFlow {
   message?: string;
   /**
    * An array of 'annotatedCodeLocation' objects, each of which describes a single location visited by the tool in the course of producing the result.
-   *
-   * @minItems 1
    */
   locations: [AnnotatedCodeLocation, ...AnnotatedCodeLocation[]];
   /**
@@ -565,6 +634,8 @@ export interface CodeFlow {
   properties?: {
     /**
      * A set of distinct strings that provide additional information.
+     *
+     * @default []
      */
     tags?: string[];
     [k: string]: unknown | undefined;
@@ -583,6 +654,9 @@ export interface AnnotatedCodeLocation {
    * The 0-based sequence number of the location in the code flow within which it occurs.
    */
   step?: number;
+  /**
+   * A file location to which this annotation refers.
+   */
   physicalLocation?: PhysicalLocation;
   /**
    * The fully qualified name of the method or function that is executing.
@@ -629,6 +703,8 @@ export interface AnnotatedCodeLocation {
   target?: string;
   /**
    * An ordered set of strings that comprise input or return values for the current operation. For an annotation of kind 'call', for example, this property may hold the ordered list of arguments passed to the callee.
+   *
+   * @default []
    */
   values?: string[];
   /**
@@ -655,8 +731,6 @@ export interface AnnotatedCodeLocation {
   snippet?: string;
   /**
    * A set of messages relevant to the current annotated code location.
-   *
-   * @minItems 1
    */
   annotations?: [Annotation, ...Annotation[]];
   /**
@@ -665,6 +739,8 @@ export interface AnnotatedCodeLocation {
   properties?: {
     /**
      * A set of distinct strings that provide additional information.
+     *
+     * @default []
      */
     tags?: string[];
     [k: string]: unknown | undefined;
@@ -677,8 +753,6 @@ export interface Annotation {
   message: string;
   /**
    * An array of 'physicalLocation' objects associated with the annotation.
-   *
-   * @minItems 1
    */
   locations: [PhysicalLocation, ...PhysicalLocation[]];
   [k: string]: unknown | undefined;
@@ -710,8 +784,6 @@ export interface FileChange {
   uriBaseId?: string;
   /**
    * An array of replacement objects, each of which represents the replacement of a single range of bytes in a single file specified by 'uri'.
-   *
-   * @minItems 1
    */
   replacements: [Replacement, ...Replacement[]];
 }
@@ -748,6 +820,9 @@ export interface Notification {
    * A key used to retrieve the rule metadata from the rules dictionary that is relevant to the notification.
    */
   ruleKey?: string;
+  /**
+   * The file and region relevant to this notification.
+   */
   physicalLocation?: PhysicalLocation;
   /**
    * A string that describes the condition that was encountered.
@@ -755,6 +830,8 @@ export interface Notification {
   message: string;
   /**
    * A value specifying the severity level of the notification.
+   *
+   * @default "warning"
    */
   level?: 'note' | 'warning' | 'error';
   /**
@@ -765,6 +842,9 @@ export interface Notification {
    * The date and time at which the analysis tool generated the notification.
    */
   time?: string;
+  /**
+   * The runtime exception, if any, relevant to this notification.
+   */
   exception?: Exception;
   /**
    * Key/value pairs that provide additional information about the notification.
@@ -772,14 +852,13 @@ export interface Notification {
   properties?: {
     /**
      * A set of distinct strings that provide additional information.
+     *
+     * @default []
      */
     tags?: string[];
     [k: string]: unknown | undefined;
   };
 }
-/**
- * The runtime exception, if any, relevant to this notification.
- */
 export interface Exception {
   /**
    * A string that identifies the kind of exception, for example, the fully qualified type name of an object that was thrown, or the symbolic name of a signal.
@@ -789,6 +868,9 @@ export interface Exception {
    * A string that describes the exception.
    */
   message?: string;
+  /**
+   * The sequence of function calls leading to the exception.
+   */
   stack?: Stack;
   /**
    * An array of exception objects each of which is considered a cause of this exception.
@@ -824,6 +906,8 @@ export interface Rule {
   };
   /**
    * A value specifying the default severity level of the result.
+   *
+   * @default "warning"
    */
   defaultLevel?: 'note' | 'warning' | 'error';
   /**
@@ -836,6 +920,8 @@ export interface Rule {
   properties?: {
     /**
      * A set of distinct strings that provide additional information.
+     *
+     * @default []
      */
     tags?: string[];
     [k: string]: unknown | undefined;

@@ -117,6 +117,26 @@ export interface UbuntuServerAutoinstall {
       username: string;
       hostname: string;
       password: string;
+      /**
+       * The groups that the user belongs to. A list is short for `override`.
+       * https://canonical-subiquity.readthedocs-hosted.com/en/latest/reference/autoinstall-reference.html#groups
+       */
+      groups?:
+        | string[]
+        | {
+            /**
+             * Groups that replace the default groups
+             */
+            override: string[];
+            [k: string]: unknown | undefined;
+          }
+        | {
+            /**
+             * Groups in addition to the default groups
+             */
+            append: string[];
+            [k: string]: unknown | undefined;
+          };
     };
     ssh?: {
       'install-server'?: boolean;

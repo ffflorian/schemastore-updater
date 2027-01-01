@@ -1,11 +1,30 @@
 /* eslint-disable */
 
+export type Duration =
+  | (string & {})
+  /**
+   * Zero needs no unit
+   */
+  | (0 | '0')
+  | null;
+export type Labels = {
+  [k: string]: LabelValue | undefined;
+} | null;
 /**
- * This interface was referenced by `undefined`'s JSON-Schema definition
+ * This interface was referenced by `Labels`'s JSON-Schema definition
  * via the `patternProperty` "^[a-zA-Z_][a-zA-Z0-9_]*$".
  */
 export type LabelValue = string;
-export type Sample = Sample1 & {
+export type Sample = (
+  | {
+      value: unknown;
+      [k: string]: unknown | undefined;
+    }
+  | {
+      histogram: unknown;
+      [k: string]: unknown | undefined;
+    }
+) & {
   /**
    * Expected native histogram of the PromQL expression, in the notation of the input series. `value` is ignored then.
    */
@@ -20,15 +39,6 @@ export type Sample = Sample1 & {
   value?: number;
   [k: string]: unknown | undefined;
 };
-export type Sample1 =
-  | {
-      value: unknown;
-      [k: string]: unknown | undefined;
-    }
-  | {
-      histogram: unknown;
-      [k: string]: unknown | undefined;
-    };
 
 /**
  * Prometheus rules test file. See https://prometheus.io/docs/prometheus/latest/configuration/unit_testing_rules/ for details.
@@ -36,10 +46,14 @@ export type Sample1 =
 export interface PrometheusRulesTestFile {
   /**
    * The evaluation interval for the tests. [duration] format.
+   *
+   * @default "1m"
    */
   evaluation_interval?: string | null;
   /**
    * Ignore differences in the last bit of the mantissa when comparing values
+   *
+   * @default false
    */
   fuzzy_compare?: boolean;
   /**
@@ -50,11 +64,11 @@ export interface PrometheusRulesTestFile {
    * List of rule files to consider for testing. Globs are supported.
    */
   rule_files?: string[];
+  /**
+   * Items: All the tests are listed here.
+   */
   tests?: TestGroup[];
 }
-/**
- * All the tests are listed here.
- */
 export interface TestGroup {
   /**
    * Unit tests for alerting rules. We only consider the alerting rules from the input files.
@@ -63,9 +77,7 @@ export interface TestGroup {
   /**
    * External labels accessible to the alert template.
    */
-  external_labels?: {
-    [k: string]: LabelValue | undefined;
-  } | null;
+  external_labels?: Labels;
   /**
    * External URL accessible to the alert template. Usually set using --web.external-url.
    */
@@ -77,7 +89,7 @@ export interface TestGroup {
   /**
    * The time between two samples of the input series. Defaults to `evaluation_interval`.
    */
-  interval?: string | (0 | '0') | null;
+  interval?: Duration;
   /**
    * Name of the test group
    */
@@ -88,6 +100,8 @@ export interface TestGroup {
   promql_expr_test?: PromqlTestCase[];
   /**
    * Time of the first sample, as a Unix timestamp or in RFC 3339 format. `eval_time` is relative to it.
+   *
+   * @default 0
    */
   start_timestamp?: string | number;
 }
@@ -99,7 +113,7 @@ export interface AlertTestCase {
   /**
    * The time elapsed from time=0s when the alerts have to be checked.
    */
-  eval_time: string | (0 | '0') | null;
+  eval_time: Duration;
   /**
    * List of expected alerts firing under the given alertname at the given evaluation time
    */
@@ -109,15 +123,11 @@ export interface Alert {
   /**
    * Expanded annotations of the expected alert
    */
-  exp_annotations?: {
-    [k: string]: LabelValue | undefined;
-  } | null;
+  exp_annotations?: Labels;
   /**
    * Expanded labels and annotations of the expected alert. This also include the labels of the sample associated with the alert (same as what you see in `/alerts`, without series `__name__` and `alertname`).
    */
-  exp_labels?: {
-    [k: string]: LabelValue | undefined;
-  } | null;
+  exp_labels?: Labels;
   [k: string]: unknown | undefined;
 }
 export interface Series {
@@ -134,7 +144,7 @@ export interface PromqlTestCase {
   /**
    * The time elapsed from time=0s when the expression has to be evaluated.
    */
-  eval_time: string | (0 | '0') | null;
+  eval_time: Duration;
   /**
    * Expected samples at the given evaluation time.
    */

@@ -6,7 +6,13 @@
  */
 export type JSONSchemaForFoundryVTTSystemFilesSystemJson =
   JSONSchemaForFoundryVTTManifestFilesModuleJsonSystemJsonOrWorldJsonThisIsTheBaseFromWhichOthersInherit & {
-    manifest?: ManifestURL;
+    /**
+     * Manifest URL
+     *
+     * A stable URL that describes the latest release version of your manifest file. This URL is used for automatic system installation in the Foundry VTT setup screen. This manifest URL is consulted during the system update check to see whether a new version is available for download. It is important that this address remain stable, otherwise updates will not be detected.
+     * https://foundryvtt.com/article/system-development/
+     */
+    manifest?: string;
     /**
      * Specifies the default initiative formula if applicable to the system.
      */
@@ -29,31 +35,32 @@ export type JSONSchemaForFoundryVTTSystemFilesSystemJson =
     secondaryTokenAttribute?: null | string;
     [k: string]: unknown | undefined;
   };
+export type Identifier = string;
+export type NonBlankString = string;
 /**
- * A less common way of including Javascript with the increasing adoption of ESModules, this field allows you to define an array of JavaScript file paths which should be included whenever this package is being used. Each listed script path should be relative to the package root directory. All scripts which exist will be automatically included in the game session and loaded in their listed order.
- *
- * Items: Relative path to a file, case sensitive.
+ * A public URL.
  */
-export type FileArray = string[];
+export type URL = string;
 /**
- * A stable URL that describes the latest release version of your manifest file. This URL is used for automatic system installation in the Foundry VTT setup screen. This manifest URL is consulted during the system update check to see whether a new version is available for download. It is important that this address remain stable, otherwise updates will not be detected.
- * https://foundryvtt.com/article/system-development/
+ * Relative path to a file, case sensitive.
  */
-export type ManifestURL = string;
+export type File = string;
+export type Version = string | number;
+export type FileArray = File[];
 
 export interface JSONSchemaForFoundryVTTManifestFilesModuleJsonSystemJsonOrWorldJsonThisIsTheBaseFromWhichOthersInherit {
   /**
    * Choose a unique package identifier. This must be an all lower-case string with no special characters and should use hyphens (not underscores) to separate multiple terms. This name must match exactly with the name of the parent directory within which you create the package.
    */
-  id: string;
+  id: Identifier;
   /**
    * @deprecated
    */
-  name?: string;
+  name?: Identifier;
   /**
    * Provide a human readable title for the package which is displayed as the visible name for the package in the Setup menu and elsewhere.
    */
-  title: string;
+  title: NonBlankString;
   /**
    * This field can contain a more lengthy description of the package. This text can be used to describe the functionality, list contact information, provide recommendations to contributors or testers, or any other information you feel is important to provide. This field can contain HTML to structure and style your text. For a system, this is also a good place to include any special licensing or attribution information that you need to distribute.
    */
@@ -61,7 +68,7 @@ export interface JSONSchemaForFoundryVTTManifestFilesModuleJsonSystemJsonOrWorld
   /**
    * @deprecated
    */
-  author?: string;
+  author?: NonBlankString;
   /**
    * An array listing each author as an object that contains a name and potentially some contact details.
    */
@@ -69,82 +76,97 @@ export interface JSONSchemaForFoundryVTTManifestFilesModuleJsonSystemJsonOrWorld
     /**
      * The only required field for an author.  This can be your username, your full name, etc.
      */
-    name: string;
-    email?: string;
-    /**
-     * A public URL.
-     */
-    url?: string;
+    name: NonBlankString;
+    email?: NonBlankString;
+    url?: URL;
     discord?: string;
     flags?: Flags;
     /**
      * (Manifest+ field)
      */
-    'ko-fi'?: string;
+    'ko-fi'?: NonBlankString;
     /**
      * (Manifest+ field)
      */
-    patreon?: string;
+    patreon?: NonBlankString;
     /**
      * (Manifest+ field)
      */
-    reddit?: string;
+    reddit?: NonBlankString;
     /**
      * (Manifest+ field)
      */
-    twitter?: string;
+    twitter?: NonBlankString;
   }[];
   /**
    * A public URL that links to the repository or documentation pages for the package. This link will be displayed for users to allow them to find more information about your package. If your package is hosted in version control like GitHub or GitLab, linking to the repository in this field is a good choice.
    */
-  url?: string;
+  url?: URL;
   /**
    * A path to a license file relative to the root package folder or a publicly accessible URL which contains the software license that applies to this package.
    */
-  license?: string;
+  license?: URL | File;
   /**
    * A path to a read-me file relative to the root package folder or a publicly accessible URL which contains instructions or information about the package.
    */
-  readme?: string;
+  readme?: URL | File;
   /**
-   * A public URL.
+   * A publicly accessible URL where issues, suggestions, and bug reports may be filed.
    */
-  bugs?: string;
+  bugs?: URL;
   /**
-   * A public URL.
+   * A publicly accessible URL where update and release notes about the package may be found.
    */
-  changelog?: string;
+  changelog?: URL;
   flags?: Flags;
   /**
    * (undocumented, intended to be used by core Foundry in the future)
    */
   media?: {
-    type?: string;
+    type?: NonBlankString;
+    url?: URL;
+    caption?: NonBlankString;
     /**
-     * A public URL.
+     * @default false
      */
-    url?: string;
-    caption?: string;
     loop?: boolean;
-    thumbnail?: string;
+    thumbnail?: NonBlankString;
     flags?: Flags;
     [k: string]: unknown | undefined;
   }[];
   /**
    * The package version number can be a number or a string which denotes the version of your module/system/world. When making changes to your package, incrementing the version number in your manifest file is used to signal to users that an update is available. We discuss some supported options for versioning in the Introduction to Development article.
    */
-  version: string | number;
+  version: Version;
+  /**
+   * The compatibility field is an object key for capturing the sub-fields which defines the limits of your package's compatibility based on Foundry Virtual Tabletop version.
+   */
   compatibility?: PackageCompatibility;
   /**
    * @deprecated
    */
-  minimumCoreVersion?: string | number;
+  minimumCoreVersion?: Version;
   /**
    * @deprecated
    */
-  compatibleCoreVersion?: string | number;
+  compatibleCoreVersion?: Version;
+  /**
+   * A less common way of including Javascript with the increasing adoption of ESModules, this field allows you to define an array of JavaScript file paths which should be included whenever this package is being used. Each listed script path should be relative to the package root directory. All scripts which exist will be automatically included in the game session and loaded in their listed order.
+   *
+   * @default []
+   */
   scripts?: FileArray;
+  /**
+   * The preferred method for including Javascript with your project. This field allows you to define an array of JS files which use the newer ES6 modules specification. As with scripts, this should be declared as an array. These files are identified separately in the manifest so they may be correctly loaded as a module rather than a script.
+   *
+   * @default []
+   */
   esmodules?: FileArray;
+  /**
+   * You can designate an array of CSS files which should be included in the game session whenever this package is used. Each listed stylesheet path should be relative to the package root directory. All stylesheets which exist will be automatically included in the game session and loaded in their listed order.
+   *
+   * @default []
+   */
   styles?: FileArray;
   /**
    * A list of localization files that Foundry can use to translate strings.
@@ -155,23 +177,23 @@ export interface JSONSchemaForFoundryVTTManifestFilesModuleJsonSystemJsonOrWorld
     /**
      * A language code in lower-case letters, for example "en" for English. See https://en.wikipedia.org/wiki/List_of_ISO_639-2_codes
      */
-    lang: string;
+    lang: NonBlankString;
     /**
      * The formal and readable name for the language, for example "English".
      */
-    name?: string;
+    name?: NonBlankString;
     /**
-     * Relative path to a file, case sensitive.
+     * A path relative to the root directory of the manifest where localization strings are provided in JSON format.
      */
-    path: string;
-    /**
-     * (undocumented)
-     */
-    system?: string;
+    path: File;
     /**
      * (undocumented)
      */
-    module?: string;
+    system?: Identifier;
+    /**
+     * (undocumented)
+     */
+    module?: Identifier;
     flags?: Flags;
   }[];
   /**
@@ -183,15 +205,15 @@ export interface JSONSchemaForFoundryVTTManifestFilesModuleJsonSystemJsonOrWorld
     /**
      * Name of the Compendium pack. This should be a lowercase string with no special characters other than hyphens.
      */
-    name: string;
+    name: Identifier;
     /**
      * Human readable label of the Compendium pack. This is displayed in the Compendium sidebar.
      */
-    label: string;
+    label: NonBlankString;
     /**
-     * Relative path to a file, case sensitive.
+     * The relative path to the Compendium .db file. Best practice is to put these in the /packs subdirectory. Required until V11; afterwards, can be omitted if pack resides in `package-id/packs/`.
      */
-    path: string;
+    path: File;
     /**
      * (undocumented, will hide pack from non-GMs)
      */
@@ -218,7 +240,7 @@ export interface JSONSchemaForFoundryVTTManifestFilesModuleJsonSystemJsonOrWorld
     /**
      * The id of the system/s the Compendium pack is created for. This ensures Foundry knows this Compendium only works for that system. This may be a string or an array of strings. Important: Actor, Item, and Adventure compendium packs MUST define a system field.
      */
-    system?: string | string[];
+    system?: Identifier | Identifier[];
     flags?: Flags;
   }[];
   /**
@@ -243,26 +265,28 @@ export interface JSONSchemaForFoundryVTTManifestFilesModuleJsonSystemJsonOrWorld
     conflicts?: PackageRelationship[];
   };
   /**
-   * @deprecated
    * Items: The definition of a dependency package.
+   * @deprecated
    */
   dependencies?: {
     /**
      * ID of the package this package depends on.
      */
-    id?: string;
+    id?: Identifier;
     /**
      * ID of the package this package depends on.
      */
-    name?: string;
+    name?: Identifier;
     /**
      * The type of dependency.
+     *
+     * @default "module"
      */
     type?: 'module' | 'system' | 'world';
     /**
-     * A public URL.
+     * Provides an explicit URL to the dependency's manifest to be able to install the package. If not provided, Foundry will check the website package list.
      */
-    manifest?: string;
+    manifest?: URL;
   }[];
   /**
    * @deprecated
@@ -273,15 +297,17 @@ export interface JSONSchemaForFoundryVTTManifestFilesModuleJsonSystemJsonOrWorld
    */
   socket?: boolean;
   /**
-   * A public URL.
+   * A stable URL that describes the latest release version of your manifest file. This URL is used for automatic system installation in the Foundry VTT setup screen. This manifest URL is consulted during the system/module update check to see whether a new version is available for download. It is important that this address remain stable, otherwise updates will not be detected.
    */
-  manifest?: string;
+  manifest?: URL;
   /**
-   * A public URL.
+   * A public URL that provides a zip archive of the package for the manifest version which points to it. The archive at this URL is retrieved during the installation or update process. If you are using version control for your package - it is recommended to manage download archives using the tags and releases features which are supported by most git repositories.
    */
-  download?: string;
+  download?: URL;
   /**
    * (undocumented, used for premium packages)
+   *
+   * @default false
    */
   protected?: boolean;
   /**
@@ -301,7 +327,7 @@ export interface JSONSchemaForFoundryVTTManifestFilesModuleJsonSystemJsonOrWorld
   /**
    * (Manifest+ field)
    */
-  manifestPlusVersion?: string | number;
+  manifestPlusVersion?: Version;
   /**
    * (Manifest+ field)
    */
@@ -326,57 +352,42 @@ export interface JSONSchemaForFoundryVTTManifestFilesModuleJsonSystemJsonOrWorld
 export interface Flags {
   [k: string]: unknown | undefined;
 }
-/**
- * The compatibility field is an object key for capturing the sub-fields which defines the limits of your package's compatibility based on Foundry Virtual Tabletop version.
- */
 export interface PackageCompatibility {
   /**
    * The module will not function for versions earlier than this.
    */
-  minimum?: string | number;
+  minimum?: Version;
   /**
    * The module has been verified to be compatible up to this version.
    */
-  verified?: string | number;
+  verified?: Version;
   /**
    * The module will not function for newer versions than this.
    */
-  maximum?: string | number;
+  maximum?: Version;
 }
 export interface PackageRelationship {
   /**
    * Dependency entries require the id attribute. If only an id is provided, additional details about the module will be discovered from the Foundry VTT website listing.
    */
-  id: string;
+  id: Identifier;
   /**
    * The type attribute instructs FoundryVTT that the dependency may be on a different type of package. By default dependencies are assumed to be a module, so if you want to depend on a system or world you should be explicit.
+   *
+   * @default "module"
    */
   type?: 'module' | 'system' | 'world';
   /**
    * The manifest attribute provides an explicit manifest url to be used for downloading the dependency. If a manifest is not provided, the dependency package must exist in the Foundry website directory.
    */
-  manifest?: string;
-  compatibility?: PackageCompatibility1;
+  manifest?: URL;
+  /**
+   * As above, the compatibility of a dependency can be defined, ensuring that the dependency will not be installed if it does not meet the defined requirements.
+   */
+  compatibility?: PackageCompatibility;
   /**
    * (undocumented, intended to be used by core Foundry in the future)
    */
-  reason?: string;
+  reason?: NonBlankString;
   flags?: Flags;
-}
-/**
- * As above, the compatibility of a dependency can be defined, ensuring that the dependency will not be installed if it does not meet the defined requirements.
- */
-export interface PackageCompatibility1 {
-  /**
-   * The module will not function for versions earlier than this.
-   */
-  minimum?: string | number;
-  /**
-   * The module has been verified to be compatible up to this version.
-   */
-  verified?: string | number;
-  /**
-   * The module will not function for newer versions than this.
-   */
-  maximum?: string | number;
 }

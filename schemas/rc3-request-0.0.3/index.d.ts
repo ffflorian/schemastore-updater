@@ -20,10 +20,19 @@ export interface Rc3Request {
    * The URL to use for this request
    */
   url?: string;
+  /**
+   * The query parameters to send with this request
+   */
   params?: Nvp;
-  form_data?: Nvp1;
+  /**
+   * Form x-www-form-urlencoded data to pass in the request body
+   */
+  form_data?: Nvp;
   auth?: Rc3Auth;
-  headers?: Nvp2;
+  /**
+   * The HTTP headers to send with this request
+   */
+  headers?: Nvp;
   /**
    * The body of the request
    */
@@ -59,17 +68,7 @@ export interface Rc3Request {
     var?: string;
   };
 }
-/**
- * The query parameters to send with this request
- */
 export interface Nvp {
-  name?: string;
-  [k: string]: string | undefined;
-}
-/**
- * Form x-www-form-urlencoded data to pass in the request body
- */
-export interface Nvp1 {
   name?: string;
   [k: string]: string | undefined;
 }
@@ -101,11 +100,4 @@ export interface Rc3Auth {
    * The basic auth password
    */
   password?: string;
-}
-/**
- * The HTTP headers to send with this request
- */
-export interface Nvp2 {
-  name?: string;
-  [k: string]: string | undefined;
 }

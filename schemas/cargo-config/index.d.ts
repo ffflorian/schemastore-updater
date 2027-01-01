@@ -2,15 +2,18 @@
 
 export type IncludeEntry =
   | string
+  /**
+   * Inline include table. Use optional = true to silently ignore missing files.
+   */
   | {
       path: string;
+      /**
+       * @default false
+       */
       optional?: boolean;
       [k: string]: unknown | undefined;
     };
-/**
- * Command the alias expands to. A string is split on whitespace; an array is passed through verbatim (use the array form to preserve arguments containing spaces).
- */
-export type AliasExpansion = string | string[];
+export type StringOrStringArray = string | string[];
 /**
  * Value for an environment variable injected into build scripts, rustc, `cargo run`, and `cargo build`. Either a bare string or an inline table that opts into `force` (override an existing env var) or `relative` (resolve `value` relative to the config file's directory).
  *
@@ -21,22 +24,8 @@ export type EnvEntry = LiteralValue | ExpandedValue;
  * Literal string assigned to the environment variable.
  */
 export type LiteralValue = string;
-/**
- * String exported as the variable's value. When `relative = true`, this is interpreted as a path relative to the parent directory of the `.cargo/` directory containing this config file, and the exported value is the resolved absolute path.
- */
-export type VariableValue = string;
-/**
- * When `true`, override the variable even if it is already present in the parent environment. Defaults to `false` (existing values win).
- */
-export type Force = boolean;
-/**
- * When `true`, treat `value` as a path relative to the parent directory of the `.cargo/` directory containing this config file. Cargo resolves it to an absolute path before exporting. Defaults to `false`.
- */
-export type Relative = boolean;
-/**
- * Minimum TLS version to use; cargo accepts any newer version up to the platform maximum.
- */
-export type MinimumTLSVersion = 'default' | 'tlsv1' | 'tlsv1.0' | 'tlsv1.1' | 'tlsv1.2' | 'tlsv1.3';
+export type SslVersion = TlsVersion | TLSVersionRange;
+export type TlsVersion = 'default' | 'tlsv1' | 'tlsv1.0' | 'tlsv1.1' | 'tlsv1.2' | 'tlsv1.3';
 /**
  * Replacement dependency: version string or dependency table. Cargo validates source conflicts and resolves the replacement crate.
  */
@@ -85,6 +74,8 @@ export type DepSpec =
       registry?: string;
       /**
        * Parsed but ignored for patch selection; configure features on the dependency that uses this patch.
+       *
+       * @default true
        */
       'default-features'?: boolean;
       /**
@@ -93,10 +84,14 @@ export type DepSpec =
       features?: string[];
       /**
        * Whether the dependency is optional. Rarely meaningful inside `[patch]`; included for parity with the dependency-table format.
+       *
+       * @default false
        */
       optional?: boolean;
       /**
        * Whether the dependency is part of the public API (unstable nightly feature).
+       *
+       * @default false
        */
       public?: boolean;
       /**
@@ -120,8 +115,8 @@ export type DepSpec =
        */
       target?: string;
       /**
-       * @deprecated
        * Deprecated underscore spelling of default-features.
+       * @deprecated
        */
       default_features?: boolean;
       [k: string]: unknown | undefined;
@@ -132,11 +127,11 @@ export type DepSpec =
  *
  * [Cargo documentation](https://doc.rust-lang.org/cargo/reference/profiles.html#opt-level)
  */
-export type OptLevel = number | ('s' | 'z');
+export type OptLevel = number | 's' | 'z';
 /**
  * Debug information: false/0/none disables it; 1/limited includes limited information; line-tables-only and line-directives-only are distinct modes; true/2/full includes full information.
  */
-export type Debug = boolean | number | ('none' | 'line-directives-only' | 'line-tables-only' | 'limited' | 'full');
+export type Debug = boolean | number | 'none' | 'line-directives-only' | 'line-tables-only' | 'limited' | 'full';
 /**
  * Whether and how debug information is split out of the main executable.
  * Platform defaults: `"unpacked"` on macOS, `"packed"` on Windows MSVC, `"off"` elsewhere.
@@ -150,7 +145,7 @@ export type SplitDebuginfo = 'off' | 'packed' | 'unpacked';
  *
  * [Cargo documentation](https://doc.rust-lang.org/cargo/reference/profiles.html#strip)
  */
-export type Strip = boolean | ('none' | 'debuginfo' | 'symbols');
+export type Strip = boolean | 'none' | 'debuginfo' | 'symbols';
 /**
  * Whether `debug_assert!` and related checks are compiled in.
  * Defaults: `true` for `dev`/`test`, `false` for `release`/`bench`.
@@ -171,7 +166,7 @@ export type OverflowChecks = boolean;
  *
  * [Cargo documentation](https://doc.rust-lang.org/cargo/reference/profiles.html#lto)
  */
-export type Lto = boolean | ('off' | 'thin' | 'fat');
+export type Lto = boolean | 'off' | 'thin' | 'fat';
 /**
  * Panic strategy: unwind or abort. immediate-abort requires unstable panic-immediate-abort support. Ignored for test/bench profiles.
  */
@@ -195,71 +190,105 @@ export type CodegenUnits = number;
  */
 export type Rpath = boolean;
 /**
+ * Credential provider name, command string, or command with arguments.
+ *
+ * [Cargo documentation](https://doc.rust-lang.org/cargo/reference/registry-authentication.html)
+ */
+export type CredentialProvider = StringOrStringArray;
+/**
  * Source definition. At most one source location; crates-io can use its implicit location. Other sources require a location after merging. replace-with redirects the identified source.
  */
-export type Source1 = {
-  /**
-   * Replacement source name. The source location still identifies what is replaced.
-   */
-  'replace-with'?: string;
-  /**
-   * Path to a directory source.
-   *
-   * [Cargo documentation](https://doc.rust-lang.org/cargo/reference/config.html#sourcenamedirectory)
-   */
-  directory?: string;
-  /**
-   * URL of a registry source.
-   *
-   * [Cargo documentation](https://doc.rust-lang.org/cargo/reference/config.html#sourcenameregistry)
-   */
-  registry?: string;
-  /**
-   * Path to a local registry source.
-   *
-   * [Cargo documentation](https://doc.rust-lang.org/cargo/reference/config.html#sourcenamelocal-registry)
-   */
-  'local-registry'?: string;
-  /**
-   * URL of a git repository source.
-   *
-   * [Cargo documentation](https://doc.rust-lang.org/cargo/reference/config.html#sourcenamegit)
-   */
-  git?: string;
-  /**
-   * Git reference selector. Cargo prefers branch, then tag, then rev when multiple are present; otherwise uses the default branch.
-   */
-  branch?: string;
-  /**
-   * Git reference selector. Cargo prefers branch, then tag, then rev when multiple are present; otherwise uses the default branch.
-   */
-  tag?: string;
-  /**
-   * Git reference selector. Cargo prefers branch, then tag, then rev when multiple are present; otherwise uses the default branch.
-   */
-  rev?: string;
-  [k: string]: unknown | undefined;
-};
-/**
- * Libraries to link, equivalent to passing `-l <lib>` to `rustc`. Order is preserved and may affect symbol resolution.
- */
-export type RustcLinkLib = string[];
-/**
- * Library search paths, equivalent to passing `-L <path>` to `rustc`. Searched in the listed order.
- */
-export type RustcLinkSearch = string[];
-/**
- * Extra `rustc` flags. Whitespace-separated string; only `-l` and `-L` flags are accepted.
- */
-export type RustcFlags = string;
-/**
- * Custom `--cfg` flags enabled while compiling dependents of this links library. Order is preserved.
- */
-export type RustcCfg = string[];
-/**
- * Extra link args appended when building a `cdylib` that depends on this links library. Order is preserved (passed to the linker positionally).
- */
-export type RustcCdylibLinkArg = string[];
+export type Source = (
+  | {
+      registry?: never;
+    }
+  | {
+      'local-registry'?: never;
+    }
+) &
+  (
+    | {
+        registry?: never;
+      }
+    | {
+        directory?: never;
+      }
+  ) &
+  (
+    | {
+        registry?: never;
+      }
+    | {
+        git?: never;
+      }
+  ) &
+  (
+    | {
+        'local-registry'?: never;
+      }
+    | {
+        directory?: never;
+      }
+  ) &
+  (
+    | {
+        'local-registry'?: never;
+      }
+    | {
+        git?: never;
+      }
+  ) &
+  (
+    | {
+        directory?: never;
+      }
+    | {
+        git?: never;
+      }
+  ) & {
+    /**
+     * Replacement source name. The source location still identifies what is replaced.
+     */
+    'replace-with'?: string;
+    /**
+     * Path to a directory source.
+     *
+     * [Cargo documentation](https://doc.rust-lang.org/cargo/reference/config.html#sourcenamedirectory)
+     */
+    directory?: string;
+    /**
+     * URL of a registry source.
+     *
+     * [Cargo documentation](https://doc.rust-lang.org/cargo/reference/config.html#sourcenameregistry)
+     */
+    registry?: string;
+    /**
+     * Path to a local registry source.
+     *
+     * [Cargo documentation](https://doc.rust-lang.org/cargo/reference/config.html#sourcenamelocal-registry)
+     */
+    'local-registry'?: string;
+    /**
+     * URL of a git repository source.
+     *
+     * [Cargo documentation](https://doc.rust-lang.org/cargo/reference/config.html#sourcenamegit)
+     */
+    git?: string;
+    /**
+     * Git reference selector. Cargo prefers branch, then tag, then rev when multiple are present; otherwise uses the default branch.
+     */
+    branch?: string;
+    /**
+     * Git reference selector. Cargo prefers branch, then tag, then rev when multiple are present; otherwise uses the default branch.
+     */
+    tag?: string;
+    /**
+     * Git reference selector. Cargo prefers branch, then tag, then rev when multiple are present; otherwise uses the default branch.
+     */
+    rev?: string;
+    [k: string]: unknown | undefined;
+  };
+export type TerminalWhen = 'auto' | 'always' | 'never';
 
 /**
  * Configuration for Cargo, the Rust package manager and build tool
@@ -279,6 +308,9 @@ export interface CargoConfiguration {
    * [Cargo documentation](https://doc.rust-lang.org/cargo/reference/config.html#paths)
    */
   paths?: string[];
+  /**
+   * @default {"b":"build","c":"check","d":"doc","t":"test","r":"run","rm":"remove"}
+   */
   alias?: Alias;
   build?: Build;
   cache?: Cache;
@@ -295,7 +327,7 @@ export interface CargoConfiguration {
   registries?: Registries;
   registry?: Registry;
   resolver?: Resolver;
-  source?: Source;
+  source?: Sources;
   target?: Target;
   term?: Term;
   /**
@@ -315,6 +347,9 @@ export interface CargoConfiguration {
     timeout?: number;
     [k: string]: unknown | undefined;
   };
+  /**
+   * UNSTABLE: Host platform overrides; requires -Z host-config and -Z target-applies-to-host.
+   */
   host?: HostConfig;
   /**
    * Nightly feature switches. Stable Cargo does not enable these. Pinned to cc5596f058e623d22be718adf541a9bd766d9417
@@ -448,6 +483,7 @@ export interface CargoConfiguration {
     'fix-edition'?:
       | {
           Start: '2015' | '2018' | '2021' | '2024';
+          End?: never;
         }
       | {
           End: {
@@ -455,6 +491,7 @@ export interface CargoConfiguration {
             next: '2015' | '2018' | '2021' | '2024';
             [k: string]: unknown | undefined;
           };
+          Start?: never;
         };
     /**
      * UNSTABLE: gc. See
@@ -666,7 +703,10 @@ export interface CargoConfiguration {
  * [Cargo documentation](https://doc.rust-lang.org/cargo/reference/config.html#alias)
  */
 export interface Alias {
-  [k: string]: AliasExpansion | undefined;
+  /**
+   * Command the alias expands to. A string is split on whitespace; an array is passed through verbatim (use the array form to preserve arguments containing spaces).
+   */
+  [k: string]: StringOrStringArray | undefined;
 }
 /**
  * Build-time operations and compiler settings.
@@ -678,6 +718,8 @@ export interface Build {
    * Adjust the effective level of lint warnings for local packages. MSRV: respected as of Rust 1.97.
    *
    * [Cargo documentation](https://doc.rust-lang.org/cargo/reference/config.html#buildwarnings)
+   *
+   * @default "warn"
    */
   warnings?: 'warn' | 'allow' | 'deny';
   /**
@@ -690,6 +732,8 @@ export interface Build {
    * Executable to use for rustc.
    *
    * [Cargo documentation](https://doc.rust-lang.org/cargo/reference/config.html#buildrustc)
+   *
+   * @default "rustc"
    */
   rustc?: string;
   /**
@@ -706,6 +750,8 @@ export interface Build {
    * Executable to use for rustdoc.
    *
    * [Cargo documentation](https://doc.rust-lang.org/cargo/reference/config.html#buildrustdoc)
+   *
+   * @default "rustdoc"
    */
   rustdoc?: string;
   /**
@@ -718,6 +764,8 @@ export interface Build {
    * Directory where all compiler output is placed. Defaults to a directory named `target` at the workspace root.
    *
    * [Cargo documentation](https://doc.rust-lang.org/cargo/reference/config.html#buildtarget-dir)
+   *
+   * @default "target"
    */
   'target-dir'?: string;
   /**
@@ -731,13 +779,19 @@ export interface Build {
    *
    * [Cargo documentation](https://doc.rust-lang.org/cargo/reference/config.html#buildrustflags)
    */
-  rustflags?: string | string[];
+  rustflags?: StringOrStringArray;
   /**
    * Extra command-line flags passed to rustdoc. May be an array of strings or a space-separated string.
    *
    * [Cargo documentation](https://doc.rust-lang.org/cargo/reference/config.html#buildrustdocflags)
    */
-  rustdocflags?: string | string[];
+  rustdocflags?: StringOrStringArray;
+  /**
+   * The default profile to compile with. Can be overridden with the `--release` or `--profile` CLI options. Defaults to `test` for `cargo test`, otherwise `dev`. Environment: `CARGO_BUILD_PROFILE`.
+   *
+   * [Cargo documentation](https://doc.rust-lang.org/cargo/reference/config.html#buildprofile)
+   */
+  profile?: string;
   /**
    * Whether to enable incremental compilation. When unset, the value from the active profile is used; when set, this overrides every profile.
    *
@@ -751,10 +805,10 @@ export interface Build {
    */
   'dep-info-basedir'?: string;
   /**
-   * @deprecated
    * DEPRECATED. This option is unused. Cargo always has pipelining enabled.
    *
    * [Cargo documentation](https://doc.rust-lang.org/cargo/reference/config.html#buildpipelining)
+   * @deprecated
    */
   pipelining?: boolean;
   /**
@@ -788,6 +842,8 @@ export interface Cache {
    * How often Cargo checks whether unused global cache files should be deleted. Accepts "never", "always", or an integer followed by "seconds", "minutes", "hours", "days", "weeks", or "months" (e.g. "1 day", "2 weeks").
    *
    * [Cargo documentation](https://doc.rust-lang.org/cargo/reference/config.html#cacheauto-clean-frequency)
+   *
+   * @default "1 day"
    */
   'auto-clean-frequency'?: string;
   /**
@@ -810,17 +866,17 @@ export interface Cache {
  */
 export interface CargoNew {
   /**
-   * @deprecated
    * DEPRECATED. This option is unused.
    *
    * [Cargo documentation](https://doc.rust-lang.org/cargo/reference/config.html#cargo-newname)
+   * @deprecated
    */
   name?: string;
   /**
-   * @deprecated
    * DEPRECATED. This option is unused.
    *
    * [Cargo documentation](https://doc.rust-lang.org/cargo/reference/config.html#cargo-newemail)
+   * @deprecated
    */
   email?: string;
   /**
@@ -829,6 +885,8 @@ export interface CargoNew {
    * Environment: `CARGO_CARGO_NEW_VCS`.
    *
    * [Cargo documentation](https://doc.rust-lang.org/cargo/reference/config.html#cargo-newvcs)
+   *
+   * @default "git"
    */
   vcs?: 'git' | 'hg' | 'pijul' | 'fossil' | 'none';
   [k: string]: unknown | undefined;
@@ -844,7 +902,7 @@ export interface CredentialAlias {
    *
    * [Cargo documentation](https://doc.rust-lang.org/cargo/reference/config.html#credential-alias)
    */
-  [k: string]: string | string[] | undefined;
+  [k: string]: StringOrStringArray | undefined;
 }
 /**
  * Options for cargo doc.
@@ -857,7 +915,7 @@ export interface Doc {
    *
    * [Cargo documentation](https://doc.rust-lang.org/cargo/reference/config.html#docbrowser)
    */
-  browser?: string | string[];
+  browser?: StringOrStringArray;
   /**
    * UNSTABLE: External rustdoc links; requires -Z rustdoc-map.
    */
@@ -882,9 +940,24 @@ export interface Env {
  * Inline table form. Required: `value`. Optional flags: `force`, `relative`.
  */
 export interface ExpandedValue {
-  value: VariableValue;
-  force?: Force;
-  relative?: Relative;
+  /**
+   * variable value
+   *
+   * String exported as the variable's value. When `relative = true`, this is interpreted as a path relative to the parent directory of the `.cargo/` directory containing this config file, and the exported value is the resolved absolute path.
+   */
+  value: string;
+  /**
+   * When `true`, override the variable even if it is already present in the parent environment. Defaults to `false` (existing values win).
+   *
+   * @default false
+   */
+  force?: boolean;
+  /**
+   * When `true`, treat `value` as a path relative to the parent directory of the `.cargo/` directory containing this config file. Cargo resolves it to an absolute path before exporting. Defaults to `false`.
+   *
+   * @default false
+   */
+  relative?: boolean;
 }
 /**
  * Settings for future incompatibility reports.
@@ -896,6 +969,8 @@ export interface FutureIncompatReport {
    * How often Cargo displays future incompatibility report notifications.
    *
    * [Cargo documentation](https://doc.rust-lang.org/cargo/reference/config.html#future-incompat-reportfrequency)
+   *
+   * @default "always"
    */
   frequency?: 'always' | 'never';
   [k: string]: unknown | undefined;
@@ -910,6 +985,8 @@ export interface Http {
    * Enable HTTP debugging. Combine with `CARGO_LOG=network=debug` (or `network=trace`) to see request details. Logs may contain authentication tokens, do not share publicly.
    *
    * [Cargo documentation](https://doc.rust-lang.org/cargo/reference/config.html#httpdebug)
+   *
+   * @default false
    */
   debug?: boolean;
   /**
@@ -921,6 +998,8 @@ export interface Http {
    * Timeout for each HTTP request, in seconds.
    *
    * [Cargo documentation](https://doc.rust-lang.org/cargo/reference/config.html#httptimeout)
+   *
+   * @default 30
    */
   timeout?: number;
   /**
@@ -946,17 +1025,21 @@ export interface Http {
    *
    * [Cargo documentation](https://doc.rust-lang.org/cargo/reference/config.html#httpssl-version)
    */
-  'ssl-version'?: MinimumTLSVersion | TLSVersionRange;
+  'ssl-version'?: SslVersion;
   /**
    * Average transfer speed threshold, in bytes per second. If the transfer rate stays below this for `http.timeout` seconds, Cargo aborts and retries.
    *
    * [Cargo documentation](https://doc.rust-lang.org/cargo/reference/config.html#httplow-speed-limit)
+   *
+   * @default 10
    */
   'low-speed-limit'?: number;
   /**
    * Whether Cargo attempts to use HTTP/2 with multiplexing. If `false`, falls back to HTTP/1.1 without pipelining.
    *
    * [Cargo documentation](https://doc.rust-lang.org/cargo/reference/config.html#httpmultiplexing)
+   *
+   * @default true
    */
   multiplexing?: boolean;
   /**
@@ -974,11 +1057,11 @@ export interface TLSVersionRange {
   /**
    * Minimum TLS version to negotiate.
    */
-  min?: 'default' | 'tlsv1' | 'tlsv1.0' | 'tlsv1.1' | 'tlsv1.2' | 'tlsv1.3';
+  min?: TlsVersion;
   /**
    * Maximum TLS version to negotiate.
    */
-  max?: 'default' | 'tlsv1' | 'tlsv1.0' | 'tlsv1.1' | 'tlsv1.2' | 'tlsv1.3';
+  max?: TlsVersion;
   [k: string]: unknown | undefined;
 }
 /**
@@ -987,6 +1070,12 @@ export interface TLSVersionRange {
  * [Cargo documentation](https://doc.rust-lang.org/cargo/reference/config.html#install)
  */
 export interface Install {
+  /**
+   * The default profile for `cargo install` to compile with. Can be overridden with the `--debug` or `--profile` CLI options. Defaults to `release`. Environment: `CARGO_INSTALL_PROFILE`.
+   *
+   * [Cargo documentation](https://doc.rust-lang.org/cargo/reference/config.html#installprofile)
+   */
+  profile?: string;
   /**
    * Root directory for installed executables. Executables go into a `bin` directory underneath the root, alongside tracking files `.crates.toml` and `.crates2.json`. Defaults to Cargo's home directory (typically `~/.cargo`). Overridable with `--root` or `CARGO_INSTALL_ROOT`.
    *
@@ -1005,18 +1094,24 @@ export interface Net {
    * Number of times to retry possibly spurious network errors.
    *
    * [Cargo documentation](https://doc.rust-lang.org/cargo/reference/config.html#netretry)
+   *
+   * @default 3
    */
   retry?: number;
   /**
    * Use the git executable for fetching registry indexes and git dependencies.
    *
    * [Cargo documentation](https://doc.rust-lang.org/cargo/reference/config.html#netgit-fetch-with-cli)
+   *
+   * @default false
    */
   'git-fetch-with-cli'?: boolean;
   /**
    * Avoid accessing the network and use locally cached data where possible.
    *
    * [Cargo documentation](https://doc.rust-lang.org/cargo/reference/config.html#netoffline)
+   *
+   * @default false
    */
   offline?: boolean;
   /**
@@ -1058,17 +1153,38 @@ export interface Patch {
  * [Cargo source](https://github.com/rust-lang/cargo/blob/cc5596f058e623d22be718adf541a9bd766d9417/src/workspace/profiles.rs)
  */
 export interface Profile {
+  /**
+   * Built-in `dev` profile (used by `cargo build` and `cargo run`).
+   * Defaults: `opt-level = 0`, `debug = true`, `debug-assertions = true`, `overflow-checks = true`, `lto = false`, `panic = "unwind"`, `incremental = true`, `codegen-units = 256`, `rpath = false`.
+   *
+   * [Cargo documentation](https://doc.rust-lang.org/cargo/reference/profiles.html#dev)
+   */
   dev?: BuiltinProfile;
+  /**
+   * Built-in `release` profile (used by `cargo build --release`, `cargo install`).
+   * Defaults: `opt-level = 3`, `debug = false`, `debug-assertions = false`, `overflow-checks = false`, `lto = false`, `panic = "unwind"`, `incremental = false`, `codegen-units = 16`, `rpath = false`.
+   *
+   * [Cargo documentation](https://doc.rust-lang.org/cargo/reference/profiles.html#release)
+   */
   release?: BuiltinProfile;
+  /**
+   * Built-in `test` profile (used by `cargo test`). Inherits from `dev`.
+   *
+   * [Cargo documentation](https://doc.rust-lang.org/cargo/reference/profiles.html#test)
+   */
   test?: BuiltinProfile;
+  /**
+   * Built-in `bench` profile (used by `cargo bench`). Inherits from `release`.
+   *
+   * [Cargo documentation](https://doc.rust-lang.org/cargo/reference/profiles.html#bench)
+   */
   bench?: BuiltinProfile;
-  [k: string]: CustomProfile | BuiltinProfile | BuiltinProfile | BuiltinProfile | BuiltinProfile | undefined;
+  [k: string]: CustomProfile | BuiltinProfile | undefined;
 }
 /**
- * Built-in `dev` profile (used by `cargo build` and `cargo run`).
- * Defaults: `opt-level = 0`, `debug = true`, `debug-assertions = true`, `overflow-checks = true`, `lto = false`, `panic = "unwind"`, `incremental = true`, `codegen-units = 256`, `rpath = false`.
+ * Settings for one of the four built-in Cargo profiles. Cargo errors out if `inherits` is set on a built-in profile.
  *
- * [Cargo documentation](https://doc.rust-lang.org/cargo/reference/profiles.html#dev)
+ * [Cargo documentation](https://doc.rust-lang.org/cargo/reference/profiles.html)
  */
 export interface BuiltinProfile {
   'opt-level'?: OptLevel;
@@ -1103,9 +1219,8 @@ export interface BuiltinProfile {
   /**
    * Removed: directory names follow the profile name.
    */
-  'dir-name'?: {
-    [k: string]: unknown | undefined;
-  };
+  'dir-name'?: never;
+  inherits?: never;
   [k: string]: unknown | undefined;
 }
 /**
@@ -1123,23 +1238,17 @@ export interface BuildOverride {
   /**
    * Not permitted in profile overrides.
    */
-  lto?: {
-    [k: string]: unknown | undefined;
-  };
+  lto?: never;
   /**
    * Not permitted in profile overrides.
    */
-  panic?: {
-    [k: string]: unknown | undefined;
-  };
+  panic?: never;
   incremental?: Incremental;
   'codegen-units'?: CodegenUnits;
   /**
    * Not permitted in profile overrides.
    */
-  rpath?: {
-    [k: string]: unknown | undefined;
-  };
+  rpath?: never;
   /**
    * UNSTABLE: Extra compiler flags; requires -Z profile-rustflags.
    */
@@ -1159,21 +1268,15 @@ export interface BuildOverride {
   /**
    * Not permitted in profile overrides.
    */
-  package?: {
-    [k: string]: unknown | undefined;
-  };
+  package?: never;
   /**
    * Not permitted in profile overrides.
    */
-  'build-override'?: {
-    [k: string]: unknown | undefined;
-  };
+  'build-override'?: never;
   /**
    * Removed: directory names follow the profile name.
    */
-  'dir-name'?: {
-    [k: string]: unknown | undefined;
-  };
+  'dir-name'?: never;
   [k: string]: unknown | undefined;
 }
 /**
@@ -1217,39 +1320,27 @@ export interface ProfilePackageSettings {
   /**
    * Not permitted in profile overrides.
    */
-  panic?: {
-    [k: string]: unknown | undefined;
-  };
+  panic?: never;
   /**
    * Not permitted in profile overrides.
    */
-  lto?: {
-    [k: string]: unknown | undefined;
-  };
+  lto?: never;
   /**
    * Not permitted in profile overrides.
    */
-  rpath?: {
-    [k: string]: unknown | undefined;
-  };
+  rpath?: never;
   /**
    * Not permitted in profile overrides.
    */
-  package?: {
-    [k: string]: unknown | undefined;
-  };
+  package?: never;
   /**
    * Not permitted in profile overrides.
    */
-  'build-override'?: {
-    [k: string]: unknown | undefined;
-  };
+  'build-override'?: never;
   /**
    * Removed: directory names follow the profile name.
    */
-  'dir-name'?: {
-    [k: string]: unknown | undefined;
-  };
+  'dir-name'?: never;
   [k: string]: unknown | undefined;
 }
 /**
@@ -1296,9 +1387,7 @@ export interface CustomProfile {
   /**
    * Removed: directory names follow the profile name.
    */
-  'dir-name'?: {
-    [k: string]: unknown | undefined;
-  };
+  'dir-name'?: never;
   [k: string]: unknown | undefined;
 }
 /**
@@ -1333,11 +1422,13 @@ export interface CratesIoRegistryConfig {
    *
    * [Cargo documentation](https://doc.rust-lang.org/cargo/reference/config.html#registriesnamecredential-provider)
    */
-  'credential-provider'?: string | string[];
+  'credential-provider'?: CredentialProvider;
   /**
    * Protocol used to access crates.io. Only valid under `[registries.crates-io]`; user-defined registries advertise their protocol via the index URL itself (`sparse+https://...` or a git URL). Defaults to `"sparse"` since Cargo 1.70.
    *
    * [Cargo documentation](https://doc.rust-lang.org/cargo/reference/config.html#registriescrates-ioprotocol)
+   *
+   * @default "sparse"
    */
   protocol?: 'git' | 'sparse';
   /**
@@ -1377,7 +1468,7 @@ export interface CustomRegistryConfig {
    *
    * [Cargo documentation](https://doc.rust-lang.org/cargo/reference/config.html#registriesnamecredential-provider)
    */
-  'credential-provider'?: string | string[];
+  'credential-provider'?: CredentialProvider;
   /**
    * Minimum publish age, for example "7 days" or "0". Requires Cargo 1.100+.
    */
@@ -1401,12 +1492,12 @@ export interface Registry {
   /**
    * REMOVED: registry.index is no longer accepted. Use registries.<name>.index or source configuration.
    */
-  index?: {
-    [k: string]: unknown | undefined;
-  };
+  index?: never;
   /**
    * Name of the registry (from the `registries` table) to use by default for registry commands like `cargo publish`. Can be overridden with `--registry`. Environment: `CARGO_REGISTRY_DEFAULT`.
    * https://doc.rust-lang.org/cargo/reference/config.html#registrydefault
+   *
+   * @default "crates-io"
    */
   default?: string;
   /**
@@ -1414,7 +1505,7 @@ export interface Registry {
    *
    * [Cargo documentation](https://doc.rust-lang.org/cargo/reference/config.html#registrycredential-provider)
    */
-  'credential-provider'?: string | string[];
+  'credential-provider'?: CredentialProvider;
   /**
    * Authentication token for crates.io. Should normally only appear in `credentials.toml`. Can be overridden with `--token`. Environment: `CARGO_REGISTRY_TOKEN`.
    *
@@ -1426,13 +1517,13 @@ export interface Registry {
    *
    * [Cargo documentation](https://doc.rust-lang.org/cargo/reference/config.html#registryglobal-credential-providers)
    *
-   * Items: Credential provider name, command string, or command with arguments.
-   *
-   * [Cargo documentation](https://doc.rust-lang.org/cargo/reference/registry-authentication.html)
+   * @default ["cargo:token"]
    */
-  'global-credential-providers'?: (string | string[])[];
+  'global-credential-providers'?: CredentialProvider[];
   /**
    * Minimum publish age, for example "7 days" or "0". Requires Cargo 1.100+.
+   *
+   * @default "0"
    */
   'global-min-publish-age'?: string;
   /**
@@ -1464,6 +1555,8 @@ export interface Resolver {
   'incompatible-rust-versions'?: 'allow' | 'fallback';
   /**
    * How to handle versions younger than the minimum publish age. Requires Cargo 1.100+.
+   *
+   * @default "deny"
    */
   'incompatible-publish-age'?: 'allow' | 'deny';
   /**
@@ -1477,9 +1570,9 @@ export interface Resolver {
  *
  * [Cargo documentation](https://doc.rust-lang.org/cargo/reference/config.html#source)
  */
-export interface Source {
-  'crates-io'?: Source1;
-  [k: string]: Source1 | undefined;
+export interface Sources {
+  'crates-io'?: Source;
+  [k: string]: Source | undefined;
 }
 /**
  * Target-specific platform settings. Keys are target triples, cfg expressions, or custom target names.
@@ -1496,10 +1589,10 @@ export interface Target {
  */
 export interface TargetEntry {
   /**
-   * @deprecated
    * DEPRECATED. This option is unused.
    *
    * [Cargo documentation](https://doc.rust-lang.org/cargo/reference/config.html#targettriplear)
+   * @deprecated
    */
   ar?: string;
   /**
@@ -1513,20 +1606,20 @@ export interface TargetEntry {
    *
    * [Cargo documentation](https://doc.rust-lang.org/cargo/reference/config.html#targettriplerunner)
    */
-  runner?: string | string[];
+  runner?: StringOrStringArray;
   /**
    * Extra rustc flags for this target.
    *
    * [Cargo documentation](https://doc.rust-lang.org/cargo/reference/config.html#targettriplerustflags)
    */
-  rustflags?: string | string[];
+  rustflags?: StringOrStringArray;
   /**
    * Extra rustdoc flags for this target.
    *
    * [Cargo documentation](https://doc.rust-lang.org/cargo/reference/config.html#targettriplerustdocflags)
    */
-  rustdocflags?: string | string[];
-  [k: string]: LinksLibraryOverride | string | string[] | undefined;
+  rustdocflags?: StringOrStringArray;
+  [k: string]: LinksLibraryOverride | string | StringOrStringArray | undefined;
 }
 /**
  * Build script override for a target `links` library. When present, the build script for the named library is skipped and these values are used instead. Arbitrary keys beyond the recognised `rustc-*` set become opaque metadata exposed to dependents as `DEP_<links>_<KEY>` env vars.
@@ -1534,12 +1627,27 @@ export interface TargetEntry {
  * [Cargo documentation](https://doc.rust-lang.org/cargo/reference/config.html#targettriplelinks)
  */
 export interface LinksLibraryOverride {
-  'rustc-link-lib'?: RustcLinkLib;
-  'rustc-link-search'?: RustcLinkSearch;
-  'rustc-flags'?: RustcFlags;
-  'rustc-cfg'?: RustcCfg;
+  /**
+   * Libraries to link, equivalent to passing `-l <lib>` to `rustc`. Order is preserved and may affect symbol resolution.
+   */
+  'rustc-link-lib'?: string[];
+  /**
+   * Library search paths, equivalent to passing `-L <path>` to `rustc`. Searched in the listed order.
+   */
+  'rustc-link-search'?: string[];
+  /**
+   * Extra `rustc` flags. Whitespace-separated string; only `-l` and `-L` flags are accepted.
+   */
+  'rustc-flags'?: string;
+  /**
+   * Custom `--cfg` flags enabled while compiling dependents of this links library. Order is preserved.
+   */
+  'rustc-cfg'?: string[];
   'rustc-env'?: RustcEnv;
-  'rustc-cdylib-link-arg'?: RustcCdylibLinkArg;
+  /**
+   * Extra link args appended when building a `cdylib` that depends on this links library. Order is preserved (passed to the linker positionally).
+   */
+  'rustc-cdylib-link-arg'?: string[];
   /**
    * Build-script override for rustc-check-cfg.
    */
@@ -1571,36 +1679,19 @@ export interface LinksLibraryOverride {
   /**
    * Not supported in build-script overrides.
    */
-  warning?: {
-    [k: string]: unknown | undefined;
-  };
+  warning?: never;
   /**
    * Not supported in build-script overrides.
    */
-  'rerun-if-changed'?: {
-    [k: string]: unknown | undefined;
-  };
+  'rerun-if-changed'?: never;
   /**
    * Not supported in build-script overrides.
    */
-  'rerun-if-env-changed'?: {
-    [k: string]: unknown | undefined;
-  };
+  'rerun-if-env-changed'?: never;
   /**
    * Build-script metadata value.
    */
-  [k: string]:
-    | string
-    | RustcLinkLib
-    | RustcLinkSearch
-    | RustcCfg
-    | RustcEnv
-    | RustcCdylibLinkArg
-    | string[]
-    | {
-        [k: string]: unknown | undefined;
-      }
-    | undefined;
+  [k: string]: string | string[] | RustcEnv | undefined;
 }
 /**
  * Environment variables exposed to `rustc` while compiling dependents of this links library.
@@ -1618,20 +1709,26 @@ export interface Term {
    * Whether Cargo output is quiet.
    *
    * [Cargo documentation](https://doc.rust-lang.org/cargo/reference/config.html#termquiet)
+   *
+   * @default false
    */
   quiet?: boolean;
   /**
    * Whether Cargo output is verbose.
    *
    * [Cargo documentation](https://doc.rust-lang.org/cargo/reference/config.html#termverbose)
+   *
+   * @default false
    */
   verbose?: boolean;
   /**
    * Whether Cargo colorizes terminal output.
    *
    * [Cargo documentation](https://doc.rust-lang.org/cargo/reference/config.html#termcolor)
+   *
+   * @default "auto"
    */
-  color?: 'auto' | 'always' | 'never';
+  color?: TerminalWhen;
   /**
    * Whether Cargo uses hyperlinks in terminal output. Auto-detected when unset.
    *
@@ -1649,13 +1746,26 @@ export interface Term {
    *
    * [Cargo documentation](https://doc.rust-lang.org/cargo/reference/config.html#termprogresswhen)
    */
-  progress?: {
+  progress?: (
+    | {
+        when?: 'auto' | 'never';
+      }
+    | {
+        when: 'always';
+        /**
+         * Progress width in columns (non-negative). Required when when = "always".
+         */
+        width: number;
+      }
+  ) & {
     /**
      * Whether Cargo shows a progress bar.
      *
      * [Cargo documentation](https://doc.rust-lang.org/cargo/reference/config.html#termprogresswhen)
+     *
+     * @default "auto"
      */
-    when?: 'auto' | 'always' | 'never';
+    when?: TerminalWhen;
     /**
      * Progress width in columns (non-negative). Required when when = "always".
      */
@@ -1670,15 +1780,12 @@ export interface Term {
   };
   [k: string]: unknown | undefined;
 }
-/**
- * UNSTABLE: Host platform overrides; requires -Z host-config and -Z target-applies-to-host.
- */
 export interface HostConfig {
   /**
-   * @deprecated
    * DEPRECATED. This option is unused.
    *
    * [Cargo documentation](https://doc.rust-lang.org/cargo/reference/config.html#targettriplear)
+   * @deprecated
    */
   ar?: string;
   /**
@@ -1692,18 +1799,18 @@ export interface HostConfig {
    *
    * [Cargo documentation](https://doc.rust-lang.org/cargo/reference/config.html#targettriplerunner)
    */
-  runner?: string | string[];
+  runner?: StringOrStringArray;
   /**
    * Extra rustc flags for this target.
    *
    * [Cargo documentation](https://doc.rust-lang.org/cargo/reference/config.html#targettriplerustflags)
    */
-  rustflags?: string | string[];
+  rustflags?: StringOrStringArray;
   /**
    * Extra rustdoc flags for this target.
    *
    * [Cargo documentation](https://doc.rust-lang.org/cargo/reference/config.html#targettriplerustdocflags)
    */
-  rustdocflags?: string | string[];
-  [k: string]: TargetEntry | string | string[] | undefined;
+  rustdocflags?: StringOrStringArray;
+  [k: string]: TargetEntry | string | StringOrStringArray | undefined;
 }

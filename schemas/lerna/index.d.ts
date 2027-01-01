@@ -15,6 +15,8 @@ export interface AJSONSchemaForLernaJsonFiles {
   extends?: string;
   /**
    * Use the task runner implementation powered by Nx.
+   *
+   * @default true
    */
   useNx?: boolean;
   /**
@@ -160,7 +162,7 @@ export interface AJSONSchemaForLernaJsonFiles {
       /**
        * Create an official GitHub or GitLab release for every version.
        */
-      createRelease?: ('github' | 'gitlab') | string;
+      createRelease?: 'github' | 'gitlab' | (string & {});
       /**
        * Specify cross-dependency version numbers exactly rather than with a caret.
        */

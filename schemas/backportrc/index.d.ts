@@ -3,7 +3,7 @@
 /**
  * A Backport config schema
  */
-export interface HttpsJsonSchemastoreOrgBackportrcJson {
+export interface Backportrc {
   /**
    * Name of the repository. Defaults to the name from the git remote
    * https://github.com/sorenlouv/backport/blob/main/docs/configuration.md#reponame-required
@@ -35,21 +35,29 @@ export interface HttpsJsonSchemastoreOrgBackportrcJson {
   /**
    * Whether to add the current user as assignee to the target pull request
    * https://github.com/sorenlouv/backport/blob/main/docs/configuration.md#autoassign
+   *
+   * @default false
    */
   autoAssign?: boolean;
   /**
    * Whether to merge the target pull request automatically
    * https://github.com/sorenlouv/backport/blob/main/docs/configuration.md#automerge
+   *
+   * @default false
    */
   autoMerge?: boolean;
   /**
    * Merge method to use when `autoMerge` is enabled
    * https://github.com/sorenlouv/backport/blob/main/docs/configuration.md#automergemethod
+   *
+   * @default "merge"
    */
   autoMergeMethod?: 'merge' | 'rebase' | 'squash';
   /**
    * Command to show in GitHub status comments, for a custom wrapper script
    * https://github.com/sorenlouv/backport/blob/main/docs/configuration.md#backportbinary
+   *
+   * @default "backport"
    */
   backportBinary?: string;
   /**
@@ -67,6 +75,8 @@ export interface HttpsJsonSchemastoreOrgBackportrcJson {
   /**
    * Whether to append "(cherry picked from commit ...)" to the commit message
    * https://github.com/sorenlouv/backport/blob/main/docs/configuration.md#cherrypickref
+   *
+   * @default true
    */
   cherryPickRef?: boolean;
   /**
@@ -82,21 +92,29 @@ export interface HttpsJsonSchemastoreOrgBackportrcJson {
   /**
    * What to do on merge conflicts in non-interactive mode
    * https://github.com/sorenlouv/backport/blob/main/docs/configuration.md#conflictresolution
+   *
+   * @default "abort"
    */
   conflictResolution?: 'abort' | 'commit' | 'theirs';
   /**
    * Copy labels from the source pull request to the target pull request: `true` for all, or regular expressions for the labels to copy
    * https://github.com/sorenlouv/backport/blob/main/docs/configuration.md#copysourceprlabels
+   *
+   * @default false
    */
   copySourcePRLabels?: boolean | string | string[];
   /**
    * Whether to copy reviewers from the source pull request to the target pull request
    * https://github.com/sorenlouv/backport/blob/main/docs/configuration.md#copysourceprreviewers
+   *
+   * @default false
    */
   copySourcePRReviewers?: boolean;
   /**
    * Whether to open the target pull request as a draft
    * https://github.com/sorenlouv/backport/blob/main/docs/configuration.md#draft
+   *
+   * @default false
    */
   draft?: boolean;
   /**
@@ -112,6 +130,8 @@ export interface HttpsJsonSchemastoreOrgBackportrcJson {
   /**
    * Whether to push the backport branch to the user's fork (`true`) or to the origin repository (`false`)
    * https://github.com/sorenlouv/backport/blob/main/docs/configuration.md#fork
+   *
+   * @default true
    */
   fork?: boolean;
   /**
@@ -127,6 +147,8 @@ export interface HttpsJsonSchemastoreOrgBackportrcJson {
   /**
    * Hostname for Git
    * https://github.com/sorenlouv/backport/blob/main/docs/configuration.md#githostname
+   *
+   * @default "github.com"
    */
   gitHostname?: string;
   /**
@@ -142,6 +164,8 @@ export interface HttpsJsonSchemastoreOrgBackportrcJson {
   /**
    * Whether to show interactive prompts
    * https://github.com/sorenlouv/backport/blob/main/docs/configuration.md#interactive
+   *
+   * @default true
    */
   interactive?: boolean;
   /**
@@ -157,21 +181,29 @@ export interface HttpsJsonSchemastoreOrgBackportrcJson {
   /**
    * Number of commits to choose from in the interactive prompt
    * https://github.com/sorenlouv/backport/blob/main/docs/configuration.md#maxcount
+   *
+   * @default 10
    */
   maxCount?: number;
   /**
    * Whether multiple target branches can be selected
    * https://github.com/sorenlouv/backport/blob/main/docs/configuration.md#multiplebranches
+   *
+   * @default true
    */
   multipleBranches?: boolean;
   /**
    * Whether multiple commits can be selected
    * https://github.com/sorenlouv/backport/blob/main/docs/configuration.md#multiplecommits
+   *
+   * @default false
    */
   multipleCommits?: boolean;
   /**
    * Whether to bypass the pre-commit and commit-msg hooks
    * https://github.com/sorenlouv/backport/blob/main/docs/configuration.md#noverify
+   *
+   * @default true
    */
   noVerify?: boolean;
   /**
@@ -197,16 +229,22 @@ export interface HttpsJsonSchemastoreOrgBackportrcJson {
   /**
    * Whether to comment on the source pull request when the backport is aborted
    * https://github.com/sorenlouv/backport/blob/main/docs/configuration.md#publishstatuscommentonabort--publishstatuscommentonfailure--publishstatuscommentonsuccess
+   *
+   * @default false
    */
   publishStatusCommentOnAbort?: boolean;
   /**
    * Whether to comment on the source pull request when the backport fails
    * https://github.com/sorenlouv/backport/blob/main/docs/configuration.md#publishstatuscommentonabort--publishstatuscommentonfailure--publishstatuscommentonsuccess
+   *
+   * @default false
    */
   publishStatusCommentOnFailure?: boolean;
   /**
    * Whether to comment on the source pull request when the backport succeeds
    * https://github.com/sorenlouv/backport/blob/main/docs/configuration.md#publishstatuscommentonabort--publishstatuscommentonfailure--publishstatuscommentonsuccess
+   *
+   * @default true
    */
   publishStatusCommentOnSuccess?: boolean;
   /**
@@ -222,6 +260,8 @@ export interface HttpsJsonSchemastoreOrgBackportrcJson {
   /**
    * Whether to set the current user as author of the backported commits
    * https://github.com/sorenlouv/backport/blob/main/docs/configuration.md#resetauthor
+   *
+   * @default false
    */
   resetAuthor?: boolean;
   /**
@@ -237,6 +277,8 @@ export interface HttpsJsonSchemastoreOrgBackportrcJson {
   /**
    * Whether to pass `--signoff` to `git cherry-pick`
    * https://github.com/sorenlouv/backport/blob/main/docs/configuration.md#signoff
+   *
+   * @default false
    */
   signoff?: boolean;
   /**
@@ -277,6 +319,8 @@ export interface HttpsJsonSchemastoreOrgBackportrcJson {
   /**
    * Whether to show more details about each commit in the interactive prompt
    * https://github.com/sorenlouv/backport/blob/main/docs/configuration.md#verbose
+   *
+   * @default false
    */
   verbose?: boolean;
   /**

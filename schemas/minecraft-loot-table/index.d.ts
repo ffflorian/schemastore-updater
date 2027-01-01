@@ -1,6 +1,6 @@
 /* eslint-disable */
 
-export type Type =
+export type MinecraftDataPackLootTableType =
   | 'minecraft:empty'
   | 'empty'
   | 'minecraft:entity'
@@ -26,23 +26,18 @@ export type Type =
   | 'minecraft:generic'
   | 'generic';
 /**
- * Namespaced ID of the function to apply.
- */
-export type Function = string;
-/**
- * Namespaced ID of condition.
- */
-export type Condition = string;
-/**
  * Determines conditions for this function to be applied. If multiple conditions are specified, all must pass.
  */
-export type Conditions = {
+export type MinecraftDataPackLootTableFunctionsConditions = {
   /**
    * A function.
    */
   [k: string]:
     | {
-        condition?: Condition;
+        /**
+         * Namespaced ID of condition.
+         */
+        condition?: string;
         [k: string]: unknown | undefined;
       }
     | undefined;
@@ -50,14 +45,34 @@ export type Conditions = {
 /**
  *  Applies functions to all item stacks produced by this table. Functions are applied in order, so for example looting_enchant must be after set_count to work correctly.
  */
-export type Functions = {
+export type MinecraftDataPackLootTableFunctions = {
   /**
    * A function.
    */
   [k: string]:
     | {
-        function?: Function;
-        conditions?: Conditions;
+        /**
+         * Namespaced ID of the function to apply.
+         */
+        function?: string;
+        conditions?: MinecraftDataPackLootTableFunctionsConditions;
+        [k: string]: unknown | undefined;
+      }
+    | undefined;
+}[];
+/**
+ * Determines conditions for this pool to be used. If multiple conditions are specified, all must pass.
+ */
+export type PoolsConditions = {
+  /**
+   * A condition.
+   */
+  [k: string]:
+    | {
+        /**
+         * Namespaced ID of condition.
+         */
+        condition?: string;
         [k: string]: unknown | undefined;
       }
     | undefined;
@@ -67,21 +82,27 @@ export type Functions = {
  *
  * Items: A condition.
  */
-export type Conditions2 = {
-  condition?: Condition;
+export type PoolsFunctionsConditions = {
+  /**
+   * Namespaced ID of condition.
+   */
+  condition?: string;
   [k: string]: unknown | undefined;
 }[];
 /**
  * Applies functions to all item stacks produced by this pool. Functions are applied in order, so for example looting_enchant must be after set_count to work correctly.
  */
-export type Functions1 = {
+export type PoolsFunctions = {
   /**
    * A function.
    */
   [k: string]:
     | {
-        function?: Function;
-        conditions?: Conditions2;
+        /**
+         * Namespaced ID of the function to apply.
+         */
+        function?: string;
+        conditions?: PoolsFunctionsConditions;
         [k: string]: unknown | undefined;
       }
     | undefined;
@@ -94,14 +115,12 @@ export type Rolls = (
   | {
       [k: string]: unknown | undefined;
     }
-) & {
-  type?: Type1;
-  [k: string]: unknown | undefined;
-};
+) &
+  (NumberProvider | number);
 /**
  * The number provider type.
  */
-export type Type1 = 'minecraft:constant' | 'minecraft:uniform' | 'minecraft:binomial' | 'minecraft:score';
+export type NumberProviderType = 'minecraft:constant' | 'minecraft:uniform' | 'minecraft:binomial' | 'minecraft:score';
 /**
  * Specifies the number of bonus rolls on the pool per point of luck. Rounded down after multiplying.
  */
@@ -110,14 +129,59 @@ export type BonusRolls = (
   | {
       [k: string]: unknown | undefined;
     }
-) & {
-  type?: Type1;
+) &
+  (NumberProvider | number);
+/**
+ * Determines conditions for this entry to be used. If multiple conditions are specified, all must pass.
+ */
+export type EntriesConditions = {
+  /**
+   * A condition.
+   */
+  [k: string]:
+    | {
+        /**
+         * Namespaced ID of condition.
+         */
+        condition?: string;
+        [k: string]: unknown | undefined;
+      }
+    | undefined;
+}[];
+/**
+ * Determines conditions for this function to be applied. If multiple conditions are specified, all must pass.
+ *
+ * Items: A condition.
+ */
+export type EntriesFunctionsConditions = {
+  /**
+   * Namespaced ID of condition.
+   */
+  condition?: string;
   [k: string]: unknown | undefined;
-};
+}[];
+/**
+ * Applies functions to the item stack or item stacks being produced. Functions are applied in order, so for example looting_enchant must be after set_count to work correctly.
+ */
+export type EntriesFunctions = {
+  /**
+   * A function.
+   */
+  [k: string]:
+    | {
+        /**
+         * Namespaced ID of the function to apply.
+         */
+        function?: string;
+        conditions?: EntriesFunctionsConditions;
+        [k: string]: unknown | undefined;
+      }
+    | undefined;
+}[];
 /**
  * Namespaced ID type of entry.
  */
-export type Type2 =
+export type EntriesType =
   | 'minecraft:item'
   | 'minecraft:tag'
   | 'minecraft:loot_table'
@@ -126,34 +190,29 @@ export type Type2 =
   | 'minecraft:sequence'
   | 'minecraft:dynamic'
   | 'minecraft:empty';
-export type Name = string;
-export type Children = unknown[];
-/**
- * For type 'tag', if set to true, it chooses one item of the tag, each with the same weight and quality. If false, it generates one of each of the items in the tag.
- */
-export type Expand = boolean;
-/**
- * Determines how often this entry is chosen out of all the entries in the pool. Entries with higher weights are used more often (chance is this entry's weight⁄total of all considered entries' weights).
- */
-export type Weight = number;
-/**
- * Modifies the entry's weight based on the killing/opening/fishing player's luck attribute. Formula is floor( weight + (quality * generic.luck)).
- */
-export type Quality = number;
 /**
  * A list of all things that can be produced by this pool. One entry is chosen per roll as a weighted random selection from all entries without failing conditions.
  *
  * Items: An entry.
  */
 export type Entries = {
-  conditions?: Conditions;
-  functions?: Functions1;
-  type?: Type2;
-  name?: Name;
-  children?: Children;
-  expand?: Expand;
-  weight?: Weight;
-  quality?: Quality;
+  conditions?: EntriesConditions;
+  functions?: EntriesFunctions;
+  type?: EntriesType;
+  name?: string;
+  children?: unknown[];
+  /**
+   * For type 'tag', if set to true, it chooses one item of the tag, each with the same weight and quality. If false, it generates one of each of the items in the tag.
+   */
+  expand?: boolean;
+  /**
+   * Determines how often this entry is chosen out of all the entries in the pool. Entries with higher weights are used more often (chance is this entry's weight⁄total of all considered entries' weights).
+   */
+  weight?: number;
+  /**
+   * Modifies the entry's weight based on the killing/opening/fishing player's luck attribute. Formula is floor( weight + (quality * generic.luck)).
+   */
+  quality?: number;
   [k: string]: unknown | undefined;
 }[];
 /**
@@ -162,8 +221,8 @@ export type Entries = {
  * Items: A pool.
  */
 export type Pools = {
-  conditions?: Conditions;
-  functions?: Functions1;
+  conditions?: PoolsConditions;
+  functions?: PoolsFunctions;
   rolls?: Rolls;
   bonus_rolls?: BonusRolls;
   entries?: Entries;
@@ -174,8 +233,12 @@ export type Pools = {
  * Configuration file defining a loot table for a data pack for Minecraft.
  */
 export interface MinecraftDataPackLootTable {
-  type?: Type;
-  functions?: Functions;
+  type?: MinecraftDataPackLootTableType;
+  functions?: MinecraftDataPackLootTableFunctions;
   pools?: Pools;
+  [k: string]: unknown | undefined;
+}
+export interface NumberProvider {
+  type?: NumberProviderType;
   [k: string]: unknown | undefined;
 }

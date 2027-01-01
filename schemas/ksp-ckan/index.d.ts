@@ -15,7 +15,7 @@ export type CKANJSONSchema = {
   /**
    * Unique identifier for this mod
    */
-  identifier: string;
+  identifier: Identifier;
   /**
    * Package type, defaults to package
    */
@@ -69,11 +69,11 @@ export type CKANJSONSchema = {
   /**
    * Machine readable license, or array of licenses
    */
-  license: License | License[];
+  license: Licenses;
   /**
    * Version of the mod
    */
-  version: string;
+  version: Version;
   /**
    * Optional release status
    */
@@ -81,15 +81,15 @@ export type CKANJSONSchema = {
   /**
    * Optional target game version
    */
-  ksp_version?: string;
+  ksp_version?: KspVersion;
   /**
    * Optional minimum game version
    */
-  ksp_version_min?: string;
+  ksp_version_min?: KspVersion;
   /**
    * Optional maximum game version
    */
-  ksp_version_max?: string;
+  ksp_version_max?: KspVersion;
   /**
    * Optional enforcement of strict version checks (defaults to false)
    */
@@ -102,10 +102,25 @@ export type CKANJSONSchema = {
    * A list of locale strings for which this mod includes localizations
    */
   localizations?: string[];
+  /**
+   * Optional list of dependencies
+   */
   depends?: Relationship;
+  /**
+   * Optional list of recommended mods
+   */
   recommends?: Relationship;
+  /**
+   * Optional list of recommended, but not essential mods
+   */
   suggests?: Relationship;
+  /**
+   * Optional list of supported mods
+   */
   supports?: Relationship;
+  /**
+   * Optional list of conflicting mods
+   */
   conflicts?: Relationship;
   /**
    * A list of virtual packages this mod provides
@@ -116,17 +131,17 @@ export type CKANJSONSchema = {
    */
   replaced_by?: {
     /**
-     * Unique identifier for this mod.
+     * Identifier of the mod
      */
-    name: string;
+    name: Identifier;
     /**
      * Optional version
      */
-    version?: string;
+    version?: Version;
     /**
      * Optional minimum version
      */
-    min_version?: string;
+    min_version?: Version;
     [k: string]: unknown | undefined;
   };
   /**
@@ -202,9 +217,106 @@ export type CKANJSONSchema = {
   /**
    * List of install directives
    */
-  install?: {
-    [k: string]: unknown | undefined;
-  }[];
+  install?: ((
+    | {
+        filter?: never;
+      }
+    | {
+        include_only?: never;
+      }
+  ) &
+    (
+      | {
+          filter?: never;
+        }
+      | {
+          include_only_regexp?: never;
+        }
+    ) &
+    (
+      | {
+          filter_regexp?: never;
+        }
+      | {
+          include_only?: never;
+        }
+    ) &
+    (
+      | {
+          filter_regexp?: never;
+        }
+      | {
+          include_only_regexp?: never;
+        }
+    ) &
+    (
+      | {
+          /**
+           * Path to file to install
+           */
+          file: string;
+          find?: never;
+          find_regexp?: never;
+        }
+      | {
+          /**
+           * A directory to find for installation
+           */
+          find: string;
+          file?: never;
+          find_regexp?: never;
+        }
+      | {
+          /**
+           * A regexp that matches the directory to install
+           */
+          find_regexp: string;
+          file?: never;
+          find?: never;
+        }
+    ) & {
+      /**
+       * Path to file to install
+       */
+      file?: string;
+      /**
+       * A directory to find for installation
+       */
+      find?: string;
+      /**
+       * A regexp that matches the directory to install
+       */
+      find_regexp?: string;
+      /**
+       * If true, find directives match files as well as directories
+       */
+      find_matches_files?: boolean;
+      /**
+       * Where file should be installed to
+       */
+      install_to: InstallTo;
+      /**
+       * The name to give the matching directory or file when installed
+       */
+      as?: string;
+      /**
+       * List of files and directories that should be filtered from the install
+       */
+      filter?: OneOrMoreStrings;
+      /**
+       * List of regexps that should filter files from this install
+       */
+      filter_regexp?: OneOrMoreStrings;
+      /**
+       * List of files and directories that should not be excluded from the install
+       */
+      include_only?: OneOrMoreStrings;
+      /**
+       * List of regexps that should include files in this install
+       */
+      include_only_regexp?: OneOrMoreStrings;
+      [k: string]: unknown | undefined;
+    })[];
   /**
    * Optional timestamp when the described version of the mod was released
    */
@@ -212,13 +324,25 @@ export type CKANJSONSchema = {
   [k: string]: unknown | undefined;
 } & (
   | {
-      [k: string]: unknown | undefined;
+      /**
+       * URL where mod can be downloaded by tools
+       */
+      download: string | string[];
     }
   | {
       kind: 'metapackage' | 'dlc';
+      download?: never;
       [k: string]: unknown | undefined;
     }
 );
+/**
+ * Unique identifier for this mod.
+ */
+export type Identifier = string;
+/**
+ * A license, or array of licenses
+ */
+export type Licenses = License | License[];
 /**
  * A license.
  */
@@ -316,26 +440,34 @@ export type License =
   | 'unrestricted'
   | 'unknown';
 /**
- * Optional list of dependencies
+ * A version string
+ */
+export type Version = string;
+/**
+ * A game version
+ */
+export type KspVersion = string;
+/**
+ * A relationship to a list of mods
  */
 export type Relationship = (
   | {
       /**
        * Identifier of the mod
        */
-      name: string;
+      name: Identifier;
       /**
        * Optional version
        */
-      version?: string;
+      version?: Version;
       /**
        * Optional minimum version
        */
-      min_version?: string;
+      min_version?: Version;
       /**
        * Optional maximum version
        */
-      max_version?: string;
+      max_version?: Version;
       /**
        * Optional help text shown when user has to choose among multiple modules
        */
@@ -347,6 +479,9 @@ export type Relationship = (
       [k: string]: unknown | undefined;
     }
   | {
+      /**
+       * List of modules that can satisfy this relationship
+       */
       any_of: Relationship;
       /**
        * Optional help text shown when user has to choose among multiple modules
@@ -356,6 +491,19 @@ export type Relationship = (
     }
 )[];
 /**
- * Unique identifier for this mod.
+ * Where file should be installed to. As of v1.2, GameData may take a path
  */
-export type Identifier = string;
+export type InstallTo =
+  /**
+   * Spec version 1 targets
+   */
+  | ('GameData' | 'Ships' | 'GameRoot' | 'Tutorial' | 'Scenarios')
+  | (string & {})
+  /**
+   * KSP2 default mods folder
+   */
+  | 'GameData/Mods';
+/**
+ * One or more strings
+ */
+export type OneOrMoreStrings = string | string[];

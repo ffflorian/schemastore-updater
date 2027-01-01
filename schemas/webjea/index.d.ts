@@ -10,6 +10,8 @@ export interface WebJEAConfiguration {
   $schema?: string;
   /**
    * The page title displayed in WebJEA.
+   *
+   * @default "WebJEA"
    */
   Title?: string;
   /**
@@ -18,14 +20,20 @@ export interface WebJEAConfiguration {
   BasePath?: string | null;
   /**
    * Log form inputs to the audit log. Can be overridden per command.
+   *
+   * @default true
    */
   LogParameters?: boolean;
   /**
    * Global access groups or users. Members have access to all commands. With Windows authentication, use domain\group. With Entra ID, use a group or user object ID (GUID), a UPN, an app role value, or a group display name when ResolveGroupNamesViaGraph is enabled. '*' is not honored here in production.
+   *
+   * @default []
    */
   PermittedGroups?: string | string[];
   /**
    * Send anonymized usage data.
+   *
+   * @default true
    */
   SendTelemetry?: boolean;
   /**
@@ -34,19 +42,25 @@ export interface WebJEAConfiguration {
   DashboardHtml?: string | null;
   /**
    * Default language for HTML output, used by screen readers and assistive technologies.
+   *
+   * @default "en-US"
    */
   HtmlLanguage?: string;
   /**
    * Whether members of the global PermittedGroups can see verbose output. Applies to global users only; other users never see verbose output. There is no per-command override.
+   *
+   * @default true
    */
   ShowVerbose?: boolean;
   /**
-   * @deprecated
    * DEPRECATED as of v2026.5.2.1922. The ID of the command to display by default.
+   * @deprecated
    */
   DefaultCommandId?: string;
   /**
    * Default rendering mode for command output. Can be overridden per command. 'Markdown' and 'Link' require WebJEA v2100 or later.
+   *
+   * @default "Legacy"
    */
   RenderMode?: 'Legacy' | 'Markdown' | 'Link';
   /**
@@ -68,8 +82,8 @@ export interface Command {
    */
   DisplayName?: string | null;
   /**
-   * @deprecated
    * DEPRECATED. Valid only up to WebJEA v2026.4.x. Description text for the command.
+   * @deprecated
    */
   Description?: string | null;
   /**
@@ -90,11 +104,13 @@ export interface Command {
   LogParameters?: boolean | null;
   /**
    * Groups or users with access to this command. Use '*' for all authenticated users. With Windows authentication, use domain\group. With Entra ID, use a group or user object ID (GUID), a UPN, an app role value, or a group display name when ResolveGroupNamesViaGraph is enabled. When omitted, only members of the global PermittedGroups can see the command.
+   *
+   * @default []
    */
   PermittedGroups?: string | string[];
   /**
    * Rendering mode for output of this command. When null or omitted, the config-level RenderMode applies, which defaults to 'Legacy'. 'Markdown' and 'Link' require WebJEA v2100 or later.
    */
-  RenderMode?: ('Legacy' | 'Markdown' | 'Link') | null;
+  RenderMode?: 'Legacy' | 'Markdown' | 'Link' | null;
   [k: string]: unknown | undefined;
 }

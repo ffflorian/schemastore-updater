@@ -16,7 +16,8 @@ export type Execution = {
   };
   [k: string]: unknown | undefined;
 }[];
-export type ReportingModules = ('final-stats' | 'console' | 'blazemeter' | 'junit-xml' | 'influxdb-reporter') | string;
+export type ReportingModules =
+  'final-stats' | 'console' | 'blazemeter' | 'junit-xml' | 'influxdb-reporter' | (string & {});
 export type Reporting = (
   | {
       module: ReportingModules;
@@ -54,8 +55,11 @@ export type Executor =
   | 'wdio';
 export type IncludedConfigs = string[];
 
-export interface HttpsJsonSchemastoreOrgTaurusJson {
+export interface Taurus {
   execution?: Execution;
+  /**
+   * @default ["final-stats","console"]
+   */
   reporting?: Reporting;
   services?: Services;
   modules?: Modules;

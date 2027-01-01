@@ -1,24 +1,66 @@
 /* eslint-disable */
 
-export type ListOfCallbacksToProvideRoutes = string[];
-export type RoutePath = string;
-export type AControllerToExecuteWhenTheRouteIsMatched = string;
-export type MethodOfTheIncomingRequestToMatchTheRoute = ('GET' | 'POST' | 'PATCH' | 'PUT' | 'DELETE')[];
+export type MethodOfTheIncomingRequestToMatchTheRoute = Method | Method[];
+export type Method = 'GET' | 'HEAD' | 'POST' | 'PATCH' | 'PUT' | 'DELETE' | 'OPTIONS';
+export type WhetherThePageCacheSkipsTheRoute = boolean | 'TRUE';
 
 export interface JSONSchemaForDrupalRoutingFile {
-  route_callbacks?: ListOfCallbacksToProvideRoutes;
+  /**
+   * List of callbacks to provide routes
+   */
+  route_callbacks?: string[];
   [k: string]:
     | {
-        path?: RoutePath;
+        /**
+         * Route path
+         */
+        path?: string;
+        /**
+         * Name of the route that this route is an alias of
+         *
+         * Requires Drupal 11.2.
+         */
+        alias?: string;
+        deprecated?: DeprecationNoticeForAnAlias;
         defaults?: DefaultRouteParameters;
         requirements?: ListOfRequirementsThatMakesASpecificRouteOnlyMatchUnderSpecificConditions;
         methods?: MethodOfTheIncomingRequestToMatchTheRoute;
+        /**
+         * Scheme to use in the URLs that are generated for the route
+         */
+        schemes?: string | string[];
+        /**
+         * Host pattern of the incoming request to match the route
+         */
+        host?: string;
         options?: AdditionalRouteOptions;
       }
+    | string[]
     | undefined;
 }
+/**
+ * Requires Drupal 11.2.
+ */
+export interface DeprecationNoticeForAnAlias {
+  /**
+   * The package that deprecates the route
+   */
+  package: string;
+  /**
+   * The version of the package that deprecates the route
+   */
+  version: string;
+  /**
+   * The deprecation message, which has to contain %alias_id%
+   */
+  message?: string;
+  [k: string]: unknown | undefined;
+}
 export interface DefaultRouteParameters {
-  _controller?: AControllerToExecuteWhenTheRouteIsMatched;
+  /**
+   * A controller to execute when the route is matched
+   */
+  _controller?: string;
   _form?: string;
   _title?: string;
   _title_callback?: string;
@@ -43,7 +85,7 @@ export interface ListOfRequirementsThatMakesASpecificRouteOnlyMatchUnderSpecific
   [k: string]: unknown | undefined;
 }
 export interface AdditionalRouteOptions {
-  no_cache?: boolean;
+  no_cache?: WhetherThePageCacheSkipsTheRoute;
   _admin_route?: boolean;
   _no_path?: boolean;
   _maintenance_access?: boolean;

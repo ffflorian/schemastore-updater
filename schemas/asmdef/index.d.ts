@@ -5,35 +5,17 @@
  */
 export type UnityAssemblyDefinition = (
   | {
-      /**
-       * @minItems 1
-       */
       includePlatforms?: [unknown, ...unknown[]];
-      /**
-       * @maxItems 0
-       */
       excludePlatforms?: [];
       [k: string]: unknown | undefined;
     }
   | {
-      /**
-       * @maxItems 0
-       */
       includePlatforms?: [];
-      /**
-       * @minItems 1
-       */
       excludePlatforms?: [unknown, ...unknown[]];
       [k: string]: unknown | undefined;
     }
   | {
-      /**
-       * @maxItems 0
-       */
       includePlatforms?: [];
-      /**
-       * @maxItems 0
-       */
       excludePlatforms?: [];
       [k: string]: unknown | undefined;
     }
@@ -50,22 +32,36 @@ export type UnityAssemblyDefinition = (
    * A list of assembly names or assembly asset GUIDs to reference
    */
   references?: string[];
+  /**
+   * Platforms to target
+   */
   includePlatforms?: PlatformValues;
+  /**
+   * Platforms that are explicitly not targeted
+   */
   excludePlatforms?: PlatformValues;
   /**
    * Allow unsafe code
+   *
+   * @default false
    */
   allowUnsafeCode?: boolean;
   /**
    * When true, this assembly definition is automatically referenced by predefined assemblies (Assembly-CSharp, Assembly-CSharp-firstpass, etc.)
+   *
+   * @default true
    */
   autoReferenced?: boolean;
   /**
    * When true, no references to UnityEngine or UnityEditor will be added to this assembly project
+   *
+   * @default false
    */
   noEngineReferences?: boolean;
   /**
    * When true, any references to precompiled assembly assets are manually chosen. When false, all precompiled assembly assets are automatically referenced
+   *
+   * @default false
    */
   overrideReferences?: boolean;
   /**
@@ -100,9 +96,6 @@ export type UnityAssemblyDefinition = (
   }[];
   [k: string]: unknown | undefined;
 };
-/**
- * Platforms to target
- */
 export type PlatformValues = (
   | 'Android'
   | 'Editor'

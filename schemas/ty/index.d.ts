@@ -4,7 +4,16 @@ export type String = string;
 /**
  * Controls return type inference for functions without explicit return annotations.
  */
-export type ReturnTypeInference = 'never' | 'always';
+export type ReturnTypeInference =
+  /**
+   * Do not infer return types from function bodies. Unannotated functions
+   * will have an inferred return type of `Unknown`.
+   */
+  | 'never'
+  /**
+   * Infer return types for unannotated functions and methods.
+   */
+  | 'always';
 /**
  * A possibly relative path in a configuration file.
  *
@@ -25,11 +34,64 @@ export type SystemPathBuf = string;
  * The target platform to assume when resolving types.
  *
  */
-export type PythonPlatform = string | 'all' | 'darwin' | 'linux' | 'win32';
+export type PythonPlatform =
+  | (string & {})
+  /**
+   * Do not make any assumptions about the target platform.
+   */
+  | 'all'
+  /**
+   * Darwin
+   */
+  | 'darwin'
+  /**
+   * Linux
+   */
+  | 'linux'
+  /**
+   * Windows
+   */
+  | 'win32';
 /**
  * A Python version explicitly supported by ty configuration and CLI parsing.
  */
-export type SupportedPythonVersion = '3.7' | '3.8' | '3.9' | '3.10' | '3.11' | '3.12' | '3.13' | '3.14' | '3.15';
+export type SupportedPythonVersion =
+  /**
+   * Python 3.7
+   */
+  | '3.7'
+  /**
+   * Python 3.8
+   */
+  | '3.8'
+  /**
+   * Python 3.9
+   */
+  | '3.9'
+  /**
+   * Python 3.10
+   */
+  | '3.10'
+  /**
+   * Python 3.11
+   */
+  | '3.11'
+  /**
+   * Python 3.12
+   */
+  | '3.12'
+  /**
+   * Python 3.13
+   */
+  | '3.13'
+  /**
+   * Python 3.14
+   */
+  | '3.14'
+  /**
+   * Python 3.15
+   */
+  | '3.15';
 export type ArrayOfString = String[];
 /**
  * ## What it does
@@ -254,40 +316,6 @@ export type SetTheDefaultSeverityLevelForAllRules = Level;
  * ```
  */
 export type DetectsProtocolClassesWithAmbiguousInterfaces = Level;
-/**
- * ## What it does
- *
- * Checks for `assert_type()` calls where the actual type is an unspellable subtype of the asserted
- * type.
- *
- * ## Why is this bad?
- *
- * `assert_type()` is intended to ensure that the inferred type of a value is exactly the same as the
- * asserted type. But in some situations, ty has nonstandard extensions to the type system that allow
- * it to infer more precise types than can be expressed in user annotations. ty emits a different error
- * code to `type-assertion-failure` in these situations so that users can easily differentiate between
- * the two cases.
- *
- * ## Example
- *
- * ```toml
- * [environment]
- * python-version = "3.11"
- * ```
- *
- * ```python
- * from typing import assert_type
- *
- *
- * def _(x: int):
- *     assert_type(x, int)  # fine
- *     if x:
- *         # the actual type is `int & ~AlwaysFalsy`,
- *         # which excludes types like `Literal[0]`
- *         # error: [assert-type-unspellable-subtype]
- *         assert_type(x, int)
- * ```
- */
 export type DetectsFailedTypeAssertions = Level;
 /**
  * ## What it does
@@ -7397,13 +7425,71 @@ export type DetectsASliceStepSizeOfZero = Level;
  * ```
  */
 export type OverridesOptions = OverrideOptions[];
-export type ProjectManager = 'none' | 'uv';
-export type ScriptProjectManager = 'none' | 'uv';
+export type ProjectManager =
+  /**
+   * Discover the project and Python environment without a project manager.
+   */
+  | 'none'
+  /**
+   * Discover the workspace, environment, and dependency metadata with uv.
+   */
+  | 'uv';
+export type ScriptProjectManager =
+  /**
+   * Use the configured or discovered Python environment. Install the script's dependencies there.
+   */
+  | 'none'
+  /**
+   * Use uv to synchronize a dedicated environment with the script's inline dependencies.
+   */
+  | 'uv';
 export type Boolean = boolean;
 /**
  * The diagnostic output format.
  */
-export type OutputFormat = 'full' | 'concise' | 'gitlab' | 'github' | 'junit' | 'sarif';
+export type OutputFormat =
+  /**
+   * The default full mode will print "pretty" diagnostics.
+   *
+   * That is, color will be used when printing to a `tty`.
+   * Moreover, diagnostic messages may include additional
+   * context and annotations on the input to help understand
+   * the message.
+   */
+  | 'full'
+  /**
+   * Print diagnostics in a concise mode.
+   *
+   * This will guarantee that each diagnostic is printed on
+   * a single line. Only the most important or primary aspects
+   * of the diagnostic are included. Contextual information is
+   * dropped.
+   *
+   * This may use color when printing to a `tty`.
+   */
+  | 'concise'
+  /**
+   * Print diagnostics in the JSON format expected by GitLab [Code Quality] reports.
+   *
+   * [Code Quality]: https://docs.gitlab.com/ci/testing/code_quality/#code-quality-report-format
+   */
+  | 'gitlab'
+  /**
+   * Print diagnostics in the format used by [GitHub Actions] workflow error annotations.
+   *
+   * [GitHub Actions]: https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-commands#setting-an-error-message
+   */
+  | 'github'
+  /**
+   * Print diagnostics as a JUnit-style XML report.
+   */
+  | 'junit'
+  /**
+   * Print diagnostics as a [SARIF] report.
+   *
+   * [SARIF]: https://docs.oasis-open.org/sarif/sarif/v2.1.0/sarif-v2.1.0.html
+   */
+  | 'sarif';
 
 export interface Options {
   analysis?: AnalysisOptions | null;
@@ -7755,170 +7841,721 @@ export interface OverrideOptions {
   rules?: Rules | null;
 }
 export interface Rules {
+  /**
+   * @default "error"
+   */
   'abstract-and-final-method'?: DetectsMethodsThatAreBothAbstractAndFinal;
+  /**
+   * @default "error"
+   */
   'abstract-class-instantiation'?: DetectsDirectInstantiationOfAbstractClassesAndProtocols;
+  /**
+   * @default "error"
+   */
   'abstract-method-call'?: DetectsCallsToAbstractMethodsWithTrivialBodiesOnClassObjects;
+  /**
+   * @default "error"
+   */
   'abstract-method-in-final-class'?: DetectsFinalClassesWithUnimplementedAbstractMethods;
   all?: SetTheDefaultSeverityLevelForAllRules;
+  /**
+   * @default "warn"
+   */
   'ambiguous-protocol-member'?: DetectsProtocolClassesWithAmbiguousInterfaces;
+  /**
+   * ## What it does
+   *
+   * Checks for `assert_type()` calls where the actual type is an unspellable subtype of the asserted
+   * type.
+   *
+   * ## Why is this bad?
+   *
+   * `assert_type()` is intended to ensure that the inferred type of a value is exactly the same as the
+   * asserted type. But in some situations, ty has nonstandard extensions to the type system that allow
+   * it to infer more precise types than can be expressed in user annotations. ty emits a different error
+   * code to `type-assertion-failure` in these situations so that users can easily differentiate between
+   * the two cases.
+   *
+   * ## Example
+   *
+   * ```toml
+   * [environment]
+   * python-version = "3.11"
+   * ```
+   *
+   * ```python
+   * from typing import assert_type
+   *
+   *
+   * def _(x: int):
+   *     assert_type(x, int)  # fine
+   *     if x:
+   *         # the actual type is `int & ~AlwaysFalsy`,
+   *         # which excludes types like `Literal[0]`
+   *         # error: [assert-type-unspellable-subtype]
+   *         assert_type(x, int)
+   * ```
+   *
+   * @default "error"
+   */
   'assert-type-unspellable-subtype'?: DetectsFailedTypeAssertions;
+  /**
+   * @default "ignore"
+   */
   'blanket-ignore-comment'?: DetectsBlanketTyIgnoreComments;
+  /**
+   * @default "error"
+   */
   'call-to-function-with-unknown-signature'?: DetectsCallsToTheTopCallableType;
+  /**
+   * @default "error"
+   */
   'conflicting-declarations'?: DetectsConflictingDeclarations;
+  /**
+   * @default "error"
+   */
   'conflicting-metaclass'?: DetectsConflictingMetaclasses;
+  /**
+   * @default "error"
+   */
   'cyclic-class-definition'?: DetectsCyclicClassDefinitions;
+  /**
+   * @default "error"
+   */
   'cyclic-type-alias-definition'?: DetectsCyclicTypeAliasDefinitions;
+  /**
+   * @default "warn"
+   */
   deprecated?: DetectsUsesOfDeprecatedItems;
+  /**
+   * @default "ignore"
+   */
   'disjoint-cast'?: DetectsCastCallsBetweenDisjointTypes;
+  /**
+   * @default "error"
+   */
   'disjoint-type-is-narrowing'?: DetectsIncompatibleTypeIsNarrowingsToDisjointTypes;
+  /**
+   * @default "ignore"
+   */
   'division-by-zero'?: DetectsDivisionByZero;
+  /**
+   * @default "error"
+   */
   'duplicate-base'?: DetectsClassDefinitionsWithDuplicateBases;
+  /**
+   * @default "error"
+   */
   'duplicate-kw-only'?: DetectsDataclassDefinitionsWithMoreThanOneUsageOfKW_ONLY;
+  /**
+   * @default "ignore"
+   */
   'dynamic-function-decorator-return'?: DetectsDecoratorsThatReplaceAFunctionWithADynamicTypeSuchAsAny;
+  /**
+   * @default "error"
+   */
   'escape-character-in-forward-annotation'?: DetectsForwardTypeAnnotationsWithEscapeCharacters;
+  /**
+   * @default "warn"
+   */
   'experimental-syntax'?: DetectsExperimentalSyntax;
+  /**
+   * @default "error"
+   */
   'final-on-non-method'?: DetectsFinalAppliedToNonMethodFunctions;
+  /**
+   * @default "error"
+   */
   'final-without-value'?: DetectsFinalDeclarationsWithoutAValue;
+  /**
+   * @default "error"
+   */
   'implicit-string-concatenation-in-annotation'?: DetectsTypeExpressionsWrittenAsMultipleAdjacentStringLiterals;
+  /**
+   * @default "error"
+   */
   'import-not-found'?: DetectsImportsOfUnresolvedModules;
+  /**
+   * @default "error"
+   */
   'incompatible-attribute-override'?: DetectsAttributeOverridesThatViolateInheritedTypeOrAccessRequirements;
+  /**
+   * @default "error"
+   */
   'incompatible-method-override'?: DetectsMethodDefinitionsThatViolateTheLiskovSubstitutionPrinciple;
+  /**
+   * @default "error"
+   */
   'incompatible-mutable-override'?: DetectsOverridesThatNarrowWritableAttributeTypes;
+  /**
+   * @default "error"
+   */
   'incompatible-property-override'?: DetectsIncompatibleOverridesInvolvingProperties;
+  /**
+   * @default "error"
+   */
   'inconsistent-mro'?: DetectsClassDefinitionsWithAnInconsistentMRO;
+  /**
+   * @default "error"
+   */
   'inconsistent-overload-decorator'?: DetectsInconsistentUseOfStaticmethodOrClassmethodOnOverloadedMethods;
+  /**
+   * @default "error"
+   */
   'inconsistent-overload-implementation'?: DetectsImplementationsThatAreInconsistentWithTheirOverloads;
+  /**
+   * @default "error"
+   */
   'index-out-of-bounds'?: DetectsIndexOutOfBoundsErrors;
+  /**
+   * @default "warn"
+   */
   'ineffective-final'?: DetectsCallsToFinalThatTypeCheckersCannotInterpret;
+  /**
+   * @default "error"
+   */
   'instance-layout-conflict'?: DetectsClassDefinitionsThatRaiseTypeErrorDueToInstanceLayoutConflict;
+  /**
+   * @default "error"
+   */
   'invalid-argument-type'?: DetectsCallArgumentsWhoseTypeIsNotAssignableToTheCorrespondingTypedParameter;
+  /**
+   * @default "error"
+   */
   'invalid-assignment'?: DetectsInvalidAssignments;
+  /**
+   * @default "error"
+   */
   'invalid-attribute-access'?: InvalidAttributeAccess;
+  /**
+   * @default "error"
+   */
   'invalid-await'?: DetectsAwaitingOnTypesThatDonTSupportIt;
+  /**
+   * @default "error"
+   */
   'invalid-base'?: DetectsClassBasesThatWillCauseTheClassDefinitionToRaiseAnExceptionAtRuntime;
+  /**
+   * @default "error"
+   */
   'invalid-context-manager'?: DetectsExpressionsUsedInWithStatementsThatDonTImplementTheContextManagerProtocol;
+  /**
+   * @default "error"
+   */
   'invalid-dataclass'?: DetectsInvalidDataclassApplications;
+  /**
+   * @default "error"
+   */
   'invalid-dataclass-field-order'?: DetectsDataclassDefinitionsWithRequiredFieldsAfterFieldsWithDefaultValues;
+  /**
+   * @default "error"
+   */
   'invalid-dataclass-override'?: DetectsDataclassesWithFrozenTrueThatHaveACustom_Setattr__Or_Delattr__Implementation;
+  /**
+   * @default "error"
+   */
   'invalid-dataclass-post-init'?: DetectsIncompatibleDataclass_PostInit__Signatures;
+  /**
+   * @default "error"
+   */
   'invalid-declaration'?: DetectsInvalidDeclarations;
+  /**
+   * @default "warn"
+   */
   'invalid-enum-member-annotation'?: DetectsTypeAnnotationsOnEnumMembers;
+  /**
+   * @default "error"
+   */
   'invalid-exception-caught'?: DetectsExceptionHandlersThatCatchClassesThatDoNotInheritFromBaseException;
+  /**
+   * @default "error"
+   */
   'invalid-explicit-override'?: DetectsMethodsThatAreDecoratedWithOverrideButDoNotOverrideAnyMethodInASuperclass;
+  /**
+   * @default "error"
+   */
   'invalid-explicit-return'?: DetectsReturnStatementsWhoseValueIsIncompatibleWithTheExpectedReturnType;
+  /**
+   * @default "error"
+   */
   'invalid-frozen-dataclass-subclass'?: DetectsDataclassesWithInvalidFrozenNonFrozenSubclassing;
+  /**
+   * @default "error"
+   */
   'invalid-generator-return-type'?: DetectsGeneratorFunctionsWithIncompatibleReturnAnnotations;
+  /**
+   * @default "error"
+   */
   'invalid-generic-class'?: DetectsInvalidGenericClasses;
+  /**
+   * @default "error"
+   */
   'invalid-generic-enum'?: DetectsGenericEnumClasses;
+  /**
+   * @default "warn"
+   */
   'invalid-ignore-comment'?: DetectsIgnoreCommentsThatUseInvalidSyntax;
+  /**
+   * @default "error"
+   */
   'invalid-implicit-return'?: DetectsNonemptyFunctionsThatCanImplicitlyReturnAnIncompatibleNone;
+  /**
+   * @default "error"
+   */
   'invalid-implicit-return-in-function-with-stub-body'?: DetectsFunctionsWithStubLikeBodiesWhoseReturnTypeExcludesNone;
+  /**
+   * @default "error"
+   */
   'invalid-init-type-variable'?: DetectsTypeVariablesFromOuterScopesIn_Init__ReceiverAnnotations;
+  /**
+   * @default "ignore"
+   */
   'invalid-legacy-positional-parameter'?: DetectsIncorrectUsageOfTheLegacyConventionForSpecifyingPositionalOnlyParameters;
+  /**
+   * @default "error"
+   */
   'invalid-legacy-type-variable'?: DetectsInvalidLegacyTypeVariables;
+  /**
+   * @default "error"
+   */
   'invalid-match-pattern'?: DetectInvalidMatchPatterns;
+  /**
+   * @default "error"
+   */
   'invalid-metaclass'?: DetectsInvalidMetaclassArguments;
+  /**
+   * @default "error"
+   */
   'invalid-module-getattr-call'?: DetectsImportsThatFailWhileCallingModuleLevel_Getattr__;
+  /**
+   * @default "error"
+   */
   'invalid-named-tuple'?: DetectsInvalidNamedTupleClassDefinitions;
+  /**
+   * @default "warn"
+   */
   'invalid-named-tuple-override'?: DetectsSubclassMembersThatOverrideInheritedNamedTupleFields;
+  /**
+   * @default "error"
+   */
   'invalid-newtype'?: DetectsInvalidNewTypeDefinitions;
+  /**
+   * @default "error"
+   */
   'invalid-parameter-default'?: DetectsDefaultValuesThatCanTBeAssignedToTheParameterSAnnotatedType;
+  /**
+   * @default "error"
+   */
   'invalid-paramspec'?: DetectsInvalidParamSpecUsage;
+  /**
+   * @default "error"
+   */
   'invalid-protocol'?: DetectsInvalidProtocolClassDefinitions;
+  /**
+   * @default "error"
+   */
   'invalid-raise'?: DetectsRaiseStatementsThatRaiseInvalidExceptionsOrUseInvalidCauses;
+  /**
+   * @default "error"
+   */
   'invalid-super-argument'?: DetectsInvalidArgumentsForSuper;
+  /**
+   * @default "error"
+   */
   'invalid-syntax-in-forward-annotation'?: DetectsInvalidSyntaxInForwardAnnotations;
+  /**
+   * @default "error"
+   */
   'invalid-total-ordering'?: DetectsTotalOrderingClassesWithoutAnOrderingMethod;
+  /**
+   * @default "error"
+   */
   'invalid-type-alias-type'?: DetectsInvalidTypeAliasTypeDefinitions;
+  /**
+   * @default "error"
+   */
   'invalid-type-arguments'?: DetectsInvalidTypeArgumentsInGenericSpecialization;
+  /**
+   * @default "error"
+   */
   'invalid-type-checking-constant'?: DetectsInvalidTYPE_CHECKINGConstantAssignments;
+  /**
+   * @default "error"
+   */
   'invalid-type-form'?: DetectsInvalidTypeForms;
+  /**
+   * @default "error"
+   */
   'invalid-type-guard-definition'?: DetectsTypeGuardFunctionsWithoutAPositionalParameterToNarrow;
+  /**
+   * @default "error"
+   */
   'invalid-type-variable-bound'?: DetectsInvalidTypeVariableBounds;
+  /**
+   * @default "error"
+   */
   'invalid-type-variable-constraints'?: DetectsInvalidTypeVariableConstraints;
+  /**
+   * @default "error"
+   */
   'invalid-type-variable-default'?: DetectsInvalidTypeVariableDefaults;
+  /**
+   * @default "error"
+   */
   'invalid-typed-dict-field'?: DetectsInvalidTypedDictFieldDeclarations;
+  /**
+   * @default "error"
+   */
   'invalid-typed-dict-header'?: DetectsInvalidStatementsInTypedDictClassHeaders;
+  /**
+   * @default "error"
+   */
   'invalid-typed-dict-key'?: DetectsInvalidKeysWhenAccessingTypedDictItems;
+  /**
+   * @default "error"
+   */
   'invalid-typed-dict-statement'?: DetectsInvalidStatementsInTypedDictClassBodies;
+  /**
+   * @default "error"
+   */
   'invalid-yield'?: DetectsYieldExpressionsWhereTheYieldOrSendTypeIsIncompatibleWithTheAnnotatedReturnType;
+  /**
+   * @default "error"
+   */
   'isinstance-against-protocol'?: ReportsInvalidRuntimeChecksAgainstProtocolClasses;
+  /**
+   * @default "error"
+   */
   'isinstance-against-typed-dict'?: ReportsRuntimeChecksAgainstTypedDictClasses;
+  /**
+   * @default "error"
+   */
   'lost-keyword-for-regular-parameter'?: DetectsMethodOverridesThatDropAPositionalParameterSKeywordName;
+  /**
+   * @default "ignore"
+   */
   'mismatched-enum-name'?: DetectsMismatchedNamesInEnumClasses;
+  /**
+   * @default "ignore"
+   */
   'mismatched-namedtuple-name'?: DetectsMismatchedNamesInNamedTuples;
+  /**
+   * @default "warn"
+   */
   'mismatched-newtype-name'?: DetectsMismatchedNamesInNewTypeDefinitions;
+  /**
+   * @default "warn"
+   */
   'mismatched-paramspec-name'?: DetectsMismatchedNamesInParamSpecDefinitions;
+  /**
+   * @default "ignore"
+   */
   'mismatched-sentinel-name'?: DetectsSentinelDefinitionsWhoseDeclaredNameDoesNotMatchTheAssignedVariable;
+  /**
+   * @default "warn"
+   */
   'mismatched-type-alias-name'?: DetectsMismatchedNamesInTypeAliasTypeDefinitions;
+  /**
+   * @default "warn"
+   */
   'mismatched-typeddict-name'?: DetectsMismatchedNamesInTypedDictionaries;
+  /**
+   * @default "warn"
+   */
   'mismatched-typevar-name'?: DetectsMismatchedNamesInTypeVarDefinitions;
+  /**
+   * @default "warn"
+   */
   'mismatched-typevartuple-name'?: DetectsMismatchedNamesInTypeVarTupleDefinitions;
+  /**
+   * @default "error"
+   */
   'misplaced-overload-decorator'?: DetectsMisplacedFinalOrOverrideDecoratorsOnOverloadedMethods;
+  /**
+   * @default "error"
+   */
   'missing-argument'?: DetectsMissingRequiredArgumentsInACall;
+  /**
+   * @default "error"
+   */
   'missing-attribute'?: DetectsReferencesToMissingAttributes;
+  /**
+   * @default "ignore"
+   */
   'missing-direct-dependency'?: DetectsImportsOfDependenciesThatAreNotDeclaredDirectly;
+  /**
+   * @default "error"
+   */
   'missing-module-member'?: DetectsImportsOfMissingNamesFromResolvedModules;
+  /**
+   * @default "error"
+   */
   'missing-overload-implementation'?: DetectsOverloadedFunctionsMissingARequiredImplementation;
+  /**
+   * @default "ignore"
+   */
   'missing-override-decorator'?: DetectsMethodsThatOverrideASuperclassMemberWithoutAnOverrideAnnotation;
+  /**
+   * @default "error"
+   */
   'missing-slot'?: DetectsAssignmentsToDeclaredAttributesWithoutInstanceStorage;
+  /**
+   * @default "ignore"
+   */
   'missing-type-argument'?: DetectsCasesWhereOmittingATypeArgumentCausesTyToImplicitlySpecializeAGenericTypeWithUnknown;
+  /**
+   * @default "error"
+   */
   'missing-typed-dict-key'?: DetectsMissingRequiredKeysWhenConstructingTypedDictInstances;
+  /**
+   * @default "error"
+   */
   'missing-union-attribute'?: DetectsAttributeAccessesWhereSomeUnionMembersLackTheAttribute;
+  /**
+   * @default "error"
+   */
   'no-matching-overload'?: DetectsCallsThatDoNotMatchAnyOverload;
+  /**
+   * @default "error"
+   */
   'non-callable-init-subclass'?: DetectsClassDefinitionsThatWillFailDueToNonCallable_InitSubclass__;
+  /**
+   * @default "ignore"
+   */
   'non-exhaustive-match'?: DetectsMatchStatementsThatDoNotCoverAllPossibleValues;
+  /**
+   * @default "error"
+   */
   'non-literal-typed-dict-key'?: DetectsNonLiteralStringKeysInTypedDictSubscripts;
+  /**
+   * @default "error"
+   */
   'not-callable'?: DetectsCallsToNonCallableObjects;
+  /**
+   * @default "error"
+   */
   'not-iterable'?: DetectsIterationOverAnObjectThatIsNotIterable;
+  /**
+   * @default "error"
+   */
   'not-subscriptable'?: DetectsSubscriptingObjectsThatDoNotSupportSubscripting;
+  /**
+   * @default "error"
+   */
   'override-of-final-method'?: DetectsOverridesOfFinalMethods;
+  /**
+   * @default "error"
+   */
   'override-of-final-variable'?: DetectsOverridesOfFinalClassVariables;
+  /**
+   * @default "error"
+   */
   'parameter-already-assigned'?: DetectsMultipleArgumentsForTheSameParameter;
+  /**
+   * @default "error"
+   */
   'positional-only-parameter-as-kwarg'?: DetectsPositionalOnlyParametersPassedAsKeywordArguments;
+  /**
+   * @default "ignore"
+   */
   'possibly-missing-attribute'?: DetectsReferencesToPossiblyMissingAttributes;
+  /**
+   * @default "warn"
+   */
   'possibly-missing-implicit-call'?: DetectsImplicitCallsToPossiblyMissingMethods;
+  /**
+   * @default "ignore"
+   */
   'possibly-missing-import'?: DetectsPossiblyMissingImports;
+  /**
+   * @default "warn"
+   */
   'possibly-missing-submodule'?: DetectsAccessesOfSubmodulesThatMayNotBeAvailableAsAttributesOnTheirParentModule;
+  /**
+   * @default "ignore"
+   */
   'possibly-unresolved-reference'?: DetectsReferencesToPossiblyUndefinedNames;
+  /**
+   * @default "warn"
+   */
   'pydantic-discarded-extra-argument'?: DetectsExtraConstructorArgumentsThatPydanticSilentlyDiscards;
+  /**
+   * @default "error"
+   */
   'raw-string-type-annotation'?: DetectsRawStringsInTypeAnnotationPositions;
+  /**
+   * @default "warn"
+   */
   'redundant-cast'?: DetectsRedundantCastCalls;
+  /**
+   * @default "warn"
+   */
   'redundant-condition'?: DetectsConditionsThatAreAlwaysTruthyOrAlwaysFalsey;
+  /**
+   * @default "ignore"
+   */
   'redundant-condition-strict'?: DetectsConditionsThatAreAlwaysTruthyOrAlwaysFalseyStrict;
+  /**
+   * @default "warn"
+   */
   'redundant-final-classvar'?: DetectsRedundantCombinationsOfClassVarAndFinal;
+  /**
+   * @default "warn"
+   */
   'renamed-rule-in-ignore-comment'?: DetectsIgnoreCommentsThatUseARuleSOldName;
+  /**
+   * @default "error"
+   */
   'shadowed-type-variable'?: DetectsTypeVariablesThatShadowTypeVariablesFromOuterScopes;
+  /**
+   * @default "warn"
+   */
   'single-overload'?: DetectsFunctionsWithOnlyOneOverloadDeclaration;
+  /**
+   * @default "error"
+   */
   'static-assert-error'?: FailedStaticAssertion;
+  /**
+   * @default "warn"
+   */
   'subclass-of-dataclass-with-order'?: DetectsSubclassesOfDataclassesWithOrderTrue;
+  /**
+   * @default "error"
+   */
   'subclass-of-final-class'?: DetectsSubclassesOfFinalClasses;
+  /**
+   * @default "error"
+   */
   'super-call-in-named-tuple-method'?: DetectsSuperCallsInMethodsOfNamedTupleClasses;
+  /**
+   * @default "warn"
+   */
   'suspicious-type-is-narrowing'?: DetectsIncompatibleTypeIsNarrowingsToOverlappingTypes;
+  /**
+   * @default "error"
+   */
   'too-many-positional-arguments'?: DetectsCallsPassingTooManyPositionalArguments;
+  /**
+   * @default "warn"
+   */
   'truthiness-test-of-callable'?: DetectsTruthinessTestsOfCallableTypedObjects;
+  /**
+   * @default "warn"
+   */
   'truthiness-test-of-iterable'?: DetectsTruthinessTestsOfIterableTypedObjects;
+  /**
+   * @default "ignore"
+   */
   'truthiness-test-of-none-union'?: DetectsTruthinessChecksThatConflateNoneWithOtherFalsyValues;
+  /**
+   * ## What it does
+   *
+   * Checks for `assert_type()` and `assert_never()` calls where the actual type is not the same as the
+   * asserted type.
+   *
+   * ## Why is this bad?
+   *
+   * `assert_type()` allows confirming the inferred type of a certain value.
+   *
+   * ## Example
+   *
+   * ```toml
+   * [environment]
+   * python-version = "3.11"
+   * ```
+   *
+   * ```python
+   * from typing import assert_type
+   *
+   *
+   * def _(x: int):
+   *     assert_type(x, int)  # fine
+   *     # Actual type does not match asserted type
+   *     assert_type(x, str)  # error
+   * ```
+   *
+   * @default "error"
+   */
   'type-assertion-failure'?: DetectsFailedTypeAssertions;
+  /**
+   * @default "error"
+   */
   'unavailable-implicit-super-arguments'?: DetectsInvalidSuperCallsWhereImplicitArgumentsAreUnavailable;
+  /**
+   * @default "error"
+   */
   'unbound-type-variable'?: DetectsTypeVariablesUsedOutsideOfTheirBoundScope;
+  /**
+   * @default "warn"
+   */
   'undefined-reveal'?: DetectsUsagesOfRevealTypeWithoutImportingIt;
+  /**
+   * @default "error"
+   */
   'unknown-argument'?: DetectsUnknownKeywordArgumentsInCalls;
+  /**
+   * @default "warn"
+   */
   'unknown-rule-in-ignore-comment'?: DetectsTyIgnoreCommentsThatReferenceUnknownRules;
+  /**
+   * @default "error"
+   */
   'unknown-typed-dict-constructor-key'?: DetectsUnknownKeysWhenConstructingATypedDict;
+  /**
+   * @default "warn"
+   */
   'unresolved-global'?: DetectsGlobalStatementsWithNoDefinitionInTheGlobalScope;
+  /**
+   * @default "error"
+   */
   'unresolved-reference'?: DetectsReferencesToNamesThatAreNotDefined;
+  /**
+   * @default "ignore"
+   */
   'unsound-assignment'?: DetectsAssignmentsThatUnsoundlyAssignATypeThatIsNotASubtypeOfTheDeclaredType;
+  /**
+   * @default "ignore"
+   */
   'unsound-return'?: DetectsReturnStatementsThatUnsoundlyReturnATypeThatIsNotASubtypeOfTheFunctionSAnnotatedReturnType;
+  /**
+   * @default "ignore"
+   */
   'unsound-yield'?: DetectsYieldExpressionsThatUnsoundlyYieldATypeThatIsNotASubtypeOfTheGeneratorSAnnotatedYieldType;
+  /**
+   * @default "warn"
+   */
   'unsupported-base'?: DetectsClassBasesThatAreUnsupportedAsTyCouldNotFeasiblyCalculateTheClassSMRO;
+  /**
+   * @default "error"
+   */
   'unsupported-bool-conversion'?: DetectsBooleanConversionWhereTheObjectIncorrectlyImplements_Bool__;
+  /**
+   * @default "ignore"
+   */
   'unsupported-dynamic-base'?: DetectsDynamicClassBasesThatAreUnsupportedAsTyCouldNotFeasiblyCalculateTheClassSMRO;
+  /**
+   * @default "error"
+   */
   'unsupported-operator'?: DetectsBinaryUnaryOrComparisonExpressionsWhereTheOperandsDonTSupportTheOperator;
+  /**
+   * @default "warn"
+   */
   'unused-coroutine'?: DetectsCoroutinesThatAreUsedAsExpressionStatementsWithoutBeingAwaited;
+  /**
+   * @default "warn"
+   */
   'unused-ignore-comment'?: DetectsUnusedTyIgnoreComments;
+  /**
+   * @default "warn"
+   */
   'unused-type-ignore-comment'?: DetectsUnusedTypeIgnoreComments;
+  /**
+   * @default "warn"
+   */
   'useless-overload-body'?: DetectsOverloadDecoratedFunctionsWithNonStubBodies;
+  /**
+   * @default "error"
+   */
   'zero-stepsize-in-slice'?: DetectsASliceStepSizeOfZero;
   [k: string]:
     | Level
@@ -8066,7 +8703,6 @@ export interface Rules {
     | DetectsTruthinessTestsOfCallableTypedObjects
     | DetectsTruthinessTestsOfIterableTypedObjects
     | DetectsTruthinessChecksThatConflateNoneWithOtherFalsyValues
-    | DetectsFailedTypeAssertions
     | DetectsInvalidSuperCallsWhereImplicitArgumentsAreUnavailable
     | DetectsTypeVariablesUsedOutsideOfTheirBoundScope
     | DetectsUsagesOfRevealTypeWithoutImportingIt

@@ -13,10 +13,14 @@ export type Source =
   | {
       /**
        * HTTP header expected to contain JWT
+       *
+       * @default "authorization"
        */
       name?: string;
       /**
        * Header value prefix
+       *
+       * @default "Bearer"
        */
       value_prefix?: string;
       type: 'header';
@@ -38,13 +42,59 @@ export type AuthConfig = {
 export type AWSSigV4Config =
   | {
       hardcoded: AWSSigV4HardcodedConfig;
+      default_chain?: never;
     }
   | {
       default_chain: DefaultChainConfig;
+      hardcoded?: never;
     };
-export type ErrorLocation = 'errors' | 'extensions' | 'disabled';
-export type Http2Config = 'enable' | 'disable' | 'http2only';
-export type DnsResolutionStrategy = 'ipv4_only' | 'ipv6_only' | 'ipv4_and_ipv6' | 'ipv6_then_ipv4' | 'ipv4_then_ipv6';
+export type ErrorLocation =
+  /**
+   * store authorization errors in the response errors
+   */
+  | 'errors'
+  /**
+   * store authorization errors in the response extensions
+   */
+  | 'extensions'
+  /**
+   * do not add the authorization errors to the GraphQL response
+   */
+  | 'disabled';
+export type Http2Config =
+  /**
+   * Enable HTTP2 for subgraphs
+   */
+  | 'enable'
+  /**
+   * Disable HTTP2 for subgraphs
+   */
+  | 'disable'
+  /**
+   * Only HTTP2 is active
+   */
+  | 'http2only';
+export type DnsResolutionStrategy =
+  /**
+   * Only query for `A` (IPv4) records
+   */
+  | 'ipv4_only'
+  /**
+   * Only query for `AAAA` (IPv6) records
+   */
+  | 'ipv6_only'
+  /**
+   * Query for both `A` (IPv4) and `AAAA` (IPv6) records in parallel
+   */
+  | 'ipv4_and_ipv6'
+  /**
+   * Query for `AAAA` (IPv6) records first; if that fails, query for `A` (IPv4) records
+   */
+  | 'ipv6_then_ipv4'
+  /**
+   * Default: Query for `A` (IPv4) records first; if that fails, query for `AAAA` (IPv6) records
+   */
+  | 'ipv4_then_ipv6';
 /**
  * Specify a condition for when an [instrument][] should be mutated or an [event][] should be triggered.
  *
@@ -52,45 +102,105 @@ export type DnsResolutionStrategy = 'ipv4_only' | 'ipv6_only' | 'ipv4_and_ipv6' 
  * [event]: https://www.apollographql.com/docs/graphos/routing/observability/telemetry/instrumentation/events
  */
 export type ConditionRouterSelector =
+  /**
+   * A condition to check a selection against a value.
+   */
   | {
-      /**
-       * @minItems 2
-       * @maxItems 2
-       */
       eq: [RouterSelectorOrValue, RouterSelectorOrValue];
+      all?: never;
+      any?: never;
+      exists?: never;
+      gt?: never;
+      lt?: never;
+      not?: never;
     }
+  /**
+   * The first selection must be greater than the second selection.
+   */
   | {
-      /**
-       * @minItems 2
-       * @maxItems 2
-       */
       gt: [RouterSelectorOrValue, RouterSelectorOrValue];
+      all?: never;
+      any?: never;
+      eq?: never;
+      exists?: never;
+      lt?: never;
+      not?: never;
     }
+  /**
+   * The first selection must be less than the second selection.
+   */
   | {
-      /**
-       * @minItems 2
-       * @maxItems 2
-       */
       lt: [RouterSelectorOrValue, RouterSelectorOrValue];
+      all?: never;
+      any?: never;
+      eq?: never;
+      exists?: never;
+      gt?: never;
+      not?: never;
     }
+  /**
+   * A condition to check a selection against a selector.
+   */
   | {
       exists: RouterSelector;
+      all?: never;
+      any?: never;
+      eq?: never;
+      gt?: never;
+      lt?: never;
+      not?: never;
     }
+  /**
+   * All sub-conditions must be true.
+   */
   | {
       all: ConditionRouterSelector[];
+      any?: never;
+      eq?: never;
+      exists?: never;
+      gt?: never;
+      lt?: never;
+      not?: never;
     }
+  /**
+   * At least one sub-conditions must be true.
+   */
   | {
       any: ConditionRouterSelector[];
+      all?: never;
+      eq?: never;
+      exists?: never;
+      gt?: never;
+      lt?: never;
+      not?: never;
     }
+  /**
+   * The sub-condition must not be true
+   */
   | {
       not: ConditionRouterSelector;
+      all?: never;
+      any?: never;
+      eq?: never;
+      exists?: never;
+      gt?: never;
+      lt?: never;
     }
+  /**
+   * Static true condition
+   */
   | 'true'
+  /**
+   * Static false condition
+   */
   | 'false';
 export type RouterSelectorOrValue = AttributeValue | RouterSelector;
 export type AttributeValue = boolean | number | string | AttributeArray;
 export type AttributeArray = boolean[] | number[] | string[];
 export type RouterSelector =
+  /**
+   * A value from baggage.
+   */
   | {
       /**
        * The name of the baggage item.
@@ -101,6 +211,9 @@ export type RouterSelector =
        */
       default?: AttributeValue | null;
     }
+  /**
+   * A value from an environment variable.
+   */
   | {
       /**
        * The name of the environment variable
@@ -111,12 +224,21 @@ export type RouterSelector =
        */
       default?: string | null;
     }
+  /**
+   * Critical error if it happens
+   */
   | {
       error: ErrorRepr;
     }
+  /**
+   * Boolean set to true if the response body contains graphql error
+   */
   | {
       on_graphql_error: boolean;
     }
+  /**
+   * The operation name from the query.
+   */
   | {
       /**
        * The operation name from the query.
@@ -127,6 +249,9 @@ export type RouterSelector =
        */
       default?: string | null;
     }
+  /**
+   * A header from the request
+   */
   | {
       /**
        * The name of the request header.
@@ -141,6 +266,9 @@ export type RouterSelector =
        */
       default?: AttributeValue | null;
     }
+  /**
+   * A value from context.
+   */
   | {
       /**
        * The request context key.
@@ -151,36 +279,54 @@ export type RouterSelector =
        */
       default?: AttributeValue | null;
     }
+  /**
+   * The request method.
+   */
   | {
       /**
        * The request method enabled or not
        */
       request_method: boolean;
     }
+  /**
+   * The body of the response
+   */
   | {
       /**
        * The response body enabled or not
        */
       response_body: boolean;
     }
+  /**
+   * The body response errors
+   */
   | {
       /**
        * The router response body json path of the chunks.
        */
       response_errors: string;
     }
+  /**
+   * Count of response errors matching a JSONPath filter
+   */
   | {
       /**
        * JSONPath filter for response errors. Use "$[*]" to count all errors.
        */
       response_errors_count: string;
     }
+  /**
+   * Extract a specific field from each error in the response
+   */
   | {
       /**
        * JSONPath to extract from each error. E.g., "$.message" or "$.extensions.code"
        */
       response_errors_field: string;
     }
+  /**
+   * A header from the response
+   */
   | {
       /**
        * The name of the response header.
@@ -195,6 +341,9 @@ export type RouterSelector =
        */
       default?: AttributeValue | null;
     }
+  /**
+   * A value from context.
+   */
   | {
       /**
        * The response context key.
@@ -205,30 +354,48 @@ export type RouterSelector =
        */
       default?: AttributeValue | null;
     }
+  /**
+   * A status from the response
+   */
   | {
       /**
        * The http response status code.
        */
       response_status: ResponseStatus;
     }
+  /**
+   * The size hint of the body.
+   * If compression is enabled, this will be the uncompressed size.
+   * Its not possible to get the compressed size in selector as the
+   * body has not yet been compressed at the time on_response is called.
+   */
   | {
       /**
        * Extract response size hint in bytes
        */
       response_size_hint: boolean;
     }
+  /**
+   * Router overhead duration (time not spent in subgraph requests)
+   */
   | {
       /**
        * Extract router overhead duration in seconds
        */
       router_overhead: boolean;
     }
+  /**
+   * Total request duration from when the request was received
+   */
   | {
       /**
        * The unit for the duration (milliseconds, seconds, nanoseconds)
        */
       request_duration: DurationUnit;
     }
+  /**
+   * Number of active subgraph requests at the time of overhead calculation
+   */
   | {
       /**
        * The mode for extracting active subgraph request information
@@ -242,36 +409,120 @@ export type RouterSelector =
        */
       static: AttributeValue;
     }
+  /**
+   * Apollo Studio operation id
+   */
   | {
       /**
        * Apollo Studio operation id
        */
       studio_operation_id: boolean;
     }
+  /**
+   * The trace ID of the request.
+   */
   | {
       /**
        * The format of the trace ID.
        */
       trace_id: TraceIdFormat;
     }
+  /**
+   * The context ID of the request (unique per request).
+   */
   | {
       /**
        * The context ID
        */
       context_id: boolean;
     };
-export type ErrorRepr = 'reason';
-export type OperationName = 'string' | 'hash';
+export type ErrorRepr =
+  /**
+   * The error reason
+   */
+  'reason';
+export type OperationName =
+  /**
+   * The raw operation name.
+   */
+  | 'string'
+  /**
+   * A hash of the operation name.
+   */
+  | 'hash';
 /**
  * Per-selector masking override. `Allow` shows the raw header value; `Mask`
  * always replaces it with `***MASKED***`. When unset, the selector defers to
  * the global request/response rules in `MaskingRulesMap`.
  */
-export type RedactMode = 'allow' | 'mask';
-export type ResponseStatus = 'code' | 'reason';
-export type DurationUnit = 'milliseconds' | 'seconds' | 'nanoseconds';
-export type ActiveSubgraphRequests = 'count' | 'bool';
-export type TraceIdFormat = 'hexadecimal' | 'open_telemetry' | 'decimal' | 'datadog' | 'uuid';
+export type RedactMode =
+  /**
+   * Always show the header value, ignoring any global masking rules.
+   */
+  | 'allow'
+  /**
+   * Always mask the header value, regardless of global rules.
+   */
+  | 'mask';
+export type ResponseStatus =
+  /**
+   * The http status code.
+   */
+  | 'code'
+  /**
+   * The http status reason.
+   */
+  | 'reason';
+export type DurationUnit =
+  /**
+   * Duration in milliseconds (integer)
+   */
+  | 'milliseconds'
+  /**
+   * Duration in seconds (floating point)
+   */
+  | 'seconds'
+  /**
+   * Duration in nanoseconds (integer)
+   */
+  | 'nanoseconds';
+export type ActiveSubgraphRequests =
+  /**
+   * The number of active subgraph requests as a count.
+   */
+  | 'count'
+  /**
+   * Whether there are any active subgraph requests as a boolean.
+   */
+  | 'bool';
+export type TraceIdFormat =
+  /**
+   * Format the Trace ID as a hexadecimal number
+   *
+   * (e.g. Trace ID 16 -> 00000000000000000000000000000010)
+   */
+  | 'hexadecimal'
+  /**
+   * Format the Trace ID as a hexadecimal number
+   *
+   * (e.g. Trace ID 16 -> 00000000000000000000000000000010)
+   */
+  | 'open_telemetry'
+  /**
+   * Format the Trace ID as a decimal number
+   *
+   * (e.g. Trace ID 16 -> 16)
+   */
+  | 'decimal'
+  /**
+   * Datadog
+   */
+  | 'datadog'
+  /**
+   * UUID format with dashes
+   * (eg. 67e55044-10b1-426f-9247-bb680e5fe0c8)
+   */
+  | 'uuid';
 /**
  * Configures the context
  */
@@ -280,8 +531,17 @@ export type ContextConf = boolean | NewContextConf;
  * Configures the context
  */
 export type NewContextConf =
+  /**
+   * Send all context keys to coprocessor
+   */
   | 'all'
+  /**
+   * Send all context keys using deprecated names (from router 1.x) to coprocessor
+   */
   | 'deprecated'
+  /**
+   * Only send the list of context keys to coprocessor
+   */
   | {
       selective: string[];
     };
@@ -292,40 +552,97 @@ export type NewContextConf =
  * [event]: https://www.apollographql.com/docs/graphos/routing/observability/telemetry/instrumentation/events
  */
 export type ConditionSupergraphSelector =
+  /**
+   * A condition to check a selection against a value.
+   */
   | {
-      /**
-       * @minItems 2
-       * @maxItems 2
-       */
       eq: [SupergraphSelectorOrValue, SupergraphSelectorOrValue];
+      all?: never;
+      any?: never;
+      exists?: never;
+      gt?: never;
+      lt?: never;
+      not?: never;
     }
+  /**
+   * The first selection must be greater than the second selection.
+   */
   | {
-      /**
-       * @minItems 2
-       * @maxItems 2
-       */
       gt: [SupergraphSelectorOrValue, SupergraphSelectorOrValue];
+      all?: never;
+      any?: never;
+      eq?: never;
+      exists?: never;
+      lt?: never;
+      not?: never;
     }
+  /**
+   * The first selection must be less than the second selection.
+   */
   | {
-      /**
-       * @minItems 2
-       * @maxItems 2
-       */
       lt: [SupergraphSelectorOrValue, SupergraphSelectorOrValue];
+      all?: never;
+      any?: never;
+      eq?: never;
+      exists?: never;
+      gt?: never;
+      not?: never;
     }
+  /**
+   * A condition to check a selection against a selector.
+   */
   | {
       exists: SupergraphSelector;
+      all?: never;
+      any?: never;
+      eq?: never;
+      gt?: never;
+      lt?: never;
+      not?: never;
     }
+  /**
+   * All sub-conditions must be true.
+   */
   | {
       all: ConditionSupergraphSelector[];
+      any?: never;
+      eq?: never;
+      exists?: never;
+      gt?: never;
+      lt?: never;
+      not?: never;
     }
+  /**
+   * At least one sub-conditions must be true.
+   */
   | {
       any: ConditionSupergraphSelector[];
+      all?: never;
+      eq?: never;
+      exists?: never;
+      gt?: never;
+      lt?: never;
+      not?: never;
     }
+  /**
+   * The sub-condition must not be true
+   */
   | {
       not: ConditionSupergraphSelector;
+      all?: never;
+      any?: never;
+      eq?: never;
+      exists?: never;
+      gt?: never;
+      lt?: never;
     }
+  /**
+   * Static true condition
+   */
   | 'true'
+  /**
+   * Static false condition
+   */
   | 'false';
 export type SupergraphSelectorOrValue = AttributeValue | SupergraphSelector;
 export type SupergraphSelector =
@@ -393,6 +710,9 @@ export type SupergraphSelector =
        */
       default?: string | null;
     }
+  /**
+   * A status from the response
+   */
   | {
       /**
        * The http response status code.
@@ -478,27 +798,76 @@ export type SupergraphSelector =
        */
       error: ErrorRepr;
     }
+  /**
+   * Cost attributes
+   */
   | {
       /**
        * The cost value to select, one of: estimated, actual, delta.
        */
       cost: CostValue;
     }
+  /**
+   * Boolean returning true if it's the primary response and not events like subscription events or deferred responses
+   */
   | {
       /**
        * Boolean returning true if it's the primary response and not events like subscription events or deferred responses
        */
       is_primary_response: boolean;
     }
+  /**
+   * The context ID of the request (unique per request).
+   */
   | {
       /**
        * The context ID
        */
       context_id: boolean;
     };
-export type OperationKind = 'string';
-export type Query = 'string' | 'aliases' | 'depth' | 'height' | 'root_fields';
-export type CostValue = 'estimated' | 'actual' | 'delta' | 'result';
+export type OperationKind =
+  /**
+   * The raw operation kind.
+   */
+  'string';
+export type Query =
+  /**
+   * The raw query kind.
+   */
+  | 'string'
+  /**
+   * The query aliases.
+   */
+  | 'aliases'
+  /**
+   * The query depth.
+   */
+  | 'depth'
+  /**
+   * The query height.
+   */
+  | 'height'
+  /**
+   * The query root fields.
+   */
+  | 'root_fields';
+export type CostValue =
+  /**
+   * The estimated cost of the operation using the currently configured cost model
+   */
+  | 'estimated'
+  /**
+   * The actual cost of the operation using the currently configured cost model
+   */
+  | 'actual'
+  /**
+   * The delta between the estimated and actual cost of the operation using the currently configured cost model
+   */
+  | 'delta'
+  /**
+   * The result of the cost calculation. This is the error code returned by the cost calculation.
+   */
+  | 'result';
 /**
  * Configuration for which body fields to send to coprocessor
  */
@@ -510,40 +879,97 @@ export type BodyConf = boolean | BodyFieldsConf;
  * [event]: https://www.apollographql.com/docs/graphos/routing/observability/telemetry/instrumentation/events
  */
 export type ConditionSubgraphSelector =
+  /**
+   * A condition to check a selection against a value.
+   */
   | {
-      /**
-       * @minItems 2
-       * @maxItems 2
-       */
       eq: [SubgraphSelectorOrValue, SubgraphSelectorOrValue];
+      all?: never;
+      any?: never;
+      exists?: never;
+      gt?: never;
+      lt?: never;
+      not?: never;
     }
+  /**
+   * The first selection must be greater than the second selection.
+   */
   | {
-      /**
-       * @minItems 2
-       * @maxItems 2
-       */
       gt: [SubgraphSelectorOrValue, SubgraphSelectorOrValue];
+      all?: never;
+      any?: never;
+      eq?: never;
+      exists?: never;
+      lt?: never;
+      not?: never;
     }
+  /**
+   * The first selection must be less than the second selection.
+   */
   | {
-      /**
-       * @minItems 2
-       * @maxItems 2
-       */
       lt: [SubgraphSelectorOrValue, SubgraphSelectorOrValue];
+      all?: never;
+      any?: never;
+      eq?: never;
+      exists?: never;
+      gt?: never;
+      not?: never;
     }
+  /**
+   * A condition to check a selection against a selector.
+   */
   | {
       exists: SubgraphSelector;
+      all?: never;
+      any?: never;
+      eq?: never;
+      gt?: never;
+      lt?: never;
+      not?: never;
     }
+  /**
+   * All sub-conditions must be true.
+   */
   | {
       all: ConditionSubgraphSelector[];
+      any?: never;
+      eq?: never;
+      exists?: never;
+      gt?: never;
+      lt?: never;
+      not?: never;
     }
+  /**
+   * At least one sub-conditions must be true.
+   */
   | {
       any: ConditionSubgraphSelector[];
+      all?: never;
+      eq?: never;
+      exists?: never;
+      gt?: never;
+      lt?: never;
+      not?: never;
     }
+  /**
+   * The sub-condition must not be true
+   */
   | {
       not: ConditionSubgraphSelector;
+      all?: never;
+      any?: never;
+      eq?: never;
+      exists?: never;
+      gt?: never;
+      lt?: never;
     }
+  /**
+   * Static true condition
+   */
   | 'true'
+  /**
+   * Static false condition
+   */
   | 'false';
 export type SubgraphSelectorOrValue = AttributeValue | SubgraphSelector;
 export type SubgraphSelector =
@@ -810,18 +1236,37 @@ export type SubgraphSelector =
        */
       response_cache_control: CacheControlSelector;
     }
+  /**
+   * The context ID of the request (unique per request).
+   */
   | {
       /**
        * The context ID
        */
       context_id: boolean;
     };
-export type SubgraphQuery = 'string';
+export type SubgraphQuery =
+  /**
+   * The raw query kind.
+   */
+  'string';
 export type CacheKind = 'hit' | 'miss';
-export type EntityType = All | string;
+export type EntityType = All | (string & {});
 export type All = 'all';
 export type CacheStatus = 'hit' | 'miss' | 'partial_hit' | 'status';
-export type CacheControlSelector = 'scope' | 'no_store' | 'max_age';
+export type CacheControlSelector =
+  /**
+   * Returns the scope, either `public` or `private`
+   */
+  | 'scope'
+  /**
+   * Boolean to know the value of no-store
+   */
+  | 'no_store'
+  /**
+   * Value of s-maxage or max-age in cache-control
+   */
+  | 'max_age';
 /**
  * Specify a condition for when an [instrument][] should be mutated or an [event][] should be triggered.
  *
@@ -829,40 +1274,97 @@ export type CacheControlSelector = 'scope' | 'no_store' | 'max_age';
  * [event]: https://www.apollographql.com/docs/graphos/routing/observability/telemetry/instrumentation/events
  */
 export type ConditionConnectorSelector =
+  /**
+   * A condition to check a selection against a value.
+   */
   | {
-      /**
-       * @minItems 2
-       * @maxItems 2
-       */
       eq: [ConnectorSelectorOrValue, ConnectorSelectorOrValue];
+      all?: never;
+      any?: never;
+      exists?: never;
+      gt?: never;
+      lt?: never;
+      not?: never;
     }
+  /**
+   * The first selection must be greater than the second selection.
+   */
   | {
-      /**
-       * @minItems 2
-       * @maxItems 2
-       */
       gt: [ConnectorSelectorOrValue, ConnectorSelectorOrValue];
+      all?: never;
+      any?: never;
+      eq?: never;
+      exists?: never;
+      lt?: never;
+      not?: never;
     }
+  /**
+   * The first selection must be less than the second selection.
+   */
   | {
-      /**
-       * @minItems 2
-       * @maxItems 2
-       */
       lt: [ConnectorSelectorOrValue, ConnectorSelectorOrValue];
+      all?: never;
+      any?: never;
+      eq?: never;
+      exists?: never;
+      gt?: never;
+      not?: never;
     }
+  /**
+   * A condition to check a selection against a selector.
+   */
   | {
       exists: ConnectorSelector;
+      all?: never;
+      any?: never;
+      eq?: never;
+      gt?: never;
+      lt?: never;
+      not?: never;
     }
+  /**
+   * All sub-conditions must be true.
+   */
   | {
       all: ConditionConnectorSelector[];
+      any?: never;
+      eq?: never;
+      exists?: never;
+      gt?: never;
+      lt?: never;
+      not?: never;
     }
+  /**
+   * At least one sub-conditions must be true.
+   */
   | {
       any: ConditionConnectorSelector[];
+      all?: never;
+      eq?: never;
+      exists?: never;
+      gt?: never;
+      lt?: never;
+      not?: never;
     }
+  /**
+   * The sub-condition must not be true
+   */
   | {
       not: ConditionConnectorSelector;
+      all?: never;
+      any?: never;
+      eq?: never;
+      exists?: never;
+      gt?: never;
+      lt?: never;
     }
+  /**
+   * Static true condition
+   */
   | 'true'
+  /**
+   * Static false condition
+   */
   | 'false';
 export type ConnectorSelectorOrValue = AttributeValue | ConnectorSelector;
 export type ConnectorSelector =
@@ -987,44 +1489,91 @@ export type ConnectorSelector =
        */
       connector_on_response_error: boolean;
     }
+  /**
+   * The context ID of the request (unique per request).
+   */
   | {
       /**
        * The context ID
        */
       context_id: boolean;
     };
-export type ConnectorSource = 'name';
-export type MappingProblems = 'problems' | 'count' | 'boolean';
+export type ConnectorSource =
+  /**
+   * The name of the connector source.
+   */
+  'name';
+export type MappingProblems =
+  /**
+   * String representation of all problems
+   */
+  | 'problems'
+  /**
+   * The count of mapping problems
+   */
+  | 'count'
+  /**
+   * Whether there are any mapping problems
+   */
+  | 'boolean';
 /**
  * Algorithm for calculating the cost of an incoming query.
  */
-export type StrategyConfig = {
-  static_estimated: {
-    /**
-     * The assumed length of lists returned by the operation.
-     */
-    list_size: number;
-    /**
-     * The maximum cost of a query
-     */
-    max: number;
-    /**
-     * The strategy used to calculate the actual cost incurred by an operation.
-     *
-     * * `by_subgraph` (default) computes the cost of each subgraph response and sums them
-     *   to get the total query cost.
-     * * `by_response_shape` computes the cost based on the final structure of the composed
-     *   response, not including any interim structures from subgraph responses that did not
-     *   make it to the composed response.
-     */
-    actual_cost_mode?: ActualCostMode;
-    /**
-     * Cost control by subgraph
-     */
-    subgraph?: SubgraphSubgraphStrategyConfigConfiguration;
+export type StrategyConfig =
+  /**
+   * A simple, statically-defined cost mapping for operations and types.
+   *
+   * Operation costs:
+   * - Mutation: 10
+   * - Query: 0
+   * - Subscription 0
+   *
+   * Type costs:
+   * - Object: 1
+   * - Interface: 1
+   * - Union: 1
+   * - Scalar: 0
+   * - Enum: 0
+   */
+  {
+    static_estimated: {
+      /**
+       * The assumed length of lists returned by the operation.
+       */
+      list_size: number;
+      /**
+       * The maximum cost of a query
+       */
+      max: number;
+      /**
+       * The strategy used to calculate the actual cost incurred by an operation.
+       *
+       * * `by_subgraph` (default) computes the cost of each subgraph response and sums them
+       *   to get the total query cost.
+       * * `by_response_shape` computes the cost based on the final structure of the composed
+       *   response, not including any interim structures from subgraph responses that did not
+       *   make it to the composed response.
+       */
+      actual_cost_mode?: ActualCostMode;
+      /**
+       * Cost control by subgraph
+       *
+       * @default {"all":{"list_size":null,"max":null},"subgraphs":{}}
+       */
+      subgraph?: SubgraphSubgraphStrategyConfigConfiguration;
+    };
   };
-};
-export type ActualCostMode = 'by_subgraph' | 'by_response_shape';
+export type ActualCostMode =
+  /**
+   * Computes the cost of each subgraph response and sums them to get the total query cost.
+   */
+  | 'by_subgraph'
+  /**
+   * Computes the cost based on the final structure of the composed response, not including any
+   * interim structures from subgraph responses that did not make it to the composed response.
+   * @deprecated
+   */
+  | 'by_response_shape';
 /**
  * Forbid mutations configuration
  */
@@ -1032,37 +1581,72 @@ export type ForbidMutationsConfig = boolean;
 export type Operation =
   | {
       insert: Insert;
+      propagate?: never;
+      remove?: never;
     }
   | {
       remove: Remove;
+      insert?: never;
+      propagate?: never;
     }
   | {
       propagate: Propagate;
+      insert?: never;
+      remove?: never;
     };
 /**
  * Insert header
  */
-export type Insert = InsertStatic | InsertFromContext | InsertFromBody;
+export type Insert =
+  | (InsertStatic & {
+      default?: never;
+      from_context?: never;
+      path?: never;
+    })
+  | (InsertFromContext & {
+      default?: never;
+      path?: never;
+      value?: never;
+    })
+  | (InsertFromBody & {
+      from_context?: never;
+      value?: never;
+    });
 /**
  * Remove header
  */
 export type Remove =
+  /**
+   * Remove a header given a header name
+   */
   | {
       /**
        * Remove a header given a header name
+       *
+       * @default null
        */
       named: string;
+      matching?: never;
     }
+  /**
+   * Remove a header given a regex matching header name
+   */
   | {
       /**
        * Remove a header given a regex matching against the header name
+       *
+       * @default null
        */
       matching: string;
+      named?: never;
     };
 /**
  * Propagate header
  */
 export type Propagate =
+  /**
+   * Propagate header given a header name
+   */
   | {
       /**
        * The source header name
@@ -1076,15 +1660,27 @@ export type Propagate =
        * Default value for the header.
        */
       default?: string | null;
+      matching?: never;
     }
+  /**
+   * Propagate header given a regex to match header name
+   */
   | {
       /**
        * The regex on header name
+       *
+       * @default null
        */
       matching: string;
+      default?: never;
+      named?: never;
+      rename?: never;
     };
 export type ErrorMode =
   | boolean
+  /**
+   * Allow specific extension keys with required redact_message
+   */
   | {
       /**
        * Allow specific extension keys
@@ -1096,6 +1692,9 @@ export type ErrorMode =
       redact_message: boolean;
       [k: string]: unknown | undefined;
     }
+  /**
+   * Deny specific extension keys with required redact_message
+   */
   | {
       /**
        * Deny specific extension keys
@@ -1109,6 +1708,9 @@ export type ErrorMode =
     };
 export type SubgraphConfig2 =
   | boolean
+  /**
+   * Allow specific error extension keys for a subgraph
+   */
   | {
       /**
        * Allow specific extension keys for a subgraph. Will extending global allow list or override a global deny list
@@ -1120,10 +1722,15 @@ export type SubgraphConfig2 =
       redact_message?: boolean | null;
       /**
        * Exclude specific extension keys from global allow/deny list
+       *
+       * @default []
        */
       exclude_global_keys?: string[];
       [k: string]: unknown | undefined;
     }
+  /**
+   * Deny specific error extension keys for a subgraph
+   */
   | {
       /**
        * Allow specific extension keys for a subgraph. Will extending global deny list or override a global allow list
@@ -1135,10 +1742,15 @@ export type SubgraphConfig2 =
       redact_message?: boolean | null;
       /**
        * Exclude specific extension keys from global allow/deny list
+       *
+       * @default []
        */
       exclude_global_keys?: string[];
       [k: string]: unknown | undefined;
     }
+  /**
+   * Override global configuration, but don't allow or deny any new keys explicitly
+   */
   | {
       /**
        * Redact error messages for a subgraph
@@ -1146,6 +1758,8 @@ export type SubgraphConfig2 =
       redact_message?: boolean | null;
       /**
        * Exclude specific extension keys from global allow/deny list
+       *
+       * @default []
        */
       exclude_global_keys?: string[];
       [k: string]: unknown | undefined;
@@ -1153,9 +1767,13 @@ export type SubgraphConfig2 =
 /**
  * Subgraph URL mappings
  */
-export type Conf2 = {
-  [k: string]: string | undefined;
-};
+export type Conf2 =
+  /**
+   * Subgraph URL mappings
+   */
+  {
+    [k: string]: string | undefined;
+  };
 /**
  * Per subgraph configuration for entity caching
  */
@@ -1163,107 +1781,231 @@ export type Ttl = string;
 /**
  * Supported mode for a multipart request
  */
-export type MultipartRequestMode = 'stream';
-export type HeartbeatInterval = Disabled | Enabled | string;
+export type MultipartRequestMode =
+  /**
+   * The multipart request will not be loaded into memory and instead will
+   * be streamed directly to the subgraph in the order received. This has some
+   * limitations, mainly that the query _must_ be able to be streamed directly
+   * to the subgraph without buffering.
+   *
+   * In practice, this means that certain queries will fail due to ordering of the
+   * files.
+   */
+  'stream';
+export type HeartbeatInterval = Disabled | Enabled | (string & {});
 export type Disabled = 'disabled';
 export type Enabled = 'enabled';
-export type WebSocketProtocol = 'graphql_ws' | 'graphql_transport_ws';
+export type WebSocketProtocol =
+  /**
+   * The modern graphql-ws protocol. The subprotocol name is "graphql-transport-ws".
+   *
+   * Spec URL: https://github.com/enisdenjo/graphql-ws/blob/0c0eb499c3a0278c6d9cc799064f22c5d24d2f60/PROTOCOL.md
+   */
+  | 'graphql_ws'
+  /**
+   * The legacy subscriptions-transport-ws protocol. Confusingly, the subprotocol name is
+   * "graphql-ws".
+   *
+   * https://github.com/apollographql/subscriptions-transport-ws/blob/36f3f6f780acc1a458b768db13fd39c65e5e6518/PROTOCOL.md
+   */
+  | 'graphql_transport_ws';
 export type SamplerOption = number | Sampler;
-export type Sampler = 'always_on' | 'always_off';
+export type Sampler =
+  /**
+   * Always sample
+   */
+  | 'always_on'
+  /**
+   * Never sample
+   */
+  | 'always_off';
 export type Protocol = 'grpc' | 'http';
 /**
  * Forward headers
  */
 export type ForwardHeaders =
+  /**
+   * Don't send any headers
+   */
   | 'none'
+  /**
+   * Send all headers
+   */
   | 'all'
+  /**
+   * Send only the headers specified
+   */
   | {
       /**
        * Send only the headers specified
+       *
+       * @default null
        */
       only: string[];
+      except?: never;
     }
+  /**
+   * Send all headers except those specified
+   */
   | {
       /**
        * Send all headers except those specified
+       *
+       * @default null
        */
       except: string[];
+      only?: never;
     };
 /**
  * Forward GraphQL variables
  */
 export type ForwardValues =
+  /**
+   * Dont send any variables
+   */
   | 'none'
+  /**
+   * Send all variables
+   */
   | 'all'
+  /**
+   * Send only the variables specified
+   */
   | {
       /**
        * Send only the variables specified
+       *
+       * @default null
        */
       only: string[];
+      except?: never;
     }
+  /**
+   * Send all variables except those specified
+   */
   | {
       /**
        * Send all variables except those specified
+       *
+       * @default null
        */
       except: string[];
+      only?: never;
     };
 /**
  * Allow some error fields to be send to Apollo Studio even when `redact` is true.
  */
-export type ErrorRedactionPolicy = 'strict' | 'extended';
+export type ErrorRedactionPolicy =
+  /**
+   * Applies redaction to all error details.
+   */
+  | 'strict'
+  /**
+   * Modifies the `redact` setting by excluding the `extensions.code` field in errors from redaction.
+   */
+  | 'extended';
 /**
  * Extended Open Telemetry error metrics mode
  */
-export type ExtendedErrorMetricsMode = 'disabled' | 'enabled';
+export type ExtendedErrorMetricsMode =
+  /**
+   * Do not send extended OTLP error metrics
+   */
+  | 'disabled'
+  /**
+   * Send extended OTLP error metrics to Apollo Studio with additional dimensions [`extensions.service`, `extensions.code`].
+   * If enabled, it's also recommended to enable `redaction_policy: extended` on subgraphs to send the `extensions.code` for subgraph errors.
+   */
+  | 'enabled';
 /**
  * Apollo usage report signature normalization algorithm
  */
-export type ApolloSignatureNormalizationAlgorithm = 'legacy' | 'enhanced';
+export type ApolloSignatureNormalizationAlgorithm =
+  /**
+   * Use the algorithm that matches the JavaScript-based implementation.
+   */
+  | 'legacy'
+  /**
+   * Use a new algorithm that includes input object forms, normalized aliases and variable names, and removes some
+   * edge cases from the JS implementation that affected normalization.
+   */
+  | 'enhanced';
 /**
  * Apollo usage report reference generation modes.
  */
-export type ApolloMetricsReferenceMode = 'extended' | 'standard';
+export type ApolloMetricsReferenceMode =
+  /**
+   * Use the extended mode to report input object fields and enum value references as well as object fields.
+   */
+  | 'extended'
+  /**
+   * Use the standard mode that only reports referenced object fields.
+   */
+  | 'standard';
 export type LoggingFormat =
+  /**
+   * Tracing subscriber https://docs.rs/tracing-subscriber/latest/tracing_subscriber/fmt/format/struct.Json.html
+   */
   | {
       json: {
         /**
          * Include the timestamp with the log event. (default: true)
+         *
+         * @default true
          */
         display_timestamp?: boolean;
         /**
          * Include the target with the log event. (default: true)
+         *
+         * @default true
          */
         display_target?: boolean;
         /**
          * Include the level with the log event. (default: true)
+         *
+         * @default true
          */
         display_level?: boolean;
         /**
          * Include the thread_id with the log event.
+         *
+         * @default false
          */
         display_thread_id?: boolean;
         /**
          * Include the thread_name with the log event.
+         *
+         * @default false
          */
         display_thread_name?: boolean;
         /**
          * Include the filename with the log event.
+         *
+         * @default false
          */
         display_filename?: boolean;
         /**
          * Include the line number with the log event.
+         *
+         * @default false
          */
         display_line_number?: boolean;
         /**
          * Include the current span in this log event.
+         *
+         * @default false
          */
         display_current_span?: boolean;
         /**
          * Include all of the containing span information with the log event. (default: true)
+         *
+         * @default true
          */
         display_span_list?: boolean;
         /**
          * Include the resource with the log event. (default: true)
+         *
+         * @default true
          */
         display_resource?: boolean;
         /**
@@ -1272,73 +2014,112 @@ export type LoggingFormat =
         display_trace_id?: DisplayTraceIdFormat;
         /**
          * Include the span id (if any) with the log event. (default: true)
+         *
+         * @default true
          */
         display_span_id?: boolean;
         /**
          * List of span attributes to attach to the json log object
+         *
+         * @default []
          */
         span_attributes?: string[];
         /**
          * Output string attribute values that contain valid JSON objects or arrays
          * as native JSON rather than quoted strings. Useful for log aggregators
          * (e.g. Splunk) that can index nested JSON fields. (default: false)
+         *
+         * @default false
          */
         expand_json_string_values?: boolean;
       };
+      text?: never;
     }
+  /**
+   * Tracing subscriber https://docs.rs/tracing-subscriber/latest/tracing_subscriber/fmt/format/struct.Json.html
+   */
   | 'json'
+  /**
+   * Tracing subscriber https://docs.rs/tracing-subscriber/latest/tracing_subscriber/fmt/format/struct.Full.html
+   */
   | {
       text: {
         /**
          * Process ansi escapes (default: true)
+         *
+         * @default true
          */
         ansi_escape_codes?: boolean;
         /**
          * Include the timestamp with the log event. (default: true)
+         *
+         * @default true
          */
         display_timestamp?: boolean;
         /**
          * Include the target with the log event.
+         *
+         * @default false
          */
         display_target?: boolean;
         /**
          * Include the level with the log event. (default: true)
+         *
+         * @default true
          */
         display_level?: boolean;
         /**
          * Include the thread_id with the log event.
+         *
+         * @default false
          */
         display_thread_id?: boolean;
         /**
          * Include the thread_name with the log event.
+         *
+         * @default false
          */
         display_thread_name?: boolean;
         /**
          * Include the filename with the log event.
+         *
+         * @default false
          */
         display_filename?: boolean;
         /**
          * Include the line number with the log event.
+         *
+         * @default false
          */
         display_line_number?: boolean;
         /**
          * Include the service namespace with the log event.
+         *
+         * @default false
          */
         display_service_namespace?: boolean;
         /**
          * Include the service name with the log event.
+         *
+         * @default false
          */
         display_service_name?: boolean;
         /**
          * Include the resource with the log event.
+         *
+         * @default false
          */
         display_resource?: boolean;
         /**
          * Include the current span in this log event. (default: true)
+         *
+         * @default true
          */
         display_current_span?: boolean;
         /**
          * Include all of the containing span information with the log event. (default: true)
+         *
+         * @default true
          */
         display_span_list?: boolean;
         /**
@@ -1347,21 +2128,50 @@ export type LoggingFormat =
         display_trace_id?: DisplayTraceIdFormat;
         /**
          * Include the span id (if any) with the log event. (default: false)
+         *
+         * @default false
          */
         display_span_id?: boolean;
       };
+      json?: never;
     }
+  /**
+   * Tracing subscriber https://docs.rs/tracing-subscriber/latest/tracing_subscriber/fmt/format/struct.Full.html
+   */
   | 'text';
 export type DisplayTraceIdFormat = TraceIdFormat | boolean;
 export type MetricAggregation =
+  /**
+   * An aggregation that summarizes a set of measurements as an histogram with
+   * explicitly defined buckets.
+   */
   | {
       histogram: {
         buckets: number[];
       };
     }
+  /**
+   * Simply drop the metrics matching this view
+   */
   | 'drop';
-export type Temporality = 'cumulative' | 'delta';
-export type ResourceSelectorConfig = 'all' | 'none';
+export type Temporality =
+  /**
+   * Export cumulative metrics.
+   */
+  | 'cumulative'
+  /**
+   * Export delta metrics. `Delta` should be used when exporting to DataDog Agent.
+   */
+  | 'delta';
+export type ResourceSelectorConfig =
+  /**
+   * Export all resource attributes with every metrics.
+   */
+  | 'all'
+  /**
+   * Do not export any resource attributes with every metrics.
+   */
+  | 'none';
 export type UriEndpoint = string;
 export type StandardEventConfigRouterSelector =
   | EventLevelConfig
@@ -1378,7 +2188,23 @@ export type EventLevelConfig = 'info' | 'warn' | 'error' | 'off';
 /**
  * When to trigger the event.
  */
-export type EventOn = 'request' | 'response' | 'event_response' | 'error';
+export type EventOn =
+  /**
+   * Log the event on request
+   */
+  | 'request'
+  /**
+   * Log the event on response
+   */
+  | 'response'
+  /**
+   * Log the event on every chunks in the response
+   */
+  | 'event_response'
+  /**
+   * Log the event on error
+   */
+  | 'error';
 export type StandardAttribute =
   | boolean
   | {
@@ -1408,8 +2234,28 @@ export type StandardEventConfigConnectorSelector =
 /**
  * Span mode to create new or deprecated spans
  */
-export type SpanMode = 'deprecated' | 'spec_compliant';
-export type DefaultAttributeRequirementLevel = 'none' | 'required' | 'recommended';
+export type SpanMode =
+  /**
+   * Keep the request span as root span and deprecated attributes. This option will eventually removed.
+   */
+  | 'deprecated'
+  /**
+   * Use new OpenTelemetry spec compliant span attributes or preserve existing. This will be the default in future.
+   */
+  | 'spec_compliant';
+export type DefaultAttributeRequirementLevel =
+  /**
+   * No default attributes set on spans, you have to set it one by one in the configuration to enable some attributes
+   */
+  | 'none'
+  /**
+   * Attributes that are marked as required in otel semantic conventions and apollo documentation will be included (default)
+   */
+  | 'required'
+  /**
+   * Attributes that are marked as required or recommended in otel semantic conventions and apollo documentation will be included
+   */
+  | 'recommended';
 export type ConditionalRouterSelector =
   | RouterSelector
   | {
@@ -1441,6 +2287,9 @@ export type ConditionalHttpClientSelector =
       [k: string]: unknown | undefined;
     };
 export type HttpClientSelector =
+  /**
+   * A header from the HTTP request
+   */
   | {
       /**
        * The name of the request header.
@@ -1454,7 +2303,11 @@ export type HttpClientSelector =
        * Optional default value.
        */
       default?: string | null;
+      response_header?: never;
     }
+  /**
+   * A header from the HTTP response
+   */
   | {
       /**
        * The name of the response header.
@@ -1468,6 +2321,7 @@ export type HttpClientSelector =
        * Optional default value.
        */
       default?: string | null;
+      request_header?: never;
     };
 /**
  * Specify a condition for when an [instrument][] should be mutated or an [event][] should be triggered.
@@ -1476,40 +2330,97 @@ export type HttpClientSelector =
  * [event]: https://www.apollographql.com/docs/graphos/routing/observability/telemetry/instrumentation/events
  */
 export type ConditionHttpClientSelector =
+  /**
+   * A condition to check a selection against a value.
+   */
   | {
-      /**
-       * @minItems 2
-       * @maxItems 2
-       */
       eq: [HttpClientSelectorOrValue, HttpClientSelectorOrValue];
+      all?: never;
+      any?: never;
+      exists?: never;
+      gt?: never;
+      lt?: never;
+      not?: never;
     }
+  /**
+   * The first selection must be greater than the second selection.
+   */
   | {
-      /**
-       * @minItems 2
-       * @maxItems 2
-       */
       gt: [HttpClientSelectorOrValue, HttpClientSelectorOrValue];
+      all?: never;
+      any?: never;
+      eq?: never;
+      exists?: never;
+      lt?: never;
+      not?: never;
     }
+  /**
+   * The first selection must be less than the second selection.
+   */
   | {
-      /**
-       * @minItems 2
-       * @maxItems 2
-       */
       lt: [HttpClientSelectorOrValue, HttpClientSelectorOrValue];
+      all?: never;
+      any?: never;
+      eq?: never;
+      exists?: never;
+      gt?: never;
+      not?: never;
     }
+  /**
+   * A condition to check a selection against a selector.
+   */
   | {
       exists: HttpClientSelector;
+      all?: never;
+      any?: never;
+      eq?: never;
+      gt?: never;
+      lt?: never;
+      not?: never;
     }
+  /**
+   * All sub-conditions must be true.
+   */
   | {
       all: ConditionHttpClientSelector[];
+      any?: never;
+      eq?: never;
+      exists?: never;
+      gt?: never;
+      lt?: never;
+      not?: never;
     }
+  /**
+   * At least one sub-conditions must be true.
+   */
   | {
       any: ConditionHttpClientSelector[];
+      all?: never;
+      eq?: never;
+      exists?: never;
+      gt?: never;
+      lt?: never;
+      not?: never;
     }
+  /**
+   * The sub-condition must not be true
+   */
   | {
       not: ConditionHttpClientSelector;
+      all?: never;
+      any?: never;
+      eq?: never;
+      exists?: never;
+      gt?: never;
+      lt?: never;
     }
+  /**
+   * Static true condition
+   */
   | 'true'
+  /**
+   * Static false condition
+   */
   | 'false';
 export type HttpClientSelectorOrValue = AttributeValue | HttpClientSelector;
 export type StandardInstrumentExtendedRouterAttributesWithRouterSelector =
@@ -1536,7 +2447,15 @@ export type StandardInstrumentExtendedSubscriptionsTerminatedAttributesWithRoute
   | {
       attributes: ExtendedSubscriptionsTerminatedAttributesWithRouterSelector;
     };
-export type InstrumentType = 'counter' | 'histogram';
+export type InstrumentType =
+  /**
+   * A monotonic counter https://opentelemetry.io/docs/specs/otel/metrics/data-model/#sums
+   */
+  | 'counter'
+  /**
+   * A histogram https://opentelemetry.io/docs/specs/otel/metrics/data-model/#histogram
+   */
+  | 'histogram';
 export type RouterValue = Standard | RouterSelector;
 export type Standard = 'duration' | 'unit';
 export type StandardInstrumentExtendedSupergraphAttributesWithSupergraphSelector =
@@ -1547,8 +2466,17 @@ export type StandardInstrumentExtendedSupergraphAttributesWithSupergraphSelector
     };
 export type SupergraphValue = Standard | Event5 | SupergraphSelector;
 export type Event5 =
+  /**
+   * For every supergraph response payload (including subscription events and defer events)
+   */
   | 'event_duration'
+  /**
+   * For every supergraph response payload (including subscription events and defer events)
+   */
   | 'event_unit'
+  /**
+   * For every supergraph response payload (including subscription events and defer events)
+   */
   | {
       event_custom: SupergraphSelector;
     };
@@ -1573,17 +2501,53 @@ export type StandardInstrumentExtendedGraphQLAttributesWithGraphQLSelector =
       attributes: ExtendedGraphQLAttributesWithGraphQLSelector;
     };
 export type GraphQLSelector =
+  /**
+   * If the field is a list, the length of the list
+   */
   | {
       list_length: ListLength;
+      default?: never;
+      field_name?: never;
+      field_type?: never;
+      operation_name?: never;
+      static?: never;
+      type_name?: never;
     }
+  /**
+   * The GraphQL field name
+   */
   | {
       field_name: FieldName;
+      default?: never;
+      field_type?: never;
+      list_length?: never;
+      operation_name?: never;
+      static?: never;
+      type_name?: never;
     }
+  /**
+   * The GraphQL field type
+   */
   | {
       field_type: FieldType;
+      default?: never;
+      field_name?: never;
+      list_length?: never;
+      operation_name?: never;
+      static?: never;
+      type_name?: never;
     }
+  /**
+   * The GraphQL type name
+   */
   | {
       type_name: TypeName;
+      default?: never;
+      field_name?: never;
+      field_type?: never;
+      list_length?: never;
+      operation_name?: never;
+      static?: never;
     }
   | {
       /**
@@ -1594,17 +2558,53 @@ export type GraphQLSelector =
        * Optional default value.
        */
       default?: string | null;
+      field_name?: never;
+      field_type?: never;
+      list_length?: never;
+      static?: never;
+      type_name?: never;
     }
   | {
       /**
        * A static value
        */
       static: AttributeValue;
+      default?: never;
+      field_name?: never;
+      field_type?: never;
+      list_length?: never;
+      operation_name?: never;
+      type_name?: never;
     };
-export type ListLength = 'value';
-export type FieldName = 'string';
-export type FieldType = 'name' | 'type';
-export type TypeName = 'string';
+export type ListLength =
+  /**
+   * The length of the list
+   */
+  'value';
+export type FieldName =
+  /**
+   * The GraphQL field name
+   */
+  'string';
+export type FieldType =
+  /**
+   * The GraphQL field name
+   */
+  | 'name'
+  /**
+   * The GraphQL field type
+   * - `bool`
+   * - `number`
+   * - `scalar`
+   * - `object`
+   * - `list`
+   */
+  | 'type';
+export type TypeName =
+  /**
+   * The GraphQL type name
+   */
+  'string';
 export type GraphQLValue = StandardUnit | GraphQLSelector;
 export type StandardUnit = 'unit';
 /**
@@ -1614,40 +2614,97 @@ export type StandardUnit = 'unit';
  * [event]: https://www.apollographql.com/docs/graphos/routing/observability/telemetry/instrumentation/events
  */
 export type ConditionGraphQLSelector =
+  /**
+   * A condition to check a selection against a value.
+   */
   | {
-      /**
-       * @minItems 2
-       * @maxItems 2
-       */
       eq: [GraphQLSelectorOrValue, GraphQLSelectorOrValue];
+      all?: never;
+      any?: never;
+      exists?: never;
+      gt?: never;
+      lt?: never;
+      not?: never;
     }
+  /**
+   * The first selection must be greater than the second selection.
+   */
   | {
-      /**
-       * @minItems 2
-       * @maxItems 2
-       */
       gt: [GraphQLSelectorOrValue, GraphQLSelectorOrValue];
+      all?: never;
+      any?: never;
+      eq?: never;
+      exists?: never;
+      lt?: never;
+      not?: never;
     }
+  /**
+   * The first selection must be less than the second selection.
+   */
   | {
-      /**
-       * @minItems 2
-       * @maxItems 2
-       */
       lt: [GraphQLSelectorOrValue, GraphQLSelectorOrValue];
+      all?: never;
+      any?: never;
+      eq?: never;
+      exists?: never;
+      gt?: never;
+      not?: never;
     }
+  /**
+   * A condition to check a selection against a selector.
+   */
   | {
       exists: GraphQLSelector;
+      all?: never;
+      any?: never;
+      eq?: never;
+      gt?: never;
+      lt?: never;
+      not?: never;
     }
+  /**
+   * All sub-conditions must be true.
+   */
   | {
       all: ConditionGraphQLSelector[];
+      any?: never;
+      eq?: never;
+      exists?: never;
+      gt?: never;
+      lt?: never;
+      not?: never;
     }
+  /**
+   * At least one sub-conditions must be true.
+   */
   | {
       any: ConditionGraphQLSelector[];
+      all?: never;
+      eq?: never;
+      exists?: never;
+      gt?: never;
+      lt?: never;
+      not?: never;
     }
+  /**
+   * The sub-condition must not be true
+   */
   | {
       not: ConditionGraphQLSelector;
+      all?: never;
+      any?: never;
+      eq?: never;
+      exists?: never;
+      gt?: never;
+      lt?: never;
     }
+  /**
+   * Static true condition
+   */
   | 'true'
+  /**
+   * Static false condition
+   */
   | 'false';
 export type GraphQLSelectorOrValue = AttributeValue | GraphQLSelector;
 export type StandardInstrumentExtendedCacheAttributesWithSubgraphSelector =
@@ -1656,13 +2713,47 @@ export type StandardInstrumentExtendedCacheAttributesWithSubgraphSelector =
   | {
       attributes: ExtendedCacheAttributesWithSubgraphSelector;
     };
-export type Compression = 'gzip' | 'deflate' | 'br' | 'identity';
-export type BatchingMode = 'batch_http_link';
+export type Compression =
+  /**
+   * gzip
+   */
+  | 'gzip'
+  /**
+   * deflate
+   */
+  | 'deflate'
+  /**
+   * brotli
+   */
+  | 'br'
+  /**
+   * identity
+   */
+  | 'identity';
+export type BatchingMode =
+  /**
+   * batch_http_link
+   */
+  'batch_http_link';
 /**
  * What the router does when the joined `Cache-Tag`/invalidation-labels header value would
  * exceed `max_bytes`. See `CdnInvalidationConfig::experimental_on_overflow`.
  */
-export type OverflowBehavior = 'truncate' | 'drop';
+export type OverflowBehavior =
+  /**
+   * Pack the header coarsest-first (subgraph, then type, then tag) and drop whatever doesn't
+   * fit, finest-grained first, so an oversized response still gets a usable, if partial,
+   * header.
+   */
+  | 'truncate'
+  /**
+   * Omit the header entirely rather than send a partial one. Note: this does not drop the
+   * `Cache-Control` header, so the response is still cached — this option is only useful
+   * paired with a CDN-side rule that treats a missing invalidation-labels header as a signal
+   * to bypass caching for that response (e.g. Cloudflare response rules setting `no-store`
+   * when the header is absent).
+   */
+  | 'drop';
 
 /**
  * The configuration for the router.
@@ -1673,19 +2764,27 @@ export type OverflowBehavior = 'truncate' | 'drop';
 export interface Configuration {
   /**
    * Reload configuration
+   *
+   * @default {"max_retries":5,"retry_delay":{"secs":10,"nanos":0}}
    */
   reload?: Reload;
   health_check?: HealthCheckConfig;
   /**
    * Sandbox configuration
+   *
+   * @default {"enabled":false}
    */
   sandbox?: Sandbox;
   /**
    * Homepage configuration
+   *
+   * @default {"enabled":true,"graph_ref":null}
    */
   homepage?: Homepage;
   /**
    * Configuration for the server
+   *
+   * @default {"http":{"header_read_timeout":{"secs":10,"nanos":0},"tls_handshake_timeout":{"secs":10,"nanos":0}}}
    */
   server?: Server;
   /**
@@ -1709,10 +2808,14 @@ export interface Configuration {
   /**
    * Configuration for chaos testing, trying to reproduce bugs that require uncommon conditions.
    * You probably don’t want this in production!
+   *
+   * @default {"force_schema_reload":null,"force_config_reload":null}
    */
   experimental_chaos?: Config;
   /**
    * Plugin configuration
+   *
+   * @default null
    */
   plugins?: Plugins;
   authentication?: AuthenticationConfig;
@@ -1738,10 +2841,14 @@ export interface Configuration {
   traffic_shaping?: TrafficShapingConfig;
   /**
    * Batching configuration.
+   *
+   * @default {"enabled":false,"mode":"batch_http_link","subgraph":null,"maximum_size":null}
    */
   batching?: Batching;
   /**
    * Type conditioned fetching configuration.
+   *
+   * @default false
    */
   experimental_type_conditioned_fetching?: boolean;
   /**
@@ -1749,54 +2856,14 @@ export interface Configuration {
    * `_entities` path) are assigned to the nearest non-array ancestor in the
    * response path, preventing them from being duplicated across every array
    * element.
+   *
+   * @default {"all":{"enabled":false},"subgraphs":{}}
    */
   experimental_hoist_orphan_errors?: SubgraphHoistOrphanErrorsConfiguration;
-  /**
-   * This interface was referenced by `Configuration`'s JSON-Schema definition
-   * via the `patternProperty` "^experimental_mock_subgraphs$".
-   */
-  [k: string]:
-    | {
-        [k: string]: SubgraphConfig | undefined;
-      }
-    | Config8
-    | Reload
-    | HealthCheckConfig
-    | Sandbox
-    | Homepage
-    | Server
-    | Supergraph
-    | Cors
-    | Tls
-    | Apq
-    | PersistedQueries
-    | LimitsConfig
-    | Config
-    | Plugins
-    | AuthenticationConfig
-    | AuthorizationConfig
-    | ConnectorsConfig
-    | CoprocessorConfig
-    | CSRFConfig
-    | DemandControlConfig
-    | Config4
-    | Config5
-    | Conf
-    | ForbidMutationsConfig
-    | HeadersConfig
-    | IncludeSubgraphErrorsConfig
-    | LicenseEnforcementConfig
-    | Conf2
-    | Config6
-    | FileUploadsConfig
-    | Config4
-    | RhaiConfig
-    | SubscriptionConfig
-    | TelemetryConfig
-    | TrafficShapingConfig
-    | Batching
-    | SubgraphHoistOrphanErrorsConfiguration
-    | undefined;
+  experimental_mock_subgraphs?: {
+    [k: string]: SubgraphConfig | undefined;
+  };
+  response_cache?: Config8;
 }
 /**
  * Configuration for router reload behavior.
@@ -1808,11 +2875,15 @@ export interface Reload {
    * `null` allows unlimited retries.
    * Defaults to 5 — an arbitrary but conservative limit to prevent a
    * bad publish from causing endless reload attempts.
+   *
+   * @default 5
    */
   max_retries?: number | null;
   /**
    * Base delay between retry attempts. A random jitter of up to 25% is
    * added automatically to spread retries across router instances.
+   *
+   * @default {"secs":10,"nanos":0}
    */
   retry_delay?: string;
 }
@@ -1823,19 +2894,27 @@ export interface HealthCheckConfig {
   /**
    * The socket address and port to listen on
    * Defaults to 127.0.0.1:8088
+   *
+   * @default "127.0.0.1:8088"
    */
   listen?: ListenAddr;
   /**
    * Set to false to disable the health check
+   *
+   * @default true
    */
   enabled?: boolean;
   /**
    * Optionally set a custom healthcheck path
    * Defaults to /health
+   *
+   * @default "/health"
    */
   path?: string;
   /**
    * Optionally specify readiness configuration
+   *
+   * @default {"interval":{"sampling":"5s","unready":null},"allowed":100}
    */
   readiness?: ReadinessConfig;
 }
@@ -1845,11 +2924,15 @@ export interface HealthCheckConfig {
 export interface ReadinessConfig {
   /**
    * The readiness interval configuration
+   *
+   * @default {"sampling":"5s","unready":null}
    */
   interval?: ReadinessIntervalConfig;
   /**
    * How many rejections are allowed in an interval (default: 100)
    * If this number is exceeded, the router will start to report unready.
+   *
+   * @default 100
    */
   allowed?: number;
 }
@@ -1859,10 +2942,14 @@ export interface ReadinessConfig {
 export interface ReadinessIntervalConfig {
   /**
    * The sampling interval (default: 5s)
+   *
+   * @default "0s"
    */
   sampling?: string | null;
   /**
    * The unready interval (default: 2 * sampling interval)
+   *
+   * @default null
    */
   unready?: string | null;
 }
@@ -1872,6 +2959,8 @@ export interface ReadinessIntervalConfig {
 export interface Sandbox {
   /**
    * Set to true to enable sandbox
+   *
+   * @default false
    */
   enabled?: boolean;
 }
@@ -1881,17 +2970,23 @@ export interface Sandbox {
 export interface Homepage {
   /**
    * Set to false to disable the homepage
+   *
+   * @default true
    */
   enabled?: boolean;
   /**
    * Graph reference
    * This will allow you to redirect from the Apollo Router landing page back to Apollo Studio Explorer
+   *
+   * @default null
    */
   graph_ref?: string | null;
 }
 export interface Server {
   /**
    * The server http configuration
+   *
+   * @default {"header_read_timeout":{"secs":10,"nanos":0},"tls_handshake_timeout":{"secs":10,"nanos":0}}
    */
   http?: ServerHttpConfig;
 }
@@ -1901,10 +2996,14 @@ export interface Server {
 export interface ServerHttpConfig {
   /**
    * Header read timeout in human-readable format; defaults to 10s
+   *
+   * @default {"secs":10,"nanos":0}
    */
   header_read_timeout?: string;
   /**
    * TLS handshake timeout in human-readable format; defaults to 10s
+   *
+   * @default {"secs":10,"nanos":0}
    */
   tls_handshake_timeout?: string;
 }
@@ -1915,35 +3014,49 @@ export interface Supergraph {
   /**
    * The socket address and port to listen on
    * Defaults to 127.0.0.1:4000
+   *
+   * @default "127.0.0.1:4000"
    */
   listen?: ListenAddr;
   /**
    * The timeout for shutting down connections during a router shutdown or a schema reload.
+   *
+   * @default {"secs":60,"nanos":0}
    */
   connection_shutdown_timeout?: string;
   /**
    * The HTTP path on which GraphQL requests will be served.
    * default: "/"
+   *
+   * @default "/"
    */
   path?: string;
   /**
    * Enable introspection
    * Default: false
+   *
+   * @default false
    */
   introspection?: boolean;
   /**
    * Redact query validation errors to prevent potential information disclosure about the schema structure.
    * When enabled, detailed validation errors are replaced with a generic "invalid query" message.
    * Default: false
+   *
+   * @default false
    */
   redact_query_validation_errors?: boolean;
   /**
    * Enable QP generation of fragments for subgraph requests
    * Default: true
+   *
+   * @default true
    */
   generate_query_fragments?: boolean;
   /**
    * Set to false to disable defer support
+   *
+   * @default true
    */
   defer_support?: boolean;
   /**
@@ -1955,6 +3068,8 @@ export interface Supergraph {
    * Default: false.
    * When set to true, some parts of the request pipeline like telemetry will not work properly,
    * but request handling will stop immediately when the client connection is closed.
+   *
+   * @default false
    */
   early_cancel?: boolean;
   /**
@@ -1964,19 +3079,25 @@ export interface Supergraph {
    * All subgraph responses are checked and corrected to ensure alignment with the schema and
    * query. When enabled, misaligned values will generate errors which are included in errors
    * array in the response.
+   *
+   * @default false
    */
   enable_result_coercion_errors?: boolean;
   /**
    * Log a message if the client closes the connection before the response is sent.
    * Default: false.
+   *
+   * @default false
    */
   experimental_log_on_broken_pipe?: boolean;
   /**
    * Determines how to handle queries which include additional fields of an input object.
    * - `enforce` (default): rejects query
    * - `measure`: permits query and the logs unknown fields
+   *
+   * @default "enforce"
    */
-  strict_variable_validation?: Mode & string;
+  strict_variable_validation?: Mode;
 }
 /**
  * Query planning cache configuration
@@ -1984,6 +3105,8 @@ export interface Supergraph {
 export interface QueryPlanning {
   /**
    * Cache configuration
+   *
+   * @default {"in_memory":{"limit":512},"redis":null}
    */
   cache?: QueryPlanCache;
   /**
@@ -1991,6 +3114,8 @@ export interface QueryPlanning {
    * a list of the most used queries (from the in memory cache)
    * Configures the number of queries warmed up. Defaults to 1/3 of
    * the in memory cache
+   *
+   * @default null
    */
   warmed_up_queries?: number | null;
   /**
@@ -2001,6 +3126,8 @@ export interface QueryPlanning {
    * but it may not be the optimal one.
    *
    * The default limit is set to 10000, but it may change in the future
+   *
+   * @default null
    */
   experimental_plans_limit?: number | null;
   /**
@@ -2016,17 +3143,23 @@ export interface QueryPlanning {
    * path's options exceeds this limit, query planning will abort and the operation will fail.
    *
    * The default value is None, which specifies no limit.
+   *
+   * @default null
    */
   experimental_paths_limit?: number | null;
   /**
    * If cache warm up is configured, this will allow the router to keep a query plan created with
    * the old schema, if it determines that the schema update does not affect the corresponding query
+   *
+   * @default false
    */
   experimental_reuse_query_plans?: boolean;
   /**
    * Configures cooperative cancellation of query planning
    *
    * See [`CooperativeCancellation`] for more details.
+   *
+   * @default {"enabled":true,"mode":"measure","timeout":null,"memory_limit":null}
    */
   experimental_cooperative_cancellation?: CooperativeCancellation;
 }
@@ -2036,10 +3169,14 @@ export interface QueryPlanning {
 export interface QueryPlanCache {
   /**
    * Configures the in memory cache (always active)
+   *
+   * @default {"limit":512}
    */
   in_memory?: InMemoryCache;
   /**
    * Configures and activates the Redis cache
+   *
+   * @default null
    */
   redis?: QueryPlanRedisCache | null;
 }
@@ -2070,10 +3207,14 @@ export interface QueryPlanRedisCache {
   password?: string | null;
   /**
    * Redis request timeout (default: 500ms)
+   *
+   * @default {"secs":0,"nanos":0}
    */
   timeout?: string | null;
   /**
    * TTL for entries
+   *
+   * @default {"secs":2592000,"nanos":0}
    */
   ttl?: string | null;
   /**
@@ -2082,18 +3223,26 @@ export interface QueryPlanRedisCache {
   namespace?: string | null;
   /**
    * TLS client configuration
+   *
+   * @default null
    */
   tls?: TlsClient | null;
   /**
    * Prevents the router from starting if it cannot connect to Redis
+   *
+   * @default false
    */
   required_to_start?: boolean;
   /**
    * When a TTL is set on a key, reset it when reading the data from that key
+   *
+   * @default true
    */
   reset_ttl?: boolean;
   /**
    * The size of the Redis connection pool
+   *
+   * @default 1
    */
   pool_size?: number;
 }
@@ -2103,10 +3252,14 @@ export interface QueryPlanRedisCache {
 export interface TlsClient {
   /**
    * list of certificate authorities in PEM format
+   *
+   * @default null
    */
   certificate_authorities?: string | null;
   /**
    * client certificate authentication
+   *
+   * @default null
    */
   client_authentication?: TlsClientAuth | null;
 }
@@ -2126,19 +3279,27 @@ export interface TlsClientAuth {
 export interface CooperativeCancellation {
   /**
    * When true, cooperative cancellation is enabled.
+   *
+   * @default true
    */
   enabled?: boolean;
   /**
    * When enabled, this sets whether the router will cancel query planning or
    * merely emit a metric when it would have happened.
+   *
+   * @default "measure"
    */
-  mode?: Mode & string;
+  mode?: Mode;
   /**
    * Enable timeout for query planning.
+   *
+   * @default null
    */
   timeout?: string | null;
   /**
    * Enable memory limit for query planning.
+   *
+   * @default null
    */
   memory_limit?: string | null;
 }
@@ -2148,10 +3309,14 @@ export interface CooperativeCancellation {
 export interface Cors {
   /**
    * Set to true to allow any origin. Defaults to false. This is the only way to allow Origin: null.
+   *
+   * @default false
    */
   allow_any_origin?: boolean;
   /**
    * Set to true to add the `Access-Control-Allow-Credentials` header.
+   *
+   * @default false
    */
   allow_credentials?: boolean;
   /**
@@ -2165,19 +3330,27 @@ export interface Cors {
    * - accept `x-apollo-operation-name` AND / OR `apollo-require-preflight`
    * - defined `csrf` required headers in your yml configuration, as shown in the
    *   `examples/cors-and-csrf/custom-headers.router.yaml` files.
+   *
+   * @default []
    */
   allow_headers?: string[];
   /**
    * Which response headers should be made available to scripts running in the browser,
    * in response to a cross-origin request.
+   *
+   * @default null
    */
   expose_headers?: string[] | null;
   /**
    * Allowed request methods. See module documentation for default behavior.
+   *
+   * @default ["GET","POST","OPTIONS"]
    */
   methods?: string[];
   /**
    * The `Access-Control-Max-Age` header value in time units
+   *
+   * @default null
    */
   max_age?: string;
   /**
@@ -2192,35 +3365,51 @@ export interface Cors {
 export interface Policy {
   /**
    * Set to true to add the `Access-Control-Allow-Credentials` header for these origins
+   *
+   * @default null
    */
   allow_credentials?: boolean | null;
   /**
    * The headers to allow for these origins
+   *
+   * @default []
    */
   allow_headers?: string[];
   /**
    * Which response headers should be made available to scripts running in the browser
+   *
+   * @default []
    */
   expose_headers?: string[];
   /**
    * Regex patterns to match origins against.
+   *
+   * @default []
    */
   match_origins?: string[];
   /**
    * The `Access-Control-Max-Age` header value in time units
+   *
+   * @default null
    */
   max_age?: string;
   /**
    * Allowed request methods for these origins.
+   *
+   * @default null
    */
   methods?: string[] | null;
   /**
    * The origins to allow requests from.
+   *
+   * @default ["https://studio.apollographql.com"]
    */
   origins?: string[];
   /**
    * When `Some`, the `Access-Control-Allow-Private-Network` header will be added as well as the
    * respective headers contained within the policy.
+   *
+   * @default null
    */
   private_network_access?: PrivateNetworkAccessPolicy | null;
 }
@@ -2229,12 +3418,16 @@ export interface PrivateNetworkAccessPolicy {
    * When specified, the `Private-Network-Access-ID` header will be added with the given ID.
    * The ID must be a 48-bit value presented as 6 hexadecimal bytes separated by colons, e.g.
    * `01:23:45:67:89:0A`.
+   *
+   * @default null
    */
   access_id?: string | null;
   /**
    * When `Some`, the `Private-Network-Access-Name` header will be added with the given name.
    * The name can be at most 248 UTF-8 code units and match a RegEx equivalent to the ECMAScript
    * RegEx `/^[a-z0-9_-.]+$/.`
+   *
+   * @default null
    */
   access_name?: string | null;
 }
@@ -2246,14 +3439,20 @@ export interface Tls {
    * TLS server configuration
    *
    * This will affect the GraphQL endpoint and any other endpoint targeting the same listen address.
+   *
+   * @default null
    */
   supergraph?: TlsSupergraph | null;
   /**
    * Outgoing TLS configuration to subgraphs.
+   *
+   * @default {"all":{"certificate_authorities":null,"client_authentication":null},"subgraphs":{}}
    */
   subgraph?: SubgraphTlsClientConfiguration;
   /**
    * Outgoing TLS configuration to Apollo Connectors.
+   *
+   * @default {"sources":{},"all":{"certificate_authorities":null,"client_authentication":null}}
    */
   connector?: ConnectorTlsClientConfiguration;
 }
@@ -2280,10 +3479,14 @@ export interface TlsSupergraph {
 export interface SubgraphTlsClientConfiguration {
   /**
    * options applying to all subgraphs
+   *
+   * @default {"certificate_authorities":null,"client_authentication":null}
    */
   all?: TlsClient;
   /**
    * per subgraph options
+   *
+   * @default {}
    */
   subgraphs?: {
     [k: string]: TlsClient | undefined;
@@ -2293,12 +3496,16 @@ export interface SubgraphTlsClientConfiguration {
 export interface ConnectorTlsClientConfiguration {
   /**
    * Map of subgraph_name.connector_source_name to configuration
+   *
+   * @default {}
    */
   sources?: {
     [k: string]: TlsClient | undefined;
   };
   /**
    * Options applying to all sources
+   *
+   * @default {"certificate_authorities":null,"client_authentication":null}
    */
   all?: TlsClient;
   [k: string]: unknown | undefined;
@@ -2309,15 +3516,26 @@ export interface ConnectorTlsClientConfiguration {
 export interface Apq {
   /**
    * Activates Automatic Persisted Queries (enabled by default)
+   *
+   * @default true
    */
   enabled?: boolean;
+  /**
+   * @default {"cache":{"in_memory":{"limit":512},"redis":null}}
+   */
   router?: Router;
+  /**
+   * @default {"all":{"enabled":false},"subgraphs":{}}
+   */
   subgraph?: SubgraphSubgraphApqConfiguration;
 }
 /**
  * Router level (APQ) configuration
  */
 export interface Router {
+  /**
+   * @default {"in_memory":{"limit":512},"redis":null}
+   */
   cache?: Cache;
 }
 /**
@@ -2326,10 +3544,14 @@ export interface Router {
 export interface Cache {
   /**
    * Configures the in memory cache (always active)
+   *
+   * @default {"limit":512}
    */
   in_memory?: InMemoryCache;
   /**
    * Configures and activates the Redis cache
+   *
+   * @default null
    */
   redis?: RedisCache | null;
 }
@@ -2351,10 +3573,14 @@ export interface RedisCache {
   password?: string | null;
   /**
    * Redis request timeout (default: 500ms)
+   *
+   * @default {"secs":0,"nanos":0}
    */
   timeout?: string | null;
   /**
    * TTL for entries
+   *
+   * @default null
    */
   ttl?: string | null;
   /**
@@ -2363,22 +3589,32 @@ export interface RedisCache {
   namespace?: string | null;
   /**
    * TLS client configuration
+   *
+   * @default null
    */
   tls?: TlsClient | null;
   /**
    * Prevents the router from starting if it cannot connect to Redis
+   *
+   * @default false
    */
   required_to_start?: boolean;
   /**
    * When a TTL is set on a key, reset it when reading the data from that key
+   *
+   * @default true
    */
   reset_ttl?: boolean;
   /**
    * The size of the Redis connection pool
+   *
+   * @default 1
    */
   pool_size?: number;
   /**
    * Interval for collecting Redis metrics (default: 1s)
+   *
+   * @default {"secs":0,"nanos":0}
    */
   metrics_interval?: string | null;
 }
@@ -2388,10 +3624,14 @@ export interface RedisCache {
 export interface SubgraphSubgraphApqConfiguration {
   /**
    * options applying to all subgraphs
+   *
+   * @default {"enabled":false}
    */
   all?: SubgraphApq;
   /**
    * per subgraph options
+   *
+   * @default {}
    */
   subgraphs?: {
     [k: string]: SubgraphApq | undefined;
@@ -2404,6 +3644,8 @@ export interface SubgraphSubgraphApqConfiguration {
 export interface SubgraphApq {
   /**
    * Enable
+   *
+   * @default false
    */
   enabled?: boolean;
 }
@@ -2413,26 +3655,38 @@ export interface SubgraphApq {
 export interface PersistedQueries {
   /**
    * Activates Persisted Queries (disabled by default)
+   *
+   * @default false
    */
   enabled?: boolean;
   /**
    * Enabling this field configures the router to log any freeform GraphQL request that is not in the persisted query list
+   *
+   * @default false
    */
   log_unknown?: boolean;
   /**
    * Restricts execution of operations that are not found in the Persisted Query List
+   *
+   * @default {"enabled":false,"require_id":false}
    */
   safelist?: PersistedQueriesSafelist;
   /**
    * Experimental feature to prewarm the query plan cache with persisted queries
+   *
+   * @default {"on_startup":false,"on_reload":true}
    */
   experimental_prewarm_query_plan_cache?: PersistedQueriesPrewarmQueryPlanCache;
   /**
    * Enables using a local copy of the persisted query manifest to safelist operations
+   *
+   * @default null
    */
   local_manifests?: string[] | null;
   /**
    * Enables hot reloading of the local persisted query manifests
+   *
+   * @default false
    */
   hot_reload?: boolean;
 }
@@ -2442,10 +3696,14 @@ export interface PersistedQueries {
 export interface PersistedQueriesSafelist {
   /**
    * Enables using the persisted query list as a safelist (disabled by default)
+   *
+   * @default false
    */
   enabled?: boolean;
   /**
    * Enabling this field configures the router to reject any request that does not include the persisted query ID
+   *
+   * @default false
    */
   require_id?: boolean;
 }
@@ -2455,10 +3713,14 @@ export interface PersistedQueriesSafelist {
 export interface PersistedQueriesPrewarmQueryPlanCache {
   /**
    * Enabling this field uses the persisted query list to pre-warm the query planner cache on startup (disabled by default)
+   *
+   * @default false
    */
   on_startup?: boolean;
   /**
    * Enabling this field uses the persisted query list to pre-warm the query planner cache on schema and config changes (enabled by default)
+   *
+   * @default true
    */
   on_reload?: boolean;
 }
@@ -2472,10 +3734,14 @@ export interface LimitsConfig {
   router?: RouterLimitsConfig;
   /**
    * Limits that apply to outbound subgraph responses.
+   *
+   * @default {"all":{"http_max_response_size":null},"subgraphs":{}}
    */
   subgraph?: SubgraphSubgraphLimitsConfiguration;
   /**
    * Limits that apply to outbound connector responses.
+   *
+   * @default {"sources":{},"all":{"http_max_response_size":null}}
    */
   connector?: ConnectorConnectorLimitsConfiguration;
 }
@@ -2507,6 +3773,8 @@ export interface RouterLimitsConfig {
    *   }
    * }
    * ```
+   *
+   * @default null
    */
   max_depth?: number | null;
   /**
@@ -2529,6 +3797,8 @@ export interface RouterLimitsConfig {
    * [full field merging across fragments][merging] instead.
    *
    * [merging]: https://spec.graphql.org/October2021/#sec-Field-Selection-Merging]
+   *
+   * @default null
    */
   max_height?: number | null;
   /**
@@ -2538,12 +3808,16 @@ export interface RouterLimitsConfig {
    *
    * This limit counts only the top level fields in a selection set,
    * including fragments and inline fragments.
+   *
+   * @default null
    */
   max_root_fields?: number | null;
   /**
    * If set, requests with operations with more aliases than this maximum
    * are rejected with a HTTP 400 Bad Request response and GraphQL error with
    * `"extensions": {"code": "MAX_ALIASES_LIMIT"}`
+   *
+   * @default null
    */
   max_aliases?: number | null;
   /**
@@ -2551,26 +3825,36 @@ export interface RouterLimitsConfig {
    * fragment spreads in an operation. This protects against extremely large or
    * deeply nested operations that could consume excessive resources during
    * query planning. Default: 10000000 (10 million).
+   *
+   * @default 10000000
    */
   max_recursive_selections?: number;
   /**
    * If set to true (which is the default is dev mode),
    * requests that exceed a `max_*` limit are *not* rejected.
    * Instead they are executed normally, and a warning is logged.
+   *
+   * @default false
    */
   warn_only?: boolean;
   /**
    * Limit recursion in the GraphQL parser to protect against stack overflow.
    * default: 500
+   *
+   * @default 500
    */
   parser_max_recursion?: number;
   /**
    * Limit the number of tokens the GraphQL parser processes before aborting.
+   *
+   * @default 15000
    */
   parser_max_tokens?: number;
   /**
    * Limit the size of incoming HTTP requests read from the network,
    * to protect against running out of memory. Default: 2000000 (2 MB)
+   *
+   * @default 2000000
    */
   http_max_request_bytes?: number;
   /**
@@ -2578,12 +3862,16 @@ export interface RouterLimitsConfig {
    *
    * If router receives more headers than the buffer size, it responds to the client with
    * "431 Request Header Fields Too Large".
+   *
+   * @default null
    */
   http1_max_request_headers?: number | null;
   /**
    * Limit the maximum buffer size for the HTTP1 connection.
    *
    * Default is ~400kib.
+   *
+   * @default null
    */
   http1_max_request_buf_size?: string | null;
   /**
@@ -2591,6 +3879,8 @@ export interface RouterLimitsConfig {
    *
    * If router receives more headers than allowed size of the header list, it responds to the client with
    * "431 Request Header Fields Too Large".
+   *
+   * @default null
    */
   http2_max_headers_list_bytes?: string | null;
   /**
@@ -2599,6 +3889,8 @@ export interface RouterLimitsConfig {
    * error with `{ message: "Maximum introspection depth exceeded" }`
    * when nested fields exceed the limit.
    * Default: true
+   *
+   * @default true
    */
   introspection_max_depth?: boolean;
 }
@@ -2608,10 +3900,14 @@ export interface RouterLimitsConfig {
 export interface SubgraphSubgraphLimitsConfiguration {
   /**
    * options applying to all subgraphs
+   *
+   * @default {"http_max_response_size":null}
    */
   all?: SubgraphLimits;
   /**
    * per subgraph options
+   *
+   * @default {}
    */
   subgraphs?: {
     [k: string]: SubgraphLimits | undefined;
@@ -2625,18 +3921,24 @@ export interface SubgraphLimits {
   /**
    * Limit the size of incoming subgraph response bodies read from the network,
    * to protect against running out of memory. Default: no limit.
+   *
+   * @default null
    */
   http_max_response_size?: string | null;
 }
 export interface ConnectorConnectorLimitsConfiguration {
   /**
    * Map of subgraph_name.connector_source_name to configuration
+   *
+   * @default {}
    */
   sources?: {
     [k: string]: ConnectorLimits | undefined;
   };
   /**
    * Options applying to all sources
+   *
+   * @default {"http_max_response_size":null}
    */
   all?: ConnectorLimits;
   [k: string]: unknown | undefined;
@@ -2648,6 +3950,8 @@ export interface ConnectorLimits {
   /**
    * Limit the size of incoming connector response bodies read from the network,
    * to protect against running out of memory. Default: no limit.
+   *
+   * @default null
    */
   http_max_response_size?: string | null;
 }
@@ -2688,6 +3992,8 @@ export interface Config {
    *
    * The system automatically captures the last schema event and replays it with a timestamp
    * comment added to make it appear "different" to the reload detection logic.
+   *
+   * @default null
    */
   force_schema_reload?: string | null;
   /**
@@ -2697,6 +4003,8 @@ export interface Config {
    *
    * The system automatically captures the last configuration event and replays it to
    * force configuration reload processing.
+   *
+   * @default null
    */
   force_config_reload?: string | null;
 }
@@ -2760,14 +4068,20 @@ export interface JWTConf {
   jwks: JwksConf[];
   /**
    * HTTP header expected to contain JWT
+   *
+   * @default "authorization"
    */
   header_name?: string;
   /**
    * Header value prefix
+   *
+   * @default "Bearer"
    */
   header_value_prefix?: string;
   /**
    * Whether to ignore any mismatched prefixes
+   *
+   * @default false
    */
   ignore_other_prefixes?: boolean;
   /**
@@ -2790,6 +4104,8 @@ export interface JwksConf {
   url: string;
   /**
    * Polling interval for each JWKS endpoint in human-readable format; defaults to 60s
+   *
+   * @default {"secs":60,"nanos":0}
    */
   poll_interval?: string;
   /**
@@ -2806,6 +4122,8 @@ export interface JwksConf {
   audiences?: string[] | null;
   /**
    * List of accepted algorithms. Possible values are `HS256`, `HS384`, `HS512`, `ES256`, `ES384`, `RS256`, `RS384`, `RS512`, `PS256`, `PS384`, `PS512`, `EdDSA`
+   *
+   * @default null
    */
   algorithms?: string[] | null;
   /**
@@ -2813,6 +4131,8 @@ export interface JwksConf {
    *
    * Expired tokens with `exp` are still rejected.
    * Enable only when required by your issuer and with strict issuer/audience constraints.
+   *
+   * @default false
    */
   allow_missing_exp?: boolean;
   /**
@@ -2839,10 +4159,14 @@ export interface Header {
 export interface AuthenticationSubgraphConfig {
   /**
    * Configuration that will apply to all subgraphs.
+   *
+   * @default null
    */
   all?: AuthConfig | null;
   /**
    * Create a configuration that will apply only to a specific subgraph.
+   *
+   * @default {}
    */
   subgraphs?: {
     [k: string]: AuthConfig | undefined;
@@ -2919,6 +4243,8 @@ export interface DefaultChainConfig {
 export interface AuthenticationConnectorConfig {
   /**
    * Create a configuration that will apply only to a specific source.
+   *
+   * @default {}
    */
   sources?: {
     [k: string]: AuthConfig | undefined;
@@ -2930,6 +4256,8 @@ export interface AuthenticationConnectorConfig {
 export interface AuthorizationConfig {
   /**
    * Reject unauthenticated requests
+   *
+   * @default false
    */
   require_authentication?: boolean;
   /**
@@ -2941,18 +4269,26 @@ export interface AuthorizationConfig {
 export interface AuthorizationDirectivesConfig {
   /**
    * enables the `@authenticated` and `@requiresScopes` directives
+   *
+   * @default true
    */
   enabled?: boolean;
   /**
    * generates the authorization error messages without modying the query
+   *
+   * @default false
    */
   dry_run?: boolean;
   /**
    * refuse a query entirely if any part would be filtered
+   *
+   * @default false
    */
   reject_unauthorized?: boolean;
   /**
    * authorization errors behaviour
+   *
+   * @default {"log":true,"response":"errors"}
    */
   errors?: AuthorizationErrorConfig;
   [k: string]: unknown | undefined;
@@ -2960,12 +4296,16 @@ export interface AuthorizationDirectivesConfig {
 export interface AuthorizationErrorConfig {
   /**
    * log authorization errors
+   *
+   * @default true
    */
   log?: boolean;
   /**
    * location of authorization errors in the GraphQL response
+   *
+   * @default "errors"
    */
-  response?: ErrorLocation & string;
+  response?: ErrorLocation;
   [k: string]: unknown | undefined;
 }
 /**
@@ -2975,24 +4315,31 @@ export interface AuthorizationErrorConfig {
  */
 export interface ConnectorsConfig {
   /**
-   * @deprecated
    * A map of subgraph name to connectors config for that subgraph
+   * @deprecated
+   * @default {}
    */
   subgraphs?: {
     [k: string]: SubgraphConnectorConfiguration | undefined;
   };
   /**
    * Map of subgraph_name.connector_source_name to source configuration
+   *
+   * @default {}
    */
   sources?: {
     [k: string]: SourceConfiguration | undefined;
   };
   /**
    * Enables connector debugging information on response extensions if the feature is enabled
+   *
+   * @default false
    */
   debug_extensions?: boolean;
   /**
    * The maximum number of requests for a connector source
+   *
+   * @default null
    */
   max_requests_per_operation_per_source?: number | null;
   /**
@@ -3009,17 +4356,21 @@ export interface ConnectorsConfig {
    *   }
    * }
    * ```
+   *
+   * @default false
    */
   expose_sources_in_context?: boolean;
   /**
-   * @deprecated
    * Enables Connect spec v0.2 during the preview.
+   * @deprecated
+   * @default null
    */
   preview_connect_v0_2?: boolean | null;
   /**
-   * @deprecated
    * Feature gate for Connect spec v0.3. Set to `true` to enable the using
    * the v0.3 spec during the preview phase.
+   * @deprecated
+   * @default null
    */
   preview_connect_v0_3?: boolean | null;
   /**
@@ -3027,6 +4378,8 @@ export interface ConnectorsConfig {
    * Feature gate for Connect spec v0.4. Previously required to opt into the
    * v0.4 spec during its preview phase; now a no-op, since `@link`-ing
    * connect/v0.4 in a subgraph is itself a sufficient opt-in.
+   *
+   * @default null
    */
   preview_connect_v0_4?: boolean | null;
 }
@@ -3036,12 +4389,16 @@ export interface ConnectorsConfig {
 export interface SubgraphConnectorConfiguration {
   /**
    * Other values that can be used by connectors via `{$config.<key>}`
+   *
+   * @default {}
    */
   $config?: {
     [k: string]: unknown | undefined;
   };
   /**
    * A map of `@source(name:)` to configuration for that source
+   *
+   * @default {}
    */
   sources?: {
     [k: string]: SourceConfiguration | undefined;
@@ -3053,16 +4410,22 @@ export interface SubgraphConnectorConfiguration {
 export interface SourceConfiguration {
   /**
    * Other values that can be used by connectors via `{$config.<key>}`
+   *
+   * @default {}
    */
   $config?: {
     [k: string]: unknown | undefined;
   };
   /**
    * Override the `@source(http: {baseURL:})`
+   *
+   * @default null
    */
   override_url?: string | null;
   /**
    * The maximum number of requests for this source
+   *
+   * @default null
    */
   max_requests_per_operation?: number | null;
 }
@@ -3077,10 +4440,14 @@ export interface CoprocessorConfig {
   client?: Client | null;
   /**
    * The timeout for external requests
+   *
+   * @default {"secs":1,"nanos":0}
    */
   timeout?: string;
   /**
    * Response validation defaults to true
+   *
+   * @default true
    */
   response_validation?: boolean;
   /**
@@ -3118,16 +4485,22 @@ export interface Client {
   dns_resolution_strategy?: DnsResolutionStrategy | null;
   /**
    * Specify a timeout for idle sockets being kept-alive in the client's connection pool
+   *
+   * @default {"secs":15,"nanos":0}
    */
   pool_idle_timeout?: string | null;
   /**
    * Configure the interval for HTTP/2 keep-alive pings. Requires HTTP/2 to be enabled. If
    * unset (the default), keep-alive pings are disabled.
+   *
+   * @default null
    */
   experimental_http2_keep_alive_interval?: string | null;
   /**
    * Configure the timeout for HTTP/2 keep-alive pings. Requires HTTP/2 to be enabled and
    * `experimental_http2_keep_alive_interval` to be set. Defaults to 20 seconds.
+   *
+   * @default null
    */
   experimental_http2_keep_alive_timeout?: string | null;
 }
@@ -3152,6 +4525,8 @@ export interface RouterRequestConf {
   condition?: ConditionRouterSelector | null;
   /**
    * Send the headers
+   *
+   * @default false
    */
   headers?: boolean;
   /**
@@ -3160,22 +4535,32 @@ export interface RouterRequestConf {
   context?: ContextConf;
   /**
    * Send the body
+   *
+   * @default false
    */
   body?: boolean;
   /**
    * Send the SDL
+   *
+   * @default false
    */
   sdl?: boolean;
   /**
    * Send the path
+   *
+   * @default false
    */
   path?: boolean;
   /**
    * Send the method
+   *
+   * @default false
    */
   method?: boolean;
   /**
    * The coprocessor URL for this stage (overrides the global URL if specified)
+   *
+   * @default null
    */
   url?: string | null;
 }
@@ -3189,6 +4574,8 @@ export interface RouterResponseConf {
   condition?: ConditionRouterSelector;
   /**
    * Send the headers
+   *
+   * @default false
    */
   headers?: boolean;
   /**
@@ -3197,18 +4584,26 @@ export interface RouterResponseConf {
   context?: ContextConf;
   /**
    * Send the body
+   *
+   * @default false
    */
   body?: boolean;
   /**
    * Send the SDL
+   *
+   * @default false
    */
   sdl?: boolean;
   /**
    * Send the HTTP status
+   *
+   * @default false
    */
   status_code?: boolean;
   /**
    * The coprocessor URL for this stage (overrides the global URL if specified)
+   *
+   * @default null
    */
   url?: string | null;
 }
@@ -3230,6 +4625,8 @@ export interface SupergraphRequestConf {
   condition?: ConditionSupergraphSelector;
   /**
    * Send the headers
+   *
+   * @default false
    */
   headers?: boolean;
   /**
@@ -3238,18 +4635,26 @@ export interface SupergraphRequestConf {
   context?: ContextConf;
   /**
    * Send the body
+   *
+   * @default false
    */
   body?: boolean;
   /**
    * Send the SDL
+   *
+   * @default false
    */
   sdl?: boolean;
   /**
    * Send the method
+   *
+   * @default false
    */
   method?: boolean;
   /**
    * The coprocessor URL for this stage (overrides the global URL if specified)
+   *
+   * @default null
    */
   url?: string | null;
 }
@@ -3263,6 +4668,8 @@ export interface SupergraphResponseConf {
   condition?: ConditionSupergraphSelector;
   /**
    * Send the headers
+   *
+   * @default false
    */
   headers?: boolean;
   /**
@@ -3275,14 +4682,20 @@ export interface SupergraphResponseConf {
   body?: BodyConf;
   /**
    * Send the SDL
+   *
+   * @default false
    */
   sdl?: boolean;
   /**
    * Send the HTTP status
+   *
+   * @default false
    */
   status_code?: boolean;
   /**
    * The coprocessor URL for this stage (overrides the global URL if specified)
+   *
+   * @default null
    */
   url?: string | null;
 }
@@ -3292,14 +4705,20 @@ export interface SupergraphResponseConf {
 export interface BodyFieldsConf {
   /**
    * Send the data field
+   *
+   * @default false
    */
   data?: boolean;
   /**
    * Send the errors field
+   *
+   * @default false
    */
   errors?: boolean;
   /**
    * Send the extensions field
+   *
+   * @default false
    */
   extensions?: boolean;
 }
@@ -3317,6 +4736,8 @@ export interface ExecutionStage {
 export interface ExecutionRequestConf {
   /**
    * Send the headers
+   *
+   * @default false
    */
   headers?: boolean;
   /**
@@ -3325,22 +4746,32 @@ export interface ExecutionRequestConf {
   context?: ContextConf;
   /**
    * Send the body
+   *
+   * @default false
    */
   body?: boolean;
   /**
    * Send the SDL
+   *
+   * @default false
    */
   sdl?: boolean;
   /**
    * Send the method
+   *
+   * @default false
    */
   method?: boolean;
   /**
    * Send the query plan
+   *
+   * @default false
    */
   query_plan?: boolean;
   /**
    * The coprocessor URL for this stage (overrides the global URL if specified)
+   *
+   * @default null
    */
   url?: string | null;
 }
@@ -3350,6 +4781,8 @@ export interface ExecutionRequestConf {
 export interface ExecutionResponseConf {
   /**
    * Send the headers
+   *
+   * @default false
    */
   headers?: boolean;
   /**
@@ -3362,14 +4795,20 @@ export interface ExecutionResponseConf {
   body?: BodyConf;
   /**
    * Send the SDL
+   *
+   * @default false
    */
   sdl?: boolean;
   /**
    * Send the HTTP status
+   *
+   * @default false
    */
   status_code?: boolean;
   /**
    * The coprocessor URL for this stage (overrides the global URL if specified)
+   *
+   * @default null
    */
   url?: string | null;
 }
@@ -3396,6 +4835,8 @@ export interface SubgraphRequestConf {
   condition?: ConditionSubgraphSelector;
   /**
    * Send the headers
+   *
+   * @default false
    */
   headers?: boolean;
   /**
@@ -3404,26 +4845,38 @@ export interface SubgraphRequestConf {
   context?: ContextConf;
   /**
    * Send the body
+   *
+   * @default false
    */
   body?: boolean;
   /**
    * Send the subgraph URI
+   *
+   * @default false
    */
   uri?: boolean;
   /**
    * Send the method URI
+   *
+   * @default false
    */
   method?: boolean;
   /**
    * Send the service name
+   *
+   * @default false
    */
   service_name?: boolean;
   /**
    * Send the subgraph request id
+   *
+   * @default false
    */
   subgraph_request_id?: boolean;
   /**
    * The coprocessor URL for this stage (overrides the global URL if specified)
+   *
+   * @default null
    */
   url?: string | null;
 }
@@ -3437,6 +4890,8 @@ export interface SubgraphResponseConf {
   condition?: ConditionSubgraphSelector;
   /**
    * Send the headers
+   *
+   * @default false
    */
   headers?: boolean;
   /**
@@ -3449,18 +4904,26 @@ export interface SubgraphResponseConf {
   body?: BodyConf;
   /**
    * Send the service name
+   *
+   * @default false
    */
   service_name?: boolean;
   /**
    * Send the http status
+   *
+   * @default false
    */
   status_code?: boolean;
   /**
    * Send the subgraph request id
+   *
+   * @default false
    */
   subgraph_request_id?: boolean;
   /**
    * The coprocessor URL for this stage (overrides the global URL if specified)
+   *
+   * @default null
    */
   url?: string | null;
 }
@@ -3494,6 +4957,8 @@ export interface ConnectorRequestConf {
   condition?: ConditionConnectorSelector;
   /**
    * Send the headers
+   *
+   * @default false
    */
   headers?: boolean;
   /**
@@ -3502,22 +4967,32 @@ export interface ConnectorRequestConf {
   context?: ContextConf;
   /**
    * Send the body
+   *
+   * @default false
    */
   body?: boolean;
   /**
    * Send the connector URI
+   *
+   * @default false
    */
   uri?: boolean;
   /**
    * Send the method
+   *
+   * @default false
    */
   method?: boolean;
   /**
    * Send the service name
+   *
+   * @default false
    */
   service_name?: boolean;
   /**
    * The coprocessor URL for this stage (overrides the global URL if specified)
+   *
+   * @default null
    */
   url?: string | null;
 }
@@ -3531,6 +5006,8 @@ export interface ConnectorResponseConf {
   condition?: ConditionConnectorSelector;
   /**
    * Send the headers
+   *
+   * @default false
    */
   headers?: boolean;
   /**
@@ -3539,18 +5016,26 @@ export interface ConnectorResponseConf {
   context?: ContextConf;
   /**
    * Send the body
+   *
+   * @default false
    */
   body?: boolean;
   /**
    * Send the service name
+   *
+   * @default false
    */
   service_name?: boolean;
   /**
    * Send the http status
+   *
+   * @default false
    */
   status_code?: boolean;
   /**
    * The coprocessor URL for this stage (overrides the global URL if specified)
+   *
+   * @default null
    */
   url?: string | null;
 }
@@ -3564,6 +5049,8 @@ export interface CSRFConfig {
    * The CSRF plugin is enabled by default.
    *
    * Setting `unsafe_disabled: true` *disables* CSRF protection.
+   *
+   * @default false
    */
   unsafe_disabled?: boolean;
   /**
@@ -3575,6 +5062,8 @@ export interface CSRFConfig {
    * - did not set any `allow_headers` list (so it defaults to `mirror_request`)
    * - added your required headers to the allow_headers list, as shown in the
    *   `examples/cors-and-csrf/custom-headers.router.yaml` files.
+   *
+   * @default ["x-apollo-operation-name","apollo-require-preflight"]
    */
   required_headers?: string[];
 }
@@ -3603,10 +5092,14 @@ export interface DemandControlConfig {
 export interface SubgraphSubgraphStrategyConfigConfiguration {
   /**
    * options applying to all subgraphs
+   *
+   * @default {"list_size":null,"max":null}
    */
   all?: SubgraphStrategyConfig;
   /**
    * per subgraph options
+   *
+   * @default {}
    */
   subgraphs?: {
     [k: string]: SubgraphStrategyConfig | undefined;
@@ -3640,12 +5133,16 @@ export interface Config4 {
 export interface Config5 {
   /**
    * Enable the diagnostics plugin
+   *
+   * @default false
    */
   enabled?: boolean;
   /**
    * The socket address and port to listen on
    * Defaults to 127.0.0.1:8089
    * Do not expose this endpoint to the internet as it exposes sensitive information.
+   *
+   * @default "127.0.0.1:8089"
    */
   listen?: ListenAddr;
   /**
@@ -3654,6 +5151,8 @@ export interface Config5 {
    *
    * This directory will be created automatically if it doesn't exist.
    * Note: Memory dumps are only generated on Linux platforms.
+   *
+   * @default "/tmp/router-diagnostics"
    */
   output_directory?: string;
 }
@@ -3706,6 +5205,8 @@ export interface HeadersLocation {
   operations?: Operation[];
   /**
    * Header masking configuration applied to request headers in logs/telemetry.
+   *
+   * @default null
    */
   masking?: HeaderMaskingConfig | null;
 }
@@ -3758,6 +5259,8 @@ export interface InsertFromBody {
 export interface HeaderMaskingConfig {
   /**
    * Enable header masking globally (default: true for fail-secure behavior)
+   *
+   * @default true
    */
   enabled?: boolean;
   /**
@@ -3765,11 +5268,15 @@ export interface HeaderMaskingConfig {
    * merged with the built-in sensitive-header list (see
    * `default_sensitive_headers`). Set `replace_defaults: true` to opt out of
    * the built-ins and treat this list as authoritative.
+   *
+   * @default []
    */
   sensitive_headers?: string[];
   /**
    * When true, `sensitive_headers` replaces the built-in default list
    * instead of extending it. Default: false (additive, fail-secure).
+   *
+   * @default false
    */
   replace_defaults?: boolean;
 }
@@ -3780,6 +5287,8 @@ export interface HeaderMaskingConfig {
 export interface ResponseHeadersLocation {
   /**
    * Header masking configuration applied to response headers in logs/telemetry.
+   *
+   * @default null
    */
   masking?: HeaderMaskingConfig | null;
 }
@@ -3825,10 +5334,14 @@ export interface ConnectorRequestHeadersLocation {
 export interface IncludeSubgraphErrorsConfig {
   /**
    * Global configuration for error redaction. Applies to all subgraphs.
+   *
+   * @default false
    */
-  all?: ErrorMode & boolean;
+  all?: ErrorMode;
   /**
    * Overrides global configuration on a per-subgraph basis
+   *
+   * @default {}
    */
   subgraphs?: {
     [k: string]: SubgraphConfig2 | undefined;
@@ -3846,10 +5359,14 @@ export interface LicenseEnforcementConfig {
 export interface Config6 {
   /**
    * Enable or disable the entity caching feature
+   *
+   * @default false
    */
   enabled?: boolean;
   /**
    * Expose cache keys in context
+   *
+   * @default false
    */
   expose_keys_in_context?: boolean;
   /**
@@ -3871,10 +5388,14 @@ export interface Config6 {
 export interface SubgraphSubgraphConfiguration {
   /**
    * options applying to all subgraphs
+   *
+   * @default {"redis":null,"ttl":null,"enabled":true,"private_id":null,"invalidation":null}
    */
   all?: Subgraph;
   /**
    * per subgraph options
+   *
+   * @default {}
    */
   subgraphs?: {
     [k: string]: Subgraph | undefined;
@@ -3887,32 +5408,46 @@ export interface SubgraphSubgraphConfiguration {
 export interface Subgraph {
   /**
    * Redis configuration
+   *
+   * @default null
    */
   redis?: RedisCache | null;
   /**
    * expiration for all keys for this subgraph, unless overridden by the `Cache-Control` header in subgraph responses
+   *
+   * @default null
    */
   ttl?: Ttl | null;
   /**
    * activates caching for this subgraph, overrides the global configuration
+   *
+   * @default true
    */
   enabled?: boolean | null;
   /**
    * Context key used to separate cache sections per user
+   *
+   * @default null
    */
   private_id?: string | null;
   /**
    * Invalidation configuration
+   *
+   * @default null
    */
   invalidation?: SubgraphInvalidationConfig | null;
 }
 export interface SubgraphInvalidationConfig {
   /**
    * Enable the invalidation
+   *
+   * @default false
    */
   enabled?: boolean;
   /**
    * Shared key needed to request the invalidation endpoint
+   *
+   * @default ""
    */
   shared_key?: string;
 }
@@ -3927,10 +5462,14 @@ export interface InvalidationEndpointConfig {
   listen: ListenAddr;
   /**
    * Number of keys to return at once from a redis SCAN command
+   *
+   * @default 1000
    */
   scan_count?: number;
   /**
    * Number of concurrent invalidation requests
+   *
+   * @default 10
    */
   concurrent_requests?: number;
 }
@@ -3940,6 +5479,8 @@ export interface InvalidationEndpointConfig {
 export interface Metrics {
   /**
    * enables metrics evaluating the benefits of entity caching
+   *
+   * @default false
    */
   enabled?: boolean;
   /**
@@ -3948,6 +5489,8 @@ export interface Metrics {
   ttl?: Ttl | null;
   /**
    * Adds the entity type name to attributes. This can greatly increase the cardinality
+   *
+   * @default false
    */
   separate_per_type?: boolean;
 }
@@ -3983,6 +5526,8 @@ export interface FileUploadProtocols {
 export interface MultipartRequest {
   /**
    * Whether to enable the multipart protocol for file uploads (default: true)
+   *
+   * @default true
    */
   enabled?: boolean;
   /**
@@ -4013,6 +5558,8 @@ export interface MultipartRequestLimits {
    * rejected with a `504 Gateway Timeout` error.
    *
    * If not set, no operation body timeout is applied.
+   *
+   * @default null
    */
   operation_body_timeout?: string | null;
 }
@@ -4038,6 +5585,8 @@ export interface RhaiConfig {
    * for workloads with many concurrent Rhai executions.
    *
    * Defaults to `true`.
+   *
+   * @default true
    */
   intern_strings?: boolean;
 }
@@ -4047,26 +5596,38 @@ export interface RhaiConfig {
 export interface SubscriptionConfig {
   /**
    * Enable subscription
+   *
+   * @default true
    */
   enabled?: boolean;
   /**
    * Select a subscription mode (callback or passthrough)
+   *
+   * @default {"callback":null,"passthrough":null}
    */
   mode?: SubscriptionModeConfig;
   /**
    * Configure subgraph subscription deduplication
+   *
+   * @default {"all":{"enabled":true,"ignored_headers":[],"ignore_auth_context":false},"subgraphs":{}}
    */
   deduplication?: SubgraphDeduplicationConfigConfiguration;
   /**
    * This is a limit to only have maximum X opened subscriptions at the same time. By default if it's not set there is no limit.
+   *
+   * @default null
    */
   max_opened_subscriptions?: number | null;
   /**
    * It represent the capacity of the in memory queue to know how many events we can keep in a buffer
+   *
+   * @default null
    */
   queue_capacity?: number | null;
   /**
    * Maximum lifetime of a subscription. After this duration the subscription will be closed. Accepts durations like '10m', '1h', '30s'. By default there is no limit.
+   *
+   * @default null
    */
   max_lifetime?: string | null;
 }
@@ -4090,8 +5651,10 @@ export interface CallbackMode {
   public_url: string;
   /**
    * Heartbeat interval for callback mode (default: 5secs)
+   *
+   * @default "enabled"
    */
-  heartbeat_interval?: HeartbeatInterval & string;
+  heartbeat_interval?: HeartbeatInterval;
   /**
    * Listen address on which the callback must listen (default: 127.0.0.1:4000)
    */
@@ -4103,16 +5666,22 @@ export interface CallbackMode {
   /**
    * Specify on which subgraph we enable the callback mode for subscription
    * If empty it applies to all subgraphs (passthrough mode takes precedence)
+   *
+   * @default []
    */
   subgraphs?: string[];
 }
 export interface SubgraphPassthroughMode {
   /**
    * Configuration for all subgraphs
+   *
+   * @default null
    */
   all?: WebSocketConfiguration | null;
   /**
    * Configuration for specific subgraphs
+   *
+   * @default {}
    */
   subgraphs?: {
     [k: string]: WebSocketConfiguration | undefined;
@@ -4124,16 +5693,22 @@ export interface SubgraphPassthroughMode {
 export interface WebSocketConfiguration {
   /**
    * Path on which WebSockets are listening
+   *
+   * @default null
    */
   path?: string | null;
   /**
    * Which WebSocket GraphQL protocol to use for this subgraph possible values are: 'graphql_ws' | 'graphql_transport_ws' (default: graphql_ws)
+   *
+   * @default "graphql_ws"
    */
-  protocol?: WebSocketProtocol & string;
+  protocol?: WebSocketProtocol;
   /**
    * Heartbeat interval for graphql-ws protocol (default: disabled)
+   *
+   * @default "disabled"
    */
-  heartbeat_interval?: HeartbeatInterval & string;
+  heartbeat_interval?: HeartbeatInterval;
 }
 /**
  * Configuration options pertaining to the subgraph server component.
@@ -4141,10 +5716,14 @@ export interface WebSocketConfiguration {
 export interface SubgraphDeduplicationConfigConfiguration {
   /**
    * options applying to all subgraphs
+   *
+   * @default {"enabled":true,"ignored_headers":[],"ignore_auth_context":false}
    */
   all?: DeduplicationConfig;
   /**
    * per subgraph options
+   *
+   * @default {}
    */
   subgraphs?: {
     [k: string]: DeduplicationConfig | undefined;
@@ -4158,12 +5737,16 @@ export interface DeduplicationConfig {
   /**
    * Enable subgraph subscription deduplication. When enabled, multiple identical requests to the same subgraph will share one WebSocket connection in passthrough mode.
    * (default: true)
+   *
+   * @default true
    */
   enabled?: boolean;
   /**
    * List of headers to ignore for deduplication. Even if these headers are different, the subscription request is considered identical.
    * For example, if you forward the "User-Agent" header, but the subgraph doesn't depend on the value of that header,
    * adding it to this list will let the router dedupe subgraph subscriptions even if the header value is different.
+   *
+   * @default []
    */
   ignored_headers?: string[];
   /**
@@ -4175,6 +5758,8 @@ export interface DeduplicationConfig {
    * opened by a different user.  Only enable this when subgraph subscription data is truly
    * non-personalized.
    * (default: false)
+   *
+   * @default false
    */
   ignore_auth_context?: boolean;
 }
@@ -4198,32 +5783,46 @@ export interface TelemetryConfig {
 export interface ApolloTelemetryConfig {
   /**
    * The Apollo Studio endpoint for exporting traces and metrics.
+   *
+   * @default "https://usage-reporting.api.apollographql.com/api/ingress/traces"
    */
   endpoint?: string;
   /**
    * The Apollo Studio endpoint for exporting traces and metrics.
+   *
+   * @default "https://usage-reporting.api.apollographql.com/"
    */
   experimental_otlp_endpoint?: string;
   /**
    * The name of the header to extract from requests when populating 'client name' for traces and metrics in Apollo Studio.
+   *
+   * @default "apollographql-client-name"
    */
   client_name_header?: string | null;
   /**
    * The name of the header to extract from requests when populating 'client version' for traces and metrics in Apollo Studio.
+   *
+   * @default "apollographql-client-version"
    */
   client_version_header?: string | null;
   /**
    * The name of the header to extract from requests when populating 'library name' for traces and metrics in Apollo Studio.
    * Valid values must match the regex `^[ a-zA-Z0-9.@/_\-]{1,60}$`. Invalid values result in a `400` response.
+   *
+   * @default "apollographql-library-name"
    */
   library_name_header?: string | null;
   /**
    * The name of the header to extract from requests when populating 'library version' for traces and metrics in Apollo Studio.
    * Valid values must match the regex `^[ a-zA-Z0-9.@/_\-]{1,60}$`. Invalid values result in a `400` response.
+   *
+   * @default "apollographql-library-version"
    */
   library_version_header?: string | null;
   /**
    * The buffer size for sending traces to Apollo. Increase this if you are experiencing lost traces.
+   *
+   * @default 10000
    */
   buffer_size?: number;
   /**
@@ -4237,13 +5836,17 @@ export interface ApolloTelemetryConfig {
   /**
    * OTLP protocol used for OTel traces.
    * Note this only applies if OTel traces are enabled and is only intended for use in tests.
+   *
+   * @default "grpc"
    */
-  experimental_otlp_tracing_protocol?: Protocol & string;
+  experimental_otlp_tracing_protocol?: Protocol;
   /**
    * OTLP protocol used for OTel metrics.
    * Note this is only intended for use in tests.
+   *
+   * @default "grpc"
    */
-  experimental_otlp_metrics_protocol?: Protocol & string;
+  experimental_otlp_metrics_protocol?: Protocol;
   /**
    * To configure which request header names and values are included in trace data that's sent to Apollo Studio.
    */
@@ -4266,18 +5869,24 @@ export interface ApolloTelemetryConfig {
   errors?: ErrorsConfiguration;
   /**
    * Set the signature normalization algorithm to use when sending Apollo usage reports.
+   *
+   * @default "enhanced"
    */
-  signature_normalization_algorithm?: ApolloSignatureNormalizationAlgorithm & string;
+  signature_normalization_algorithm?: ApolloSignatureNormalizationAlgorithm;
   /**
    * Set the Apollo usage report reference reporting mode to use.
    */
   metrics_reference_mode?: ApolloMetricsReferenceMode;
   /**
    * Enable field metrics that are generated without FTV1 to be sent to Apollo Studio.
+   *
+   * @default false
    */
   experimental_local_field_metrics?: boolean;
   /**
    * Enable sending additional subgraph metrics to Apollo Studio via OTLP
+   *
+   * @default false
    */
   subgraph_metrics?: boolean;
   /**
@@ -4306,11 +5915,15 @@ export interface BatchProcessorConfig {
   /**
    * The delay interval in milliseconds between two consecutive processing
    * of batches. The default value is 5 seconds.
+   *
+   * @default {"secs":5,"nanos":0}
    */
   scheduled_delay?: string;
   /**
    * The maximum queue size to buffer spans for delayed processing. If the
    * queue gets full it drops the spans. The default value is 2048.
+   *
+   * @default 2048
    */
   max_queue_size?: number;
   /**
@@ -4318,11 +5931,15 @@ export interface BatchProcessorConfig {
    * more than one batch worth of spans then it processes multiple batches
    * of spans one batch after the other without any delay. The default value
    * is 512.
+   *
+   * @default 512
    */
   max_export_batch_size?: number;
   /**
    * The maximum duration to export a batch of data.
    * The default value is 30 seconds.
+   *
+   * @default {"secs":30,"nanos":0}
    */
   max_export_timeout?: string;
   /**
@@ -4332,6 +5949,8 @@ export interface BatchProcessorConfig {
    * by an exporter. A value of 1 will cause exports to be performed
    * synchronously on the BatchSpanProcessor task.
    * The default is 1.
+   *
+   * @default 1
    */
   max_concurrent_exports?: number;
   [k: string]: unknown | undefined;
@@ -4356,11 +5975,15 @@ export interface OtlpMetricsBatchProcessorConfiguration {
   /**
    * The delay interval in milliseconds between two consecutive processing
    * of batches. The default value is 5 seconds.
+   *
+   * @default {"secs":5,"nanos":0}
    */
   scheduled_delay?: string;
   /**
    * The maximum duration to export a batch of data.
    * The default value is 30 seconds.
+   *
+   * @default {"secs":30,"nanos":0}
    */
   max_export_timeout?: string;
   [k: string]: unknown | undefined;
@@ -4375,16 +5998,22 @@ export interface ApolloUsageReportsBatchProcessorConfiguration {
   /**
    * The delay interval in milliseconds between two consecutive processing
    * of batches. The default value is 5 seconds.
+   *
+   * @default {"secs":5,"nanos":0}
    */
   scheduled_delay?: string;
   /**
    * The maximum queue size to buffer spans for delayed processing. If the
    * queue gets full it drops the reports. The default value is 2048.
+   *
+   * @default 2048
    */
   max_queue_size?: number;
   /**
    * The maximum duration to export a batch of data.
    * The default value is 30 seconds.
+   *
+   * @default {"secs":30,"nanos":0}
    */
   max_export_timeout?: string;
   [k: string]: unknown | undefined;
@@ -4414,10 +6043,14 @@ export interface SubgraphErrorConfig {
 export interface ErrorConfiguration {
   /**
    * Send subgraph errors to Apollo Studio
+   *
+   * @default true
    */
   send?: boolean;
   /**
    * Redact subgraph errors to Apollo Studio
+   *
+   * @default true
    */
   redact?: boolean;
   /**
@@ -4459,14 +6092,20 @@ export interface Logging {
 export interface LoggingCommon {
   /**
    * Set a service.name resource in your metrics
+   *
+   * @default null
    */
   service_name?: string | null;
   /**
    * Set a service.namespace attribute in your metrics
+   *
+   * @default null
    */
   service_namespace?: string | null;
   /**
    * The Open Telemetry resource
+   *
+   * @default {}
    */
   resource?: {
     [k: string]: AttributeValue | undefined;
@@ -4475,6 +6114,8 @@ export interface LoggingCommon {
 export interface StdOut {
   /**
    * Set to true to log to stdout.
+   *
+   * @default true
    */
   enabled?: boolean;
   /**
@@ -4493,14 +6134,20 @@ export interface StdOut {
 export interface RateLimit {
   /**
    * Set to true to limit the rate of log messages
+   *
+   * @default false
    */
   enabled?: boolean;
   /**
    * Number of log lines allowed in interval per message
+   *
+   * @default 1
    */
   capacity?: number;
   /**
    * Interval for rate limiting
+   *
+   * @default {"secs":1,"nanos":0}
    */
   interval?: string;
 }
@@ -4524,20 +6171,28 @@ export interface Metrics2 {
 export interface MetricsCommon {
   /**
    * Set a service.name resource in your metrics
+   *
+   * @default null
    */
   service_name?: string | null;
   /**
    * Set a service.namespace attribute in your metrics
+   *
+   * @default null
    */
   service_namespace?: string | null;
   /**
    * The Open Telemetry resource
+   *
+   * @default {}
    */
   resource?: {
     [k: string]: AttributeValue | undefined;
   };
   /**
    * Custom buckets for all histograms
+   *
+   * @default [0.001,0.005,0.015,0.05,0.1,0.2,0.3,0.4,0.5,1,5,10]
    */
   buckets?: number[];
   /**
@@ -4548,6 +6203,8 @@ export interface MetricsCommon {
    * Maximum number of distinct attribute combinations (cardinality)
    *
    * If not set, the OTel SDK default of 2000 applies.
+   *
+   * @default null
    */
   cardinality_limit?: number | null;
 }
@@ -4599,18 +6256,26 @@ export interface OTLPConfig {
   enabled: boolean;
   /**
    * The endpoint to send data to
+   *
+   * @default null
    */
   endpoint?: string | null;
   /**
    * The protocol to use when sending data
+   *
+   * @default "grpc"
    */
-  protocol?: Protocol & string;
+  protocol?: Protocol;
   /**
    * gRPC configuration settings
+   *
+   * @default {"domain_name":null,"ca":null,"cert":null,"key":null,"metadata":{}}
    */
   grpc?: GrpcExporter;
   /**
    * HTTP configuration settings
+   *
+   * @default {"headers":{}}
    */
   http?: HttpExporter;
   /**
@@ -4620,8 +6285,10 @@ export interface OTLPConfig {
   /**
    * Temporality for export (default: `Cumulative`).
    * Note that when exporting to Datadog agent use `Delta`.
+   *
+   * @default "cumulative"
    */
-  temporality?: Temporality & string;
+  temporality?: Temporality;
   /**
    * Per-exporter sampler for tracing.
    *
@@ -4645,22 +6312,32 @@ export interface GrpcExporter {
   /**
    * The optional domain name for tls config.
    * Note that domain name is will be defaulted to match the endpoint is not explicitly set.
+   *
+   * @default null
    */
   domain_name?: string | null;
   /**
    * The optional certificate authority (CA) certificate to be used in TLS configuration.
+   *
+   * @default null
    */
   ca?: string | null;
   /**
    * The optional cert for tls config
+   *
+   * @default null
    */
   cert?: string | null;
   /**
    * The optional private key file for TLS configuration.
+   *
+   * @default null
    */
   key?: string | null;
   /**
    * gRPC metadata
+   *
+   * @default {}
    */
   metadata?: {
     [k: string]: unknown | undefined;
@@ -4669,6 +6346,8 @@ export interface GrpcExporter {
 export interface HttpExporter {
   /**
    * Headers to send on report requests
+   *
+   * @default {}
    */
   headers?: {
     [k: string]: string | undefined;
@@ -4680,6 +6359,8 @@ export interface HttpExporter {
 export interface PrometheusMetricsConfig {
   /**
    * Set to true to enable
+   *
+   * @default false
    */
   enabled?: boolean;
   /**
@@ -4688,10 +6369,14 @@ export interface PrometheusMetricsConfig {
   resource_selector?: ResourceSelectorConfig;
   /**
    * The listen address
+   *
+   * @default "127.0.0.1:9090"
    */
   listen?: ListenAddr;
   /**
    * The path where prometheus will be exposed
+   *
+   * @default "/metrics"
    */
   path?: string;
 }
@@ -4727,6 +6412,8 @@ export interface Tracing {
 export interface ExposeTraceId {
   /**
    * Expose the trace_id in response headers
+   *
+   * @default false
    */
   enabled?: boolean;
   /**
@@ -4749,26 +6436,38 @@ export interface Propagation {
   request?: RequestPropagation;
   /**
    * Propagate baggage https://www.w3.org/TR/baggage/
+   *
+   * @default false
    */
   baggage?: boolean;
   /**
    * Propagate trace context https://www.w3.org/TR/trace-context/
+   *
+   * @default false
    */
   trace_context?: boolean;
   /**
    * Propagate Jaeger
+   *
+   * @default false
    */
   jaeger?: boolean;
   /**
    * Propagate Datadog
+   *
+   * @default null
    */
   datadog?: boolean | null;
   /**
    * Propagate Zipkin
+   *
+   * @default false
    */
   zipkin?: boolean;
   /**
    * Propagate AWS X-Ray
+   *
+   * @default false
    */
   aws_xray?: boolean;
 }
@@ -4785,10 +6484,14 @@ export interface RequestPropagation {
 export interface TracingCommon {
   /**
    * The trace service name
+   *
+   * @default null
    */
   service_name?: string | null;
   /**
    * The trace service namespace
+   *
+   * @default null
    */
   service_namespace?: string | null;
   /**
@@ -4798,34 +6501,50 @@ export interface TracingCommon {
   /**
    * Use datadog agent sampling. This means that all spans will be sent to the Datadog agent
    * and the `sampling.priority` attribute will be used to control if the span will then be sent to Datadog
+   *
+   * @default null
    */
   preview_datadog_agent_sampling?: boolean | null;
   /**
    * Whether to use parent based sampling
+   *
+   * @default true
    */
   parent_based_sampler?: boolean;
   /**
    * The maximum events per span before discarding
+   *
+   * @default 128
    */
   max_events_per_span?: number;
   /**
    * The maximum attributes per span before discarding
+   *
+   * @default 128
    */
   max_attributes_per_span?: number;
   /**
    * The maximum links per span before discarding
+   *
+   * @default 128
    */
   max_links_per_span?: number;
   /**
    * The maximum attributes per event before discarding
+   *
+   * @default 128
    */
   max_attributes_per_event?: number;
   /**
    * The maximum attributes per link before discarding
+   *
+   * @default 128
    */
   max_attributes_per_link?: number;
   /**
    * The Open Telemetry resource
+   *
+   * @default {}
    */
   resource?: {
     [k: string]: AttributeValue | undefined;
@@ -4872,10 +6591,14 @@ export interface DatadogConfig {
   batch_processor?: BatchProcessorConfig;
   /**
    * Enable datadog span mapping for span name and resource name.
+   *
+   * @default true
    */
   enable_span_mapping?: boolean;
   /**
    * Fixes the span names, this means that the APM view will show the original span names in the operation dropdown.
+   *
+   * @default true
    */
   fixed_span_names?: boolean;
   /**
@@ -4886,6 +6609,8 @@ export interface DatadogConfig {
    * subgraph -> subgraph.name
    * subgraph_request -> subgraph.name
    * http_request -> http.route
+   *
+   * @default {}
    */
   resource_mapping?: {
     [k: string]: string | undefined;
@@ -5011,16 +6736,18 @@ export interface ExtendedRouterAttributesWithRouterSelector {
   trace_id?: StandardAttribute | null;
   /**
    * All key values from trace baggage.
+   *
+   * @default null
    */
   baggage?: boolean | null;
   /**
    * Optional client name populated from the request headers.
    */
-  'client.name'?: (StandardAttribute | null) | RouterSelector;
+  'client.name'?: StandardAttribute | null | RouterSelector;
   /**
    * Optional client version populated from the request headers.
    */
-  'client.version'?: (StandardAttribute | null) | RouterSelector;
+  'client.version'?: StandardAttribute | null | RouterSelector;
   /**
    * Describes a class of error the operation ended with.
    * Examples:
@@ -5545,16 +7272,18 @@ export interface ExtendedRouterAttributesWithConditionalRouterSelector {
   trace_id?: StandardAttribute | null;
   /**
    * All key values from trace baggage.
+   *
+   * @default null
    */
   baggage?: boolean | null;
   /**
    * Optional client name populated from the request headers.
    */
-  'client.name'?: (StandardAttribute | null) | ConditionalRouterSelector;
+  'client.name'?: StandardAttribute | null | ConditionalRouterSelector;
   /**
    * Optional client version populated from the request headers.
    */
-  'client.version'?: (StandardAttribute | null) | ConditionalRouterSelector;
+  'client.version'?: StandardAttribute | null | ConditionalRouterSelector;
   /**
    * Describes a class of error the operation ended with.
    * Examples:
@@ -5985,18 +7714,26 @@ export interface ExtendedRouterInstrumentsConfigWithInstrument {
 export interface ActiveRequestsAttributes {
   /**
    * The HTTP request method
+   *
+   * @default false
    */
   'http.request.method'?: boolean;
   /**
    * The server address
+   *
+   * @default false
    */
   'server.address'?: boolean;
   /**
    * The server port
+   *
+   * @default false
    */
   'server.port'?: boolean;
   /**
    * The URL scheme
+   *
+   * @default false
    */
   'url.scheme'?: boolean;
 }
@@ -6009,14 +7746,20 @@ export interface ExtendedRouterOverheadAttributesWithRouterSelector {
 export interface ExtendedSubscriptionsTerminatedAttributesWithRouterSelector {
   /**
    * The reason the subscription terminated
+   *
+   * @default null
    */
   reason?: boolean | null;
   /**
    * The subgraph name
+   *
+   * @default null
    */
   'subgraph.name'?: boolean | null;
   /**
    * The client name
+   *
+   * @default null
    */
   'client.name'?: boolean | null;
   [k: string]: RouterSelector | boolean | null | undefined;
@@ -6298,6 +8041,8 @@ export interface TrafficShapingConfig {
   connector?: ConnectorsShapingConfig;
   /**
    * DEPRECATED, now always enabled: Enable variable deduplication optimization when sending requests to subgraphs (https://github.com/apollographql/router/issues/87)
+   *
+   * @default null
    */
   deduplicate_variables?: boolean | null;
 }
@@ -6312,6 +8057,8 @@ export interface RouterShaping {
   global_rate_limit?: RateLimitConf | null;
   /**
    * Enable timeout for incoming requests
+   *
+   * @default null
    */
   timeout?: string;
 }
@@ -6343,6 +8090,8 @@ export interface SubgraphShaping {
   global_rate_limit?: RateLimitConf | null;
   /**
    * Enable timeout for incoming requests
+   *
+   * @default null
    */
   timeout?: string;
   /**
@@ -6355,16 +8104,22 @@ export interface SubgraphShaping {
   dns_resolution_strategy?: DnsResolutionStrategy | null;
   /**
    * Specify a timeout for idle sockets being kept-alive in the client's connection pool
+   *
+   * @default {"secs":15,"nanos":0}
    */
   pool_idle_timeout?: string | null;
   /**
    * Configure the interval for HTTP/2 keep-alive pings. Requires HTTP/2 to be enabled. If
    * unset (the default), keep-alive pings are disabled.
+   *
+   * @default null
    */
   experimental_http2_keep_alive_interval?: string | null;
   /**
    * Configure the timeout for HTTP/2 keep-alive pings. Requires HTTP/2 to be enabled and
    * `experimental_http2_keep_alive_interval` to be set. Defaults to 20 seconds.
+   *
+   * @default null
    */
   experimental_http2_keep_alive_timeout?: string | null;
 }
@@ -6391,6 +8146,8 @@ export interface ConnectorShaping {
   global_rate_limit?: RateLimitConf | null;
   /**
    * Enable timeout for connectors requests
+   *
+   * @default null
    */
   timeout?: string;
   /**
@@ -6403,16 +8160,22 @@ export interface ConnectorShaping {
   dns_resolution_strategy?: DnsResolutionStrategy | null;
   /**
    * Specify a timeout for idle sockets being kept-alive in the client's connection pool
+   *
+   * @default {"secs":15,"nanos":0}
    */
   pool_idle_timeout?: string | null;
   /**
    * Configure the interval for HTTP/2 keep-alive pings. Requires HTTP/2 to be enabled. If
    * unset (the default), keep-alive pings are disabled.
+   *
+   * @default null
    */
   experimental_http2_keep_alive_interval?: string | null;
   /**
    * Configure the timeout for HTTP/2 keep-alive pings. Requires HTTP/2 to be enabled and
    * `experimental_http2_keep_alive_interval` to be set. Defaults to 20 seconds.
+   *
+   * @default null
    */
   experimental_http2_keep_alive_timeout?: string | null;
 }
@@ -6422,18 +8185,26 @@ export interface ConnectorShaping {
 export interface Batching {
   /**
    * Activates Batching (disabled by default)
+   *
+   * @default false
    */
   enabled?: boolean;
   /**
    * Batching mode
+   *
+   * @default "batch_http_link"
    */
-  mode?: BatchingMode & string;
+  mode?: BatchingMode;
   /**
    * Subgraph options for batching
+   *
+   * @default null
    */
   subgraph?: SubgraphCommonBatchingConfigConfiguration | null;
   /**
    * Maximum size for a batch
+   *
+   * @default null
    */
   maximum_size?: number | null;
 }
@@ -6443,10 +8214,14 @@ export interface Batching {
 export interface SubgraphCommonBatchingConfigConfiguration {
   /**
    * options applying to all subgraphs
+   *
+   * @default {"enabled":false}
    */
   all?: CommonBatchingConfig;
   /**
    * per subgraph options
+   *
+   * @default {}
    */
   subgraphs?: {
     [k: string]: CommonBatchingConfig | undefined;
@@ -6459,6 +8234,8 @@ export interface SubgraphCommonBatchingConfigConfiguration {
 export interface CommonBatchingConfig {
   /**
    * Whether this batching config should be enabled
+   *
+   * @default false
    */
   enabled?: boolean;
 }
@@ -6468,10 +8245,14 @@ export interface CommonBatchingConfig {
 export interface SubgraphHoistOrphanErrorsConfiguration {
   /**
    * options applying to all subgraphs
+   *
+   * @default {"enabled":false}
    */
   all?: HoistOrphanErrors;
   /**
    * per subgraph options
+   *
+   * @default {}
    */
   subgraphs?: {
     [k: string]: HoistOrphanErrors | undefined;
@@ -6489,6 +8270,8 @@ export interface SubgraphHoistOrphanErrorsConfiguration {
 export interface HoistOrphanErrors {
   /**
    * Enable hoisting of orphan errors for this subgraph.
+   *
+   * @default false
    */
   enabled?: boolean;
 }
@@ -6509,12 +8292,16 @@ export interface SubgraphConfig {
    * Instead of representing a field that can be selected, when its parent field is selected
    * its value is expected to be an array which is appended
    * to the `response.extensions["apolloCacheTags"]` array.
+   *
+   * @default {}
    */
   query?: {
     [k: string]: unknown | undefined;
   };
   /**
    * Data for `mutation` operations
+   *
+   * @default null
    */
   mutation?: {
     [k: string]: unknown | undefined;
@@ -6526,6 +8313,8 @@ export interface SubgraphConfig {
    * the `__cacheTags` key is special.
    * Instead of representing a field that can be selected, when its parent entity is selected
    * its contents are added to the `response.extensions["apolloEntityCacheTags"]` array.
+   *
+   * @default []
    */
   entities?: {
     [k: string]: unknown | undefined;
@@ -6534,17 +8323,18 @@ export interface SubgraphConfig {
 }
 /**
  * Configuration for response caching
- *
- * This interface was referenced by `Configuration`'s JSON-Schema definition
- * via the `patternProperty` "^response_cache$".
  */
 export interface Config8 {
   /**
    * Enable or disable the response caching feature
+   *
+   * @default false
    */
   enabled?: boolean;
   /**
    * Enable debug mode for the debugger
+   *
+   * @default false
    */
   debug?: boolean;
   /**
@@ -6552,6 +8342,8 @@ export interface Config8 {
    * When set to false, the router will not set a Cache-Control header on the client response,
    * while all internal caching behavior (TTL calculations, Redis storage, cache debugger) remains unchanged.
    * Defaults to true for backward compatibility.
+   *
+   * @default true
    */
   include_cache_control_header_on_router_response?: boolean;
   /**
@@ -6564,6 +8356,8 @@ export interface Config8 {
   invalidation?: InvalidationEndpointConfig2 | null;
   /**
    * Buffer size for known private queries (default: 2048)
+   *
+   * @default 2048
    */
   private_queries_buffer_size?: number;
   /**
@@ -6579,10 +8373,14 @@ export interface Config8 {
 export interface SubgraphSubgraphConfiguration2 {
   /**
    * options applying to all subgraphs
+   *
+   * @default {"redis":null,"ttl":null,"enabled":true,"private_id":null,"invalidation":null}
    */
   all?: Subgraph2;
   /**
    * per subgraph options
+   *
+   * @default {}
    */
   subgraphs?: {
     [k: string]: Subgraph2 | undefined;
@@ -6595,22 +8393,32 @@ export interface SubgraphSubgraphConfiguration2 {
 export interface Subgraph2 {
   /**
    * Redis configuration
+   *
+   * @default null
    */
   redis?: Config9 | null;
   /**
    * expiration for all keys for this subgraph, unless overridden by the `Cache-Control` header in subgraph responses
+   *
+   * @default null
    */
   ttl?: Ttl | null;
   /**
    * activates caching for this subgraph, overrides the global configuration
+   *
+   * @default true
    */
   enabled?: boolean | null;
   /**
    * Context key used to separate cache sections per user
+   *
+   * @default null
    */
   private_id?: string | null;
   /**
    * Invalidation configuration
+   *
+   * @default null
    */
   invalidation?: SubgraphInvalidationConfig2 | null;
 }
@@ -6632,22 +8440,30 @@ export interface Config9 {
   password?: string | null;
   /**
    * Timeout for Redis fetch commands (default: 150ms)
+   *
+   * @default {"secs":0,"nanos":0}
    */
   fetch_timeout?: string | null;
   /**
    * Timeout for Redis insert commands (default: 500ms)
    *
    * Inserts are processed asynchronously, so this will not affect response duration.
+   *
+   * @default {"secs":0,"nanos":0}
    */
   insert_timeout?: string | null;
   /**
    * Timeout for Redis invalidation commands (default: 1s)
+   *
+   * @default {"secs":0,"nanos":0}
    */
   invalidate_timeout?: string | null;
   /**
    * Timeout for Redis maintenance commands (default: 500ms)
    *
    * Maintenance tasks are processed asynchronously, so this will not affect response duration.
+   *
+   * @default {"secs":0,"nanos":0}
    */
   maintenance_timeout?: string | null;
   /**
@@ -6656,28 +8472,40 @@ export interface Config9 {
   namespace?: string | null;
   /**
    * TLS client configuration
+   *
+   * @default null
    */
   tls?: TlsClient | null;
   /**
    * Prevents the router from starting if it cannot connect to Redis
+   *
+   * @default false
    */
   required_to_start?: boolean;
   /**
    * The size of the Redis connection pool (default: 5)
+   *
+   * @default 5
    */
   pool_size?: number;
   /**
    * Interval for collecting Redis metrics (default: 1s)
+   *
+   * @default {"secs":0,"nanos":0}
    */
   metrics_interval?: string | null;
 }
 export interface SubgraphInvalidationConfig2 {
   /**
    * Enable the invalidation
+   *
+   * @default false
    */
   enabled?: boolean;
   /**
    * Shared key needed to request the invalidation endpoint
+   *
+   * @default ""
    */
   shared_key?: string;
   /**
@@ -6689,6 +8517,8 @@ export interface SubgraphInvalidationConfig2 {
    * Setting all three to `false` disables invalidation indexing entirely; the `/invalidation`
    * endpoint then returns HTTP 400 for any request against this subgraph. This shape is
    * useful for pure TTL-based caching without an invalidation API.
+   *
+   * @default {"subgraph":true,"type":true,"cache_tag":true}
    */
   indexes?: InvalidationIndexes;
 }
@@ -6710,15 +8540,21 @@ export interface SubgraphInvalidationConfig2 {
 export interface InvalidationIndexes {
   /**
    * Maintain the `subgraph-{name}` index. Required for `By subgraph` invalidation requests.
+   *
+   * @default true
    */
   subgraph?: boolean;
   /**
    * Maintain the by-type index. Required for `By type` invalidation requests.
+   *
+   * @default true
    */
   type?: boolean;
   /**
    * Maintain the per-tag indexes for `apolloCacheTags`, `apolloEntityCacheTags`, and resolved
    * `@cacheTag` directive values. Required for `By cache tag` invalidation requests.
+   *
+   * @default true
    */
   cache_tag?: boolean;
 }
@@ -6747,19 +8583,27 @@ export interface InvalidationEndpointConfig2 {
 export interface CdnInvalidationConfig {
   /**
    * Whether to emit the configured header on the supergraph response. Defaults to false.
+   *
+   * @default false
    */
   enabled?: boolean;
   /**
    * Name of the invalidation labels header used by CDNs
+   *
+   * @default "Cache-Tag"
    */
   header_name?: string;
   /**
    * The delimiter used by the invalidation labels header (eg, `" "`, `","`). Defaults to `","`.
+   *
+   * @default ","
    */
   header_delimiter?: string;
   /**
    * Maximum number of bytes for the joined header value. When the joined value would exceed
    * this size, `experimental_on_overflow` decides what to do. Defaults to 16kb.
+   *
+   * @default 16384
    */
   max_bytes?: number;
   /**
@@ -6767,6 +8611,8 @@ export interface CdnInvalidationConfig {
    *
    * This is an experimental configuration option that might be removed in future releases,
    * please use caution when deciding to use it. Defaults to `truncate`.
+   *
+   * @default "truncate"
    */
-  experimental_on_overflow?: OverflowBehavior & string;
+  experimental_on_overflow?: OverflowBehavior;
 }

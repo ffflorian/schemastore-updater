@@ -1,12 +1,14 @@
 /* eslint-disable */
 
-export interface HttpsJsonSchemastoreOrgPartialBlackJson {
+export interface PartialBlack {
   /**
    * Format the code passed in as a string.
    */
   code?: string;
   /**
    * How many characters per line to allow.
+   *
+   * @default 88
    */
   'line-length'?: number;
   /**
@@ -29,10 +31,14 @@ export interface HttpsJsonSchemastoreOrgPartialBlackJson {
   )[];
   /**
    * Format all input files like typing stubs regardless of file extension. This is useful when piping source on standard input.
+   *
+   * @default false
    */
   pyi?: boolean;
   /**
    * Format all input files like Jupyter Notebooks regardless of file extension. This is useful when piping source on standard input.
+   *
+   * @default false
    */
   ipynb?: boolean;
   /**
@@ -41,22 +47,32 @@ export interface HttpsJsonSchemastoreOrgPartialBlackJson {
   'python-cell-magics'?: string[];
   /**
    * Skip the first line of the source code.
+   *
+   * @default false
    */
   'skip-source-first-line'?: boolean;
   /**
    * Don't normalize string quotes or prefixes.
+   *
+   * @default false
    */
   'skip-string-normalization'?: boolean;
   /**
    * Don't use trailing commas as a reason to split lines.
+   *
+   * @default false
    */
   'skip-magic-trailing-comma'?: boolean;
   /**
    * Enable potentially disruptive style changes that may be added to Black's main functionality in the next major release.
+   *
+   * @default false
    */
   preview?: boolean;
   /**
    * Enable potentially disruptive style changes that have known bugs or are not currently expected to make it into the stable style Black's next major release. Implies --preview.
+   *
+   * @default false
    */
   unstable?: boolean;
   /**
@@ -65,18 +81,26 @@ export interface HttpsJsonSchemastoreOrgPartialBlackJson {
   'enable-unstable-feature'?: string[];
   /**
    * Don't write the files back, just return the status. Return code 0 means nothing would change. Return code 1 means some files would be reformatted. Return code 123 means there was an internal error.
+   *
+   * @default false
    */
   check?: boolean;
   /**
    * Don't write the files back, just output a diff to indicate what changes Black would've made. They are printed to stdout so capturing them is simple.
+   *
+   * @default false
    */
   diff?: boolean;
   /**
    * Show (or do not show) colored diff. Only applies when --diff is given.
+   *
+   * @default false
    */
   color?: boolean;
   /**
    * By default, Black performs an AST safety check after formatting your code. The --fast flag turns off this check and the --safe flag explicitly enables it. [default: --safe]
+   *
+   * @default false
    */
   fast?: boolean;
   /**
@@ -97,6 +121,8 @@ export interface HttpsJsonSchemastoreOrgPartialBlackJson {
   'force-exclude'?: string;
   /**
    * A regular expression that matches files and directories that should be included on recursive searches. An empty value means all files are included regardless of the name. Use forward slashes for directories on all platforms (Windows, too). Overrides all exclusions, including from .gitignore and command line options.
+   *
+   * @default "(\\.pyi?|\\.ipynb)$"
    */
   include?: string;
   /**
@@ -109,14 +135,20 @@ export interface HttpsJsonSchemastoreOrgPartialBlackJson {
   'cache-dir'?: string;
   /**
    * Skip reading and writing the cache, forcing Black to reformat all included files. Overrides --cache-dir.
+   *
+   * @default false
    */
   'no-cache'?: boolean;
   /**
    * Stop emitting all non-critical output. Error messages will still be emitted (which can silenced by 2>/dev/null).
+   *
+   * @default false
    */
   quiet?: boolean;
   /**
    * Emit messages about files that were not changed or were ignored due to exclusion patterns. If Black is using a configuration file, a message detailing which one it is using will be emitted.
+   *
+   * @default false
    */
   verbose?: boolean;
 }

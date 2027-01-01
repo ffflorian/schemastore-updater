@@ -42,7 +42,7 @@ export type Volumes = {
    */
   readOnly: boolean;
 }[];
-export type ResourceAzureBicepV1 = ResourceAzureBicep & {
+export type ResourceAzureBicepV1 = ResourceAzureBicepV0 & {
   type?: 'azure.bicep.v1';
   scope?: {
     /**
@@ -51,7 +51,6 @@ export type ResourceAzureBicepV1 = ResourceAzureBicep & {
     resourceGroup?: string;
     [k: string]: unknown | undefined;
   };
-  [k: string]: unknown | undefined;
 };
 /**
  * A value that can be referenced via an expression in the manifest
@@ -65,13 +64,16 @@ export type AnnotatedStringFilter = 'uri';
 /**
  * Defines the .NET Aspire 8.0 deployment manifest JSON schema.
  */
-export interface HttpsJsonSchemastoreOrgAspire80Json {
+export interface Aspire80 {
   /**
    * Contains the set of resources deployable as part of this manifest. Each property is a distinct resource.
    */
   resources: {
     [k: string]:
-      | (
+      /**
+       * A resource that represents a Dockerfile that will be built into a container during deployment.
+       */
+      | ((
           | {
               type: 'dockerfile.v0';
               /**
@@ -86,6 +88,9 @@ export interface HttpsJsonSchemastoreOrgAspire80Json {
               bindings?: Bindings;
               buildArgs?: BuildArgs;
             }
+          /**
+           * A generic container resource.
+           */
           | {
               type: 'container.v0';
               /**
@@ -104,9 +109,46 @@ export interface HttpsJsonSchemastoreOrgAspire80Json {
               volumes?: Volumes;
               build?: never;
             }
-          | {
-              [k: string]: unknown | undefined;
-            }
+          | ((
+              | {
+                  type: 'container.v1';
+                  build: Build;
+                  image?: never;
+                }
+              | {
+                  type: 'container.v1';
+                  /**
+                   * A string representing the container image to be used.
+                   */
+                  image: string;
+                  build?: never;
+                }
+            ) & {
+              type?: 'container.v1';
+              /**
+               * A string representing the container image to be used.
+               */
+              image?: string;
+              /**
+               * The entrypoint to use for the container image when executed.
+               */
+              entrypoint?: string;
+              deployment?:
+                | (ResourceAzureBicepV0 & {
+                    scope?: never;
+                  })
+                | ResourceAzureBicepV1;
+              args?: Args;
+              build?: Build;
+              connectionString?: ConnectionString;
+              env?: Env;
+              bindings?: Bindings;
+              bindMounts?: BindMounts;
+              volumes?: Volumes;
+            })
+          /**
+           * Represents a .NET project resource.
+           */
           | {
               type: 'project.v0';
               /**
@@ -117,17 +159,27 @@ export interface HttpsJsonSchemastoreOrgAspire80Json {
               env?: Env;
               bindings?: Bindings;
             }
+          /**
+           * Represents a .NET project resource.
+           */
           | {
               type: 'project.v1';
               /**
                * The path to the project file. Relative paths are interpreted as being relative to the location of the manifest file.
                */
               path: string;
-              deployment?: ResourceAzureBicep | ResourceAzureBicepV1;
+              deployment?:
+                | (ResourceAzureBicepV0 & {
+                    scope?: never;
+                  })
+                | ResourceAzureBicepV1;
               args?: Args;
               env?: Env;
               bindings?: Bindings;
             }
+          /**
+           * Represents an executable resource.
+           */
           | {
               type: 'executable.v0';
               /**
@@ -142,10 +194,16 @@ export interface HttpsJsonSchemastoreOrgAspire80Json {
               env?: Env;
               bindings?: Bindings;
             }
+          /**
+           * Represents a value resource. Typically used to perform string concatenation (e.g. for connection strings).
+           */
           | {
               type?: 'value.v0';
               connectionString: ConnectionString;
             }
+          /**
+           * Represents a parameter resource. Parameter resources are used to represent external configuration values that should be provided at deployment time.
+           */
           | {
               type?: 'parameter.v0';
               value: Value;
@@ -219,11 +277,17 @@ export interface HttpsJsonSchemastoreOrgAspire80Json {
                   | undefined;
               };
             }
+          /**
+           * Represents a formatted projection of a parameter value, produced by applying the specified filter to the parameter.
+           */
           | {
               type: 'annotated.string';
               value: Value;
               filter: AnnotatedStringFilter;
             }
+          /**
+           * Represents a Dapr resource in the manifest.
+           */
           | {
               type?: 'dapr.v0';
               /**
@@ -241,7 +305,9 @@ export interface HttpsJsonSchemastoreOrgAspire80Json {
                 type?: string;
               };
             }
-          | ResourceAzureBicep
+          | (ResourceAzureBicepV0 & {
+              scope?: never;
+            })
           | ResourceAzureBicepV1
           | {
               type: 'aws.cloudformation.stack.v0';
@@ -258,11 +324,17 @@ export interface HttpsJsonSchemastoreOrgAspire80Json {
                 'target-resource'?: string;
               }[];
             }
+          /**
+           * Represents extensions. Any object with a 'type' field that is not captured above will pass.
+           */
           | {
               type: string;
               [k: string]: unknown | undefined;
             }
-        )
+        ) & {
+          type: string;
+          [k: string]: unknown | undefined;
+        })
       | undefined;
   };
   [k: string]: unknown | undefined;
@@ -313,9 +385,55 @@ export interface BuildArgs {
   [k: string]: string | undefined;
 }
 /**
+ * An object that captures properties that control the building of a container image.
+ */
+export interface Build {
+  /**
+   * The path to the context directory for the container build. Can be relative of absolute. If relative it is relative to the location of the manifest file.
+   */
+  context: string;
+  /**
+   * The path to the Dockerfile. Can be relative or absolute. If relative it is relative to the manifest file.
+   */
+  dockerfile: string;
+  /**
+   * A list of build arguments which are used during container build.
+   */
+  args?: {
+    [k: string]: string | undefined;
+  };
+  /**
+   * A list of build arguments which are used during container build.
+   */
+  secrets?: {
+    [k: string]:
+      | ({
+          type: 'env';
+          /**
+           * If provided use as the value for the environment variable when docker build is run.
+           */
+          value: string;
+          [k: string]: unknown | undefined;
+        } & {
+          type: 'env';
+        })
+      | ({
+          type: 'file';
+          /**
+           * Path to secret file. If relative, the path is relative to the manifest file.
+           */
+          source: string;
+          [k: string]: unknown | undefined;
+        } & {
+          type: 'file';
+        })
+      | undefined;
+  };
+}
+/**
  * Represents a resource that is deployed using Azure Bicep.
  */
-export interface ResourceAzureBicep {
+export interface ResourceAzureBicepV0 {
   type?: 'azure.bicep.v0';
   /**
    * Path to the Bicep file to be used for deployment.
@@ -327,15 +445,13 @@ export interface ResourceAzureBicep {
    */
   params?: {
     [k: string]:
-      | (
-          | unknown[]
-          | boolean
-          | number
-          | {
-              [k: string]: unknown | undefined;
-            }
-          | string
-        )
+      | unknown[]
+      | boolean
+      | number
+      | {
+          [k: string]: unknown | undefined;
+        }
+      | string
       | undefined;
   };
 }

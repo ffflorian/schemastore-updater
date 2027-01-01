@@ -27,6 +27,8 @@ export interface BufPolicyYaml {
   lint?: {
     /**
      * Optional. Lists the categories and/or specific rules to use. The STANDARD category is used if lint is unset.
+     *
+     * @default ["STANDARD"]
      */
     use?: LintRule[];
     /**
@@ -35,6 +37,8 @@ export interface BufPolicyYaml {
     except?: LintRule[];
     /**
      * Optional. Controls the behavior of the ENUM_ZERO_VALUE_SUFFIX lint rule. By default, this rule verifies that the zero value of all enums ends in _UNSPECIFIED.
+     *
+     * @default "_UNSPECIFIED"
      */
     enum_zero_value_suffix?: string;
     /**
@@ -51,10 +55,14 @@ export interface BufPolicyYaml {
     rpc_allow_google_protobuf_empty_responses?: boolean;
     /**
      * Optional. Controls the behavior of the SERVICE_SUFFIX lint rule. By default, this rule verifies that all service names are suffixed with Service.
+     *
+     * @default "Service"
      */
     service_suffix?: string;
     /**
      * Optional. Disables Buf's built-in lint rules when set to true. Defaults to false.
+     *
+     * @default false
      */
     disable_builtin?: boolean;
   };
@@ -64,6 +72,8 @@ export interface BufPolicyYaml {
   breaking?: {
     /**
      * Optional. Lists the rules or categories to use for breaking change detection. The FILE category is used if breaking is unset.
+     *
+     * @default ["FILE"]
      */
     use?: BreakingRule[];
     /**
@@ -76,6 +86,8 @@ export interface BufPolicyYaml {
     ignore_unstable_packages?: boolean;
     /**
      * Optional. Disables Buf's built-in breaking change detection rules when set to true. Defaults to false.
+     *
+     * @default false
      */
     disable_builtin?: boolean;
   };

@@ -647,8 +647,6 @@ export interface ScheduleConfig {
   timezone?: Timezone;
   /**
    * Weekdays on which Allstar should suppress notifications. The first three entries are used.
-   *
-   * @maxItems 3
    */
   days?: [] | [string] | [string, string] | [string, string, string];
 }

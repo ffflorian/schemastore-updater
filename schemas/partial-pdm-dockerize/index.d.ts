@@ -1,27 +1,28 @@
 /* eslint-disable */
 
+export type Selector = FnmatchFilter | FnmatchFilter[];
 /**
  * A Unix filename pattern filter
  */
 export type FnmatchFilter = string;
 
-export interface HttpsJsonSchemastoreOrgPartialPdmDockerizeJson {
+export interface PartialPdmDockerize {
   /**
    * fnmatch filter patterns for included PDM scripts
    */
-  include?: FnmatchFilter | FnmatchFilter[];
+  include?: Selector;
   /**
    * fnmatch filter patterns for excluded PDM scripts
    */
-  exclude?: FnmatchFilter | FnmatchFilter[];
+  exclude?: Selector;
   /**
    * fnmatch filter patterns for included binaries
    */
-  include_bins?: FnmatchFilter | FnmatchFilter[];
+  include_bins?: Selector;
   /**
    * fnmatch filter patterns for excluded binaries
    */
-  exclude_bins?: FnmatchFilter | FnmatchFilter[];
+  exclude_bins?: Selector;
   /**
    * Path to a file with environment variables
    */

@@ -3,7 +3,34 @@
 /**
  * A step of a command, implemented by a module.
  */
-export type Module = {
+export type Module = (
+  | {
+      module:
+        | 'agent-status'
+        | 'demo-console'
+        | 'demo-flash'
+        | 'gpio-button'
+        | 'gpio-sensor'
+        | 'gpio-switch'
+        | 'shell'
+        | 'time-wait'
+        | 'wrap-download'
+        | 'wrap-fault'
+        | 'wrap-print'
+        | 'wrap-prompt'
+        | 'wrap-raw'
+        | 'wrap-upload';
+    }
+  | {
+      module: 'demo-switch' | 'file' | 'flash' | 'flash-emulate' | 'ipmi' | 'pdu' | 'serial' | 'ssh' | 'wifisocket';
+      /**
+       * Module-specific options.
+       */
+      with: {
+        [k: string]: unknown | undefined;
+      };
+    }
+) & {
   /**
    * Name of the module. The agent rejects unknown module names.
    */
@@ -33,49 +60,8 @@ export type Module = {
     | 'wrap-upload';
   /**
    * If true, this module is the passthrough module of the command: it receives the arguments given at runtime. A passthrough module must not have `args`.
-   */
-  passthrough?: boolean;
-  /**
-   * Static arguments given to the module. They can refer to command arguments as `${name}`.
-   */
-  args?: string[];
-  /**
-   * Module-specific options.
-   */
-  with?: {
-    [k: string]: unknown | undefined;
-  };
-  [k: string]: unknown | undefined;
-} & {
-  /**
-   * Name of the module. The agent rejects unknown module names.
-   */
-  module:
-    | 'agent-status'
-    | 'demo-console'
-    | 'demo-flash'
-    | 'demo-switch'
-    | 'file'
-    | 'flash'
-    | 'flash-emulate'
-    | 'gpio-button'
-    | 'gpio-sensor'
-    | 'gpio-switch'
-    | 'ipmi'
-    | 'pdu'
-    | 'serial'
-    | 'shell'
-    | 'ssh'
-    | 'time-wait'
-    | 'wifisocket'
-    | 'wrap-download'
-    | 'wrap-fault'
-    | 'wrap-print'
-    | 'wrap-prompt'
-    | 'wrap-raw'
-    | 'wrap-upload';
-  /**
-   * If true, this module is the passthrough module of the command: it receives the arguments given at runtime. A passthrough module must not have `args`.
+   *
+   * @default false
    */
   passthrough?: boolean;
   /**
@@ -138,8 +124,6 @@ export interface Command {
   args?: ArgDecl[];
   /**
    * Modules that implement the command, in order of execution. A command must have at least one module, and at most one module can be the passthrough module.
-   *
-   * @minItems 1
    */
   uses: [Module, ...Module[]];
   [k: string]: unknown | undefined;

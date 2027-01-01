@@ -1,10 +1,123 @@
 /* eslint-disable */
 
 /**
+ * Serialization format for a compliance export: `Json` or `Yaml`
+ * (case-insensitive on read; `PascalCase` in generated YAML).
+ */
+export type ComplianceFormat = 'Json' | 'Yaml';
+/**
+ * Delivery method for a `notify.method` value: `Desktop`, `Stdout`, or `Webhook`
+ * (case-insensitive on read; case-sensitive `PascalCase` in generated YAML).
+ */
+export type NotifyMethod =
+  /**
+   * A native desktop notification.
+   */
+  | 'Desktop'
+  /**
+   * A line written to the daemon's own stdout/log.
+   */
+  | 'Stdout'
+  /**
+   * A JSON POST to `webhookUrl`.
+   */
+  | 'Webhook';
+/**
  * Daemon drift reconciliation policy. Values are PascalCase, matching
  * Kubernetes API conventions.
  */
-export type DriftPolicy = 'Auto' | 'NotifyOnly' | 'Prompt';
+export type DriftPolicy =
+  /**
+   * Apply drift corrections automatically (current behavior, now opt-in).
+   */
+  | 'Auto'
+  /**
+   * Notify and record drift, but do not apply. User must run `cfgd apply`.
+   */
+  | 'NotifyOnly'
+  /**
+   * Future: notify with actionable prompt.
+   */
+  | 'Prompt';
+/**
+ * What a `ReconcilePatch` targets: `Module` or `Profile`.
+ */
+export type ReconcilePatchKind = 'Module' | 'Profile';
+/**
+ * An `AutoApplyPolicyConfig` decision: `Notify` (record, don't act), `Accept`
+ * (apply automatically), `Reject` (never apply), or `Ignore` (skip entirely).
+ */
+export type PolicyAction = 'Notify' | 'Accept' | 'Reject' | 'Ignore';
+/**
+ * SSH `StrictHostKeyChecking` policy for git operations over SSH.
+ */
+export type SshHostKeyPolicy =
+  /**
+   * Accept first-seen keys, reject changed keys (safe default for automation).
+   */
+  | 'AcceptNew'
+  /**
+   * Require keys to already exist in known_hosts (high-security environments).
+   */
+  | 'Yes'
+  /**
+   * Accept any key without verification (insecure, not recommended).
+   */
+  | 'No';
+/**
+ * Kind of an origin: `Git` (a plain git remote) or `Server` (the device
+ * gateway's enrollment/check-in API).
+ */
+export type OriginType = 'Git' | 'Server';
+/**
+ * Update policy governing how cfgd self-update checks behave.
+ *
+ * `Auto` applies updates without prompting, `Prompt` asks before applying,
+ * `Notify` only reports that an update is available, and `Manual` disables
+ * automatic checks entirely (the user runs `cfgd upgrade` themselves).
+ */
+export type UpdatePolicy =
+  /**
+   * Apply updates automatically without prompting.
+   */
+  | 'Auto'
+  /**
+   * Ask before applying an available update.
+   */
+  | 'Prompt'
+  /**
+   * Report that an update is available, but take no action.
+   */
+  | 'Notify'
+  /**
+   * Disable automatic update checks; the user upgrades manually.
+   */
+  | 'Manual';
+/**
+ * Per-skill update policy. Mirrors `UpdatePolicy` but adds `Inherit`, which
+ * defers to the binary-level `update.policy`.
+ */
+export type SkillUpdatePolicy =
+  /**
+   * Defer to the binary-level update policy (`update.policy`).
+   */
+  | 'Inherit'
+  /**
+   * Apply skill updates automatically without prompting.
+   */
+  | 'Auto'
+  /**
+   * Ask before applying an available skill update.
+   */
+  | 'Prompt'
+  /**
+   * Report that a skill update is available, but take no action.
+   */
+  | 'Notify'
+  /**
+   * Disable automatic skill update checks; the user updates manually.
+   */
+  | 'Manual';
 
 /**
  * Root configuration file for cfgd (cfgd.yaml)
@@ -18,11 +131,18 @@ export interface CfgdConfig {
    * Document kind. Always `CfgdConfig` for this file.
    */
   kind: string;
+  /**
+   * Identifying metadata for this config document.
+   */
   metadata: ConfigMetadata;
+  /**
+   * The body of the document: everything cfgd reads to decide what this
+   * machine should look like.
+   */
   spec: ConfigSpec;
 }
 /**
- * Identifying metadata for this config document.
+ * `metadata`: identifying information for a `cfgd.yaml` document.
  */
 export interface ConfigMetadata {
   /**
@@ -31,17 +151,20 @@ export interface ConfigMetadata {
   name: string;
 }
 /**
- * The body of the document: everything cfgd reads to decide what this
- * machine should look like.
+ * `spec`: the body of a `cfgd.yaml` document.
  */
 export interface ConfigSpec {
   /**
    * AI assistant configuration: provider, model, and API key env var.
+   *
+   * @default null
    */
   ai?: AiConfig | null;
   /**
    * CLI aliases: map of alias name → command string.
    * Built-in defaults (add, remove) can be overridden or extended.
+   *
+   * @default {}
    */
   aliases?: {
     [k: string]: string | undefined;
@@ -50,12 +173,16 @@ export interface ConfigSpec {
    * Periodic snapshots of machine state, for drift history and audit.
    * Omitted, no snapshots are taken and `cfgd compliance` reports only
    * what it collects on the spot.
+   *
+   * @default null
    */
   compliance?: ComplianceConfig | null;
   /**
    * The background daemon that watches for drift between reconciles.
    * Omitted, no daemon runs and every reconcile is an explicit
    * `cfgd apply`.
+   *
+   * @default null
    */
   daemon?: DaemonConfig | null;
   /**
@@ -63,32 +190,46 @@ export interface ConfigSpec {
    *
    * `Patch` is rejected here: it is defined by a per-file `patch:` block,
    * which a file inheriting the global default cannot have.
+   *
+   * @default "Symlink"
    */
   fileStrategy?: 'Symlink' | 'Copy' | 'Template' | 'Hardlink';
   /**
    * Module configuration: registries and security.
+   *
+   * @default null
    */
   modules?: ModulesConfig | null;
   /**
    * Git origins this config's changes may be pushed to / pulled from.
+   *
+   * @default []
    */
   origin?: OriginSpec[];
   /**
    * Name of the active `ProfileSpec` to reconcile against.
+   *
+   * @default null
    */
   profile?: string | null;
   /**
    * Which backend resolves a `${secret:…}` reference, and how it is
    * reached. Omitted, no backend is configured and a declared secret
    * reference fails to resolve.
+   *
+   * @default null
    */
   secrets?: SecretsConfig | null;
   /**
    * Security settings for source signature verification.
+   *
+   * @default null
    */
   security?: SecurityConfig | null;
   /**
    * Additional config sources this machine subscribes to.
+   *
+   * @default []
    */
   sources?: SourceSpec[];
   /**
@@ -97,14 +238,20 @@ export interface ConfigSpec {
    * `adventure-time`, `catppuccin-mocha`, `gruvbox-dark`, `tokyo-night`,
    * `one-dark`, `minimal`) plus per-slot overrides. Omitted, the
    * `default` preset applies.
+   *
+   * @default null
    */
   theme?: ThemeConfig | null;
   /**
    * Update policy for the cfgd binary and authored skills.
+   *
+   * @default null
    */
   update?: UpdateConfig | null;
   /**
    * Whether closing `→` usage hints render. Omitted, hints render.
+   *
+   * @default null
    */
   usageHints?: boolean | null;
 }
@@ -121,14 +268,20 @@ export interface ConfigSpec {
 export interface AiConfig {
   /**
    * Name of the environment variable holding the API key. Default: `ANTHROPIC_API_KEY`.
+   *
+   * @default "ANTHROPIC_API_KEY"
    */
   apiKeyEnv?: string;
   /**
    * The model identifier to request. Default: `claude-sonnet-5`.
+   *
+   * @default "claude-sonnet-5"
    */
   model?: string;
   /**
    * The AI provider name. Default: `claude`.
+   *
+   * @default "claude"
    */
   provider?: string;
 }
@@ -151,60 +304,106 @@ export interface AiConfig {
 export interface ComplianceConfig {
   /**
    * Whether the daemon takes compliance snapshots on its tick. Default: `false`.
+   *
+   * @default false
    */
   enabled?: boolean;
+  /**
+   * Where and in what format a snapshot is exported.
+   *
+   * @default {"format":"Json","path":"~/.local/state/cfgd/compliance/"}
+   */
   export?: ComplianceExport;
   /**
    * How often a snapshot is taken, as a duration string. Default: `1h`.
+   *
+   * @default "1h"
    */
   interval?: string;
   /**
    * How long a snapshot is kept before being pruned, as a duration string.
    * Default: `30d`.
+   *
+   * @default "30d"
    */
   retention?: string;
+  /**
+   * Which surfaces a snapshot covers.
+   */
   scope?: ComplianceScope;
 }
 /**
- * Where and in what format a snapshot is exported.
+ * `spec.compliance.export`: where a compliance snapshot is written.
+ *
+ * ```yaml
+ * export:
+ *   format: Yaml
+ *   path: ~/.local/state/cfgd/compliance/
+ * ```
  */
 export interface ComplianceExport {
   /**
    * Export file format. Default: `Json`.
+   *
+   * @default "Json"
    */
-  format?: 'Json' | 'Yaml';
+  format?: ComplianceFormat;
   /**
    * Directory a snapshot file is written into. Default:
    * `~/.local/state/cfgd/compliance/`.
+   *
+   * @default "~/.local/state/cfgd/compliance/"
    */
   path?: string;
 }
 /**
- * Which surfaces a snapshot covers.
+ * `spec.compliance.scope`: which managed surfaces a snapshot covers.
+ *
+ * ```yaml
+ * scope:
+ *   files: true
+ *   packages: true
+ *   system: true
+ *   secrets: false
+ *   watchPaths: [/etc/hosts]
+ *   watchPackageManagers: [apt]
+ * ```
  */
 export interface ComplianceScope {
   /**
    * Include declared files' content/permission state. Default: `true`.
+   *
+   * @default true
    */
   files?: boolean;
   /**
    * Include declared packages' installed state. Default: `true`.
+   *
+   * @default true
    */
   packages?: boolean;
   /**
    * Include declared secrets' presence/hash state (never plaintext). Default: `true`.
+   *
+   * @default true
    */
   secrets?: boolean;
   /**
    * Include system configurator settings. Default: `true`.
+   *
+   * @default true
    */
   system?: boolean;
   /**
    * Extra package managers to watch beyond those a module declares against.
+   *
+   * @default []
    */
   watchPackageManagers?: string[];
   /**
    * Extra filesystem paths to watch for drift beyond declared files.
+   *
+   * @default []
    */
   watchPaths?: string[];
 }
@@ -226,22 +425,30 @@ export interface ComplianceScope {
 export interface DaemonConfig {
   /**
    * Whether the daemon runs at all. Default: `false`.
+   *
+   * @default false
    */
   enabled?: boolean;
   /**
    * How the daemon reports detected drift.
+   *
+   * @default null
    */
   notify?: NotifyConfig | null;
   /**
    * How often the daemon looks for drift and what it does when it finds
    * some. Omitted, the daemon reconciles on the built-in defaults: every
    * `5m`, notifying rather than applying.
+   *
+   * @default null
    */
   reconcile?: ReconcileConfig | null;
   /**
    * Whether the daemon keeps the config directory in step with its git
    * remote, and how often. Omitted, the daemon never touches git and every
    * pull or push stays a manual `cfgd sync`.
+   *
+   * @default null
    */
   sync?: SyncConfig | null;
   /**
@@ -250,6 +457,8 @@ export interface DaemonConfig {
    * `%LOCALAPPDATA%\cfgd\daemon.log`. No effect on Unix. Read by
    * `cfgd daemon install` to bake `--enable-event-log` into the service
    * binPath; changes require reinstalling the service to take effect.
+   *
+   * @default false
    */
   windowsEventLog?: boolean;
 }
@@ -266,12 +475,16 @@ export interface DaemonConfig {
 export interface NotifyConfig {
   /**
    * Send a notification whenever the daemon detects drift. Default: `false`.
+   *
+   * @default false
    */
   drift?: boolean;
   /**
    * Where a drift notification is delivered. Default: `Desktop`.
+   *
+   * @default "Desktop"
    */
-  method?: 'Desktop' | 'Stdout' | 'Webhook';
+  method?: NotifyMethod;
   /**
    * Webhook URL to POST to when `method` is `Webhook`. Required only for that method.
    */
@@ -293,31 +506,43 @@ export interface ReconcileConfig {
    * Apply new/changed source-recommended modules automatically. Default:
    * `false`. Independent of `driftPolicy`, which governs already-declared
    * drift instead.
+   *
+   * @default false
    */
   autoApply?: boolean;
   /**
    * Policy for daemon auto-reconciliation of detected drift.
    * `Auto` = silently apply (must opt-in), `NotifyOnly` = notify but don't
    * apply (safe default), `Prompt` = future interactive approval.
+   *
+   * @default "NotifyOnly"
    */
-  driftPolicy?: 'Auto' | 'NotifyOnly' | 'Prompt';
+  driftPolicy?: DriftPolicy;
   /**
    * How often the daemon checks for drift, as a duration string. Default: `5m`.
+   *
+   * @default "5m"
    */
   interval?: string;
   /**
    * Trigger an immediate reconcile when a watched file changes, in addition to
    * the timed interval. Default: `false`.
+   *
+   * @default false
    */
   onChange?: boolean;
   /**
    * Per-module or per-profile reconcile overrides (kustomize-style patches).
    * Each patch targets a specific Module or Profile by name and overrides
    * individual reconcile fields. Precedence: Module patch > Profile patch > global.
+   *
+   * @default []
    */
   patches?: ReconcilePatch[];
   /**
    * Auto-apply decisions for new/changed module recommendations.
+   *
+   * @default null
    */
   policy?: AutoApplyPolicyConfig | null;
 }
@@ -341,7 +566,7 @@ export interface ReconcilePatch {
   /**
    * Whether this patch targets a `Module` or a `Profile`.
    */
-  kind: 'Module' | 'Profile';
+  kind: ReconcilePatchKind;
   /**
    * Name of the module/profile this patch targets. Omitted to target every
    * entity of `kind`.
@@ -363,16 +588,22 @@ export interface AutoApplyPolicyConfig {
   /**
    * Action when a source's recommendation conflicts with a locked version.
    * Default: `Notify`.
+   *
+   * @default "Notify"
    */
-  lockedConflict?: 'Notify' | 'Accept' | 'Reject' | 'Ignore';
+  lockedConflict?: PolicyAction;
   /**
    * Action for a newly available optional module. Default: `Ignore`.
+   *
+   * @default "Ignore"
    */
-  newOptional?: 'Notify' | 'Accept' | 'Reject' | 'Ignore';
+  newOptional?: PolicyAction;
   /**
    * Action for a newly recommended module. Default: `Notify`.
+   *
+   * @default "Notify"
    */
-  newRecommended?: 'Notify' | 'Accept' | 'Reject' | 'Ignore';
+  newRecommended?: PolicyAction;
 }
 /**
  * `spec.sync`: automatic push/pull settings for the daemon's git sync loop.
@@ -387,15 +618,21 @@ export interface AutoApplyPolicyConfig {
 export interface SyncConfig {
   /**
    * Automatically pull upstream config changes. Default: `false`.
+   *
+   * @default false
    */
   autoPull?: boolean;
   /**
    * Automatically commit and push local config changes. Default: `false`.
+   *
+   * @default false
    */
   autoPush?: boolean;
   /**
    * How often the daemon runs the sync loop, as a duration string (`"5m"`, `"1h"`).
    * Default: `1h`.
+   *
+   * @default "1h"
    */
   interval?: string;
 }
@@ -414,12 +651,16 @@ export interface SyncConfig {
 export interface ModulesConfig {
   /**
    * Module registries — git repos containing modules in a prescribed directory structure.
+   *
+   * @default []
    */
   registries?: ModuleRegistryEntry[];
   /**
    * Signature requirements for modules pulled from these registries.
    * Omitted, signatures are not required and an unsigned module tag is
    * accepted.
+   *
+   * @default null
    */
   security?: ModuleSecurityConfig | null;
 }
@@ -447,6 +688,8 @@ export interface ModuleSecurityConfig {
   /**
    * Require GPG/SSH signatures on all remote module tags.
    * When true, unsigned modules are rejected unless `--allow-unsigned` is passed.
+   *
+   * @default false
    */
   requireSignatures?: boolean;
 }
@@ -468,6 +711,8 @@ export interface OriginSpec {
   auth?: string | null;
   /**
    * Branch to sync against. Default: `master`.
+   *
+   * @default "master"
    */
   branch?: string;
   /**
@@ -475,12 +720,14 @@ export interface OriginSpec {
    * `AcceptNew` (default): accept first-seen keys, reject changed keys.
    * `Yes`: require keys to already exist in known_hosts (high-security).
    * `No`: accept any key (insecure, not recommended).
+   *
+   * @default "AcceptNew"
    */
-  sshStrictHostKeyChecking?: 'AcceptNew' | 'Yes' | 'No';
+  sshStrictHostKeyChecking?: SshHostKeyPolicy;
   /**
    * Kind of origin: `Git` (a git remote) or `Server` (the device gateway).
    */
-  type: 'Git' | 'Server';
+  type: OriginType;
   /**
    * The origin's URL (a git remote, or the gateway's base URL).
    */
@@ -503,10 +750,14 @@ export interface SecretsConfig {
   /**
    * Default secret backend name (`sops`, `1password`, `bitwarden`, `vault`, `age`).
    * Default: `sops`.
+   *
+   * @default "sops"
    */
   backend?: string;
   /**
    * Named backend integrations a `${secret:<name>:<ref>}` reference can select.
+   *
+   * @default []
    */
   integrations?: SecretIntegration[];
   /**
@@ -563,6 +814,8 @@ export interface SecurityConfig {
   /**
    * Allow unsigned source content even when the source requires signed commits.
    * Intended for development/testing environments.
+   *
+   * @default false
    */
   allowUnsigned?: boolean;
 }
@@ -587,53 +840,30 @@ export interface SourceSpec {
    * Local name for this source, used in `cfgd source` commands and status output.
    */
   name: string;
-  origin: OriginSpec1;
+  /**
+   * Where the source's manifest is fetched from.
+   */
+  origin: OriginSpec;
+  /**
+   * What this machine accepts from the source and how it applies.
+   */
   subscription?: SubscriptionSpec;
+  /**
+   * How often and under what conditions the source is refreshed.
+   *
+   * @default {"autoApply":false,"interval":"1h","required":false}
+   */
   sync?: SourceSyncSpec;
 }
 /**
- * One entry of `spec.origin[]`: a remote this machine's config can sync with.
- *
- * ```yaml
- * origin:
- *   - type: Git
- *     url: git@github.com:me/dotfiles.git
- *     branch: main
- * ```
- */
-export interface OriginSpec1 {
-  /**
-   * Auth method override for this origin (e.g. a credential-helper name).
-   * Omitted uses the ambient git/SSH credential configuration.
-   */
-  auth?: string | null;
-  /**
-   * Branch to sync against. Default: `master`.
-   */
-  branch?: string;
-  /**
-   * SSH `StrictHostKeyChecking` policy for git operations.
-   * `AcceptNew` (default): accept first-seen keys, reject changed keys.
-   * `Yes`: require keys to already exist in known_hosts (high-security).
-   * `No`: accept any key (insecure, not recommended).
-   */
-  sshStrictHostKeyChecking?: 'AcceptNew' | 'Yes' | 'No';
-  /**
-   * Kind of origin: `Git` (a git remote) or `Server` (the device gateway).
-   */
-  type: 'Git' | 'Server';
-  /**
-   * The origin's URL (a git remote, or the gateway's base URL).
-   */
-  url: string;
-}
-/**
- * What this machine accepts from the source and how it applies.
+ * `spec.sources[].subscription`: the subscriber's own policy toward one source.
  */
 export interface SubscriptionSpec {
   /**
    * Automatically accept the source's `recommended` policy tier without
    * prompting. Default: `false`.
+   *
+   * @default false
    */
   acceptRecommended?: boolean;
   /**
@@ -641,23 +871,29 @@ export interface SubscriptionSpec {
    * source-delivered module bodies) from this source even when the source's
    * `constraints.noScripts` would otherwise reject them. Default `false`:
    * the source's own `noScripts` constraint governs.
+   *
+   * @default false
    */
   allowScripts?: boolean;
   /**
    * Names from the source's `optional` policy tier to accept.
+   *
+   * @default []
    */
   optIn?: string[];
   /**
    * Local values to deep-merge on top of what the source delivers, applied
    * after composition.
+   *
+   * @default null
    */
-  overrides?: {
-    [k: string]: unknown | undefined;
-  };
+  overrides?: unknown;
   /**
    * Merge priority against other sources and the local profile; higher wins
    * on conflicting leaf values. Default: `500`. Capped at
    * `MAX_SOURCE_PRIORITY`.
+   *
+   * @default 500
    */
   priority?: number;
   /**
@@ -669,10 +905,10 @@ export interface SubscriptionSpec {
    * Items from the source's `recommended` tier to drop entirely rather than
    * accept. A mapping under `packages`, `env`, `aliases`, and/or `modules`;
    * any other top-level key is rejected as a typo.
+   *
+   * @default null
    */
-  reject?: {
-    [k: string]: unknown | undefined;
-  };
+  reject?: unknown;
   /**
    * Subscriber-side demand that this source's HEAD commit carry a valid GPG
    * or SSH signature.
@@ -686,11 +922,13 @@ export interface SubscriptionSpec {
    * ORed with the manifest's flag, so it only ever ADDS strictness: a
    * manifest `true` is never weakened by a subscriber `false`. Default
    * `false`. `spec.security.allowUnsigned` still bypasses both.
+   *
+   * @default false
    */
   requireSignedCommits?: boolean;
 }
 /**
- * How often and under what conditions the source is refreshed.
+ * `spec.sources[].sync`: how a source is refreshed and pinned.
  */
 export interface SourceSyncSpec {
   /**
@@ -700,11 +938,15 @@ export interface SourceSyncSpec {
    * untouched: an item awaiting a decision is withheld exactly as it would
    * be on any other tick. Default: `false`, which records the change and
    * leaves the apply to the ordinary reconcile tick or to `cfgd sync`.
+   *
+   * @default false
    */
   autoApply?: boolean;
   /**
    * How often to fetch and re-resolve the source, as a duration string.
    * Default: `1h`.
+   *
+   * @default "1h"
    */
   interval?: string;
   /**
@@ -719,6 +961,8 @@ export interface SourceSyncSpec {
    * `false` keeps the best-effort warn-and-continue behaviour for optional
    * sources. Use it for security or team baselines that must always be
    * composed in.
+   *
+   * @default false
    */
   required?: boolean;
 }
@@ -742,14 +986,16 @@ export interface ThemeConfig {
    * Preset name (`default`, `dracula`, `solarized-dark`, `solarized-light`,
    * `nord`, `monokai`, `adventure-time`, `catppuccin-mocha`, `gruvbox-dark`,
    * `tokyo-night`, `one-dark`, `minimal`). Default: `default`.
+   *
+   * @default "default"
    */
   name?: string;
+  /**
+   * Per-color and per-icon overrides applied on top of the named preset.
+   */
   overrides?: ThemeOverrides;
   [k: string]: unknown | undefined;
 }
-/**
- * Per-color and per-icon overrides applied on top of the named preset.
- */
 export interface ThemeOverrides {
   /**
    * Color for accent status lines: attention without alarm. Hex color.
@@ -857,21 +1103,32 @@ export interface UpdateConfig {
   /**
    * How often to check for updates, as a duration string (e.g. `24h`, `7d`,
    * `30m`) or a plain number of seconds. Defaults to `24h`.
+   *
+   * @default "24h"
    */
   interval?: string;
   /**
    * How update checks for the cfgd binary behave. Defaults to `Prompt`.
+   *
+   * @default "Prompt"
    */
-  policy?: 'Auto' | 'Prompt' | 'Notify' | 'Manual';
+  policy?: UpdatePolicy;
+  /**
+   * Update policy for authored skills. Defaults to inheriting `policy`.
+   *
+   * @default {"policy":"Inherit"}
+   */
   skills?: SkillUpdateConfig;
 }
 /**
- * Update policy for authored skills. Defaults to inheriting `policy`.
+ * Update configuration specific to authored skills.
  */
 export interface SkillUpdateConfig {
   /**
    * How skill update checks behave. Defaults to `Inherit` (defer to the
    * binary-level policy).
+   *
+   * @default "Inherit"
    */
-  policy?: 'Inherit' | 'Auto' | 'Prompt' | 'Notify' | 'Manual';
+  policy?: SkillUpdatePolicy;
 }

@@ -4,16 +4,19 @@
  * Task for the current build file
  * https://no0dles.gitbook.io/hammerkit/task
  */
-export type Task = (ContainerTask | LocalTask) | undefined;
+export type Task =
+  | ContainerTask
+  | (LocalTask & {
+      image?: never;
+      mounts?: never;
+      ports?: never;
+      shell?: never;
+    });
 export type TaskCommand = Command | TaskCommandWithPathExtension;
 /**
  * Command to be executed for the current task
  */
 export type Command = string;
-/**
- * Path below build file path
- */
-export type CommandPath = string;
 /**
  * Extension task as a base template
  * https://no0dles.gitbook.io/hammerkit/task/extending
@@ -51,17 +54,22 @@ export type TaskSrc = string[];
  */
 export type TaskGenerates = string[];
 /**
- * Define which shell is used to execute the commands
- */
-export type TaskShell = string;
-/**
- * Container image for the current task to run commands in
- */
-export type TaskImage = string;
-/**
  * A daemon in the background
  */
-export type Service = (ContainerService | KubernetesService) | undefined;
+export type Service =
+  | (ContainerService & {
+      context?: never;
+      kubeconfig?: never;
+      selector?: never;
+    })
+  | (KubernetesService & {
+      envs?: never;
+      healthcheck?: never;
+      image?: never;
+      labels?: never;
+      mounts?: never;
+      volumes?: never;
+    });
 
 /**
  * Build tool with support for containerization
@@ -110,10 +118,22 @@ export interface ContainerTask {
    * Commands for the current task
    */
   cmds: TaskCommand[];
-  shell?: TaskShell;
-  image: TaskImage;
+  /**
+   * task shell
+   *
+   * Define which shell is used to execute the commands
+   */
+  shell?: string;
+  /**
+   * task image
+   *
+   * Container image for the current task to run commands in
+   */
+  image: string;
   /**
    * A list of ports that get exposed on the host from the container <localPort>:<targetPort>
+   *
+   * Items: <localPort>:<targetPort>
    */
   ports?: string[];
   /**
@@ -126,8 +146,16 @@ export interface ContainerTask {
  * Command to be executed in sub directory for the current task
  */
 export interface TaskCommandWithPathExtension {
-  cmd: Command;
-  path?: CommandPath;
+  /**
+   * command
+   *
+   * Command to be executed for the task
+   */
+  cmd: string;
+  /**
+   * Path below build file path
+   */
+  path?: string;
 }
 /**
  * A map of label values for the current task
@@ -180,7 +208,7 @@ export interface Services {
  * https://no0dles.gitbook.io/hammerkit/service/kubernetes
  */
 export interface ContainerService {
-  labels?: LabelOptions1;
+  labels?: LabelsLabelOptions;
   envs?: ServiceEnvironmentVariables;
   healthcheck?: ServiceHealthcheck;
   /**
@@ -190,16 +218,22 @@ export interface ContainerService {
   /**
    * A list of ports that get exposed on the host from the container <localPort>:<targetPort>
    * https://no0dles.gitbook.io/hammerkit/service/container#mounts
+   *
+   * Items: <localPort>:<targetPort>
    */
   ports?: string[];
   /**
    * A list of volumes that get attached to the container <name>:<containerPath>
    * https://no0dles.gitbook.io/hammerkit/service/container#mounts
+   *
+   * Items: <name>:<containerPath>
    */
   volumes?: string[];
   /**
    * File paths that get mounted into the container <localPath>:<containerPath>
    * https://no0dles.gitbook.io/hammerkit/service/container#mounts
+   *
+   * Items: <localPath>:<containerPath>
    */
   mounts?: string[];
 }
@@ -207,7 +241,7 @@ export interface ContainerService {
  * A map of label values for the current service
  * https://no0dles.gitbook.io/hammerkit/labels
  */
-export interface LabelOptions1 {
+export interface LabelsLabelOptions {
   [k: string]: string | undefined;
 }
 /**
@@ -247,6 +281,8 @@ export interface KubernetesService {
   context: string;
   /**
    * A list of ports that get exposed on the host from the service <localPort>:<targetPort>
+   *
+   * Items: <localPort>:<targetPort>
    */
   ports: string[];
   selector: ServiceSelector;
@@ -270,12 +306,12 @@ export interface ServiceSelector {
  * https://no0dles.gitbook.io/hammerkit/build-file/includes
  */
 export interface Includes {
-  [k: string]: string;
+  [k: string]: string | undefined;
 }
 /**
  * References to other build files
  * https://no0dles.gitbook.io/hammerkit/build-file/references
  */
 export interface References {
-  [k: string]: string;
+  [k: string]: string | undefined;
 }

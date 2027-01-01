@@ -7,10 +7,14 @@ export type TYPO3SiteContentSecurityPolicy = {
   imports?: TYPO3YAMLImports;
   /**
    * Enables the policy.
+   *
+   * @default true
    */
   active?: boolean;
   /**
    * Starts from the policy of core and extensions.
+   *
+   * @default true
    */
   inheritDefault?: boolean;
   /**
@@ -53,6 +57,8 @@ export type TYPO3YAMLImports = {
   resource: string;
   /**
    * Treats resource as a pattern like "*.yaml".
+   *
+   * @default false
    */
   glob?: boolean;
 }[];
@@ -96,27 +102,29 @@ export interface Mutation {
    * Sources like "'self'" or "data:".
    */
   sources?: (
-    | (
-        | "'none'"
-        | "'self'"
-        | "'unsafe-inline'"
-        | "'unsafe-eval'"
-        | "'unsafe-hashes'"
-        | "'wasm-unsafe-eval'"
-        | "'report-sample'"
-        | "'strict-dynamic'"
-        | "'nonce-proxy'"
-      )
-    | string
+    | "'none'"
+    | "'self'"
+    | "'unsafe-inline'"
+    | "'unsafe-eval'"
+    | "'unsafe-hashes'"
+    | "'wasm-unsafe-eval'"
+    | "'report-sample'"
+    | "'strict-dynamic'"
+    | "'nonce-proxy'"
+    | (string & {})
   )[];
 }
 export interface Disposition {
   /**
    * Starts from the policy of core and extensions.
+   *
+   * @default true
    */
   inheritDefault?: boolean;
   /**
    * Applies resolutions of reported violations.
+   *
+   * @default true
    */
   includeResolutions?: boolean;
   /**

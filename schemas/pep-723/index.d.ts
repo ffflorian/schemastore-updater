@@ -1,56 +1,16 @@
 /* eslint-disable */
 
 /**
- * Specifies the Python version(s) that the distribution is compatible with. Must be in the format specified in [Version specifiers](https://packaging.python.org/en/latest/specifications/version-specifiers/).
- */
-export type PythonVersionCompatibility = string;
-/**
- * An array of [dependency specifier](https://packaging.python.org/en/latest/specifications/dependency-specifiers/) strings, each representing a mandatory dependent package of the project.
- */
-export type ProjectMandatoryDependencyRequirements = string[];
-/**
- * Like [`ConflictSet`], but for deserialization in `pyproject.toml`.
- *
- * The schema format is different from the in-memory format. Specifically, the
- * schema format does not allow specifying the package name (or will make it
- * optional in the future), where as the in-memory format needs the package
- * name.
- */
-export type SchemaConflictSet = SchemaConflictItem[];
-/**
- * Like [`Conflicts`], but for deserialization in `pyproject.toml`.
- *
- * The schema format is different from the in-memory format. Specifically, the
- * schema format does not allow specifying the package name (or will make it
- * optional in the future), where as the in-memory format needs the package
- * name.
- *
- * N.B. `Conflicts` is still used for (de)serialization. Specifically, in the
- * lock file, where the package name is required.
- */
-export type SchemaConflicts = SchemaConflictSet[];
-
-export interface HttpsJsonSchemastoreOrgPep723Json {
-  'requires-python'?: PythonVersionCompatibility;
-  dependencies?: ProjectMandatoryDependencyRequirements;
-  tool?: ToolSpecificConfiguration;
-}
-/**
- * Every tool that is used by the project can have users specify configuration data as long as they use a sub-table within `[tool]`. Generally a project can use the subtable `tool.$NAME` if, and only if, they own the entry for `$NAME` in the Cheeseshop/PyPI.
- */
-export interface ToolSpecificConfiguration {
-  uv?: CombinedOptions;
-  [k: string]:
-    | {
-        [k: string]: unknown | undefined;
-      }
-    | CombinedOptions
-    | undefined;
-}
-/**
  * Metadata and configuration for uv.
  */
-export interface CombinedOptions {
+export type CombinedOptions = (
+  | {
+      preview?: never;
+    }
+  | {
+      'preview-features'?: never;
+    }
+) & {
   /**
    * The default version specifier when adding a dependency.
    *
@@ -63,7 +23,7 @@ export interface CombinedOptions {
    *
    * This option is in preview and may change in any future release.
    */
-  'add-bounds'?: ('lower' | 'major' | 'minor' | 'exact') | null;
+  'add-bounds'?: AddBoundsKind | null;
   /**
    * Allow insecure connections to host.
    *
@@ -74,7 +34,18 @@ export interface CombinedOptions {
    * store. Only use `--allow-insecure-host` in a secure network with verified sources, as it
    * bypasses SSL verification and could expose you to MITM attacks.
    */
-  'allow-insecure-host'?: string[] | null;
+  'allow-insecure-host'?: TrustedHost[] | null;
+  /**
+   * Control when to generate PEP 740 publish attestations.
+   *
+   * With the `pypi-attestations` preview feature enabled, uv signs distributions by default
+   * when using trusted publishing on PyPI or TestPyPI. Use `always` to require signing, even
+   * on other indexes, or `never` to upload only attestations that already exist.
+   *
+   * Signing sends the filename and digest to Sigstore's public instance and records the
+   * signing identity and signature in its public transparency log.
+   */
+  attestations?: Attestations | null;
   audit?: AuditOptions | null;
   /**
    * Configuration for the uv build backend.
@@ -84,9 +55,24 @@ export interface CombinedOptions {
    */
   'build-backend'?: BuildBackendSettings | null;
   /**
-   * PEP 508-style requirements, e.g., `ruff==0.5.0`, or `ruff @ https://...`.
+   * Constraints to apply when solving build dependencies.
+   *
+   * Build constraints are used to restrict the versions of build dependencies that are selected
+   * when building a package during resolution or installation.
+   *
+   * Including a package as a constraint will _not_ trigger installation of the package during
+   * a build; instead, the package must be requested elsewhere in the project's build dependency
+   * graph.
+   *
+   * !!! note
+   *     In `uv lock`, `uv sync`, and `uv run`, uv will only read `build-constraint-dependencies` from
+   *     the `pyproject.toml` at the workspace root, and will ignore any declarations in other
+   *     workspace members or `uv.toml` files.
+   *
+   * Hashes can be included to verify downloaded build dependency archives. To provide hashes,
+   * use a table with `requirement` and `hashes`. uv records these hashes in `uv.lock`.
    */
-  'build-constraint-dependencies'?: string[] | null;
+  'build-constraint-dependencies'?: BuildConstraintDependency[] | null;
   /**
    * Path to the cache directory.
    *
@@ -118,7 +104,7 @@ export interface CombinedOptions {
    * determine whether any files have changed.
    *
    * Cache keys can also include version control information. For example, if a project uses
-   * `setuptools_scm` to read its version from a Git commit, you can specify `cache-keys = [{ git = { commit = true }, { file = "pyproject.toml" }]`
+   * `setuptools_scm` to read its version from a Git commit, you can specify `cache-keys = [{ git = { commit = true } }, { file = "pyproject.toml" }]`
    * to include the current Git commit hash in the cache key (in addition to the
    * `pyproject.toml`). Git tags are also supported via `cache-keys = [{ git = { commit = true, tags = true } }]`.
    *
@@ -131,23 +117,7 @@ export interface CombinedOptions {
    * specified (as opposed to, e.g., affecting all members in a workspace), and all paths and
    * globs are interpreted as relative to the project directory.
    */
-  'cache-keys'?:
-    | (
-        | string
-        | {
-            file: string;
-          }
-        | {
-            dir: string;
-          }
-        | {
-            git: boolean | GitSet;
-          }
-        | {
-            env: string;
-          }
-      )[]
-    | null;
+  'cache-keys'?: CacheKey[] | null;
   /**
    * Check an index URL for existing files to skip duplicate uploads.
    *
@@ -163,7 +133,7 @@ export interface CombinedOptions {
    *
    * The index must provide one of the supported hashes (SHA-256, SHA-384, or SHA-512).
    */
-  'check-url'?: string | null;
+  'check-url'?: IndexUrl | null;
   /**
    * Compile Python files to bytecode after installation.
    *
@@ -220,7 +190,7 @@ export interface CombinedOptions {
    *
    * Can also be the literal `"all"` to default enable all groups.
    */
-  'default-groups'?: ('all' | string[]) | null;
+  'default-groups'?: DefaultGroups | null;
   /**
    * Additional settings for `dependency-groups`.
    *
@@ -278,7 +248,7 @@ export interface CombinedOptions {
    *     the `pyproject.toml` at the workspace root, and will ignore any declarations in other
    *     workspace members or `uv.toml` files.
    */
-  'exclude-dependencies'?: (PackageExclusion | string)[] | null;
+  'exclude-dependencies'?: ExcludeDependency[] | null;
   /**
    * Limit candidate packages to those that were uploaded prior to the given date.
    *
@@ -295,7 +265,7 @@ export interface CombinedOptions {
    *
    * Set to `false` to disable `exclude-newer`.
    */
-  'exclude-newer'?: (false | string) | null;
+  'exclude-newer'?: ExcludeNewerOverride | null;
   /**
    * Limit candidate packages for specific packages to those that were uploaded prior to the
    * given date.
@@ -342,7 +312,7 @@ export interface CombinedOptions {
    *
    * (Deprecated: use `index` instead.)
    */
-  'extra-index-url'?: string[] | null;
+  'extra-index-url'?: IndexUrl[] | null;
   /**
    * Locations to search for candidate distributions, in addition to those found in the registry
    * indexes.
@@ -353,7 +323,7 @@ export interface CombinedOptions {
    * If a URL, the page must contain a flat list of links to package files adhering to the
    * formats described above.
    */
-  'find-links'?: string[] | null;
+  'find-links'?: IndexUrl[] | null;
   /**
    * The strategy to use when selecting multiple versions of a given package across Python
    * versions and platforms.
@@ -366,15 +336,25 @@ export interface CombinedOptions {
    * preferring older versions that are compatible with a wider range of supported Python
    * versions or platforms.
    */
-  'fork-strategy'?: ('fewest' | 'requires-python') | null;
+  'fork-strategy'?: ForkStrategy | null;
+  /**
+   * Mirror URL to use for downloading managed GraalPy installations.
+   *
+   * By default, managed GraalPy installations are downloaded from [GitHub](https://github.com/oracle/graalpython/releases).
+   * This variable can be set to a mirror URL to use a different source for GraalPy installations.
+   * The provided URL will replace `https://github.com/oracle/graalpython/releases/download` in, e.g., `https://github.com/oracle/graalpython/releases/download/graal-24.2.2/graalpy-24.2.2-macos-aarch64.tar.gz`.
+   *
+   * Distributions can be read from a local directory by using the `file://` URL scheme.
+   */
+  'graalpy-install-mirror'?: string | null;
   /**
    * The URL of the HTTP proxy to use.
    */
-  'http-proxy'?: string | null;
+  'http-proxy'?: ProxyUrl | null;
   /**
    * The URL of the HTTPS proxy to use.
    */
-  'https-proxy'?: string | null;
+  'https-proxy'?: ProxyUrl | null;
   /**
    * The indexes to use when resolving dependencies.
    *
@@ -403,6 +383,8 @@ export interface CombinedOptions {
    * If an index is marked as `default = true`, it will be moved to the end of the prioritized list, such that it is
    * given the lowest priority when resolving packages. Additionally, marking an index as default will disable the
    * PyPI default index.
+   *
+   * @default null
    */
   index?: Index[] | null;
   /**
@@ -413,7 +395,7 @@ export interface CombinedOptions {
    * "dependency confusion" attacks, whereby an attacker can upload a malicious package under the
    * same name to an alternate index.
    */
-  'index-strategy'?: ('first-index' | 'unsafe-first-match' | 'unsafe-best-match') | null;
+  'index-strategy'?: IndexStrategy | null;
   /**
    * The URL of the Python package index (by default: <https://pypi.org/simple>).
    *
@@ -425,14 +407,14 @@ export interface CombinedOptions {
    *
    * (Deprecated: use `index` instead.)
    */
-  'index-url'?: string | null;
+  'index-url'?: IndexUrl | null;
   /**
    * Attempt to use `keyring` for authentication for index URLs.
    *
    * At present, only `--keyring-provider subprocess` is supported, which configures uv to
    * use the `keyring` CLI to handle authentication.
    */
-  'keyring-provider'?: ('disabled' | 'subprocess') | null;
+  'keyring-provider'?: KeyringProviderType | null;
   /**
    * The method to use when installing packages from the global cache.
    *
@@ -444,20 +426,38 @@ export interface CombinedOptions {
    * will break all installed packages by way of removing the underlying source files. Use
    * symlinks with caution.
    */
-  'link-mode'?: ('clone' | 'copy' | 'hardlink' | 'symlink') | null;
+  'link-mode'?: LinkMode | null;
   /**
    * Whether the project is managed by uv. If `false`, uv will ignore the project when
    * `uv run` is invoked.
    */
   managed?: boolean | null;
   /**
-   * @deprecated
+   * The minimum libc versions to support when resolving for Linux.
+   *
+   * During universal resolution, wheels must support the configured libc versions to satisfy
+   * `required-environments`. For example, `{ glibc = "2.31" }` accepts `manylinux_2_17` wheels
+   * as coverage, but not `manylinux_2_34` wheels. Both are retained in the lockfile so installation
+   * can select the best wheel for the current machine. An omitted libc is not required.
+   *
+   * Use `required-environments` to specify the Linux architectures to support. Each configured
+   * libc version needs compatible wheels for those environments. Generic Linux wheels do not
+   * constrain libc and can satisfy either implementation. Packages with a usable source
+   * distribution can still be selected.
+   *
+   * This setting is respected by `uv lock` and `uv pip compile --universal`.
+   *
+   * This option is in preview and may change in any future release. Use
+   * `--preview-features minimum-libc-version` or configure
+   * `preview-features = ["minimum-libc-version"]` to disable the warning.
+   */
+  'minimum-libc-version'?: MinimumLibcVersion | null;
+  /**
    * Whether to load TLS certificates from the platform's native certificate store.
    *
-   * By default, uv uses bundled Mozilla root certificates. When enabled, this loads
-   * certificates from the platform's native certificate store instead.
-   *
-   * (Deprecated: use `system-certs` instead.)
+   * Set [`tls-ca-store`](#tls-ca-store) to `"system"` in place of `native-tls = true`
+   * or `"bundled"` in place of `native-tls = false`.
+   * @deprecated
    */
   'native-tls'?: boolean | null;
   /**
@@ -470,13 +470,14 @@ export interface CombinedOptions {
   /**
    * Don't install pre-built wheels for a specific package.
    */
-  'no-binary-package'?: string[] | null;
+  'no-binary-package'?: PackageName[] | null;
   /**
    * Don't build source distributions.
    *
    * When enabled, uv will reuse cached wheels from previously built source distributions, but
-   * operations that require building a source distribution will exit with an error. uv may
-   * still build editable requirements, and their build backends may run arbitrary Python code.
+   * operations that require building a source distribution will exit with an error. First-party
+   * packages, such as projects in the workspace, will still be built. uv will also still build
+   * editable requirements, and their build backends may run arbitrary Python code.
    */
   'no-build'?: boolean | null;
   /**
@@ -492,11 +493,13 @@ export interface CombinedOptions {
    * Assumes that the packages' build dependencies specified by [PEP 518](https://peps.python.org/pep-0518/)
    * are already installed.
    */
-  'no-build-isolation-package'?: string[] | null;
+  'no-build-isolation-package'?: PackageName[] | null;
   /**
    * Don't build source distributions for a specific package.
+   *
+   * First-party packages, such as projects in the workspace, will still be built.
    */
-  'no-build-package'?: string[] | null;
+  'no-build-package'?: PackageName[] | null;
   /**
    * Avoid reading from or writing to the cache, instead using a temporary directory for the
    * duration of the operation.
@@ -520,7 +523,7 @@ export interface CombinedOptions {
   /**
    * Ignore `tool.uv.sources` for the specified packages.
    */
-  'no-sources-package'?: string[] | null;
+  'no-sources-package'?: PackageName[] | null;
   /**
    * Disable network access, relying only on locally cached data and locally available files.
    */
@@ -555,7 +558,7 @@ export interface CombinedOptions {
    *     the `pyproject.toml` at the workspace root, and will ignore any declarations in other
    *     workspace members or `uv.toml` files.
    */
-  'override-dependencies'?: (PackageOverride | string)[] | null;
+  'override-dependencies'?: Override[] | null;
   /**
    * Whether the project should be considered a Python package, or a non-package ("virtual")
    * project.
@@ -573,16 +576,23 @@ export interface CombinedOptions {
   /**
    * The strategy to use when considering pre-release versions.
    *
-   * By default, uv will accept pre-releases for packages that _only_ publish pre-releases,
-   * along with first-party requirements that contain an explicit pre-release marker in the
-   * declared specifiers (`if-necessary-or-explicit`).
+   * By default, uv will prefer stable candidates, falling back to pre-releases only after every
+   * stable candidate that satisfies the active constraints is rejected
+   * (`if-necessary`).
    */
-  prerelease?: ('disallow' | 'allow' | 'if-necessary' | 'explicit' | 'if-necessary-or-explicit') | null;
+  prerelease?: PrereleaseMode | null;
   /**
-   * @deprecated
+   * The strategy to use when considering pre-release versions for specific packages.
+   *
+   * Package-specific modes take precedence over the global [`prerelease`](#prerelease) mode.
+   * Accepts a dictionary mapping package names to any supported pre-release mode.
+   */
+  'prerelease-package'?: PrereleasePackage | null;
+  /**
    * Whether to enable all experimental, preview features.
    *
    * Use `preview-features` instead.
+   * @deprecated
    */
   preview?: boolean | null;
   /**
@@ -590,63 +600,32 @@ export interface CombinedOptions {
    *
    * Unknown feature names are ignored with a warning.
    */
-  'preview-features'?:
-    | (
-        | boolean
-        | ((
-            | (
-                | 'python-install-default'
-                | 'python-upgrade'
-                | 'json-output'
-                | 'pylock'
-                | 'add-bounds'
-                | 'package-conflicts'
-                | 'extra-build-dependencies'
-                | 'detect-module-conflicts'
-                | 'format-command'
-                | 'native-auth'
-                | 's3-endpoint'
-                | 'cache-size'
-                | 'init-project-flag'
-                | 'workspace-metadata'
-                | 'workspace-dir'
-                | 'workspace-list'
-                | 'sbom-export'
-                | 'auth-helper'
-                | 'direct-publish'
-                | 'target-workspace-discovery'
-                | 'metadata-json'
-                | 'gcs-endpoint'
-                | 'adjust-ulimit'
-                | 'special-conda-env-names'
-                | 'relocatable-envs-default'
-                | 'publish-require-normalized'
-                | 'audit-command'
-                | 'project-directory-must-exist'
-                | 'index-exclude-newer'
-                | 'azure-endpoint'
-                | 'toml-backwards-compatibility'
-                | 'malware-check'
-                | 'venv-safe-clear'
-                | 'check-command'
-                | 'packaged-init'
-                | 'centralized-project-envs'
-                | 'tool-install-locks'
-                | 'workspace-list-scripts'
-                | 'no-distutils-patch'
-              )
-            | {
-                [k: string]: unknown | undefined;
-              }
-          ) &
-            string)[]
-      )
-    | null;
+  'preview-features'?: PreviewFeaturesOption | null;
+  /**
+   * The proxy indexes to use when resolving and downloading packages.
+   *
+   * `proxy-for` selects the upstream index by name or Simple API URL. uv looks up packages
+   * at the proxy's `url` and downloads files under the proxy's `artifact-base-url`.
+   *
+   * In lockfiles, uv records the upstream index URL. For package file URLs, uv replaces
+   * the proxy's `artifact-base-url` with the upstream index's `artifact-base-url`.
+   */
+  'proxy-index'?: ProxyIndex[] | null;
   /**
    * The URL for publishing packages to the Python package index (by default:
    * <https://upload.pypi.org/legacy/>).
    */
-  'publish-url'?: string | null;
+  'publish-url'?: SafeUrl | null;
+  /**
+   * Mirror URL to use for downloading managed Pyodide installations.
+   *
+   * By default, managed Pyodide installations are downloaded from [GitHub](https://github.com/pyodide/pyodide/releases).
+   * This variable can be set to a mirror URL to use a different source for Pyodide installations.
+   * The provided URL will replace `https://github.com/pyodide/pyodide/releases/download` in, e.g., `https://github.com/pyodide/pyodide/releases/download/0.29.5/xbuildenv-0.29.5.tar.gz`.
+   *
+   * Distributions can be read from a local directory by using the `file://` URL scheme.
+   */
+  'pyodide-install-mirror'?: string | null;
   /**
    * Mirror URL to use for downloading managed PyPy installations.
    *
@@ -661,7 +640,7 @@ export interface CombinedOptions {
   /**
    * Whether to allow Python downloads.
    */
-  'python-downloads'?: ('automatic' | 'manual' | 'never') | null;
+  'python-downloads'?: PythonDownloads | null;
   /**
    * URL pointing to JSON of custom Python installations.
    */
@@ -680,7 +659,7 @@ export interface CombinedOptions {
    * Whether to prefer using Python installations that are already present on the system, or
    * those that are downloaded and installed by uv.
    */
-  'python-preference'?: ('only-managed' | 'managed' | 'system' | 'only-system') | null;
+  'python-preference'?: PythonPreference | null;
   /**
    * Reinstall all packages, regardless of whether they're already installed. Implies `refresh`.
    */
@@ -689,7 +668,22 @@ export interface CombinedOptions {
    * Reinstall a specific package, regardless of whether it's already installed. Implies
    * `refresh-package`.
    */
-  'reinstall-package'?: string[] | null;
+  'reinstall-package'?: PackageName[] | null;
+  /**
+   * Require hashes for all build dependencies.
+   *
+   * uv checks hashes provided in `build-constraint-dependencies` when downloading build
+   * dependencies. Enable this setting to require a hash for every build dependency, including
+   * transitive dependencies. You can also provide hashes as URL fragments in
+   * `build-system.requires`. Hashes returned by a build backend do not count.
+   *
+   * Hashes are not required for the `uv_build` backend bundled in uv. When build isolation is
+   * disabled, build dependencies must already be installed and their hashes are not checked.
+   * Already-installed packages and previously built wheels are not checked.
+   *
+   * This setting also applies to `uv pip` commands, where it can be overridden in `[tool.uv.pip]`.
+   */
+  'require-build-hashes'?: boolean | null;
   /**
    * A list of environment markers, e.g., `sys_platform == 'darwin'.
    */
@@ -702,14 +696,14 @@ export interface CombinedOptions {
    *
    * Accepts a [PEP 440](https://peps.python.org/pep-0440/) specifier, like `==0.5.0` or `>=0.5.0`.
    */
-  'required-version'?: string | null;
+  'required-version'?: RequiredVersion | null;
   /**
    * The strategy to use when selecting between the different compatible versions for a given
    * package requirement.
    *
    * By default, uv will use the latest compatible version of each package (`highest`).
    */
-  resolution?: ('highest' | 'lowest' | 'lowest-direct') | null;
+  resolution?: ResolutionMode | null;
   /**
    * The sources to use when resolving dependencies.
    *
@@ -723,10 +717,29 @@ export interface CombinedOptions {
   /**
    * Whether to load TLS certificates from the platform's native certificate store.
    *
-   * By default, uv uses bundled Mozilla root certificates. When enabled, this loads
-   * certificates from the platform's native certificate store instead.
+   * Enabling this setting selects the same roots as setting [`tls-ca-store`](#tls-ca-store)
+   * to `"system"`. When disabled, uv uses the bundled Mozilla roots (`"bundled"`).
    */
   'system-certs'?: boolean | null;
+  /**
+   * The certificate authority (CA) stores to trust when verifying TLS certificates.
+   *
+   * Use `"system"` for the operating system's certificate store or `"bundled"` for
+   * the Mozilla roots bundled with uv. To trust both, specify a list. Including
+   * `"bundled"` can restore trust in roots removed from the system store.
+   *
+   * Within a single file, uv prefers `tls-ca-store` over [`system-certs`](#system-certs)
+   * and `system-certs` over the deprecated [`native-tls`](#native-tls).
+   *
+   * If any file sets `tls-ca-store`, the highest-priority file that sets any of these
+   * three options determines the entire selection. For example, `system-certs = true`
+   * or `native-tls = true` in the project's `uv.toml` overrides `tls-ca-store = "bundled"`
+   * in the user's `uv.toml`.
+   *
+   * If no file sets `tls-ca-store`, `system-certs` takes precedence over `native-tls`
+   * even when `system-certs` comes from a lower-priority file.
+   */
+  'tls-ca-store'?: TlsCaStoreOption | null;
   /**
    * The backend to use when fetching packages in the PyTorch ecosystem.
    *
@@ -743,60 +756,7 @@ export interface CombinedOptions {
    *
    * This option is in preview and may change in any future release.
    */
-  'torch-backend'?:
-    | (
-        | 'auto'
-        | 'cpu'
-        | 'cu132'
-        | 'cu130'
-        | 'cu129'
-        | 'cu128'
-        | 'cu126'
-        | 'cu125'
-        | 'cu124'
-        | 'cu123'
-        | 'cu122'
-        | 'cu121'
-        | 'cu120'
-        | 'cu118'
-        | 'cu117'
-        | 'cu116'
-        | 'cu115'
-        | 'cu114'
-        | 'cu113'
-        | 'cu112'
-        | 'cu111'
-        | 'cu110'
-        | 'cu102'
-        | 'cu101'
-        | 'cu100'
-        | 'cu92'
-        | 'cu91'
-        | 'cu90'
-        | 'cu80'
-        | 'rocm7.2'
-        | 'rocm7.1'
-        | 'rocm7.0'
-        | 'rocm6.4'
-        | 'rocm6.3'
-        | 'rocm6.2.4'
-        | 'rocm6.2'
-        | 'rocm6.1'
-        | 'rocm6.0'
-        | 'rocm5.7'
-        | 'rocm5.6'
-        | 'rocm5.5'
-        | 'rocm5.4.2'
-        | 'rocm5.4'
-        | 'rocm5.3'
-        | 'rocm5.2'
-        | 'rocm5.1.1'
-        | 'rocm4.2'
-        | 'rocm4.1'
-        | 'rocm4.0.1'
-        | 'xpu'
-      )
-    | null;
+  'torch-backend'?: TorchMode | null;
   /**
    * Configure trusted publishing.
    *
@@ -805,7 +765,7 @@ export interface CombinedOptions {
    *
    * uv's supported environments for trusted publishing include GitHub Actions and GitLab CI/CD.
    */
-  'trusted-publishing'?: (('always' | 'never') | 'automatic') | null;
+  'trusted-publishing'?: TrustedPublishing | null;
   /**
    * Allow package upgrades, ignoring pinned versions in any existing output file.
    */
@@ -816,11 +776,1282 @@ export interface CombinedOptions {
    *
    * Accepts both standalone package names (`ruff`) and version specifiers (`ruff<0.5.0`).
    */
-  'upgrade-package'?: string[] | null;
+  'upgrade-package'?: Requirement[] | null;
   /**
    * The workspace definition for the project, if any.
    */
   workspace?: ToolUvWorkspace | null;
+};
+/**
+ * The default version specifier when adding a dependency.
+ */
+export type AddBoundsKind =
+  /**
+   * Only a lower bound, e.g., `>=1.2.3`.
+   */
+  | 'lower'
+  /**
+   * Allow the same major version, similar to the semver caret, e.g., `>=1.2.3, <2.0.0`.
+   *
+   * Leading zeroes are skipped, e.g. `>=0.1.2, <0.2.0`.
+   */
+  | 'major'
+  /**
+   * Allow the same minor version, similar to the semver tilde, e.g., `>=1.2.3, <1.3.0`.
+   *
+   * Leading zeroes are skipped, e.g. `>=0.1.2, <0.1.3`.
+   */
+  | 'minor'
+  /**
+   * Pin the exact version, e.g., `==1.2.3`.
+   *
+   * This option is not recommended, as versions are already pinned in the uv lockfile.
+   */
+  | 'exact';
+/**
+ * A host or host-port pair.
+ */
+export type TrustedHost = string;
+/**
+ * When to generate a PEP 740 publish attestation for each distribution.
+ */
+export type Attestations =
+  /**
+   * Sign when using trusted publishing on PyPI or TestPyPI.
+   */
+  | 'automatic'
+  /**
+   * Require signing, including on other indexes. Fails without trusted publishing.
+   */
+  | 'always'
+  /**
+   * Do not generate attestations. Matching attestation files are still uploaded.
+   */
+  | 'never';
+/**
+ * A URL.
+ */
+export type SafeUrl = string;
+/**
+ * Whether to include a single module or multiple modules.
+ */
+export type ModuleName = string | string[];
+/**
+ * A build constraint, optionally accompanied by archive hashes.
+ */
+export type BuildConstraintDependency =
+  | Requirement
+  /**
+   * A PEP 508 requirement and its archive hashes.
+   */
+  | {
+      hashes: string[];
+      requirement: Requirement;
+      [k: string]: unknown | undefined;
+    };
+/**
+ * A PEP 508 dependency specifier, e.g., `ruff >= 0.6.0`
+ */
+export type Requirement = string;
+export type CacheKey =
+  | string
+  /**
+   * Ex) `{ file = "Cargo.lock" }` or `{ file = "** /*.toml" }`
+   */
+  | {
+      file: string;
+      dir?: never;
+      env?: never;
+      git?: never;
+    }
+  /**
+   * Ex) `{ dir = "src" }`
+   */
+  | {
+      dir: string;
+      env?: never;
+      file?: never;
+      git?: never;
+    }
+  /**
+   * Ex) `{ git = true }` or `{ git = { commit = true, tags = false } }`
+   */
+  | {
+      git: GitPattern;
+      dir?: never;
+      env?: never;
+      file?: never;
+    }
+  /**
+   * Ex) `{ env = "UV_CACHE_INFO" }`
+   */
+  | {
+      env: string;
+      dir?: never;
+      file?: never;
+      git?: never;
+    };
+export type GitPattern = boolean | GitSet;
+/**
+ * The URL of an index to use for fetching packages (e.g., `https://pypi.org/simple`), or a local path.
+ */
+export type IndexUrl = string;
+export type ConfigSettingValue = string | string[];
+/**
+ * The normalized name of an extra dependency.
+ *
+ * Converts the name to lowercase and collapses runs of `-`, `_`, and `.` down to a single `-`.
+ * For example, `---`, `.`, and `__` are all converted to a single `-`.
+ *
+ * See:
+ * - <https://peps.python.org/pep-0685/#specification/>
+ * - <https://packaging.python.org/en/latest/specifications/name-normalization/>
+ */
+export type ExtraName = string;
+/**
+ * The normalized name of a dependency group.
+ *
+ * See:
+ * - <https://peps.python.org/pep-0735/>
+ * - <https://packaging.python.org/en/latest/specifications/name-normalization/>
+ */
+export type GroupName = string;
+/**
+ * The normalized name of a package.
+ *
+ * Converts the name to lowercase and collapses runs of `-`, `_`, and `.` down to a single `-`.
+ * For example, `---`, `.`, and `__` are all converted to a single `-`.
+ *
+ * See: <https://packaging.python.org/en/latest/specifications/name-normalization/>
+ */
+export type PackageName = string;
+/**
+ * Like [`ConflictSet`], but for deserialization in `pyproject.toml`.
+ *
+ * The schema format is different from the in-memory format. Specifically, the
+ * schema format does not allow specifying the package name (or will make it
+ * optional in the future), where as the in-memory format needs the package
+ * name.
+ */
+export type SchemaConflictSet = SchemaConflictItem[];
+/**
+ * Like [`Conflicts`], but for deserialization in `pyproject.toml`.
+ *
+ * The schema format is different from the in-memory format. Specifically, the
+ * schema format does not allow specifying the package name (or will make it
+ * optional in the future), where as the in-memory format needs the package
+ * name.
+ *
+ * N.B. `Conflicts` is still used for (de)serialization. Specifically, in the
+ * lock file, where the package name is required.
+ */
+export type SchemaConflicts = SchemaConflictSet[];
+/**
+ * Either the literal "all" or a list of groups
+ */
+export type DefaultGroups =
+  /**
+   * All groups are defaulted
+   */
+  'all' | GroupName[];
+/**
+ * An exclusion, either global or scoped to a specific package version.
+ */
+export type ExcludeDependency = PackageExclusion | PackageName;
+export type ExcludeNewerOverride =
+  /**
+   * Disable exclude-newer.
+   */
+  false | ExcludeNewerValue;
+/**
+ * Exclude distributions uploaded after the given timestamp.
+ *
+ * Accepts both RFC 3339 timestamps (e.g., `2006-12-02T02:07:43Z`) and local dates in the same format (e.g., `2006-12-02`), as well as relative durations (e.g., `1 week`, `30 days`, `6 months`). Relative durations are resolved to a timestamp at lock time.
+ */
+export type ExcludeNewerValue = string;
+export type ExtraBuildDependency =
+  | Requirement
+  | {
+      'match-runtime': boolean;
+      requirement: Requirement;
+      [k: string]: unknown | undefined;
+    };
+export type ForkStrategy =
+  /**
+   * Optimize for selecting the fewest number of versions for each package. Older versions may
+   * be preferred if they are compatible with a wider range of supported Python versions or
+   * platforms.
+   */
+  | 'fewest'
+  /**
+   * Optimize for selecting latest supported version of each package, for each supported Python
+   * version.
+   */
+  | 'requires-python';
+/**
+ * A proxy URL (e.g., `http://proxy.example.com:8080`).
+ */
+export type ProxyUrl = string;
+/**
+ * When to use authentication.
+ */
+export type AuthPolicy =
+  /**
+   * Authenticate when necessary.
+   *
+   * If credentials are provided, they will be used. Otherwise, an unauthenticated request will
+   * be attempted first. If the request fails, uv will search for credentials. If credentials are
+   * found, an authenticated request will be attempted.
+   */
+  | 'auto'
+  /**
+   * Always authenticate.
+   *
+   * If credentials are not provided, uv will eagerly search for credentials. If credentials
+   * cannot be found, uv will error instead of attempting an unauthenticated request.
+   */
+  | 'always'
+  /**
+   * Never authenticate.
+   *
+   * If credentials are provided, uv will error. uv will not search for credentials.
+   */
+  | 'never';
+export type IndexFormat =
+  /**
+   * A PyPI-style index implementing the Simple Repository API.
+   */
+  | 'simple'
+  /**
+   * A `--find-links`-style index containing a flat list of wheels and source distributions.
+   */
+  | 'flat';
+/**
+ * A hash algorithm that can be required for distributions resolved from an index.
+ */
+export type IndexHashAlgorithm = 'md5' | 'sha256' | 'sha384' | 'sha512' | 'blake2b';
+/**
+ * HTTP status code (100-599)
+ */
+export type StatusCode = number;
+/**
+ * The normalized name of an index.
+ *
+ * Index names may contain letters, digits, hyphens, underscores, and periods, and must be ASCII.
+ */
+export type IndexName = string;
+export type IndexStrategy =
+  /**
+   * Only use results from the first index that returns a match for a given package name.
+   *
+   * While this differs from pip's behavior, it's the default index strategy as it's the most
+   * secure.
+   */
+  | 'first-index'
+  /**
+   * Search for every package name across all indexes, exhausting the versions from the first
+   * index before moving on to the next.
+   *
+   * In this strategy, we look for every package across all indexes. When resolving, we attempt
+   * to use versions from the indexes in order, such that we exhaust all available versions from
+   * the first index before moving on to the next. Further, if a version is found to be
+   * incompatible in the first index, we do not reconsider that version in subsequent indexes,
+   * even if the secondary index might contain compatible versions (e.g., variants of the same
+   * versions with different ABI tags or Python version constraints).
+   *
+   * See: <https://peps.python.org/pep-0708/>
+   */
+  | 'unsafe-first-match'
+  /**
+   * Search for every package name across all indexes, preferring the "best" version found. If a
+   * package version is in multiple indexes, only look at the entry for the first index.
+   *
+   * In this strategy, we look for every package across all indexes. When resolving, we consider
+   * all versions from all indexes, choosing the "best" version found (typically, the highest
+   * compatible version).
+   *
+   * This most closely matches pip's behavior, but exposes the resolver to "dependency confusion"
+   * attacks whereby malicious actors can publish packages to public indexes with the same name
+   * as internal packages, causing the resolver to install the malicious package in lieu of
+   * the intended internal package.
+   *
+   * See: <https://peps.python.org/pep-0708/>
+   */
+  | 'unsafe-best-match';
+/**
+ * Keyring provider type to use for credential lookup.
+ */
+export type KeyringProviderType =
+  /**
+   * Do not use keyring for credential lookup.
+   */
+  | 'disabled'
+  /**
+   * Use the `keyring` command for credential lookup.
+   */
+  | 'subprocess';
+/**
+ * The method to use when linking.
+ *
+ * Defaults to [`LinkMode::Clone`] on macOS and Linux (which support copy-on-write on
+ * APFS and btrfs/xfs/bcachefs respectively), and [`LinkMode::Hardlink`] on other
+ * platforms.
+ */
+export type LinkMode =
+  /**
+   * Clone (i.e., copy-on-write) packages from the source into the destination.
+   */
+  | 'clone'
+  /**
+   * Copy packages from the source into the destination.
+   */
+  | 'copy'
+  /**
+   * Hard link packages from the source into the destination.
+   */
+  | 'hardlink'
+  /**
+   * Symbolically link packages from the source into the destination.
+   */
+  | 'symlink';
+/**
+ * An override, either global or scoped to a specific package version.
+ */
+export type Override = PackageOverride | Requirement;
+/**
+ * Indicate the style of annotation comments, used to indicate the dependencies that requested each
+ * package.
+ */
+export type AnnotationStyle =
+  /**
+   * Render the annotations on a single, comma-separated line.
+   */
+  | 'line'
+  /**
+   * Render each annotation on its own line.
+   */
+  | 'split';
+/**
+ * The name of a package, or `:all:` or `:none:` to select or omit all packages, respectively.
+ */
+export type PackageNameSpecifier = string;
+export type PrereleaseMode =
+  /**
+   * Disallow all pre-release versions.
+   */
+  | 'disallow'
+  /**
+   * Allow all pre-release versions.
+   */
+  | 'allow'
+  /**
+   * Prefer stable versions, falling back to pre-release versions when necessary.
+   */
+  | 'if-necessary'
+  /**
+   * Prefer stable versions for first-party packages with explicit pre-release specifiers,
+   * falling back to pre-release versions when necessary. Disallow pre-release versions for all
+   * other packages.
+   */
+  | 'explicit'
+  /**
+   * Deprecated alias for `if-necessary`.
+   * @deprecated
+   */
+  | 'if-necessary-or-explicit';
+/**
+ * The supported target triples. Each triple consists of an architecture, vendor, and operating
+ * system.
+ *
+ * See: <https://doc.rust-lang.org/nightly/rustc/platform-support.html>
+ */
+export type TargetTriple =
+  /**
+   * An alias for `x86_64-pc-windows-msvc`, the default target for Windows.
+   */
+  | 'windows'
+  /**
+   * An alias for `x86_64-unknown-linux-gnu`, the default target for Linux.
+   */
+  | 'linux'
+  /**
+   * An alias for `aarch64-apple-darwin`, the default target for macOS.
+   */
+  | 'macos'
+  /**
+   * A 64-bit x86 Windows target.
+   */
+  | 'x86_64-pc-windows-msvc'
+  /**
+   * An ARM64 Windows target.
+   */
+  | 'aarch64-pc-windows-msvc'
+  /**
+   * A 32-bit x86 Windows target.
+   */
+  | 'i686-pc-windows-msvc'
+  /**
+   * An x86 Linux target. Equivalent to `x86_64-manylinux_2_28`.
+   */
+  | 'x86_64-unknown-linux-gnu'
+  /**
+   * An ARM-based macOS target, as seen on Apple Silicon devices
+   *
+   * By default, assumes the least-recent, non-EOL macOS version (13.0), but respects
+   * the `MACOSX_DEPLOYMENT_TARGET` environment variable if set.
+   */
+  | 'aarch64-apple-darwin'
+  /**
+   * An x86 macOS target.
+   *
+   * By default, assumes the least-recent, non-EOL macOS version (13.0), but respects
+   * the `MACOSX_DEPLOYMENT_TARGET` environment variable if set.
+   */
+  | 'x86_64-apple-darwin'
+  /**
+   * An ARM64 Linux target. Equivalent to `aarch64-manylinux_2_28`.
+   */
+  | 'aarch64-unknown-linux-gnu'
+  /**
+   * An ARM64 Linux target.
+   */
+  | 'aarch64-unknown-linux-musl'
+  /**
+   * An `x86_64` Linux target.
+   */
+  | 'x86_64-unknown-linux-musl'
+  /**
+   * An s390x Linux target. Equivalent to `s390x-manylinux_2_28`.
+   */
+  | 's390x-unknown-linux-gnu'
+  /**
+   * A little-endian `PowerPC64` Linux target. Equivalent to `ppc64le-manylinux_2_28`.
+   */
+  | 'powerpc64le-unknown-linux-gnu'
+  /**
+   * A `LoongArch64` Linux target. Equivalent to `loongarch64-manylinux_2_36`.
+   */
+  | 'loongarch64-unknown-linux-gnu'
+  /**
+   * A RISCV64 Linux target.
+   */
+  | 'riscv64-unknown-linux'
+  /**
+   * An `x86_64` target for the `manylinux2014` platform. Equivalent to `x86_64-manylinux_2_17`.
+   */
+  | 'x86_64-manylinux2014'
+  /**
+   * An `x86_64` target for the `manylinux_2_17` platform.
+   */
+  | 'x86_64-manylinux_2_17'
+  /**
+   * An `x86_64` target for the `manylinux_2_28` platform.
+   */
+  | 'x86_64-manylinux_2_28'
+  /**
+   * An `x86_64` target for the `manylinux_2_31` platform.
+   */
+  | 'x86_64-manylinux_2_31'
+  /**
+   * An `x86_64` target for the `manylinux_2_32` platform.
+   */
+  | 'x86_64-manylinux_2_32'
+  /**
+   * An `x86_64` target for the `manylinux_2_33` platform.
+   */
+  | 'x86_64-manylinux_2_33'
+  /**
+   * An `x86_64` target for the `manylinux_2_34` platform.
+   */
+  | 'x86_64-manylinux_2_34'
+  /**
+   * An `x86_64` target for the `manylinux_2_35` platform.
+   */
+  | 'x86_64-manylinux_2_35'
+  /**
+   * An `x86_64` target for the `manylinux_2_36` platform.
+   */
+  | 'x86_64-manylinux_2_36'
+  /**
+   * An `x86_64` target for the `manylinux_2_37` platform.
+   */
+  | 'x86_64-manylinux_2_37'
+  /**
+   * An `x86_64` target for the `manylinux_2_38` platform.
+   */
+  | 'x86_64-manylinux_2_38'
+  /**
+   * An `x86_64` target for the `manylinux_2_39` platform.
+   */
+  | 'x86_64-manylinux_2_39'
+  /**
+   * An `x86_64` target for the `manylinux_2_40` platform.
+   */
+  | 'x86_64-manylinux_2_40'
+  /**
+   * An ARM64 target for the `manylinux2014` platform. Equivalent to `aarch64-manylinux_2_17`.
+   */
+  | 'aarch64-manylinux2014'
+  /**
+   * An ARM64 target for the `manylinux_2_17` platform.
+   */
+  | 'aarch64-manylinux_2_17'
+  /**
+   * An ARM64 target for the `manylinux_2_28` platform.
+   */
+  | 'aarch64-manylinux_2_28'
+  /**
+   * An ARM64 target for the `manylinux_2_31` platform.
+   */
+  | 'aarch64-manylinux_2_31'
+  /**
+   * An ARM64 target for the `manylinux_2_32` platform.
+   */
+  | 'aarch64-manylinux_2_32'
+  /**
+   * An ARM64 target for the `manylinux_2_33` platform.
+   */
+  | 'aarch64-manylinux_2_33'
+  /**
+   * An ARM64 target for the `manylinux_2_34` platform.
+   */
+  | 'aarch64-manylinux_2_34'
+  /**
+   * An ARM64 target for the `manylinux_2_35` platform.
+   */
+  | 'aarch64-manylinux_2_35'
+  /**
+   * An ARM64 target for the `manylinux_2_36` platform.
+   */
+  | 'aarch64-manylinux_2_36'
+  /**
+   * An ARM64 target for the `manylinux_2_37` platform.
+   */
+  | 'aarch64-manylinux_2_37'
+  /**
+   * An ARM64 target for the `manylinux_2_38` platform.
+   */
+  | 'aarch64-manylinux_2_38'
+  /**
+   * An ARM64 target for the `manylinux_2_39` platform.
+   */
+  | 'aarch64-manylinux_2_39'
+  /**
+   * An ARM64 target for the `manylinux_2_40` platform.
+   */
+  | 'aarch64-manylinux_2_40'
+  /**
+   * An s390x target for the `manylinux2014` platform. Equivalent to `s390x-manylinux_2_17`.
+   */
+  | 's390x-manylinux2014'
+  /**
+   * An s390x target for the `manylinux_2_17` platform.
+   */
+  | 's390x-manylinux_2_17'
+  /**
+   * An s390x target for the `manylinux_2_28` platform.
+   */
+  | 's390x-manylinux_2_28'
+  /**
+   * An s390x target for the `manylinux_2_31` platform.
+   */
+  | 's390x-manylinux_2_31'
+  /**
+   * An s390x target for the `manylinux_2_32` platform.
+   */
+  | 's390x-manylinux_2_32'
+  /**
+   * An s390x target for the `manylinux_2_33` platform.
+   */
+  | 's390x-manylinux_2_33'
+  /**
+   * An s390x target for the `manylinux_2_34` platform.
+   */
+  | 's390x-manylinux_2_34'
+  /**
+   * An s390x target for the `manylinux_2_35` platform.
+   */
+  | 's390x-manylinux_2_35'
+  /**
+   * An s390x target for the `manylinux_2_36` platform.
+   */
+  | 's390x-manylinux_2_36'
+  /**
+   * An s390x target for the `manylinux_2_37` platform.
+   */
+  | 's390x-manylinux_2_37'
+  /**
+   * An s390x target for the `manylinux_2_38` platform.
+   */
+  | 's390x-manylinux_2_38'
+  /**
+   * An s390x target for the `manylinux_2_39` platform.
+   */
+  | 's390x-manylinux_2_39'
+  /**
+   * An s390x target for the `manylinux_2_40` platform.
+   */
+  | 's390x-manylinux_2_40'
+  /**
+   * A little-endian `PowerPC64` target for the `manylinux2014` platform. Equivalent to `ppc64le-manylinux_2_17`.
+   */
+  | 'ppc64le-manylinux2014'
+  /**
+   * A little-endian `PowerPC64` target for the `manylinux_2_17` platform.
+   */
+  | 'ppc64le-manylinux_2_17'
+  /**
+   * A little-endian `PowerPC64` target for the `manylinux_2_28` platform.
+   */
+  | 'ppc64le-manylinux_2_28'
+  /**
+   * A little-endian `PowerPC64` target for the `manylinux_2_31` platform.
+   */
+  | 'ppc64le-manylinux_2_31'
+  /**
+   * A little-endian `PowerPC64` target for the `manylinux_2_32` platform.
+   */
+  | 'ppc64le-manylinux_2_32'
+  /**
+   * A little-endian `PowerPC64` target for the `manylinux_2_33` platform.
+   */
+  | 'ppc64le-manylinux_2_33'
+  /**
+   * A little-endian `PowerPC64` target for the `manylinux_2_34` platform.
+   */
+  | 'ppc64le-manylinux_2_34'
+  /**
+   * A little-endian `PowerPC64` target for the `manylinux_2_35` platform.
+   */
+  | 'ppc64le-manylinux_2_35'
+  /**
+   * A little-endian `PowerPC64` target for the `manylinux_2_36` platform.
+   */
+  | 'ppc64le-manylinux_2_36'
+  /**
+   * A little-endian `PowerPC64` target for the `manylinux_2_37` platform.
+   */
+  | 'ppc64le-manylinux_2_37'
+  /**
+   * A little-endian `PowerPC64` target for the `manylinux_2_38` platform.
+   */
+  | 'ppc64le-manylinux_2_38'
+  /**
+   * A little-endian `PowerPC64` target for the `manylinux_2_39` platform.
+   */
+  | 'ppc64le-manylinux_2_39'
+  /**
+   * A little-endian `PowerPC64` target for the `manylinux_2_40` platform.
+   */
+  | 'ppc64le-manylinux_2_40'
+  /**
+   * A `LoongArch64` target for the `manylinux_2_36` platform.
+   */
+  | 'loongarch64-manylinux_2_36'
+  /**
+   * A `LoongArch64` target for the `manylinux_2_37` platform.
+   */
+  | 'loongarch64-manylinux_2_37'
+  /**
+   * A `LoongArch64` target for the `manylinux_2_38` platform.
+   */
+  | 'loongarch64-manylinux_2_38'
+  /**
+   * A `LoongArch64` target for the `manylinux_2_39` platform.
+   */
+  | 'loongarch64-manylinux_2_39'
+  /**
+   * A `LoongArch64` target for the `manylinux_2_40` platform.
+   */
+  | 'loongarch64-manylinux_2_40'
+  /**
+   * An ARM64 Android target.
+   *
+   * By default uses Android API level 24, but respects
+   * the `ANDROID_API_LEVEL` environment variable if set.
+   */
+  | 'aarch64-linux-android'
+  /**
+   * An `x86_64` Android target.
+   *
+   * By default uses Android API level 24, but respects
+   * the `ANDROID_API_LEVEL` environment variable if set.
+   */
+  | 'x86_64-linux-android'
+  /**
+   * A wasm32 target using the Pyodide 2024 platform. Meant for use with Python 3.12.
+   * See <https://pyodide.org/en/stable/development/abi/312.html>
+   */
+  | 'wasm32-pyodide2024'
+  /**
+   * A wasm32 target using the Pyodide 2025 platform. Meant for use with Python 3.13.
+   * See <https://pyodide.org/en/stable/development/abi/313.html>
+   */
+  | 'wasm32-pyodide2025'
+  /**
+   * A wasm32 target using the `pyemscripten_2026_0` platform. Meant for use with Python 3.14.
+   * See <https://pyodide.org/en/stable/development/abi/314.html>
+   */
+  | 'wasm32-pyemscripten_2026_0'
+  /**
+   * An ARM64 target for iOS device
+   *
+   * By default, iOS 13.0 is used, but respects the `IPHONEOS_DEPLOYMENT_TARGET`
+   * environment variable if set.
+   */
+  | 'arm64-apple-ios'
+  /**
+   * An ARM64 target for iOS simulator
+   *
+   * By default, iOS 13.0 is used, but respects the `IPHONEOS_DEPLOYMENT_TARGET`
+   * environment variable if set.
+   */
+  | 'arm64-apple-ios-simulator'
+  /**
+   * An `x86_64` target for iOS simulator
+   *
+   * By default, iOS 13.0 is used, but respects the `IPHONEOS_DEPLOYMENT_TARGET`
+   * environment variable if set.
+   */
+  | 'x86_64-apple-ios-simulator';
+/**
+ * A Python version specifier, e.g. `3.11` or `3.12.4`.
+ */
+export type PythonVersion = string;
+export type ResolutionMode =
+  /**
+   * Resolve the highest compatible version of each package.
+   */
+  | 'highest'
+  /**
+   * Resolve the lowest compatible version of each package.
+   */
+  | 'lowest'
+  /**
+   * Resolve the lowest compatible version of any direct dependencies, and the highest
+   * compatible version of any transitive dependencies.
+   */
+  | 'lowest-direct';
+/**
+ * The strategy to use when determining the appropriate PyTorch index.
+ */
+export type TorchMode =
+  /**
+   * Select the appropriate PyTorch index based on the operating system and CUDA driver version.
+   */
+  | 'auto'
+  /**
+   * Use the CPU-only PyTorch index.
+   */
+  | 'cpu'
+  /**
+   * Use the PyTorch index for CUDA 13.2.
+   */
+  | 'cu132'
+  /**
+   * Use the PyTorch index for CUDA 13.0.
+   */
+  | 'cu130'
+  /**
+   * Use the PyTorch index for CUDA 12.9.
+   */
+  | 'cu129'
+  /**
+   * Use the PyTorch index for CUDA 12.8.
+   */
+  | 'cu128'
+  /**
+   * Use the PyTorch index for CUDA 12.6.
+   */
+  | 'cu126'
+  /**
+   * Use the PyTorch index for CUDA 12.5.
+   */
+  | 'cu125'
+  /**
+   * Use the PyTorch index for CUDA 12.4.
+   */
+  | 'cu124'
+  /**
+   * Use the PyTorch index for CUDA 12.3.
+   */
+  | 'cu123'
+  /**
+   * Use the PyTorch index for CUDA 12.2.
+   */
+  | 'cu122'
+  /**
+   * Use the PyTorch index for CUDA 12.1.
+   */
+  | 'cu121'
+  /**
+   * Use the PyTorch index for CUDA 12.0.
+   */
+  | 'cu120'
+  /**
+   * Use the PyTorch index for CUDA 11.8.
+   */
+  | 'cu118'
+  /**
+   * Use the PyTorch index for CUDA 11.7.
+   */
+  | 'cu117'
+  /**
+   * Use the PyTorch index for CUDA 11.6.
+   */
+  | 'cu116'
+  /**
+   * Use the PyTorch index for CUDA 11.5.
+   */
+  | 'cu115'
+  /**
+   * Use the PyTorch index for CUDA 11.4.
+   */
+  | 'cu114'
+  /**
+   * Use the PyTorch index for CUDA 11.3.
+   */
+  | 'cu113'
+  /**
+   * Use the PyTorch index for CUDA 11.2.
+   */
+  | 'cu112'
+  /**
+   * Use the PyTorch index for CUDA 11.1.
+   */
+  | 'cu111'
+  /**
+   * Use the PyTorch index for CUDA 11.0.
+   */
+  | 'cu110'
+  /**
+   * Use the PyTorch index for CUDA 10.2.
+   */
+  | 'cu102'
+  /**
+   * Use the PyTorch index for CUDA 10.1.
+   */
+  | 'cu101'
+  /**
+   * Use the PyTorch index for CUDA 10.0.
+   */
+  | 'cu100'
+  /**
+   * Use the PyTorch index for CUDA 9.2.
+   */
+  | 'cu92'
+  /**
+   * Use the PyTorch index for CUDA 9.1.
+   */
+  | 'cu91'
+  /**
+   * Use the PyTorch index for CUDA 9.0.
+   */
+  | 'cu90'
+  /**
+   * Use the PyTorch index for CUDA 8.0.
+   */
+  | 'cu80'
+  /**
+   * Use the PyTorch index for ROCm 7.2.
+   */
+  | 'rocm7.2'
+  /**
+   * Use the PyTorch index for ROCm 7.1.
+   */
+  | 'rocm7.1'
+  /**
+   * Use the PyTorch index for ROCm 7.0.
+   */
+  | 'rocm7.0'
+  /**
+   * Use the PyTorch index for ROCm 6.4.
+   */
+  | 'rocm6.4'
+  /**
+   * Use the PyTorch index for ROCm 6.3.
+   */
+  | 'rocm6.3'
+  /**
+   * Use the PyTorch index for ROCm 6.2.4.
+   */
+  | 'rocm6.2.4'
+  /**
+   * Use the PyTorch index for ROCm 6.2.
+   */
+  | 'rocm6.2'
+  /**
+   * Use the PyTorch index for ROCm 6.1.
+   */
+  | 'rocm6.1'
+  /**
+   * Use the PyTorch index for ROCm 6.0.
+   */
+  | 'rocm6.0'
+  /**
+   * Use the PyTorch index for ROCm 5.7.
+   */
+  | 'rocm5.7'
+  /**
+   * Use the PyTorch index for ROCm 5.6.
+   */
+  | 'rocm5.6'
+  /**
+   * Use the PyTorch index for ROCm 5.5.
+   */
+  | 'rocm5.5'
+  /**
+   * Use the PyTorch index for ROCm 5.4.2.
+   */
+  | 'rocm5.4.2'
+  /**
+   * Use the PyTorch index for ROCm 5.4.
+   */
+  | 'rocm5.4'
+  /**
+   * Use the PyTorch index for ROCm 5.3.
+   */
+  | 'rocm5.3'
+  /**
+   * Use the PyTorch index for ROCm 5.2.
+   */
+  | 'rocm5.2'
+  /**
+   * Use the PyTorch index for ROCm 5.1.1.
+   */
+  | 'rocm5.1.1'
+  /**
+   * Use the PyTorch index for ROCm 4.2.
+   */
+  | 'rocm4.2'
+  /**
+   * Use the PyTorch index for ROCm 4.1.
+   */
+  | 'rocm4.1'
+  /**
+   * Use the PyTorch index for ROCm 4.0.1.
+   */
+  | 'rocm4.0.1'
+  /**
+   * Use the PyTorch index for Intel XPU.
+   */
+  | 'xpu';
+/**
+ * Represents the `preview-features` configuration option.
+ */
+export type PreviewFeaturesOption = boolean | PreviewFeature[];
+export type PreviewFeature =
+  | 'python-install-default'
+  | 'json-output'
+  | 'pylock'
+  | 'add-bounds'
+  | 'package-conflicts'
+  | 'extra-build-dependencies'
+  | 'detect-module-conflicts'
+  | 'format-command'
+  | 'native-auth'
+  | 's3-endpoint'
+  | 'cache-size'
+  | 'cache-physical-space'
+  | 'init-project-flag'
+  | 'workspace-metadata'
+  | 'workspace-dir'
+  | 'workspace-list'
+  | 'sbom-export'
+  | 'auth-helper'
+  | 'target-workspace-discovery'
+  | 'metadata-json'
+  | 'gcs-endpoint'
+  | 'adjust-ulimit'
+  | 'special-conda-env-names'
+  | 'relocatable-envs-default'
+  | 'publish-require-normalized'
+  | 'audit-command'
+  | 'project-directory-must-exist'
+  | 'index-exclude-newer'
+  | 'azure-endpoint'
+  | 'toml-backwards-compatibility'
+  | 'malware-check'
+  | 'venv-safe-clear'
+  | 'check-command'
+  | 'packaged-init'
+  | 'centralized-project-envs'
+  | 'tool-install-locks'
+  | 'workspace-list-scripts'
+  | 'index-hash-algorithm'
+  | 'lockfile-format-check'
+  | 'lockfile-normalization'
+  | 'lock-without-metadata'
+  | 'reject-dynamic-version-exact'
+  | 'index-by-name'
+  | 'artifact-hash-filtering'
+  | 'content-addressed-cache'
+  | 'missing-exclude-newer-package-lock'
+  | 'resolution-inputs'
+  | 'batch-export'
+  | 'frozen-lockfile'
+  | 'minimum-libc-version'
+  | 'build-dependency-check'
+  | 'build-lazy-imports'
+  | 'build-dependency-hashes'
+  | 'wheel-variants'
+  | 'http2-keep-alive'
+  | 'proxy-index'
+  | 'pypi-attestations'
+  | (string & {});
+export type PythonDownloads =
+  /**
+   * Automatically download managed Python installations when needed.
+   */
+  | 'automatic'
+  /**
+   * Do not automatically download managed Python installations; require explicit installation.
+   */
+  | 'manual'
+  /**
+   * Do not ever allow Python downloads.
+   */
+  | 'never';
+export type PythonPreference =
+  /**
+   * Only use managed Python installations; never use system Python installations.
+   */
+  | 'only-managed'
+  /**
+   * Prefer managed Python installations over system Python installations.
+   *
+   * System Python installations are still preferred over downloading managed Python versions.
+   * Use `only-managed` to always fetch a managed Python version.
+   */
+  | 'managed'
+  /**
+   * Prefer system Python installations over managed Python installations.
+   *
+   * If a system Python installation cannot be found, a managed Python installation can be used.
+   */
+  | 'system'
+  /**
+   * Only use system Python installations; never use managed Python installations.
+   */
+  | 'only-system';
+/**
+ * A version specifier, e.g. `>=0.5.0` or `==0.5.0`.
+ */
+export type RequiredVersion = string;
+export type Sources = Source | Source[];
+/**
+ * A `tool.uv.sources` value.
+ */
+export type Source =
+  /**
+   * A remote Git repository, available over HTTPS or SSH.
+   *
+   * Example:
+   * ```toml
+   * flask = { git = "https://github.com/pallets/flask", tag = "3.0.0" }
+   * ```
+   */
+  | {
+      branch?: string | null;
+      extra?: ExtraName | null;
+      /**
+       * The repository URL (without the `git+` prefix).
+       */
+      git: SafeUrl;
+      group?: GroupName | null;
+      /**
+       * Whether to use Git LFS when cloning the repository.
+       */
+      lfs?: boolean | null;
+      marker?: MarkerTree;
+      /**
+       * The path to the archive within the repository.
+       */
+      path?: PortablePathBuf | null;
+      rev?: string | null;
+      /**
+       * The path to the directory with the `pyproject.toml`, if it's not in the repository root.
+       */
+      subdirectory?: PortablePathBuf | null;
+      tag?: string | null;
+      editable?: never;
+      index?: never;
+      package?: never;
+      url?: never;
+      workspace?: never;
+    }
+  /**
+   * A remote `http://` or `https://` URL, either a wheel (`.whl`) or a source distribution
+   * (`.zip`, `.tar.gz`).
+   *
+   * Example:
+   * ```toml
+   * flask = { url = "https://files.pythonhosted.org/packages/61/80/ffe1da13ad9300f87c93af113edd0638c75138c42a0994becfacac078c06/flask-3.0.3-py3-none-any.whl" }
+   * ```
+   */
+  | {
+      extra?: ExtraName | null;
+      group?: GroupName | null;
+      marker?: MarkerTree;
+      /**
+       * For source distributions, the path to the directory with the `pyproject.toml`, if it's
+       * not in the archive root.
+       */
+      subdirectory?: PortablePathBuf | null;
+      url: SafeUrl;
+      branch?: never;
+      editable?: never;
+      git?: never;
+      index?: never;
+      lfs?: never;
+      package?: never;
+      path?: never;
+      rev?: never;
+      tag?: never;
+      workspace?: never;
+    }
+  /**
+   * The path to a dependency, either a wheel (a `.whl` file), source distribution (a `.zip` or
+   * `.tar.gz` file), or source tree (i.e., a directory containing a `pyproject.toml` or
+   * `setup.py` file in the root).
+   */
+  | {
+      /**
+       * `false` by default.
+       */
+      editable?: boolean | null;
+      extra?: ExtraName | null;
+      group?: GroupName | null;
+      marker?: MarkerTree;
+      /**
+       * Whether to treat the dependency as a buildable Python package (`true`) or as a virtual
+       * package (`false`). If `false`, the package will not be built or installed, but its
+       * dependencies will be included in the virtual environment.
+       *
+       * When omitted, the package status is inferred based on the presence of a `[build-system]`
+       * in the project's `pyproject.toml`.
+       */
+      package?: boolean | null;
+      path: PortablePathBuf;
+      branch?: never;
+      git?: never;
+      index?: never;
+      lfs?: never;
+      rev?: never;
+      subdirectory?: never;
+      tag?: never;
+      url?: never;
+      workspace?: never;
+    }
+  /**
+   * A dependency pinned to a specific index, e.g., `torch` after setting `torch` to `https://download.pytorch.org/whl/cu118`.
+   */
+  | {
+      extra?: ExtraName | null;
+      group?: GroupName | null;
+      index: IndexName;
+      marker?: MarkerTree;
+      branch?: never;
+      editable?: never;
+      git?: never;
+      lfs?: never;
+      package?: never;
+      path?: never;
+      rev?: never;
+      subdirectory?: never;
+      tag?: never;
+      url?: never;
+      workspace?: never;
+    }
+  /**
+   * A dependency on another package in the workspace.
+   */
+  | {
+      /**
+       * Whether the package should be installed as editable. Defaults to `true`.
+       */
+      editable?: boolean | null;
+      extra?: ExtraName | null;
+      group?: GroupName | null;
+      marker?: MarkerTree;
+      /**
+       * `true` selects the current workspace. A string selects another workspace discovered
+       * from the given path.
+       *
+       * When set to `false`, the package will be fetched from the remote index, rather than
+       * included as a workspace package.
+       */
+      workspace: WorkspaceReference;
+      branch?: never;
+      git?: never;
+      index?: never;
+      lfs?: never;
+      package?: never;
+      path?: never;
+      rev?: never;
+      subdirectory?: never;
+      tag?: never;
+      url?: never;
+    };
+/**
+ * A PEP 508-compliant marker expression, e.g., `sys_platform == 'Darwin'`
+ */
+export type MarkerTree = string;
+export type PortablePathBuf = string;
+/**
+ * A reference to either the current workspace or a workspace discovered from a path.
+ */
+export type WorkspaceReference = boolean | PortablePathBuf;
+export type TlsCaStoreOption = TlsCaStore | [TlsCaStore, ...TlsCaStore[]];
+/**
+ * A CA store used to verify TLS certificates.
+ */
+export type TlsCaStore =
+  /**
+   * The operating system's certificate store.
+   */
+  | 'system'
+  /**
+   * Mozilla roots bundled with uv.
+   */
+  | 'bundled';
+export type TrustedPublishing =
+  | 'always'
+  | 'never'
+  /**
+   * Attempt trusted publishing when we're in a supported environment, continue if that fails.
+   *
+   * Supported environments include GitHub Actions and GitLab CI/CD.
+   */
+  | 'automatic';
+export type SerdePattern = string;
+
+export interface Pep723 {
+  /**
+   * Python version compatibility
+   *
+   * Specifies the Python version(s) that the distribution is compatible with. Must be in the format specified in [Version specifiers](https://packaging.python.org/en/latest/specifications/version-specifiers/).
+   */
+  'requires-python'?: string;
+  /**
+   * Project mandatory dependency requirements
+   *
+   * An array of [dependency specifier](https://packaging.python.org/en/latest/specifications/dependency-specifiers/) strings, each representing a mandatory dependent package of the project.
+   */
+  dependencies?: string[];
+  tool?: ToolSpecificConfiguration;
+}
+/**
+ * Every tool that is used by the project can have users specify configuration data as long as they use a sub-table within `[tool]`. Generally a project can use the subtable `tool.$NAME` if, and only if, they own the entry for `$NAME` in the Cheeseshop/PyPI.
+ */
+export interface ToolSpecificConfiguration {
+  uv?: CombinedOptions;
+  [k: string]:
+    | {
+        [k: string]: unknown | undefined;
+      }
+    | CombinedOptions
+    | undefined;
 }
 export interface AuditOptions {
   /**
@@ -838,6 +2069,14 @@ export interface AuditOptions {
    * available, the vulnerability will be reported again.
    */
   'ignore-until-fixed'?: string[] | null;
+  /**
+   * Whether to run the automatic malware check during sync operations.
+   */
+  'malware-check'?: boolean | null;
+  /**
+   * The vulnerability service URL to use for automatic malware checks.
+   */
+  'malware-check-url'?: SafeUrl | null;
   [k: string]: unknown | undefined;
 }
 /**
@@ -872,12 +2111,16 @@ export interface BuildBackendSettings {
    *   files.
    * - `purelib` and `platlib`: Installed to the `site-packages` directory. It is not recommended
    *   to use these two options.
+   *
+   * @default {"data":null,"headers":null,"platlib":null,"purelib":null,"scripts":null}
    */
   data?: WheelDataIncludes;
   /**
    * If set to `false`, the default excludes aren't applied.
    *
    * Default excludes: `__pycache__`, `*.pyc`, and `*.pyo`.
+   *
+   * @default true
    */
   'default-excludes'?: boolean;
   /**
@@ -899,12 +2142,16 @@ export interface BuildBackendSettings {
    * Note that using this option runs the risk of creating two packages with different names but
    * the same module names. Installing such packages together leads to unspecified behavior,
    * often with corrupted files or directory trees.
+   *
+   * @default null
    */
-  'module-name'?: (string | string[]) | null;
+  'module-name'?: ModuleName | null;
   /**
    * The directory that contains the module directory.
    *
    * Common values are `src` (src layout, the default) or an empty path (flat layout).
+   *
+   * @default "src"
    */
   'module-root'?: string;
   /**
@@ -951,6 +2198,8 @@ export interface BuildBackendSettings {
    *             ├── __init__.py
    *             └── sql.py
    * ```
+   *
+   * @default false
    */
   namespace?: boolean;
   /**
@@ -958,6 +2207,8 @@ export interface BuildBackendSettings {
    *
    * These exclusions are also applied to wheels to ensure that a wheel built from a source tree
    * is consistent with a wheel built from a source distribution.
+   *
+   * @default []
    */
   'source-exclude'?: string[];
   /**
@@ -965,10 +2216,14 @@ export interface BuildBackendSettings {
    * distribution.
    *
    * `pyproject.toml` and the contents of the module directory are always included.
+   *
+   * @default []
    */
   'source-include'?: string[];
   /**
    * Glob expressions which files and directories to exclude from the wheel.
+   *
+   * @default []
    */
   'wheel-exclude'?: string[];
   [k: string]: unknown | undefined;
@@ -979,10 +2234,25 @@ export interface BuildBackendSettings {
  * See `BuildBackendSettings::data`.
  */
 export interface WheelDataIncludes {
+  /**
+   * @default null
+   */
   data?: string | null;
+  /**
+   * @default null
+   */
   headers?: string | null;
+  /**
+   * @default null
+   */
   platlib?: string | null;
+  /**
+   * @default null
+   */
   purelib?: string | null;
+  /**
+   * @default null
+   */
   scripts?: string | null;
 }
 export interface GitSet {
@@ -996,7 +2266,7 @@ export interface GitSet {
  * See: <https://peps.python.org/pep-0517/#config-settings>
  */
 export interface ConfigSettings {
-  [k: string]: string | string[] | undefined;
+  [k: string]: ConfigSettingValue | undefined;
 }
 /**
  * Settings to pass to PEP 517 build backends on a per-package basis.
@@ -1011,9 +2281,18 @@ export interface PackageConfigSettings {
  * package.
  */
 export interface SchemaConflictItem {
-  extra?: string | null;
-  group?: string | null;
-  package?: string | null;
+  /**
+   * @default null
+   */
+  extra?: ExtraName | null;
+  /**
+   * @default null
+   */
+  group?: GroupName | null;
+  /**
+   * @default null
+   */
+  package?: PackageName | null;
 }
 export interface ToolUvDependencyGroups {
   [k: string]: DependencyGroupSettings | undefined;
@@ -1030,30 +2309,15 @@ export interface DependencyGroupSettings {
  * <https://packaging.python.org/specifications/core-metadata/>.
  */
 export interface StaticMetadata {
+  name: PackageName;
   /**
-   * The normalized name of a package.
-   *
-   * Converts the name to lowercase and collapses runs of `-`, `_`, and `.` down to a single `-`.
-   * For example, `---`, `.`, and `__` are all converted to a single `-`.
-   *
-   * See: <https://packaging.python.org/en/latest/specifications/name-normalization/>
+   * @default []
    */
-  name: string;
+  'provides-extra'?: ExtraName[];
   /**
-   * Items: The normalized name of an extra dependency.
-   *
-   * Converts the name to lowercase and collapses runs of `-`, `_`, and `.` down to a single `-`.
-   * For example, `---`, `.`, and `__` are all converted to a single `-`.
-   *
-   * See:
-   * - <https://peps.python.org/pep-0685/#specification/>
-   * - <https://packaging.python.org/en/latest/specifications/name-normalization/>
+   * @default []
    */
-  'provides-extra'?: string[];
-  /**
-   * Items: A PEP 508 dependency specifier, e.g., `ruff >= 0.6.0`
-   */
-  'requires-dist'?: string[];
+  'requires-dist'?: Requirement[];
   /**
    * PEP 508-style Python requirement, e.g., `>=3.10`
    */
@@ -1067,52 +2331,29 @@ export interface StaticMetadata {
  * A set of exclusions that applies to the dependencies of a specific package version.
  */
 export interface PackageExclusion {
-  /**
-   * Items: The normalized name of a package.
-   *
-   * Converts the name to lowercase and collapses runs of `-`, `_`, and `.` down to a single `-`.
-   * For example, `---`, `.`, and `__` are all converted to a single `-`.
-   *
-   * See: <https://packaging.python.org/en/latest/specifications/name-normalization/>
-   */
-  dependencies: string[];
+  dependencies: PackageName[];
   package: PackageExclusionTarget;
 }
 /**
  * The package and optional version selected by a [`PackageExclusion`].
  */
 export interface PackageExclusionTarget {
-  /**
-   * The normalized name of a package.
-   *
-   * Converts the name to lowercase and collapses runs of `-`, `_`, and `.` down to a single `-`.
-   * For example, `---`, `.`, and `__` are all converted to a single `-`.
-   *
-   * See: <https://packaging.python.org/en/latest/specifications/name-normalization/>
-   */
-  name: string;
+  name: PackageName;
   /**
    * PEP 440-style package version, e.g., `1.2.3`
    */
   version?: string | null;
 }
+/**
+ * Package-specific `exclude-newer` settings.
+ *
+ * Entries are stored in package-name order for deterministic serialization.
+ */
 export interface ExcludeNewerPackage {
-  [k: string]: false | string | undefined;
+  [k: string]: ExcludeNewerOverride | undefined;
 }
 export interface ExtraBuildDependencies {
-  [k: string]:
-    | (
-        | string
-        | {
-            'match-runtime': boolean;
-            /**
-             * A PEP 508 dependency specifier, e.g., `ruff >= 0.6.0`
-             */
-            requirement: string;
-            [k: string]: unknown | undefined;
-          }
-      )[]
-    | undefined;
+  [k: string]: ExtraBuildDependency[] | undefined;
 }
 /**
  * Extra environment variables to set during builds, on a per-package basis.
@@ -1126,6 +2367,16 @@ export interface ExtraBuildVariables {
 }
 export interface Index {
   /**
+   * The URL prefix from which this index serves package files.
+   *
+   * When this index is proxied, uv uses its `artifact-base-url` and the proxy's
+   * `artifact-base-url` to download packages without changing the URLs recorded in the
+   * lockfile.
+   *
+   * PyPI defaults to `https://files.pythonhosted.org/packages/`.
+   */
+  'artifact-base-url'?: SafeUrl | null;
+  /**
    * When uv should use authentication for requests to the index.
    *
    * ```toml
@@ -1134,8 +2385,10 @@ export interface Index {
    * url = "https://<omitted>/simple"
    * authenticate = "always"
    * ```
+   *
+   * @default "auto"
    */
-  authenticate?: ('auto' | 'always' | 'never') & string;
+  authenticate?: AuthPolicy;
   /**
    * Cache control configuration for this index.
    *
@@ -1148,6 +2401,8 @@ export interface Index {
    * url = "https://<omitted>/simple"
    * cache-control = { api = "max-age=600", files = "max-age=3600" }
    * ```
+   *
+   * @default null
    */
   'cache-control'?: IndexCacheControl | null;
   /**
@@ -1160,6 +2415,8 @@ export interface Index {
    *
    * Marking an index as default will move it to the front of the list of indexes, such that it
    * is given the highest priority when resolving packages.
+   *
+   * @default false
    */
   default?: boolean;
   /**
@@ -1184,7 +2441,30 @@ export interface Index {
    * exclude-newer = "7 days"
    * ```
    */
-  'exclude-newer'?: false | string;
+  'exclude-newer'?: ExcludeNewerOverride;
+  /**
+   * Package-specific cutoffs for distributions resolved from this index.
+   *
+   * For each package, accepts the same date, timestamp, and duration values as the global
+   * `exclude-newer` setting. Set a package's value to `false` to disable `exclude-newer` for that
+   * package on this index.
+   *
+   * These override the index's `exclude-newer` value and the global cutoff. Top-level
+   * `exclude-newer-package` settings take precedence over these overrides.
+   *
+   * This option is in preview and may change in any future release.
+   *
+   * ```toml
+   * [[tool.uv.index]]
+   * name = "internal"
+   * url = "https://internal.example.com/simple"
+   * exclude-newer = "7 days"
+   * exclude-newer-package = { example = false }
+   * ```
+   */
+  'exclude-newer-package'?: {
+    [k: string]: ExcludeNewerOverride | undefined;
+  };
   /**
    * Mark the index as explicit.
    *
@@ -1200,6 +2480,8 @@ export interface Index {
    * [tool.uv.sources]
    * torch = { index = "pytorch" }
    * ```
+   *
+   * @default false
    */
   explicit?: boolean;
   /**
@@ -1208,8 +2490,26 @@ export interface Index {
    * Indexes can either be PEP 503-compliant (i.e., a PyPI-style registry implementing the Simple
    * API) or structured as a flat list of distributions (e.g., `--find-links`). In both cases,
    * indexes can point to either local or remote resources.
+   *
+   * @default "simple"
    */
-  format?: ('simple' | 'flat') & string;
+  format?: IndexFormat;
+  /**
+   * The hash algorithm that must be used for distributions resolved from this index.
+   *
+   * If a distribution does not advertise a hash using this algorithm, lockfile generation
+   * will fail.
+   *
+   * This option is in preview and may change in any future release.
+   *
+   * ```toml
+   * [[tool.uv.index]]
+   * name = "my-index"
+   * url = "https://<omitted>/simple"
+   * hash-algorithm = "sha256"
+   * ```
+   */
+  'hash-algorithm'?: IndexHashAlgorithm | null;
   /**
    * Status codes that uv should ignore when deciding whether to continue resolution after a
    * request to this index fails.
@@ -1220,8 +2520,10 @@ export interface Index {
    * url = "https://<omitted>/simple"
    * ignore-error-codes = [401, 403]
    * ```
+   *
+   * @default null
    */
-  'ignore-error-codes'?: number[] | null;
+  'ignore-error-codes'?: StatusCode[] | null;
   /**
    * The name of the index.
    *
@@ -1237,7 +2539,7 @@ export interface Index {
    * torch = { index = "pytorch" }
    * ```
    */
-  name?: string | null;
+  name?: IndexName | null;
   /**
    * The URL of the upload endpoint.
    *
@@ -1252,13 +2554,13 @@ export interface Index {
    * publish-url = "https://upload.pypi.org/legacy/"
    * ```
    */
-  'publish-url'?: string | null;
+  'publish-url'?: SafeUrl | null;
   /**
    * The URL of the index.
    *
    * Expects to receive a URL (e.g., `https://pypi.org/simple`) or a local path.
    */
-  url: string;
+  url: IndexUrl;
   [k: string]: unknown | undefined;
 }
 /**
@@ -1276,28 +2578,24 @@ export interface IndexCacheControl {
   [k: string]: unknown | undefined;
 }
 /**
+ * The oldest required release of each Linux libc.
+ */
+export interface MinimumLibcVersion {
+  glibc?: string | null;
+  musl?: string | null;
+}
+/**
  * An override that applies to the dependencies of a specific package version.
  */
 export interface PackageOverride {
-  /**
-   * Items: A PEP 508 dependency specifier, e.g., `ruff >= 0.6.0`
-   */
-  dependencies: string[];
+  dependencies: Requirement[];
   package: PackageOverrideTarget;
 }
 /**
  * The package and optional version selected by a [`PackageOverride`].
  */
 export interface PackageOverrideTarget {
-  /**
-   * The normalized name of a package.
-   *
-   * Converts the name to lowercase and collapses runs of `-`, `_`, and `.` down to a single `-`.
-   * For example, `---`, `.`, and `__` are all converted to a single `-`.
-   *
-   * See: <https://packaging.python.org/en/latest/specifications/name-normalization/>
-   */
-  name: string;
+  name: PackageName;
   /**
    * PEP 440-style package version, e.g., `1.2.3`
    */
@@ -1325,7 +2623,7 @@ export interface PipOptions {
    * The style of the annotation comments included in the output file, used to indicate the
    * source of each package.
    */
-  'annotation-style'?: ('line' | 'split') | null;
+  'annotation-style'?: AnnotationStyle | null;
   /**
    * Allow uv to modify an `EXTERNALLY-MANAGED` Python installation.
    *
@@ -1422,7 +2720,7 @@ export interface PipOptions {
    *
    * Set to `false` to disable `exclude-newer`.
    */
-  'exclude-newer'?: (false | string) | null;
+  'exclude-newer'?: ExcludeNewerOverride | null;
   /**
    * Limit candidate packages for specific packages to those that were uploaded prior to the given date.
    *
@@ -1443,7 +2741,7 @@ export interface PipOptions {
    *
    * Only applies to `pyproject.toml`, `setup.py`, and `setup.cfg` sources.
    */
-  extra?: string[] | null;
+  extra?: ExtraName[] | null;
   /**
    * Additional build dependencies for packages.
    *
@@ -1471,7 +2769,7 @@ export interface PipOptions {
    * To control uv's resolution strategy when multiple indexes are present, see
    * [`index_strategy`](#index-strategy).
    */
-  'extra-index-url'?: string[] | null;
+  'extra-index-url'?: IndexUrl[] | null;
   /**
    * Locations to search for candidate distributions, in addition to those found in the registry
    * indexes.
@@ -1482,7 +2780,7 @@ export interface PipOptions {
    * If a URL, the page must contain a flat list of links to package files adhering to the
    * formats described above.
    */
-  'find-links'?: string[] | null;
+  'find-links'?: IndexUrl[] | null;
   /**
    * The strategy to use when selecting multiple versions of a given package across Python
    * versions and platforms.
@@ -1495,7 +2793,7 @@ export interface PipOptions {
    * preferring older versions that are compatible with a wider range of supported Python
    * versions or platforms.
    */
-  'fork-strategy'?: ('fewest' | 'requires-python') | null;
+  'fork-strategy'?: ForkStrategy | null;
   /**
    * Include distribution hashes in the output file.
    */
@@ -1512,7 +2810,7 @@ export interface PipOptions {
    * "dependency confusion" attacks, whereby an attacker can upload a malicious package under the
    * same name to an alternate index.
    */
-  'index-strategy'?: ('first-index' | 'unsafe-first-match' | 'unsafe-best-match') | null;
+  'index-strategy'?: IndexStrategy | null;
   /**
    * The URL of the Python package index (by default: <https://pypi.org/simple>).
    *
@@ -1522,14 +2820,14 @@ export interface PipOptions {
    * The index provided by this setting is given lower priority than any indexes specified via
    * [`extra_index_url`](#extra-index-url).
    */
-  'index-url'?: string | null;
+  'index-url'?: IndexUrl | null;
   /**
    * Attempt to use `keyring` for authentication for index URLs.
    *
    * At present, only `--keyring-provider subprocess` is supported, which configures uv to
    * use the `keyring` CLI to handle authentication.
    */
-  'keyring-provider'?: ('disabled' | 'subprocess') | null;
+  'keyring-provider'?: KeyringProviderType | null;
   /**
    * The method to use when installing packages from the global cache.
    *
@@ -1541,7 +2839,7 @@ export interface PipOptions {
    * will break all installed packages by way of removing the underlying source files. Use
    * symlinks with caution.
    */
-  'link-mode'?: ('clone' | 'copy' | 'hardlink' | 'symlink') | null;
+  'link-mode'?: LinkMode | null;
   /**
    * Exclude comment annotations indicating the source of each package from the output file
    * generated by `uv pip compile`.
@@ -1556,7 +2854,7 @@ export interface PipOptions {
    * Multiple packages may be provided. Disable binaries for all packages with `:all:`.
    * Clear previously specified packages with `:none:`.
    */
-  'no-binary'?: string[] | null;
+  'no-binary'?: PackageNameSpecifier[] | null;
   /**
    * Don't build source distributions.
    *
@@ -1580,7 +2878,7 @@ export interface PipOptions {
    * Assumes that the packages' build dependencies specified by [PEP 518](https://peps.python.org/pep-0518/)
    * are already installed.
    */
-  'no-build-isolation-package'?: string[] | null;
+  'no-build-isolation-package'?: PackageName[] | null;
   /**
    * Ignore package dependencies, instead only add those packages explicitly listed
    * on the command line to the resulting requirements file.
@@ -1590,11 +2888,11 @@ export interface PipOptions {
    * Specify a package to omit from the output resolution. Its dependencies will still be
    * included in the resolution. Equivalent to pip-compile's `--unsafe-package` option.
    */
-  'no-emit-package'?: string[] | null;
+  'no-emit-package'?: PackageName[] | null;
   /**
    * Exclude the specified optional dependencies if `all-extras` is supplied.
    */
-  'no-extra'?: string[] | null;
+  'no-extra'?: ExtraName[] | null;
   /**
    * Exclude the comment header at the top of output file generated by `uv pip compile`.
    */
@@ -1613,7 +2911,7 @@ export interface PipOptions {
   /**
    * Ignore `tool.uv.sources` for the specified packages.
    */
-  'no-sources-package'?: string[] | null;
+  'no-sources-package'?: PackageName[] | null;
   /**
    * Include extras in the output file.
    *
@@ -1640,7 +2938,7 @@ export interface PipOptions {
    * Multiple packages may be provided. Disable binaries for all packages with `:all:`.
    * Clear previously specified packages with `:none:`.
    */
-  'only-binary'?: string[] | null;
+  'only-binary'?: PackageNameSpecifier[] | null;
   /**
    * Write the requirements generated by `uv pip compile` to the given `requirements.txt` file.
    *
@@ -1661,11 +2959,11 @@ export interface PipOptions {
   /**
    * The strategy to use when considering pre-release versions.
    *
-   * By default, uv will accept pre-releases for packages that _only_ publish pre-releases,
-   * along with first-party requirements that contain an explicit pre-release marker in the
-   * declared specifiers (`if-necessary-or-explicit`).
+   * By default, uv will prefer stable candidates, falling back to pre-releases only after every
+   * stable candidate that satisfies the active constraints is rejected
+   * (`if-necessary`).
    */
-  prerelease?: ('disallow' | 'allow' | 'if-necessary' | 'explicit' | 'if-necessary-or-explicit') | null;
+  prerelease?: PrereleaseMode | null;
   /**
    * The Python interpreter into which packages should be installed.
    *
@@ -1688,56 +2986,7 @@ export interface PipOptions {
    * its CPU, vendor, and operating system name, like `x86_64-unknown-linux-gnu` or
    * `aarch64-apple-darwin`.
    */
-  'python-platform'?:
-    | (
-        | 'windows'
-        | 'linux'
-        | 'macos'
-        | 'x86_64-pc-windows-msvc'
-        | 'aarch64-pc-windows-msvc'
-        | 'i686-pc-windows-msvc'
-        | 'x86_64-unknown-linux-gnu'
-        | 'aarch64-apple-darwin'
-        | 'x86_64-apple-darwin'
-        | 'aarch64-unknown-linux-gnu'
-        | 'aarch64-unknown-linux-musl'
-        | 'x86_64-unknown-linux-musl'
-        | 'riscv64-unknown-linux'
-        | 'x86_64-manylinux2014'
-        | 'x86_64-manylinux_2_17'
-        | 'x86_64-manylinux_2_28'
-        | 'x86_64-manylinux_2_31'
-        | 'x86_64-manylinux_2_32'
-        | 'x86_64-manylinux_2_33'
-        | 'x86_64-manylinux_2_34'
-        | 'x86_64-manylinux_2_35'
-        | 'x86_64-manylinux_2_36'
-        | 'x86_64-manylinux_2_37'
-        | 'x86_64-manylinux_2_38'
-        | 'x86_64-manylinux_2_39'
-        | 'x86_64-manylinux_2_40'
-        | 'aarch64-manylinux2014'
-        | 'aarch64-manylinux_2_17'
-        | 'aarch64-manylinux_2_28'
-        | 'aarch64-manylinux_2_31'
-        | 'aarch64-manylinux_2_32'
-        | 'aarch64-manylinux_2_33'
-        | 'aarch64-manylinux_2_34'
-        | 'aarch64-manylinux_2_35'
-        | 'aarch64-manylinux_2_36'
-        | 'aarch64-manylinux_2_37'
-        | 'aarch64-manylinux_2_38'
-        | 'aarch64-manylinux_2_39'
-        | 'aarch64-manylinux_2_40'
-        | 'aarch64-linux-android'
-        | 'x86_64-linux-android'
-        | 'wasm32-pyodide2024'
-        | 'wasm32-pyodide2025'
-        | 'arm64-apple-ios'
-        | 'arm64-apple-ios-simulator'
-        | 'x86_64-apple-ios-simulator'
-      )
-    | null;
+  'python-platform'?: TargetTriple | null;
   /**
    * The minimum Python version that should be supported by the resolved requirements (e.g.,
    * `3.8` or `3.8.17`).
@@ -1745,7 +2994,7 @@ export interface PipOptions {
    * If a patch version is omitted, the minimum patch version is assumed. For example, `3.8` is
    * mapped to `3.8.0`.
    */
-  'python-version'?: string | null;
+  'python-version'?: PythonVersion | null;
   /**
    * Reinstall all packages, regardless of whether they're already installed. Implies `refresh`.
    */
@@ -1754,7 +3003,14 @@ export interface PipOptions {
    * Reinstall a specific package, regardless of whether it's already installed. Implies
    * `refresh-package`.
    */
-  'reinstall-package'?: string[] | null;
+  'reinstall-package'?: PackageName[] | null;
+  /**
+   * Require hashes for all build dependencies in `uv pip` commands.
+   *
+   * Overrides `require-build-hashes` in `[tool.uv]`. This does not require hashes for runtime
+   * dependencies; use `require-hashes` for those.
+   */
+  'require-build-hashes'?: boolean | null;
   /**
    * Require a matching hash for each requirement.
    *
@@ -1776,7 +3032,7 @@ export interface PipOptions {
    *
    * By default, uv will use the latest compatible version of each package (`highest`).
    */
-  resolution?: ('highest' | 'lowest' | 'lowest-direct') | null;
+  resolution?: ResolutionMode | null;
   /**
    * Validate the Python environment, to detect packages with missing dependencies and other
    * issues.
@@ -1814,60 +3070,7 @@ export interface PipOptions {
    *
    * This option is in preview and may change in any future release.
    */
-  'torch-backend'?:
-    | (
-        | 'auto'
-        | 'cpu'
-        | 'cu132'
-        | 'cu130'
-        | 'cu129'
-        | 'cu128'
-        | 'cu126'
-        | 'cu125'
-        | 'cu124'
-        | 'cu123'
-        | 'cu122'
-        | 'cu121'
-        | 'cu120'
-        | 'cu118'
-        | 'cu117'
-        | 'cu116'
-        | 'cu115'
-        | 'cu114'
-        | 'cu113'
-        | 'cu112'
-        | 'cu111'
-        | 'cu110'
-        | 'cu102'
-        | 'cu101'
-        | 'cu100'
-        | 'cu92'
-        | 'cu91'
-        | 'cu90'
-        | 'cu80'
-        | 'rocm7.2'
-        | 'rocm7.1'
-        | 'rocm7.0'
-        | 'rocm6.4'
-        | 'rocm6.3'
-        | 'rocm6.2.4'
-        | 'rocm6.2'
-        | 'rocm6.1'
-        | 'rocm6.0'
-        | 'rocm5.7'
-        | 'rocm5.6'
-        | 'rocm5.5'
-        | 'rocm5.4.2'
-        | 'rocm5.4'
-        | 'rocm5.3'
-        | 'rocm5.2'
-        | 'rocm5.1.1'
-        | 'rocm4.2'
-        | 'rocm4.1'
-        | 'rocm4.0.1'
-        | 'xpu'
-      )
-    | null;
+  'torch-backend'?: TorchMode | null;
   /**
    * Perform a universal resolution, attempting to generate a single `requirements.txt` output
    * file that is compatible with all operating systems, architectures, and Python
@@ -1888,7 +3091,7 @@ export interface PipOptions {
    *
    * Accepts both standalone package names (`ruff`) and version specifiers (`ruff<0.5.0`).
    */
-  'upgrade-package'?: string[] | null;
+  'upgrade-package'?: Requirement[] | null;
   /**
    * Validate any hashes provided in the requirements file.
    *
@@ -1905,280 +3108,53 @@ export interface PipOptions {
  * If <path> is omitted it defaults to "pyproject.toml".
  */
 export interface PipGroupName {
-  /**
-   * The normalized name of a dependency group.
-   *
-   * See:
-   * - <https://peps.python.org/pep-0735/>
-   * - <https://packaging.python.org/en/latest/specifications/name-normalization/>
-   */
-  name: string;
+  name: GroupName;
   path?: string | null;
   [k: string]: unknown | undefined;
 }
+/**
+ * Pre-release selection policies that apply to individual packages.
+ */
+export interface PrereleasePackage {
+  [k: string]: PrereleaseMode | undefined;
+}
+/**
+ * A proxy for a package index.
+ */
+export interface ProxyIndex {
+  /**
+   * The URL prefix under which the proxy serves package files.
+   */
+  'artifact-base-url': SafeUrl;
+  /**
+   * When to authenticate requests to the proxy's Simple API.
+   *
+   * @default "auto"
+   */
+  authenticate?: AuthPolicy;
+  /**
+   * Cache control headers for the proxy's Simple API and package files.
+   */
+  'cache-control'?: IndexCacheControl | null;
+  /**
+   * HTTP status codes to ignore when querying the proxy.
+   */
+  'ignore-error-codes'?: StatusCode[] | null;
+  /**
+   * The proxy's name, used for credential lookup.
+   */
+  name?: IndexName | null;
+  /**
+   * The upstream index's name or Simple API URL.
+   */
+  'proxy-for': string;
+  /**
+   * The proxy's Simple API endpoint.
+   */
+  url: IndexUrl;
+}
 export interface ToolUvSources {
-  [k: string]:
-    | {
-        branch?: string | null;
-        extra?: string | null;
-        /**
-         * The repository URL (without the `git+` prefix).
-         */
-        git: string;
-        group?: string | null;
-        /**
-         * Whether to use Git LFS when cloning the repository.
-         */
-        lfs?: boolean | null;
-        /**
-         * A PEP 508-compliant marker expression, e.g., `sys_platform == 'Darwin'`
-         */
-        marker?: string;
-        /**
-         * The path to the archive within the repository.
-         */
-        path?: string | null;
-        rev?: string | null;
-        /**
-         * The path to the directory with the `pyproject.toml`, if it's not in the repository root.
-         */
-        subdirectory?: string | null;
-        tag?: string | null;
-      }
-    | {
-        extra?: string | null;
-        group?: string | null;
-        /**
-         * A PEP 508-compliant marker expression, e.g., `sys_platform == 'Darwin'`
-         */
-        marker?: string;
-        /**
-         * For source distributions, the path to the directory with the `pyproject.toml`, if it's
-         * not in the archive root.
-         */
-        subdirectory?: string | null;
-        /**
-         * A [`Url`] wrapper that redacts credentials and sensitive query parameters when displaying the URL.
-         *
-         * `DisplaySafeUrl` wraps the standard [`url::Url`] type, providing functionality to mask
-         * secrets by default when the URL is displayed or logged. This helps prevent accidental
-         * exposure of sensitive information in logs and debug output.
-         *
-         * # Examples
-         *
-         * ```
-         * use uv_redacted::DisplaySafeUrl;
-         * use std::str::FromStr;
-         *
-         * // Create a `DisplaySafeUrl` from a `&str`
-         * let mut url = DisplaySafeUrl::parse("https://user:password@example.com").unwrap();
-         *
-         * // Display will mask secrets
-         * assert_eq!(url.to_string(), "https://user:****@example.com/");
-         *
-         * // You can still access the username and password
-         * assert_eq!(url.username(), "user");
-         * assert_eq!(url.password(), Some("password"));
-         *
-         * // And you can still update the username and password
-         * let _ = url.set_username("new_user");
-         * let _ = url.set_password(Some("new_password"));
-         * assert_eq!(url.username(), "new_user");
-         * assert_eq!(url.password(), Some("new_password"));
-         *
-         * // It is also possible to remove the credentials entirely
-         * url.remove_credentials();
-         * assert_eq!(url.username(), "");
-         * assert_eq!(url.password(), None);
-         * ```
-         */
-        url: string;
-      }
-    | {
-        /**
-         * `false` by default.
-         */
-        editable?: boolean | null;
-        extra?: string | null;
-        group?: string | null;
-        /**
-         * A PEP 508-compliant marker expression, e.g., `sys_platform == 'Darwin'`
-         */
-        marker?: string;
-        /**
-         * Whether to treat the dependency as a buildable Python package (`true`) or as a virtual
-         * package (`false`). If `false`, the package will not be built or installed, but its
-         * dependencies will be included in the virtual environment.
-         *
-         * When omitted, the package status is inferred based on the presence of a `[build-system]`
-         * in the project's `pyproject.toml`.
-         */
-        package?: boolean | null;
-        path: string;
-      }
-    | {
-        extra?: string | null;
-        group?: string | null;
-        /**
-         * The normalized name of an index.
-         *
-         * Index names may contain letters, digits, hyphens, underscores, and periods, and must be ASCII.
-         */
-        index: string;
-        /**
-         * A PEP 508-compliant marker expression, e.g., `sys_platform == 'Darwin'`
-         */
-        marker?: string;
-      }
-    | {
-        /**
-         * Whether the package should be installed as editable. Defaults to `true`.
-         */
-        editable?: boolean | null;
-        extra?: string | null;
-        group?: string | null;
-        /**
-         * A PEP 508-compliant marker expression, e.g., `sys_platform == 'Darwin'`
-         */
-        marker?: string;
-        /**
-         * When set to `false`, the package will be fetched from the remote index, rather than
-         * included as a workspace package.
-         */
-        workspace: boolean;
-      }
-    | (
-        | {
-            branch?: string | null;
-            extra?: string | null;
-            /**
-             * The repository URL (without the `git+` prefix).
-             */
-            git: string;
-            group?: string | null;
-            /**
-             * Whether to use Git LFS when cloning the repository.
-             */
-            lfs?: boolean | null;
-            /**
-             * A PEP 508-compliant marker expression, e.g., `sys_platform == 'Darwin'`
-             */
-            marker?: string;
-            /**
-             * The path to the archive within the repository.
-             */
-            path?: string | null;
-            rev?: string | null;
-            /**
-             * The path to the directory with the `pyproject.toml`, if it's not in the repository root.
-             */
-            subdirectory?: string | null;
-            tag?: string | null;
-          }
-        | {
-            extra?: string | null;
-            group?: string | null;
-            /**
-             * A PEP 508-compliant marker expression, e.g., `sys_platform == 'Darwin'`
-             */
-            marker?: string;
-            /**
-             * For source distributions, the path to the directory with the `pyproject.toml`, if it's
-             * not in the archive root.
-             */
-            subdirectory?: string | null;
-            /**
-             * A [`Url`] wrapper that redacts credentials and sensitive query parameters when displaying the URL.
-             *
-             * `DisplaySafeUrl` wraps the standard [`url::Url`] type, providing functionality to mask
-             * secrets by default when the URL is displayed or logged. This helps prevent accidental
-             * exposure of sensitive information in logs and debug output.
-             *
-             * # Examples
-             *
-             * ```
-             * use uv_redacted::DisplaySafeUrl;
-             * use std::str::FromStr;
-             *
-             * // Create a `DisplaySafeUrl` from a `&str`
-             * let mut url = DisplaySafeUrl::parse("https://user:password@example.com").unwrap();
-             *
-             * // Display will mask secrets
-             * assert_eq!(url.to_string(), "https://user:****@example.com/");
-             *
-             * // You can still access the username and password
-             * assert_eq!(url.username(), "user");
-             * assert_eq!(url.password(), Some("password"));
-             *
-             * // And you can still update the username and password
-             * let _ = url.set_username("new_user");
-             * let _ = url.set_password(Some("new_password"));
-             * assert_eq!(url.username(), "new_user");
-             * assert_eq!(url.password(), Some("new_password"));
-             *
-             * // It is also possible to remove the credentials entirely
-             * url.remove_credentials();
-             * assert_eq!(url.username(), "");
-             * assert_eq!(url.password(), None);
-             * ```
-             */
-            url: string;
-          }
-        | {
-            /**
-             * `false` by default.
-             */
-            editable?: boolean | null;
-            extra?: string | null;
-            group?: string | null;
-            /**
-             * A PEP 508-compliant marker expression, e.g., `sys_platform == 'Darwin'`
-             */
-            marker?: string;
-            /**
-             * Whether to treat the dependency as a buildable Python package (`true`) or as a virtual
-             * package (`false`). If `false`, the package will not be built or installed, but its
-             * dependencies will be included in the virtual environment.
-             *
-             * When omitted, the package status is inferred based on the presence of a `[build-system]`
-             * in the project's `pyproject.toml`.
-             */
-            package?: boolean | null;
-            path: string;
-          }
-        | {
-            extra?: string | null;
-            group?: string | null;
-            /**
-             * The normalized name of an index.
-             *
-             * Index names may contain letters, digits, hyphens, underscores, and periods, and must be ASCII.
-             */
-            index: string;
-            /**
-             * A PEP 508-compliant marker expression, e.g., `sys_platform == 'Darwin'`
-             */
-            marker?: string;
-          }
-        | {
-            /**
-             * Whether the package should be installed as editable. Defaults to `true`.
-             */
-            editable?: boolean | null;
-            extra?: string | null;
-            group?: string | null;
-            /**
-             * A PEP 508-compliant marker expression, e.g., `sys_platform == 'Darwin'`
-             */
-            marker?: string;
-            /**
-             * When set to `false`, the package will be fetched from the remote index, rather than
-             * included as a workspace package.
-             */
-            workspace: boolean;
-          }
-      )[]
-    | undefined;
+  [k: string]: Sources | undefined;
 }
 export interface ToolUvWorkspace {
   /**
@@ -2189,7 +3165,7 @@ export interface ToolUvWorkspace {
    *
    * For more information on the glob syntax, refer to the [`glob` documentation](https://docs.rs/glob/latest/glob/struct.Pattern.html).
    */
-  exclude?: string[] | null;
+  exclude?: SerdePattern[] | null;
   /**
    * Packages to include as workspace members.
    *
@@ -2197,5 +3173,5 @@ export interface ToolUvWorkspace {
    *
    * For more information on the glob syntax, refer to the [`glob` documentation](https://docs.rs/glob/latest/glob/struct.Pattern.html).
    */
-  members?: string[] | null;
+  members?: SerdePattern[] | null;
 }

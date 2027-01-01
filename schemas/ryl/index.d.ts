@@ -51,7 +51,172 @@ export type FixRuleName =
   | 'trailing-spaces'
   | 'truthy'
   | 'yaml-directive';
+/**
+ * The `[format]` table: `ryl format`'s targets.
+ */
+export type FormatTable = (
+  | {
+      'prose-wrap'?: never;
+    }
+  | {
+      'fold-long-lines'?: never;
+    }
+) & {
+  /**
+   * Whether to pad the inside of a non-empty flow mapping's braces with one space.
+   *
+   * @default false
+   */
+  'brace-spacing'?: boolean;
+  /**
+   * Exact number of spaces between content and an inline comment.
+   *
+   * @default 2
+   */
+  'comment-spacing'?: number;
+  /**
+   * Whether to add a missing space after a comment's `#`.
+   *
+   * @default "add"
+   */
+  'comment-starting-space'?: MarkerTarget;
+  /**
+   * Whether a block mapping in a block sequence starts on the line after its `-`.
+   *
+   * @default false
+   */
+  'dash-on-own-line'?: boolean;
+  /**
+   * Whether to add a missing `...` document end marker.
+   *
+   * @default "preserve"
+   */
+  'document-end'?: MarkerTarget;
+  /**
+   * Whether to add, preserve or remove an optional first `---` marker.
+   *
+   * @default "preserve"
+   */
+  'document-start'?: DocumentStartTarget;
+  /**
+   * Whether to split plain, quoted and `>` scalar lines longer than `line-length` at spaces.
+   *
+   * @default false
+   */
+  'fold-long-lines'?: boolean | null;
+  /**
+   * Whether a block sequence under a mapping key is indented past the key.
+   *
+   * @default true
+   */
+  'indent-sequences'?: boolean;
+  /**
+   * Whether to keep optional quotes while selecting their quote style.
+   *
+   * @default false
+   */
+  'keep-quotes'?: boolean;
+  /**
+   * Line ending; `native` is the platform's, `auto` the one most of the file uses.
+   *
+   * @default "lf"
+   */
+  'line-ending'?: LineEndingTarget;
+  /**
+   * Line breaks inside flow mappings; `preserve` leaves each as written.
+   *
+   * @default "preserve"
+   */
+  'mapping-expand'?: ExpandTarget;
+  /**
+   * Collection style for mappings; `preserve` leaves each as written.
+   *
+   * @default "preserve"
+   */
+  'mapping-style'?: CollectionStyleTarget;
+  /**
+   * Most consecutive blank lines kept between content lines.
+   *
+   * @default 2
+   */
+  'max-blank-lines'?: number;
+  /**
+   * Opt in to unstable style changes before a minor release promotes them to stable.
+   *
+   * @default false
+   */
+  preview?: boolean;
+  /**
+   * Order of a node's anchor and tag; `preserve` leaves each as written.
+   *
+   * @default "preserve"
+   */
+  'property-order'?: PropertyOrderTarget;
+  /**
+   * First-match scalar wrapping preferences; active only with `prose-wrap = "always"`.
+   */
+  prose?: ProseEntry[];
+  /**
+   * Whether to preserve, wrap or join physical prose lines.
+   *
+   * @default "preserve"
+   */
+  'prose-wrap'?: ProseWrap | null;
+  /**
+   * Preferred quote for strings that need quoting; `preserve` leaves quoting alone.
+   *
+   * @default "single"
+   */
+  'quote-style'?: QuoteStyleTarget;
+  /**
+   * Line breaks inside flow sequences; `preserve` leaves each as written.
+   *
+   * @default "preserve"
+   */
+  'sequence-expand'?: ExpandTarget;
+  /**
+   * Collection style for sequences; `preserve` leaves each as written.
+   *
+   * @default "preserve"
+   */
+  'sequence-style'?: CollectionStyleTarget;
+};
+export type MarkerTarget = 'add' | 'preserve';
+export type DocumentStartTarget = 'add' | 'preserve' | 'remove';
+export type LineEndingTarget = 'lf' | 'cr-lf' | 'native' | 'auto';
+/**
+ * Whether a flow collection sits on one line or spreads one entry per line.
+ */
+export type ExpandTarget =
+  | 'preserve'
+  /**
+   * One line where it fits `line-length`, else one entry per line.
+   */
+  | 'auto'
+  /**
+   * One entry per line.
+   */
+  | 'always'
+  /**
+   * One line.
+   */
+  | 'never';
+export type CollectionStyleTarget = 'preserve' | 'block' | 'flow';
+/**
+ * The order a node's anchor and tag are written in.
+ */
+export type PropertyOrderTarget =
+  | 'preserve'
+  /**
+   * `&a !!seq`, as eemeli's `yaml` and libfyaml write them.
+   */
+  | 'anchor-first'
+  /**
+   * `!!seq &a`, as prettier and the YAML spec's examples write them.
+   */
+  | 'tag-first';
 export type ProseWrap = 'preserve' | 'always' | 'never';
+export type QuoteStyleTarget = 'single' | 'double' | 'preserve';
 /**
  * A rule with an unsafe fix, accepted by `lint.extend-safe-fixes`.
  */
@@ -194,19 +359,22 @@ export type QuotedStringsRequiredMode = 'only-when-needed';
  */
 export type RuleEntryForSchemaOptions = boolean | RuleSwitch | RuleOptionsForSchemaOptions;
 export type SchemaAssociation = {
+  /**
+   * @default []
+   */
   files?: string[];
   path?: string | null;
   url?: string | null;
-} & SchemaAssociation1;
-export type SchemaAssociation1 =
+} & (
   | {
       path: unknown;
-      [k: string]: unknown | undefined;
+      url?: never;
     }
   | {
       url: unknown;
-      [k: string]: unknown | undefined;
-    };
+      path?: never;
+    }
+);
 /**
  * Common rule entry shape used by TOML config.
  */
@@ -263,8 +431,8 @@ export interface RylTOMLConfig {
    */
   files?: FilesTable | null;
   /**
-   * @deprecated
    * Deprecated: use `lint.fixable` and `lint.unfixable`.
+   * @deprecated
    */
   fix?: FixTable | null;
   /**
@@ -272,13 +440,13 @@ export interface RylTOMLConfig {
    */
   format?: FormatTable | null;
   /**
-   * @deprecated
    * Deprecated: use `exclude`.
+   * @deprecated
    */
   ignore?: StringOrVec | null;
   /**
-   * @deprecated
    * Deprecated: use `exclude-from-file`.
+   * @deprecated
    */
   'ignore-from-file'?: StringOrVec | null;
   /**
@@ -306,20 +474,23 @@ export interface RylTOMLConfig {
    */
   output?: OutputTable | null;
   /**
-   * @deprecated
    * Deprecated: use `lint.per-file-ignores`.
+   * @deprecated
    */
-  'per-file-ignores'?: {
+  'per-file-ignores'?: /**
+   * @deprecated
+   */
+  {
     [k: string]: RuleSelector[] | undefined;
   } | null;
   /**
-   * @deprecated
    * Deprecated: use `lint.per-line-ignores`.
+   * @deprecated
    */
   'per-line-ignores'?: PerLineIgnore[] | null;
   /**
-   * @deprecated
    * Deprecated: use `lint.rules`.
+   * @deprecated
    */
   rules?: RulesTable | null;
   /**
@@ -358,102 +529,13 @@ export interface FixTable {
   fixable?: FixableRuleSelector[] | null;
   unfixable?: FixRuleName[] | null;
 }
-/**
- * The `[format]` table: `ryl format`'s targets.
- */
-export interface FormatTable {
-  /**
-   * Whether to pad the inside of a non-empty flow mapping's braces with one space.
-   */
-  'brace-spacing'?: boolean;
-  /**
-   * Exact number of spaces between content and an inline comment.
-   */
-  'comment-spacing'?: number;
-  /**
-   * Whether to add a missing space after a comment's `#`.
-   */
-  'comment-starting-space'?: 'add' | 'preserve';
-  /**
-   * Whether a block mapping in a block sequence starts on the line after its `-`.
-   */
-  'dash-on-own-line'?: boolean;
-  /**
-   * Whether to add a missing `...` document end marker.
-   */
-  'document-end'?: 'add' | 'preserve';
-  /**
-   * Whether to add, preserve or remove an optional first `---` marker.
-   */
-  'document-start'?: 'add' | 'preserve' | 'remove';
-  /**
-   * Whether to split plain, quoted and `>` scalar lines longer than `line-length` at spaces.
-   */
-  'fold-long-lines'?: boolean | null;
-  /**
-   * Whether a block sequence under a mapping key is indented past the key.
-   */
-  'indent-sequences'?: boolean;
-  /**
-   * Whether to keep optional quotes while selecting their quote style.
-   */
-  'keep-quotes'?: boolean;
-  /**
-   * Line ending; `native` is the platform's, `auto` the one most of the file uses.
-   */
-  'line-ending'?: 'lf' | 'cr-lf' | 'native' | 'auto';
-  /**
-   * Line breaks inside flow mappings; `preserve` leaves each as written.
-   */
-  'mapping-expand'?: 'preserve' | 'auto' | 'always' | 'never';
-  /**
-   * Collection style for mappings; `preserve` leaves each as written.
-   */
-  'mapping-style'?: 'preserve' | 'block' | 'flow';
-  /**
-   * Most consecutive blank lines kept between content lines.
-   */
-  'max-blank-lines'?: number;
-  /**
-   * Opt in to unstable style changes before a minor release promotes them to stable.
-   */
-  preview?: boolean;
-  /**
-   * Order of a node's anchor and tag; `preserve` leaves each as written.
-   */
-  'property-order'?: 'preserve' | 'anchor-first' | 'tag-first';
-  /**
-   * First-match scalar wrapping preferences; active only with `prose-wrap = "always"`.
-   */
-  prose?: ProseEntry[];
-  /**
-   * Whether to preserve, wrap or join physical prose lines.
-   */
-  'prose-wrap'?: ProseWrap | null;
-  /**
-   * Preferred quote for strings that need quoting; `preserve` leaves quoting alone.
-   */
-  'quote-style'?: 'single' | 'double' | 'preserve';
-  /**
-   * Line breaks inside flow sequences; `preserve` leaves each as written.
-   */
-  'sequence-expand'?: 'preserve' | 'auto' | 'always' | 'never';
-  /**
-   * Collection style for sequences; `preserve` leaves each as written.
-   */
-  'sequence-style'?: 'preserve' | 'block' | 'flow';
-}
 export interface ProseEntry {
   /**
    * Literal tokens before which an existing single space may become a line break.
-   *
-   * @minItems 1
    */
   'break-before': [string, ...string[]];
   /**
    * File globs relative to the config directory; `!` excludes.
-   *
-   * @minItems 1
    */
   files: [string, ...string[]];
   /**
@@ -462,6 +544,8 @@ export interface ProseEntry {
   path: string;
   /**
    * Regex matches in decoded scalar content are opaque to wrapping.
+   *
+   * @default []
    */
   'protected-patterns'?: string[];
 }

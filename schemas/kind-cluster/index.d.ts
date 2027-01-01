@@ -53,6 +53,8 @@ export interface KindClusterConfiguration {
 export interface Node {
   /**
    * Node role in the kind cluster.
+   *
+   * @default "control-plane"
    */
   role?: 'control-plane' | 'worker';
   /**

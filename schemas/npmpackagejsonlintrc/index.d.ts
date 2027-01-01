@@ -1,5 +1,16 @@
 /* eslint-disable */
 
+export type Rule =
+  /**
+   * npm-package-json-lint rule
+   *
+   * "off" - turns the rule off
+   * "warning" - turns the rule on as a warning, which doesn't affect the exit code
+   * "error" - turns the rule on as an error, which when triggered generates an exit code of 2
+   *
+   */
+  ('off' | 'warning' | 'error') | unknown[];
+
 export interface JSONSchemaForNpmPackageJsonLintConfigurationFiles {
   /**
    * Use the extends property to inherit rules from a shared configuration file/module.
@@ -15,368 +26,368 @@ export interface RequiredNode {
   /**
    * Require author property.
    */
-  'require-author'?: ('off' | 'warning' | 'error') | unknown[];
+  'require-author'?: Rule;
   /**
    * Require bin property.
    */
-  'require-bin'?: ('off' | 'warning' | 'error') | unknown[];
+  'require-bin'?: Rule;
   /**
    * Require bugs property.
    */
-  'require-bugs'?: ('off' | 'warning' | 'error') | unknown[];
+  'require-bugs'?: Rule;
   /**
    * Require bundledDependencies property.
    */
-  'require-bundledDependencies'?: ('off' | 'warning' | 'error') | unknown[];
+  'require-bundledDependencies'?: Rule;
   /**
    * Require config property.
    */
-  'require-config'?: ('off' | 'warning' | 'error') | unknown[];
+  'require-config'?: Rule;
   /**
    * Require contributors property.
    */
-  'require-contributors'?: ('off' | 'warning' | 'error') | unknown[];
+  'require-contributors'?: Rule;
   /**
    * Require cpu property.
    */
-  'require-cpu'?: ('off' | 'warning' | 'error') | unknown[];
+  'require-cpu'?: Rule;
   /**
    * Require dependencies property.
    */
-  'require-dependencies'?: ('off' | 'warning' | 'error') | unknown[];
+  'require-dependencies'?: Rule;
   /**
    * Require description property.
    */
-  'require-description'?: ('off' | 'warning' | 'error') | unknown[];
+  'require-description'?: Rule;
   /**
    * Require devDependencies property.
    */
-  'require-devDependencies'?: ('off' | 'warning' | 'error') | unknown[];
+  'require-devDependencies'?: Rule;
   /**
    * Require directories property.
    */
-  'require-directories'?: ('off' | 'warning' | 'error') | unknown[];
+  'require-directories'?: Rule;
   /**
    * Require engines property.
    */
-  'require-engines'?: ('off' | 'warning' | 'error') | unknown[];
+  'require-engines'?: Rule;
   /**
    * Require files property.
    */
-  'require-files'?: ('off' | 'warning' | 'error') | unknown[];
+  'require-files'?: Rule;
   /**
    * Require homepage property.
    */
-  'require-homepage'?: ('off' | 'warning' | 'error') | unknown[];
+  'require-homepage'?: Rule;
   /**
    * Require keywords property.
    */
-  'require-keywords'?: ('off' | 'warning' | 'error') | unknown[];
+  'require-keywords'?: Rule;
   /**
    * Require license property.
    */
-  'require-license'?: ('off' | 'warning' | 'error') | unknown[];
+  'require-license'?: Rule;
   /**
    * Require main property.
    */
-  'require-main'?: ('off' | 'warning' | 'error') | unknown[];
+  'require-main'?: Rule;
   /**
    * Require man property.
    */
-  'require-man'?: ('off' | 'warning' | 'error') | unknown[];
+  'require-man'?: Rule;
   /**
    * Require module property.
    */
-  'require-module'?: ('off' | 'warning' | 'error') | unknown[];
+  'require-module'?: Rule;
   /**
    * Require name property.
    */
-  'require-name'?: ('off' | 'warning' | 'error') | unknown[];
+  'require-name'?: Rule;
   /**
    * Require optionalDependencies property.
    */
-  'require-optionalDependencies'?: ('off' | 'warning' | 'error') | unknown[];
+  'require-optionalDependencies'?: Rule;
   /**
    * Require os property.
    */
-  'require-os'?: ('off' | 'warning' | 'error') | unknown[];
+  'require-os'?: Rule;
   /**
    * Require peerDependencies property.
    */
-  'require-peerDependencies'?: ('off' | 'warning' | 'error') | unknown[];
+  'require-peerDependencies'?: Rule;
   /**
    * Require preferGlobal property.
    */
-  'require-preferGlobal'?: ('off' | 'warning' | 'error') | unknown[];
+  'require-preferGlobal'?: Rule;
   /**
    * Require private property.
    */
-  'require-private'?: ('off' | 'warning' | 'error') | unknown[];
+  'require-private'?: Rule;
   /**
    * Require publishConfig property.
    */
-  'require-publishConfig'?: ('off' | 'warning' | 'error') | unknown[];
+  'require-publishConfig'?: Rule;
   /**
    * Require repository property.
    */
-  'require-repository'?: ('off' | 'warning' | 'error') | unknown[];
+  'require-repository'?: Rule;
   /**
    * Require scripts property.
    */
-  'require-scripts'?: ('off' | 'warning' | 'error') | unknown[];
+  'require-scripts'?: Rule;
   /**
    * Require version property.
    */
-  'require-version'?: ('off' | 'warning' | 'error') | unknown[];
+  'require-version'?: Rule;
   [k: string]: unknown | undefined;
 }
 export interface DataType {
   /**
    * Ensure the proper data type is used for bin.
    */
-  'bin-type'?: ('off' | 'warning' | 'error') | unknown[];
+  'bin-type'?: Rule;
   /**
    * Ensure the proper data type is used for bundledDependencies.
    */
-  'bundledDependencies-type'?: ('off' | 'warning' | 'error') | unknown[];
+  'bundledDependencies-type'?: Rule;
   /**
    * Ensure the proper data type is used for config.
    */
-  'config-type'?: ('off' | 'warning' | 'error') | unknown[];
+  'config-type'?: Rule;
   /**
    * Ensure the proper data type is used for cpu.
    */
-  'cpu-type'?: ('off' | 'warning' | 'error') | unknown[];
+  'cpu-type'?: Rule;
   /**
    * Ensure the proper data type is used for dependencies.
    */
-  'dependencies-type'?: ('off' | 'warning' | 'error') | unknown[];
+  'dependencies-type'?: Rule;
   /**
    * Ensure the proper data type is used for description.
    */
-  'description-type'?: ('off' | 'warning' | 'error') | unknown[];
+  'description-type'?: Rule;
   /**
    * Ensure the proper data type is used for devDependencies.
    */
-  'devDependencies-type'?: ('off' | 'warning' | 'error') | unknown[];
+  'devDependencies-type'?: Rule;
   /**
    * Ensure the proper data type is used for directories.
    */
-  'directories-type'?: ('off' | 'warning' | 'error') | unknown[];
+  'directories-type'?: Rule;
   /**
    * Ensure the proper data type is used for engines.
    */
-  'engines-type'?: ('off' | 'warning' | 'error') | unknown[];
+  'engines-type'?: Rule;
   /**
    * Ensure the proper data type is used for files.
    */
-  'files-type'?: ('off' | 'warning' | 'error') | unknown[];
+  'files-type'?: Rule;
   /**
    * Ensure the proper data type is used for homepage.
    */
-  'homepage-type'?: ('off' | 'warning' | 'error') | unknown[];
+  'homepage-type'?: Rule;
   /**
    * Ensure the proper data type is used for keywords.
    */
-  'keywords-type'?: ('off' | 'warning' | 'error') | unknown[];
+  'keywords-type'?: Rule;
   /**
    * Ensure the proper data type is used for license.
    */
-  'license-type'?: ('off' | 'warning' | 'error') | unknown[];
+  'license-type'?: Rule;
   /**
    * Ensure the proper data type is used for main.
    */
-  'main-type'?: ('off' | 'warning' | 'error') | unknown[];
+  'main-type'?: Rule;
   /**
    * Ensure the proper data type is used for man.
    */
-  'man-type'?: ('off' | 'warning' | 'error') | unknown[];
+  'man-type'?: Rule;
   /**
    * Ensure the proper data type is used for name.
    */
-  'name-type'?: ('off' | 'warning' | 'error') | unknown[];
+  'name-type'?: Rule;
   /**
    * Ensure the proper data type is used for optionalDependencies.
    */
-  'optionalDependencies-type'?: ('off' | 'warning' | 'error') | unknown[];
+  'optionalDependencies-type'?: Rule;
   /**
    * Ensure the proper data type is used for os.
    */
-  'os-type'?: ('off' | 'warning' | 'error') | unknown[];
+  'os-type'?: Rule;
   /**
    * Ensure the proper data type is used for peerDependencies.
    */
-  'peerDependencies-type'?: ('off' | 'warning' | 'error') | unknown[];
+  'peerDependencies-type'?: Rule;
   /**
    * Ensure the proper data type is used for preferGlobal.
    */
-  'preferGlobal-type'?: ('off' | 'warning' | 'error') | unknown[];
+  'preferGlobal-type'?: Rule;
   /**
    * Ensure the proper data type is used for private.
    */
-  'private-type'?: ('off' | 'warning' | 'error') | unknown[];
+  'private-type'?: Rule;
   /**
    * Ensure the proper data type is used for repository.
    */
-  'repository-type'?: ('off' | 'warning' | 'error') | unknown[];
+  'repository-type'?: Rule;
   /**
    * Ensure the proper data type is used for scripts.
    */
-  'scripts-type'?: ('off' | 'warning' | 'error') | unknown[];
+  'scripts-type'?: Rule;
   /**
    * Ensure the proper data type is used for version.
    */
-  'version-type'?: ('off' | 'warning' | 'error') | unknown[];
+  'version-type'?: Rule;
   [k: string]: unknown | undefined;
 }
 export interface ValidValues {
   /**
    * Requires author to equal one of the supplied values.
    */
-  'valid-values-author'?: ('off' | 'warning' | 'error') | unknown[];
+  'valid-values-author'?: Rule;
   /**
    * Requires engines to equal one of the supplied values.
    */
-  'valid-values-engines'?: ('off' | 'warning' | 'error') | unknown[];
+  'valid-values-engines'?: Rule;
   /**
    * Requires license to equal one of the supplied values.
    */
-  'valid-values-license'?: ('off' | 'warning' | 'error') | unknown[];
+  'valid-values-license'?: Rule;
   /**
    * Requires the scope used for the name to equal one of the supplied values.
    */
-  'valid-values-name-scope'?: ('off' | 'warning' | 'error') | unknown[];
+  'valid-values-name-scope'?: Rule;
   /**
    * Requires private to equal one of the supplied values.
    */
-  'valid-values-private'?: ('off' | 'warning' | 'error') | unknown[];
+  'valid-values-private'?: Rule;
   /**
    * Requires publishConfig to equal one of the supplied values.
    */
-  'valid-values-publishConfig'?: ('off' | 'warning' | 'error') | unknown[];
+  'valid-values-publishConfig'?: Rule;
   [k: string]: unknown | undefined;
 }
 export interface Dependencies {
   /**
    * Restrict dependencies from specifying an absolute version.
    */
-  'no-absolute-version-dependencies'?: ('off' | 'warning' | 'error') | unknown[];
+  'no-absolute-version-dependencies'?: Rule;
   /**
    * Restrict dependencies from using caret version syntax.
    */
-  'no-caret-version-dependencies'?: ('off' | 'warning' | 'error') | unknown[];
+  'no-caret-version-dependencies'?: Rule;
   /**
    * Restrict a list of dependencies.
    */
-  'no-restricted-dependencies'?: ('off' | 'warning' | 'error') | unknown[];
+  'no-restricted-dependencies'?: Rule;
   /**
    * Restrict listed dependencies from using pre-release versions.
    */
-  'no-restricted-pre-release-dependencies'?: ('off' | 'warning' | 'error') | unknown[];
+  'no-restricted-pre-release-dependencies'?: Rule;
   /**
    * Restrict dependencies from using tilde version syntax.
    */
-  'no-tilde-version-dependencies'?: ('off' | 'warning' | 'error') | unknown[];
+  'no-tilde-version-dependencies'?: Rule;
   /**
    * Restrict dependencies from specifying version 0.x.x modules.
    */
-  'prefer-no-version-zero-dependencies'?: ('off' | 'warning' | 'error') | unknown[];
+  'prefer-no-version-zero-dependencies'?: Rule;
   /**
    * Require all dependencies to use absolute versions.
    */
-  'prefer-absolute-version-dependencies'?: ('off' | 'warning' | 'error') | unknown[];
+  'prefer-absolute-version-dependencies'?: Rule;
   /**
    * Require all dependencies to use caret version syntax.
    */
-  'prefer-caret-version-dependencies'?: ('off' | 'warning' | 'error') | unknown[];
+  'prefer-caret-version-dependencies'?: Rule;
   /**
    * Require all dependencies to use tilde version syntax.
    */
-  'prefer-tilde-version-dependencies'?: ('off' | 'warning' | 'error') | unknown[];
+  'prefer-tilde-version-dependencies'?: Rule;
   /**
    * Require dependencies to be listed in alphabetical order.
    */
-  'prefer-alphabetical-dependencies'?: ('off' | 'warning' | 'error') | unknown[];
+  'prefer-alphabetical-dependencies'?: Rule;
   /**
    * Restrict devDependencies from specifying an absolute version.
    */
-  'no-absolute-version-devDependencies'?: ('off' | 'warning' | 'error') | unknown[];
+  'no-absolute-version-devDependencies'?: Rule;
   /**
    * Restrict devDependencies from using caret version syntax.
    */
-  'no-caret-version-devDependencies'?: ('off' | 'warning' | 'error') | unknown[];
+  'no-caret-version-devDependencies'?: Rule;
   /**
    * Restrict a list of devDependencies.
    */
-  'no-restricted-devDependencies'?: ('off' | 'warning' | 'error') | unknown[];
+  'no-restricted-devDependencies'?: Rule;
   /**
    * Restrict listed devDependencies from using pre-release versions.
    */
-  'no-restricted-pre-release-devDependencies'?: ('off' | 'warning' | 'error') | unknown[];
+  'no-restricted-pre-release-devDependencies'?: Rule;
   /**
    * Restrict devDependencies from using tilde version syntax.
    */
-  'no-tilde-version-devDependencies'?: ('off' | 'warning' | 'error') | unknown[];
+  'no-tilde-version-devDependencies'?: Rule;
   /**
    * Restrict devDependencies from specifying version 0.x.x modules.
    */
-  'prefer-no-version-zero-devDependencies'?: ('off' | 'warning' | 'error') | unknown[];
+  'prefer-no-version-zero-devDependencies'?: Rule;
   /**
    * Require all devDependencies to use absolute versions.
    */
-  'prefer-absolute-version-devDependencies'?: ('off' | 'warning' | 'error') | unknown[];
+  'prefer-absolute-version-devDependencies'?: Rule;
   /**
    * Require all devDependencies to use caret version syntax.
    */
-  'prefer-caret-version-devDependencies'?: ('off' | 'warning' | 'error') | unknown[];
+  'prefer-caret-version-devDependencies'?: Rule;
   /**
    * Require all devDependencies to use tilde version syntax.
    */
-  'prefer-tilde-version-devDependencies'?: ('off' | 'warning' | 'error') | unknown[];
+  'prefer-tilde-version-devDependencies'?: Rule;
   /**
    * Require devDependencies to be listed in alphabetical order.
    */
-  'prefer-alphabetical-devDependencies'?: ('off' | 'warning' | 'error') | unknown[];
+  'prefer-alphabetical-devDependencies'?: Rule;
   /**
    * Require bundledDependencies to be listed in alphabetical order.
    */
-  'prefer-alphabetical-bundledDependencies'?: ('off' | 'warning' | 'error') | unknown[];
+  'prefer-alphabetical-bundledDependencies'?: Rule;
   /**
    * Require optionalDependencies to be listed in alphabetical order.
    */
-  'prefer-alphabetical-optionalDependencies'?: ('off' | 'warning' | 'error') | unknown[];
+  'prefer-alphabetical-optionalDependencies'?: Rule;
   /**
    * Require peerDependencies to be listed in alphabetical order.
    */
-  'prefer-alphabetical-peerDependencies'?: ('off' | 'warning' | 'error') | unknown[];
+  'prefer-alphabetical-peerDependencies'?: Rule;
   [k: string]: unknown | undefined;
 }
 export interface Format {
   /**
    * Require description formatting rules, such as: requiring the first letter be capitalized and/or ending with a period.
    */
-  'description-format'?: ('off' | 'warning' | 'error') | unknown[];
+  'description-format'?: Rule;
   /**
    * Require name to be lowercase.
    */
-  'name-format'?: ('off' | 'warning' | 'error') | unknown[];
+  'name-format'?: Rule;
   /**
    * Require version to follow semver.
    */
-  'version-format'?: ('off' | 'warning' | 'error') | unknown[];
+  'version-format'?: Rule;
   [k: string]: unknown | undefined;
 }
 export interface PackageJsonProperties {
   /**
    * Require all package.json properties to be in a specified order.
    */
-  'prefer-property-order'?: ('off' | 'warning' | 'error') | unknown[];
+  'prefer-property-order'?: Rule;
   [k: string]: unknown | undefined;
 }
 export interface Deprecated {
   /**
    * Ensure engineStrict is not present in package.json file.
    */
-  'prefer-no-engineStrict'?: ('off' | 'warning' | 'error') | unknown[];
+  'prefer-no-engineStrict'?: Rule;
   [k: string]: unknown | undefined;
 }

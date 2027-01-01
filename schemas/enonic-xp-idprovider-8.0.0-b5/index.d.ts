@@ -37,8 +37,8 @@ export type CustomSelectorDef = {
   attributes?: GenericValueDef;
   type: 'CustomSelector';
   /**
-   * @deprecated
    * Deprecated. Use 'extension' instead.
+   * @deprecated
    */
   service?: string;
   extension?: string;
@@ -47,10 +47,14 @@ export type CustomSelectorDef = {
   };
   galleryMode?: boolean;
   default?: string;
-} & CustomSelectorDef1;
-export type CustomSelectorDef1 = {
-  [k: string]: unknown | undefined;
-};
+} & (
+  | {
+      extension?: never;
+    }
+  | {
+      service?: never;
+    }
+);
 export type FieldSetDef = FormItemDef & {
   label: LocalizedTextDef;
   items?: FormItemsDef[];
@@ -81,7 +85,7 @@ export type FormDef = FormItemsDef[];
  * YAML descriptor for Enonic XP ID Providers.
  * https://developer.enonic.com/docs/code/stable/http/id-providers
  */
-export interface HttpsJsonSchemastoreOrgEnonicXpIdprovider800B5Json {
+export interface EnonicXpIdprovider800B5 {
   kind: 'IdProvider';
   mode?: 'LOCAL' | 'EXTERNAL' | 'MIXED';
   form?: FormDef;
@@ -104,11 +108,7 @@ export interface OccurrencesDef {
   max: number;
 }
 export interface GenericValueDef {
-  [k: string]:
-    | {
-        [k: string]: unknown | undefined;
-      }
-    | undefined;
+  [k: string]: unknown | undefined;
 }
 export interface TextAreaDef {
   name: string;

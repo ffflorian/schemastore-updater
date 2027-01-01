@@ -8,10 +8,10 @@ export interface ConfigurationForTheEdgeHubModule {
     schemaVersion: string;
     routes: {
       /**
-       * This interface was referenced by `undefined`'s JSON-Schema definition
+       * This interface was referenced by `ConfigurationForTheEdgeHubModule`'s JSON-Schema definition
        * via the `patternProperty` "^.+$".
        */
-      [k: string]: string;
+      [k: string]: string | undefined;
     };
     storeAndForwardConfiguration?: {
       timeToLiveSecs: number;

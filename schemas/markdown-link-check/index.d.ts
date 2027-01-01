@@ -1,6 +1,6 @@
 /* eslint-disable */
 
-export interface HttpsJsonSchemastoreOrgMarkdownLinkCheckJson {
+export interface MarkdownLinkCheck {
   $schema?: string;
   ignorePatterns?: {
     pattern: string;
@@ -14,7 +14,10 @@ export interface HttpsJsonSchemastoreOrgMarkdownLinkCheckJson {
     global?: boolean;
   }[];
   httpHeaders?: {
-    urls?: string[];
+    /**
+     * Apply these headers to links that start with one of the listed URLs.
+     */
+    urls: string[];
     headers?: {
       [k: string]: string | undefined;
     };

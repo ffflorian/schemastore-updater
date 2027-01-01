@@ -5,6 +5,11 @@
  */
 export type LoggerLevel = 'all' | 'trace' | 'debug' | 'info' | 'warn' | 'error' | 'fatal' | 'off';
 /**
+ * Sets the collect period that MetricsHub uses to collects metrics from the monitored resources (Default: 2m).
+ */
+export type CollectPeriod = Duration;
+export type Duration = number | string;
+/**
  * Sets the cycle that MetricsHub uses to perform discoveries and detect new components in your monitored environment. By default, MetricsHub runs a discovery after 30 collects.
  */
 export type DiscoveryCycle = number;
@@ -21,13 +26,15 @@ export type Sequential = boolean;
  */
 export type ResolveHostnameToFqdn = boolean;
 /**
+ * Sets how long until the job times out (Default: 5m).
+ */
+export type JobTimeout = Duration;
+/**
  * The hostname to which the query is sent.
  */
 export type Hostname = unknown[] | string;
 /**
  * An array of retry intervals (in milliseconds) between request retries.
- *
- * @minItems 1
  *
  * Items: A retry interval in milliseconds. Must be a non-negative integer.
  */
@@ -36,6 +43,7 @@ export type RetryIntervals = [number, ...number[]];
  * Forces a specific namespace for connectors that perform namespace auto-detection (Advanced).
  */
 export type Namespace = string;
+export type TransportProtocols = 'http' | 'https';
 export type Computes = (
   | {
       type?: 'add' | 'divide' | 'multiply' | 'subtract';
@@ -238,6 +246,9 @@ export type Computes = (
       column?: number;
       translationTable?:
         | string
+        /**
+         * Inline Translation Table
+         */
         | {
             /**
              * Translation key-value pairs
@@ -322,26 +333,27 @@ export type StateSetCompression = 'none' | 'suppressZeros';
 /**
  * Monitor inclusion or exclusion in data collection. This parameter accepts '+<monitor_name>' for inclusion and '!<monitor_name>' for exclusion.
  *
- * @minItems 1
- *
  * Items: Each value can optionally start with '+' or '!' followed by a valid monitor type.
  */
 export type MonitorFilters = [string, ...string[]];
 
-export interface HttpsJsonSchemastoreOrgMetricshubJson {
+export interface Metricshub {
   /**
    * Job Pool Size
    */
   jobPoolSize?: number;
+  /**
+   * @default "error"
+   */
   loggerLevel?: LoggerLevel;
   /**
    * Output directory
    */
   outputDirectory?: string;
   /**
-   * Sets the collect period that MetricsHub uses to collects metrics from the monitored resources (Default: 2m).
+   * @default "2m"
    */
-  collectPeriod?: number | string;
+  collectPeriod?: CollectPeriod;
   discoveryCycle?: DiscoveryCycle;
   /**
    * Alerting System Configuration
@@ -359,11 +371,14 @@ export interface HttpsJsonSchemastoreOrgMetricshubJson {
   };
   enableSelfMonitoring?: EnableSelfMonitoring;
   sequential?: Sequential;
+  /**
+   * @default false
+   */
   resolveHostnameToFqdn?: ResolveHostnameToFqdn;
   /**
-   * Sets how long until the job times out (Default: 5m).
+   * @default "5m"
    */
-  jobTimeout?: number | string;
+  jobTimeout?: JobTimeout;
   /**
    * Customizes the OpenTelemetry Collector sub-process.
    */
@@ -380,6 +395,8 @@ export interface HttpsJsonSchemastoreOrgMetricshubJson {
     };
     /**
      * Configures where to print the OpenTelemetry Collector's output (Default: log).
+     *
+     * @default "log"
      */
     output?: 'log' | 'console' | 'silent';
     /**
@@ -388,6 +405,8 @@ export interface HttpsJsonSchemastoreOrgMetricshubJson {
     workingDir?: string;
     /**
      * Disables the OpenTelemetry Collector (Default: false).
+     *
+     * @default false
      */
     disabled?: boolean;
     [k: string]: unknown | undefined;
@@ -398,10 +417,14 @@ export interface HttpsJsonSchemastoreOrgMetricshubJson {
   otel?: {
     /**
      * The OTLP metrics endpoint URL. Must be an http or https URL, depending on whether TLS is used. For gRPC, the URL is http://localhost:4317 and for HTTP/Protobuf it's http://localhost:4318/v1/metrics
+     *
+     * @default "http://localhost:4317"
      */
     'otel.exporter.otlp.metrics.endpoint'?: string;
     /**
      * Property used to configure the transport protocol to use on OTLP metric requests
+     *
+     * @default "grpc"
      */
     'otel.exporter.otlp.metrics.protocol'?: 'grpc' | 'http/protobuf' | 'noop';
     /**
@@ -414,14 +437,20 @@ export interface HttpsJsonSchemastoreOrgMetricshubJson {
     'otel.exporter.otlp.metrics.headers'?: string;
     /**
      * Timeout for OTLP metric requests (in seconds).
+     *
+     * @default "10"
      */
     'otel.exporter.otlp.metrics.timeout'?: string;
     /**
      * Exporter pool size. Determines how many metric export operations can run in parallel.
+     *
+     * @default 20
      */
     'otel.exporter.otlp.metrics.pool.size'?: number;
     /**
      * When enabled, all resource attributes will be added as attributes on each exported metric.
+     *
+     * @default false
      */
     'otel.exporter.otlp.metrics.append_resource_attributes'?: boolean;
     /**
@@ -431,94 +460,140 @@ export interface HttpsJsonSchemastoreOrgMetricshubJson {
   };
   /**
    * Web configuration loaded by default. Represents key-value pairs used for web-related settings.
+   *
+   * @default {}
    */
   web?: {
     /**
      * Server port number.
+     *
+     * @default "31888"
      */
     'server.port'?: string;
     /**
      * Spring application banner mode (supported values: console, log, off).
+     *
+     * @default "off"
      */
     'spring.main.banner-mode'?: string;
     /**
      * Enable or disable the MCP server.
+     *
+     * @default true
      */
     'spring.ai.mcp.server.enabled'?: boolean;
     /**
      * Enable communication over STDIO.
+     *
+     * @default false
      */
     'spring.ai.mcp.server.stdio'?: boolean;
     /**
      * MCP server name.
+     *
+     * @default "metricshub-mcp-server"
      */
     'spring.ai.mcp.server.name'?: string;
     /**
      * Notify on resource changes.
+     *
+     * @default true
      */
     'spring.ai.mcp.server.resource-change-notification'?: boolean;
     /**
      * Notify on tool changes.
+     *
+     * @default true
      */
     'spring.ai.mcp.server.tool-change-notification'?: boolean;
     /**
      * Notify on prompt changes.
+     *
+     * @default true
      */
     'spring.ai.mcp.server.prompt-change-notification'?: boolean;
     /**
      * SSE endpoint for server events.
+     *
+     * @default "/sse"
      */
     'spring.ai.mcp.server.sse-endpoint'?: string;
     /**
      * SSE endpoint for messages.
+     *
+     * @default "/mcp/message"
      */
     'spring.ai.mcp.server.sse-message-endpoint'?: string;
     /**
      * MCP server type (sync or async).
+     *
+     * @default "sync"
      */
     'spring.ai.mcp.server.type'?: string;
     /**
      * Enable completion capability.
+     *
+     * @default true
      */
     'spring.ai.mcp.server.capabilities.completion'?: boolean;
     /**
      * Enable prompt capability.
+     *
+     * @default true
      */
     'spring.ai.mcp.server.capabilities.prompt'?: boolean;
     /**
      * Enable resource capability.
+     *
+     * @default true
      */
     'spring.ai.mcp.server.capabilities.resource'?: boolean;
     /**
      * Enable tool capability.
+     *
+     * @default true
      */
     'spring.ai.mcp.server.capabilities.tool'?: boolean;
     /**
      * Request timeout duration.
+     *
+     * @default "5m"
      */
-    'spring.ai.mcp.server.request-timeout'?: number | string;
+    'spring.ai.mcp.server.request-timeout'?: Duration;
     /**
      * JSON Web Token short expire value (jwt).
+     *
+     * @default 3600
      */
     'jwt.short_expire'?: number;
     /**
      * JSON Web Token long expire value (refresh).
+     *
+     * @default 86400
      */
     'jwt.long_expire'?: number;
     /**
      * Secret key used for signing JWT tokens.
+     *
+     * @default ""
      */
     'jwt.secret'?: string;
     /**
      * Enable/disable TLS for the embedded web server; false uses HTTP (Default: true).
+     *
+     * @default true
      */
     'tls.enabled'?: boolean;
     /**
      * Keystore path (supports classpath:); uses bundled keystore by default (Default: classpath:m8b-keystore.p12).
+     *
+     * @default "classpath:m8b-keystore.p12"
      */
     'tls.keystore.path'?: string;
     /**
      * Keystore password (also used as key password) (Default: NOPWD).
+     *
+     * @default "NOPWD"
      */
     'tls.keystore.password'?: string;
     /**
@@ -531,14 +606,20 @@ export interface HttpsJsonSchemastoreOrgMetricshubJson {
     'tls.keystore.key-alias'?: string;
     /**
      * Maximum tool output bytes (Default: 10485760).
+     *
+     * @default 10485760
      */
     'ai.openai.tool-output.max-tool-output-bytes'?: number;
     /**
      * Safety delta bytes (Default: 2097152).
+     *
+     * @default 2097152
      */
     'ai.openai.tool-output.safety-delta-bytes'?: number;
     /**
      * Base temporary directory (Default: ${java.io.tmpdir}/metricshub/ai).
+     *
+     * @default "${java.io.tmpdir}/metricshub/ai"
      */
     'ai.openai.tool-output.base-temp-dir'?: string;
     /**
@@ -547,18 +628,26 @@ export interface HttpsJsonSchemastoreOrgMetricshubJson {
     'ai.openai.api-key'?: string;
     /**
      * OpenAI model name (Default: gpt-5.2).
+     *
+     * @default "gpt-5.2"
      */
     'ai.openai.model'?: string;
     /**
      * Enable OpenAI reasoning (Default: true).
+     *
+     * @default true
      */
     'ai.openai.reasoning.enabled'?: boolean;
     /**
      * Reasoning effort (Default: MEDIUM).
+     *
+     * @default "MEDIUM"
      */
     'ai.openai.reasoning.effort'?: 'HIGH' | 'LOW' | 'MINIMAL' | 'NONE' | 'XHIGH' | 'MEDIUM';
     /**
      * Reasoning summary (Default: AUTO).
+     *
+     * @default "AUTO"
      */
     'ai.openai.reasoning.summary'?: 'CONCISE' | 'DETAILED' | 'AUTO';
     /**
@@ -567,6 +656,7 @@ export interface HttpsJsonSchemastoreOrgMetricshubJson {
     [k: string]:
       | string
       | boolean
+      | Duration
       | number
       | 'HIGH'
       | 'LOW'
@@ -607,15 +697,18 @@ export interface HttpsJsonSchemastoreOrgMetricshubJson {
      */
     [k: string]:
       | {
+          /**
+           * @default "error"
+           */
           loggerLevel?: LoggerLevel;
           /**
            * Output directory
            */
           outputDirectory?: string;
           /**
-           * Sets the collect period that MetricsHub uses to collects metrics from the monitored resources (Default: 2m).
+           * @default "2m"
            */
-          collectPeriod?: number | string;
+          collectPeriod?: CollectPeriod;
           discoveryCycle?: DiscoveryCycle;
           /**
            * Alerting System Configuration
@@ -633,11 +726,14 @@ export interface HttpsJsonSchemastoreOrgMetricshubJson {
           };
           enableSelfMonitoring?: EnableSelfMonitoring;
           sequential?: Sequential;
+          /**
+           * @default false
+           */
           resolveHostnameToFqdn?: ResolveHostnameToFqdn;
           /**
-           * Sets how long until the job times out (Default: 5m).
+           * @default "5m"
            */
-          jobTimeout?: number | string;
+          jobTimeout?: JobTimeout;
           /**
            * Resource group attributes
            */
@@ -657,6 +753,9 @@ export interface HttpsJsonSchemastoreOrgMetricshubJson {
             [k: string]: string | number | undefined;
           };
           resources?: Resources;
+          /**
+           * @default "suppressZeros"
+           */
           stateSetCompression?: StateSetCompression;
           monitorFilters?: MonitorFilters;
           [k: string]: unknown | undefined;
@@ -689,6 +788,9 @@ export interface HttpsJsonSchemastoreOrgMetricshubJson {
     key?: string;
     [k: string]: unknown | undefined;
   };
+  /**
+   * @default "suppressZeros"
+   */
   stateSetCompression?: StateSetCompression;
   /**
    * The path of the custom connectors directory, connectors will also be loaded from the default directory.
@@ -706,15 +808,18 @@ export interface Resources {
    */
   [k: string]:
     | {
+        /**
+         * @default "error"
+         */
         loggerLevel?: LoggerLevel;
         /**
          * Output directory
          */
         outputDirectory?: string;
         /**
-         * Sets the collect period that MetricsHub uses to collects metrics from the monitored resources (Default: 2m).
+         * @default "2m"
          */
-        collectPeriod?: number | string;
+        collectPeriod?: CollectPeriod;
         discoveryCycle?: DiscoveryCycle;
         /**
          * Alerting System Configuration
@@ -732,11 +837,14 @@ export interface Resources {
         };
         enableSelfMonitoring?: EnableSelfMonitoring;
         sequential?: Sequential;
+        /**
+         * @default false
+         */
         resolveHostnameToFqdn?: ResolveHostnameToFqdn;
         /**
-         * Sets how long until the job times out (Default: 5m).
+         * @default "5m"
          */
-        jobTimeout?: number | string;
+        jobTimeout?: JobTimeout;
         /**
          * Resource attributes
          */
@@ -773,8 +881,10 @@ export interface Resources {
             password?: string;
             /**
              * Sets how long until the HTTP request times out (Default: 120s).
+             *
+             * @default "120s"
              */
-            timeout?: number | string;
+            timeout?: Duration;
             /**
              * Enables HTTPS to access the host (Default: true).
              */
@@ -800,8 +910,10 @@ export interface Resources {
             password?: string;
             /**
              * Sets how long until the IPMI request times out (Default: 120s).
+             *
+             * @default "120s"
              */
-            timeout?: number | string;
+            timeout?: Duration;
             /**
              * BMC Key used to establish the connection with the host through the IPMI protocol.
              */
@@ -819,10 +931,14 @@ export interface Resources {
           osCommand?: {
             /**
              * Sets how long until the local OS Command times out (Default: 120s).
+             *
+             * @default "120s"
              */
-            timeout?: number | string;
+            timeout?: Duration;
             /**
              * Sets if sudo needs to be used for the local OS Command (Default: false).
+             *
+             * @default false
              */
             useSudo?: boolean;
             /**
@@ -831,6 +947,8 @@ export interface Resources {
             useSudoCommands?: string[];
             /**
              * Sets the sudo command to be used for the host to be monitored (Default: sudo).
+             *
+             * @default "sudo"
              */
             sudoCommand?: string;
             hostname?: Hostname;
@@ -843,8 +961,10 @@ export interface Resources {
             hostname?: Hostname;
             /**
              * Sets how long until the ping times out (Default: 5s).
+             *
+             * @default "5s"
              */
-            timeout?: number | string;
+            timeout?: Duration;
             [k: string]: unknown | undefined;
           };
           /**
@@ -853,6 +973,8 @@ export interface Resources {
           snmp?: {
             /**
              * Sets the version of the SNMP protocol (Default: v1).
+             *
+             * @default "v1"
              */
             version?: 'v1' | 'v2c';
             /**
@@ -861,10 +983,14 @@ export interface Resources {
             community?: string;
             /**
              * Sets how long until the SNMP request times out (Default: 120s).
+             *
+             * @default "120s"
              */
-            timeout?: number | string;
+            timeout?: Duration;
             /**
              * Sets the SNMP port number used to perform SNMP queries (Default: 161).
+             *
+             * @default 161
              */
             port?: number;
             hostname?: Hostname;
@@ -889,10 +1015,14 @@ export interface Resources {
             privacyPassword?: string;
             /**
              * Sets how long until the SNMPv3 request times out (Default: 120s).
+             *
+             * @default "120s"
              */
-            timeout?: number | string;
+            timeout?: Duration;
             /**
              * Sets the SNMP port number used to perform SNMP queries (Default: 161).
+             *
+             * @default 161
              */
             port?: number;
             /**
@@ -925,14 +1055,20 @@ export interface Resources {
             password?: string;
             /**
              * Sets how long until the command times out (Default: 120s).
+             *
+             * @default "120s"
              */
-            timeout?: number | string;
+            timeout?: Duration;
             /**
              * Sets the sudo command to be used.
+             *
+             * @default "sudo"
              */
             sudoCommand?: string;
             /**
              * Sets if sudo needs to be used for the SSH Command (Default: false).
+             *
+             * @default false
              */
             useSudo?: boolean;
             /**
@@ -957,16 +1093,22 @@ export interface Resources {
             password?: string;
             /**
              * Sets the HTTPS port number used to perform WBEM queries (Default: 5989 for HTTPS or 5988 for HTTP).
+             *
+             * @default 5989
              */
             port?: number;
             /**
              * Sets the protocol used to access the host (Default: https).
+             *
+             * @default "https"
              */
-            protocol?: 'http' | 'https';
+            protocol?: TransportProtocols;
             /**
              * Sets how long until the WBEM request times out (Default: 120s).
+             *
+             * @default "120s"
              */
-            timeout?: number | string;
+            timeout?: Duration;
             /**
              * Sets the username used to establish the connection with the host through the WBEM protocol.
              */
@@ -985,16 +1127,22 @@ export interface Resources {
             password?: string;
             /**
              * Sets the HTTPS port number used to perform WinRM queries (Default: 5989 for HTTPS or 5988 for HTTP).
+             *
+             * @default 5989
              */
             port?: number;
             /**
              * Sets the protocol used to access the host (Default: https).
+             *
+             * @default "https"
              */
-            protocol?: 'http' | 'https';
+            protocol?: TransportProtocols;
             /**
              * Sets how long until the WinRM request times out (Default: 120s).
+             *
+             * @default "120s"
              */
-            timeout?: number | string;
+            timeout?: Duration;
             /**
              * Sets the username used to establish the connection with the host through the WinRM protocol.
              */
@@ -1017,8 +1165,10 @@ export interface Resources {
             password?: string;
             /**
              * Sets how long until the WMI request times out (Default: 120s).
+             *
+             * @default "120s"
              */
-            timeout?: number | string;
+            timeout?: Duration;
             /**
              * Sets the username used to establish the connection with the host through the WMI protocol.
              */
@@ -1033,8 +1183,10 @@ export interface Resources {
             hostname?: Hostname;
             /**
              * How long until the SQL query times out (Default: 120s).
+             *
+             * @default "120s"
              */
-            timeout?: number | string;
+            timeout?: Duration;
             /**
              * Name used to authenticate against the database.
              */
@@ -1066,11 +1218,13 @@ export interface Resources {
            */
           jmx?: {
             /**
-             * The hostname to which the query is sent.
+             * Specifies the target host for the JMX connection.
              */
-            hostname?: unknown[] | string;
+            hostname?: Hostname;
             /**
              * Sets the JMX port number used to perform the connection (Default: 1099).
+             *
+             * @default 1099
              */
             port?: number;
             /**
@@ -1083,8 +1237,10 @@ export interface Resources {
             password?: string;
             /**
              * Specifies how long until the JMX connection attempt times out (Default: 30s).
+             *
+             * @default "30s"
              */
-            timeout?: number | string;
+            timeout?: Duration;
             [k: string]: unknown | undefined;
           };
           [k: string]: unknown | undefined;
@@ -1094,7 +1250,7 @@ export interface Resources {
          */
         additionalConnectors?: {
           /**
-           * This interface was referenced by `undefined`'s JSON-Schema definition
+           * This interface was referenced by `Resources`'s JSON-Schema definition
            * via the `patternProperty` "^[a-zA-Z0-9_.-]+$".
            */
           [k: string]:
@@ -1114,6 +1270,8 @@ export interface Resources {
                 };
                 /**
                  * Set to false for auto-detection only, defaults to true if not specified.
+                 *
+                 * @default true
                  */
                 force?: boolean;
               }
@@ -1263,6 +1421,9 @@ export interface Resources {
               }
             | undefined;
         };
+        /**
+         * @default "suppressZeros"
+         */
         stateSetCompression?: StateSetCompression;
         monitorFilters?: MonitorFilters;
         [k: string]: unknown | undefined;
@@ -1583,6 +1744,8 @@ export interface Sources {
         levels?: (string | number)[];
         /**
          * Maximum number of events to retrieve per poll (default: 50, -1 for unlimited)
+         *
+         * @default 50
          */
         maxEventsPerPoll?: number;
         [k: string]: unknown | undefined;
@@ -1596,9 +1759,14 @@ export interface Sources {
          * File path patterns to read (e.g., C:\logs\*.log, /var/log/app/*.log). Supports wildcards.
          */
         paths?: string[];
+        /**
+         * @default 5242880
+         */
         maxSizePerPoll?: number | string;
         /**
          * Processing mode: LOG for incremental reading with cursors, or FLAT for full-file read on each poll (default: LOG).
+         *
+         * @default "LOG"
          */
         mode?: 'LOG' | 'FLAT';
         [k: string]: unknown | undefined;
@@ -1611,7 +1779,9 @@ export interface Sources {
 export interface ExecuteForEachEntryOf {
   source?: string;
   concatMethod?:
-    | ('list' | 'json_array' | 'json_array_extended')
+    | 'list'
+    | 'json_array'
+    | 'json_array_extended'
     | {
         concatStart?: string;
         concatEnd?: string;
@@ -1637,7 +1807,13 @@ export interface Metrics {
          * Defines the metric type being collected. Can be a simple string type (Gauge, Counter, UpDownCounter) or an object with state set mapping.
          */
         type?:
+          /**
+           * A simple metric type. • 'Gauge' measures a value at a point in time. • 'Counter' represents a monotonically increasing value. • 'UpDownCounter' can both increase and decrease over time.
+           */
           | ('Gauge' | 'Counter' | 'UpDownCounter')
+          /**
+           * A metric type definition that allows state set mapping.
+           */
           | {
               /**
                * A list defining the possible states that this metric can represent (e.g., ['ok', 'degraded', 'failed']). Typically used when the metric indicates a binary value (0 or 1) corresponding to each defined state.

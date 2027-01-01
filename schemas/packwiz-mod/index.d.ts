@@ -4,10 +4,6 @@
  * UNDOCUMENTED. Defaults to "url" when omitted or empty. Use "metadata:curseforge" when downloading from CurseForge.
  */
 export type ModeProperty = 'url' | 'metadata:curseforge';
-/**
- * UNDOCUMENTED. Prevents packwiz from updating the mod automatically. Set when using the command `packiwz pin`.
- */
-export type ModPinning = boolean;
 
 /**
  * A metadata file which references an external file from a URL. This allows for side-only mods, optional mods and stores metadata to allow finding updates from Modrinth and CurseForge. The "mod" terminology is used a lot here, but this should work for any file.
@@ -25,10 +21,19 @@ export interface ModPwTomlPackwiz {
   option?: OptionObject;
   /**
    * The side on which this mod should be installed. A physical Minecraft side. Server applies to the dedicated server, client applies to the client (and integrated server), and both applies to every installation.
+   *
+   * @default "both"
    */
   side?: 'both' | 'client' | 'server';
   update?: UpdateObject;
-  pin?: ModPinning;
+  /**
+   * Mod pinning
+   *
+   * UNDOCUMENTED. Prevents packwiz from updating the mod automatically. Set when using the command `packiwz pin`.
+   *
+   * @default false
+   */
+  pin?: boolean;
 }
 /**
  * Information about how to download this mod.
@@ -46,6 +51,9 @@ export interface DownloadObject {
    * The URL to download the mod from. An absolute URI compliant with RFC 3986. Can be omitted if `mode` is set to "metadata:curseforge".
    */
   url?: string;
+  /**
+   * @default "url"
+   */
   mode?: ModeProperty;
 }
 /**
@@ -54,10 +62,14 @@ export interface DownloadObject {
 export interface OptionObject {
   /**
    * Whether or not the mod is optional. This can be set to false if you want to keep the description but make the mod required.
+   *
+   * @default false
    */
   optional: boolean;
   /**
    * If true, the mod will be enabled by default. If false, the mod will be disabled by default. If a pack format does not support optional mods but it does support disabling mods, the mod will be disabled if it defaults to being disabled.
+   *
+   * @default true
    */
   default?: boolean;
   /**

@@ -9,59 +9,24 @@ export type TeamIDAndAppID = string;
  */
 export type AppIDs = TeamIDAndAppID[];
 /**
- * Whether pattern matching is case-sensitive
- */
-export type CaseSensitive = boolean;
-/**
- * Whether URLs are percent-encoded
- */
-export type PercentEncoded = boolean;
-/**
  * Array of AppIDs
- *
- * @minItems 1
  */
-export type AppIDs1 = [TeamIDAndAppID, ...TeamIDAndAppID[]];
-/**
- * Array of paths to be matched against
- *
- * @minItems 1
- */
-export type Paths = [Path, ...Path[]];
-/**
- * Single unique path to be matched against
- */
-export type Path = string;
+export type AppIDSMatchingDetailsAppIDs = [TeamIDAndAppID, ...TeamIDAndAppID[]];
 /**
  * Array of path components to be matched, available in later versions
- *
- * @minItems 1
  */
 export type URIComponents = [AppIDComponent, ...AppIDComponent[]];
-/**
- * Define path matching
- */
-export type PathComponent = string;
-/**
- * Define fragment matching
- */
-export type FragmentComponent = string;
 /**
  * Define Query matching
  */
 export type QueryComponent =
+  /**
+   * Query item names mapped to the pattern each value must match
+   */
   | {
       [k: string]: string | undefined;
     }
   | string;
-/**
- * Whether to exclude a specific match
- */
-export type ExclusionFlag = boolean;
-/**
- * Text that the system ignores. Use it to note which URLs the pattern matches
- */
-export type Comment = string;
 
 /**
  * Apple Universal Links Config Schema
@@ -96,8 +61,6 @@ export interface UniversalinkConfigurations {
   defaults?: PatternMatchingDefaults;
   /**
    * AppIDs's Universalink URI Matching Configuration
-   *
-   * @minItems 1
    */
   details: [AppIDSMatchingDetails, ...AppIDSMatchingDetails[]];
   substitutionVariables?: SubstitutionVariables;
@@ -106,17 +69,34 @@ export interface UniversalinkConfigurations {
  * Default pattern matching settings. Defaults on a details entry override the ones on applinks, and settings on a component override both
  */
 export interface PatternMatchingDefaults {
-  caseSensitive?: CaseSensitive;
-  percentEncoded?: PercentEncoded;
+  /**
+   * Whether pattern matching is case-sensitive
+   *
+   * @default true
+   */
+  caseSensitive?: boolean;
+  /**
+   * Whether URLs are percent-encoded
+   *
+   * @default true
+   */
+  percentEncoded?: boolean;
   [k: string]: unknown | undefined;
 }
 /**
  * Details of specific AppIDs uri matching configuration
  */
 export interface AppIDSMatchingDetails {
-  appIDs?: AppIDs1;
+  appIDs?: AppIDSMatchingDetailsAppIDs;
   appID?: TeamIDAndAppID;
-  paths?: Paths;
+  /**
+   * Array of paths to be matched against
+   *
+   * Items: Path
+   *
+   * Single unique path to be matched against
+   */
+  paths?: [string, ...string[]];
   components?: URIComponents;
   defaults?: PatternMatchingDefaults;
 }
@@ -124,13 +104,43 @@ export interface AppIDSMatchingDetails {
  * A component for uri matching
  */
 export interface AppIDComponent {
-  '/'?: PathComponent;
-  '#'?: FragmentComponent;
+  /**
+   * Path component
+   *
+   * Define path matching
+   */
+  '/'?: string;
+  /**
+   * Fragment component
+   *
+   * Define fragment matching
+   */
+  '#'?: string;
   '?'?: QueryComponent;
-  exclude?: ExclusionFlag;
-  comment?: Comment;
-  caseSensitive?: CaseSensitive;
-  percentEncoded?: PercentEncoded;
+  /**
+   * Exclusion flag
+   *
+   * Whether to exclude a specific match
+   *
+   * @default false
+   */
+  exclude?: boolean;
+  /**
+   * Text that the system ignores. Use it to note which URLs the pattern matches
+   */
+  comment?: string;
+  /**
+   * Whether pattern matching is case-sensitive
+   *
+   * @default true
+   */
+  caseSensitive?: boolean;
+  /**
+   * Whether URLs are percent-encoded
+   *
+   * @default true
+   */
+  percentEncoded?: boolean;
 }
 /**
  * Custom substitution variables for pattern matching. Each key is a variable name you can use as $(name) in a pattern, and its value lists the strings it stands for

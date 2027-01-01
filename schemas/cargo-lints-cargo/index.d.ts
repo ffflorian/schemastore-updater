@@ -1,70 +1,81 @@
 /* eslint-disable */
 
-/**
- * Checks if `hint-mostly-unused` is being applied to all dependencies.
- */
-export type BlanketHintMostlyUnused = LintLevel | DetailedLint;
+export type Lint = LintLevel | DetailedLint;
 /**
  * Specify the lint level for a lint or lint group.
  */
 export type LintLevel = 'forbid' | 'deny' | 'warn' | 'allow';
-/**
- * Checks for dependency version requirements that do not explicitly specify a full `major.minor.patch` version requirement.
- */
-export type ImplicitMinimumVersionReq = LintLevel | DetailedLint;
-/**
- * Checks for unknown lints in the `[lints.cargo]` table.
- */
-export type UnknownLints = LintLevel | DetailedLint;
-/**
- * Code that does something simple but in a complex way.
- */
-export type Complexity = LintLevel | DetailedLint;
-/**
- * Code that is outright wrong or useless.
- */
-export type Correctness = LintLevel | DetailedLint;
-/**
- * New lints that are still under development.
- */
-export type Nursery = LintLevel | DetailedLint;
-/**
- * Lints which are rather strict or have occasional false positives.
- */
-export type Pedantic = LintLevel | DetailedLint;
-/**
- * Code that can be written to run faster.
- */
-export type Perf = LintLevel | DetailedLint;
-/**
- * Lints which prevent the use of Cargo features.
- */
-export type Restriction = LintLevel | DetailedLint;
-/**
- * Code that should be written in a more idiomatic way.
- */
-export type Style = LintLevel | DetailedLint;
-/**
- * Code that is most likely wrong or useless.
- */
-export type Suspicious = LintLevel | DetailedLint;
-export type Lint = (LintLevel | DetailedLint) | undefined;
 
 /**
  * Lint settings for Cargo individual lints and lint groups.
  */
 export interface CargoLints {
-  blanket_hint_mostly_unused?: BlanketHintMostlyUnused;
-  implicit_minimum_version_req?: ImplicitMinimumVersionReq;
-  unknown_lints?: UnknownLints;
-  complexity?: Complexity;
-  correctness?: Correctness;
-  nursery?: Nursery;
-  pedantic?: Pedantic;
-  perf?: Perf;
-  restriction?: Restriction;
-  style?: Style;
-  suspicious?: Suspicious;
+  /**
+   * Checks if `hint-mostly-unused` is being applied to all dependencies.
+   *
+   * @default "warn"
+   */
+  blanket_hint_mostly_unused?: Lint;
+  /**
+   * Checks for dependency version requirements that do not explicitly specify a full `major.minor.patch` version requirement.
+   *
+   * @default "allow"
+   */
+  implicit_minimum_version_req?: Lint;
+  /**
+   * Checks for unknown lints in the `[lints.cargo]` table.
+   *
+   * @default "warn"
+   */
+  unknown_lints?: Lint;
+  /**
+   * Code that does something simple but in a complex way.
+   *
+   * @default "warn"
+   */
+  complexity?: Lint;
+  /**
+   * Code that is outright wrong or useless.
+   *
+   * @default "deny"
+   */
+  correctness?: Lint;
+  /**
+   * New lints that are still under development.
+   *
+   * @default "allow"
+   */
+  nursery?: Lint;
+  /**
+   * Lints which are rather strict or have occasional false positives.
+   *
+   * @default "allow"
+   */
+  pedantic?: Lint;
+  /**
+   * Code that can be written to run faster.
+   *
+   * @default "warn"
+   */
+  perf?: Lint;
+  /**
+   * Lints which prevent the use of Cargo features.
+   *
+   * @default "allow"
+   */
+  restriction?: Lint;
+  /**
+   * Code that should be written in a more idiomatic way.
+   *
+   * @default "warn"
+   */
+  style?: Lint;
+  /**
+   * Code that is most likely wrong or useless.
+   *
+   * @default "warn"
+   */
+  suspicious?: Lint;
   [k: string]: Lint | undefined;
 }
 export interface DetailedLint {

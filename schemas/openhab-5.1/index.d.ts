@@ -30,7 +30,7 @@ export interface OpenHAB51 {
   version: 1;
   things?: {
     /**
-     * This interface was referenced by `undefined`'s JSON-Schema definition
+     * This interface was referenced by `OpenHAB51`'s JSON-Schema definition
      * via the `patternProperty` "^[A-Za-z0-9]([\w-]+:)+[\w-]+$".
      */
     [k: string]:
@@ -41,20 +41,50 @@ export interface OpenHAB51 {
           config?: KeyValueConfigType;
           channels?: {
             /**
-             * This interface was referenced by `undefined`'s JSON-Schema definition
+             * This interface was referenced by `OpenHAB51`'s JSON-Schema definition
              * via the `patternProperty` "^.+$".
              */
             [k: string]:
-              | {
-                  type?: string;
-                  kind?: 'state' | 'trigger';
-                  itemType?: ItemTypeEnum;
-                  itemDimension?: ItemDimensionType;
-                  label?: string;
-                  description?: string;
-                  config?: KeyArrayValueConfigType;
-                  [k: string]: unknown | undefined;
-                }
+              | ((
+                  | {
+                      itemType?: never;
+                      kind?: never;
+                      type: string;
+                    }
+                  | {
+                      type?: never;
+                    }
+                ) &
+                  (
+                    | {
+                        itemType?:
+                          | 'Call'
+                          | 'Color'
+                          | 'Contact'
+                          | 'DateTime'
+                          | 'Dimmer'
+                          | 'Group'
+                          | 'Image'
+                          | 'Location'
+                          | 'Player'
+                          | 'Rollershutter'
+                          | 'String'
+                          | 'Switch';
+                        itemDimension?: never;
+                      }
+                    | {
+                        itemType: 'Number';
+                      }
+                  ) & {
+                    type?: string;
+                    kind?: 'state' | 'trigger';
+                    itemType?: ItemTypeEnum;
+                    itemDimension?: ItemDimensionType;
+                    label?: string;
+                    description?: string;
+                    config?: KeyArrayValueConfigType;
+                    [k: string]: unknown | undefined;
+                  })
               | undefined;
           };
           [k: string]: unknown | undefined;
@@ -63,67 +93,111 @@ export interface OpenHAB51 {
   };
   items?: {
     /**
-     * This interface was referenced by `undefined`'s JSON-Schema definition
+     * This interface was referenced by `OpenHAB51`'s JSON-Schema definition
      * via the `patternProperty` "^[a-zA-Z_][a-zA-Z0-9_]*$".
      */
     [k: string]:
-      | {
-          type?: ItemTypeEnum;
-          dimension?: string;
-          group?: {
+      | ((
+          | {
+              channel?: never;
+            }
+          | {
+              channels?: never;
+            }
+        ) &
+          (
+            | {
+                type?:
+                  | 'Call'
+                  | 'Color'
+                  | 'Contact'
+                  | 'DateTime'
+                  | 'Dimmer'
+                  | 'Group'
+                  | 'Image'
+                  | 'Location'
+                  | 'Player'
+                  | 'Rollershutter'
+                  | 'String'
+                  | 'Switch';
+                dimension?: never;
+              }
+            | {
+                type: 'Number';
+              }
+          ) & {
             type?: ItemTypeEnum;
             dimension?: string;
-            function?:
-              | 'EQUALITY'
-              | 'AND'
-              | 'OR'
-              | 'NAND'
-              | 'NOR'
-              | 'XOR'
-              | 'SUM'
-              | 'AVG'
-              | 'MEDIAN'
-              | 'MIN'
-              | 'MAX'
-              | 'COUNT'
-              | 'LATEST'
-              | 'EARLIEST';
-            parameters?: string[];
-          };
-          label?: string;
-          icon?: string;
-          groups?: string[];
-          tags?: string[];
-          format?: string;
-          unit?: string;
-          autoupdate?: BoolValueType;
-          channel?: string;
-          channels?: {
-            [k: string]: KeyArrayValueConfigType | undefined;
-          };
-          metadata?: {
-            /**
-             * This interface was referenced by `undefined`'s JSON-Schema definition
-             * via the `patternProperty` "^.*$".
-             */
-            [k: string]:
+            group?: (
               | {
-                  value?: ConfigValueType;
-                  config?: KeyValueConfigType;
-                  [k: string]: unknown | undefined;
+                  type?:
+                    | 'Call'
+                    | 'Color'
+                    | 'Contact'
+                    | 'DateTime'
+                    | 'Dimmer'
+                    | 'Group'
+                    | 'Image'
+                    | 'Location'
+                    | 'Player'
+                    | 'Rollershutter'
+                    | 'String'
+                    | 'Switch';
+                  dimension?: never;
                 }
-              | undefined;
-          };
-          [k: string]: unknown | undefined;
-        }
+              | {
+                  type: 'Number';
+                }
+            ) & {
+              type?: ItemTypeEnum;
+              dimension?: string;
+              function?:
+                | 'EQUALITY'
+                | 'AND'
+                | 'OR'
+                | 'NAND'
+                | 'NOR'
+                | 'XOR'
+                | 'SUM'
+                | 'AVG'
+                | 'MEDIAN'
+                | 'MIN'
+                | 'MAX'
+                | 'COUNT'
+                | 'LATEST'
+                | 'EARLIEST';
+              parameters?: string[];
+            };
+            label?: string;
+            icon?: string;
+            groups?: string[];
+            tags?: string[];
+            format?: string;
+            unit?: string;
+            autoupdate?: BoolValueType;
+            channel?: string;
+            channels?: {
+              [k: string]: KeyArrayValueConfigType | undefined;
+            };
+            metadata?: {
+              [k: string]:
+                | {
+                    value?: ConfigValueType;
+                    config?: KeyValueConfigType;
+                    [k: string]: unknown | undefined;
+                  }
+                | undefined;
+            };
+            [k: string]: unknown | undefined;
+          })
       | undefined;
   };
   tags?: {
     /**
-     * This interface was referenced by `undefined`'s JSON-Schema definition
+     * This interface was referenced by `OpenHAB51`'s JSON-Schema definition
      * via the `patternProperty` "^(Location|Equipment|Point|Property)_([A-Z][A-Za-z0-9_]+)*[A-Z][A-Za-z0-9_]*$".
      */
-    [k: string]:
+    [k: `Location_${string}` | `Equipment_${string}` | `Point_${string}` | `Property_${string}`]:
       | {
           label?: string;
           description?: string;
@@ -136,10 +210,6 @@ export interface OpenHAB51 {
 export interface KeyValueConfigType {
   [k: string]: ConfigValueType | undefined;
 }
-/**
- * This interface was referenced by `undefined`'s JSON-Schema definition
- * via the `patternProperty` "^.*$".
- */
 export interface KeyArrayValueConfigType {
   /**
    * This interface was referenced by `KeyArrayValueConfigType`'s JSON-Schema definition

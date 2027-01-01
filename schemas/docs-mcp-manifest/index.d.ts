@@ -3,7 +3,7 @@
 /**
  * Docs MCP configuration file (.docs-mcp.json) that controls how documentation is chunked, tagged, and indexed for search.
  */
-export interface HttpsJsonSchemastoreOrgDocsMcpManifestJson {
+export interface DocsMcpManifest {
   /**
    * Key-value pairs attached to every chunk produced from this directory tree. Each key becomes a filterable taxonomy dimension exposed as an enum parameter on the search tool.
    */
@@ -12,6 +12,8 @@ export interface HttpsJsonSchemastoreOrgDocsMcpManifestJson {
   };
   /**
    * Per-file-pattern overrides for chunking strategy and metadata. Evaluated top-to-bottom; last match wins.
+   *
+   * Items: Overrides the default chunking strategy and/or metadata for files matching a glob pattern. Within the overrides array, later matches take precedence.
    */
   overrides?: {
     /**

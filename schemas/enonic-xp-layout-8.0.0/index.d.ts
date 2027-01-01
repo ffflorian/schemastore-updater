@@ -37,8 +37,8 @@ export type CustomSelectorDef = {
   attributes?: GenericValueDef;
   type: 'CustomSelector';
   /**
-   * @deprecated
    * Deprecated. Use 'extension' instead.
+   * @deprecated
    */
   service?: string;
   extension?: string;
@@ -47,10 +47,14 @@ export type CustomSelectorDef = {
   };
   galleryMode?: boolean;
   default?: string;
-} & CustomSelectorDef1;
-export type CustomSelectorDef1 = {
-  [k: string]: unknown | undefined;
-};
+} & (
+  | {
+      extension?: never;
+    }
+  | {
+      service?: never;
+    }
+);
 export type FieldSetDef = FormItemDef & {
   label: LocalizedTextDef;
   items?: FormItemsDef[];
@@ -60,11 +64,15 @@ export type FormFragmentDef = {
   include?: string;
   name?: string;
   type?: 'FormFragment';
-  [k: string]: unknown | undefined;
-} & FormFragmentDef1;
-export type FormFragmentDef1 = {
-  [k: string]: unknown | undefined;
-};
+} & (
+  | {
+      name?: never;
+      type?: never;
+    }
+  | {
+      include?: never;
+    }
+);
 export type ItemSetDef = FormItemDef & {
   name: string;
   label?: LocalizedTextDef;
@@ -90,7 +98,7 @@ export type FormDef = FormItemsDef[];
  * YAML descriptor for Enonic XP Layouts.
  * https://developer.enonic.com/docs/cms/stable/pages/parts#layouts
  */
-export interface HttpsJsonSchemastoreOrgEnonicXpLayout800Json {
+export interface EnonicXpLayout800 {
   kind: 'Layout';
   title: LocalizedTextDef;
   description?: LocalizedTextDef;
@@ -115,11 +123,7 @@ export interface OccurrencesDef {
   max: number;
 }
 export interface GenericValueDef {
-  [k: string]:
-    | {
-        [k: string]: unknown | undefined;
-      }
-    | undefined;
+  [k: string]: unknown | undefined;
 }
 export interface TextAreaDef {
   name: string;

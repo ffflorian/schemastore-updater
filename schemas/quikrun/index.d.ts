@@ -3,7 +3,13 @@
 /**
  * Command string, fallback array, or platform-specific object
  */
-export type CommandValue = SingleCommand | CommandValue[] | ShellFamilySpecific;
+export type CommandValue =
+  | SingleCommand
+  | CommandValue[]
+  | (ShellFamilySpecific & {
+      compile?: never;
+      run?: never;
+    });
 export type SingleCommand = string | CompileRun;
 
 /**
@@ -19,6 +25,9 @@ export interface Quikrun {
    */
   shell?:
     | string
+    /**
+     * Platform-specific custom shells
+     */
     | {
         /**
          * Custom shell for Windows
@@ -35,40 +44,60 @@ export interface Quikrun {
       };
   /**
    * Clear the terminal before executing commands
+   *
+   * @default true
    */
   clear_terminal?: boolean;
   /**
    * Show time taken to execute the script
+   *
+   * @default true
    */
   show_time_took?: boolean;
   /**
    * Show the actual command that is being run
+   *
+   * @default true
    */
   show_command?: boolean;
   /**
    * Show the shell being used for execution
+   *
+   * @default true
    */
   show_shell?: boolean;
   /**
    * Show the divider line before command stdout/stderr
+   *
+   * @default true
    */
   show_divider?: boolean;
   /**
    * Directory to store temporary execution files
+   *
+   * @default null
    */
   temp_dir?: string | null;
   /**
    * Change directory to the folder containing the file before execution
+   *
+   * @default false
    */
   cd_to_file_dir?: boolean;
   /**
    * Keep generated binaries or temporary files after execution
+   *
+   * @default false
    */
   keep_artifacts?: boolean;
   /**
    * Controls closing behavior after execution
    */
-  auto_close?: ('always' | 'never' | 'on_success') | number;
+  auto_close?:
+    /**
+     * always: close immediately, never: wait for Enter, on_success: close only on success
+     */
+    ('always' | 'never' | 'on_success') | number;
   /**
    * Command Templates by file extension
    */
@@ -90,27 +119,51 @@ export interface ShellFamilySpecific {
   /**
    * Command for POSIX shells (bash, zsh, sh, etc.)
    */
-  posix?: CommandValue | OsSpecific;
+  posix?:
+    | CommandValue
+    | (OsSpecific & {
+        cmd?: never;
+        compile?: never;
+        posix?: never;
+        pwsh?: never;
+        run?: never;
+      });
   /**
    * Command for Windows Command Prompt (cmd.exe)
    */
-  cmd?: CommandValue | OsSpecific;
+  cmd?:
+    | CommandValue
+    | (OsSpecific & {
+        cmd?: never;
+        compile?: never;
+        posix?: never;
+        pwsh?: never;
+        run?: never;
+      });
   /**
    * Command for PowerShell Core (pwsh)
    */
-  pwsh?: CommandValue | OsSpecific;
+  pwsh?:
+    | CommandValue
+    | (OsSpecific & {
+        cmd?: never;
+        compile?: never;
+        posix?: never;
+        pwsh?: never;
+        run?: never;
+      });
 }
 export interface OsSpecific {
   /**
    * Command for Linux
    */
-  linux?: SingleCommand | CommandValue[] | ShellFamilySpecific;
+  linux?: CommandValue;
   /**
    * Command for macOS (Darwin)
    */
-  darwin?: SingleCommand | CommandValue[] | ShellFamilySpecific;
+  darwin?: CommandValue;
   /**
    * Command for Windows
    */
-  win?: SingleCommand | CommandValue[] | ShellFamilySpecific;
+  win?: CommandValue;
 }

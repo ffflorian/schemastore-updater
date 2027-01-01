@@ -4,209 +4,217 @@
  * A rule ID such as `MD013`, its name such as `line-length`, or `ALL` for every rule.
  */
 export type RuleSelector =
-  | (
-      | 'ALL'
-      | 'MD001'
-      | 'MD003'
-      | 'MD004'
-      | 'MD005'
-      | 'MD007'
-      | 'MD009'
-      | 'MD010'
-      | 'MD011'
-      | 'MD012'
-      | 'MD013'
-      | 'MD014'
-      | 'MD018'
-      | 'MD019'
-      | 'MD020'
-      | 'MD021'
-      | 'MD022'
-      | 'MD023'
-      | 'MD024'
-      | 'MD025'
-      | 'MD026'
-      | 'MD027'
-      | 'MD028'
-      | 'MD029'
-      | 'MD030'
-      | 'MD031'
-      | 'MD032'
-      | 'MD033'
-      | 'MD034'
-      | 'MD035'
-      | 'MD036'
-      | 'MD037'
-      | 'MD038'
-      | 'MD039'
-      | 'MD040'
-      | 'MD041'
-      | 'MD042'
-      | 'MD043'
-      | 'MD044'
-      | 'MD045'
-      | 'MD046'
-      | 'MD047'
-      | 'MD048'
-      | 'MD049'
-      | 'MD050'
-      | 'MD051'
-      | 'MD052'
-      | 'MD053'
-      | 'MD054'
-      | 'MD055'
-      | 'MD056'
-      | 'MD057'
-      | 'MD058'
-      | 'MD059'
-      | 'MD060'
-      | 'MD061'
-      | 'MD062'
-      | 'MD063'
-      | 'MD064'
-      | 'MD065'
-      | 'MD066'
-      | 'MD067'
-      | 'MD068'
-      | 'MD069'
-      | 'MD070'
-      | 'MD071'
-      | 'MD072'
-      | 'MD073'
-      | 'MD074'
-      | 'MD075'
-      | 'MD076'
-      | 'MD077'
-      | 'MD078'
-      | 'MD079'
-      | 'MD080'
-      | 'MD081'
-      | 'MD082'
-      | 'MD083'
-      | 'MD084'
-      | 'MD085'
-      | 'MD086'
-      | 'MD087'
-      | 'MD088'
-      | 'MD089'
-      | 'MD090'
-      | 'MD091'
-      | 'MD092'
-      | 'MD093'
-      | 'MD094'
-      | 'MD095'
-      | 'MD096'
-      | 'MD097'
-      | 'MD098'
-      | 'MD099'
-      | 'MD100'
-      | 'MD101'
-      | 'MD102'
-      | 'blank-line-after-frontmatter'
-      | 'blanket-disable'
-      | 'blanks-around-fences'
-      | 'blanks-around-headings'
-      | 'blanks-around-horizontal-rules'
-      | 'blanks-around-lists'
-      | 'blanks-around-tables'
-      | 'chunk-label-spaces'
-      | 'cjk-spacing'
-      | 'closing-fence-indent'
-      | 'code-block-style'
-      | 'code-fence-style'
-      | 'commands-show-output'
-      | 'descriptive-link-text'
-      | 'emphasis-style'
-      | 'empty-footnote-definition'
-      | 'existing-relative-links'
-      | 'fenced-code-language'
-      | 'first-line-h1'
-      | 'first-line-heading'
-      | 'footnote-definition-order'
-      | 'footnote-validation'
-      | 'forbidden-terms'
-      | 'frontmatter-key-sort'
-      | 'heading-anchor-collision'
-      | 'heading-capitalization'
-      | 'heading-increment'
-      | 'heading-start-left'
-      | 'heading-style'
-      | 'hr-style'
-      | 'invalid-encoding'
-      | 'invisible-characters'
-      | 'line-length'
-      | 'link-boundaries'
-      | 'link-confusables'
-      | 'link-destination-whitespace'
-      | 'link-fragments'
-      | 'link-image-reference-definitions'
-      | 'link-image-style'
-      | 'list-continuation-indent'
-      | 'list-indent'
-      | 'list-item-spacing'
-      | 'list-marker-space'
-      | 'literal-unicode'
-      | 'merge-conflict'
-      | 'missing-chunk-labels'
-      | 'mkdocs-nav'
-      | 'mojibake'
-      | 'nested-code-fence'
-      | 'no-alt-text'
-      | 'no-bare-urls'
-      | 'no-blanks-blockquote'
-      | 'no-duplicate-heading'
-      | 'no-duplicate-list-markers'
-      | 'no-emphasis-as-heading'
-      | 'no-empty-links'
-      | 'no-empty-sections'
-      | 'no-excessive-emphasis'
-      | 'no-formatting-in-headings'
-      | 'no-formatting-in-table-headers'
-      | 'no-hard-tabs'
-      | 'no-hr-before-heading'
-      | 'no-inline-html'
-      | 'no-markdown-in-html'
-      | 'no-missing-space-atx'
-      | 'no-missing-space-closed-atx'
-      | 'no-multiple-blanks'
-      | 'no-multiple-consecutive-spaces'
-      | 'no-multiple-space-atx'
-      | 'no-multiple-space-blockquote'
-      | 'no-multiple-space-closed-atx'
-      | 'no-reversed-links'
-      | 'no-space-in-code'
-      | 'no-space-in-emphasis'
-      | 'no-space-in-link-destination'
-      | 'no-space-in-links'
-      | 'no-trailing-punctuation'
-      | 'no-trailing-spaces'
-      | 'no-unclosed-comments'
-      | 'ol-prefix'
-      | 'orphaned-table-rows'
-      | 'paragraph-continuation-indent'
-      | 'proper-names'
-      | 'quotes-dashes'
-      | 'reference-links-images'
-      | 'required-headings'
-      | 'single-h1'
-      | 'single-title'
-      | 'single-trailing-newline'
-      | 'strong-style'
-      | 'table-cell-alignment'
-      | 'table-column-count'
-      | 'table-column-style'
-      | 'table-format'
-      | 'table-pipe-style'
-      | 'table-sort'
-      | 'toc-validation'
-      | 'ul-indent'
-      | 'ul-style'
-      | 'unnecessary-escape'
-      | 'unused-disable-comment'
-    )
-  | string;
+  | 'ALL'
+  | 'MD001'
+  | 'MD003'
+  | 'MD004'
+  | 'MD005'
+  | 'MD007'
+  | 'MD009'
+  | 'MD010'
+  | 'MD011'
+  | 'MD012'
+  | 'MD013'
+  | 'MD014'
+  | 'MD018'
+  | 'MD019'
+  | 'MD020'
+  | 'MD021'
+  | 'MD022'
+  | 'MD023'
+  | 'MD024'
+  | 'MD025'
+  | 'MD026'
+  | 'MD027'
+  | 'MD028'
+  | 'MD029'
+  | 'MD030'
+  | 'MD031'
+  | 'MD032'
+  | 'MD033'
+  | 'MD034'
+  | 'MD035'
+  | 'MD036'
+  | 'MD037'
+  | 'MD038'
+  | 'MD039'
+  | 'MD040'
+  | 'MD041'
+  | 'MD042'
+  | 'MD043'
+  | 'MD044'
+  | 'MD045'
+  | 'MD046'
+  | 'MD047'
+  | 'MD048'
+  | 'MD049'
+  | 'MD050'
+  | 'MD051'
+  | 'MD052'
+  | 'MD053'
+  | 'MD054'
+  | 'MD055'
+  | 'MD056'
+  | 'MD057'
+  | 'MD058'
+  | 'MD059'
+  | 'MD060'
+  | 'MD061'
+  | 'MD062'
+  | 'MD063'
+  | 'MD064'
+  | 'MD065'
+  | 'MD066'
+  | 'MD067'
+  | 'MD068'
+  | 'MD069'
+  | 'MD070'
+  | 'MD071'
+  | 'MD072'
+  | 'MD073'
+  | 'MD074'
+  | 'MD075'
+  | 'MD076'
+  | 'MD077'
+  | 'MD078'
+  | 'MD079'
+  | 'MD080'
+  | 'MD081'
+  | 'MD082'
+  | 'MD083'
+  | 'MD084'
+  | 'MD085'
+  | 'MD086'
+  | 'MD087'
+  | 'MD088'
+  | 'MD089'
+  | 'MD090'
+  | 'MD091'
+  | 'MD092'
+  | 'MD093'
+  | 'MD094'
+  | 'MD095'
+  | 'MD096'
+  | 'MD097'
+  | 'MD098'
+  | 'MD099'
+  | 'MD100'
+  | 'MD101'
+  | 'MD102'
+  | 'blank-line-after-frontmatter'
+  | 'blanket-disable'
+  | 'blanks-around-fences'
+  | 'blanks-around-headings'
+  | 'blanks-around-horizontal-rules'
+  | 'blanks-around-lists'
+  | 'blanks-around-tables'
+  | 'chunk-label-spaces'
+  | 'cjk-spacing'
+  | 'closing-fence-indent'
+  | 'code-block-style'
+  | 'code-fence-style'
+  | 'commands-show-output'
+  | 'descriptive-link-text'
+  | 'emphasis-style'
+  | 'empty-footnote-definition'
+  | 'existing-relative-links'
+  | 'fenced-code-language'
+  | 'first-line-h1'
+  | 'first-line-heading'
+  | 'footnote-definition-order'
+  | 'footnote-validation'
+  | 'forbidden-terms'
+  | 'frontmatter-key-sort'
+  | 'heading-anchor-collision'
+  | 'heading-capitalization'
+  | 'heading-increment'
+  | 'heading-start-left'
+  | 'heading-style'
+  | 'hr-style'
+  | 'invalid-encoding'
+  | 'invisible-characters'
+  | 'line-length'
+  | 'link-boundaries'
+  | 'link-confusables'
+  | 'link-destination-whitespace'
+  | 'link-fragments'
+  | 'link-image-reference-definitions'
+  | 'link-image-style'
+  | 'list-continuation-indent'
+  | 'list-indent'
+  | 'list-item-spacing'
+  | 'list-marker-space'
+  | 'literal-unicode'
+  | 'merge-conflict'
+  | 'missing-chunk-labels'
+  | 'mkdocs-nav'
+  | 'mojibake'
+  | 'nested-code-fence'
+  | 'no-alt-text'
+  | 'no-bare-urls'
+  | 'no-blanks-blockquote'
+  | 'no-duplicate-heading'
+  | 'no-duplicate-list-markers'
+  | 'no-emphasis-as-heading'
+  | 'no-empty-links'
+  | 'no-empty-sections'
+  | 'no-excessive-emphasis'
+  | 'no-formatting-in-headings'
+  | 'no-formatting-in-table-headers'
+  | 'no-hard-tabs'
+  | 'no-hr-before-heading'
+  | 'no-inline-html'
+  | 'no-markdown-in-html'
+  | 'no-missing-space-atx'
+  | 'no-missing-space-closed-atx'
+  | 'no-multiple-blanks'
+  | 'no-multiple-consecutive-spaces'
+  | 'no-multiple-space-atx'
+  | 'no-multiple-space-blockquote'
+  | 'no-multiple-space-closed-atx'
+  | 'no-reversed-links'
+  | 'no-space-in-code'
+  | 'no-space-in-emphasis'
+  | 'no-space-in-link-destination'
+  | 'no-space-in-links'
+  | 'no-trailing-punctuation'
+  | 'no-trailing-spaces'
+  | 'no-unclosed-comments'
+  | 'ol-prefix'
+  | 'orphaned-table-rows'
+  | 'paragraph-continuation-indent'
+  | 'proper-names'
+  | 'quotes-dashes'
+  | 'reference-links-images'
+  | 'required-headings'
+  | 'single-h1'
+  | 'single-title'
+  | 'single-trailing-newline'
+  | 'strong-style'
+  | 'table-cell-alignment'
+  | 'table-column-count'
+  | 'table-column-style'
+  | 'table-format'
+  | 'table-pipe-style'
+  | 'table-sort'
+  | 'toc-validation'
+  | 'ul-indent'
+  | 'ul-style'
+  | 'unnecessary-escape'
+  | 'unused-disable-comment'
+  | (string & {});
 /**
- * Markdown flavor/dialect. Accepts: standard, gfm, mkdocs, mdx, pandoc, quarto, obsidian, kramdown, azure_devops, myst, hugo, mdg, gh-aw (preview). Aliases: commonmark/github map to standard, qmd/rmd/rmarkdown map to quarto, jekyll maps to kramdown, azure-devops/azure/ado map to azure_devops, mystmd maps to myst, goldmark maps to hugo, markdown_with_gherkin maps to mdg.
+ * A line length value that can be 0 (meaning no limit) or a positive value (≥1)
+ *
+ * Many configuration values for line length need to support both:
+ * - 0: Special value meaning "no line length limit"
+ * - ≥1: Actual line length limit
+ *
+ * This type enforces those constraints at deserialization time.
+ */
+export type LineLength = number | null;
+/**
+ * Markdown flavor/dialect. Accepts: standard, gfm, mkdocs, mdx, pandoc, quarto, obsidian, kramdown, azure_devops, myst, hugo, mdg, gh-aw (preview). Aliases: commonmark/github map to standard, qmd/rmd/rmarkdown map to quarto, jekyll maps to kramdown, azure-devops/azure/ado map to azure_devops, mystmd maps to myst, goldmark maps to hugo, markdown_with_gherkin maps to mdg. Names match in any case. One of `standard`, `gfm`, `github`, `commonmark`, `mkdocs`, `mdx`, `pandoc`, `quarto`, `qmd`, `rmd`, `rmarkdown`, `obsidian`, `kramdown`, `jekyll`, `azure_devops`, `azure-devops`, `azure`, `ado`, `myst`, `mystmd`, `hugo`, `goldmark`, `mdg`, `markdown_with_gherkin`, `gh-aw`.
  */
 export type MarkdownFlavor =
   | 'standard'
@@ -233,29 +241,124 @@ export type MarkdownFlavor =
   | 'goldmark'
   | 'mdg'
   | 'markdown_with_gherkin'
-  | 'gh-aw';
+  | 'gh-aw'
+  | (string & {});
+export type DollarMath = 'any-pair-of-dollar-signs' | 'pandoc' | 'arithmatex';
+/**
+ * Language normalization strategy.
+ */
+export type NormalizeLanguage =
+  /**
+   * Resolve language aliases using GitHub Linguist data (e.g., "py" -> "python")
+   */
+  | 'linguist'
+  /**
+   * Use the language tag exactly as written in the code block
+   */
+  | 'exact';
+/**
+ * Error handling strategy for tool execution failures.
+ */
+export type OnError =
+  /**
+   * Fail the lint/format operation (propagate error)
+   */
+  | 'fail'
+  /**
+   * Continue with the next tool without a warning
+   */
+  | 'skip'
+  /**
+   * Log a warning but continue processing
+   */
+  | 'warn';
+/**
+ * Behavior when a configured coverage or availability condition is unmet.
+ */
+export type OnMissing =
+  /**
+   * Silently skip and continue processing
+   */
+  | 'ignore'
+  /**
+   * Emit one configuration warning per condition, then continue.
+   * `--deny-config-warnings` makes the warning fatal.
+   */
+  | 'warn'
+  /**
+   * Report an error and continue; invocation conditions use exit code 2.
+   */
+  | 'fail'
+  /**
+   * Stop immediately on the first occurrence, exit non-zero
+   */
+  | 'fail-fast';
 /**
  * Preference for resolving an external executable. Explicit paths bypass this.
  */
-export type BinaryPreference = 'project' | 'system' | 'only-project' | 'only-system';
+export type BinaryPreference =
+  /**
+   * Prefer the project's virtual environment or node_modules, then PATH.
+   */
+  | 'project'
+  /**
+   * Prefer PATH, then project-local installations.
+   */
+  | 'system'
+  /**
+   * Require a project-local installation.
+   */
+  | 'only-project'
+  /**
+   * Preserve PATH-only lookup.
+   */
+  | 'only-system';
 /**
  * Supported authoritative sources for external tool versions.
  */
 export type ToolVersionDefinition =
-  'auto' | 'uv.lock' | 'pyproject.toml' | '.pre-commit-config.yaml' | '.pre-commit-config.yml' | 'prek.toml';
+  /**
+   * Select the nearest metadata file, preferring resolved versions and hook pins.
+   */
+  | 'auto'
+  /**
+   * Exact resolved Python package versions in the nearest project lockfile.
+   */
+  | 'uv.lock'
+  /**
+   * Declared Python dependency and tool version constraints.
+   */
+  | 'pyproject.toml'
+  /**
+   * Version-like revisions of supported official pre-commit hook repositories.
+   */
+  | '.pre-commit-config.yaml'
+  /**
+   * Version-like revisions in the alternate pre-commit YAML filename.
+   */
+  | '.pre-commit-config.yml'
+  /**
+   * Version-like revisions of supported official prek hook repositories.
+   */
+  | 'prek.toml';
 /**
- * Behavior when a configured coverage or availability condition is unmet.
+ * How a language's `format` list is applied to a code block.
  */
-export type OnMissing = 'ignore' | 'warn' | 'fail' | 'fail-fast';
+export type FormatMode =
+  /**
+   * Try the formatters in order; the first one that succeeds supplies the
+   * block, even when it changes nothing
+   */
+  | 'fallback'
+  /**
+   * Run every formatter in order, each on the output of the last one that
+   * succeeded, and replace the block with the final result
+   */
+  | 'pipeline';
 /**
- * Error handling strategy for tool execution failures.
+ * Severity of the findings a rule reports, in any case. One of `error`, `warning`, `info`.
  */
-export type OnError = 'fail' | 'skip' | 'warn';
-/**
- * Severity of the findings a rule reports: `error`, `warning` or `info`.
- * Matched case-insensitively.
- */
-export type Severity = string;
+export type Severity = 'error' | 'warning' | 'info' | (string & {});
 
 /**
  * rumdl configuration for linting Markdown files. Rules can be configured individually using [MD###] sections with rule-specific options.
@@ -268,6 +371,9 @@ export interface Config {
    * Example: `extends = "../base.rumdl.toml"` or `extends = "$GEM_PATH/base.rumdl.toml"`
    */
   extends?: string | null;
+  /**
+   * Global configuration options
+   */
   global?: GlobalConfig;
   /**
    * Per-file rule ignores: maps file patterns to lists of rules to ignore.
@@ -280,6 +386,8 @@ export interface Config {
    * "README.md" = ["MD033"]
    * "docs/** /*.md" = ["MD013"]
    * ```
+   *
+   * @default {}
    */
   'per-file-ignores'?: {
     [k: string]: RuleSelector[] | undefined;
@@ -295,10 +403,16 @@ export interface Config {
    * "docs/** /*.md" = "mkdocs"
    * "** /*.mdx" = "mdx"
    * ```
+   *
+   * @default {}
    */
   'per-file-flavor'?: {
     [k: string]: MarkdownFlavor | undefined;
   };
+  /**
+   * Code block tools configuration for per-language linting and formatting
+   * using external tools like ruff, prettier, shellcheck, etc.
+   */
   'code-block-tools'?: CodeBlockToolsConfig;
   /**
    * Rules to enable exclusively. Omit this setting to use the default rules.
@@ -307,78 +421,142 @@ export interface Config {
   enable?: RuleSelector[];
   /**
    * Disabled rules
+   *
+   * @default []
    */
   disable?: RuleSelector[];
   /**
    * Files to include. Glob patterns, relative to the project root; a
    * leading `~/` expands to the home directory and absolute paths are
    * matched as written.
+   *
+   * @default []
    */
   include?: string[];
   /**
    * Files to exclude. Glob patterns, relative to the project root; a
    * leading `~/` expands to the home directory and absolute paths are
    * matched as written.
+   *
+   * @default []
    */
   exclude?: string[];
   /**
    * Additional rules to enable on top of the base set (additive).
    * The keyword "ALL" enables every rule, opt-in rules included.
+   *
+   * @default []
    */
   'extend-enable'?: RuleSelector[];
   /**
    * Additional rules to enable on top of the base set (additive).
    * The keyword "ALL" enables every rule, opt-in rules included.
+   *
+   * @default []
    */
   extend_enable?: RuleSelector[];
   /**
+   * How `$...$` inline math is recognized where a rule must keep a math span unbroken
+   * (for example MD013 reflow): `any-pair-of-dollar-signs`, `pandoc` or `arithmatex`.
+   * When unset, every flavor uses `any-pair-of-dollar-signs`, the long-standing behavior.
+   */
+  'dollar-math'?: DollarMath | null;
+  /**
+   * How `$...$` inline math is recognized where a rule must keep a math span unbroken
+   * (for example MD013 reflow): `any-pair-of-dollar-signs`, `pandoc` or `arithmatex`.
+   * When unset, every flavor uses `any-pair-of-dollar-signs`, the long-standing behavior.
+   */
+  dollar_math?: DollarMath | null;
+  /**
    * Additional rules to disable on top of the base set (additive).
    * The keyword "ALL" disables every rule.
+   *
+   * @default []
    */
   'extend-disable'?: RuleSelector[];
   /**
    * Additional rules to disable on top of the base set (additive).
    * The keyword "ALL" disables every rule.
+   *
+   * @default []
    */
   extend_disable?: RuleSelector[];
   /**
    * Respect .gitignore, .ignore and git exclude files when scanning
    * directories. .markdownlintignore applies regardless, and explicitly
    * named files bypass both.
+   *
+   * @default true
    */
   'respect-gitignore'?: boolean;
   /**
    * Respect .gitignore, .ignore and git exclude files when scanning
    * directories. .markdownlintignore applies regardless, and explicitly
    * named files bypass both.
+   *
+   * @default true
    */
   respect_gitignore?: boolean;
   /**
-   * @deprecated
    * \[DEPRECATED\] Whether to enforce exclude patterns for explicitly passed paths.
    * This option is deprecated as of v0.0.156 and has no effect.
    * Exclude patterns are now always respected, even for explicitly provided files.
    * This prevents duplication between rumdl config and tool configs like pre-commit.
+   * @deprecated
+   * @default false
    */
   'force-exclude'?: boolean;
   /**
-   * @deprecated
    * \[DEPRECATED\] Whether to enforce exclude patterns for explicitly passed paths.
    * This option is deprecated as of v0.0.156 and has no effect.
    * Exclude patterns are now always respected, even for explicitly provided files.
    * This prevents duplication between rumdl config and tool configs like pre-commit.
+   * @deprecated
+   * @default false
    */
   force_exclude?: boolean;
-  'line-length'?: (number | null) | MD013;
-  line_length?: (number | null) | MD013;
+  'line-length'?: LineLength | MD013;
+  line_length?: LineLength | MD013;
   /**
-   * Output format for linting results (e.g., "text", "json", "pylint", etc.)
+   * Output format for linting results, in any case. One of `text`, `full`, `concise`, `grouped`, `json`, `json-lines`, `jsonlines`, `github`, `gitlab`, `pylint`, `azure`, `sarif`, `junit`.
+   *
+   * @default "text"
    */
-  'output-format'?: string | null;
+  'output-format'?:
+    | 'text'
+    | 'full'
+    | 'concise'
+    | 'grouped'
+    | 'json'
+    | 'json-lines'
+    | 'jsonlines'
+    | 'github'
+    | 'gitlab'
+    | 'pylint'
+    | 'azure'
+    | 'sarif'
+    | 'junit'
+    | (string & {});
   /**
-   * Output format for linting results (e.g., "text", "json", "pylint", etc.)
+   * Output format for linting results, in any case. One of `text`, `full`, `concise`, `grouped`, `json`, `json-lines`, `jsonlines`, `github`, `gitlab`, `pylint`, `azure`, `sarif`, `junit`.
+   *
+   * @default "text"
    */
-  output_format?: string | null;
+  output_format?:
+    | 'text'
+    | 'full'
+    | 'concise'
+    | 'grouped'
+    | 'json'
+    | 'json-lines'
+    | 'jsonlines'
+    | 'github'
+    | 'gitlab'
+    | 'pylint'
+    | 'azure'
+    | 'sarif'
+    | 'junit'
+    | (string & {});
   /**
    * Directory to store cache files (default: .rumdl_cache).
    * A leading `~/` expands to the home directory; a relative path resolves
@@ -398,52 +576,38 @@ export interface Config {
   /**
    * Whether caching is enabled (default: true)
    * Can also be disabled via --no-cache CLI flag
+   *
+   * @default true
    */
   cache?: boolean;
   /**
    * Rules allowed to apply automatic fixes. An empty list allows all otherwise eligible fixes.
    * A nonempty list limits fixes to the listed rules. Other enabled rules still report violations.
+   *
+   * @default []
    */
   fixable?: RuleSelector[];
   /**
    * Rules whose fixes are blocked even when listed in fixable. An empty list blocks no fixes.
    * These rules still report violations when enabled.
+   *
+   * @default []
    */
   unfixable?: RuleSelector[];
   /**
-   * Markdown flavor/dialect. Accepts: standard, gfm, mkdocs, mdx, pandoc, quarto, obsidian, kramdown, azure_devops, myst, hugo, mdg, gh-aw (preview). Aliases: commonmark/github map to standard, qmd/rmd/rmarkdown map to quarto, jekyll maps to kramdown, azure-devops/azure/ado map to azure_devops, mystmd maps to myst, goldmark maps to hugo, markdown_with_gherkin maps to mdg.
+   * Markdown flavor/dialect to use (mkdocs, gfm, commonmark, etc.)
+   * When set, adjusts parsing and validation rules for that specific Markdown variant
+   *
+   * @default "standard"
    */
-  flavor?:
-    | 'standard'
-    | 'gfm'
-    | 'github'
-    | 'commonmark'
-    | 'mkdocs'
-    | 'mdx'
-    | 'pandoc'
-    | 'quarto'
-    | 'qmd'
-    | 'rmd'
-    | 'rmarkdown'
-    | 'obsidian'
-    | 'kramdown'
-    | 'jekyll'
-    | 'azure_devops'
-    | 'azure-devops'
-    | 'azure'
-    | 'ado'
-    | 'myst'
-    | 'mystmd'
-    | 'hugo'
-    | 'goldmark'
-    | 'mdg'
-    | 'markdown_with_gherkin'
-    | 'gh-aw';
+  flavor?: MarkdownFlavor;
   /**
    * Whether to read settings from `.editorconfig` files (default: false).
    * When enabled, the `.editorconfig` properties that map onto rumdl
    * settings fill in anything no rumdl config sets, resolved per file so
    * section globs and nested `.editorconfig` files apply as written.
+   *
+   * @default false
    */
   editorconfig?: boolean;
   MD001?: MD001;
@@ -957,34 +1121,27 @@ export interface Config {
     | CodeBlockToolsConfig
     | RuleSelector[]
     | string[]
+    | DollarMath
     | boolean
-    | number
+    | LineLength
     | MD013
-    | 'standard'
-    | 'gfm'
-    | 'github'
-    | 'commonmark'
-    | 'mkdocs'
-    | 'mdx'
-    | 'pandoc'
-    | 'quarto'
-    | 'qmd'
-    | 'rmd'
-    | 'rmarkdown'
-    | 'obsidian'
-    | 'kramdown'
-    | 'jekyll'
-    | 'azure_devops'
-    | 'azure-devops'
-    | 'azure'
-    | 'ado'
-    | 'myst'
-    | 'mystmd'
-    | 'hugo'
-    | 'goldmark'
-    | 'mdg'
-    | 'markdown_with_gherkin'
-    | 'gh-aw'
+    | (
+        | 'text'
+        | 'full'
+        | 'concise'
+        | 'grouped'
+        | 'json'
+        | 'json-lines'
+        | 'jsonlines'
+        | 'github'
+        | 'gitlab'
+        | 'pylint'
+        | 'azure'
+        | 'sarif'
+        | 'junit'
+        | (string & {})
+      )
+    | MarkdownFlavor
     | MD001
     | MD003
     | MD004
@@ -1391,80 +1548,94 @@ export interface GlobalConfig {
   enable?: RuleSelector[];
   /**
    * Disabled rules
+   *
+   * @default []
    */
   disable?: RuleSelector[];
   /**
    * Files to exclude. Glob patterns, relative to the project root; a
    * leading `~/` expands to the home directory and absolute paths are
    * matched as written.
+   *
+   * @default []
    */
   exclude?: string[];
   /**
    * Files to include. Glob patterns, relative to the project root; a
    * leading `~/` expands to the home directory and absolute paths are
    * matched as written.
+   *
+   * @default []
    */
   include?: string[];
   /**
    * Respect .gitignore, .ignore and git exclude files when scanning
    * directories. .markdownlintignore applies regardless, and explicitly
    * named files bypass both.
+   *
+   * @default true
    */
   'respect-gitignore'?: boolean;
   /**
    * Global line length setting (used by MD013 and other rules if not overridden)
+   *
+   * @default 80
    */
-  'line-length'?: number | null;
+  'line-length'?: LineLength;
   /**
-   * Output format for linting results (e.g., "text", "json", "pylint", etc.)
+   * Output format for linting results, in any case. One of `text`, `full`, `concise`, `grouped`, `json`, `json-lines`, `jsonlines`, `github`, `gitlab`, `pylint`, `azure`, `sarif`, `junit`.
+   *
+   * @default "text"
    */
-  'output-format'?: string | null;
+  'output-format'?:
+    | 'text'
+    | 'full'
+    | 'concise'
+    | 'grouped'
+    | 'json'
+    | 'json-lines'
+    | 'jsonlines'
+    | 'github'
+    | 'gitlab'
+    | 'pylint'
+    | 'azure'
+    | 'sarif'
+    | 'junit'
+    | (string & {});
   /**
    * Rules allowed to apply automatic fixes. An empty list allows all otherwise eligible fixes.
    * A nonempty list limits fixes to the listed rules. Other enabled rules still report violations.
+   *
+   * @default []
    */
   fixable?: RuleSelector[];
   /**
    * Rules whose fixes are blocked even when listed in fixable. An empty list blocks no fixes.
    * These rules still report violations when enabled.
+   *
+   * @default []
    */
   unfixable?: RuleSelector[];
   /**
    * Markdown flavor/dialect to use (mkdocs, gfm, commonmark, etc.)
    * When set, adjusts parsing and validation rules for that specific Markdown variant
+   *
+   * @default "standard"
    */
-  flavor?:
-    | 'standard'
-    | 'gfm'
-    | 'github'
-    | 'commonmark'
-    | 'mkdocs'
-    | 'mdx'
-    | 'pandoc'
-    | 'quarto'
-    | 'qmd'
-    | 'rmd'
-    | 'rmarkdown'
-    | 'obsidian'
-    | 'kramdown'
-    | 'jekyll'
-    | 'azure_devops'
-    | 'azure-devops'
-    | 'azure'
-    | 'ado'
-    | 'myst'
-    | 'mystmd'
-    | 'hugo'
-    | 'goldmark'
-    | 'mdg'
-    | 'markdown_with_gherkin'
-    | 'gh-aw';
+  flavor?: MarkdownFlavor;
   /**
-   * @deprecated
+   * How `$...$` inline math is recognized where a rule must keep a math span unbroken
+   * (for example MD013 reflow): `any-pair-of-dollar-signs`, `pandoc` or `arithmatex`.
+   * When unset, every flavor uses `any-pair-of-dollar-signs`, the long-standing behavior.
+   */
+  'dollar-math'?: DollarMath | null;
+  /**
    * \[DEPRECATED\] Whether to enforce exclude patterns for explicitly passed paths.
    * This option is deprecated as of v0.0.156 and has no effect.
    * Exclude patterns are now always respected, even for explicitly provided files.
    * This prevents duplication between rumdl config and tool configs like pre-commit.
+   * @deprecated
+   * @default false
    */
   'force-exclude'?: boolean;
   /**
@@ -1478,16 +1649,22 @@ export interface GlobalConfig {
   /**
    * Whether caching is enabled (default: true)
    * Can also be disabled via --no-cache CLI flag
+   *
+   * @default true
    */
   cache?: boolean;
   /**
    * Additional rules to enable on top of the base set (additive).
    * The keyword "ALL" enables every rule, opt-in rules included.
+   *
+   * @default []
    */
   'extend-enable'?: RuleSelector[];
   /**
    * Additional rules to disable on top of the base set (additive).
    * The keyword "ALL" disables every rule.
+   *
+   * @default []
    */
   'extend-disable'?: RuleSelector[];
   /**
@@ -1495,40 +1672,55 @@ export interface GlobalConfig {
    * When enabled, the `.editorconfig` properties that map onto rumdl
    * settings fill in anything no rumdl config sets, resolved per file so
    * section globs and nested `.editorconfig` files apply as written.
+   *
+   * @default false
    */
   editorconfig?: boolean;
   [k: string]: unknown | undefined;
 }
 /**
- * Code block tools configuration for per-language linting and formatting
- * using external tools like ruff, prettier, shellcheck, etc.
+ * Master configuration for code block tools.
+ *
+ * This is disabled by default for safety - users must explicitly enable it.
  */
 export interface CodeBlockToolsConfig {
   /**
    * Master switch (default: false)
+   *
+   * @default false
    */
   enabled?: boolean;
   /**
    * Language normalization strategy
+   *
+   * @default "linguist"
    */
-  'normalize-language'?: 'linguist' | 'exact';
+  'normalize-language'?: NormalizeLanguage;
   /**
    * Global error handling strategy
+   *
+   * @default "fail"
    */
-  'on-error'?: 'fail' | 'skip' | 'warn';
+  'on-error'?: OnError;
   /**
    * Behavior when a recognized language has no tools configured in either mode.
+   *
+   * @default "ignore"
    */
-  'on-missing-language-definition'?: 'ignore' | 'warn' | 'fail' | 'fail-fast';
+  'on-missing-language-definition'?: OnMissing;
   /**
    * Behavior when a configured tool's binary is absent from the allowed lookup locations.
    * Defaults to `warn`: the tools rumdl drives are installed separately from
    * rumdl, so an absent one is common enough that silence about it is a trap.
+   *
+   * @default "warn"
    */
-  'on-missing-tool-binary'?: 'ignore' | 'warn' | 'fail' | 'fail-fast';
+  'on-missing-tool-binary'?: OnMissing;
   /**
    * Select already-installed project/PATH executables per underlying binary.
    * A binary that is not listed uses "only-system".
+   *
+   * @default {}
    */
   'binary-preferences'?: {
     [k: string]: BinaryPreference | undefined;
@@ -1541,30 +1733,42 @@ export interface CodeBlockToolsConfig {
    * Policy for mismatched or unresolved external tool versions.
    * Defaults to `warn` and runs the tool; `fail` skips only that tool.
    * Inactive unless a tool-version-definition is configured.
+   *
+   * @default "warn"
    */
-  'on-tool-version-mismatch'?: 'ignore' | 'warn' | 'fail' | 'fail-fast';
+  'on-tool-version-mismatch'?: OnMissing;
   /**
    * Policy for unlabeled fenced code blocks.
+   *
+   * @default "ignore"
    */
-  'on-missing-language-tag'?: 'ignore' | 'warn' | 'fail' | 'fail-fast';
+  'on-missing-language-tag'?: OnMissing;
   /**
    * Policy for unknown tags. When omitted, inherits on-missing-language-definition.
    */
   'on-unknown-language-tag'?: OnMissing | null;
   /**
-   * Behavior when a configured coverage or availability condition is unmet.
+   * Policy for a configured language missing tools for the active mode.
+   *
+   * @default "ignore"
    */
-  'on-missing-mode-definition'?: 'ignore' | 'warn' | 'fail' | 'fail-fast';
+  'on-missing-mode-definition'?: OnMissing;
   /**
-   * Behavior when a configured coverage or availability condition is unmet.
+   * Invocation-level policy when no tool or valid cached tool check was used.
+   *
+   * @default "ignore"
    */
-  'on-no-tools-run'?: 'ignore' | 'warn' | 'fail' | 'fail-fast';
+  'on-no-tools-run'?: OnMissing;
   /**
    * Timeout per tool execution in milliseconds (default: 30000)
+   *
+   * @default 30000
    */
   timeout?: number;
   /**
    * Per-language tool configuration
+   *
+   * @default {}
    */
   languages?: {
     [k: string]: LanguageToolConfig | undefined;
@@ -1572,12 +1776,16 @@ export interface CodeBlockToolsConfig {
   /**
    * User-defined language aliases (override built-in resolution)
    * For example, `language-aliases = { py = "python", bash = "shell" }`.
+   *
+   * @default {}
    */
   'language-aliases'?: {
     [k: string]: string | undefined;
   };
   /**
    * Custom tool definitions (override built-ins)
+   *
+   * @default {}
    */
   tools?: {
     [k: string]: ToolDefinition | undefined;
@@ -1592,22 +1800,32 @@ export interface LanguageToolConfig {
    * Whether code block tools are enabled for this language (default: true).
    * Set to false to acknowledge a language without configuring tools.
    * This satisfies strict mode (on-missing-language-definition) checks.
+   *
+   * @default true
    */
   enabled?: boolean;
   /**
    * Tools to run in lint mode (rumdl check)
+   *
+   * @default []
    */
   lint?: string[];
   /**
    * Tools to run in format mode (rumdl check --fix / rumdl fmt)
+   *
+   * @default []
    */
   format?: string[];
   /**
    * How the `format` list is applied: as fallbacks (default) or as a pipeline
+   *
+   * @default "fallback"
    */
-  'format-mode'?: 'fallback' | 'pipeline';
+  'format-mode'?: FormatMode;
   /**
    * Override global on-error setting for this language
+   *
+   * @default null
    */
   'on-error'?: OnError | null;
   [k: string]: unknown | undefined;
@@ -1620,24 +1838,30 @@ export interface LanguageToolConfig {
 export interface ToolDefinition {
   /**
    * Command to run (first element is the binary, rest are arguments)
-   *
-   * @minItems 1
    */
   command: [string, ...string[]];
   /**
    * Whether the tool reads from stdin (default: true)
+   *
+   * @default true
    */
   stdin?: boolean;
   /**
    * Whether the tool writes to stdout (default: true)
+   *
+   * @default true
    */
   stdout?: boolean;
   /**
    * Additional arguments for lint mode (appended to command)
+   *
+   * @default []
    */
   'lint-args'?: string[];
   /**
    * Additional arguments for format mode (appended to command)
+   *
+   * @default []
    */
   'format-args'?: string[];
   [k: string]: unknown | undefined;
@@ -1651,18 +1875,24 @@ export interface MD013 {
    * Periods are optional - both "Dr" and "Dr." work the same
    * Inherited from global config, can be overridden per-rule
    * Custom abbreviations are always added to the built-in defaults
+   *
+   * @default []
    */
   abbreviations?: string[];
   /**
    * Whether to hold emphasis/strong/strikethrough and code spans atomic during reflow.
    * When true (default), these spans are treated as atomic units.
    * When false, they can be wrapped word-by-word like normal text.
+   *
+   * @default true
    */
   'atomic-spans'?: boolean;
   /**
    * Whether to hold emphasis/strong/strikethrough and code spans atomic during reflow.
    * When true (default), these spans are treated as atomic units.
    * When false, they can be wrapped word-by-word like normal text.
+   *
+   * @default true
    */
   atomic_spans?: boolean;
   /**
@@ -1670,26 +1900,36 @@ export interface MD013 {
    * When false, blockquote lines are not checked for line length.
    * When paragraphs = false, blockquote content is also skipped
    * since blockquote content is paragraph text.
+   *
+   * @default true
    */
   blockquotes?: boolean;
   /**
    * Treat standalone TeX `\[ ... \]` blocks as display math. Off by default
    * because escaped brackets are ordinary Markdown in CommonMark.
+   *
+   * @default false
    */
   'bracket-display-math'?: boolean;
   /**
    * Treat standalone TeX `\[ ... \]` blocks as display math. Off by default
    * because escaped brackets are ordinary Markdown in CommonMark.
+   *
+   * @default false
    */
   bracket_display_math?: boolean;
   /**
    * Additional semantic break words, matched case-insensitively as whole words.
    * These extend the built-in English list in semantic-line-breaks mode.
+   *
+   * @default []
    */
   'break-words'?: string[];
   /**
    * Additional semantic break words, matched case-insensitively as whole words.
    * These extend the built-in English list in semantic-line-breaks mode.
+   *
+   * @default []
    */
   break_words?: string[];
   /**
@@ -1701,8 +1941,10 @@ export interface MD013 {
    * punctuation, for renderers that show nothing at such a break. Korean,
    * mixed-script breaks and breaks next to markup keep the space, and spaces
    * the author wrote are never removed. One of `space`, `join`.
+   *
+   * @default "space"
    */
-  'cjk-soft-break'?: string;
+  'cjk-soft-break'?: 'space' | 'join';
   /**
    * How reflow joins a soft line break between CJK characters (default:
    * "space").
@@ -1712,32 +1954,34 @@ export interface MD013 {
    * punctuation, for renderers that show nothing at such a break. Korean,
    * mixed-script breaks and breaks next to markup keep the space, and spaces
    * the author wrote are never removed. One of `space`, `join`.
+   *
+   * @default "space"
    */
-  cjk_soft_break?: string;
+  cjk_soft_break?: 'space' | 'join';
   /**
    * Per-context maximum line length for code blocks (fenced or indented).
    *
    * `None` (unset) falls back to `line_length`. `Some(0)` means "no limit
    * for code blocks". Mirrors markdownlint's `code_block_line_length`.
    */
-  'code-block-line-length'?: {
-    [k: string]: unknown | undefined;
-  };
+  'code-block-line-length'?: number;
   /**
    * Per-context maximum line length for code blocks (fenced or indented).
    *
    * `None` (unset) falls back to `line_length`. `Some(0)` means "no limit
    * for code blocks". Mirrors markdownlint's `code_block_line_length`.
    */
-  code_block_line_length?: {
-    [k: string]: unknown | undefined;
-  };
+  code_block_line_length?: number;
   /**
    * Check code blocks for line length (default: true)
+   *
+   * @default true
    */
   'code-blocks'?: boolean;
   /**
    * Check code blocks for line length (default: true)
+   *
+   * @default true
    */
   code_blocks?: boolean;
   /**
@@ -1748,6 +1992,8 @@ export interface MD013 {
    * not reported if it would fit within the limit once its inline code spans are
    * excluded - useful with `reflow` so an otherwise-clean file is not failed by
    * an unbreakable code incantation.
+   *
+   * @default true
    */
   'code-spans'?: boolean;
   /**
@@ -1758,6 +2004,8 @@ export interface MD013 {
    * not reported if it would fit within the limit once its inline code spans are
    * excluded - useful with `reflow` so an otherwise-clean file is not failed by
    * an unbreakable code incantation.
+   *
+   * @default true
    */
   code_spans?: boolean;
   /**
@@ -1770,6 +2018,8 @@ export interface MD013 {
    * leaves the data unchanged; anything else is only reported. JSON front
    * matter is not checked. `reflow-mode` does not apply to front matter:
    * values are always wrapped greedily to `line-length`.
+   *
+   * @default false
    */
   frontmatter?: boolean;
   /**
@@ -1778,20 +2028,18 @@ export interface MD013 {
    * `None` (unset) falls back to `line_length`. `Some(0)` means "no limit
    * for headings". Mirrors markdownlint's `heading_line_length`.
    */
-  'heading-line-length'?: {
-    [k: string]: unknown | undefined;
-  };
+  'heading-line-length'?: number;
   /**
    * Per-context maximum line length for headings.
    *
    * `None` (unset) falls back to `line_length`. `Some(0)` means "no limit
    * for headings". Mirrors markdownlint's `heading_line_length`.
    */
-  heading_line_length?: {
-    [k: string]: unknown | undefined;
-  };
+  heading_line_length?: number;
   /**
    * Check headings for line length (default: true)
+   *
+   * @default true
    */
   headings?: boolean;
   /**
@@ -1807,6 +2055,8 @@ export interface MD013 {
    * in `strict` mode, which already disables all forgiveness.
    *
    * Accepts the former `semantic-link-understanding` key as an alias.
+   *
+   * @default true
    */
   'ignore-link-urls'?: boolean;
   /**
@@ -1822,38 +2072,52 @@ export interface MD013 {
    * in `strict` mode, which already disables all forgiveness.
    *
    * Accepts the former `semantic-link-understanding` key as an alias.
+   *
+   * @default true
    */
   ignore_link_urls?: boolean;
   /**
    * Length calculation mode (default: "visual")
    * - "chars": Count Unicode characters (emoji = 1, CJK = 1)
    * - "visual": Count visual display width (emoji = 2, CJK = 2)
-   * - "bytes": Count raw bytes (not recommended for Unicode) One of `chars`, `visual`, `bytes`.
+   * - "bytes": Count raw bytes (not recommended for Unicode). One of `chars`, `visual`, `bytes`.
+   *
+   * @default "visual"
    */
-  'length-mode'?: string;
+  'length-mode'?: 'chars' | 'characters' | 'display' | 'visual' | 'visual_width' | 'bytes';
   /**
    * Length calculation mode (default: "visual")
    * - "chars": Count Unicode characters (emoji = 1, CJK = 1)
    * - "visual": Count visual display width (emoji = 2, CJK = 2)
-   * - "bytes": Count raw bytes (not recommended for Unicode) One of `chars`, `visual`, `bytes`.
+   * - "bytes": Count raw bytes (not recommended for Unicode). One of `chars`, `visual`, `bytes`.
+   *
+   * @default "visual"
    */
-  length_mode?: string;
+  length_mode?: 'chars' | 'characters' | 'display' | 'visual' | 'visual_width' | 'bytes';
   /**
    * Maximum line length (default: 80, 0 means no limit)
+   *
+   * @default 80
    */
-  'line-length'?: number | null;
+  'line-length'?: number;
   /**
    * Maximum line length (default: 80, 0 means no limit)
+   *
+   * @default 80
    */
-  line_length?: number | null;
+  line_length?: number;
   /**
    * Consider terminal link-label/image-alt punctuation as a sentence end. One of `ignore`, `trailing`.
+   *
+   * @default "ignore"
    */
-  'link-text-punctuation'?: string;
+  'link-text-punctuation'?: 'ignore' | 'trailing';
   /**
    * Consider terminal link-label/image-alt punctuation as a sentence end. One of `ignore`, `trailing`.
+   *
+   * @default "ignore"
    */
-  link_text_punctuation?: string;
+  link_text_punctuation?: 'ignore' | 'trailing';
   /**
    * Check display-math blocks for line length (default: true)
    *
@@ -1866,6 +2130,8 @@ export interface MD013 {
    *
    * Inline `$...$` math is not covered, for the same reason `code-spans` is a
    * separate key from `code-blocks`.
+   *
+   * @default true
    */
   'math-blocks'?: boolean;
   /**
@@ -1880,16 +2146,22 @@ export interface MD013 {
    *
    * Inline `$...$` math is not covered, for the same reason `code-spans` is a
    * separate key from `code-blocks`.
+   *
+   * @default true
    */
   math_blocks?: boolean;
   /**
    * Check paragraph/text line length (default: true)
    * When false, line length violations in regular text are not reported,
    * but reflow can still be used to format paragraphs.
+   *
+   * @default true
    */
   paragraphs?: boolean;
   /**
    * Enable text reflow to wrap long lines (default: false)
+   *
+   * @default false
    */
   reflow?: boolean;
   /**
@@ -1901,6 +2173,8 @@ export interface MD013 {
    * `atomic-spans` is `true`, which holds code whole already. Code spans
    * whose whitespace cannot be rewrapped losslessly, and code spans in
    * containers or indented paragraphs, stay whole whatever this says.
+   *
+   * @default true
    */
   'reflow-break-code-spans'?: boolean;
   /**
@@ -1912,6 +2186,8 @@ export interface MD013 {
    * `atomic-spans` is `true`, which holds code whole already. Code spans
    * whose whitespace cannot be rewrapped losslessly, and code spans in
    * containers or indented paragraphs, stay whole whatever this says.
+   *
+   * @default true
    */
   reflow_break_code_spans?: boolean;
   /**
@@ -1927,6 +2203,8 @@ export interface MD013 {
    * never split, and a link stays whole when splitting it would leave a
    * line the check reports but reflow cannot fix (an oversized destination
    * or a title pushed past the limit).
+   *
+   * @default false
    */
   'reflow-break-link-text'?: boolean;
   /**
@@ -1942,6 +2220,8 @@ export interface MD013 {
    * never split, and a link stays whole when splitting it would leave a
    * line the check reports but reflow cannot fix (an oversized destination
    * or a title pushed past the limit).
+   *
+   * @default false
    */
   reflow_break_link_text?: boolean;
   /**
@@ -1955,6 +2235,8 @@ export interface MD013 {
    * `code_spans` (a code span costs nothing), and leaves such a paragraph
    * alone. Reading the same options both sides read is what keeps the
    * formatter from producing a line the check then reports.
+   *
+   * @default false
    */
   'reflow-length-exemptions'?: boolean;
   /**
@@ -1968,16 +2250,38 @@ export interface MD013 {
    * `code_spans` (a code span costs nothing), and leaves such a paragraph
    * alone. Reading the same options both sides read is what keeps the
    * formatter from producing a line the check then reports.
+   *
+   * @default false
    */
   reflow_length_exemptions?: boolean;
   /**
-   * Reflow mode - how to handle reflowing (default: "default") One of `default`, `normalize`, `sentence-per-line`, `sentence-pack`, `semantic-line-breaks`.
+   * Reflow mode - how to handle reflowing (default: "default"). One of `default`, `normalize`, `sentence-per-line`, `sentence-pack`, `semantic-line-breaks`.
+   *
+   * @default "default"
    */
-  'reflow-mode'?: string;
+  'reflow-mode'?:
+    | 'default'
+    | 'normalize'
+    | 'sentence-per-line'
+    | 'sentence_per_line'
+    | 'sentence-pack'
+    | 'sentence_pack'
+    | 'semantic-line-breaks'
+    | 'semantic_line_breaks';
   /**
-   * Reflow mode - how to handle reflowing (default: "default") One of `default`, `normalize`, `sentence-per-line`, `sentence-pack`, `semantic-line-breaks`.
+   * Reflow mode - how to handle reflowing (default: "default"). One of `default`, `normalize`, `sentence-per-line`, `sentence-pack`, `semantic-line-breaks`.
+   *
+   * @default "default"
    */
-  reflow_mode?: string;
+  reflow_mode?:
+    | 'default'
+    | 'normalize'
+    | 'sentence-per-line'
+    | 'sentence_per_line'
+    | 'sentence-pack'
+    | 'sentence_pack'
+    | 'semantic-line-breaks'
+    | 'semantic_line_breaks';
   /**
    * Whether reflow keeps two spaces after the end of a sentence
    * (default: false).
@@ -1988,6 +2292,8 @@ export interface MD013 {
    * with `.`, `!` or `?` becomes two spaces where reflow joins the lines.
    * Any other run of spaces still becomes one. Off, every gap becomes one
    * space.
+   *
+   * @default false
    */
   'reflow-sentence-double-space'?: boolean;
   /**
@@ -2000,6 +2306,8 @@ export interface MD013 {
    * with `.`, `!` or `?` becomes two spaces where reflow joins the lines.
    * Any other run of spaces still becomes one. Off, every gap becomes one
    * space.
+   *
+   * @default false
    */
   reflow_sentence_double_space?: boolean;
   /**
@@ -2009,6 +2317,8 @@ export interface MD013 {
    * When false, "word. lowercase" is also treated as a sentence boundary.
    * A bare ! or ? always ends a sentence; inside a quotation ("Is this a test?" guide)
    * it follows the same rule as a period.
+   *
+   * @default true
    */
   'require-sentence-capital'?: boolean;
   /**
@@ -2018,6 +2328,8 @@ export interface MD013 {
    * When false, "word. lowercase" is also treated as a sentence boundary.
    * A bare ! or ? always ends a sentence; inside a quotation ("Is this a test?" guide)
    * it follows the same rule as a period.
+   *
+   * @default true
    */
   require_sentence_capital?: boolean;
   /**
@@ -2025,10 +2337,14 @@ export interface MD013 {
    * non-whitespace token (optionally prefixed by heading/blockquote
    * markers) are still permitted. Mirrors markdownlint's `stern` option.
    * Default: false.
+   *
+   * @default false
    */
   stern?: boolean;
   /**
    * Strict mode - disables exceptions for URLs, etc. (default: false)
+   *
+   * @default false
    */
   strict?: boolean;
   /**
@@ -2037,10 +2353,14 @@ export interface MD013 {
    * Note: markdownlint defaults to true, but rumdl defaults to false to avoid
    * conflicts with MD060 (table formatting). Tables often require specific widths
    * for alignment, which can conflict with line length limits.
+   *
+   * @default false
    */
   tables?: boolean;
   /**
    * Enable text reflow to wrap long lines (default: false)
+   *
+   * @default false
    */
   enable_reflow?: boolean;
   /**
@@ -2053,6 +2373,8 @@ export interface MD013 {
    * leaves the data unchanged; anything else is only reported. JSON front
    * matter is not checked. `reflow-mode` does not apply to front matter:
    * values are always wrapped greedily to `line-length`.
+   *
+   * @default false
    */
   'front-matter'?: boolean;
   /**
@@ -2065,6 +2387,8 @@ export interface MD013 {
    * leaves the data unchanged; anything else is only reported. JSON front
    * matter is not checked. `reflow-mode` does not apply to front matter:
    * values are always wrapped greedily to `line-length`.
+   *
+   * @default false
    */
   front_matter?: boolean;
   /**
@@ -2080,6 +2404,8 @@ export interface MD013 {
    * in `strict` mode, which already disables all forgiveness.
    *
    * Accepts the former `semantic-link-understanding` key as an alias.
+   *
+   * @default true
    */
   'semantic-link-understanding'?: boolean;
   /**
@@ -2095,6 +2421,8 @@ export interface MD013 {
    * in `strict` mode, which already disables all forgiveness.
    *
    * Accepts the former `semantic-link-understanding` key as an alias.
+   *
+   * @default true
    */
   semantic_link_understanding?: boolean;
   /**
@@ -2104,6 +2432,8 @@ export interface MD013 {
    * When false, "word. lowercase" is also treated as a sentence boundary.
    * A bare ! or ? always ends a sentence; inside a quotation ("Is this a test?" guide)
    * it follows the same rule as a period.
+   *
+   * @default true
    */
   'strict-sentences'?: boolean;
   /**
@@ -2113,6 +2443,8 @@ export interface MD013 {
    * When false, "word. lowercase" is also treated as a sentence boundary.
    * A bare ! or ? always ends a sentence; inside a quotation ("Is this a test?" guide)
    * it follows the same rule as a period.
+   *
+   * @default true
    */
   strict_sentences?: boolean;
   severity?: Severity;
@@ -2128,18 +2460,26 @@ export interface MD013 {
 export interface MD001 {
   /**
    * Preserve ExDoc admonition titles and tab headings.
+   *
+   * @default false
    */
   'exdoc-headings'?: boolean;
   /**
    * Preserve ExDoc admonition titles and tab headings.
+   *
+   * @default false
    */
   exdoc_headings?: boolean;
   /**
    * Whether a title field in front matter counts as an implicit level-1 heading
+   *
+   * @default true
    */
   'front-matter-title'?: boolean;
   /**
    * Whether a title field in front matter counts as an implicit level-1 heading
+   *
+   * @default true
    */
   front_matter_title?: boolean;
   /**
@@ -2147,17 +2487,13 @@ export interface MD001 {
    * the default `title:` lookup, so a document keying its title differently still
    * gets the implicit level-1 heading.
    */
-  'front-matter-title-pattern'?: {
-    [k: string]: unknown | undefined;
-  };
+  'front-matter-title-pattern'?: string;
   /**
    * Regex matching the front matter line that holds the title. When set, it replaces
    * the default `title:` lookup, so a document keying its title differently still
    * gets the implicit level-1 heading.
    */
-  front_matter_title_pattern?: {
-    [k: string]: unknown | undefined;
-  };
+  front_matter_title_pattern?: string;
   severity?: Severity;
   /**
    * Enables or disables this rule.
@@ -2170,9 +2506,20 @@ export interface MD001 {
  */
 export interface MD003 {
   /**
-   * The heading style to enforce (default: "consistent") One of `atx`, `atx-closed`, `setext1`, `setext2`, `consistent`, `setext-with-atx`, `setext-with-atx-closed`, `setext`.
+   * The heading style to enforce (default: "consistent"). One of `atx`, `atx-closed`, `setext1`, `setext2`, `consistent`, `setext-with-atx`, `setext-with-atx-closed`, `setext`.
+   *
+   * @default "consistent"
    */
-  style?: string;
+  style?:
+    | 'atx'
+    | 'atx-closed'
+    | 'setext1'
+    | 'setext2'
+    | 'consistent'
+    | 'setext-with-atx'
+    | 'setext-with-atx-closed'
+    | 'setext'
+    | (string & {});
   severity?: Severity;
   /**
    * Enables or disables this rule.
@@ -2185,9 +2532,11 @@ export interface MD003 {
  */
 export interface MD004 {
   /**
-   * The style for unordered list markers One of `asterisk`, `plus`, `dash`, `consistent`, `sublist`.
+   * The style for unordered list markers. One of `asterisk`, `plus`, `dash`, `consistent`, `sublist`.
+   *
+   * @default "consistent"
    */
-  style?: string;
+  style?: 'asterisk' | 'plus' | 'dash' | 'consistent' | 'sublist';
   severity?: Severity;
   /**
    * Enables or disables this rule.
@@ -2212,28 +2561,40 @@ export interface MD005 {
 export interface MD007 {
   /**
    * Spaces of indentation per nesting level for nested unordered lists (default: 2).
+   *
+   * @default 2
    */
   indent?: number;
   /**
    * Number of spaces for first level indent when start_indented is true (default: 2)
+   *
+   * @default 2
    */
   'start-indent'?: number;
   /**
    * Number of spaces for first level indent when start_indented is true (default: 2)
+   *
+   * @default 2
    */
   start_indent?: number;
   /**
    * Allow first level lists to start indented (default: false)
+   *
+   * @default false
    */
   'start-indented'?: boolean;
   /**
    * Allow first level lists to start indented (default: false)
+   *
+   * @default false
    */
   start_indented?: boolean;
   /**
-   * Indentation style: text-aligned (default) or fixed (markdownlint compatible) One of `text-aligned`, `fixed`.
+   * Indentation style: text-aligned (default) or fixed (markdownlint compatible). One of `text-aligned`, `fixed`.
+   *
+   * @default "text-aligned"
    */
-  style?: string;
+  style?: 'text-aligned' | 'text_aligned' | 'fixed';
   severity?: Severity;
   /**
    * Enables or disables this rule.
@@ -2248,31 +2609,45 @@ export interface MD009 {
   /**
    * Number of trailing spaces kept as a hard line break (default: 2).
    * A value below 2 turns the exception off and flags every trailing space.
+   *
+   * @default 2
    */
   'br-spaces'?: number;
   /**
    * Number of trailing spaces kept as a hard line break (default: 2).
    * A value below 2 turns the exception off and flags every trailing space.
+   *
+   * @default 2
    */
   br_spaces?: number;
   /**
-   * Source spelling of hard line breaks (default: preserve). One of `preserve`, `backslash`.
+   * Source spelling of hard line breaks (default: preserve). One of `preserve`, `backslash`, `consistent`.
+   *
+   * @default "preserve"
    */
-  'hard-break-style'?: string;
+  'hard-break-style'?: 'preserve' | 'backslash' | 'consistent';
   /**
-   * Source spelling of hard line breaks (default: preserve). One of `preserve`, `backslash`.
+   * Source spelling of hard line breaks (default: preserve). One of `preserve`, `backslash`, `consistent`.
+   *
+   * @default "preserve"
    */
-  hard_break_style?: string;
+  hard_break_style?: 'preserve' | 'backslash' | 'consistent';
   /**
    * Allow trailing spaces in empty list item lines (default: false)
+   *
+   * @default false
    */
   'list-item-empty-lines'?: boolean;
   /**
    * Allow trailing spaces in empty list item lines (default: false)
+   *
+   * @default false
    */
   list_item_empty_lines?: boolean;
   /**
    * Strict mode - also flag a line-break run where it renders no `<br>` (default: false)
+   *
+   * @default false
    */
   strict?: boolean;
   severity?: Severity;
@@ -2289,11 +2664,15 @@ export interface MD010 {
   /**
    * Check for hard tabs inside code blocks (default: false).
    * When false, tabs inside fenced and indented code blocks are skipped.
+   *
+   * @default false
    */
   'code-blocks'?: boolean;
   /**
    * Check for hard tabs inside code blocks (default: false).
    * When false, tabs inside fenced and indented code blocks are skipped.
+   *
+   * @default false
    */
   code_blocks?: boolean;
   /**
@@ -2302,6 +2681,8 @@ export interface MD010 {
    * Other fence labels match by spelling, ignoring ASCII case.
    * Only has an effect when `code-blocks` is true, and an indented code block
    * has no info string, so it can never match.
+   *
+   * @default []
    */
   'ignore-code-languages'?: string[];
   /**
@@ -2310,14 +2691,20 @@ export interface MD010 {
    * Other fence labels match by spelling, ignoring ASCII case.
    * Only has an effect when `code-blocks` is true, and an indented code block
    * has no info string, so it can never match.
+   *
+   * @default []
    */
   ignore_code_languages?: string[];
   /**
    * Number of spaces per tab (default: 4)
+   *
+   * @default 4
    */
   'spaces-per-tab'?: number;
   /**
    * Number of spaces per tab (default: 4)
+   *
+   * @default 4
    */
   spaces_per_tab?: number;
   severity?: Severity;
@@ -2347,6 +2734,8 @@ export interface MD012 {
    *
    * This setting controls blank lines within the document content.
    * Blank lines at EOF are always enforced to be 0 (following POSIX/Prettier standards).
+   *
+   * @default 1
    */
   maximum?: number;
   severity?: Severity;
@@ -2362,10 +2751,14 @@ export interface MD012 {
 export interface MD014 {
   /**
    * Whether commands should show output (default: true)
+   *
+   * @default true
    */
   'show-output'?: boolean;
   /**
    * Whether commands should show output (default: true)
+   *
+   * @default true
    */
   show_output?: boolean;
   severity?: Severity;
@@ -2384,6 +2777,8 @@ export interface MD018 {
    * When true, numeric patterns like `#10` at the start of a line are
    * not flagged as malformed headings, allowing PyMdown MagicLink syntax.
    * Default: false (all patterns are flagged)
+   *
+   * @default false
    */
   magiclink?: boolean;
   /**
@@ -2394,9 +2789,7 @@ export interface MD018 {
    * When null/unset, defaults to true for Obsidian flavor and false
    * otherwise.
    */
-  tags?: {
-    [k: string]: unknown | undefined;
-  };
+  tags?: boolean;
   severity?: Severity;
   /**
    * Enables or disables this rule.
@@ -2443,62 +2836,74 @@ export interface MD021 {
 export interface MD022 {
   /**
    * Whether the first heading can be at the start of the document (default: true)
+   *
+   * @default true
    */
   'allowed-at-start'?: boolean;
   /**
    * Whether the first heading can be at the start of the document (default: true)
+   *
+   * @default true
    */
   allowed_at_start?: boolean;
   /**
    * Number of blank lines required above headings (default: 1 for all levels)
    * Can be a single integer (applies to all levels) or an array of 6 integers (one per level 1-6)
    * `-1` allows any number of blank lines.
+   *
+   * @default 1
    */
-  'lines-above'?: number;
+  'lines-above'?: number | [number, number, number, number, number, number];
   /**
    * Number of blank lines required above headings (default: 1 for all levels)
    * Can be a single integer (applies to all levels) or an array of 6 integers (one per level 1-6)
    * `-1` allows any number of blank lines.
+   *
+   * @default 1
    */
-  lines_above?: number;
+  lines_above?: number | [number, number, number, number, number, number];
   /**
    * Keep at least the configured spacing, or remove surplus blank lines above headings. One of `minimum`, `exact`.
+   *
+   * @default "minimum"
    */
-  'lines-above-mode'?: string;
+  'lines-above-mode'?: 'minimum' | 'exact';
   /**
    * Keep at least the configured spacing, or remove surplus blank lines above headings. One of `minimum`, `exact`.
+   *
+   * @default "minimum"
    */
-  lines_above_mode?: string;
+  lines_above_mode?: 'minimum' | 'exact';
   /**
    * Number of blank lines required below headings (default: 1 for all levels)
    * Can be a single integer (applies to all levels) or an array of 6 integers (one per level 1-6)
    * `-1` allows any number of blank lines.
+   *
+   * @default 1
    */
-  'lines-below'?: number;
+  'lines-below'?: number | [number, number, number, number, number, number];
   /**
    * Number of blank lines required below headings (default: 1 for all levels)
    * Can be a single integer (applies to all levels) or an array of 6 integers (one per level 1-6)
    * `-1` allows any number of blank lines.
+   *
+   * @default 1
    */
-  lines_below?: number;
+  lines_below?: number | [number, number, number, number, number, number];
   /**
    * Blank lines between a heading and a deeper heading that directly follows it
    * with no body in between (default: unset, which uses `lines_above` and
    * `lines_below`). Replaces both for that gap. A single integer or an array of 6
    * integers indexed by the deeper heading's level.
    */
-  'nested-heading-lines-above'?: {
-    [k: string]: unknown | undefined;
-  };
+  'nested-heading-lines-above'?: number | [number, number, number, number, number, number];
   /**
    * Blank lines between a heading and a deeper heading that directly follows it
    * with no body in between (default: unset, which uses `lines_above` and
    * `lines_below`). Replaces both for that gap. A single integer or an array of 6
    * integers indexed by the deeper heading's level.
    */
-  nested_heading_lines_above?: {
-    [k: string]: unknown | undefined;
-  };
+  nested_heading_lines_above?: number | [number, number, number, number, number, number];
   severity?: Severity;
   /**
    * Enables or disables this rule.
@@ -2530,6 +2935,8 @@ export interface MD024 {
    *
    * Set to false to restore the previous behavior where `{#id}` suffixes are ignored during
    * deduplication.
+   *
+   * @default true
    */
   'allow-different-link-anchors'?: boolean;
   /**
@@ -2541,14 +2948,20 @@ export interface MD024 {
    *
    * Set to false to restore the previous behavior where `{#id}` suffixes are ignored during
    * deduplication.
+   *
+   * @default true
    */
   allow_different_link_anchors?: boolean;
   /**
    * Allow duplicate headings if they're nested at different levels (default: false)
+   *
+   * @default false
    */
   'allow-different-nesting'?: boolean;
   /**
    * Allow duplicate headings if they're nested at different levels (default: false)
+   *
+   * @default false
    */
   allow_different_nesting?: boolean;
   /**
@@ -2559,6 +2972,8 @@ export interface MD024 {
    *
    * Note: This may cause duplicate anchor IDs when linking. Most renderers
    * (GitHub, GitLab, etc.) handle this by adding numeric suffixes.
+   *
+   * @default true
    */
   'siblings-only'?: boolean;
   /**
@@ -2569,6 +2984,8 @@ export interface MD024 {
    *
    * Note: This may cause duplicate anchor IDs when linking. Most renderers
    * (GitHub, GitLab, etc.) handle this by adding numeric suffixes.
+   *
+   * @default true
    */
   siblings_only?: boolean;
   severity?: Severity;
@@ -2584,37 +3001,53 @@ export interface MD024 {
 export interface MD025 {
   /**
    * Allows several sections of the document to each start a new level-1 heading.
+   *
+   * @default false
    */
   'allow-document-sections'?: boolean;
   /**
    * Allows several sections of the document to each start a new level-1 heading.
+   *
+   * @default false
    */
   allow_document_sections?: boolean;
   /**
    * Allows a second level-1 heading when the first is followed by a separator.
+   *
+   * @default false
    */
   'allow-with-separators'?: boolean;
   /**
    * Allows a second level-1 heading when the first is followed by a separator.
+   *
+   * @default false
    */
   allow_with_separators?: boolean;
   /**
    * Regex matching front matter title lines, or an exact field-name shorthand
    * such as `title`. An empty string disables front matter title detection.
+   *
+   * @default "title"
    */
   'front-matter-title'?: string;
   /**
    * Regex matching front matter title lines, or an exact field-name shorthand
    * such as `title`. An empty string disables front matter title detection.
+   *
+   * @default "title"
    */
   front_matter_title?: string;
   /**
    * Heading level that counts as the document title: `1` (default) through `6`.
+   *
+   * @default 1
    */
   level?: number;
   /**
    * Regex matching front matter title lines, or an exact field-name shorthand
    * such as `title`. An empty string disables front matter title detection.
+   *
+   * @default "title"
    */
   'front-matter-title-pattern'?: string;
   severity?: Severity;
@@ -2630,6 +3063,8 @@ export interface MD025 {
 export interface MD026 {
   /**
    * Characters a heading may not end with, one string of punctuation.
+   *
+   * @default ".,;:!"
    */
   punctuation?: string;
   severity?: Severity;
@@ -2646,11 +3081,15 @@ export interface MD027 {
   /**
    * When `true`, also flag blockquoted lines that introduce or continue a
    * list item. When `false` (default), such lines are skipped.
+   *
+   * @default false
    */
   'list-items'?: boolean;
   /**
    * When `true`, also flag blockquoted lines that introduce or continue a
    * list item. When `false` (default), such lines are skipped.
+   *
+   * @default false
    */
   list_items?: boolean;
   severity?: Severity;
@@ -2671,6 +3110,8 @@ export interface MD028 {
    * meant a single quote with an accidental gap or two distinct quotes.
    * `check()` still warns either way; users opt into the merge with
    * `fix = true`.
+   *
+   * @default false
    */
   fix?: boolean;
   severity?: Severity;
@@ -2685,9 +3126,20 @@ export interface MD028 {
  */
 export interface MD029 {
   /**
-   * Style for ordered list numbering (default: "one-or-ordered" - matches markdownlint) One of `one`, `one-one`, `ordered`, `ordered0`, `zero`, `one-or-ordered`, `consistent`.
+   * Style for ordered list numbering (default: "one-or-ordered" - matches markdownlint). One of `one`, `one-one`, `ordered`, `ordered0`, `zero`, `one-or-ordered`, `consistent`.
+   *
+   * @default "one-or-ordered"
    */
-  style?: string;
+  style?:
+    | 'one'
+    | 'one-one'
+    | 'one_one'
+    | 'ordered'
+    | 'ordered0'
+    | 'zero'
+    | 'one-or-ordered'
+    | 'one_or_ordered'
+    | 'consistent';
   severity?: Severity;
   /**
    * Enables or disables this rule.
@@ -2705,46 +3157,66 @@ export interface MD030 {
    * Narrower markers are padded up to the column; markers too wide for it
    * overflow with one space rather than pushing the rest of the list over.
    * See docs/md030.md.
+   *
+   * @default 0
    */
-  'ol-align-column'?: number;
+  'ol-align-column'?: 0 | 3 | 4 | 5 | 6;
   /**
    * Align ordered list text to this column, measured from the start of the
    * marker (default: 0 = off; valid values are 3-6, with 4 the usual choice).
    * Narrower markers are padded up to the column; markers too wide for it
    * overflow with one space rather than pushing the rest of the list over.
    * See docs/md030.md.
+   *
+   * @default 0
    */
-  ol_align_column?: number;
+  ol_align_column?: 0 | 3 | 4 | 5 | 6;
   /**
    * Spaces for multi-line ordered list items (default: 1)
+   *
+   * @default 1
    */
   'ol-multi'?: number;
   /**
    * Spaces for multi-line ordered list items (default: 1)
+   *
+   * @default 1
    */
   ol_multi?: number;
   /**
    * Spaces for single-line ordered list items (default: 1)
+   *
+   * @default 1
    */
   'ol-single'?: number;
   /**
    * Spaces for single-line ordered list items (default: 1)
+   *
+   * @default 1
    */
   ol_single?: number;
   /**
    * Spaces for multi-line unordered list items (default: 1)
+   *
+   * @default 1
    */
   'ul-multi'?: number;
   /**
    * Spaces for multi-line unordered list items (default: 1)
+   *
+   * @default 1
    */
   ul_multi?: number;
   /**
    * Spaces for single-line unordered list items (default: 1)
+   *
+   * @default 1
    */
   'ul-single'?: number;
   /**
    * Spaces for single-line unordered list items (default: 1)
+   *
+   * @default 1
    */
   ul_single?: number;
   severity?: Severity;
@@ -2760,10 +3232,14 @@ export interface MD030 {
 export interface MD031 {
   /**
    * Whether to require blank lines around code blocks in lists
+   *
+   * @default true
    */
   'list-items'?: boolean;
   /**
    * Whether to require blank lines around code blocks in lists
+   *
+   * @default true
    */
   list_items?: boolean;
   severity?: Severity;
@@ -2791,6 +3267,8 @@ export interface MD032 {
    * 1. List item
    * Some text.    <- Warning: should have blank line or indentation
    * ```
+   *
+   * @default true
    */
   'allow-lazy-continuation'?: boolean;
   /**
@@ -2807,6 +3285,8 @@ export interface MD032 {
    * 1. List item
    * Some text.    <- Warning: should have blank line or indentation
    * ```
+   *
+   * @default true
    */
   allow_lazy_continuation?: boolean;
   severity?: Severity;
@@ -2826,6 +3306,8 @@ export interface MD033 {
    * Anything not listed here is reported, unless it is named in `allowed-inside`
    * or filtered out by `disallowed`. Use `"no-markdown-equivalent"` to allow every
    * element Markdown has no syntax for. Also accepted as `allowed-elements`.
+   *
+   * @default []
    */
   'allowed-elements'?: string[];
   /**
@@ -2834,6 +3316,8 @@ export interface MD033 {
    * Anything not listed here is reported, unless it is named in `allowed-inside`
    * or filtered out by `disallowed`. Use `"no-markdown-equivalent"` to allow every
    * element Markdown has no syntax for. Also accepted as `allowed-elements`.
+   *
+   * @default []
    */
   allowed_elements?: string[];
   /**
@@ -2843,6 +3327,8 @@ export interface MD033 {
    * left alone, the tags of the element itself included. An element that cannot
    * hold content (`<br>`, `<img>`, and the other void elements) holds nothing, so
    * naming one here permits nothing; name it in `allowed` instead.
+   *
+   * @default []
    */
   'allowed-inside'?: string[];
   /**
@@ -2852,40 +3338,54 @@ export interface MD033 {
    * left alone, the tags of the element itself included. An element that cannot
    * hold content (`<br>`, `<img>`, and the other void elements) holds nothing, so
    * naming one here permits nothing; name it in `allowed` instead.
+   *
+   * @default []
    */
   allowed_inside?: string[];
   /**
    * Style for converting `<br>` tags to Markdown line breaks.
    * - "trailing-spaces": Two spaces + newline (CommonMark standard, default)
-   * - "backslash": Backslash + newline (Pandoc/extended markdown) One of `trailing-spaces`, `backslash`.
+   * - "backslash": Backslash + newline (Pandoc/extended markdown). One of `trailing-spaces`, `backslash`.
+   *
+   * @default "trailing-spaces"
    */
-  'br-style'?: string;
+  'br-style'?: 'trailing-spaces' | 'backslash';
   /**
    * Style for converting `<br>` tags to Markdown line breaks.
    * - "trailing-spaces": Two spaces + newline (CommonMark standard, default)
-   * - "backslash": Backslash + newline (Pandoc/extended markdown) One of `trailing-spaces`, `backslash`.
+   * - "backslash": Backslash + newline (Pandoc/extended markdown). One of `trailing-spaces`, `backslash`.
+   *
+   * @default "trailing-spaces"
    */
-  br_style?: string;
+  br_style?: 'trailing-spaces' | 'backslash';
   /**
    * List of HTML tags that are explicitly disallowed.
    * When set, only these tags will trigger warnings (allowlist mode is disabled).
    * Use `"gfm"` as a special value to use GFM's security-filtered tags.
+   *
+   * @default []
    */
   'disallowed-elements'?: string[];
   /**
    * List of HTML tags that are explicitly disallowed.
    * When set, only these tags will trigger warnings (allowlist mode is disabled).
    * Use `"gfm"` as a special value to use GFM's security-filtered tags.
+   *
+   * @default []
    */
   disallowed_elements?: string[];
   /**
    * Extra attributes that may be dropped when `fix-mode = "relaxed"`.
    * These attributes are not representable in Markdown link/image syntax.
+   *
+   * @default ["target","rel","width","height","align","class","id","style"]
    */
   'drop-attributes'?: string[];
   /**
    * Extra attributes that may be dropped when `fix-mode = "relaxed"`.
    * These attributes are not representable in Markdown link/image syntax.
+   *
+   * @default ["target","rel","width","height","align","class","id","style"]
    */
   drop_attributes?: string[];
   /**
@@ -2893,30 +3393,40 @@ export interface MD033 {
    * When enabled, tags like `<em>`, `<strong>`, `<code>`, `<br>`, `<hr>` are converted.
    * Tags with attributes or complex nesting are not auto-fixed.
    * Default: false (opt-in like MD036)
+   *
+   * @default false
    */
   fix?: boolean;
   /**
    * Attribute handling mode for auto-fix.
    * - conservative: current safe behavior (default)
-   * - relaxed: allow dropping configured attributes during conversion One of `conservative`, `relaxed`.
+   * - relaxed: allow dropping configured attributes during conversion. One of `conservative`, `relaxed`.
+   *
+   * @default "conservative"
    */
-  'fix-mode'?: string;
+  'fix-mode'?: 'conservative' | 'relaxed';
   /**
    * Attribute handling mode for auto-fix.
    * - conservative: current safe behavior (default)
-   * - relaxed: allow dropping configured attributes during conversion One of `conservative`, `relaxed`.
+   * - relaxed: allow dropping configured attributes during conversion. One of `conservative`, `relaxed`.
+   *
+   * @default "conservative"
    */
-  fix_mode?: string;
+  fix_mode?: 'conservative' | 'relaxed';
   /**
    * Wrapper elements that may be stripped when `fix-mode = "relaxed"`.
    * Wrapper stripping is applied only when the wrapper's inner content no
    * longer contains HTML tags.
+   *
+   * @default ["p"]
    */
   'strip-wrapper-elements'?: string[];
   /**
    * Wrapper elements that may be stripped when `fix-mode = "relaxed"`.
    * Wrapper stripping is applied only when the wrapper's inner content no
    * longer contains HTML tags.
+   *
+   * @default ["p"]
    */
   strip_wrapper_elements?: string[];
   /**
@@ -2935,9 +3445,7 @@ export interface MD033 {
    *
    * Tags outside GFM tables are never affected by this option.
    */
-  'table-allowed-elements'?: {
-    [k: string]: unknown | undefined;
-  };
+  'table-allowed-elements'?: string[];
   /**
    * HTML elements explicitly permitted inside GFM table cells.
    *
@@ -2954,21 +3462,23 @@ export interface MD033 {
    *
    * Tags outside GFM tables are never affected by this option.
    */
-  table_allowed_elements?: {
-    [k: string]: unknown | undefined;
-  };
+  table_allowed_elements?: string[];
   /**
    * HTML elements allowed to stay in the document, e.g. `["details", "summary"]`.
    *
    * Anything not listed here is reported, unless it is named in `allowed-inside`
    * or filtered out by `disallowed`. Use `"no-markdown-equivalent"` to allow every
    * element Markdown has no syntax for. Also accepted as `allowed-elements`.
+   *
+   * @default []
    */
   allowed?: string[];
   /**
    * List of HTML tags that are explicitly disallowed.
    * When set, only these tags will trigger warnings (allowlist mode is disabled).
    * Use `"gfm"` as a special value to use GFM's security-filtered tags.
+   *
+   * @default []
    */
   disallowed?: string[];
   /**
@@ -2987,9 +3497,7 @@ export interface MD033 {
    *
    * Tags outside GFM tables are never affected by this option.
    */
-  'table-allowed'?: {
-    [k: string]: unknown | undefined;
-  };
+  'table-allowed'?: string[];
   /**
    * HTML elements explicitly permitted inside GFM table cells.
    *
@@ -3006,9 +3514,7 @@ export interface MD033 {
    *
    * Tags outside GFM tables are never affected by this option.
    */
-  table_allowed?: {
-    [k: string]: unknown | undefined;
-  };
+  table_allowed?: string[];
   severity?: Severity;
   /**
    * Enables or disables this rule.
@@ -3025,6 +3531,8 @@ export interface MD034 {
    * (`、`, `。`, `）` and others) instead of running on through it. Off by
    * default: the same punctuation can be part of an internationalized URL,
    * and cutting it there would change where an existing bare link points.
+   *
+   * @default false
    */
   'cjk-punctuation'?: boolean;
   /**
@@ -3032,6 +3540,8 @@ export interface MD034 {
    * (`、`, `。`, `）` and others) instead of running on through it. Off by
    * default: the same punctuation can be part of an internationalized URL,
    * and cutting it there would change where an existing bare link points.
+   *
+   * @default false
    */
   cjk_punctuation?: boolean;
   severity?: Severity;
@@ -3046,10 +3556,12 @@ export interface MD034 {
  */
 export interface MD035 {
   /**
-   * The style for horizontal rules (default: "consistent")
-   * Can be "---", "***", "___", "- - -", "* * *", "_ _ _", or "consistent"
+   * The divider to use throughout, written as it appears in the document, or
+   * `consistent` (default) for the one the document already uses most.
+   *
+   * @default "consistent"
    */
-  style?: string;
+  style?: 'consistent' | '---' | '***' | '___' | '- - -' | '* * *' | '_ _ _' | (string & {});
   severity?: Severity;
   /**
    * Enables or disables this rule.
@@ -3067,35 +3579,47 @@ export interface MD036 {
    * the linter cannot verify (a standalone emphasized line may be a bold
    * name, filename, or label rather than a heading), so `rumdl fmt` only
    * rewrites when this is set to true. `check()` still warns either way.
+   *
+   * @default false
    */
   fix?: boolean;
   /**
    * Heading level (1-6) to use when auto-fixing.
    * Default: 2 (## Heading)
    * Invalid values (0 or >6) produce a config validation error.
+   *
+   * @default 2
    */
   'heading-level'?: number;
   /**
    * Heading level (1-6) to use when auto-fixing.
    * Default: 2 (## Heading)
    * Invalid values (0 or >6) produce a config validation error.
+   *
+   * @default 2
    */
   heading_level?: number;
   /**
    * Heading style to use when auto-fixing.
-   * Default: "atx" (## Heading) One of `atx`.
+   * Default: "atx" (## Heading). One of `atx`.
+   *
+   * @default "atx"
    */
-  'heading-style'?: string;
+  'heading-style'?: 'atx';
   /**
    * Heading style to use when auto-fixing.
-   * Default: "atx" (## Heading) One of `atx`.
+   * Default: "atx" (## Heading). One of `atx`.
+   *
+   * @default "atx"
    */
-  heading_style?: string;
+  heading_style?: 'atx';
   /**
    * Punctuation characters that indicate emphasis is not being used as a heading.
    * If the emphasized text ends with one of these characters, it won't be flagged.
    * Default: ".,;:!?" - common trailing punctuation indicates a phrase, not a heading
    * Set to empty string to flag all emphasis-only lines
+   *
+   * @default ".,;:!?"
    */
   punctuation?: string;
   severity?: Severity;
@@ -3145,36 +3669,50 @@ export interface MD040 {
   /**
    * Only allow these languages (empty = allow all)
    * Uses Linguist canonical language names (case-insensitive)
+   *
+   * @default []
    */
   'allowed-languages'?: string[];
   /**
    * Only allow these languages (empty = allow all)
    * Uses Linguist canonical language names (case-insensitive)
+   *
+   * @default []
    */
   allowed_languages?: string[];
   /**
    * Languages Linguist does not know that this project uses anyway
    * Matched against fence labels case-insensitively
+   *
+   * @default []
    */
   'custom-languages'?: string[];
   /**
    * Languages Linguist does not know that this project uses anyway
    * Matched against fence labels case-insensitively
+   *
+   * @default []
    */
   custom_languages?: string[];
   /**
    * Block these languages (ignored if allowed_languages is non-empty)
    * Uses Linguist canonical language names (case-insensitive)
+   *
+   * @default []
    */
   'disallowed-languages'?: string[];
   /**
    * Block these languages (ignored if allowed_languages is non-empty)
    * Uses Linguist canonical language names (case-insensitive)
+   *
+   * @default []
    */
   disallowed_languages?: string[];
   /**
    * Override preferred label for specific languages
    * Keys: Linguist canonical names (case-insensitive), Values: preferred alias
+   *
+   * @default {}
    */
   'preferred-aliases'?: {
     [k: string]: string | undefined;
@@ -3182,22 +3720,30 @@ export interface MD040 {
   /**
    * Override preferred label for specific languages
    * Keys: Linguist canonical names (case-insensitive), Values: preferred alias
+   *
+   * @default {}
    */
   preferred_aliases?: {
     [k: string]: string | undefined;
   };
   /**
-   * Language normalization style One of `disabled`, `consistent`.
+   * Language normalization style. One of `disabled`, `consistent`.
+   *
+   * @default "disabled"
    */
-  style?: string;
+  style?: 'disabled' | 'consistent';
   /**
-   * Action for unknown language labels not in Linguist One of `ignore`, `warn`, `error`.
+   * Action for unknown language labels not in Linguist. One of `ignore`, `warn`, `error`.
+   *
+   * @default "ignore"
    */
-  'unknown-language-action'?: string;
+  'unknown-language-action'?: 'ignore' | 'warn' | 'error';
   /**
-   * Action for unknown language labels not in Linguist One of `ignore`, `warn`, `error`.
+   * Action for unknown language labels not in Linguist. One of `ignore`, `warn`, `error`.
+   *
+   * @default "ignore"
    */
-  unknown_language_action?: string;
+  unknown_language_action?: 'ignore' | 'warn' | 'error';
   severity?: Severity;
   /**
    * Enables or disables this rule.
@@ -3214,6 +3760,8 @@ export interface MD041 {
    * When enabled, the rule checks the level of the document's first top-level
    * heading instead of requiring the document to open with one. A document with
    * no top-level heading is not flagged.
+   *
+   * @default false
    */
   'allow-preamble'?: boolean;
   /**
@@ -3221,6 +3769,8 @@ export interface MD041 {
    * When enabled, the rule checks the level of the document's first top-level
    * heading instead of requiring the document to open with one. A document with
    * no top-level heading is not flagged.
+   *
+   * @default false
    */
   allow_preamble?: boolean;
   /**
@@ -3228,34 +3778,38 @@ export interface MD041 {
    * When enabled, `rumdl check --fix` will:
    * - Rewrite headings to the correct level if the first content is a heading with wrong level
    * - Move the first heading above preamble (blank lines, HTML comments) if safe
+   *
+   * @default false
    */
   fix?: boolean;
   /**
    * Field name or regular expression for the front matter title (default: "title").
    * An empty string disables front matter title detection.
+   *
+   * @default "title"
    */
   'front-matter-title'?: string;
   /**
    * Field name or regular expression for the front matter title (default: "title").
    * An empty string disables front matter title detection.
+   *
+   * @default "title"
    */
   front_matter_title?: string;
   /**
    * Regular expression matched against each front matter line.
    * Takes precedence over a non-empty front-matter-title setting.
    */
-  'front-matter-title-pattern'?: {
-    [k: string]: unknown | undefined;
-  };
+  'front-matter-title-pattern'?: string;
   /**
    * Regular expression matched against each front matter line.
    * Takes precedence over a non-empty front-matter-title setting.
    */
-  front_matter_title_pattern?: {
-    [k: string]: unknown | undefined;
-  };
+  front_matter_title_pattern?: string;
   /**
    * The required heading level (default: 1)
+   *
+   * @default 1
    */
   level?: number;
   severity?: Severity;
@@ -3282,14 +3836,20 @@ export interface MD042 {
 export interface MD043 {
   /**
    * Required heading patterns
+   *
+   * @default []
    */
   headings?: string[];
   /**
    * Case-sensitive matching (default: false)
+   *
+   * @default false
    */
   'match-case'?: boolean;
   /**
    * Case-sensitive matching (default: false)
+   *
+   * @default false
    */
   match_case?: boolean;
   severity?: Severity;
@@ -3306,55 +3866,77 @@ export interface MD044 {
   /**
    * Check fenced and indented code blocks too. Off by default, because code
    * often contains identifiers that intentionally differ from the prose spelling.
+   *
+   * @default false
    */
   'code-blocks'?: boolean;
   /**
    * Check fenced and indented code blocks too. Off by default, because code
    * often contains identifiers that intentionally differ from the prose spelling.
+   *
+   * @default false
    */
   code_blocks?: boolean;
   /**
    * Check the text inside HTML comments.
+   *
+   * @default true
    */
   'html-comments'?: boolean;
   /**
    * Check the text inside HTML comments.
+   *
+   * @default true
    */
   html_comments?: boolean;
   /**
    * Check the text inside HTML elements.
+   *
+   * @default true
    */
   'html-elements'?: boolean;
   /**
    * Check the text inside HTML elements.
+   *
+   * @default true
    */
   html_elements?: boolean;
   /**
    * Top-level frontmatter keys whose values are not checked. Matched
    * case-insensitively. A parent key excludes its whole subtree.
+   *
+   * @default []
    */
   'ignore-frontmatter-fields'?: string[];
   /**
    * Top-level frontmatter keys whose values are not checked. Matched
    * case-insensitively. A parent key excludes its whole subtree.
+   *
+   * @default []
    */
   ignore_frontmatter_fields?: string[];
   /**
    * Names with the capitalization they should always have, e.g.
    * `["JavaScript", "GitHub", "Node.js"]`. Every other spelling of the same name
    * in the document is reported.
+   *
+   * @default []
    */
   names?: string[];
   /**
    * Require configured names to occupy a whole prose token. In addition to
    * Unicode letters and numbers, internal runs of `-` and `_` join the
    * surrounding identifier components unless parsed as Markdown emphasis.
+   *
+   * @default false
    */
   'whole-words'?: boolean;
   /**
    * Require configured names to occupy a whole prose token. In addition to
    * Unicode letters and numbers, internal runs of `-` and `_` join the
    * surrounding identifier components unless parsed as Markdown emphasis.
+   *
+   * @default false
    */
   whole_words?: boolean;
   severity?: Severity;
@@ -3380,9 +3962,11 @@ export interface MD045 {
  */
 export interface MD046 {
   /**
-   * The style for code blocks (MD046) One of `consistent`, `indented`, `fenced`.
+   * The style for code blocks (MD046). One of `consistent`, `indented`, `fenced`.
+   *
+   * @default "consistent"
    */
-  style?: string;
+  style?: 'consistent' | 'indented' | 'fenced' | (string & {});
   severity?: Severity;
   /**
    * Enables or disables this rule.
@@ -3406,9 +3990,11 @@ export interface MD047 {
  */
 export interface MD048 {
   /**
-   * The style for code fence markers (MD048) One of `consistent`, `backtick`, `tilde`.
+   * The style for code fence markers (MD048). One of `consistent`, `backtick`, `tilde`.
+   *
+   * @default "consistent"
    */
-  style?: string;
+  style?: 'consistent' | 'backtick' | 'tilde' | (string & {});
   severity?: Severity;
   /**
    * Enables or disables this rule.
@@ -3421,9 +4007,11 @@ export interface MD048 {
  */
 export interface MD049 {
   /**
-   * The style for emphasis (MD049) One of `consistent`, `asterisk`, `underscore`.
+   * The style for emphasis (MD049). One of `consistent`, `asterisk`, `underscore`.
+   *
+   * @default "consistent"
    */
-  style?: string;
+  style?: 'consistent' | 'asterisk' | 'underscore' | (string & {});
   severity?: Severity;
   /**
    * Enables or disables this rule.
@@ -3436,9 +4024,11 @@ export interface MD049 {
  */
 export interface MD050 {
   /**
-   * The style for strong emphasis (MD050) One of `consistent`, `asterisk`, `underscore`.
+   * The style for strong emphasis (MD050). One of `consistent`, `asterisk`, `underscore`.
+   *
+   * @default "consistent"
    */
-  style?: string;
+  style?: 'consistent' | 'asterisk' | 'underscore' | (string & {});
   severity?: Severity;
   /**
    * Enables or disables this rule.
@@ -3451,13 +4041,35 @@ export interface MD050 {
  */
 export interface MD051 {
   /**
-   * Anchor generation style to match the target platform One of `github`, `forgejo`, `kramdown-gfm`, `kramdown`, `python-markdown`.
+   * Anchor generation style to match the target platform. One of `github`, `forgejo`, `kramdown-gfm`, `kramdown`, `python-markdown`.
+   *
+   * @default "github"
    */
-  'anchor-style'?: string;
+  'anchor-style'?:
+    | 'github'
+    | 'forgejo'
+    | 'jekyll'
+    | 'kramdown-gfm'
+    | 'kramdown_gfm'
+    | 'kramdown'
+    | 'mkdocs'
+    | 'python-markdown'
+    | 'python_markdown';
   /**
-   * Anchor generation style to match the target platform One of `github`, `forgejo`, `kramdown-gfm`, `kramdown`, `python-markdown`.
+   * Anchor generation style to match the target platform. One of `github`, `forgejo`, `kramdown-gfm`, `kramdown`, `python-markdown`.
+   *
+   * @default "github"
    */
-  anchor_style?: string;
+  anchor_style?:
+    | 'github'
+    | 'forgejo'
+    | 'jekyll'
+    | 'kramdown-gfm'
+    | 'kramdown_gfm'
+    | 'kramdown'
+    | 'mkdocs'
+    | 'python-markdown'
+    | 'python_markdown';
   /**
    * Also check fragments in path-shaped frontmatter values.
    *
@@ -3477,6 +4089,8 @@ export interface MD051 {
    * check-frontmatter = true
    * ignore-frontmatter-fields = ["image", "cover"]
    * ```
+   *
+   * @default false
    */
   'check-frontmatter'?: boolean;
   /**
@@ -3498,6 +4112,8 @@ export interface MD051 {
    * check-frontmatter = true
    * ignore-frontmatter-fields = ["image", "cover"]
    * ```
+   *
+   * @default false
    */
   check_frontmatter?: boolean;
   /**
@@ -3516,6 +4132,8 @@ export interface MD051 {
    * [MD051]
    * html-comments = true
    * ```
+   *
+   * @default false
    */
   'html-comments'?: boolean;
   /**
@@ -3534,6 +4152,8 @@ export interface MD051 {
    * [MD051]
    * html-comments = true
    * ```
+   *
+   * @default false
    */
   html_comments?: boolean;
   /**
@@ -3542,6 +4162,8 @@ export interface MD051 {
    * rumdl defaults to `true` (permissive matching), which deviates from
    * markdownlint's default of `false`. Set this to `false` for strict
    * markdownlint parity.
+   *
+   * @default true
    */
   'ignore-case'?: boolean;
   /**
@@ -3550,18 +4172,24 @@ export interface MD051 {
    * rumdl defaults to `true` (permissive matching), which deviates from
    * markdownlint's default of `false`. Set this to `false` for strict
    * markdownlint parity.
+   *
+   * @default true
    */
   ignore_case?: boolean;
   /**
    * Top-level frontmatter keys whose values are not checked. Matched
    * case-insensitively. A parent key excludes its whole subtree. Applies
    * only when `check-frontmatter` is enabled.
+   *
+   * @default []
    */
   'ignore-frontmatter-fields'?: string[];
   /**
    * Top-level frontmatter keys whose values are not checked. Matched
    * case-insensitively. A parent key excludes its whole subtree. Applies
    * only when `check-frontmatter` is enabled.
+   *
+   * @default []
    */
   ignore_frontmatter_fields?: string[];
   /**
@@ -3569,17 +4197,13 @@ export interface MD051 {
    * Fragments that match are skipped — useful for runtime-generated anchors
    * (e.g., footnote IDs) that aren't visible to the linter.
    */
-  'ignored-pattern'?: {
-    [k: string]: unknown | undefined;
-  };
+  'ignored-pattern'?: string;
   /**
    * Optional regex applied to the fragment text (without the leading `#`).
    * Fragments that match are skipped — useful for runtime-generated anchors
    * (e.g., footnote IDs) that aren't visible to the linter.
    */
-  ignored_pattern?: {
-    [k: string]: unknown | undefined;
-  };
+  ignored_pattern?: string;
   severity?: Severity;
   /**
    * Enables or disables this rule.
@@ -3606,6 +4230,8 @@ export interface MD052 {
    * ```
    *
    * This performs case-insensitive matching (e.g., "Vec" matches `[vec]`, `[Vec]`, `[VEC]`).
+   *
+   * @default []
    */
   ignore?: string[];
   /**
@@ -3619,6 +4245,8 @@ export interface MD052 {
    *
    * When true, shortcut syntax is also checked, which may produce false positives
    * for bracketed text that is not intended to be a reference link.
+   *
+   * @default false
    */
   'shortcut-syntax'?: boolean;
   /**
@@ -3632,6 +4260,8 @@ export interface MD052 {
    *
    * When true, shortcut syntax is also checked, which may produce false positives
    * for bracketed text that is not intended to be a reference link.
+   *
+   * @default false
    */
   shortcut_syntax?: boolean;
   severity?: Severity;
@@ -3647,10 +4277,14 @@ export interface MD052 {
 export interface MD053 {
   /**
    * List of reference names to keep even if unused
+   *
+   * @default []
    */
   'ignored-definitions'?: string[];
   /**
    * List of reference names to keep even if unused
+   *
+   * @default []
    */
   ignored_definitions?: string[];
   severity?: Severity;
@@ -3666,18 +4300,26 @@ export interface MD053 {
 export interface MD054 {
   /**
    * Allows bare URLs in angle brackets: `<https://example.com>`.
+   *
+   * @default true
    */
   autolink?: boolean;
   /**
    * Allows collapsed references whose label matches the link text: `[text][]`.
+   *
+   * @default true
    */
   collapsed?: boolean;
   /**
    * Allows full references with a separate definition: `[text][label]`.
+   *
+   * @default true
    */
   full?: boolean;
   /**
    * Allows direct links and images: `[text](url)` and `![alt](url)`.
+   *
+   * @default true
    */
   inline?: boolean;
   /**
@@ -3685,25 +4327,57 @@ export interface MD054 {
    * style) or a list (priority order). The default `auto` selects the
    * best-fitting style for the source. See `PreferredStyles` docs for the
    * list semantics, including `auto` as a wildcard fallback entry.
+   *
+   * @default "auto"
    */
-  'preferred-style'?: string;
+  'preferred-style'?:
+    /**
+     * One target style for the auto-fix conversion.
+     *
+     * `Auto` is a meta-value that expands to a source-aware default ordering. The
+     * six concrete variants are the six MD054 link/image styles. One of `full`, `collapsed`, `shortcut`, `inline`, `autolink`, `url-inline`, `auto`.
+     */
+    | ('full' | 'collapsed' | 'shortcut' | 'inline' | 'autolink' | 'url-inline' | 'url_inline' | 'auto')
+    | [
+        'full' | 'collapsed' | 'shortcut' | 'inline' | 'autolink' | 'url-inline' | 'url_inline' | 'auto',
+        ...('full' | 'collapsed' | 'shortcut' | 'inline' | 'autolink' | 'url-inline' | 'url_inline' | 'auto')[]
+      ];
   /**
    * Ordered preference for the auto-fix target style. Accepts a scalar (one
    * style) or a list (priority order). The default `auto` selects the
    * best-fitting style for the source. See `PreferredStyles` docs for the
    * list semantics, including `auto` as a wildcard fallback entry.
+   *
+   * @default "auto"
    */
-  preferred_style?: string;
+  preferred_style?:
+    /**
+     * One target style for the auto-fix conversion.
+     *
+     * `Auto` is a meta-value that expands to a source-aware default ordering. The
+     * six concrete variants are the six MD054 link/image styles. One of `full`, `collapsed`, `shortcut`, `inline`, `autolink`, `url-inline`, `auto`.
+     */
+    | ('full' | 'collapsed' | 'shortcut' | 'inline' | 'autolink' | 'url-inline' | 'url_inline' | 'auto')
+    | [
+        'full' | 'collapsed' | 'shortcut' | 'inline' | 'autolink' | 'url-inline' | 'url_inline' | 'auto',
+        ...('full' | 'collapsed' | 'shortcut' | 'inline' | 'autolink' | 'url-inline' | 'url_inline' | 'auto')[]
+      ];
   /**
    * Allows shortcut references, where the text is the label: `[text]`.
+   *
+   * @default true
    */
   shortcut?: boolean;
   /**
    * Allows the URL as both text and destination: `[https://example.com](https://example.com)`.
+   *
+   * @default true
    */
   'url-inline'?: boolean;
   /**
    * Allows the URL as both text and destination: `[https://example.com](https://example.com)`.
+   *
+   * @default true
    */
   url_inline?: boolean;
   severity?: Severity;
@@ -3720,9 +4394,12 @@ export interface MD055 {
   /**
    * Pipe style every row must use: `consistent` (the most common style in each
    * table), `leading-and-trailing`, `no-leading-or-trailing`, `trailing-only` or
-   * `leading-only`. Kebab-case and snake_case are both read.
+   * `leading-only`. One of `consistent`, `leading-and-trailing`, `no-leading-or-trailing`, `leading-only`, `trailing-only`.
+   *
+   * @default "consistent"
    */
-  style?: string;
+  style?:
+    'consistent' | 'leading-and-trailing' | 'no-leading-or-trailing' | 'leading-only' | 'trailing-only' | (string & {});
   severity?: Severity;
   /**
    * Enables or disables this rule.
@@ -3750,17 +4427,23 @@ export interface MD057 {
    * - "ignore" (default): Skip validation for absolute links
    * - "warn": Report a warning for absolute links
    * - "relative-to-docs" or "relative_to_docs": Resolve relative to MkDocs docs_dir and validate
-   * - "relative-to-roots" or "relative_to_roots": Resolve relative to one or more configured root directories
+   * - "relative-to-roots" or "relative_to_roots": Resolve relative to one or more configured root directories. One of `ignore`, `warn`, `relative_to_docs`, `relative_to_roots`.
+   *
+   * @default "ignore"
    */
-  'absolute-links'?: string;
+  'absolute-links'?:
+    'ignore' | 'warn' | 'relative-to-docs' | 'relative_to_docs' | 'relative-to-roots' | 'relative_to_roots';
   /**
    * How to handle absolute links (paths starting with /)
    * - "ignore" (default): Skip validation for absolute links
    * - "warn": Report a warning for absolute links
    * - "relative-to-docs" or "relative_to_docs": Resolve relative to MkDocs docs_dir and validate
-   * - "relative-to-roots" or "relative_to_roots": Resolve relative to one or more configured root directories
+   * - "relative-to-roots" or "relative_to_roots": Resolve relative to one or more configured root directories. One of `ignore`, `warn`, `relative_to_docs`, `relative_to_roots`.
+   *
+   * @default "ignore"
    */
-  absolute_links?: string;
+  absolute_links?:
+    'ignore' | 'warn' | 'relative-to-docs' | 'relative_to_docs' | 'relative-to-roots' | 'relative_to_roots';
   /**
    * Also check path-shaped values in the document's frontmatter.
    *
@@ -3780,6 +4463,8 @@ export interface MD057 {
    * check-frontmatter = true
    * ignore-frontmatter-fields = ["image", "cover"]
    * ```
+   *
+   * @default false
    */
   'check-frontmatter'?: boolean;
   /**
@@ -3801,18 +4486,24 @@ export interface MD057 {
    * check-frontmatter = true
    * ignore-frontmatter-fields = ["image", "cover"]
    * ```
+   *
+   * @default false
    */
   check_frontmatter?: boolean;
   /**
    * Warn when relative links contain unnecessary path traversal.
    * When enabled, `../sub_dir/file.md` from within `sub_dir/` warns
    * and suggests the shorter equivalent `file.md`.
+   *
+   * @default false
    */
   'compact-paths'?: boolean;
   /**
    * Warn when relative links contain unnecessary path traversal.
    * When enabled, `../sub_dir/file.md` from within `sub_dir/` warns
    * and suggests the shorter equivalent `file.md`.
+   *
+   * @default false
    */
   compact_paths?: boolean;
   /**
@@ -3830,6 +4521,8 @@ export interface MD057 {
    * [MD057]
    * html-comments = true
    * ```
+   *
+   * @default false
    */
   'html-comments'?: boolean;
   /**
@@ -3847,18 +4540,24 @@ export interface MD057 {
    * [MD057]
    * html-comments = true
    * ```
+   *
+   * @default false
    */
   html_comments?: boolean;
   /**
    * Top-level frontmatter keys whose values are not checked. Matched
    * case-insensitively. A parent key excludes its whole subtree. Applies
    * only when `check-frontmatter` is enabled.
+   *
+   * @default []
    */
   'ignore-frontmatter-fields'?: string[];
   /**
    * Top-level frontmatter keys whose values are not checked. Matched
    * case-insensitively. A parent key excludes its whole subtree. Applies
    * only when `check-frontmatter` is enabled.
+   *
+   * @default []
    */
   ignore_frontmatter_fields?: string[];
   /**
@@ -3882,6 +4581,8 @@ export interface MD057 {
    * [MD057]
    * ignore-patterns = ['^\$(site|ref):']
    * ```
+   *
+   * @default []
    */
   'ignore-patterns'?: string[];
   /**
@@ -3905,6 +4606,8 @@ export interface MD057 {
    * [MD057]
    * ignore-patterns = ['^\$(site|ref):']
    * ```
+   *
+   * @default []
    */
   ignore_patterns?: string[];
   /**
@@ -3932,6 +4635,8 @@ export interface MD057 {
    * absolute-links = "relative_to_roots"
    * roots = ["content/en", "content/zh-cn"]
    * ```
+   *
+   * @default []
    */
   roots?: string[];
   /**
@@ -3950,6 +4655,8 @@ export interface MD057 {
    * [MD057]
    * search-paths = ["assets", "images", "attachments"]
    * ```
+   *
+   * @default []
    */
   'search-paths'?: string[];
   /**
@@ -3968,6 +4675,8 @@ export interface MD057 {
    * [MD057]
    * search-paths = ["assets", "images", "attachments"]
    * ```
+   *
+   * @default []
    */
   search_paths?: string[];
   /**
@@ -3978,6 +4687,8 @@ export interface MD057 {
    * warns and suggests `#section`, which reaches the same heading without
    * the reload. A link to the whole file has no equivalent shorter form, so
    * it is reported without a fix.
+   *
+   * @default false
    */
   'self-referential-links'?: boolean;
   /**
@@ -3988,6 +4699,8 @@ export interface MD057 {
    * warns and suggests `#section`, which reaches the same heading without
    * the reload. A link to the whole file has no equivalent shorter form, so
    * it is reported without a fix.
+   *
+   * @default false
    */
   self_referential_links?: boolean;
   severity?: Severity;
@@ -4003,26 +4716,38 @@ export interface MD057 {
 export interface MD058 {
   /**
    * Whether to require blank lines around tables inside list items.
+   *
+   * @default true
    */
   'list-items'?: boolean;
   /**
    * Whether to require blank lines around tables inside list items.
+   *
+   * @default true
    */
   list_items?: boolean;
   /**
    * Minimum number of blank lines after tables
+   *
+   * @default 1
    */
   'minimum-after'?: number;
   /**
    * Minimum number of blank lines after tables
+   *
+   * @default 1
    */
   minimum_after?: number;
   /**
    * Minimum number of blank lines before tables
+   *
+   * @default 1
    */
   'minimum-before'?: number;
   /**
    * Minimum number of blank lines before tables
+   *
+   * @default 1
    */
   minimum_before?: number;
   severity?: Severity;
@@ -4038,10 +4763,14 @@ export interface MD058 {
 export interface MD059 {
   /**
    * List of prohibited link text phrases (case-insensitive)
+   *
+   * @default ["click here","here","link","more"]
    */
   'prohibited-texts'?: string[];
   /**
    * List of prohibited link text phrases (case-insensitive)
+   *
+   * @default ["click here","here","link","more"]
    */
   prohibited_texts?: string[];
   severity?: Severity;
@@ -4070,6 +4799,8 @@ export interface MD060 {
    *
    * Mirrors markdownlint MD060's `aligned_delimiter` option; the snake_case
    * alias is accepted for cross-tool compatibility.
+   *
+   * @default false
    */
   'aligned-delimiter'?: boolean;
   /**
@@ -4087,6 +4818,8 @@ export interface MD060 {
    *
    * Mirrors markdownlint MD060's `aligned_delimiter` option; the snake_case
    * alias is accepted for cross-tool compatibility.
+   *
+   * @default false
    */
   aligned_delimiter?: boolean;
   /**
@@ -4105,9 +4838,13 @@ export interface MD060 {
    * [MD060]
    * style = "aligned"
    * column-align = "center"  # Center all cell text
-   * ``` One of `auto`, `left`, `center`, `right`.
+   * ```
+   *
+   * One of `auto`, `left`, `center`, `right`.
+   *
+   * @default "auto"
    */
-  'column-align'?: string;
+  'column-align'?: 'auto' | 'left' | 'center' | 'right' | (string & {});
   /**
    * Controls how cell text is aligned within the padded column width.
    *
@@ -4124,9 +4861,13 @@ export interface MD060 {
    * [MD060]
    * style = "aligned"
    * column-align = "center"  # Center all cell text
-   * ``` One of `auto`, `left`, `center`, `right`.
+   * ```
+   *
+   * One of `auto`, `left`, `center`, `right`.
+   *
+   * @default "auto"
    */
-  column_align?: string;
+  column_align?: 'auto' | 'left' | 'center' | 'right' | (string & {});
   /**
    * Controls alignment specifically for body rows (non-header, non-delimiter).
    *
@@ -4141,10 +4882,10 @@ export interface MD060 {
    * column-align-header = "center"  # Center header text
    * column-align-body = "left"      # Left-align body text
    * ```
+   *
+   * One of `auto`, `left`, `center`, `right`.
    */
-  'column-align-body'?: {
-    [k: string]: unknown | undefined;
-  };
+  'column-align-body'?: 'auto' | 'left' | 'center' | 'right' | (string & {});
   /**
    * Controls alignment specifically for body rows (non-header, non-delimiter).
    *
@@ -4159,10 +4900,10 @@ export interface MD060 {
    * column-align-header = "center"  # Center header text
    * column-align-body = "left"      # Left-align body text
    * ```
+   *
+   * One of `auto`, `left`, `center`, `right`.
    */
-  column_align_body?: {
-    [k: string]: unknown | undefined;
-  };
+  column_align_body?: 'auto' | 'left' | 'center' | 'right' | (string & {});
   /**
    * Controls alignment specifically for the header row.
    *
@@ -4177,10 +4918,10 @@ export interface MD060 {
    * column-align-header = "center"  # Center header text
    * column-align-body = "left"      # Left-align body text
    * ```
+   *
+   * One of `auto`, `left`, `center`, `right`.
    */
-  'column-align-header'?: {
-    [k: string]: unknown | undefined;
-  };
+  'column-align-header'?: 'auto' | 'left' | 'center' | 'right' | (string & {});
   /**
    * Controls alignment specifically for the header row.
    *
@@ -4195,22 +4936,26 @@ export interface MD060 {
    * column-align-header = "center"  # Center header text
    * column-align-body = "left"      # Left-align body text
    * ```
+   *
+   * One of `auto`, `left`, `center`, `right`.
    */
-  column_align_header?: {
-    [k: string]: unknown | undefined;
-  };
+  column_align_header?: 'auto' | 'left' | 'center' | 'right' | (string & {});
   /**
    * Empty cells in unaligned rows with one space of cell padding.
    * Use `single` for one space between pipes (mdformat), or `padded`
    * for two (Mintlify). Other padding widths use the full padding on both sides. One of `single`, `padded`.
+   *
+   * @default "single"
    */
-  'empty-cell'?: string;
+  'empty-cell'?: 'single' | 'padded';
   /**
    * Empty cells in unaligned rows with one space of cell padding.
    * Use `single` for one space between pipes (mdformat), or `padded`
    * for two (Mintlify). Other padding widths use the full padding on both sides. One of `single`, `padded`.
+   *
+   * @default "single"
    */
-  empty_cell?: string;
+  empty_cell?: 'single' | 'padded';
   /**
    * Enables or disables this rule.
    */
@@ -4232,6 +4977,8 @@ export interface MD060 {
    * style = "aligned"
    * loose-last-column = true
    * ```
+   *
+   * @default false
    */
   'loose-last-column'?: boolean;
   /**
@@ -4251,6 +4998,8 @@ export interface MD060 {
    * style = "aligned"
    * loose-last-column = true
    * ```
+   *
+   * @default false
    */
   loose_last_column?: boolean;
   /**
@@ -4259,16 +5008,20 @@ export interface MD060 {
    * `0` (default) inherits MD013's `line-length`; any other value is an explicit
    * threshold. Tables wider than this are formatted with minimal padding, which
    * matches Prettier's table formatting.
+   *
+   * @default 0
    */
-  'max-width'?: number | null;
+  'max-width'?: number;
   /**
    * Maximum table width before switching to compact mode.
    *
    * `0` (default) inherits MD013's `line-length`; any other value is an explicit
    * threshold. Tables wider than this are formatted with minimal padding, which
    * matches Prettier's table formatting.
+   *
+   * @default 0
    */
-  max_width?: number | null;
+  max_width?: number;
   /**
    * Spaces placed on each side of a cell's content, between the cell and the
    * dividing pipe. Configured values must be between 0 and 255.
@@ -4297,9 +5050,7 @@ export interface MD060 {
    * pad-width = 2  # |  Name  |  Age  |
    * ```
    */
-  'pad-width'?: {
-    [k: string]: unknown | undefined;
-  };
+  'pad-width'?: number;
   /**
    * Spaces placed on each side of a cell's content, between the cell and the
    * dividing pipe. Configured values must be between 0 and 255.
@@ -4328,15 +5079,15 @@ export interface MD060 {
    * pad-width = 2  # |  Name  |  Age  |
    * ```
    */
-  pad_width?: {
-    [k: string]: unknown | undefined;
-  };
+  pad_width?: number;
   /**
    * Table formatting style to enforce: `aligned` (padded for visual alignment),
    * `aligned-no-space` (aligned, delimiter row without spaces around the dashes),
-   * `compact`, `tight`, or `any` (keep whatever style the table already has).
+   * `compact`, `tight`, or `any` (keep whatever style the table already has). One of `aligned`, `aligned-no-space`, `compact`, `tight`, `any`.
+   *
+   * @default "any"
    */
-  style?: string;
+  style?: 'aligned' | 'aligned-no-space' | 'compact' | 'tight' | 'any' | (string & {});
   severity?: Severity;
   [k: string]: unknown | undefined;
 }
@@ -4346,14 +5097,20 @@ export interface MD060 {
 export interface MD061 {
   /**
    * Matches terms case-sensitively. Off means `Whitelist` also flags `whitelist`.
+   *
+   * @default true
    */
   'case-sensitive'?: boolean;
   /**
    * Matches terms case-sensitively. Off means `Whitelist` also flags `whitelist`.
+   *
+   * @default true
    */
   case_sensitive?: boolean;
   /**
    * Comma-separated terms or phrases that must not appear in the document.
+   *
+   * @default []
    */
   terms?: string[];
   severity?: Severity;
@@ -4384,10 +5141,14 @@ export interface MD063 {
   enabled?: boolean;
   /**
    * Words to preserve exactly as specified (brand names like iPhone, macOS)
+   *
+   * @default []
    */
   'ignore-words'?: string[];
   /**
    * Words to preserve exactly as specified (brand names like iPhone, macOS)
+   *
+   * @default []
    */
   ignore_words?: string[];
   /**
@@ -4402,26 +5163,38 @@ export interface MD063 {
   lowercase_words?: string[];
   /**
    * Maximum heading level to check (1-6)
+   *
+   * @default 6
    */
   'max-level'?: number;
   /**
    * Maximum heading level to check (1-6)
+   *
+   * @default 6
    */
   max_level?: number;
   /**
    * Minimum heading level to check (1-6)
+   *
+   * @default 1
    */
   'min-level'?: number;
   /**
    * Minimum heading level to check (1-6)
+   *
+   * @default 1
    */
   min_level?: number;
   /**
    * Preserve existing mixed-case words even if not in ignore_words
+   *
+   * @default true
    */
   'preserve-cased-words'?: boolean;
   /**
    * Preserve existing mixed-case words even if not in ignore_words
+   *
+   * @default true
    */
   preserve_cased_words?: boolean;
   /**
@@ -4429,6 +5202,8 @@ export interface MD063 {
    * is capitalized like the first word of the heading. Matched against the end of a
    * word, so the boundary is only recognized where whitespace follows it.
    * Empty by default, which capitalizes only the heading's first word.
+   *
+   * @default []
    */
   'sentence-case-restart-after'?: string[];
   /**
@@ -4436,12 +5211,16 @@ export interface MD063 {
    * is capitalized like the first word of the heading. Matched against the end of a
    * word, so the boundary is only recognized where whitespace follows it.
    * Empty by default, which capitalizes only the heading's first word.
+   *
+   * @default []
    */
   sentence_case_restart_after?: string[];
   /**
-   * Capitalization style to enforce One of `title-case`, `sentence-case`, `all-caps`, `consistent`.
+   * Capitalization style to enforce. One of `title-case`, `sentence-case`, `all-caps`, `consistent`.
+   *
+   * @default "title-case"
    */
-  style?: string;
+  style?: 'title-case' | 'sentence-case' | 'all-caps' | 'consistent' | (string & {});
   severity?: Severity;
   [k: string]: unknown | undefined;
 }
@@ -4473,6 +5252,8 @@ export interface MD064 {
    * Multiple   spaces here.              <- Flagged (3 spaces, not after sentence)
    * Word  word in middle.                <- Flagged (2 spaces, not after sentence)
    * ```
+   *
+   * @default false
    */
   'allow-sentence-double-space'?: boolean;
   /**
@@ -4499,6 +5280,8 @@ export interface MD064 {
    * Multiple   spaces here.              <- Flagged (3 spaces, not after sentence)
    * Word  word in middle.                <- Flagged (2 spaces, not after sentence)
    * ```
+   *
+   * @default false
    */
   allow_sentence_double_space?: boolean;
   severity?: Severity;
@@ -4620,6 +5403,8 @@ export interface MD072 {
    * exist at all is out of scope for this rule.
    *
    * Example: `required_keys = ["title", "date"]`
+   *
+   * @default []
    */
   'required-keys'?: string[];
   /**
@@ -4633,6 +5418,8 @@ export interface MD072 {
    * exist at all is out of scope for this rule.
    *
    * Example: `required_keys = ["title", "date"]`
+   *
+   * @default []
    */
   required_keys?: string[];
   severity?: Severity;
@@ -4646,13 +5433,61 @@ export interface MD073 {
    * Enables or disables this rule.
    */
   enabled?: boolean;
+  /**
+   * Whether the order of the entries must match the order of the headings.
+   *
+   * @default true
+   */
   'enforce-order'?: boolean;
+  /**
+   * Whether the order of the entries must match the order of the headings.
+   *
+   * @default true
+   */
   enforce_order?: boolean;
+  /**
+   * Indentation per nesting level, in spaces. Without it, the rule uses the `indent`
+   * of MD007, or 2.
+   */
   indent?: number;
+  /**
+   * Maximum heading level to include in the table of contents.
+   *
+   * @default 4
+   */
   'max-level'?: number;
+  /**
+   * Maximum heading level to include in the table of contents.
+   *
+   * @default 4
+   */
   max_level?: number;
+  /**
+   * Minimum heading level to include in the table of contents.
+   *
+   * @default 2
+   */
   'min-level'?: number;
+  /**
+   * Minimum heading level to include in the table of contents.
+   *
+   * @default 2
+   */
   min_level?: number;
+  /**
+   * A file longer than this number of lines needs a table of contents that ends by this
+   * line. 0 disables the requirement.
+   *
+   * @default 0
+   */
+  'required-over-lines'?: number;
+  /**
+   * A file longer than this number of lines needs a table of contents that ends by this
+   * line. 0 disables the requirement.
+   *
+   * @default 0
+   */
+  required_over_lines?: number;
   severity?: Severity;
   [k: string]: unknown | undefined;
 }
@@ -4663,39 +5498,51 @@ export interface MD074 {
   /**
    * How to handle absolute links in nav entries
    * - "warn": Report a warning
-   * - "ignore" (default): Skip validation One of `warn`, `ignore`.
+   * - "ignore" (default): Skip validation. One of `warn`, `ignore`.
+   *
+   * @default "ignore"
    */
-  'absolute-links'?: string;
+  'absolute-links'?: 'warn' | 'ignore';
   /**
    * How to handle absolute links in nav entries
    * - "warn": Report a warning
-   * - "ignore" (default): Skip validation One of `warn`, `ignore`.
+   * - "ignore" (default): Skip validation. One of `warn`, `ignore`.
+   *
+   * @default "ignore"
    */
-  absolute_links?: string;
+  absolute_links?: 'warn' | 'ignore';
   /**
    * How to handle nav entries pointing to non-existent files
    * - "warn" (default): Report a warning
-   * - "ignore": Skip validation One of `warn`, `ignore`.
+   * - "ignore": Skip validation. One of `warn`, `ignore`.
+   *
+   * @default "warn"
    */
-  'not-found'?: string;
+  'not-found'?: 'warn' | 'ignore';
   /**
    * How to handle nav entries pointing to non-existent files
    * - "warn" (default): Report a warning
-   * - "ignore": Skip validation One of `warn`, `ignore`.
+   * - "ignore": Skip validation. One of `warn`, `ignore`.
+   *
+   * @default "warn"
    */
-  not_found?: string;
+  not_found?: 'warn' | 'ignore';
   /**
    * How to handle files in docs_dir that aren't referenced in nav
    * - "warn": Report a warning
-   * - "ignore" (default): Skip validation One of `warn`, `ignore`.
+   * - "ignore" (default): Skip validation. One of `warn`, `ignore`.
+   *
+   * @default "ignore"
    */
-  'omitted-files'?: string;
+  'omitted-files'?: 'warn' | 'ignore';
   /**
    * How to handle files in docs_dir that aren't referenced in nav
    * - "warn": Report a warning
-   * - "ignore" (default): Skip validation One of `warn`, `ignore`.
+   * - "ignore" (default): Skip validation. One of `warn`, `ignore`.
+   *
+   * @default "ignore"
    */
-  omitted_files?: string;
+  omitted_files?: 'warn' | 'ignore';
   severity?: Severity;
   /**
    * Enables or disables this rule.
@@ -4722,20 +5569,26 @@ export interface MD076 {
    * When true, blank lines around continuation paragraphs within a list item
    * are permitted even in tight mode. This allows tight inter-item spacing
    * while using blank lines to visually separate continuation content.
+   *
+   * @default false
    */
   'allow-loose-continuation'?: boolean;
   /**
    * When true, blank lines around continuation paragraphs within a list item
    * are permitted even in tight mode. This allows tight inter-item spacing
    * while using blank lines to visually separate continuation content.
+   *
+   * @default false
    */
   allow_loose_continuation?: boolean;
   /**
    * Style the gaps between consecutive list items must follow: `consistent` keeps
    * each list on whichever style it already uses, `loose` requires a blank line
    * between items and `tight` forbids one. One of `consistent`, `loose`, `tight`.
+   *
+   * @default "consistent"
    */
-  style?: string;
+  style?: 'consistent' | 'loose' | 'tight';
   severity?: Severity;
   /**
    * Enables or disables this rule.
@@ -4754,13 +5607,13 @@ export interface MD077 {
    * it may only raise the 4-space minimum, never lower it. `None` keeps the
    * default content-column behavior.
    */
-  indent?: {
-    [k: string]: unknown | undefined;
-  };
+  indent?: number;
   /**
    * How strictly continuation-line indentation is enforced. One of `any`, `aligned`.
+   *
+   * @default "any"
    */
-  style?: string;
+  style?: 'any' | 'aligned';
   severity?: Severity;
   /**
    * Enables or disables this rule.
@@ -4796,16 +5649,40 @@ export interface MD079 {
 export interface MD080 {
   /**
    * Anchor generation style to match the target platform. One of `github`, `forgejo`, `kramdown-gfm`, `kramdown`, `python-markdown`.
+   *
+   * @default "github"
    */
-  'anchor-style'?: string;
+  'anchor-style'?:
+    | 'github'
+    | 'forgejo'
+    | 'jekyll'
+    | 'kramdown-gfm'
+    | 'kramdown_gfm'
+    | 'kramdown'
+    | 'mkdocs'
+    | 'python-markdown'
+    | 'python_markdown';
   /**
    * Anchor generation style to match the target platform. One of `github`, `forgejo`, `kramdown-gfm`, `kramdown`, `python-markdown`.
+   *
+   * @default "github"
    */
-  anchor_style?: string;
+  anchor_style?:
+    | 'github'
+    | 'forgejo'
+    | 'jekyll'
+    | 'kramdown-gfm'
+    | 'kramdown_gfm'
+    | 'kramdown'
+    | 'mkdocs'
+    | 'python-markdown'
+    | 'python_markdown';
   /**
    * Heading levels whose anchors must be unique. Defaults to all levels
    * (any heading can be a fragment target). Set to `[1, 2]` to check only
    * the MDXG virtual-page identifiers derived from H1/H2 titles.
+   *
+   * @default [1,2,3,4,5,6]
    */
   levels?: number[];
   severity?: Severity;
@@ -4823,35 +5700,29 @@ export interface MD081 {
    * Maximum spans selected by `targets` in a run separated only by whitespace
    * and punctuation. Omit to disable this check. Zero flags even a single span.
    */
-  'max-consecutive'?: {
-    [k: string]: unknown | undefined;
-  };
+  'max-consecutive'?: number;
   /**
    * Maximum spans selected by `targets` in a run separated only by whitespace
    * and punctuation. Omit to disable this check. Zero flags even a single span.
    */
-  max_consecutive?: {
-    [k: string]: unknown | undefined;
-  };
+  max_consecutive?: number;
   /**
    * Maximum spans selected by `targets` per paragraph. Omit to disable this
    * check. Zero flags every paragraph containing a selected span.
    */
-  'max-per-paragraph'?: {
-    [k: string]: unknown | undefined;
-  };
+  'max-per-paragraph'?: number;
   /**
    * Maximum spans selected by `targets` per paragraph. Omit to disable this
    * check. Zero flags every paragraph containing a selected span.
    */
-  max_per_paragraph?: {
-    [k: string]: unknown | undefined;
-  };
+  max_per_paragraph?: number;
   /**
    * Which emphasis spans to count. Defaults to `strong` (bold only), the
    * pattern reported as the primary readability problem. One of `strong`, `emphasis`, `all`.
+   *
+   * @default "strong"
    */
-  targets?: string;
+  targets?: 'strong' | 'emphasis' | 'all';
   severity?: Severity;
   /**
    * Enables or disables this rule.
@@ -4868,6 +5739,8 @@ export interface MD082 {
    * the parent's content. Sibling or shallower headings with nothing between
    * them are still flagged. Default false checks every heading against the
    * `level` floor regardless of what follows it.
+   *
+   * @default false
    */
   'allow-parent-headings'?: boolean;
   /**
@@ -4875,6 +5748,8 @@ export interface MD082 {
    * the parent's content. Sibling or shallower headings with nothing between
    * them are still flagged. Default false checks every heading against the
    * `level` floor regardless of what follows it.
+   *
+   * @default false
    */
   allow_parent_headings?: boolean;
   /**
@@ -4883,6 +5758,8 @@ export interface MD082 {
    * followed by another heading with no body in between. Default 1 checks
    * every heading; set to 2 to exempt H1 (so `# Title` straight into
    * `## Section` is allowed) while still requiring content under H2 and below.
+   *
+   * @default 1
    */
   level?: number;
   severity?: Severity;
@@ -4898,14 +5775,20 @@ export interface MD082 {
 export interface MD083 {
   /**
    * Mojibake sequences that should not trigger MD083 findings.
+   *
+   * @default []
    */
   ignore?: string[];
   /**
    * Whether to ignore mojibake findings inside fenced and indented code blocks.
+   *
+   * @default true
    */
   'ignore-code-blocks'?: boolean;
   /**
    * Whether to ignore mojibake findings inside fenced and indented code blocks.
+   *
+   * @default true
    */
   ignore_code_blocks?: boolean;
   severity?: Severity;
@@ -4924,10 +5807,14 @@ export interface MD084 {
    *
    * Any matched invisible character with a codepoint present in this list
    * is ignored.
+   *
+   * @default []
    */
   allow?: string[];
   /**
    * When enabled, report any invisible character anywhere in the document.
+   *
+   * @default false
    */
   strict?: boolean;
   severity?: Severity;
@@ -4979,50 +5866,72 @@ export interface MD088 {
    *
    * Any look-alike character with a codepoint present in this list
    * is ignored by MD088 and not auto-replaced.
+   *
+   * @default []
    */
   allow?: string[];
   /**
    * Reports matching characters in front matter without applying fixes.
+   *
+   * @default false
    */
   'check-frontmatter'?: boolean;
   /**
    * Reports matching characters in front matter without applying fixes.
+   *
+   * @default false
    */
   check_frontmatter?: boolean;
   /**
    * Reports matching characters in fenced and indented code blocks and
    * inline code spans without applying fixes.
+   *
+   * @default false
    */
   'code-blocks'?: boolean;
   /**
    * Reports matching characters in fenced and indented code blocks and
    * inline code spans without applying fixes.
+   *
+   * @default false
    */
   code_blocks?: boolean;
   /**
    * Enables linting and autofix for look-alike dashes.
+   *
+   * @default false
    */
   'normalize-dashes'?: boolean;
   /**
    * Enables linting and autofix for look-alike dashes.
+   *
+   * @default false
    */
   normalize_dashes?: boolean;
   /**
    * Enables linting and autofix for look-alike quotes.
+   *
+   * @default true
    */
   'normalize-quotes'?: boolean;
   /**
    * Enables linting and autofix for look-alike quotes.
+   *
+   * @default true
    */
   normalize_quotes?: boolean;
   /**
    * Enables linting and autofix for non-ASCII space characters
    * (no-break space, narrow no-break space, en/em spaces, ideographic space, ...).
+   *
+   * @default false
    */
   'normalize-spaces'?: boolean;
   /**
    * Enables linting and autofix for non-ASCII space characters
    * (no-break space, narrow no-break space, en/em spaces, ideographic space, ...).
+   *
+   * @default false
    */
   normalize_spaces?: boolean;
   severity?: Severity;
@@ -5038,18 +5947,26 @@ export interface MD088 {
 export interface MD089 {
   /**
    * Symbols that lead a Latin run and take a space after a CJK letter.
+   *
+   * @default "-+'\"([¥$"
    */
   'symbols-after-cjk'?: string;
   /**
    * Symbols that lead a Latin run and take a space after a CJK letter.
+   *
+   * @default "-+'\"([¥$"
    */
   symbols_after_cjk?: string;
   /**
    * Symbols that trail a Latin run and take a space before a CJK letter.
+   *
+   * @default "-+;:'\"°%$)]"
    */
   'symbols-before-cjk'?: string;
   /**
    * Symbols that trail a Latin run and take a space before a CJK letter.
+   *
+   * @default "-+;:'\"°%$)]"
    */
   symbols_before_cjk?: string;
   severity?: Severity;
@@ -5098,14 +6015,20 @@ export interface MD092 {
 export interface MD093 {
   /**
    * Report inline code spans in headings.
+   *
+   * @default true
    */
   code?: boolean;
   /**
    * Report ordinary emphasis (`*`/`_`) in headings.
+   *
+   * @default true
    */
   emphasis?: boolean;
   /**
    * Report strong emphasis (`**`/`__`) in headings.
+   *
+   * @default true
    */
   strong?: boolean;
   severity?: Severity;
@@ -5142,19 +6065,19 @@ export interface MD095 {
  */
 export interface MD096 {
   /**
-   * No implicit first column: enabling the rule alone must not reorder tables.
+   * Header of the column to sort by. Without it, the rule changes nothing.
    */
-  column?: {
-    [k: string]: unknown | undefined;
-  };
+  column?: string;
   /**
    * Enables or disables this rule.
    */
   enabled?: boolean;
   /**
    * One of `asc`, `desc`.
+   *
+   * @default "asc"
    */
-  order?: string;
+  order?: 'asc' | 'ASC' | 'DESC' | 'desc';
   severity?: Severity;
   [k: string]: unknown | undefined;
 }
@@ -5164,14 +6087,20 @@ export interface MD096 {
 export interface MD097 {
   /**
    * Report inline code spans in table headers.
+   *
+   * @default true
    */
   code?: boolean;
   /**
    * Report ordinary emphasis (`*`/`_`) in table headers.
+   *
+   * @default true
    */
   emphasis?: boolean;
   /**
    * Report strong emphasis (`**`/`__`) in table headers.
+   *
+   * @default true
    */
   strong?: boolean;
   severity?: Severity;
@@ -5198,10 +6127,14 @@ export interface MD098 {
 export interface MD099 {
   /**
    * Character references allowed as written, including the ampersand and semicolon.
+   *
+   * @default []
    */
   allow?: string[];
   /**
    * Also report numeric character references.
+   *
+   * @default true
    */
   numeric?: boolean;
   severity?: Severity;
@@ -5242,23 +6175,25 @@ export interface MD102 {
    * this order that it crosses.
    *
    * Items: One boundary: the files in `source` must not link to the targets in `deny`.
+   *
+   * @default []
    */
   boundaries?: {
     /**
      * Globs for the files whose links the boundary checks, relative to the
      * project root. The same dialect as `per-file-flavor`.
      */
-    source?: string[];
+    source: [string, ...string[]];
     /**
      * Globs for the link targets that the source files must not link to,
      * relative to the project root. A link to a directory matches the
      * directory and the files below it.
      */
-    deny?: string[];
+    deny: [string, ...string[]];
     /**
      * Why the boundary exists. The warning shows it.
      */
-    reason?: string | null;
+    reason?: string;
     [k: string]: unknown | undefined;
   }[];
   severity?: Severity;

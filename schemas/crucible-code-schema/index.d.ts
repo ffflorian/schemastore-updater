@@ -14,6 +14,8 @@ export interface CrucibleConfiguration {
     $comment?: string;
     /**
      * Whether an update of an installed coding agent to a version the reviewed catalog lists is put to you (ask) or taken without asking (reviewed). A first install, a rollback and a removal are always asked. Read only from the configuration file in your home directory
+     *
+     * @default "ask"
      */
     update?: 'ask' | 'reviewed';
   };
@@ -25,14 +27,20 @@ export interface CrucibleConfiguration {
     $comment?: string;
     /**
      * How large a session has to be, in tokens, before picking it up asks whether to carry it whole. Zero never asks
+     *
+     * @default 60000
      */
     askOnResume?: number;
     /**
      * How many tokens of recent turns are kept word for word after the rest becomes a recap
+     *
+     * @default 20000
      */
     keep?: number;
     /**
      * Maximum tokens a structured compaction recap may produce; ordinary recaps stop earlier
+     *
+     * @default 10240
      */
     recap?: number;
     /**
@@ -45,6 +53,8 @@ export interface CrucibleConfiguration {
     spendCeiling?: number;
     /**
      * Whether a full window is answered by compacting the session, or by letting the turn fail
+     *
+     * @default "full"
      */
     when?: 'full' | 'never';
   };
@@ -67,6 +77,8 @@ export interface CrucibleConfiguration {
     $comment?: string;
     /**
      * How many rows or list entries one notch of the wheel moves, wherever the wheel scrolls
+     *
+     * @default "6"
      */
     CRUCIBLE_CODE_MOUSE_SCROLL_SPEED?: number | string;
     [k: string]: string | number | undefined;
@@ -93,6 +105,8 @@ export interface CrucibleConfiguration {
           digest?: string;
           /**
            * Whether crucible may run this extension. Not enough on its own: `digest` says which program was agreed to. Read only from the configuration file in your home directory
+           *
+           * @default false
            */
           enabled?: boolean;
         }
@@ -115,6 +129,8 @@ export interface CrucibleConfiguration {
           agent?: string;
           /**
            * How the agent signs in: account, its own account login, with no API key from crucible's environment. Read only from the configuration file in your home directory
+           *
+           * @default "account"
            */
           authentication?: 'account';
           /**
@@ -139,6 +155,8 @@ export interface CrucibleConfiguration {
           effort?: 'low' | 'medium' | 'high' | 'xhigh' | 'max';
           /**
            * Whether new work may be sent through this agent. false keeps the entry and the providers that name it, and sends them nothing. Read only from the configuration file in your home directory
+           *
+           * @default true
            */
           enabled?: boolean;
           /**
@@ -165,6 +183,8 @@ export interface CrucibleConfiguration {
     $comment?: string;
     /**
      * Which press sends a prompt: enter sends and Shift+Enter, Alt+Enter or Ctrl+J opens a line; altEnter swaps the two, for a terminal that keeps Shift+Enter for itself
+     *
+     * @default "enter"
      */
     send?: 'enter' | 'altEnter';
   };
@@ -216,22 +236,32 @@ export interface CrucibleConfiguration {
             };
             /**
              * How long to wait for the server to agree a protocol version, and for each step of starting its sandbox, before giving up on it. Read only from the configuration file in your home directory
+             *
+             * @default 10
              */
             handshakeSeconds?: number;
             /**
              * How long to wait for one request to this server before giving up on it. Read only from the configuration file in your home directory
+             *
+             * @default 60
              */
             requestSeconds?: number;
             /**
              * Whether a run that selected this server fails when it cannot be prepared, rather than carrying on without its tools. Read only from the configuration file in your home directory
+             *
+             * @default false
              */
             required?: boolean;
             /**
              * How many times this server may be started again after it ends. Read only from the configuration file in your home directory
+             *
+             * @default 0
              */
             restarts?: number;
             /**
              * How long the server is given to stop on its own before it is killed. Read only from the configuration file in your home directory
+             *
+             * @default 5
              */
             shutdownSeconds?: number;
           }
@@ -247,50 +277,74 @@ export interface CrucibleConfiguration {
     $comment?: string;
     /**
      * Whether a terminal is written in colour: auto follows NO_COLOR, always and never override it; a file or pipe gets none
+     *
+     * @default "auto"
      */
     color?: 'auto' | 'always' | 'never';
     /**
      * How a diagram in an answer is drawn: written shows each diagram exactly as the model wrote it; text draws it as characters; image draws it as a picture where one can be shown and as text everywhere else
+     *
+     * @default "image"
      */
     diagrams?: 'written' | 'text' | 'image';
     /**
      * Which characters crucible draws with: unicode for box drawing, ascii for a font that lacks it
+     *
+     * @default "unicode"
      */
     glyphs?: 'unicode' | 'ascii';
     /**
      * How pictures are drawn: auto asks the terminal at start, only where its environment names a terminal pictures were seen to draw right on and no multiplexer is in between; kitty, iterm2 or sixel uses that protocol without asking where it was seen to draw right, and text elsewhere; off draws text
+     *
+     * @default "auto"
      */
     images?: 'auto' | 'kitty' | 'iterm2' | 'sixel' | 'off';
     /**
      * How math in an answer is drawn: written shows each formula exactly as the model wrote it; text draws it as characters; image draws it as a picture where one can be shown and as text everywhere else
+     *
+     * @default "image"
      */
     math?: 'written' | 'text' | 'image';
     /**
      * How many seconds a running tool call waits before it is drawn above the working row with its output and ctrl+b; one that finishes sooner is only written to the transcript, and 0 draws every call at once
+     *
+     * @default 3
      */
     pinAfterSeconds?: number;
     /**
      * Where crucible draws, read at start: fullscreen takes a screen of its own with its own scrollback, rail and selection; native draws in the terminal's own buffer and leaves scrolling, selection and copy to the terminal
+     *
+     * @default "fullscreen"
      */
     screen?: 'fullscreen' | 'native';
     /**
      * Whether the transcript has a one-column rail on its right edge showing where the screen is and where each prompt was; a click or a drag on it scrolls there
+     *
+     * @default true
      */
     scrollRail?: boolean;
     /**
      * Which theme fenced code is drawn in — a name from /theme, such as Monokai Extended, GitHub, Dracula or Nord
+     *
+     * @default "Monokai Extended"
      */
     syntaxTheme?: string;
     /**
      * Which colours crucible draws with: auto follows the terminal's own background, ansi spends only the sixteen it already has
+     *
+     * @default "auto"
      */
     theme?: 'auto' | 'dark' | 'light' | 'colourblind-dark' | 'colourblind-light' | 'ansi';
     /**
      * How much of a tool call and its result one line shows
+     *
+     * @default "compact"
      */
     toolDetail?: 'compact' | 'full';
     /**
      * How many of the theme's colours the transcript spends: calm on code, paths and links, balanced on versions and a call's path or address too, rich on headings, lists, quotes and figures as well
+     *
+     * @default "calm"
      */
     transcriptColours?: 'calm' | 'balanced' | 'rich';
   };
@@ -318,6 +372,8 @@ export interface CrucibleConfiguration {
     extraDirectories?: string[];
     /**
      * What happens to a call no rule mentions: ask about every change and command, allow changes to files, or allow everything. Read only from the configuration file in your home directory
+     *
+     * @default "ask"
      */
     mode?: 'ask' | 'allowEdits' | 'fullAccess';
   };
@@ -335,10 +391,14 @@ export interface CrucibleConfiguration {
     )[];
     /**
      * Broadest identity scope allowed to share a cache prefix
+     *
+     * @default "session"
      */
     isolationScope?: 'run' | 'session' | 'workspace' | 'user';
     /**
      * Whether Crucible observes provider caching, prefers the verified native mechanism, requires it, or requires a documented opt-out
+     *
+     * @default "prefer"
      */
     mode?: 'observeOnly' | 'prefer' | 'require' | 'prohibit';
     /**
@@ -353,6 +413,8 @@ export interface CrucibleConfiguration {
       $comment?: string;
       /**
        * Whether remote persistent cache resources are forbidden, reusable, creatable, or required; creation authority must come from user configuration
+       *
+       * @default "forbid"
        */
       mode?: 'forbid' | 'reuse' | 'create' | 'require';
     };
@@ -364,6 +426,8 @@ export interface CrucibleConfiguration {
       $comment?: string;
       /**
        * Provider-neutral retention class; extended retention must be chosen in the user configuration
+       *
+       * @default "providerDefault"
        */
       class?: 'providerDefault' | 'ephemeral' | 'extended';
       /**
@@ -445,6 +509,8 @@ export interface CrucibleConfiguration {
     $comment?: string;
     /**
      * Require verified operating-system confinement for commands; off by default, and only user configuration may disable it
+     *
+     * @default false
      */
     enabled?: boolean;
     /**
@@ -457,24 +523,28 @@ export interface CrucibleConfiguration {
        * Readable paths that no nested writable grant may reopen
        *
        * @maxItems 128
+       * @default []
        */
       protected?: string[];
       /**
        * Readable paths without write access; projects may only narrow existing access
        *
        * @maxItems 128
+       * @default []
        */
       readOnly?: string[];
       /**
        * Paths hidden from sandboxed commands on Linux/WSL2 and macOS; nonempty lists are unsupported on native Windows
        *
        * @maxItems 128
+       * @default []
        */
       unreadable?: string[];
       /**
        * Additional writable paths; only user configuration may grant access
        *
        * @maxItems 128
+       * @default []
        */
       writable?: string[];
     };
@@ -486,14 +556,20 @@ export interface CrucibleConfiguration {
       $comment?: string;
       /**
        * Maximum wall time for each command, including background commands
+       *
+       * @default 1200
        */
       commandSeconds?: number;
       /**
        * Maximum simultaneously running commands
+       *
+       * @default 4
        */
       concurrentCommands?: number;
       /**
        * Maximum combined command output before its process scope is stopped
+       *
+       * @default 10485760
        */
       outputBytes?: number;
     };
@@ -505,24 +581,29 @@ export interface CrucibleConfiguration {
       $comment?: string;
       /**
        * Allow sandboxed processes to create local listeners on Linux/WSL2 and macOS; true is unsupported on native Windows
+       *
+       * @default false
        */
       allowLocalBinding?: boolean;
       /**
        * Exact host Unix socket paths on Linux/WSL2 and macOS; projects may only narrow user grants; nonempty lists are unsupported on native Windows
        *
        * @maxItems 64
+       * @default []
        */
       allowUnixSockets?: string[];
       /**
        * Allowed hostnames, IP literals, *.domain patterns or * on Linux/WSL2 and macOS; projects may only narrow user grants; unsupported on native Windows
        *
        * @maxItems 64
+       * @default []
        */
       allowedDomains?: string[];
       /**
        * Overriding denied hostnames, IP literals or domain patterns on Linux/WSL2 and macOS; nonempty lists are unsupported on native Windows
        *
        * @maxItems 64
+       * @default []
        */
       deniedDomains?: string[];
     };
@@ -543,6 +624,8 @@ export interface CrucibleConfiguration {
     custom?: string;
     /**
      * How much of the reasoning comes back with the answer: concise for the conclusion, explanatory for why it is that one, learning for what to know before touching the code again
+     *
+     * @default "concise"
      */
     tone?: 'concise' | 'explanatory' | 'learning';
   };
@@ -554,6 +637,8 @@ export interface CrucibleConfiguration {
     $comment?: string;
     /**
      * Whether crucible asks GitHub which release is newest, and says so when this one is behind
+     *
+     * @default "auto"
      */
     check?: 'auto' | 'never';
   };

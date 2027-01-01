@@ -11,7 +11,7 @@ export type PostIf = string;
 export type StringContainingExpressionSyntax = string;
 export type ExpressionSyntax = string;
 
-export interface HttpsJsonSchemastoreOrgGithubActionJson {
+export interface GithubAction {
   /**
    * The name of your action. GitHub displays the `name` in the Actions tab to help visually identify actions in each job.
    */
@@ -31,7 +31,7 @@ export interface HttpsJsonSchemastoreOrgGithubActionJson {
     /**
      * A string identifier to associate with the input. The value of `<input_id>` is a map of the input's metadata. The `<input_id>` must be a unique identifier within the inputs object. The `<input_id>` must start with a letter or `_` and contain only alphanumeric characters, `-`, or `_`.
      *
-     * This interface was referenced by `undefined`'s JSON-Schema definition
+     * This interface was referenced by `GithubAction`'s JSON-Schema definition
      * via the `patternProperty` "^[_a-zA-Z][a-zA-Z0-9_-]*$".
      */
     [k: string]:
@@ -49,15 +49,13 @@ export interface HttpsJsonSchemastoreOrgGithubActionJson {
            */
           required?: boolean;
           /**
-           * A string representing the default value. The default value is used when an input parameter isn't specified in a workflow file.
+           * A string representing the default value. The default value is used when an input parameter isn't specified in a workflow file. GitHub converts a boolean, a number or an empty value to a string.
            */
-          default?: string;
+          default?: string | boolean | number | null;
         }
       | undefined;
   };
-  outputs?: {
-    [k: string]: unknown | undefined;
-  };
+  outputs?: unknown;
   runs: RunsJavascript | RunsComposite | RunsDocker;
   /**
    * You can use a color and Feather icon to create a badge to personalize and distinguish your action. Badges are shown next to your action name in GitHub Marketplace.
@@ -370,14 +368,12 @@ export interface RunsComposite {
         shell: unknown;
         uses?: never;
         with?: never;
-        [k: string]: unknown | undefined;
       }
     | {
         run?: never;
         shell?: never;
         uses: unknown;
         'working-directory'?: never;
-        [k: string]: unknown | undefined;
       }
   ) & {
     /**
@@ -387,13 +383,7 @@ export interface RunsComposite {
     /**
      * The shell where you want to run the command.
      */
-    shell?: (
-      | {
-          [k: string]: unknown | undefined;
-        }
-      | ('bash' | 'pwsh' | 'python' | 'sh' | 'cmd' | 'powershell')
-    ) &
-      string;
+    shell?: (string & {}) | 'bash' | 'pwsh' | 'python' | 'sh' | 'cmd' | 'powershell';
     /**
      * Selects an action to run as part of a step in your job.
      */
@@ -427,6 +417,8 @@ export interface RunsComposite {
       | StringContainingExpressionSyntax;
     /**
      * Prevents a job from failing when a step fails. Set to true to allow a job to pass when this step fails.
+     *
+     * @default false
      */
     'continue-on-error'?: boolean | ExpressionSyntax;
     /**

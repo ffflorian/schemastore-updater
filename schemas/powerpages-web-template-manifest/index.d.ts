@@ -5,14 +5,13 @@
  */
 export type Type = 'functional' | 'layout';
 /**
- * The id of the param. This correlates with the liquid tag's key for this property
- */
-export type Id = string;
-/**
  * The editable properties of the web template. These will be customizable in Studio
  */
 export type Params = {
-  id: Id;
+  /**
+   * The id of the param. This correlates with the liquid tag's key for this property
+   */
+  id: string;
   /**
    * The label displayed when editing a property in Studio. If no displayName is given, the label will fallback on the id
    */

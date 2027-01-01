@@ -1,11 +1,12 @@
 /* eslint-disable */
 
-/**
- * The path to the binary in the extension's image.
- */
-export type StringPathToTheBinaryOnTheImage = string;
 export type ConfigurationSchemaForBinariesThatWillBeCopiedByDockerDesktopFromTheImageOntoTheHostMachine = {
-  path?: StringPathToTheBinaryOnTheImage;
+  /**
+   * String path to the binary on the image.
+   *
+   * The path to the binary in the extension's image.
+   */
+  path?: string;
   [k: string]: unknown | undefined;
 }[];
 
@@ -63,15 +64,9 @@ export interface MetadataConfigurationSchemaForDockerDesktopExtensions {
      * An array of binaries that Docker Desktop will copy from the extension image onto the host machine. These binaries can be invoked by your extension using the JavaScript API in your frontend. Docker Desktop automatically handles transfer of binaries for you. For more information, see https://docs.docker.com/extensions/extensions-sdk/guides/invoke-host-binaries/
      */
     binaries?: {
-      darwin?: ConfigurationSchemaForBinariesThatWillBeCopiedByDockerDesktopFromTheImageOntoTheHostMachine & {
-        [k: string]: unknown | undefined;
-      };
-      windows?: ConfigurationSchemaForBinariesThatWillBeCopiedByDockerDesktopFromTheImageOntoTheHostMachine & {
-        [k: string]: unknown | undefined;
-      };
-      linux?: ConfigurationSchemaForBinariesThatWillBeCopiedByDockerDesktopFromTheImageOntoTheHostMachine & {
-        [k: string]: unknown | undefined;
-      };
+      darwin?: ConfigurationSchemaForBinariesThatWillBeCopiedByDockerDesktopFromTheImageOntoTheHostMachine;
+      windows?: ConfigurationSchemaForBinariesThatWillBeCopiedByDockerDesktopFromTheImageOntoTheHostMachine;
+      linux?: ConfigurationSchemaForBinariesThatWillBeCopiedByDockerDesktopFromTheImageOntoTheHostMachine;
       [k: string]: unknown | undefined;
     }[];
     [k: string]: unknown | undefined;

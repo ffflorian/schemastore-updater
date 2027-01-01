@@ -55,9 +55,6 @@ export interface DeployedCli {
   backupName?: BackupName;
   removeLocalDir?: RemoveLocalDir;
   clearRemoteDir?: ClearRemoteDir;
-  /**
-   * @minItems 1
-   */
   modeList: [
     {
       /**

@@ -67,6 +67,9 @@ export interface ClaudeCodePluginManifest {
   )[];
   hooks?:
     | string
+    /**
+     * Additional hooks (in addition to those in hooks/hooks.json, if it exists)
+     */
     | {
         [k: string]:
           | {
@@ -260,6 +263,9 @@ export interface ClaudeCodePluginManifest {
       }
     | (
         | string
+        /**
+         * Additional hooks (in addition to those in hooks/hooks.json, if it exists)
+         */
         | {
             [k: string]:
               | {
@@ -455,6 +461,9 @@ export interface ClaudeCodePluginManifest {
   commands?:
     | string
     | string[]
+    /**
+     * Object mapping of command names to their metadata and source files. Command name becomes the slash command name (e.g., "about" → "/plugin:about")
+     */
     | {
         [k: string]:
           | {
@@ -554,11 +563,17 @@ export interface ClaudeCodePluginManifest {
   }[];
   mcpServers?:
     | string
+    /**
+     * MCP server configurations keyed by server name
+     */
     | {
         [k: string]:
           | {
               type?: 'stdio';
               command: string;
+              /**
+               * @default []
+               */
               args?: string[];
               env?: {
                 [k: string]: string | undefined;
@@ -612,11 +627,17 @@ export interface ClaudeCodePluginManifest {
       }
     | (
         | string
+        /**
+         * Inline MCP server configurations
+         */
         | {
             [k: string]:
               | {
                   type?: 'stdio';
                   command: string;
+                  /**
+                   * @default []
+                   */
                   args?: string[];
                   env?: {
                     [k: string]: string | undefined;
@@ -671,6 +692,9 @@ export interface ClaudeCodePluginManifest {
       )[];
   lspServers?:
     | string
+    /**
+     * LSP server configurations keyed by server name
+     */
     | {
         [k: string]:
           | {
@@ -690,6 +714,8 @@ export interface ClaudeCodePluginManifest {
               };
               /**
                * Communication transport mechanism
+               *
+               * @default "stdio"
                */
               transport?: 'stdio' | 'socket';
               /**
@@ -701,15 +727,11 @@ export interface ClaudeCodePluginManifest {
               /**
                * Initialization options passed to the server during initialization
                */
-              initializationOptions?: {
-                [k: string]: unknown | undefined;
-              };
+              initializationOptions?: unknown;
               /**
                * Settings passed to the server via workspace/didChangeConfiguration
                */
-              settings?: {
-                [k: string]: unknown | undefined;
-              };
+              settings?: unknown;
               /**
                * Workspace folder path to use for the server
                */
@@ -735,6 +757,9 @@ export interface ClaudeCodePluginManifest {
       }
     | (
         | string
+        /**
+         * Inline LSP server configurations
+         */
         | {
             [k: string]:
               | {
@@ -754,6 +779,8 @@ export interface ClaudeCodePluginManifest {
                   };
                   /**
                    * Communication transport mechanism
+                   *
+                   * @default "stdio"
                    */
                   transport?: 'stdio' | 'socket';
                   /**
@@ -765,15 +792,11 @@ export interface ClaudeCodePluginManifest {
                   /**
                    * Initialization options passed to the server during initialization
                    */
-                  initializationOptions?: {
-                    [k: string]: unknown | undefined;
-                  };
+                  initializationOptions?: unknown;
                   /**
                    * Settings passed to the server via workspace/didChangeConfiguration
                    */
-                  settings?: {
-                    [k: string]: unknown | undefined;
-                  };
+                  settings?: unknown;
                   /**
                    * Workspace folder path to use for the server
                    */
@@ -818,8 +841,10 @@ export interface ClaudeCodePluginManifest {
         description: string;
         /**
          * Arm trigger. "always" arms at session start and on plugin reload. "on-skill-invoke:<skill>" arms the first time that skill is dispatched (via Skill tool or slash command).
+         *
+         * @default "always"
          */
-        when?: 'always' | string;
+        when?: 'always' | (string & {});
       }[];
   /**
    * Settings to merge into the user settings while this plugin is enabled. Only the documented allowlisted keys are applied.

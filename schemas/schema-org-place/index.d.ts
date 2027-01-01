@@ -3,15 +3,7 @@
 /**
  * This is a JSON schema representation of the schema.org Place schema: https://schema.org/Place
  */
-export type JSONSchemaForSchemaOrgPlace = (
-  | {
-      context?: Context;
-      graph?: Graph;
-      common?: Common;
-      [k: string]: unknown | undefined;
-    }
-  | JSONSchemaForSchemaOrgThing[]
-) & {
+export type JSONSchemaForSchemaOrgPlace = JSONSchemaForSchemaOrgThing & {
   /**
    * override the @context property to ensure the schema.org URI is used
    */
@@ -29,6 +21,9 @@ export type JSONSchemaForSchemaOrgPlace = (
     [k: string]: unknown | undefined;
   }[];
   address?:
+    /**
+     * PostalAddress
+     */
     | {
         [k: string]: unknown | undefined;
       }
@@ -51,7 +46,13 @@ export type JSONSchemaForSchemaOrgPlace = (
    * A short textual code (also called "store code") that uniquely identifies a place of business. The code is typically assigned by the parentOrganization and used in structured URLs.
    */
   branchCode?: string;
+  /**
+   * Place
+   */
   containedInPlace?: JSONSchemaForSchemaOrgThing;
+  /**
+   * Place
+   */
   containsPlace?: JSONSchemaForSchemaOrgThing;
   /**
    * Event
@@ -66,7 +67,10 @@ export type JSONSchemaForSchemaOrgPlace = (
   /**
    * The geo coordinates of the place.
    */
-  geo?: {
+  geo?: /**
+   * GeoCoordinates
+   */
+  {
     [k: string]: unknown | undefined;
   };
   /**
@@ -78,6 +82,9 @@ export type JSONSchemaForSchemaOrgPlace = (
    */
   hasMap?:
     | string
+    /**
+     * Map
+     */
     | {
         [k: string]: unknown | undefined;
       };
@@ -89,6 +96,9 @@ export type JSONSchemaForSchemaOrgPlace = (
    * An associated logo.
    */
   logo?:
+    /**
+     * ImageObject
+     */
     | {
         [k: string]: unknown | undefined;
       }
@@ -134,15 +144,7 @@ export type JSONSchemaForSchemaOrgPlace = (
 /**
  * This is a JSON schema representation of the schema.org Thing schema: https://schema.org/Thing
  */
-export type JSONSchemaForSchemaOrgThing = (
-  | {
-      context?: Context;
-      graph?: Graph;
-      common?: Common;
-      [k: string]: unknown | undefined;
-    }
-  | JSONSchemaForSchemaOrgThing[]
-) & {
+export type JSONSchemaForSchemaOrgThing = SchemaForJSONLD & {
   /**
    * override the @context property to ensure the schema.org URI is used
    */
@@ -199,6 +201,20 @@ export type JSONSchemaForSchemaOrgThing = (
   url?: string;
   [k: string]: unknown | undefined;
 };
+export type SchemaForJSONLD =
+  | {
+      context?: Context;
+      graph?: Graph;
+      common?: Common;
+      [k: string]: unknown | undefined;
+    }
+  | JsonldSchemaForJSONLD[];
+export type JsonldSchemaForJSONLD = {
+  context?: Context;
+  graph?: Graph;
+  common?: Common;
+  [k: string]: unknown | undefined;
+};
 
 export interface Context {
   /**
@@ -217,7 +233,7 @@ export interface Graph {
   /**
    * Used to express a graph.
    */
-  '@graph'?: Common[] | Common1;
+  '@graph'?: Common[] | Common;
   [k: string]: unknown | undefined;
 }
 export interface Common {
@@ -240,19 +256,15 @@ export interface Common {
   /**
    * Used to set the default container type for a term.
    */
-  '@container'?: ('@language' | '@list' | '@index' | '@set') | null;
+  '@container'?: '@language' | '@list' | '@index' | '@set' | null;
   /**
    * Used to express an ordered set of data.
    */
-  '@list'?: {
-    [k: string]: unknown | undefined;
-  };
+  '@list'?: unknown;
   /**
    * Used to express an unordered set of data and to ensure that values are always represented as arrays.
    */
-  '@set'?: {
-    [k: string]: unknown | undefined;
-  };
+  '@set'?: unknown;
   /**
    * Used to express reverse properties.
    */
@@ -270,91 +282,5 @@ export interface Common {
    * Used to expand properties and values in @type with a common prefix IRI
    */
   '@vocab'?: string | null;
-  [k: string]:
-    | Common
-    | string
-    | boolean
-    | number
-    | null
-    | unknown[]
-    | '@language'
-    | '@list'
-    | '@index'
-    | '@set'
-    | {
-        [k: string]: unknown | undefined;
-      }
-    | {
-        [k: string]: Common | undefined;
-      }
-    | undefined;
-}
-export interface Common1 {
-  /**
-   * Used to uniquely identify things that are being described in the document with IRIs or blank node identifiers.
-   */
-  '@id'?: string;
-  /**
-   * Used to specify the data that is associated with a particular property in the graph.
-   */
-  '@value'?: string | boolean | number | null;
-  /**
-   * Used to specify the language for a particular string value or the default language of a JSON-LD document.
-   */
-  '@language'?: string | null;
-  /**
-   * Used to set the data type of a node or typed value.
-   */
-  '@type'?: string | unknown[] | null;
-  /**
-   * Used to set the default container type for a term.
-   */
-  '@container'?: ('@language' | '@list' | '@index' | '@set') | null;
-  /**
-   * Used to express an ordered set of data.
-   */
-  '@list'?: {
-    [k: string]: unknown | undefined;
-  };
-  /**
-   * Used to express an unordered set of data and to ensure that values are always represented as arrays.
-   */
-  '@set'?: {
-    [k: string]: unknown | undefined;
-  };
-  /**
-   * Used to express reverse properties.
-   */
-  '@reverse'?:
-    | {
-        [k: string]: Common | undefined;
-      }
-    | string
-    | null;
-  /**
-   * Used to set the base IRI against which relative IRIs are resolved
-   */
-  '@base'?: string | null;
-  /**
-   * Used to expand properties and values in @type with a common prefix IRI
-   */
-  '@vocab'?: string | null;
-  [k: string]:
-    | Common
-    | string
-    | boolean
-    | number
-    | null
-    | unknown[]
-    | '@language'
-    | '@list'
-    | '@index'
-    | '@set'
-    | {
-        [k: string]: unknown | undefined;
-      }
-    | {
-        [k: string]: Common | undefined;
-      }
-    | undefined;
+  [k: string]: unknown | undefined;
 }

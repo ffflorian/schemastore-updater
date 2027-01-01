@@ -14,7 +14,7 @@ export type CasesToTest = {
   request_body?: RequestBody;
   provider_data?: ProviderDatas;
   set_up?: ReadyData;
-  tear_down?: ReadyData1;
+  tear_down?: ReadyData;
   [k: string]: unknown | undefined;
 }[];
 
@@ -28,6 +28,9 @@ export interface Case {
   [k: string]: unknown | undefined;
 }
 export interface ApiUrlInfo {
+  /**
+   * @default "https://dev-api.qiandao.cn"
+   */
   host?: string;
   uri?: string;
   method?: string;
@@ -50,6 +53,9 @@ export interface RequestBody {
  * api or sql return data for later use
  */
 export interface ProviderData {
+  /**
+   * @default "sql"
+   */
   provider_type?: string;
   provider_db?: string;
   api_id?: string;
@@ -58,11 +64,9 @@ export interface ProviderData {
   [k: string]: unknown | undefined;
 }
 export interface ReadyData {
-  type?: string;
-  content?: string;
-  [k: string]: unknown | undefined;
-}
-export interface ReadyData1 {
+  /**
+   * @default "sql"
+   */
   type?: string;
   content?: string;
   [k: string]: unknown | undefined;

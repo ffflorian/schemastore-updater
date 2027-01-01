@@ -11,7 +11,7 @@ export type LocalizedTextDef =
  * YAML descriptor for Enonic XP Admin Extensions.
  * https://developer.enonic.com/docs/code/stable/extensions
  */
-export interface HttpsJsonSchemastoreOrgEnonicXpAdminExtension800Json {
+export interface EnonicXpAdminExtension800 {
   kind: 'AdminExtension';
   title?: LocalizedTextDef;
   description?: LocalizedTextDef;
@@ -20,9 +20,5 @@ export interface HttpsJsonSchemastoreOrgEnonicXpAdminExtension800Json {
   config?: GenericValueDef;
 }
 export interface GenericValueDef {
-  [k: string]:
-    | {
-        [k: string]: unknown | undefined;
-      }
-    | undefined;
+  [k: string]: unknown | undefined;
 }

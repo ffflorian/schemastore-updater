@@ -3,10 +3,14 @@
 export interface JSONSchemaForGoogleAppsScriptManifestFiles {
   /**
    * Version of the server to use when executing this project
+   *
+   * @default "STABLE"
    */
   runtimeVersion?: 'STABLE' | 'V8' | 'DEPRECATED_ES5';
   /**
    * The script time zone in one of the available ZoneId values such as "America/Denver"
+   *
+   * @default "America/New_York"
    */
   timeZone?: string;
   dependencies?: Dependencies;
@@ -18,15 +22,19 @@ export interface JSONSchemaForGoogleAppsScriptManifestFiles {
   /**
    * The definition of authorization scopes used by the script project
    */
-  oauthScopes?: string[];
+  oauthScopes?: ((string & {}) | 'openid')[];
   /**
    * A list of HTTPS URL prefixes. If present, any URL endpoint fetched must match one of the prefixes in this list. This can help to protect user data
+   *
+   * Items: An HTTPS URL prefix with a domain and a path. The domain can start with a * wildcard
+   * https://developers.google.com/apps-script/manifest/allowlist-url
    */
   urlFetchWhitelist?: string[];
   executionApi?: ApiOptions;
   sheets?: SheetManifest;
   dataStudio?: AddOnManifest;
   addOns?: AddOns;
+  chat?: ChatApp;
   [k: string]: unknown | undefined;
 }
 /**
@@ -49,14 +57,20 @@ export interface Dependencies {
 export interface AdvancedService {
   /**
    * The identifier used to refer to this service in the code of the Apps Script project
+   *
+   * @default "Sheets"
    */
   userSymbol: string;
   /**
    * The identifier of the service that is shown in the API discovery document (e.g., drive)
+   *
+   * @default "sheets"
    */
   serviceId: string;
   /**
    * The enabled version of the service (e.g., "v1")
+   *
+   * @default "v4"
    */
   version: string;
   [k: string]: unknown | undefined;
@@ -67,18 +81,26 @@ export interface AdvancedService {
 export interface Library {
   /**
    * The label that is used in the script project code to refer to this library
+   *
+   * @default "OAuth2"
    */
   userSymbol: string;
   /**
    * The script ID of the library's script project. You can find a script ID in the library script's URL or in the script editor by selecting **File > Project properties**
+   *
+   * @default "1B7FSrk5Zi6L1rSxxTDgDEUsPzlukDsi4KGuTMorsTQHhGBzBkMun4iDF"
    */
   libraryId: string;
   /**
    * The version of the library that is used by the script. This is either a version number or stable, meaning the last version created
+   *
+   * @default "41"
    */
   version: string;
   /**
    * If true, version is ignored and the script uses the current library project saved code, even if that code has not been saved to a new version
+   *
+   * @default true
    */
   developmentMode?: boolean;
   [k: string]: unknown | undefined;
@@ -89,10 +111,14 @@ export interface Library {
 export interface Script {
   /**
    * The levels of permission for running the web app
+   *
+   * @default "MYSELF"
    */
   access?: 'MYSELF' | 'DOMAIN' | 'ANYONE' | 'ANYONE_ANONYMOUS';
   /**
    * The identity under which the web app executes
+   *
+   * @default "USER_DEPLOYING"
    */
   executeAs?: 'USER_ACCESSING' | 'USER_DEPLOYING';
   [k: string]: unknown | undefined;
@@ -123,16 +149,22 @@ export interface SheetManifest {
 export interface Macros {
   /**
    * The name of the macro as it appears in the Google Sheets UI
+   *
+   * @default "My Macro"
    */
   menuName: string;
   /**
    * The name of the Apps Script function that executes the macro. By default this matches the menuName for functions automatically created, but this is not a requirement
+   *
+   * @default "myFunction"
    */
   functionName: string;
   /**
    * Defines the keyboard shortcut that executes the macro. This must be of the form Ctrl+Alt+Shift+Number, where Number is a single-digit. Macros without shortcuts can only be executed from the Tools > Macros menu
+   *
+   * @default "Ctrl+Alt+Shift+1"
    */
-  defaultShortcut: string;
+  defaultShortcut?: string;
   [k: string]: unknown | undefined;
 }
 /**
@@ -151,7 +183,13 @@ export interface AddOnManifest {
    * Company name for the add-on
    */
   company: string;
+  /**
+   * URL for a page that explains what the connector does and which data it accesses
+   */
   addonUrl?: string;
+  /**
+   * URL for the website of the company
+   */
   companyUrl?: string;
   /**
    * URL for support information of the add-on
@@ -163,6 +201,8 @@ export interface AddOnManifest {
   description: string;
   /**
    * List of sources or services that can be accessed with this add-on
+   *
+   * Items: A single source type
    */
   sources?: string[];
   templates?: Templates;
@@ -172,8 +212,10 @@ export interface AddOnManifest {
   shortDescription?: string;
   /**
    * List of AuthTypes supported
+   *
+   * Items: Types of Authorization supported by the add-on
    */
-  authType?: ('NONE' | 'KEY' | 'USER_PASS' | 'OAUTH2')[];
+  authType?: ('NONE' | 'KEY' | 'USER_PASS' | 'OAUTH2' | 'USER_TOKEN' | 'PATH_USER_PASS' | 'PATH_KEY')[];
   /**
    * Url for privacy policy information about the add-on
    */
@@ -182,6 +224,23 @@ export interface AddOnManifest {
    * Url for terms of service information about the add-on
    */
   termsOfServiceUrl?: string;
+  /**
+   * List of fee types of the add-on
+   *
+   * Items: Whether the add-on is free to use
+   */
+  feeType?: ('FREE' | 'FREE_TRIAL' | 'PAID')[];
+  /**
+   * Whether data sources created from this connector always use the credentials of the viewer
+   *
+   * @default false
+   */
+  forceViewersCredentials?: boolean;
+  advancedServices?: AdvancedServices;
+  /**
+   * DEPRECATED. Use advancedServices instead
+   */
+  useQueryConfig?: boolean;
   [k: string]: unknown | undefined;
 }
 /**
@@ -191,13 +250,32 @@ export interface Templates {
   [k: string]: unknown | undefined;
 }
 /**
+ * Which functions of the connector return a query config
+ */
+export interface AdvancedServices {
+  /**
+   * Whether getData() returns a query config
+   */
+  data?: boolean;
+  /**
+   * Whether getSchema() returns a query config
+   */
+  schema?: boolean;
+  [k: string]: unknown | undefined;
+}
+/**
  * G Suite Add-ons
  */
 export interface AddOns {
   common?: CommonOptions;
   gmail?: AddOnMetadata;
   calendar?: CalendarMetadata;
-  sheets?: AddOnOptions;
+  sheets?: EditorAddOnOptions;
+  drive?: DriveAddOnOptions;
+  docs?: EditorAddOnOptions;
+  slides?: EditorAddOnOptions;
+  chat?: ChatAddOnOptions;
+  meet?: MeetAddOnOptions;
   [k: string]: unknown | undefined;
 }
 /**
@@ -220,6 +298,8 @@ export interface CommonOptions {
   universalActions?: Actions[];
   /**
    * Link prefixes
+   *
+   * Items: A link prefix
    */
   openLinkUrlPrefixes?: string[];
   /**
@@ -243,7 +323,7 @@ export interface LayoutOptions {
   [k: string]: unknown | undefined;
 }
 /**
- * Homepage trigger data
+ * The function that builds the homepage of the add-on
  */
 export interface HomepageTrigger {
   /**
@@ -251,9 +331,9 @@ export interface HomepageTrigger {
    */
   enabled?: boolean;
   /**
-   * The name of the function to run
+   * The name of the function to run when this trigger fires. You must implement this function in your add-on project. This function must build and return an array of Card objects
    */
-  runFunctions?: string;
+  runFunction?: string;
   [k: string]: unknown | undefined;
 }
 /**
@@ -281,14 +361,19 @@ export interface AddOnMetadata {
   /**
    * Contextual triggers
    */
-  contextualTriggers?: ContextualTrigger[];
-  homepageTrigger?: HomepageTrigger1;
+  contextualTriggers?: ContextualTriggersContextualTrigger[];
+  homepageTrigger?: HomepageTrigger;
+  composeTrigger?: ComposeTrigger;
+  /**
+   * DEPRECATED. The name of the function that performs third-party authorization checks. Throw an exception from the main function instead
+   */
+  authorizationCheckFunction?: string;
   [k: string]: unknown | undefined;
 }
 /**
  * A contextual trigger
  */
-export interface ContextualTrigger {
+export interface ContextualTriggersContextualTrigger {
   /**
    * The name of the Apps Script function that executes when this contextual trigger fires (that is, when a message is opened in Gmail). The function specified here must build and return an array of Card objects
    */
@@ -303,50 +388,63 @@ export interface Unconditional {
   [k: string]: unknown | undefined;
 }
 /**
- * The trigger function specification for creating the add-on homepage in the Gmail host
+ * The interface available when composing an email
+ * https://developers.google.com/apps-script/manifest/gmail-addons
  */
-export interface HomepageTrigger1 {
+export interface ComposeTrigger {
   /**
-   * Whether or not homepage (non-contextual) cards are enabled in Gmail. Defaults to true
+   * The data access level of the compose trigger function
+   *
+   * @default "NONE"
    */
-  enabled?: boolean;
+  draftAccess?: 'NONE' | 'METADATA';
   /**
-   * The name of the function to run when this trigger fires. You must implement this function in your add-on project. This function must build and return an array of Card objects
+   * The compose action of the add-on
    */
-  runFunction?: string;
+  selectActions?: [] | [ComposeAction];
+  [k: string]: unknown | undefined;
+}
+/**
+ * A compose action
+ */
+export interface ComposeAction {
+  /**
+   * The name of the function that builds the compose interface
+   */
+  runFunction: string;
+  /**
+   * A short description of the action
+   */
+  text: string;
   [k: string]: unknown | undefined;
 }
 /**
  * Calendar add-on metadata
  */
 export interface CalendarMetadata {
-  homepageTrigger?: HomepageTrigger2;
-  eventOpenTrigger?: Event;
-  eventUpdateTrigger?: Event1;
+  homepageTrigger?: HomepageTrigger;
+  eventOpenTrigger?: EventOpenTriggerEvent;
+  eventUpdateTrigger?: EventUpdateTriggerEvent;
   /**
-   * Handler access to Calendar event
+   * The access of the add-on to the current event
    */
-  eventAccess?: 'METADATA' | 'READ' | 'WRITE' | 'READ_WRITE';
-  [k: string]: unknown | undefined;
-}
-/**
- * The trigger function specification for creating the add-on homepage in the Calendar host
- */
-export interface HomepageTrigger2 {
+  currentEventAccess?: 'METADATA' | 'READ' | 'WRITE' | 'READ_WRITE';
+  eventAttachmentTrigger?: EventAttachmentTriggerEvent;
   /**
-   * Whether or not homepage (non-contextual) cards are enabled in Calendar. Defaults to true
+   * The conferencing solutions the add-on offers
+   * https://developers.google.com/apps-script/manifest/calendar-addons
    */
-  enabled?: boolean;
+  conferenceSolution?: ConferenceSolution[];
   /**
-   * The name of the function to run when this trigger fires. You must implement this function in your add-on project. This function must build and return an array of Card objects
+   * The name of the function that generates the URL of the add-on settings page
    */
-  runFunction?: string;
+  createSettingsUrlFunction?: string;
   [k: string]: unknown | undefined;
 }
 /**
  * When a Calendar event is opened
  */
-export interface Event {
+export interface EventOpenTriggerEvent {
   /**
    * Event handler function
    */
@@ -356,7 +454,7 @@ export interface Event {
 /**
  * When a Calendar event is updated
  */
-export interface Event1 {
+export interface EventUpdateTriggerEvent {
   /**
    * Event handler function
    */
@@ -364,30 +462,206 @@ export interface Event1 {
   [k: string]: unknown | undefined;
 }
 /**
- * Configurations for the Google Workspace Add-on's appearance and behavior within the Sheets host application
+ * When the add-on is selected as attachment provider
  */
-export interface AddOnOptions {
-  homepageTrigger?: HomepageTrigger3;
-  onFileScopeGrantedTrigger?: ContextualTrigger1;
+export interface EventAttachmentTriggerEvent {
+  /**
+   * Event handler function
+   */
+  runFunction: string;
+  /**
+   * The menu text that identifies the attachment provider
+   */
+  label: string;
+  [k: string]: unknown | undefined;
 }
 /**
- * The Google Workspace add-on manifest configuration for homepage triggers
+ * A conferencing solution
  */
-export interface HomepageTrigger3 {
+export interface ConferenceSolution {
   /**
-   * Whether or not homepage (non-contextual) cards are enabled in Calendar. Defaults to true
+   * The unique ID of the conferencing solution
    */
-  enabled?: boolean;
+  id: string;
   /**
-   * The name of the function to run when this trigger fires. You must implement this function in your add-on project. This function must build and return an array of Card objects
+   * The icon of the conferencing solution
+   */
+  logoUrl?: string;
+  /**
+   * The name of the conferencing solution
+   */
+  name: string;
+  /**
+   * The name of the function that creates the conference
+   */
+  onCreateFunction: string;
+  [k: string]: unknown | undefined;
+}
+/**
+ * Appearance and behavior of the add-on within an editor
+ * https://developers.google.com/apps-script/manifest/editor-addons
+ */
+export interface EditorAddOnOptions {
+  homepageTrigger?: HomepageTrigger;
+  onFileScopeGrantedTrigger?: OnFileScopeGrantedTriggerContextualTrigger;
+  /**
+   * Triggers for previewing links as smart chips
+   */
+  linkPreviewTriggers?: LinkPreviewTrigger[];
+  /**
+   * Triggers for creating third-party resources from the @ menu
+   */
+  createActionTriggers?: CreateActionTrigger[];
+}
+/**
+ * A configuration for a contextual trigger that fires when the user grants access to the current file
+ */
+export interface OnFileScopeGrantedTriggerContextualTrigger {
+  /**
+   * The name of the function to run. It must return an array of Card objects
    */
   runFunction?: string;
   [k: string]: unknown | undefined;
 }
 /**
- * A configuration for a contextual trigger that fires when the add-on presents the request file scope dialog
+ * A trigger that fires when a user types or pastes a matching link
  */
-export interface ContextualTrigger1 {
+export interface LinkPreviewTrigger {
+  /**
+   * The text of an example smart chip that prompts users to preview the link
+   */
+  labelText: string;
+  /**
+   * Translations of labelText, by language (ISO 639) and optional country or region (ISO 3166), such as "es" or "es-MX"
+   */
+  localizedLabelText?: {
+    [k: string]: string | undefined;
+  };
+  /**
+   * The icon to display in the smart chip and the preview card. Defaults to the icon of the add-on
+   */
+  logoUrl?: string;
+  /**
+   * The URL patterns that trigger the add-on to preview links
+   */
+  patterns: URLPattern[];
+  /**
+   * The name of the function to run. It must return a Card object
+   */
+  runFunction: string;
+  [k: string]: unknown | undefined;
+}
+/**
+ * A URL pattern that triggers a link preview
+ */
+export interface URLPattern {
+  /**
+   * The domain of the URL pattern. To match all subdomains, use a wildcard asterisk (*)
+   */
+  hostPattern: string;
+  /**
+   * The path that follows the domain. To match all URLs in the domain, leave it empty
+   */
+  pathPrefix?: string;
+  [k: string]: unknown | undefined;
+}
+/**
+ * A trigger that fires when a user selects the add-on in the @ menu
+ */
+export interface CreateActionTrigger {
+  /**
+   * The unique ID of this extension point
+   */
+  id: string;
+  /**
+   * The text that appears in the @ menu
+   */
+  labelText: string;
+  /**
+   * Translations of labelText, by language (ISO 639) and optional country or region (ISO 3166), such as "es" or "es-MX"
+   */
+  localizedLabelText?: {
+    [k: string]: string | undefined;
+  };
+  /**
+   * The icon to display in the @ menu. Defaults to the icon of the add-on
+   */
+  logoUrl?: string;
+  /**
+   * The name of the function to run. It must return a form card
+   */
+  runFunction: string;
+  [k: string]: unknown | undefined;
+}
+/**
+ * Appearance and behavior of the add-on within Drive
+ * https://developers.google.com/apps-script/manifest/drive-addons
+ */
+export interface DriveAddOnOptions {
+  homepageTrigger?: HomepageTrigger;
+  onItemsSelectedTrigger?: OnItemsSelectedTriggerContextualTrigger;
+  [k: string]: unknown | undefined;
+}
+/**
+ * A contextual trigger that fires when a user selects files or folders
+ */
+export interface OnItemsSelectedTriggerContextualTrigger {
+  /**
+   * The name of the function to run. It must return an array of Card objects
+   */
   runFunction?: string;
+  [k: string]: unknown | undefined;
+}
+/**
+ * Must be an empty object. Chat apps are configured in the Google Cloud console
+ * https://developers.google.com/apps-script/manifest/addons
+ */
+export interface ChatAddOnOptions {
+  [k: string]: unknown | undefined;
+}
+/**
+ * Appearance and behavior of the add-on within Meet
+ * https://developers.google.com/apps-script/manifest/meet-addons
+ */
+export interface MeetAddOnOptions {
+  homepageTrigger?: HomepageTrigger;
+  web?: Web;
+  [k: string]: unknown | undefined;
+}
+/**
+ * The web app to show in Meet
+ */
+export interface Web {
+  /**
+   * The URL of the side panel
+   */
+  sidePanelUrl?: string;
+  /**
+   * Whether the initiator can share their view of the add-on
+   */
+  supportsScreenSharing?: boolean;
+  /**
+   * The origins where the add-on is hosted
+   */
+  addOnOrigins?: string[];
+  /**
+   * The logo to use in Meet
+   */
+  logoUrl?: string;
+  /**
+   * The logo to use in dark mode
+   */
+  darkModeLogoUrl?: string;
+  [k: string]: unknown | undefined;
+}
+/**
+ * The project configuration if deployed as a Google Chat app. New Chat apps use addOns.chat instead
+ * https://developers.google.com/apps-script/manifest
+ */
+export interface ChatApp {
+  /**
+   * The message to post when the app is added to a space before the user has authorized it
+   */
+  addToSpaceFallbackMessage?: string;
   [k: string]: unknown | undefined;
 }

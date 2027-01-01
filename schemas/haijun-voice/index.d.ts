@@ -3,7 +3,7 @@
 /**
  * Haijun Voice extension manifest for cross-platform AI voice communication. Haijun Voice is an AI voice assistant platform similar to Jarvis.
  */
-export interface HttpsJsonSchemastoreOrgHaijunVoiceJson {
+export interface HaijunVoice {
   /**
    * JSON Schema reference for editor autocomplete/validation
    */
@@ -52,8 +52,6 @@ export interface HttpsJsonSchemastoreOrgHaijunVoiceJson {
   repository?: string;
   /**
    * Supported platforms
-   *
-   * @minItems 1
    */
   platforms?: [
     'windows' | 'macos' | 'linux' | 'ios' | 'android' | 'web',
@@ -61,6 +59,8 @@ export interface HttpsJsonSchemastoreOrgHaijunVoiceJson {
   ];
   /**
    * Supported voice input languages (BCP 47 tags)
+   *
+   * @default ["en-US","id-ID"]
    */
   languages?: string[];
   /**
@@ -109,14 +109,20 @@ export interface HttpsJsonSchemastoreOrgHaijunVoiceJson {
     wakeWord?: {
       /**
        * Enable wake word detection
+       *
+       * @default true
        */
       enabled?: boolean;
       /**
        * Wake words to listen for
+       *
+       * @default ["Hey Haijun","Haijun"]
        */
       words?: string[];
       /**
        * Wake word detection sensitivity (0.0-1.0)
+       *
+       * @default 0.5
        */
       sensitivity?: number;
       [k: string]: unknown | undefined;
@@ -175,6 +181,8 @@ export interface HttpsJsonSchemastoreOrgHaijunVoiceJson {
   }[];
   /**
    * Name of the context file (e.g., HAIJUN.md)
+   *
+   * @default "HAIJUN.md"
    */
   contextFileName?: string;
   /**
@@ -187,26 +195,38 @@ export interface HttpsJsonSchemastoreOrgHaijunVoiceJson {
   settings?: {
     /**
      * Keep microphone always listening for wake word
+     *
+     * @default false
      */
     alwaysListening?: boolean;
     /**
      * Enable push-to-talk mode
+     *
+     * @default false
      */
     pushToTalk?: boolean;
     /**
      * Enable noise reduction
+     *
+     * @default true
      */
     noiseReduction?: boolean;
     /**
      * Enable echo cancellation
+     *
+     * @default true
      */
     echoCancellation?: boolean;
     /**
      * Auto-detect input language
+     *
+     * @default true
      */
     autoDetectLanguage?: boolean;
     /**
      * Response speed setting
+     *
+     * @default "balanced"
      */
     responseSpeed?: 'fast' | 'balanced' | 'accurate';
     [k: string]: unknown | undefined;

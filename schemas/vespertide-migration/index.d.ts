@@ -162,6 +162,9 @@ export type ComplexColumnType =
 export type EnumValues = string[] | NumValue[];
 export type TableConstraint =
   | {
+      /**
+       * @default false
+       */
       auto_increment?: boolean;
       columns: string[];
       type: 'primary_key';
@@ -199,6 +202,9 @@ export type TableConstraint =
 export interface MigrationPlan {
   actions: MigrationAction[];
   comment?: string | null;
+  /**
+   * @default null
+   */
   created_at?: string | null;
   version: number;
   [k: string]: unknown | undefined;
@@ -223,6 +229,9 @@ export interface ForeignKeyDef {
   [k: string]: unknown | undefined;
 }
 export interface PrimaryKeyDef {
+  /**
+   * @default false
+   */
   auto_increment?: boolean;
   [k: string]: unknown | undefined;
 }

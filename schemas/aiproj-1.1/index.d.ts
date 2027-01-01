@@ -7,37 +7,48 @@ export type BlackBoxAndAutocheckOptions = {
   Authentication?: AuthenticationOptions;
   Level?: SearchMode;
   ProxySettings?: ProxySettings;
-  RunAutocheckAfterScan?: RunAutocheck;
+  /**
+   * Run autocheck
+   *
+   * Autocheck vulnerabilities after scanning
+   */
+  RunAutocheckAfterScan?: boolean;
   ScanScope?: ScanScope;
-  Site?: WebsiteAddress;
-  SslCheck?: CheckSslConnection;
+  /**
+   * Website address
+   */
+  Site?: string;
+  /**
+   * Check ssl connection
+   */
+  SslCheck?: boolean;
 } | null;
 /**
  * Dictionary of additional HTTP headers
  */
 export type AdditionalHTTPHeaders =
   | {
-      Key?: Header;
-      Value?: Value;
+      /**
+       * Header
+       */
+      Key?: string;
+      Value?: string;
       [k: string]: unknown | undefined;
     }[]
   | null;
-export type Header = string;
-export type Value = string;
 /**
  * Addresses, that was added in white list
  */
 export type WhitelistedAddresses =
   | {
-      Address?: Address;
+      /**
+       * Address value
+       */
+      Address?: string;
       Format?: AddressFormat;
       [k: string]: unknown | undefined;
     }[]
   | null;
-/**
- * Address value
- */
-export type Address = string;
 /**
  * Type of address
  */
@@ -47,281 +58,223 @@ export type AddressFormat = 'Wildcard' | 'ExactMatch' | 'RegExp';
  */
 export type BlacklistedAddresses =
   | {
-      Address?: Address;
+      /**
+       * Address value
+       */
+      Address?: string;
       Format?: AddressFormat;
       [k: string]: unknown | undefined;
     }[]
   | null;
-export type AuthenticationOptions = (
-  | {
-      Type: 'RawCookie';
-      Cookie: {
-        [k: string]: unknown | undefined;
-      };
-      [k: string]: unknown | undefined;
-    }
-  | {
-      Type: 'Form';
-      Form: {
-        [k: string]: unknown | undefined;
-      };
-      [k: string]: unknown | undefined;
-    }
-  | {
-      Type: 'Http';
-      Http: {
-        [k: string]: unknown | undefined;
-      };
-      [k: string]: unknown | undefined;
-    }
-  | {
-      Type: 'None';
-      [k: string]: unknown | undefined;
-    }
-  | null
-) &
-  (
-    | (
-        | {
-            Type: 'RawCookie';
-            Cookie: {
-              [k: string]: unknown | undefined;
-            };
+export type AuthenticationOptions =
+  | ((
+      | {
+          Type: 'RawCookie';
+          Cookie: {
             [k: string]: unknown | undefined;
-          }
-        | {
-            Type: 'Form';
-            Form: {
-              [k: string]: unknown | undefined;
-            };
+          };
+        }
+      | {
+          Type: 'Form';
+          Form: {
             [k: string]: unknown | undefined;
-          }
-        | {
-            Type: 'Http';
-            Http: {
-              [k: string]: unknown | undefined;
-            };
+          };
+        }
+      | {
+          Type: 'Http';
+          Http: {
             [k: string]: unknown | undefined;
-          }
-        | {
-            Type: 'None';
-            [k: string]: unknown | undefined;
-          }
-        | null
-      )
-    | (null &
-        (
-          | {
-              Type: 'RawCookie';
-              Cookie: {
-                [k: string]: unknown | undefined;
-              };
-              [k: string]: unknown | undefined;
-            }
-          | {
-              Type: 'Form';
-              Form: {
-                [k: string]: unknown | undefined;
-              };
-              [k: string]: unknown | undefined;
-            }
-          | {
-              Type: 'Http';
-              Http: {
-                [k: string]: unknown | undefined;
-              };
-              [k: string]: unknown | undefined;
-            }
-          | {
-              Type: 'None';
-              [k: string]: unknown | undefined;
-            }
-          | null
-        ))
-  );
+          };
+        }
+      | {
+          Type: 'None';
+        }
+    ) & {
+      Cookie?: CookieOptions;
+      Form?: Form;
+      Http?: Http;
+      Type?: TypeOfAuthentication;
+    })
+  | null;
+/**
+ * Cookie authentication options
+ */
+export type CookieOptions = {
+  Cookie: string;
+  /**
+   * Verification address
+   */
+  ValidationAddress: string;
+  /**
+   * String to search for
+   */
+  ValidationTemplate: string;
+} | null;
+/**
+ * Form-based authentication options
+ */
+export type Form =
+  | ((
+      | {
+          FormDetection: 'Auto';
+          FormAddress: string;
+          FormXPath?: null | string;
+          Login: string;
+          LoginKey?: null | string;
+          Password: string;
+          PasswordKey?: null | string;
+          ValidationTemplate: string;
+        }
+      | {
+          FormDetection: 'Manual';
+          FormAddress: string;
+          FormXPath: string;
+          Login: string;
+          LoginKey: string;
+          Password: string;
+          PasswordKey: string;
+          ValidationTemplate: string;
+        }
+    ) & {
+      FormDetection?: Detection;
+      /**
+       * Sign-in form URL
+       */
+      FormAddress?: unknown;
+      /**
+       * Sign-in form XPath
+       */
+      FormXPath?: unknown;
+      /**
+       * User
+       */
+      Login?: unknown;
+      /**
+       * User identifier
+       */
+      LoginKey?: unknown;
+      Password?: unknown;
+      /**
+       * Password identifier
+       */
+      PasswordKey?: unknown;
+      /**
+       * String to search for
+       */
+      ValidationTemplate?: unknown;
+    })
+  | null;
+/**
+ * Type of form authentication detection
+ */
+export type Detection = 'Auto' | 'Manual';
+/**
+ * HTTP Basic authentication options
+ */
+export type Http = {
+  /**
+   * User
+   */
+  Login: string;
+  Password: string;
+  ValidationAddress: string;
+} | null;
+export type TypeOfAuthentication = 'Form' | 'Http' | 'RawCookie' | 'None';
 export type SearchMode = 'None' | 'Fast' | 'Full' | 'Normal';
 /**
  * Proxy server settings
  */
 export type ProxySettings = {
-  Enabled?: Enabled;
-  Host?: Address2;
-  Login?: User;
-  Password?: Password;
-  Port?: Port;
+  Enabled?: boolean;
+  /**
+   * Address
+   */
+  Host?: null | string;
+  /**
+   * User
+   */
+  Login?: null | string;
+  Password?: null | string;
+  Port?: number;
   Type?: TypeOfProxy;
 } | null;
-export type Enabled = boolean;
-export type Address2 = null | string;
-export type User = null | string;
-export type Password = null | string;
-export type Port = number;
 export type TypeOfProxy = 'Http' | 'Socks4' | 'Socks5';
-/**
- * Autocheck vulnerabilities after scanning
- */
-export type RunAutocheck = boolean;
 export type ScanScope = 'Domain' | 'Folder' | 'Path';
-export type WebsiteAddress = string;
-export type CheckSslConnection = boolean;
-/**
- * Custom kernel startup parameters
- */
-export type CustomParameters = null | string;
 export type NETScanOptions = {
   ProjectType?: TypeOfApplication;
-  SolutionFile?: SolutionFile;
+  /**
+   * Path to a solution or project
+   */
+  SolutionFile?: null | string;
 } | null;
 export type TypeOfApplication = 'None' | 'Solution' | 'WebSite';
-/**
- * Path to a solution or project
- */
-export type SolutionFile = null | string;
 export type JavaScanOptions = {
-  Parameters?: JVMStartOptions;
-  UnpackUserPackages?: UnpackCustomJARFiles;
-  UserPackagePrefixes?: PrefixesOfCustomPackages;
+  /**
+   * JVM start options
+   */
+  Parameters?: null | string;
+  /**
+   * Unpack custom JAR files
+   */
+  UnpackUserPackages?: boolean;
+  /**
+   * Prefixes of custom packages
+   */
+  UserPackagePrefixes?: null | string;
   Version?: JDKVersion;
 } | null;
-export type JVMStartOptions = null | string;
-export type UnpackCustomJARFiles = boolean;
-export type PrefixesOfCustomPackages = null | string;
 export type JDKVersion = 'v1_8' | 'v1_11';
 /**
  * Report mailing options
  */
-export type MailSettings = (
-  | {
-      Enabled: true;
-      MailProfileName: string;
+export type MailSettings =
+  | ((
+      | {
+          Enabled: true;
+          MailProfileName: string;
+          EmailRecipients:
+            | [unknown]
+            | [unknown, unknown]
+            | [unknown, unknown, unknown]
+            | [unknown, unknown, unknown, unknown]
+            | [unknown, unknown, unknown, unknown, unknown]
+            | [unknown, unknown, unknown, unknown, unknown, unknown]
+            | [unknown, unknown, unknown, unknown, unknown, unknown, unknown]
+            | [unknown, unknown, unknown, unknown, unknown, unknown, unknown, unknown]
+            | [unknown, unknown, unknown, unknown, unknown, unknown, unknown, unknown, unknown]
+            | [unknown, unknown, unknown, unknown, unknown, unknown, unknown, unknown, unknown, unknown];
+        }
+      | {
+          Enabled: false;
+          MailProfileName?: null | string;
+          EmailRecipients?:
+            | []
+            | [unknown]
+            | [unknown, unknown]
+            | [unknown, unknown, unknown]
+            | [unknown, unknown, unknown, unknown]
+            | [unknown, unknown, unknown, unknown, unknown]
+            | [unknown, unknown, unknown, unknown, unknown, unknown]
+            | [unknown, unknown, unknown, unknown, unknown, unknown, unknown]
+            | [unknown, unknown, unknown, unknown, unknown, unknown, unknown, unknown]
+            | [unknown, unknown, unknown, unknown, unknown, unknown, unknown, unknown, unknown]
+            | [unknown, unknown, unknown, unknown, unknown, unknown, unknown, unknown, unknown, unknown];
+        }
+    ) & {
       /**
-       * @minItems 1
-       * @maxItems 10
+       * Send a report by email after scanning
        */
-      EmailRecipients:
-        | [unknown]
-        | [unknown, unknown]
-        | [unknown, unknown, unknown]
-        | [unknown, unknown, unknown, unknown]
-        | [unknown, unknown, unknown, unknown, unknown]
-        | [unknown, unknown, unknown, unknown, unknown, unknown]
-        | [unknown, unknown, unknown, unknown, unknown, unknown, unknown]
-        | [unknown, unknown, unknown, unknown, unknown, unknown, unknown, unknown]
-        | [unknown, unknown, unknown, unknown, unknown, unknown, unknown, unknown, unknown]
-        | [unknown, unknown, unknown, unknown, unknown, unknown, unknown, unknown, unknown, unknown];
-      [k: string]: unknown | undefined;
-    }
-  | {
-      Enabled: false;
+      Enabled?: boolean;
+      /**
+       * Email profile name
+       */
       MailProfileName?: null | string;
       /**
-       * @minItems 0
-       * @maxItems 10
+       * List of recipients
        */
-      EmailRecipients?:
-        | []
-        | [unknown]
-        | [unknown, unknown]
-        | [unknown, unknown, unknown]
-        | [unknown, unknown, unknown, unknown]
-        | [unknown, unknown, unknown, unknown, unknown]
-        | [unknown, unknown, unknown, unknown, unknown, unknown]
-        | [unknown, unknown, unknown, unknown, unknown, unknown, unknown]
-        | [unknown, unknown, unknown, unknown, unknown, unknown, unknown, unknown]
-        | [unknown, unknown, unknown, unknown, unknown, unknown, unknown, unknown, unknown]
-        | [unknown, unknown, unknown, unknown, unknown, unknown, unknown, unknown, unknown, unknown];
-      [k: string]: unknown | undefined;
-    }
-) &
-  (
-    | (
-        | {
-            Enabled: true;
-            MailProfileName: string;
-            /**
-             * @minItems 1
-             * @maxItems 10
-             */
-            EmailRecipients:
-              | [unknown]
-              | [unknown, unknown]
-              | [unknown, unknown, unknown]
-              | [unknown, unknown, unknown, unknown]
-              | [unknown, unknown, unknown, unknown, unknown]
-              | [unknown, unknown, unknown, unknown, unknown, unknown]
-              | [unknown, unknown, unknown, unknown, unknown, unknown, unknown]
-              | [unknown, unknown, unknown, unknown, unknown, unknown, unknown, unknown]
-              | [unknown, unknown, unknown, unknown, unknown, unknown, unknown, unknown, unknown]
-              | [unknown, unknown, unknown, unknown, unknown, unknown, unknown, unknown, unknown, unknown];
-            [k: string]: unknown | undefined;
-          }
-        | {
-            Enabled: false;
-            MailProfileName?: null | string;
-            /**
-             * @minItems 0
-             * @maxItems 10
-             */
-            EmailRecipients?:
-              | []
-              | [unknown]
-              | [unknown, unknown]
-              | [unknown, unknown, unknown]
-              | [unknown, unknown, unknown, unknown]
-              | [unknown, unknown, unknown, unknown, unknown]
-              | [unknown, unknown, unknown, unknown, unknown, unknown]
-              | [unknown, unknown, unknown, unknown, unknown, unknown, unknown]
-              | [unknown, unknown, unknown, unknown, unknown, unknown, unknown, unknown]
-              | [unknown, unknown, unknown, unknown, unknown, unknown, unknown, unknown, unknown]
-              | [unknown, unknown, unknown, unknown, unknown, unknown, unknown, unknown, unknown, unknown];
-            [k: string]: unknown | undefined;
-          }
-      )
-    | (null &
-        (
-          | {
-              Enabled: true;
-              MailProfileName: string;
-              /**
-               * @minItems 1
-               * @maxItems 10
-               */
-              EmailRecipients:
-                | [unknown]
-                | [unknown, unknown]
-                | [unknown, unknown, unknown]
-                | [unknown, unknown, unknown, unknown]
-                | [unknown, unknown, unknown, unknown, unknown]
-                | [unknown, unknown, unknown, unknown, unknown, unknown]
-                | [unknown, unknown, unknown, unknown, unknown, unknown, unknown]
-                | [unknown, unknown, unknown, unknown, unknown, unknown, unknown, unknown]
-                | [unknown, unknown, unknown, unknown, unknown, unknown, unknown, unknown, unknown]
-                | [unknown, unknown, unknown, unknown, unknown, unknown, unknown, unknown, unknown, unknown];
-              [k: string]: unknown | undefined;
-            }
-          | {
-              Enabled: false;
-              MailProfileName?: null | string;
-              /**
-               * @minItems 0
-               * @maxItems 10
-               */
-              EmailRecipients?:
-                | []
-                | [unknown]
-                | [unknown, unknown]
-                | [unknown, unknown, unknown]
-                | [unknown, unknown, unknown, unknown]
-                | [unknown, unknown, unknown, unknown, unknown]
-                | [unknown, unknown, unknown, unknown, unknown, unknown]
-                | [unknown, unknown, unknown, unknown, unknown, unknown, unknown]
-                | [unknown, unknown, unknown, unknown, unknown, unknown, unknown, unknown]
-                | [unknown, unknown, unknown, unknown, unknown, unknown, unknown, unknown, unknown]
-                | [unknown, unknown, unknown, unknown, unknown, unknown, unknown, unknown, unknown, unknown];
-              [k: string]: unknown | undefined;
-            }
-        ))
-  );
+      EmailRecipients?: string[];
+    })
+  | null;
 export type ActiveScanningLanguage =
   | 'Java'
   | 'CSharp'
@@ -335,36 +288,9 @@ export type ActiveScanningLanguage =
   | 'Go'
   | 'Kotlin'
   | 'Sql';
-export type ProjectName = string;
 export type EnabledModules = (
-  | 'Configuration'
-  | 'Components'
-  | 'BlackBox'
-  | 'DataFlowAnalysis'
-  | 'PatternMatching'
-  | 'VulnerableSourceCode'
+  'Configuration' | 'Components' | 'BlackBox' | 'DataFlowAnalysis' | 'PatternMatching' | 'VulnerableSourceCode'
 )[];
-/**
- * Exclude from scanning the files from the .gitignore file
- */
-export type SkipGitignoreFiles = boolean;
-/**
- * Search from available public and protected methods
- */
-export type UsePublicAnalysisMethod = boolean;
-/**
- * Enable SAST Analysis rules
- */
-export type UseSASTRules = boolean;
-/**
- * Enable custom PM rules
- */
-export type UseCustomPMRules = boolean;
-/**
- * Check for compliance with the security policy
- */
-export type UseSecurityPolicies = boolean;
-export type DownloadDependencies = null | boolean;
 
 /**
  * Settings for project analysis by the Application Inspector
@@ -373,17 +299,35 @@ export interface Aiproj {
   $schema?: string;
   Version?: '1.0' | '1.1';
   BlackBoxSettings?: BlackBoxAndAutocheckOptions;
-  CustomParameters?: CustomParameters;
+  /**
+   * Custom kernel startup parameters
+   */
+  CustomParameters?: null | string;
   DotNetSettings?: NETScanOptions;
   JavaSettings?: JavaScanOptions;
   MailingProjectSettings?: MailSettings;
   ProgrammingLanguage: ActiveScanningLanguage;
-  ProjectName: ProjectName;
+  ProjectName: string;
   ScanModules: EnabledModules;
-  SkipGitIgnoreFiles?: SkipGitignoreFiles;
-  UsePublicAnalysisMethod?: UsePublicAnalysisMethod;
-  UseSastRules?: UseSASTRules;
-  UseCustomPmRules?: UseCustomPMRules;
-  UseSecurityPolicies?: UseSecurityPolicies;
-  DownloadDependencies?: DownloadDependencies;
+  /**
+   * Exclude from scanning the files from the .gitignore file
+   */
+  SkipGitIgnoreFiles?: boolean;
+  /**
+   * Search from available public and protected methods
+   */
+  UsePublicAnalysisMethod?: boolean;
+  /**
+   * Enable SAST Analysis rules
+   */
+  UseSastRules?: boolean;
+  /**
+   * Enable custom PM rules
+   */
+  UseCustomPmRules?: boolean;
+  /**
+   * Check for compliance with the security policy
+   */
+  UseSecurityPolicies?: boolean;
+  DownloadDependencies?: null | boolean;
 }

@@ -12,8 +12,14 @@ export interface APIBuilderSchema {
    * The human readable name of this service. Used for display, and as the basis for generating a unique key for URL.
    */
   name: string;
+  /**
+   * Optionally specify the specific version of API Builder for which your service is written. If not provided, we automatically default to the current production version.
+   */
   apidoc?: APIDocumentation;
-  info?: ContactInformation;
+  /**
+   * Optionally specify additional metadata about this service (e.g. contact info, license).
+   */
+  info?: Info;
   /**
    * Specifies the namespace for this service. Namespace is primarily used when other services import definitions from your service and in the code generators when defining things like package names. If not specified, we will automatically generate a namespace based on [organization namespace].[formatted service name].[major version number]. Note that by default API Builder includes the major version number in the package name which allows service authors and clients to interact with multiple versions of the service where changes have been made in a non backwards compatible way.
    */
@@ -34,37 +40,49 @@ export interface APIBuilderSchema {
    * JSON Array defining any HTTP Headers that the service understands or expects.
    */
   headers?: Header[];
+  /**
+   * JSON object defining all of the enums in this API. The key of each object is the enum name.
+   */
   enums?: Enumeration;
   interfaces?: Interface;
+  /**
+   * JSON object defining all of the models in this API. The key of each object is the model name.
+   */
   models?: Model;
   unions?: Union;
+  /**
+   * JSON object defining all of the resources in this API. The key of each object is the name of a type that this resource represents. The type must be the name of a model or an enum.
+   */
   resources?: Resource;
   /**
    * JSON Array defining additional meta data about this service. Attributes are used to add custom extensions to API Builder and are typically used by generators to enable advanced code generation.
    */
   attributes?: Attribute[];
+  /**
+   * JSON object defining all of the annotations in this API. The key of each object is the annotation name.
+   */
   annotations?: Annotation;
 }
-/**
- * Optionally specify the specific version of API Builder for which your service is written. If not provided, we automatically default to the current production version.
- */
 export interface APIDocumentation {
   /**
    * Specifies the version of the API Builder specification that this file is written for. The latest version can be found by visiting /apicollective/apibuilder-spec.
    */
   version: string;
 }
-/**
- * Optionally specify additional metadata about this service (e.g. contact info, license).
- */
-export interface ContactInformation {
-  contact?: ContactInformation1;
+export interface Info {
+  /**
+   * Specifies contact information for this service.
+   */
+  contact?: Contact;
+  /**
+   * Specifies the license under which this service is released.
+   */
   license?: License;
 }
 /**
- * Specifies contact information for this service.
+ * Specifies contact information for this service
  */
-export interface ContactInformation1 {
+export interface Contact {
   /**
    * Identifying name of the contact person/organization
    */
@@ -79,7 +97,7 @@ export interface ContactInformation1 {
   email?: string;
 }
 /**
- * Specifies the license under which this service is released.
+ * specifies the license under which this service is released
  */
 export interface License {
   /**
@@ -108,14 +126,14 @@ export interface Header {
   type: string;
   /**
    * boolean: true|false. By default, all headers are considered required. To make a parameter optional, set "required" to false.
+   *
+   * @default true
    */
   required?: boolean;
   /**
    * The default value for this header. If specified, generated clients will automatically include this header in all requests. Default values must be specified as strings.
    */
-  default?: {
-    [k: string]: unknown | undefined;
-  };
+  default?: unknown;
   /**
    * Optional description for what this header provides. Supports GFM.
    */
@@ -124,36 +142,33 @@ export interface Header {
    * JSON Array defining additional meta data about this header for use by generators.
    */
   attributes?: Attribute[];
-  deprecation?: JsonObject1;
+  deprecation?: JsonObject;
 }
 export interface Attribute {
   /**
    * the name and identifier of the attribute.
    */
   name: string;
-  value: JsonObject;
+  value: ValueJsonObject;
   description?: string;
 }
 /**
  * a JSON object that is usually utilized by a downstream Generator.
  */
-export interface JsonObject {
+export interface ValueJsonObject {
   [k: string]: unknown | undefined;
 }
 /**
  * JSON Object that indicates that this object is deprecated.
  */
-export interface JsonObject1 {
+export interface JsonObject {
   /**
    * Optional, but recommended to contain notes for what the user is supposed to do now that this property is deprecated. Supports GFM.
    */
   description?: string;
 }
-/**
- * JSON object defining all of the enums in this API. The key of each object is the enum name.
- */
 export interface Enumeration {
-  [k: string]: Name;
+  [k: string]: EnumerationName | undefined;
 }
 /**
  * The name of the enum. Names must be alphanumeric and must start with a letter. Valid characters are a-z, A-Z, 0-9 and _ characters. The name must be unique in the set of names assigned to enums, interfaces, models, or unions types.
@@ -161,7 +176,7 @@ export interface Enumeration {
  * This interface was referenced by `Enumeration`'s JSON-Schema definition
  * via the `patternProperty` "^[a-zA-Z][a-zA-Z0-9_]*$".
  */
-export interface Name {
+export interface EnumerationName {
   /**
    * Specifies the optional, plural form of the name. By default, we will pluralize the name using a basic set of english heuristics. The plural is used as a default in cases where it is more natural to specify web services. For example, the default path for a resource will be the plural.
    */
@@ -178,7 +193,7 @@ export interface Name {
    * JSON Array defining additional meta data about this enum for use by generators.
    */
   attributes?: Attribute[];
-  deprecation?: JsonObject1;
+  deprecation?: JsonObject;
 }
 export interface Evaluates {
   /**
@@ -197,10 +212,10 @@ export interface Evaluates {
    * JSON Array defining additional meta data about this enum value for use by generators.
    */
   attributes?: Attribute[];
-  deprecation?: JsonObject1;
+  deprecation?: JsonObject;
 }
 export interface Interface {
-  [k: string]: Name1;
+  [k: string]: InterfaceName | undefined;
 }
 /**
  * Name specifies the name of the interface. Names must be alphanumeric and start with a letter. Valid characters are a-z, A-Z, 0-9 and _ characters. The name must be unique in the set of names assigned to enums, interfaces, or models. Note you may define an interface and a union of the same name.
@@ -208,7 +223,7 @@ export interface Interface {
  * This interface was referenced by `Interface`'s JSON-Schema definition
  * via the `patternProperty` "^[a-zA-Z][a-zA-Z0-9_]*$".
  */
-export interface Name1 {
+export interface InterfaceName {
   /**
    * Specifies the optional, plural form of the name. By default, we will pluralize the name using a basic set of english heuristics. The plural is used as a default in cases where it is more natural to specify web services. For example, the default path for a resource will be the plural.
    */
@@ -225,7 +240,7 @@ export interface Name1 {
    * JSON Array defining additional meta data about this model for use by generators.
    */
   attributes?: Attribute[];
-  deprecation?: JsonObject1;
+  deprecation?: JsonObject;
 }
 export interface Field {
   /**
@@ -242,14 +257,14 @@ export interface Field {
   description?: string;
   /**
    * By default, all fields are considered required. To make a field optional, set "required" to false. When a field is marked as required, it must be present in any form of a model for that form to be valid. In client-server scenario, this means that any defaults that are present in the model must be applied by the client. If you want a default to be applied by the receiver, you should mark the field as "required": false
+   *
+   * @default true
    */
   required?: boolean;
   /**
    * Optional default value. The value must be valid for the type specified for this field. For example, if you specify a field named 'limit' with type 'integer', an acceptable default would be 10.
    */
-  default?: {
-    [k: string]: unknown | undefined;
-  };
+  default?: unknown;
   /**
    * Optional - an example value for this field used only in the produced documentation
    */
@@ -266,17 +281,17 @@ export interface Field {
    * JSON Array defining additional meta data about this field for use by generators.
    */
   attributes?: Attribute[];
-  deprecation?: JsonObject1;
+  deprecation?: JsonObject;
   /**
    * JSON Array of type string where each value indicates the name of a declared annotation (optional),
    */
   annotations?: string[];
 }
 /**
- * JSON object defining all of the models in this API. The key of each object is the model name.
+ * specifies the name of the model. Names must be alphanumeric and start with a letter. Valid characters are a-z, A-Z, 0-9 and _ characters. The name must be unique in the set of names assigned to enums, interfaces, models, or unions types.
  */
 export interface Model {
-  [k: string]: Model1;
+  [k: string]: Model1 | undefined;
 }
 /**
  * This interface was referenced by `Model`'s JSON-Schema definition
@@ -297,7 +312,7 @@ export interface Model1 {
   interfaces?: string[];
   fields?: Field[];
   attributes?: Attribute[];
-  deprecation?: JsonObject1;
+  deprecation?: JsonObject;
   [k: string]: unknown | undefined;
 }
 export interface Union {
@@ -307,33 +322,35 @@ export interface Union {
    * This interface was referenced by `Union`'s JSON-Schema definition
    * via the `patternProperty` "^[a-zA-Z][a-zA-Z0-9_]*$".
    */
-  [k: string]: {
-    /**
-     * Specifies the optional, plural form of the name. By default, we will pluralize the name using a basic set of english heuristics. The plural is used as a default in cases where it is more natural to specify web services. For example, the default path for a resource will be the plural.
-     */
-    plural?: string;
-    /**
-     * Specifies an optional, but recommended, name for a type discriminator field which can then be used in serialization / deserialization to identify the type of object. For example, if not specified, a code generator may serialize the union type into a JSON structure of { "type" => object }. If a discriminator is provided, the same code generator can flatten the JSON representation to, for example: { "discriminator" => "xxx", "field1" => "yyy" }. If provided, the name of the discriminator field must be unique across all of the fields across all of the types of this union.
-     */
-    discriminator?: string;
-    /**
-     * Optional description for what this union provides. Supports GFM.
-     */
-    description?: string;
-    /**
-     * JSON Array of type string where each value indicates the name of a declared interface
-     */
-    interfaces?: string[];
-    /**
-     * Specifies the individual types that are part of this union type.
-     */
-    types: UnionType[];
-    /**
-     * JSON Array defining additional meta data about this union for use by generators.
-     */
-    attributes?: Attribute[];
-    deprecation?: JsonObject1;
-  };
+  [k: string]:
+    | {
+        /**
+         * Specifies the optional, plural form of the name. By default, we will pluralize the name using a basic set of english heuristics. The plural is used as a default in cases where it is more natural to specify web services. For example, the default path for a resource will be the plural.
+         */
+        plural?: string;
+        /**
+         * Specifies an optional, but recommended, name for a type discriminator field which can then be used in serialization / deserialization to identify the type of object. For example, if not specified, a code generator may serialize the union type into a JSON structure of { "type" => object }. If a discriminator is provided, the same code generator can flatten the JSON representation to, for example: { "discriminator" => "xxx", "field1" => "yyy" }. If provided, the name of the discriminator field must be unique across all of the fields across all of the types of this union.
+         */
+        discriminator?: string;
+        /**
+         * Optional description for what this union provides. Supports GFM.
+         */
+        description?: string;
+        /**
+         * JSON Array of type string where each value indicates the name of a declared interface
+         */
+        interfaces?: string[];
+        /**
+         * Specifies the individual types that are part of this union type.
+         */
+        types: UnionType[];
+        /**
+         * JSON Array defining additional meta data about this union for use by generators.
+         */
+        attributes?: Attribute[];
+        deprecation?: JsonObject;
+      }
+    | undefined;
 }
 export interface UnionType {
   /**
@@ -354,13 +371,10 @@ export interface UnionType {
    * JSON Array defining additional meta data about this union type for use by generators.
    */
   attributes?: Attribute[];
-  deprecation?: JsonObject1;
+  deprecation?: JsonObject;
 }
-/**
- * JSON object defining all of the resources in this API. The key of each object is the name of a type that this resource represents. The type must be the name of a model or an enum.
- */
 export interface Resource {
-  [k: string]: Name2;
+  [k: string]: ResourceName | undefined;
 }
 /**
  * The name of the model or enum that this resource represents
@@ -368,7 +382,7 @@ export interface Resource {
  * This interface was referenced by `Resource`'s JSON-Schema definition
  * via the `patternProperty` "^[a-zA-Z0-9_.]*$".
  */
-export interface Name2 {
+export interface ResourceName {
   /**
    * Optional path where this resource is located. If not provided, defaults to the plural of the typeName, with some assumptions of formatting for web (e.g. lower case, dash separated). Path parameters can be specified by prefixing a path element with ':'. For example, a path of '/:guid' would imply that all operations for this path will require a parameter named 'guid' of type 'string'
    */
@@ -385,7 +399,7 @@ export interface Name2 {
    * JSON Array defining additional meta data about this resource for use by generators.
    */
   attributes?: Attribute[];
-  deprecation?: JsonObject1;
+  deprecation?: JsonObject;
 }
 export interface Operation {
   /**
@@ -400,21 +414,24 @@ export interface Operation {
    * Optional description for what this operation provides. Supports GFM.
    */
   description?: string;
+  /**
+   * Optional specification for the type of the body of this request. For all operations that support bodies (e.g. POST, PUT, PATCH), allows you to specify the type of the body.
+   */
   body?: Body;
   /**
    * Optional JSON Array of the parameters to this method. By default, for GET methods, parameters are assumed to be in the path or in the query. For other methods, parameters are assumed to be in the path or form body, unless you have explicitly specified a body in which case parameters can be provided in the path or the query.
    */
   parameters?: Parameter[];
+  /**
+   * Optional JSON Object of HTTP Response Code to Response. If not provided, an HTTP NoContent response is assumed. Only responses for HTTP status codes that are interesting should be documented.
+   */
   responses?: Response;
   /**
    * JSON array defining additional meta data about this operation for use by generators.
    */
   attributes?: Attribute[];
-  deprecation?: JsonObject1;
+  deprecation?: JsonObject;
 }
-/**
- * Optional specification for the type of the body of this request. For all operations that support bodies (e.g. POST, PUT, PATCH), allows you to specify the type of the body.
- */
 export interface Body {
   /**
    * Specifies the type of this body. Acceptable values include the name of either an enum, a model, or a (primitive type). To specify a List, the type name can be wrapped with "[]". For example, to specify that the type is a collection of strings, use "[string]". To specify a Map, the type name can be prefixed with "map[type]". For example, to specify that the type is a Map of string to long, use "map[long]". Note that for map, the keys must be strings (per the JSON specification).
@@ -428,7 +445,7 @@ export interface Body {
    * JSON Array defining additional meta data about this body for use by generators.
    */
   attributes?: Attribute[];
-  deprecation?: JsonObject1;
+  deprecation?: JsonObject;
 }
 export interface Parameter {
   /**
@@ -449,14 +466,14 @@ export interface Parameter {
   description?: string;
   /**
    * By default all parameters are considered required. To make a parameter optional, set "required" to false.
+   *
+   * @default true
    */
   required?: boolean;
   /**
    * Optional default value. The value must be valid for the type specified for this parameter. For example, if you specify a parameter named 'limit' with type 'integer', an acceptable default would be 10
    */
-  default?: {
-    [k: string]: unknown | undefined;
-  };
+  default?: unknown;
   /**
    * Optional - an example value for this parameter used only in the produced documentation
    */
@@ -473,13 +490,10 @@ export interface Parameter {
    * JSON array defining additional meta data about this parameter for use by generators.
    */
   attributes?: Attribute[];
-  deprecation?: JsonObject1;
+  deprecation?: JsonObject;
 }
-/**
- * Optional JSON Object of HTTP Response Code to Response. If not provided, an HTTP NoContent response is assumed. Only responses for HTTP status codes that are interesting should be documented.
- */
 export interface Response {
-  [k: string]: HTTPStatus;
+  [k: string]: HTTPStatus | undefined;
 }
 /**
  * A valid HTTP status code for this response (e.g. 200). Only status codes that have interesting return types should be documented. You can also specify an HTTP status code of 'default' to map to all other non documented types. This is useful to capture a generic error type that would be returned for non documented response codes.
@@ -505,13 +519,10 @@ export interface HTTPStatus {
    * JSON Array defining additional meta data about this service. Attributes are used to add custom extensions to API Builder and are typically used by generators to enable advanced code generation.
    */
   attributes?: Attribute[];
-  deprecation?: JsonObject1;
+  deprecation?: JsonObject;
 }
-/**
- * JSON object defining all of the annotations in this API. The key of each object is the annotation name.
- */
 export interface Annotation {
-  [k: string]: Annotation1;
+  [k: string]: Annotation1 | undefined;
 }
 /**
  * An annotation is just a short key that can be used to tag any field in any model of this API.
@@ -524,5 +535,5 @@ export interface Annotation1 {
    * Describes what the annotation is used for.
    */
   description?: string;
-  deprecation?: JsonObject1;
+  deprecation?: JsonObject;
 }

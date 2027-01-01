@@ -1,11 +1,5 @@
 /* eslint-disable */
 
-export type Environment = string;
-export type Name = string;
-export type OwnerTeam = string | null;
-export type Repository = string;
-export type BundleId = string;
-export type BundleVersion = string;
 /**
  * Confidence of an evidence or an evaluation.
  *
@@ -14,8 +8,6 @@ export type BundleVersion = string;
  * or derived from weakly authenticated sources.
  */
 export type ConfidenceLevel = 'high' | 'medium' | 'low';
-export type ControlId = string;
-export type ControlName = string;
 /**
  * Criticality of a control, driving release gate impact.
  *
@@ -26,13 +18,10 @@ export type ControlName = string;
  * - `low`: advisory; never blocks the release by itself.
  */
 export type ControlCriticality = 'critical' | 'high' | 'medium' | 'low';
-export type EvaluatedAt = string;
 /**
  * Outcome of evaluating a control against collected evidence.
  */
 export type ControlEvaluationStatus = 'met' | 'partial' | 'missing' | 'waived' | 'not_applicable';
-export type EvidenceRefs = string[];
-export type ExceptionRefs = string[];
 /**
  * Compliance / governance frameworks referenced by controls.
  */
@@ -66,39 +55,7 @@ export type EvidenceType =
   | 'ai_training_data_lineage';
 export type MissingRecommendedEvidenceTypes = EvidenceType[];
 export type MissingRequiredEvidenceTypes = EvidenceType[];
-export type Rationale = string;
 export type ControlEvaluations = ControlEvaluation[];
-export type DriverName = string | null;
-export type Reason = string;
-export type CollectedAt = string;
-export type CommitSha = string;
-/**
- * Distinct CVE identifiers extracted from the underlying scanner output. Populated by parsers that can correlate findings to CVEs (SARIF results with security/cve tags, CycloneDX vulnerabilities block). Used by the optional EPSS/KEV enrichment step. Empty when the parser cannot derive CVEs or when the evidence type does not correspond to vulnerability data (test_result, code_review, etc).
- */
-export type CveIds = string[];
-export type EvidenceId = string;
-export type GeneratedAt = string | null;
-/**
- * True when the evidence was provided via manual attestation.
- */
-export type Manual = boolean;
-export type Producer = string;
-export type ArtifactPath = string | null;
-export type ArtifactUri = string | null;
-export type ContentType = string | null;
-/**
- * Hex digest with algorithm prefix, e.g. sha256:abcd...
- */
-export type IntegrityHash = string | null;
-export type SizeBytes = number | null;
-export type EvidenceRef = string | null;
-export type Method = string;
-export type Source = string;
-export type Status = string;
-export type ReleaseId = string;
-export type Kind = string;
-export type Uri = string | null;
-export type Version = string | null;
 /**
  * Operational status of an evidence artifact.
  *
@@ -108,7 +65,6 @@ export type Version = string | null;
  * `invalid` marks artifacts that were present but failed parsing/validation.
  */
 export type EvidenceStatus = 'passed' | 'failed' | 'completed' | 'generated' | 'missing' | 'invalid' | 'unknown';
-export type SubjectRef = string;
 /**
  * Subject an evidence is attached to.
  */
@@ -124,123 +80,70 @@ export type SubjectType =
   | 'ai_model'
   | 'ai_agent'
   | 'ai_dataset';
-export type Summary = string | null;
-export type CveCount = number;
-export type CvesInKevCount = number;
-export type CvesKnownRansomwareCount = number;
-/**
- * Timestamp at which enrichment ran; volatile, stripped before structural hash.
- */
-export type EnrichedAt = string | null;
-/**
- * YYYY-MM-DD date stamped on the EPSS feed used for enrichment.
- */
-export type EpssFeedDate = string | null;
-/**
- * EPSS model version stamped on the feed header (e.g. 'v2026.01.04'). EPSS scores are not comparable across model versions, so recording it keeps day-to-day score deltas honest. None when enrichment is skipped or the feed header omits it.
- */
-export type EpssModelVersion = string | null;
-/**
- * YYYY-MM-DD date stamped on the CISA KEV catalog used for enrichment.
- */
-export type KevFeedDate = string | null;
-export type MaxEpssPercentile = number | null;
-export type MaxEpssScore = number | null;
-export type CveId = string;
-export type EpssPercentile = number;
-export type EpssScore = number;
-export type InKev = boolean;
-export type KnownRansomware = boolean;
 /**
  * Up to N CVEs sorted by EPSS percentile (highest first).
  */
 export type TopRiskCves = TopRiskCve[];
 export type Evidence = NormalizedEvidence[];
-export type ApprovedAt = string;
-export type Approver = string;
-export type ExceptionId = string;
-export type ExpiresAt = string;
-export type Justification = string;
-/**
- * Ticket or document where the waiver was recorded.
- */
-export type Reference = string | null;
-export type Application1 = string | null;
-export type ReleaseId1 = string | null;
 export type Exceptions = EvidenceException[];
-export type Description = string;
-export type Remediation = string | null;
 export type Gaps = Gap[];
-export type GeneratedAt1 = string;
-/**
- * Content digest of the published artifact, e.g. sha256:...
- */
-export type ArtifactDigest = string | null;
-export type Branch = string;
-export type BuildId = string | null;
-export type PipelineRunId = string | null;
-export type Tag = string | null;
-export type ConfidenceScore = number;
-export type ControlsMet = number;
-export type ControlsMissing = number;
-export type ControlsNotApplicable = number;
-export type ControlsPartial = number;
-export type ControlsWaived = number;
-export type EvidenceCoverageScore = number;
-export type MissingCriticalEvidence = string[];
 /**
  * Overall release readiness verdict computed from control evaluations.
  */
 export type ReleaseStatus = 'ready' | 'conditional' | 'not_ready';
-export type EpssPercentileThreshold = number;
-export type ExploitableCveCount = number;
-export type HighEpssCveCount = number;
-export type KevBlocks = boolean;
-export type KevCveCount = number;
-export type KevRansomwareCveCount = number;
-export type Mode = string;
-export type TotalControls = number;
 
 /**
  * Top-level, serializable container produced by the collector.
  */
 export interface EvidenceBundle {
   application: Application;
-  bundle_id: BundleId;
-  bundle_version?: BundleVersion;
+  bundle_id: string;
+  /**
+   * @default "1.0.0"
+   */
+  bundle_version?: string;
   control_evaluations?: ControlEvaluations;
   evidence?: Evidence;
   exceptions?: Exceptions;
   gaps?: Gaps;
-  generated_at?: GeneratedAt1;
+  generated_at?: string;
   release: ReleaseContext;
-  summary: Summary1;
+  summary: Summary;
 }
 /**
  * Product or service under evaluation.
  */
 export interface Application {
-  environment?: Environment;
-  name: Name;
-  owner_team?: OwnerTeam;
-  repository: Repository;
+  /**
+   * @default "production"
+   */
+  environment?: string;
+  name: string;
+  /**
+   * @default null
+   */
+  owner_team?: string | null;
+  repository: string;
 }
 /**
  * Outcome of evaluating a control against the collected evidence set.
  */
 export interface ControlEvaluation {
+  /**
+   * @default "medium"
+   */
   confidence?: ConfidenceLevel;
-  control_id: ControlId;
-  control_name: ControlName;
+  control_id: string;
+  control_name: string;
   criticality: ControlCriticality;
-  evaluated_at?: EvaluatedAt;
+  evaluated_at?: string;
   evaluation_status: ControlEvaluationStatus;
-  evidence_refs?: EvidenceRefs;
-  exception_refs?: ExceptionRefs;
+  evidence_refs?: string[];
+  exception_refs?: string[];
   framework: ControlFramework;
   missing_recommended_evidence_types?: MissingRecommendedEvidenceTypes;
   missing_required_evidence_types?: MissingRequiredEvidenceTypes;
-  rationale: Rationale;
+  rationale: string;
 }
 /**
  * Canonical evidence record after normalization.
@@ -250,32 +153,58 @@ export interface ControlEvaluation {
 export interface NormalizedEvidence {
   /**
    * Optional classification provenance for the evidence_type. Populated by parsers that apply a heuristic (currently the SARIF normalizer); absent when the evidence type is self-evident from the format (SBOM, JUnit, ZAP).
+   *
+   * @default null
    */
   classification?: EvidenceClassification | null;
-  collected_at?: CollectedAt;
-  commit_sha: CommitSha;
+  collected_at?: string;
+  commit_sha: string;
+  /**
+   * @default "medium"
+   */
   confidence?: ConfidenceLevel;
-  cve_ids?: CveIds;
-  evidence_id: EvidenceId;
+  /**
+   * Distinct CVE identifiers extracted from the underlying scanner output. Populated by parsers that can correlate findings to CVEs (SARIF results with security/cve tags, CycloneDX vulnerabilities block). Used by the optional EPSS/KEV enrichment step. Empty when the parser cannot derive CVEs or when the evidence type does not correspond to vulnerability data (test_result, code_review, etc).
+   */
+  cve_ids?: string[];
+  evidence_id: string;
   evidence_type: EvidenceType;
   findings_count?: FindingsCount;
-  generated_at?: GeneratedAt;
-  manual?: Manual;
+  /**
+   * @default null
+   */
+  generated_at?: string | null;
+  /**
+   * True when the evidence was provided via manual attestation.
+   *
+   * @default false
+   */
+  manual?: boolean;
   metadata?: Metadata;
-  producer: Producer;
+  producer: string;
+  /**
+   * @default null
+   */
   raw?: RawEvidenceRef | null;
   /**
    * Optional reachability annotation (§3.2). Populated externally (CodeQL reachability, Endor Labs, Semgrep Pro, manual review). The collector preserves the upstream verdict; it does not compute reachability itself.
+   *
+   * @default null
    */
   reachability?: Reachability | null;
-  release_id: ReleaseId;
+  release_id: string;
   source: EvidenceSource;
   status: EvidenceStatus;
-  subject_ref: SubjectRef;
+  subject_ref: string;
   subject_type: SubjectType;
-  summary?: Summary;
+  /**
+   * @default null
+   */
+  summary?: string | null;
   /**
    * Optional EPSS/KEV enrichment summary for the CVEs in ``cve_ids``. Stays ``None`` unless the user opted into enrichment via the ``run --enrich`` flag or the standalone ``sdlc-evidence enrich`` command. The bundle remains schema-compatible with pre-enrichment consumers when this field is absent.
+   *
+   * @default null
    */
   vulnerability_intelligence?: VulnerabilityIntelligence | null;
 }
@@ -291,8 +220,11 @@ export interface NormalizedEvidence {
  */
 export interface EvidenceClassification {
   confidence: ConfidenceLevel;
-  driver_name?: DriverName;
-  reason: Reason;
+  /**
+   * @default null
+   */
+  driver_name?: string | null;
+  reason: string;
 }
 /**
  * Aggregated findings counters keyed by severity, e.g. {high: 0}.
@@ -307,11 +239,28 @@ export interface Metadata {
  * Reference to a raw (non-normalized) artifact stored alongside the bundle.
  */
 export interface RawEvidenceRef {
-  artifact_path?: ArtifactPath;
-  artifact_uri?: ArtifactUri;
-  content_type?: ContentType;
-  integrity_hash?: IntegrityHash;
-  size_bytes?: SizeBytes;
+  /**
+   * @default null
+   */
+  artifact_path?: string | null;
+  /**
+   * @default null
+   */
+  artifact_uri?: string | null;
+  /**
+   * @default null
+   */
+  content_type?: string | null;
+  /**
+   * Hex digest with algorithm prefix, e.g. sha256:abcd...
+   *
+   * @default null
+   */
+  integrity_hash?: string | null;
+  /**
+   * @default null
+   */
+  size_bytes?: number | null;
 }
 /**
  * Optional reachability annotation for an SCA / dependency finding (§3.2).
@@ -324,19 +273,31 @@ export interface RawEvidenceRef {
  * by reachable / not_reachable / unknown.
  */
 export interface Reachability {
-  evidence_ref?: EvidenceRef;
-  method?: Method;
-  source: Source;
-  status: Status;
+  /**
+   * @default null
+   */
+  evidence_ref?: string | null;
+  /**
+   * @default "manual_review"
+   */
+  method?: string;
+  source: string;
+  status: string;
 }
 /**
  * Origin system that produced an evidence artifact.
  */
 export interface EvidenceSource {
-  kind: Kind;
-  name: Name;
-  uri?: Uri;
-  version?: Version;
+  kind: string;
+  name: string;
+  /**
+   * @default null
+   */
+  uri?: string | null;
+  /**
+   * @default null
+   */
+  version?: string | null;
 }
 /**
  * EPSS + CISA KEV enrichment aggregated for a single evidence record.
@@ -357,15 +318,50 @@ export interface EvidenceSource {
  *   (JSON catalog of vulnerabilities confirmed exploited in the wild).
  */
 export interface VulnerabilityIntelligence {
-  cve_count?: CveCount;
-  cves_in_kev_count?: CvesInKevCount;
-  cves_known_ransomware_count?: CvesKnownRansomwareCount;
-  enriched_at?: EnrichedAt;
-  epss_feed_date?: EpssFeedDate;
-  epss_model_version?: EpssModelVersion;
-  kev_feed_date?: KevFeedDate;
-  max_epss_percentile?: MaxEpssPercentile;
-  max_epss_score?: MaxEpssScore;
+  /**
+   * @default 0
+   */
+  cve_count?: number;
+  /**
+   * @default 0
+   */
+  cves_in_kev_count?: number;
+  /**
+   * @default 0
+   */
+  cves_known_ransomware_count?: number;
+  /**
+   * Timestamp at which enrichment ran; volatile, stripped before structural hash.
+   *
+   * @default null
+   */
+  enriched_at?: string | null;
+  /**
+   * YYYY-MM-DD date stamped on the EPSS feed used for enrichment.
+   *
+   * @default null
+   */
+  epss_feed_date?: string | null;
+  /**
+   * EPSS model version stamped on the feed header (e.g. 'v2026.01.04'). EPSS scores are not comparable across model versions, so recording it keeps day-to-day score deltas honest. None when enrichment is skipped or the feed header omits it.
+   *
+   * @default null
+   */
+  epss_model_version?: string | null;
+  /**
+   * YYYY-MM-DD date stamped on the CISA KEV catalog used for enrichment.
+   *
+   * @default null
+   */
+  kev_feed_date?: string | null;
+  /**
+   * @default null
+   */
+  max_epss_percentile?: number | null;
+  /**
+   * @default null
+   */
+  max_epss_score?: number | null;
   top_risk_cves?: TopRiskCves;
 }
 /**
@@ -376,11 +372,17 @@ export interface VulnerabilityIntelligence {
  * in the raw scanner artefacts referenced by ``raw.artifact_path``.
  */
 export interface TopRiskCve {
-  cve_id: CveId;
-  epss_percentile: EpssPercentile;
-  epss_score: EpssScore;
-  in_kev?: InKev;
-  known_ransomware?: KnownRansomware;
+  cve_id: string;
+  epss_percentile: number;
+  epss_score: number;
+  /**
+   * @default false
+   */
+  in_kev?: boolean;
+  /**
+   * @default false
+   */
+  known_ransomware?: boolean;
 }
 /**
  * Formal, time-bound waiver that allows a control to pass without
@@ -390,59 +392,96 @@ export interface TopRiskCve {
  * expiration date. The engine refuses expired or unscoped exceptions.
  */
 export interface EvidenceException {
-  approved_at: ApprovedAt;
-  approver: Approver;
-  control_id: ControlId;
-  exception_id: ExceptionId;
-  expires_at: ExpiresAt;
-  justification: Justification;
-  reference?: Reference;
+  approved_at: string;
+  approver: string;
+  control_id: string;
+  exception_id: string;
+  expires_at: string;
+  justification: string;
+  /**
+   * Ticket or document where the waiver was recorded.
+   *
+   * @default null
+   */
+  reference?: string | null;
   scope?: ExceptionScope;
 }
 /**
  * Scope to which an exception applies.
  */
 export interface ExceptionScope {
-  application?: Application1;
-  release_id?: ReleaseId1;
+  /**
+   * @default null
+   */
+  application?: string | null;
+  /**
+   * @default null
+   */
+  release_id?: string | null;
 }
 /**
  * A concrete missing or weak evidence that impacts release readiness.
  */
 export interface Gap {
-  control_id: ControlId;
+  control_id: string;
   criticality: ControlCriticality;
-  description: Description;
+  description: string;
+  /**
+   * @default null
+   */
   evidence_type?: EvidenceType | null;
-  remediation?: Remediation;
+  /**
+   * @default null
+   */
+  remediation?: string | null;
 }
 /**
  * Release candidate context that anchors every evidence collected.
  */
 export interface ReleaseContext {
-  artifact_digest?: ArtifactDigest;
-  branch?: Branch;
-  build_id?: BuildId;
-  commit_sha: CommitSha;
-  pipeline_run_id?: PipelineRunId;
-  release_id: ReleaseId;
-  tag?: Tag;
+  /**
+   * Content digest of the published artifact, e.g. sha256:...
+   *
+   * @default null
+   */
+  artifact_digest?: string | null;
+  /**
+   * @default "main"
+   */
+  branch?: string;
+  /**
+   * @default null
+   */
+  build_id?: string | null;
+  commit_sha: string;
+  /**
+   * @default null
+   */
+  pipeline_run_id?: string | null;
+  release_id: string;
+  /**
+   * @default null
+   */
+  tag?: string | null;
 }
 /**
  * Aggregated verdict and scores for the bundle.
  */
-export interface Summary1 {
-  confidence_score: ConfidenceScore;
-  controls_met: ControlsMet;
-  controls_missing: ControlsMissing;
-  controls_not_applicable: ControlsNotApplicable;
-  controls_partial: ControlsPartial;
-  controls_waived: ControlsWaived;
-  evidence_coverage_score: EvidenceCoverageScore;
-  missing_critical_evidence?: MissingCriticalEvidence;
+export interface Summary {
+  confidence_score: number;
+  controls_met: number;
+  controls_missing: number;
+  controls_not_applicable: number;
+  controls_partial: number;
+  controls_waived: number;
+  evidence_coverage_score: number;
+  missing_critical_evidence?: string[];
   release_status: ReleaseStatus;
+  /**
+   * @default null
+   */
   risk_assessment?: RiskAssessment | null;
-  total_controls: TotalControls;
+  total_controls: number;
 }
 /**
  * Risk-weighted verdict rationale (T6.6, opt-in).
@@ -453,12 +492,18 @@ export interface Summary1 {
  */
 export interface RiskAssessment {
   base_release_status: ReleaseStatus;
-  epss_percentile_threshold: EpssPercentileThreshold;
-  exploitable_cve_count: ExploitableCveCount;
-  high_epss_cve_count: HighEpssCveCount;
-  kev_blocks?: KevBlocks;
-  kev_cve_count: KevCveCount;
-  kev_ransomware_cve_count: KevRansomwareCveCount;
-  mode: Mode;
-  rationale?: Rationale;
+  epss_percentile_threshold: number;
+  exploitable_cve_count: number;
+  high_epss_cve_count: number;
+  /**
+   * @default true
+   */
+  kev_blocks?: boolean;
+  kev_cve_count: number;
+  kev_ransomware_cve_count: number;
+  mode: string;
+  /**
+   * @default ""
+   */
+  rationale?: string;
 }

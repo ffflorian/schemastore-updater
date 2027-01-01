@@ -1,6 +1,6 @@
 /* eslint-disable */
 
-export interface HttpsJsonSchemastoreOrgDss200Json {
+export interface Dss200 {
   signReq?: Dss2SignRequestType;
   signResp?: Dss2SignResponseType;
   verifyReq?: Dss2VerifyRequestType;
@@ -98,7 +98,10 @@ export interface Dss2OptionalInputsSignType {
   keySel?: Dss2KeySelectorType[];
   props?: Dss2PropertiesHolderType;
   incObj?: Dss2IncludeObjectType[];
-  incContent?: boolean & string;
+  /**
+   * @default "false"
+   */
+  incContent?: boolean;
   sigPlacement?: Dss2SignaturePlacementType;
   signedRefs?: Dss2SignedReferencesType;
   nonce?: number;
@@ -170,9 +173,15 @@ export interface Dss2PropertyType {
 }
 export interface Dss2IncludeObjectType {
   whichDoc?: Dss2DocumentBaseType;
-  hasObjectTagsAndAttributesSet?: boolean & string;
+  /**
+   * @default "false"
+   */
+  hasObjectTagsAndAttributesSet?: boolean;
   objId?: string;
-  createRef?: boolean & string;
+  /**
+   * @default "true"
+   */
+  createRef?: boolean;
   [k: string]: unknown | undefined;
 }
 export interface Dss2DocumentBaseType {
@@ -189,7 +198,10 @@ export interface Dss2SignaturePlacementType {
   xPathFirstChildOf?: string;
   nsDecl?: DsbNsPrefixMappingType[];
   whichDoc?: Dss2DocumentBaseType;
-  createEnvelopedSignature?: boolean & string;
+  /**
+   * @default "true"
+   */
+  createEnvelopedSignature?: boolean;
   [k: string]: unknown | undefined;
 }
 export interface Dss2SignedReferencesType {
@@ -275,19 +287,37 @@ export interface Dss2OptionalInputsVerifyType {
   schemas?: Dss2SchemasType;
   addTimestamp?: Dss2AugmentSignatureInstructionType;
   useVerificationTime?: Dss2UseVerificationTimeType;
-  returnVerificationTime?: boolean & string;
+  /**
+   * @default "false"
+   */
+  returnVerificationTime?: boolean;
   addKeyInfo?: Dss2AdditionalKeyInfoType[];
-  returnProcDetails?: boolean & string;
-  returnSigningTime?: boolean & string;
-  returnSigner?: boolean & string;
+  /**
+   * @default "false"
+   */
+  returnProcDetails?: boolean;
+  /**
+   * @default "false"
+   */
+  returnSigningTime?: boolean;
+  /**
+   * @default "false"
+   */
+  returnSigner?: boolean;
   returnAugmented?: Dss2AugmentSignatureInstructionType[];
   returnTransformed?: Dss2ReturnTransformedDocumentType[];
   returnTimestamped?: Dss2AugmentSignatureInstructionType;
-  verifyManifests?: boolean & string;
+  /**
+   * @default "false"
+   */
+  verifyManifests?: boolean;
   [k: string]: unknown | undefined;
 }
 export interface Dss2UseVerificationTimeType {
-  currTime?: boolean & string;
+  /**
+   * @default "false"
+   */
+  currTime?: boolean;
   specTime?: number;
   b64Content?: string;
   [k: string]: unknown | undefined;
@@ -343,10 +373,10 @@ export interface Dss2ManifestResultType {
 }
 export interface Dss2SigningTimeInfoType {
   signingTime: number;
-  signingTimeBounds?: Dss2SigningTimeInfoType3ASigningTimeBoundaries;
+  signingTimeBounds?: Dss2SigningTimeInfoTypeSigningTimeBoundaries;
   [k: string]: unknown | undefined;
 }
-export interface Dss2SigningTimeInfoType3ASigningTimeBoundaries {
+export interface Dss2SigningTimeInfoTypeSigningTimeBoundaries {
   lowerBound?: number;
   upperBound?: number;
   [k: string]: unknown | undefined;

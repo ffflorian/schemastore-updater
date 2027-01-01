@@ -1,5 +1,3 @@
 /* eslint-disable */
 
-export interface K2FVisualPrimitivesSchema {
-  [k: string]: unknown | undefined;
-}
+export type K2FVisualPrimitivesSchema = unknown;

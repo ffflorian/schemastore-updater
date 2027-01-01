@@ -4,7 +4,7 @@
  * If specified, the settings in this file extends settings in a base file similar to tsconfig.json
  * You can also use Sergen defaults by specifying this like "defaults@9.0.0"
  */
-export type Extends = (string | ('defaults@9.0.0' | 'defaults@6.6.0')) & string;
+export type Extends = (string & {}) | 'defaults@9.0.0' | 'defaults@6.6.0';
 /**
  * End of line character to use in generated files. If not specified, it will be auto detected from the environment. It is recommended to have "lf" for multi platform projects
  */
@@ -12,23 +12,19 @@ export type EndOfLine = 'LF' | 'CRLF';
 /**
  * Dialect
  */
-export type Dialect = (
-  | (
-      | 'SqlServer'
-      | 'SqlServer2012'
-      | 'SqlServer2008'
-      | 'SqlServer2005'
-      | 'SqlServer2000'
-      | 'Sqlite'
-      | 'Postgres'
-      | 'Oracle'
-      | 'Oracle12c'
-      | 'MySql'
-      | 'Firebird'
-    )
-  | string
-) &
-  string;
+export type Dialect =
+  | 'SqlServer'
+  | 'SqlServer2012'
+  | 'SqlServer2008'
+  | 'SqlServer2005'
+  | 'SqlServer2000'
+  | 'Sqlite'
+  | 'Postgres'
+  | 'Oracle'
+  | 'Oracle12c'
+  | 'MySql'
+  | 'Firebird'
+  | (string & {});
 /**
  * Generated table information
  */
@@ -53,14 +49,6 @@ export type ForeignFieldSelection = 'None' | 'All' | 'NameOnly';
  * Initial type of project. Available options are "Community" e.g. Serene, "Premium" e.g. StartSharp
  */
 export type InitialType = 'Community' | 'Premium';
-/**
- * Version this project is created from. Used to determine which migrations should be applied to project (starting from)
- */
-export type InitialVersion = string;
-/**
- * List of already applied upgrades if any
- */
-export type AppliedUpgrades = string[];
 
 /**
  * Serenity code generator (sergen) configuration
@@ -123,13 +111,13 @@ export interface SerenityCodeGeneratorSergenConfiguration {
   TSBuild?: TSBuild;
   Connections?: Connections;
   /**
-   * @deprecated
    * Deprecated. Path to KDiff3 executable. If not specified, it will be auto detected from the environment
+   * @deprecated
    */
   KDiff3Path?: string;
   /**
-   * @deprecated
    * Deprecated. Full path to TypeScript compiler. It is assumed to be in path if not specified
+   * @deprecated
    */
   TSCPath?: string;
   BaseRowClasses?: BaseRowClasses;
@@ -174,8 +162,8 @@ export interface ClientTypes {
  */
 export interface MVC {
   /**
-   * @deprecated
    * Deprecated, Sergen will always use the root namespace to avoid class name clashes
+   * @deprecated
    */
   UseRootNamespace?: boolean;
   /**
@@ -230,13 +218,13 @@ export interface ServerTypings {
    */
   ModuleReExports?: boolean;
   /**
-   * @deprecated
    * Deprecated as only ES modules style code generation is supported now. If true, module typings will be generated. Defaults to true if you have "module" defined in tsconfig.json
+   * @deprecated
    */
   ModuleTypings?: boolean;
   /**
-   * @deprecated
    * Deprecated as only ES modules style code generation is supported now. If true, namespace typings will be generated. Defaults to true if you don't have "module" defined in tsconfig.json
+   * @deprecated
    */
   NamespaceTypings?: boolean;
   /**
@@ -249,8 +237,8 @@ export interface ServerTypings {
   SourceGenerator?: boolean;
 }
 /**
- * @deprecated
  * Deprecated as Sergen no longer supports restoring static content. Sergen restore command related configuration
+ * @deprecated
  */
 export interface Restore {
   /**
@@ -341,6 +329,12 @@ export interface CustomSettings {
  */
 export interface UpgradeInfo {
   InitialType?: InitialType;
-  InitialVersion?: InitialVersion;
-  AppliedUpgrades?: AppliedUpgrades;
+  /**
+   * Version this project is created from. Used to determine which migrations should be applied to project (starting from)
+   */
+  InitialVersion?: string;
+  /**
+   * List of already applied upgrades if any
+   */
+  AppliedUpgrades?: string[];
 }

@@ -1,6 +1,6 @@
 /* eslint-disable */
 
-export interface HttpsJsonSchemastoreOrgDetekt1141Json {
+export interface Detekt1141 {
   build?: {
     maxIssues?: number;
     excludeCorrectable?: boolean;

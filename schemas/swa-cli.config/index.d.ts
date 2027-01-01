@@ -1,6 +1,6 @@
 /* eslint-disable */
 
-export interface HttpsJsonSchemastoreOrgSwaCliConfigJson {
+export interface SwaCliConfig {
   configurations?: {
     [k: string]:
       | ({

@@ -1,5 +1,5 @@
 /* eslint-disable */
 
-export type CloudRunAdminAPI = {
+export interface CloudRunAdminAPI {
   [k: string]: unknown | undefined;
-};
+}

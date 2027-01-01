@@ -25,10 +25,11 @@ export type Slot =
   | 'ansi14'
   | 'ansi15';
 /**
+ * A color as #rrggbb, lowercase
+ */
+export type Color = string;
+/**
  * The sixteen ANSI colors, black to bright white
- *
- * @minItems 16
- * @maxItems 16
  */
 export type Ansi = [
   Color,
@@ -49,9 +50,9 @@ export type Ansi = [
   Color
 ];
 /**
- * A color as #rrggbb, lowercase
+ * A site ttheme find searches
  */
-export type Color = string;
+export type Site = 'danbooru' | 'konachan' | 'yande' | 'zerochan' | (string & {});
 
 /**
  * One ttheme palette: the colors a terminal shows, and the work or character they are of. Its file name is its name
@@ -73,9 +74,6 @@ export interface TthemePalette {
   from?: string;
   /**
    * The palette's three colors that identify it, the ones a card draws as its own, which must differ
-   *
-   * @minItems 3
-   * @maxItems 3
    */
   signature: [Slot, Slot, Slot];
   /**
@@ -85,25 +83,38 @@ export interface TthemePalette {
   /**
    * The colors the terminal shows, in the mode the palette was made in: light when its background is lighter than its foreground
    */
-  colors: {
+  colors: (
+    | {
+        light?: never;
+      }
+    | {
+        dark?: never;
+      }
+  ) & {
     /**
-     * A color as #rrggbb, lowercase
+     * The terminal's background
      */
-    background: string;
+    background: Color;
     /**
-     * A color as #rrggbb, lowercase
+     * The text color
      */
-    foreground: string;
+    foreground: Color;
     /**
-     * A color as #rrggbb, lowercase
+     * The cursor's color
      */
-    cursor: string;
+    cursor: Color;
     /**
-     * A color as #rrggbb, lowercase
+     * The background of selected text
      */
-    selection_background: string;
+    selection_background: Color;
     ansi: Ansi;
+    /**
+     * The palette in light mode, for a palette made dark. A built-in palette carries its other mode; without one, ttheme mirrors it
+     */
     light?: Shade;
+    /**
+     * The palette in dark mode, for a palette made light. A built-in palette carries its other mode; without one, ttheme mirrors it
+     */
     dark?: Shade;
     [k: string]: unknown | undefined;
   };
@@ -115,21 +126,19 @@ export interface TthemePalette {
      * Contrast checks this palette does not have to pass
      */
     waive?: (
-      | (
-          | 'foreground'
-          | 'accents'
-          | 'ansi0-dark'
-          | 'light-ansi'
-          | 'ansi8-visible'
-          | 'selection'
-          | 'ansi-role'
-          | 'bright-follows'
-          | 'distinct'
-          | 'ansi0-on-accents'
-          | 'ansi7-on-ansi8'
-          | 'cvd-red-green'
-        )
-      | string
+      | 'foreground'
+      | 'accents'
+      | 'ansi0-dark'
+      | 'light-ansi'
+      | 'ansi8-visible'
+      | 'selection'
+      | 'ansi-role'
+      | 'bright-follows'
+      | 'distinct'
+      | 'ansi0-on-accents'
+      | 'ansi7-on-ansi8'
+      | 'cvd-red-green'
+      | (string & {})
     )[];
     /**
      * Why the waived rules do not apply; a waiver needs one
@@ -142,9 +151,9 @@ export interface TthemePalette {
    */
   ghostty?: {
     /**
-     * A color as #rrggbb, lowercase
+     * The ghost on Ghostty's dock icon
      */
-    icon_ghost?: string;
+    icon_ghost?: Color;
     /**
      * The screen behind the ghost on Ghostty's dock icon: one color, or several drawn as a gradient
      */
@@ -153,1309 +162,102 @@ export interface TthemePalette {
   };
   /**
    * Background pictures, by their post on a find site, with their framing
-   *
-   * @minItems 1
-   * @maxItems 8
    */
   picture?:
+    | [TthemePalettePictureItem]
+    | [TthemePalettePictureItem, TthemePalettePictureItem]
+    | [TthemePalettePictureItem, TthemePalettePictureItem, TthemePalettePictureItem]
+    | [TthemePalettePictureItem, TthemePalettePictureItem, TthemePalettePictureItem, TthemePalettePictureItem]
     | [
-        {
-          /**
-           * The site the post is on
-           */
-          site: ('danbooru' | 'konachan' | 'yande' | 'zerochan') | string;
-          /**
-           * The post's number on the site
-           */
-          id: number;
-          /**
-           * How large the picture is drawn: fill covers the window, a number is a percentage of it
-           */
-          size?: 'fill' | number;
-          /**
-           * Where the picture sits in the window
-           */
-          position?:
-            | (
-                | 'top-left'
-                | 'top-center'
-                | 'top-right'
-                | 'center-left'
-                | 'center'
-                | 'center-right'
-                | 'bottom-left'
-                | 'bottom-center'
-                | 'bottom-right'
-              )
-            | string;
-          /**
-           * How strongly the picture shows through the palette's background
-           */
-          opacity?: number;
-          [k: string]: unknown | undefined;
-        }
+        TthemePalettePictureItem,
+        TthemePalettePictureItem,
+        TthemePalettePictureItem,
+        TthemePalettePictureItem,
+        TthemePalettePictureItem
       ]
     | [
-        {
-          /**
-           * The site the post is on
-           */
-          site: ('danbooru' | 'konachan' | 'yande' | 'zerochan') | string;
-          /**
-           * The post's number on the site
-           */
-          id: number;
-          /**
-           * How large the picture is drawn: fill covers the window, a number is a percentage of it
-           */
-          size?: 'fill' | number;
-          /**
-           * Where the picture sits in the window
-           */
-          position?:
-            | (
-                | 'top-left'
-                | 'top-center'
-                | 'top-right'
-                | 'center-left'
-                | 'center'
-                | 'center-right'
-                | 'bottom-left'
-                | 'bottom-center'
-                | 'bottom-right'
-              )
-            | string;
-          /**
-           * How strongly the picture shows through the palette's background
-           */
-          opacity?: number;
-          [k: string]: unknown | undefined;
-        },
-        {
-          /**
-           * The site the post is on
-           */
-          site: ('danbooru' | 'konachan' | 'yande' | 'zerochan') | string;
-          /**
-           * The post's number on the site
-           */
-          id: number;
-          /**
-           * How large the picture is drawn: fill covers the window, a number is a percentage of it
-           */
-          size?: 'fill' | number;
-          /**
-           * Where the picture sits in the window
-           */
-          position?:
-            | (
-                | 'top-left'
-                | 'top-center'
-                | 'top-right'
-                | 'center-left'
-                | 'center'
-                | 'center-right'
-                | 'bottom-left'
-                | 'bottom-center'
-                | 'bottom-right'
-              )
-            | string;
-          /**
-           * How strongly the picture shows through the palette's background
-           */
-          opacity?: number;
-          [k: string]: unknown | undefined;
-        }
+        TthemePalettePictureItem,
+        TthemePalettePictureItem,
+        TthemePalettePictureItem,
+        TthemePalettePictureItem,
+        TthemePalettePictureItem,
+        TthemePalettePictureItem
       ]
     | [
-        {
-          /**
-           * The site the post is on
-           */
-          site: ('danbooru' | 'konachan' | 'yande' | 'zerochan') | string;
-          /**
-           * The post's number on the site
-           */
-          id: number;
-          /**
-           * How large the picture is drawn: fill covers the window, a number is a percentage of it
-           */
-          size?: 'fill' | number;
-          /**
-           * Where the picture sits in the window
-           */
-          position?:
-            | (
-                | 'top-left'
-                | 'top-center'
-                | 'top-right'
-                | 'center-left'
-                | 'center'
-                | 'center-right'
-                | 'bottom-left'
-                | 'bottom-center'
-                | 'bottom-right'
-              )
-            | string;
-          /**
-           * How strongly the picture shows through the palette's background
-           */
-          opacity?: number;
-          [k: string]: unknown | undefined;
-        },
-        {
-          /**
-           * The site the post is on
-           */
-          site: ('danbooru' | 'konachan' | 'yande' | 'zerochan') | string;
-          /**
-           * The post's number on the site
-           */
-          id: number;
-          /**
-           * How large the picture is drawn: fill covers the window, a number is a percentage of it
-           */
-          size?: 'fill' | number;
-          /**
-           * Where the picture sits in the window
-           */
-          position?:
-            | (
-                | 'top-left'
-                | 'top-center'
-                | 'top-right'
-                | 'center-left'
-                | 'center'
-                | 'center-right'
-                | 'bottom-left'
-                | 'bottom-center'
-                | 'bottom-right'
-              )
-            | string;
-          /**
-           * How strongly the picture shows through the palette's background
-           */
-          opacity?: number;
-          [k: string]: unknown | undefined;
-        },
-        {
-          /**
-           * The site the post is on
-           */
-          site: ('danbooru' | 'konachan' | 'yande' | 'zerochan') | string;
-          /**
-           * The post's number on the site
-           */
-          id: number;
-          /**
-           * How large the picture is drawn: fill covers the window, a number is a percentage of it
-           */
-          size?: 'fill' | number;
-          /**
-           * Where the picture sits in the window
-           */
-          position?:
-            | (
-                | 'top-left'
-                | 'top-center'
-                | 'top-right'
-                | 'center-left'
-                | 'center'
-                | 'center-right'
-                | 'bottom-left'
-                | 'bottom-center'
-                | 'bottom-right'
-              )
-            | string;
-          /**
-           * How strongly the picture shows through the palette's background
-           */
-          opacity?: number;
-          [k: string]: unknown | undefined;
-        }
+        TthemePalettePictureItem,
+        TthemePalettePictureItem,
+        TthemePalettePictureItem,
+        TthemePalettePictureItem,
+        TthemePalettePictureItem,
+        TthemePalettePictureItem,
+        TthemePalettePictureItem
       ]
     | [
-        {
-          /**
-           * The site the post is on
-           */
-          site: ('danbooru' | 'konachan' | 'yande' | 'zerochan') | string;
-          /**
-           * The post's number on the site
-           */
-          id: number;
-          /**
-           * How large the picture is drawn: fill covers the window, a number is a percentage of it
-           */
-          size?: 'fill' | number;
-          /**
-           * Where the picture sits in the window
-           */
-          position?:
-            | (
-                | 'top-left'
-                | 'top-center'
-                | 'top-right'
-                | 'center-left'
-                | 'center'
-                | 'center-right'
-                | 'bottom-left'
-                | 'bottom-center'
-                | 'bottom-right'
-              )
-            | string;
-          /**
-           * How strongly the picture shows through the palette's background
-           */
-          opacity?: number;
-          [k: string]: unknown | undefined;
-        },
-        {
-          /**
-           * The site the post is on
-           */
-          site: ('danbooru' | 'konachan' | 'yande' | 'zerochan') | string;
-          /**
-           * The post's number on the site
-           */
-          id: number;
-          /**
-           * How large the picture is drawn: fill covers the window, a number is a percentage of it
-           */
-          size?: 'fill' | number;
-          /**
-           * Where the picture sits in the window
-           */
-          position?:
-            | (
-                | 'top-left'
-                | 'top-center'
-                | 'top-right'
-                | 'center-left'
-                | 'center'
-                | 'center-right'
-                | 'bottom-left'
-                | 'bottom-center'
-                | 'bottom-right'
-              )
-            | string;
-          /**
-           * How strongly the picture shows through the palette's background
-           */
-          opacity?: number;
-          [k: string]: unknown | undefined;
-        },
-        {
-          /**
-           * The site the post is on
-           */
-          site: ('danbooru' | 'konachan' | 'yande' | 'zerochan') | string;
-          /**
-           * The post's number on the site
-           */
-          id: number;
-          /**
-           * How large the picture is drawn: fill covers the window, a number is a percentage of it
-           */
-          size?: 'fill' | number;
-          /**
-           * Where the picture sits in the window
-           */
-          position?:
-            | (
-                | 'top-left'
-                | 'top-center'
-                | 'top-right'
-                | 'center-left'
-                | 'center'
-                | 'center-right'
-                | 'bottom-left'
-                | 'bottom-center'
-                | 'bottom-right'
-              )
-            | string;
-          /**
-           * How strongly the picture shows through the palette's background
-           */
-          opacity?: number;
-          [k: string]: unknown | undefined;
-        },
-        {
-          /**
-           * The site the post is on
-           */
-          site: ('danbooru' | 'konachan' | 'yande' | 'zerochan') | string;
-          /**
-           * The post's number on the site
-           */
-          id: number;
-          /**
-           * How large the picture is drawn: fill covers the window, a number is a percentage of it
-           */
-          size?: 'fill' | number;
-          /**
-           * Where the picture sits in the window
-           */
-          position?:
-            | (
-                | 'top-left'
-                | 'top-center'
-                | 'top-right'
-                | 'center-left'
-                | 'center'
-                | 'center-right'
-                | 'bottom-left'
-                | 'bottom-center'
-                | 'bottom-right'
-              )
-            | string;
-          /**
-           * How strongly the picture shows through the palette's background
-           */
-          opacity?: number;
-          [k: string]: unknown | undefined;
-        }
-      ]
-    | [
-        {
-          /**
-           * The site the post is on
-           */
-          site: ('danbooru' | 'konachan' | 'yande' | 'zerochan') | string;
-          /**
-           * The post's number on the site
-           */
-          id: number;
-          /**
-           * How large the picture is drawn: fill covers the window, a number is a percentage of it
-           */
-          size?: 'fill' | number;
-          /**
-           * Where the picture sits in the window
-           */
-          position?:
-            | (
-                | 'top-left'
-                | 'top-center'
-                | 'top-right'
-                | 'center-left'
-                | 'center'
-                | 'center-right'
-                | 'bottom-left'
-                | 'bottom-center'
-                | 'bottom-right'
-              )
-            | string;
-          /**
-           * How strongly the picture shows through the palette's background
-           */
-          opacity?: number;
-          [k: string]: unknown | undefined;
-        },
-        {
-          /**
-           * The site the post is on
-           */
-          site: ('danbooru' | 'konachan' | 'yande' | 'zerochan') | string;
-          /**
-           * The post's number on the site
-           */
-          id: number;
-          /**
-           * How large the picture is drawn: fill covers the window, a number is a percentage of it
-           */
-          size?: 'fill' | number;
-          /**
-           * Where the picture sits in the window
-           */
-          position?:
-            | (
-                | 'top-left'
-                | 'top-center'
-                | 'top-right'
-                | 'center-left'
-                | 'center'
-                | 'center-right'
-                | 'bottom-left'
-                | 'bottom-center'
-                | 'bottom-right'
-              )
-            | string;
-          /**
-           * How strongly the picture shows through the palette's background
-           */
-          opacity?: number;
-          [k: string]: unknown | undefined;
-        },
-        {
-          /**
-           * The site the post is on
-           */
-          site: ('danbooru' | 'konachan' | 'yande' | 'zerochan') | string;
-          /**
-           * The post's number on the site
-           */
-          id: number;
-          /**
-           * How large the picture is drawn: fill covers the window, a number is a percentage of it
-           */
-          size?: 'fill' | number;
-          /**
-           * Where the picture sits in the window
-           */
-          position?:
-            | (
-                | 'top-left'
-                | 'top-center'
-                | 'top-right'
-                | 'center-left'
-                | 'center'
-                | 'center-right'
-                | 'bottom-left'
-                | 'bottom-center'
-                | 'bottom-right'
-              )
-            | string;
-          /**
-           * How strongly the picture shows through the palette's background
-           */
-          opacity?: number;
-          [k: string]: unknown | undefined;
-        },
-        {
-          /**
-           * The site the post is on
-           */
-          site: ('danbooru' | 'konachan' | 'yande' | 'zerochan') | string;
-          /**
-           * The post's number on the site
-           */
-          id: number;
-          /**
-           * How large the picture is drawn: fill covers the window, a number is a percentage of it
-           */
-          size?: 'fill' | number;
-          /**
-           * Where the picture sits in the window
-           */
-          position?:
-            | (
-                | 'top-left'
-                | 'top-center'
-                | 'top-right'
-                | 'center-left'
-                | 'center'
-                | 'center-right'
-                | 'bottom-left'
-                | 'bottom-center'
-                | 'bottom-right'
-              )
-            | string;
-          /**
-           * How strongly the picture shows through the palette's background
-           */
-          opacity?: number;
-          [k: string]: unknown | undefined;
-        },
-        {
-          /**
-           * The site the post is on
-           */
-          site: ('danbooru' | 'konachan' | 'yande' | 'zerochan') | string;
-          /**
-           * The post's number on the site
-           */
-          id: number;
-          /**
-           * How large the picture is drawn: fill covers the window, a number is a percentage of it
-           */
-          size?: 'fill' | number;
-          /**
-           * Where the picture sits in the window
-           */
-          position?:
-            | (
-                | 'top-left'
-                | 'top-center'
-                | 'top-right'
-                | 'center-left'
-                | 'center'
-                | 'center-right'
-                | 'bottom-left'
-                | 'bottom-center'
-                | 'bottom-right'
-              )
-            | string;
-          /**
-           * How strongly the picture shows through the palette's background
-           */
-          opacity?: number;
-          [k: string]: unknown | undefined;
-        }
-      ]
-    | [
-        {
-          /**
-           * The site the post is on
-           */
-          site: ('danbooru' | 'konachan' | 'yande' | 'zerochan') | string;
-          /**
-           * The post's number on the site
-           */
-          id: number;
-          /**
-           * How large the picture is drawn: fill covers the window, a number is a percentage of it
-           */
-          size?: 'fill' | number;
-          /**
-           * Where the picture sits in the window
-           */
-          position?:
-            | (
-                | 'top-left'
-                | 'top-center'
-                | 'top-right'
-                | 'center-left'
-                | 'center'
-                | 'center-right'
-                | 'bottom-left'
-                | 'bottom-center'
-                | 'bottom-right'
-              )
-            | string;
-          /**
-           * How strongly the picture shows through the palette's background
-           */
-          opacity?: number;
-          [k: string]: unknown | undefined;
-        },
-        {
-          /**
-           * The site the post is on
-           */
-          site: ('danbooru' | 'konachan' | 'yande' | 'zerochan') | string;
-          /**
-           * The post's number on the site
-           */
-          id: number;
-          /**
-           * How large the picture is drawn: fill covers the window, a number is a percentage of it
-           */
-          size?: 'fill' | number;
-          /**
-           * Where the picture sits in the window
-           */
-          position?:
-            | (
-                | 'top-left'
-                | 'top-center'
-                | 'top-right'
-                | 'center-left'
-                | 'center'
-                | 'center-right'
-                | 'bottom-left'
-                | 'bottom-center'
-                | 'bottom-right'
-              )
-            | string;
-          /**
-           * How strongly the picture shows through the palette's background
-           */
-          opacity?: number;
-          [k: string]: unknown | undefined;
-        },
-        {
-          /**
-           * The site the post is on
-           */
-          site: ('danbooru' | 'konachan' | 'yande' | 'zerochan') | string;
-          /**
-           * The post's number on the site
-           */
-          id: number;
-          /**
-           * How large the picture is drawn: fill covers the window, a number is a percentage of it
-           */
-          size?: 'fill' | number;
-          /**
-           * Where the picture sits in the window
-           */
-          position?:
-            | (
-                | 'top-left'
-                | 'top-center'
-                | 'top-right'
-                | 'center-left'
-                | 'center'
-                | 'center-right'
-                | 'bottom-left'
-                | 'bottom-center'
-                | 'bottom-right'
-              )
-            | string;
-          /**
-           * How strongly the picture shows through the palette's background
-           */
-          opacity?: number;
-          [k: string]: unknown | undefined;
-        },
-        {
-          /**
-           * The site the post is on
-           */
-          site: ('danbooru' | 'konachan' | 'yande' | 'zerochan') | string;
-          /**
-           * The post's number on the site
-           */
-          id: number;
-          /**
-           * How large the picture is drawn: fill covers the window, a number is a percentage of it
-           */
-          size?: 'fill' | number;
-          /**
-           * Where the picture sits in the window
-           */
-          position?:
-            | (
-                | 'top-left'
-                | 'top-center'
-                | 'top-right'
-                | 'center-left'
-                | 'center'
-                | 'center-right'
-                | 'bottom-left'
-                | 'bottom-center'
-                | 'bottom-right'
-              )
-            | string;
-          /**
-           * How strongly the picture shows through the palette's background
-           */
-          opacity?: number;
-          [k: string]: unknown | undefined;
-        },
-        {
-          /**
-           * The site the post is on
-           */
-          site: ('danbooru' | 'konachan' | 'yande' | 'zerochan') | string;
-          /**
-           * The post's number on the site
-           */
-          id: number;
-          /**
-           * How large the picture is drawn: fill covers the window, a number is a percentage of it
-           */
-          size?: 'fill' | number;
-          /**
-           * Where the picture sits in the window
-           */
-          position?:
-            | (
-                | 'top-left'
-                | 'top-center'
-                | 'top-right'
-                | 'center-left'
-                | 'center'
-                | 'center-right'
-                | 'bottom-left'
-                | 'bottom-center'
-                | 'bottom-right'
-              )
-            | string;
-          /**
-           * How strongly the picture shows through the palette's background
-           */
-          opacity?: number;
-          [k: string]: unknown | undefined;
-        },
-        {
-          /**
-           * The site the post is on
-           */
-          site: ('danbooru' | 'konachan' | 'yande' | 'zerochan') | string;
-          /**
-           * The post's number on the site
-           */
-          id: number;
-          /**
-           * How large the picture is drawn: fill covers the window, a number is a percentage of it
-           */
-          size?: 'fill' | number;
-          /**
-           * Where the picture sits in the window
-           */
-          position?:
-            | (
-                | 'top-left'
-                | 'top-center'
-                | 'top-right'
-                | 'center-left'
-                | 'center'
-                | 'center-right'
-                | 'bottom-left'
-                | 'bottom-center'
-                | 'bottom-right'
-              )
-            | string;
-          /**
-           * How strongly the picture shows through the palette's background
-           */
-          opacity?: number;
-          [k: string]: unknown | undefined;
-        }
-      ]
-    | [
-        {
-          /**
-           * The site the post is on
-           */
-          site: ('danbooru' | 'konachan' | 'yande' | 'zerochan') | string;
-          /**
-           * The post's number on the site
-           */
-          id: number;
-          /**
-           * How large the picture is drawn: fill covers the window, a number is a percentage of it
-           */
-          size?: 'fill' | number;
-          /**
-           * Where the picture sits in the window
-           */
-          position?:
-            | (
-                | 'top-left'
-                | 'top-center'
-                | 'top-right'
-                | 'center-left'
-                | 'center'
-                | 'center-right'
-                | 'bottom-left'
-                | 'bottom-center'
-                | 'bottom-right'
-              )
-            | string;
-          /**
-           * How strongly the picture shows through the palette's background
-           */
-          opacity?: number;
-          [k: string]: unknown | undefined;
-        },
-        {
-          /**
-           * The site the post is on
-           */
-          site: ('danbooru' | 'konachan' | 'yande' | 'zerochan') | string;
-          /**
-           * The post's number on the site
-           */
-          id: number;
-          /**
-           * How large the picture is drawn: fill covers the window, a number is a percentage of it
-           */
-          size?: 'fill' | number;
-          /**
-           * Where the picture sits in the window
-           */
-          position?:
-            | (
-                | 'top-left'
-                | 'top-center'
-                | 'top-right'
-                | 'center-left'
-                | 'center'
-                | 'center-right'
-                | 'bottom-left'
-                | 'bottom-center'
-                | 'bottom-right'
-              )
-            | string;
-          /**
-           * How strongly the picture shows through the palette's background
-           */
-          opacity?: number;
-          [k: string]: unknown | undefined;
-        },
-        {
-          /**
-           * The site the post is on
-           */
-          site: ('danbooru' | 'konachan' | 'yande' | 'zerochan') | string;
-          /**
-           * The post's number on the site
-           */
-          id: number;
-          /**
-           * How large the picture is drawn: fill covers the window, a number is a percentage of it
-           */
-          size?: 'fill' | number;
-          /**
-           * Where the picture sits in the window
-           */
-          position?:
-            | (
-                | 'top-left'
-                | 'top-center'
-                | 'top-right'
-                | 'center-left'
-                | 'center'
-                | 'center-right'
-                | 'bottom-left'
-                | 'bottom-center'
-                | 'bottom-right'
-              )
-            | string;
-          /**
-           * How strongly the picture shows through the palette's background
-           */
-          opacity?: number;
-          [k: string]: unknown | undefined;
-        },
-        {
-          /**
-           * The site the post is on
-           */
-          site: ('danbooru' | 'konachan' | 'yande' | 'zerochan') | string;
-          /**
-           * The post's number on the site
-           */
-          id: number;
-          /**
-           * How large the picture is drawn: fill covers the window, a number is a percentage of it
-           */
-          size?: 'fill' | number;
-          /**
-           * Where the picture sits in the window
-           */
-          position?:
-            | (
-                | 'top-left'
-                | 'top-center'
-                | 'top-right'
-                | 'center-left'
-                | 'center'
-                | 'center-right'
-                | 'bottom-left'
-                | 'bottom-center'
-                | 'bottom-right'
-              )
-            | string;
-          /**
-           * How strongly the picture shows through the palette's background
-           */
-          opacity?: number;
-          [k: string]: unknown | undefined;
-        },
-        {
-          /**
-           * The site the post is on
-           */
-          site: ('danbooru' | 'konachan' | 'yande' | 'zerochan') | string;
-          /**
-           * The post's number on the site
-           */
-          id: number;
-          /**
-           * How large the picture is drawn: fill covers the window, a number is a percentage of it
-           */
-          size?: 'fill' | number;
-          /**
-           * Where the picture sits in the window
-           */
-          position?:
-            | (
-                | 'top-left'
-                | 'top-center'
-                | 'top-right'
-                | 'center-left'
-                | 'center'
-                | 'center-right'
-                | 'bottom-left'
-                | 'bottom-center'
-                | 'bottom-right'
-              )
-            | string;
-          /**
-           * How strongly the picture shows through the palette's background
-           */
-          opacity?: number;
-          [k: string]: unknown | undefined;
-        },
-        {
-          /**
-           * The site the post is on
-           */
-          site: ('danbooru' | 'konachan' | 'yande' | 'zerochan') | string;
-          /**
-           * The post's number on the site
-           */
-          id: number;
-          /**
-           * How large the picture is drawn: fill covers the window, a number is a percentage of it
-           */
-          size?: 'fill' | number;
-          /**
-           * Where the picture sits in the window
-           */
-          position?:
-            | (
-                | 'top-left'
-                | 'top-center'
-                | 'top-right'
-                | 'center-left'
-                | 'center'
-                | 'center-right'
-                | 'bottom-left'
-                | 'bottom-center'
-                | 'bottom-right'
-              )
-            | string;
-          /**
-           * How strongly the picture shows through the palette's background
-           */
-          opacity?: number;
-          [k: string]: unknown | undefined;
-        },
-        {
-          /**
-           * The site the post is on
-           */
-          site: ('danbooru' | 'konachan' | 'yande' | 'zerochan') | string;
-          /**
-           * The post's number on the site
-           */
-          id: number;
-          /**
-           * How large the picture is drawn: fill covers the window, a number is a percentage of it
-           */
-          size?: 'fill' | number;
-          /**
-           * Where the picture sits in the window
-           */
-          position?:
-            | (
-                | 'top-left'
-                | 'top-center'
-                | 'top-right'
-                | 'center-left'
-                | 'center'
-                | 'center-right'
-                | 'bottom-left'
-                | 'bottom-center'
-                | 'bottom-right'
-              )
-            | string;
-          /**
-           * How strongly the picture shows through the palette's background
-           */
-          opacity?: number;
-          [k: string]: unknown | undefined;
-        }
-      ]
-    | [
-        {
-          /**
-           * The site the post is on
-           */
-          site: ('danbooru' | 'konachan' | 'yande' | 'zerochan') | string;
-          /**
-           * The post's number on the site
-           */
-          id: number;
-          /**
-           * How large the picture is drawn: fill covers the window, a number is a percentage of it
-           */
-          size?: 'fill' | number;
-          /**
-           * Where the picture sits in the window
-           */
-          position?:
-            | (
-                | 'top-left'
-                | 'top-center'
-                | 'top-right'
-                | 'center-left'
-                | 'center'
-                | 'center-right'
-                | 'bottom-left'
-                | 'bottom-center'
-                | 'bottom-right'
-              )
-            | string;
-          /**
-           * How strongly the picture shows through the palette's background
-           */
-          opacity?: number;
-          [k: string]: unknown | undefined;
-        },
-        {
-          /**
-           * The site the post is on
-           */
-          site: ('danbooru' | 'konachan' | 'yande' | 'zerochan') | string;
-          /**
-           * The post's number on the site
-           */
-          id: number;
-          /**
-           * How large the picture is drawn: fill covers the window, a number is a percentage of it
-           */
-          size?: 'fill' | number;
-          /**
-           * Where the picture sits in the window
-           */
-          position?:
-            | (
-                | 'top-left'
-                | 'top-center'
-                | 'top-right'
-                | 'center-left'
-                | 'center'
-                | 'center-right'
-                | 'bottom-left'
-                | 'bottom-center'
-                | 'bottom-right'
-              )
-            | string;
-          /**
-           * How strongly the picture shows through the palette's background
-           */
-          opacity?: number;
-          [k: string]: unknown | undefined;
-        },
-        {
-          /**
-           * The site the post is on
-           */
-          site: ('danbooru' | 'konachan' | 'yande' | 'zerochan') | string;
-          /**
-           * The post's number on the site
-           */
-          id: number;
-          /**
-           * How large the picture is drawn: fill covers the window, a number is a percentage of it
-           */
-          size?: 'fill' | number;
-          /**
-           * Where the picture sits in the window
-           */
-          position?:
-            | (
-                | 'top-left'
-                | 'top-center'
-                | 'top-right'
-                | 'center-left'
-                | 'center'
-                | 'center-right'
-                | 'bottom-left'
-                | 'bottom-center'
-                | 'bottom-right'
-              )
-            | string;
-          /**
-           * How strongly the picture shows through the palette's background
-           */
-          opacity?: number;
-          [k: string]: unknown | undefined;
-        },
-        {
-          /**
-           * The site the post is on
-           */
-          site: ('danbooru' | 'konachan' | 'yande' | 'zerochan') | string;
-          /**
-           * The post's number on the site
-           */
-          id: number;
-          /**
-           * How large the picture is drawn: fill covers the window, a number is a percentage of it
-           */
-          size?: 'fill' | number;
-          /**
-           * Where the picture sits in the window
-           */
-          position?:
-            | (
-                | 'top-left'
-                | 'top-center'
-                | 'top-right'
-                | 'center-left'
-                | 'center'
-                | 'center-right'
-                | 'bottom-left'
-                | 'bottom-center'
-                | 'bottom-right'
-              )
-            | string;
-          /**
-           * How strongly the picture shows through the palette's background
-           */
-          opacity?: number;
-          [k: string]: unknown | undefined;
-        },
-        {
-          /**
-           * The site the post is on
-           */
-          site: ('danbooru' | 'konachan' | 'yande' | 'zerochan') | string;
-          /**
-           * The post's number on the site
-           */
-          id: number;
-          /**
-           * How large the picture is drawn: fill covers the window, a number is a percentage of it
-           */
-          size?: 'fill' | number;
-          /**
-           * Where the picture sits in the window
-           */
-          position?:
-            | (
-                | 'top-left'
-                | 'top-center'
-                | 'top-right'
-                | 'center-left'
-                | 'center'
-                | 'center-right'
-                | 'bottom-left'
-                | 'bottom-center'
-                | 'bottom-right'
-              )
-            | string;
-          /**
-           * How strongly the picture shows through the palette's background
-           */
-          opacity?: number;
-          [k: string]: unknown | undefined;
-        },
-        {
-          /**
-           * The site the post is on
-           */
-          site: ('danbooru' | 'konachan' | 'yande' | 'zerochan') | string;
-          /**
-           * The post's number on the site
-           */
-          id: number;
-          /**
-           * How large the picture is drawn: fill covers the window, a number is a percentage of it
-           */
-          size?: 'fill' | number;
-          /**
-           * Where the picture sits in the window
-           */
-          position?:
-            | (
-                | 'top-left'
-                | 'top-center'
-                | 'top-right'
-                | 'center-left'
-                | 'center'
-                | 'center-right'
-                | 'bottom-left'
-                | 'bottom-center'
-                | 'bottom-right'
-              )
-            | string;
-          /**
-           * How strongly the picture shows through the palette's background
-           */
-          opacity?: number;
-          [k: string]: unknown | undefined;
-        },
-        {
-          /**
-           * The site the post is on
-           */
-          site: ('danbooru' | 'konachan' | 'yande' | 'zerochan') | string;
-          /**
-           * The post's number on the site
-           */
-          id: number;
-          /**
-           * How large the picture is drawn: fill covers the window, a number is a percentage of it
-           */
-          size?: 'fill' | number;
-          /**
-           * Where the picture sits in the window
-           */
-          position?:
-            | (
-                | 'top-left'
-                | 'top-center'
-                | 'top-right'
-                | 'center-left'
-                | 'center'
-                | 'center-right'
-                | 'bottom-left'
-                | 'bottom-center'
-                | 'bottom-right'
-              )
-            | string;
-          /**
-           * How strongly the picture shows through the palette's background
-           */
-          opacity?: number;
-          [k: string]: unknown | undefined;
-        },
-        {
-          /**
-           * The site the post is on
-           */
-          site: ('danbooru' | 'konachan' | 'yande' | 'zerochan') | string;
-          /**
-           * The post's number on the site
-           */
-          id: number;
-          /**
-           * How large the picture is drawn: fill covers the window, a number is a percentage of it
-           */
-          size?: 'fill' | number;
-          /**
-           * Where the picture sits in the window
-           */
-          position?:
-            | (
-                | 'top-left'
-                | 'top-center'
-                | 'top-right'
-                | 'center-left'
-                | 'center'
-                | 'center-right'
-                | 'bottom-left'
-                | 'bottom-center'
-                | 'bottom-right'
-              )
-            | string;
-          /**
-           * How strongly the picture shows through the palette's background
-           */
-          opacity?: number;
-          [k: string]: unknown | undefined;
-        }
+        TthemePalettePictureItem,
+        TthemePalettePictureItem,
+        TthemePalettePictureItem,
+        TthemePalettePictureItem,
+        TthemePalettePictureItem,
+        TthemePalettePictureItem,
+        TthemePalettePictureItem,
+        TthemePalettePictureItem
       ];
   [k: string]: unknown | undefined;
 }
 /**
- * The palette in light mode, for a palette made dark. A built-in palette carries its other mode; without one, ttheme mirrors it
+ * The palette's colors in its other mode
  */
 export interface Shade {
   /**
    * The terminal's background
    */
-  background: string;
+  background: Color;
   /**
    * The text color
    */
-  foreground: string;
+  foreground: Color;
   /**
    * The cursor's color
    */
-  cursor: string;
+  cursor: Color;
   /**
    * The background of selected text
    */
-  selection_background: string;
+  selection_background: Color;
   ansi: Ansi;
   [k: string]: unknown | undefined;
 }
+
+export type TthemePalettePictureItem = {
+  /**
+   * The site the post is on
+   */
+  site: Site;
+  /**
+   * The post's number on the site
+   */
+  id: number;
+  /**
+   * How large the picture is drawn: fill covers the window, a number is a percentage of it
+   */
+  size?: 'fill' | number;
+  /**
+   * Where the picture sits in the window
+   */
+  position?:
+    | 'top-left'
+    | 'top-center'
+    | 'top-right'
+    | 'center-left'
+    | 'center'
+    | 'center-right'
+    | 'bottom-left'
+    | 'bottom-center'
+    | 'bottom-right'
+    | (string & {});
+  /**
+   * How strongly the picture shows through the palette's background
+   */
+  opacity?: number;
+  [k: string]: unknown | undefined;
+};

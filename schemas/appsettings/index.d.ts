@@ -21,10 +21,6 @@ export type LogLevelThreshold = 'Trace' | 'Debug' | 'Information' | 'Warning' | 
  */
 export type AllowedHosts = string;
 /**
- * Pointer to the schema against which this document should be validated.
- */
-export type Schema = string;
-/**
  * .NET Assembly Name, without the file extension
  */
 export type AssemblyName = string;
@@ -35,7 +31,7 @@ export type ListOfAutoDiscoveryOfConfigurationAssemblies = AssemblyName[];
 /**
  * Log level threshold.
  *
- * This interface was referenced by `undefined`'s JSON-Schema definition
+ * This interface was referenced by `SerilogAppSettings`'s JSON-Schema definition
  * via the `patternProperty` "^(?<SerilogLevelSwitcherName>\${0,1}[A-Za-z]+[A-Za-z0-9]*)$".
  */
 export type LogLevel = 'Verbose' | 'Debug' | 'Information' | 'Warning' | 'Error' | 'Fatal' | 'Off';
@@ -46,7 +42,7 @@ export type MinimumLogLevelThreshold = LogLevel | DetailedLogLevel;
 /**
  * A Serilog Log Level or a reference to a Log Level Switch name on `LevelSwitches` configuration.
  */
-export type LogLevelOrLevelSwitchesName = (LogLevel | LevelSwitchesName) & string;
+export type LogLevelOrLevelSwitchesName = LogLevel | (LevelSwitchesName & {});
 /**
  * Log Level Switch string reference.
  */
@@ -54,7 +50,7 @@ export type LevelSwitchesName = string;
 /**
  * This section defines Enriches that will be applied to log events.
  */
-export type LogEventsEnriches =
+export type EnrichLogEventsEnriches =
   | [
       (
         | string
@@ -93,7 +89,7 @@ export type MethodName = string;
 /**
  * This section defines Destructure.
  */
-export type LogEventsDestructure =
+export type DestructureLogEventsDestructure =
   | [
       (
         | string
@@ -128,7 +124,7 @@ export type LogEventsDestructure =
 /**
  * This section defines filters that will be applied to log events.
  */
-export type LogEventsFilters =
+export type FilterLogEventsFilters =
   | [
       (
         | string
@@ -163,7 +159,7 @@ export type LogEventsFilters =
 /**
  * This section configures the sinks that log events will be emitted to.
  */
-export type ConfigurationForLogDestination =
+export type WriteToConfigurationForLogDestination =
   | [
       (
         | string
@@ -198,7 +194,7 @@ export type ConfigurationForLogDestination =
 /**
  * This section configures sinks for auditing, instead of regular (safe) logging. Obs: When auditing is used, exceptions from sinks and any intermediate filters propagate back to the caller.
  */
-export type ConfigurationForLogDestinationForAuditing =
+export type AuditToConfigurationForLogDestinationForAuditing =
   | [
       (
         | string
@@ -236,7 +232,7 @@ export type ConfigurationForLogDestinationForAuditing =
  * This interface was referenced by `SerilogAppSettings`'s JSON-Schema definition
  * via the `patternProperty` "^Enrich:((?<EnvironmentVariableName>[a-zA-Z_]\w*)|(?<ArrayIndex>\d*))$".
  */
-export type LogEventsEnriches1 = (
+export type SerilogAppSettingsLogEventsEnriches = (
   | string
   | {
       [k: string]: unknown | undefined;
@@ -250,7 +246,7 @@ export type LogEventsEnriches1 = (
  * This interface was referenced by `SerilogAppSettings`'s JSON-Schema definition
  * via the `patternProperty` "^Destructure:((?<EnvironmentVariableName>[a-zA-Z_]\w*)|(?<ArrayIndex>\d*))$".
  */
-export type LogEventsDestructure1 = (
+export type SerilogAppSettingsLogEventsDestructure = (
   | string
   | {
       [k: string]: unknown | undefined;
@@ -264,7 +260,7 @@ export type LogEventsDestructure1 = (
  * This interface was referenced by `SerilogAppSettings`'s JSON-Schema definition
  * via the `patternProperty` "^Filter:((?<EnvironmentVariableName>[a-zA-Z_]\w*)|(?<ArrayIndex>\d*))$".
  */
-export type LogEventsFilters1 = (
+export type SerilogAppSettingsLogEventsFilters = (
   | string
   | {
       [k: string]: unknown | undefined;
@@ -278,7 +274,7 @@ export type LogEventsFilters1 = (
  * This interface was referenced by `SerilogAppSettings`'s JSON-Schema definition
  * via the `patternProperty` "^WriteTo:((?<EnvironmentVariableName>[a-zA-Z_]\w*)|(?<ArrayIndex>\d*))$".
  */
-export type ConfigurationForLogDestination1 = (
+export type SerilogAppSettingsConfigurationForLogDestination = (
   | string
   | {
       [k: string]: unknown | undefined;
@@ -292,7 +288,7 @@ export type ConfigurationForLogDestination1 = (
  * This interface was referenced by `SerilogAppSettings`'s JSON-Schema definition
  * via the `patternProperty` "^AuditTo:((?<EnvironmentVariableName>[a-zA-Z_]\w*)|(?<ArrayIndex>\d*))$".
  */
-export type ConfigurationForLogDestinationForAuditing1 = (
+export type SerilogAppSettingsConfigurationForLogDestinationForAuditing = (
   | string
   | {
       [k: string]: unknown | undefined;
@@ -306,18 +302,24 @@ export interface JSONSchemaASPNETCoreSAppsettingsJsonFile {
   Logging?: LoggingOptions;
   AllowedHosts?: AllowedHosts;
   ConnectionStrings?: ConnectionStringOptions;
-  [k: string]:
-    | WebOptimizer
-    | CDN
-    | Pwa
-    | ElmahIo
-    | NLogOptions
-    | SerilogAppSettings
-    | Kestrel
-    | LoggingOptions
-    | AllowedHosts
-    | ConnectionStringOptions
-    | undefined;
+  WebOptimizer?: WebOptimizer;
+  webOptimizer?: WebOptimizer;
+  weboptimizer?: WebOptimizer;
+  cdn?: CDN;
+  Cdn?: CDN;
+  pwa?: Pwa;
+  PWA?: Pwa;
+  Pwa?: Pwa;
+  ElmahIo?: ElmahIo;
+  Elmahio?: ElmahIo;
+  elmahIo?: ElmahIo;
+  elmahio?: ElmahIo;
+  nlog?: NLogOptions;
+  Nlog?: NLogOptions;
+  NLog?: NLogOptions;
+  Serilog?: SerilogAppSettings;
+  serilog?: SerilogAppSettings;
+  [k: string]: unknown | undefined;
 }
 /**
  * ASP.NET Core Kestrel server configuration.
@@ -345,6 +347,9 @@ export interface EndpointOptions {
   Protocols?: Protocols;
   SslProtocols?: SslProtocols;
   Certificate?: Certificate;
+  /**
+   * @default "NoCertificate"
+   */
   ClientCertificateMode?: ClientCertificateMode;
   Sni?: SNI;
   [k: string]: unknown | undefined;
@@ -371,14 +376,20 @@ export interface Certificate {
   Subject?: string;
   /**
    * The certificate store name. Defaults to 'My'.
+   *
+   * @default "My"
    */
   Store?: string;
   /**
    * The certificate store location. Defaults to 'CurrentUser'.
+   *
+   * @default "CurrentUser"
    */
   Location?: 'LocalMachine' | 'CurrentUser';
   /**
    * A value indicating whether or not to load certificates that are considered invalid. Defaults to false.
+   *
+   * @default false
    */
   AllowInvalid?: boolean;
   [k: string]: unknown | undefined;
@@ -396,6 +407,9 @@ export interface SNIOptions {
   Protocols?: Protocols;
   SslProtocols?: SslProtocols;
   Certificate?: Certificate;
+  /**
+   * @default "NoCertificate"
+   */
   ClientCertificateMode?: ClientCertificateMode;
   [k: string]: unknown | undefined;
 }
@@ -405,6 +419,9 @@ export interface SNIOptions {
 export interface EndpointDefaults {
   Protocols?: Protocols;
   SslProtocols?: SslProtocols;
+  /**
+   * @default "NoCertificate"
+   */
   ClientCertificateMode?: ClientCertificateMode;
   [k: string]: unknown | undefined;
 }
@@ -423,13 +440,15 @@ export interface LoggingOptions {
     LogLevel?: LoggingLevelOptions;
     /**
      * Name of the log message formatter to use. Defaults to 'simple'.
+     *
+     * @default "simple"
      */
     FormatterName?: string;
     FormatterOptions?: FormatterOptions;
     /**
-     * Log level threshold.
+     * The minimum level of messages are written to Console.Error.
      */
-    LogToStandardErrorThreshold?: 'Trace' | 'Debug' | 'Information' | 'Warning' | 'Error' | 'Critical' | 'None';
+    LogToStandardErrorThreshold?: LogLevelThreshold;
     [k: string]: unknown | undefined;
   };
   EventSource?: {
@@ -459,13 +478,15 @@ export interface LoggingOptions {
         LogLevel?: LoggingLevelOptions;
         /**
          * Name of the log message formatter to use. Defaults to 'simple'.
+         *
+         * @default "simple"
          */
         FormatterName?: string;
         FormatterOptions?: FormatterOptions;
         /**
-         * Log level threshold.
+         * The minimum level of messages are written to Console.Error.
          */
-        LogToStandardErrorThreshold?: 'Trace' | 'Debug' | 'Information' | 'Warning' | 'Error' | 'Critical' | 'None';
+        LogToStandardErrorThreshold?: LogLevelThreshold;
         [k: string]: unknown | undefined;
       }
     | {
@@ -486,6 +507,8 @@ export interface LoggingLevelOptions {
 export interface FormatterOptions {
   /**
    * Include scopes when true. Defaults to false.
+   *
+   * @default false
    */
   IncludeScopes?: boolean;
   /**
@@ -494,6 +517,8 @@ export interface FormatterOptions {
   TimestampFormat?: string;
   /**
    * Indication whether or not UTC timezone should be used to for timestamps in logging messages. Defaults to false.
+   *
+   * @default false
    */
   UseUtcTimestamp?: boolean;
   [k: string]: unknown | undefined;
@@ -516,15 +541,6 @@ export interface ConnectionStringOptions {
 }
 /**
  * Settings for WebOptimizer.Core
- *
- * This interface was referenced by `JSONSchemaASPNETCoreSAppsettingsJsonFile`'s JSON-Schema definition
- * via the `patternProperty` "^WebOptimizer$".
- *
- * This interface was referenced by `JSONSchemaASPNETCoreSAppsettingsJsonFile`'s JSON-Schema definition
- * via the `patternProperty` "^webOptimizer$".
- *
- * This interface was referenced by `JSONSchemaASPNETCoreSAppsettingsJsonFile`'s JSON-Schema definition
- * via the `patternProperty` "^weboptimizer$".
  */
 export interface WebOptimizer {
   /**
@@ -533,15 +549,14 @@ export interface WebOptimizer {
   enableCaching?: boolean;
   /**
    * Determines if `<script>` and `<link>` elements should point to the bundled path or a reference per source file should be created. This is helpful to disable when in development mode.
+   *
+   * @default true
    */
   enableTagHelperBundling?: boolean;
   [k: string]: unknown | undefined;
 }
 /**
  * Definitions for WebEssentials.AspNetCore.CdnTagHelpers
- *
- * This interface was referenced by `JSONSchemaASPNETCoreSAppsettingsJsonFile`'s JSON-Schema definition
- * via the `patternProperty` "^(cdn|Cdn)$".
  */
 export interface CDN {
   /**
@@ -550,45 +565,51 @@ export interface CDN {
   url?: string;
   /**
    * If true, injects a <link rel='dns-prefetch'> tag that speeds up DNS resolution to the CDN.
+   *
+   * @default true
    */
   prefetch?: boolean;
   [k: string]: unknown | undefined;
 }
-/**
- * This interface was referenced by `JSONSchemaASPNETCoreSAppsettingsJsonFile`'s JSON-Schema definition
- * via the `patternProperty` "^(pwa|PWA|Pwa)$".
- */
 export interface Pwa {
   /**
    * The cache identifier of the service worker (can be any string). Change this property to force the service worker to reload in browsers.
+   *
+   * @default "v1.0"
    */
   cacheId?: string;
   /**
    * The route to the page to show when offline.
+   *
+   * @default "/offline.html"
    */
   offlineRoute?: string;
   /**
    * Determines if a script that registers the service worker should be injected into the bottom of the HTML page.
+   *
+   * @default true
    */
   registerServiceWorker?: boolean;
   /**
    * Determines if a meta tag that points to the web manifest should be inserted at the end of the head element.
+   *
+   * @default true
    */
   registerWebmanifest?: boolean;
   /**
    * A comma separated list of routes to pre-cache when service worker installs in the browser.
+   *
+   * @default ""
    */
   routesToPreCache?: string;
   /**
    * Selects one of the predefined service worker types.
+   *
+   * @default "cacheFirstSafe"
    */
   strategy?: 'cacheFirst' | 'cacheFirstSafe' | 'minimal' | 'networkFirst';
   [k: string]: unknown | undefined;
 }
-/**
- * This interface was referenced by `JSONSchemaASPNETCoreSAppsettingsJsonFile`'s JSON-Schema definition
- * via the `patternProperty` "^(ElmahIo|Elmahio|elmahIo|elmahio)$".
- */
 export interface ElmahIo {
   /**
    * An elmah.io API key with the Messages | Write permission.
@@ -618,25 +639,30 @@ export interface ElmahIo {
 }
 /**
  * NLog configuration
- *
- * This interface was referenced by `JSONSchemaASPNETCoreSAppsettingsJsonFile`'s JSON-Schema definition
- * via the `patternProperty` "^(nlog|Nlog|NLog)$".
  */
 export interface NLogOptions {
   /**
    * Automatically reload the NLog configuration when notified that appsettings.json file has changed.
+   *
+   * @default false
    */
   autoReload?: boolean;
   /**
    * Throws an exception when there is a config error? If not set, then throwExceptions will be used for this setting.
+   *
+   * @default false
    */
   throwConfigExceptions?: boolean | null;
   /**
    * Throws an exception when there is an error. For unit testing only and advanced troubleshooting.
+   *
+   * @default false
    */
   throwExceptions?: boolean;
   /**
    * The minimal log level for the internal logger.
+   *
+   * @default "Off"
    */
   internalLogLevel?: 'Trace' | 'Debug' | 'Info' | 'Warn' | 'Error' | 'Fatal' | 'Off';
   /**
@@ -645,26 +671,42 @@ export interface NLogOptions {
   internalLogFile?: string;
   /**
    * Write internal log to a console
+   *
+   * @default false
    */
   internalLogToConsole?: boolean;
   /**
    * Write internal log to a console with error stream
+   *
+   * @default false
    */
   internalLogToConsoleError?: boolean;
   /**
    * Log events below this threshold are not logged.
+   *
+   * @default "Off"
    */
   globalThreshold?: 'Trace' | 'Debug' | 'Info' | 'Warn' | 'Error' | 'Fatal' | 'Off';
   /**
    * Automatically call `LogFactory.Shutdown` on AppDomain.Unload or AppDomain.ProcessExit
+   *
+   * @default true
    */
   autoShutdown?: boolean;
   /**
    * Load NLog extension packages for additional targets and layouts
+   *
+   * @default []
    */
   extensions?: Extension[];
   variables?: Variables;
+  /**
+   * @default {}
+   */
   targetDefaultWrapper?: DefaultWrapper;
+  /**
+   * @default {}
+   */
   targets?: Targets;
   rules?: NLogRuleItem[] | Rules;
   [k: string]: unknown | undefined;
@@ -676,10 +718,14 @@ export interface Extension {
   assembly?: string;
   /**
    * Appends prefix to all type-names loaded from the assembly
+   *
+   * @default ""
    */
   prefix?: string;
   /**
    * Absolute filepath to the Assembly-file of the NLog extension package.
+   *
+   * @default ""
    */
   assemblyFile?: string;
   [k: string]: unknown | undefined;
@@ -688,10 +734,6 @@ export interface Extension {
  * Key-value pair of variables
  */
 export interface Variables {
-  /**
-   * This interface was referenced by `Variables`'s JSON-Schema definition
-   * via the `patternProperty` ".*".
-   */
   [k: string]: number | string | boolean | undefined;
 }
 /**
@@ -710,9 +752,6 @@ export interface Targets {
 }
 /**
  * Redirect LogEvents from matching Logger objects to specified targets
- *
- * This interface was referenced by `Rules`'s JSON-Schema definition
- * via the `patternProperty` ".*".
  */
 export interface NLogRuleItem {
   /**
@@ -723,39 +762,50 @@ export interface NLogRuleItem {
    * Rule identifier to allow rule lookup with Configuration.FindRuleByName and Configuration.RemoveRuleByName.
    */
   ruleName?: string;
-  level?: ('Trace' | 'Debug' | 'Info' | 'Warn' | 'Error' | 'Fatal') | string;
+  level?: 'Trace' | 'Debug' | 'Info' | 'Warn' | 'Error' | 'Fatal' | (string & {});
   /**
    * Comma separated list of levels that this rule matches.
    */
   levels?: string;
-  minLevel?: ('Trace' | 'Debug' | 'Info' | 'Warn' | 'Error' | 'Fatal') | string;
-  maxLevel?: ('Trace' | 'Debug' | 'Info' | 'Warn' | 'Error' | 'Fatal') | string;
-  finalMinLevel?: ('Trace' | 'Debug' | 'Info' | 'Warn' | 'Error' | 'Fatal') | string;
+  minLevel?: 'Trace' | 'Debug' | 'Info' | 'Warn' | 'Error' | 'Fatal' | (string & {});
+  maxLevel?: 'Trace' | 'Debug' | 'Info' | 'Warn' | 'Error' | 'Fatal' | (string & {});
+  finalMinLevel?: 'Trace' | 'Debug' | 'Info' | 'Warn' | 'Error' | 'Fatal' | (string & {});
   /**
    * Name or names of a target - separated by comma. Remove this property for sending events to the blackhole.
    */
   writeTo?: string;
   /**
    * Ignore further rules if this one matches.
+   *
+   * @default false
    */
   final?: boolean;
+  /**
+   *
+   *
+   * @default true
+   */
   enabled?: boolean;
-  filters?: Filter[] | Filter1;
+  filters?: Filter1[] | Filter;
   /**
    * Default action if none of the filters match.
+   *
+   * @default "Ignore"
    */
   filterDefaultAction?: 'Neutral' | 'Log' | 'Ignore' | 'LogFinal' | 'IgnoreFinal';
   [k: string]: unknown | undefined;
 }
-export interface Filter {
+export interface Filter1 {
   type: string;
   /**
    * Result action when filter matches logevent.
+   *
+   * @default "Neutral"
    */
   action?: 'Neutral' | 'Log' | 'Ignore' | 'LogFinal' | 'IgnoreFinal';
   [k: string]: unknown | undefined;
 }
-export interface Filter1 {
+export interface Filter {
   [k: string]: unknown | undefined;
 }
 export interface Rules {
@@ -763,55 +813,55 @@ export interface Rules {
 }
 /**
  * Serilog appSettings Configuration
- *
- * This interface was referenced by `JSONSchemaASPNETCoreSAppsettingsJsonFile`'s JSON-Schema definition
- * via the `patternProperty` "^(Serilog|serilog)$".
  */
 export interface SerilogAppSettings {
-  $schema?: Schema;
+  /**
+   * Pointer to the schema against which this document should be validated.
+   */
+  $schema?: string;
   Using?: ListOfAutoDiscoveryOfConfigurationAssemblies;
   LevelSwitches?: {
     [k: string]: LogLevel | undefined;
   };
   FilterSwitches?: {
     /**
-     * This interface was referenced by `undefined`'s JSON-Schema definition
+     * This interface was referenced by `SerilogAppSettings`'s JSON-Schema definition
      * via the `patternProperty` "^(?<SerilogLevelSwitcherName>\${0,1}[A-Za-z]+[A-Za-z0-9]*)$".
      */
     [k: string]: string | undefined;
   };
   MinimumLevel?: MinimumLogLevelThreshold;
   Properties?: LogEventsProperties;
-  Enrich?: LogEventsEnriches;
-  Destructure?: LogEventsDestructure;
-  Filter?: LogEventsFilters;
-  WriteTo?: ConfigurationForLogDestination;
-  AuditTo?: ConfigurationForLogDestinationForAuditing;
+  Enrich?: EnrichLogEventsEnriches;
+  Destructure?: DestructureLogEventsDestructure;
+  Filter?: FilterLogEventsFilters;
+  WriteTo?: WriteToConfigurationForLogDestination;
+  AuditTo?: AuditToConfigurationForLogDestinationForAuditing;
   [k: string]:
-    | LogEventsEnriches1
-    | LogEventsDestructure1
-    | LogEventsFilters1
-    | ConfigurationForLogDestination1
-    | ConfigurationForLogDestinationForAuditing1
-    | Schema
+    | SerilogAppSettingsLogEventsEnriches
+    | SerilogAppSettingsLogEventsDestructure
+    | SerilogAppSettingsLogEventsFilters
+    | SerilogAppSettingsConfigurationForLogDestination
+    | SerilogAppSettingsConfigurationForLogDestinationForAuditing
+    | string
     | ListOfAutoDiscoveryOfConfigurationAssemblies
     | {
         [k: string]: LogLevel | undefined;
       }
     | {
         /**
-         * This interface was referenced by `undefined`'s JSON-Schema definition
+         * This interface was referenced by `SerilogAppSettings`'s JSON-Schema definition
          * via the `patternProperty` "^(?<SerilogLevelSwitcherName>\${0,1}[A-Za-z]+[A-Za-z0-9]*)$".
          */
         [k: string]: string | undefined;
       }
     | MinimumLogLevelThreshold
     | LogEventsProperties
-    | LogEventsEnriches
-    | LogEventsDestructure
-    | LogEventsFilters
-    | ConfigurationForLogDestination
-    | ConfigurationForLogDestinationForAuditing
+    | EnrichLogEventsEnriches
+    | DestructureLogEventsDestructure
+    | FilterLogEventsFilters
+    | WriteToConfigurationForLogDestination
+    | AuditToConfigurationForLogDestinationForAuditing
     | undefined;
 }
 /**
@@ -838,7 +888,7 @@ export interface ComplexMethodCallReference {
   Name: MethodName;
   Args?: {
     /**
-     * This interface was referenced by `undefined`'s JSON-Schema definition
+     * This interface was referenced by `ComplexMethodCallReference`'s JSON-Schema definition
      * via the `patternProperty` "^(?<CSharpMethodArgumentName>[a-zA-Z_]\w*)$".
      */
     [k: string]: unknown | undefined;

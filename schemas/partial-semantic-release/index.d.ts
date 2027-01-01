@@ -8,21 +8,29 @@ export interface PythonSemanticRelease {
   /**
    * Create or update `major` and `major.minor` tags (and `major.minor.patch` when the version has build metadata) when creating a new version. Disabled for prerelease versions.
    * https://python-semantic-release.readthedocs.io/en/latest/configuration/configuration.html#config-add-partial-tags
+   *
+   * @default false
    */
   add_partial_tags?: boolean;
   /**
    * Whether versions may follow the `0.x.x` pattern. If false, the first possible version is `1.0.0` and `major_on_zero` is ignored.
    * https://python-semantic-release.readthedocs.io/en/latest/configuration/configuration.html#config-allow-zero-version
+   *
+   * @default false
    */
   allow_zero_version?: boolean;
   /**
    * Paths to additional assets to commit to the remote repository, in addition to any files modified by writing the new version.
    * https://python-semantic-release.readthedocs.io/en/latest/configuration/configuration.html#config-assets
+   *
+   * @default []
    */
   assets?: string[];
   /**
    * Groups of branches to release from, keyed by an arbitrary group name.
    * https://python-semantic-release.readthedocs.io/en/latest/configuration/configuration.html#config-branches
+   *
+   * @default {"main":{"match":"(main|master)","prerelease_token":"rc","prerelease":false}}
    */
   branches?: {
     [k: string]: BranchGroup | undefined;
@@ -55,11 +63,15 @@ export interface PythonSemanticRelease {
       /**
        * Name of the changelog file to create. Its extension selects the output format unless `output_format` is set.
        * https://python-semantic-release.readthedocs.io/en/latest/configuration/configuration.html#config-changelog-default-templates-changelog-file
+       *
+       * @default "CHANGELOG.md"
        */
       changelog_file?: string;
       /**
        * Replace the release notes of the first release with a generic message instead of the commit details.
        * https://python-semantic-release.readthedocs.io/en/latest/configuration/configuration.html#config-changelog-default-templates-mask-initial-release
+       *
+       * @default true
        */
       mask_initial_release?: boolean;
       /**
@@ -76,30 +88,44 @@ export interface PythonSemanticRelease {
       /**
        * Boolean, or a callable to import in `module:attr` form, passed to `jinja2.Environment` as `autoescape`.
        * https://python-semantic-release.readthedocs.io/en/latest/configuration/configuration.html#config-changelog-environment-autoescape
+       *
+       * @default false
        */
       autoescape?: boolean | string;
       /**
        * Passed to `jinja2.Environment`.
+       *
+       * @default "{%"
        */
       block_start_string?: string;
       /**
        * Passed to `jinja2.Environment`.
+       *
+       * @default "%}"
        */
       block_end_string?: string;
       /**
        * Passed to `jinja2.Environment`.
+       *
+       * @default "{#"
        */
       comment_start_string?: string;
       /**
        * Passed to `jinja2.Environment`.
+       *
+       * @default "#}"
        */
       comment_end_string?: string;
       /**
        * Passed to `jinja2.Environment`.
+       *
+       * @default []
        */
       extensions?: string[];
       /**
        * Passed to `jinja2.Environment`.
+       *
+       * @default false
        */
       keep_trailing_newline?: boolean;
       /**
@@ -112,28 +138,40 @@ export interface PythonSemanticRelease {
       line_statement_prefix?: string;
       /**
        * Passed to `jinja2.Environment`.
+       *
+       * @default false
        */
       lstrip_blocks?: boolean;
       /**
        * Passed to `jinja2.Environment`.
+       *
+       * @default "\n"
        */
       newline_sequence?: '\n' | '\r' | '\r\n';
       /**
        * Passed to `jinja2.Environment`.
+       *
+       * @default false
        */
       trim_blocks?: boolean;
       /**
        * Passed to `jinja2.Environment`.
+       *
+       * @default "{{"
        */
       variable_start_string?: string;
       /**
        * Passed to `jinja2.Environment`.
+       *
+       * @default "}}"
        */
       variable_end_string?: string;
     };
     /**
      * Regular expressions for commits to exclude from the changelog.
      * https://python-semantic-release.readthedocs.io/en/latest/configuration/configuration.html#config-changelog-exclude-commit-patterns
+     *
+     * @default []
      */
     exclude_commit_patterns?: string[];
     /**
@@ -144,11 +182,15 @@ export interface PythonSemanticRelease {
     /**
      * `init` writes the changelog file from scratch; `update` inserts the new version at `insertion_flag`.
      * https://python-semantic-release.readthedocs.io/en/latest/configuration/configuration.html#config-changelog-mode
+     *
+     * @default "update"
      */
     mode?: 'init' | 'update';
     /**
      * Directory of custom templates. When it exists and is not empty, its files are rendered instead of the default changelog and release notes templates.
      * https://python-semantic-release.readthedocs.io/en/latest/configuration/configuration.html#config-changelog-template-dir
+     *
+     * @default "templates"
      */
     template_dir?: string;
   };
@@ -158,7 +200,10 @@ export interface PythonSemanticRelease {
    */
   commit_author?:
     | string
-    | EnvironmentVariable
+    | (EnvironmentVariable & {
+        email?: never;
+        name?: never;
+      })
     | {
         /**
          * Author name
@@ -168,15 +213,22 @@ export interface PythonSemanticRelease {
          * Author email
          */
         email: string;
+        default?: never;
+        default_env?: never;
+        env?: never;
       };
   /**
    * Message of release commits. `{version}` is replaced with the version being released.
    * https://python-semantic-release.readthedocs.io/en/latest/configuration/configuration.html#config-commit-message
+   *
+   * @default "{version}\n\nAutomatically generated by python-semantic-release"
    */
   commit_message?: string;
   /**
    * Commit parser to use: a built-in parser name, or a custom parser in `path/to/module_file.py:Class` or `module:Class` form.
    * https://python-semantic-release.readthedocs.io/en/latest/configuration/configuration.html#config-commit-parser
+   *
+   * @default "conventional"
    */
   commit_parser?: string;
   /**
@@ -189,16 +241,22 @@ export interface PythonSemanticRelease {
   /**
    * Mask secrets in log output with their names instead of a generic placeholder.
    * https://python-semantic-release.readthedocs.io/en/latest/configuration/configuration.html#config-logging-use-named-masks
+   *
+   * @default false
    */
   logging_use_named_masks?: boolean;
   /**
    * If false, a breaking change on a `0.x.x` version bumps the minor version instead of releasing `1.0.0`. Ignored when `allow_zero_version` is false.
    * https://python-semantic-release.readthedocs.io/en/latest/configuration/configuration.html#config-major-on-zero
+   *
+   * @default true
    */
   major_on_zero?: boolean;
   /**
    * Bypass Git hooks when making the version commit.
    * https://python-semantic-release.readthedocs.io/en/latest/configuration/configuration.html#config-no-git-verify
+   *
+   * @default false
    */
   no_git_verify?: boolean;
   /**
@@ -209,11 +267,15 @@ export interface PythonSemanticRelease {
     /**
      * Glob patterns of the distribution files to upload.
      * https://python-semantic-release.readthedocs.io/en/latest/configuration/configuration.html#config-publish-dist-glob-patterns
+     *
+     * @default ["dist/*"]
      */
     dist_glob_patterns?: string[];
     /**
      * Upload the distribution files to the release on the remote VCS.
      * https://python-semantic-release.readthedocs.io/en/latest/configuration/configuration.html#config-publish-upload-to-vcs-release
+     *
+     * @default true
      */
     upload_to_vcs_release?: boolean;
   };
@@ -235,16 +297,22 @@ export interface PythonSemanticRelease {
     /**
      * Ignore the token when pushing changes to the remote, for example when SSH keys are set up.
      * https://python-semantic-release.readthedocs.io/en/latest/configuration/configuration.html#config-remote-ignore-token-for-push
+     *
+     * @default false
      */
     ignore_token_for_push?: boolean;
     /**
      * Allow `http://` URLs for `url`, `domain` and `api_domain`.
      * https://python-semantic-release.readthedocs.io/en/latest/configuration/configuration.html#config-remote-insecure
+     *
+     * @default false
      */
     insecure?: boolean;
     /**
      * Name of the Git remote to push to.
      * https://python-semantic-release.readthedocs.io/en/latest/configuration/configuration.html#config-remote-name
+     *
+     * @default "origin"
      */
     name?: string;
     /**
@@ -255,6 +323,8 @@ export interface PythonSemanticRelease {
     /**
      * Hosting service of the remote repository.
      * https://python-semantic-release.readthedocs.io/en/latest/configuration/configuration.html#config-remote-type
+     *
+     * @default "github"
      */
     type?: 'bitbucket' | 'gitea' | 'github' | 'gitlab';
     /**
@@ -266,16 +336,22 @@ export interface PythonSemanticRelease {
   /**
    * Path to the Git repository.
    * https://python-semantic-release.readthedocs.io/en/latest/configuration/configuration.html#config-repo-dir
+   *
+   * @default "."
    */
   repo_dir?: string;
   /**
    * Add a `Signed-off-by` trailer to release commits.
    * https://python-semantic-release.readthedocs.io/en/latest/configuration/configuration.html#config-signoff-commit
+   *
+   * @default false
    */
   signoff_commit?: boolean;
   /**
    * Template for Git tag names, also used to parse existing tags into versions. Must include `{version}`.
    * https://python-semantic-release.readthedocs.io/en/latest/configuration/configuration.html#config-tag-format
+   *
+   * @default "v{version}"
    */
   tag_format?: string;
   /**
@@ -296,14 +372,20 @@ export interface PythonSemanticRelease {
 export interface BranchGroup {
   /**
    * Regular expression matching the branch names of this group. `*` matches every branch.
+   *
+   * @default "(main|master)"
    */
   match?: string;
   /**
    * Token used in prerelease versions made from these branches
+   *
+   * @default "rc"
    */
   prerelease_token?: string;
   /**
    * Whether releases from these branches are prereleases
+   *
+   * @default false
    */
   prerelease?: boolean;
 }

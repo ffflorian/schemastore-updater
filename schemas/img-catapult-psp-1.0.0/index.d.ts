@@ -32,10 +32,22 @@ export interface JSONSchemaForCatapultPSPContentsYamlFiles {
      * License text
      */
     license: string;
+    /**
+     * Documentation file(s) - can be HTML or PDF
+     */
     documentationFile: SupportPackFile;
-    coreDescriptionFile: SupportPackFile1;
-    peripheralRegisterDescriptionFile?: SupportPackFile2;
-    openOCDConfigurationFile?: SupportPackFile3;
+    /**
+     * File containing description of core using IMG proprietary YAML format
+     */
+    coreDescriptionFile: SupportPackFile;
+    /**
+     * File containing peripheral register information using CMSIS SVD XML format (see https://www.keil.com/pack/doc/CMSIS/SVD/html/svd_Format_pg.html)
+     */
+    peripheralRegisterDescriptionFile?: SupportPackFile;
+    /**
+     * File containing OpenOCD configuration (see https://openocd.org/doc-release/html/Config-File-Guidelines.html#Config-File-Guidelines)
+     */
+    openOCDConfigurationFile?: SupportPackFile;
     /**
      * Launch configuration for platform
      */
@@ -52,14 +64,26 @@ export interface JSONSchemaForCatapultPSPContentsYamlFiles {
      * True only for FPGA platforms
      */
     isPlatformFPGA?: boolean;
-    fpgaBitFile?: SupportPackFile4;
-    fpgaProgConfigFile?: SupportPackFile5;
+    /**
+     * Bitfile for programming FPGA
+     */
+    fpgaBitFile?: SupportPackFile;
+    /**
+     * OpenOCD config file for programming FPGA
+     */
+    fpgaProgConfigFile?: SupportPackFile;
     /**
      * String with processor trace encoder settings required by the decoder
      */
     traceSettingsString?: string;
+    /**
+     * Directory containing library files for use with the platform
+     */
     libsDirectory?: SupportPackDirectory;
-    headersDirectory?: SupportPackDirectory1;
+    /**
+     * Directory containing header files for use with the platform
+     */
+    headersDirectory?: SupportPackDirectory;
     /**
      * Hostname or IP address for debug connection to remote machines
      */
@@ -71,7 +95,7 @@ export interface JSONSchemaForCatapultPSPContentsYamlFiles {
   };
 }
 /**
- * Documentation file(s) - can be HTML or PDF
+ * File within support pack
  */
 export interface SupportPackFile {
   /**
@@ -84,83 +108,9 @@ export interface SupportPackFile {
   path: string;
 }
 /**
- * File containing description of core using IMG proprietary YAML format
- */
-export interface SupportPackFile1 {
-  /**
-   * builtin="true" means that a file path is relative to the platform directory within the SDK installation.builtin="false" means the file path is relative to the top level of the unzipped package
-   */
-  builtin: boolean;
-  /**
-   * file path within zip file
-   */
-  path: string;
-}
-/**
- * File containing peripheral register information using CMSIS SVD XML format (see https://www.keil.com/pack/doc/CMSIS/SVD/html/svd_Format_pg.html)
- */
-export interface SupportPackFile2 {
-  /**
-   * builtin="true" means that a file path is relative to the platform directory within the SDK installation.builtin="false" means the file path is relative to the top level of the unzipped package
-   */
-  builtin: boolean;
-  /**
-   * file path within zip file
-   */
-  path: string;
-}
-/**
- * File containing OpenOCD configuration (see https://openocd.org/doc-release/html/Config-File-Guidelines.html#Config-File-Guidelines)
- */
-export interface SupportPackFile3 {
-  /**
-   * builtin="true" means that a file path is relative to the platform directory within the SDK installation.builtin="false" means the file path is relative to the top level of the unzipped package
-   */
-  builtin: boolean;
-  /**
-   * file path within zip file
-   */
-  path: string;
-}
-/**
- * Bitfile for programming FPGA
- */
-export interface SupportPackFile4 {
-  /**
-   * builtin="true" means that a file path is relative to the platform directory within the SDK installation.builtin="false" means the file path is relative to the top level of the unzipped package
-   */
-  builtin: boolean;
-  /**
-   * file path within zip file
-   */
-  path: string;
-}
-/**
- * OpenOCD config file for programming FPGA
- */
-export interface SupportPackFile5 {
-  /**
-   * builtin="true" means that a file path is relative to the platform directory within the SDK installation.builtin="false" means the file path is relative to the top level of the unzipped package
-   */
-  builtin: boolean;
-  /**
-   * file path within zip file
-   */
-  path: string;
-}
-/**
- * Directory containing library files for use with the platform
+ * Directory within support pack
  */
 export interface SupportPackDirectory {
-  /**
-   * directory path within zip file
-   */
-  path: string;
-}
-/**
- * Directory containing header files for use with the platform
- */
-export interface SupportPackDirectory1 {
   /**
    * directory path within zip file
    */

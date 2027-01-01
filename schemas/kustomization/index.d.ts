@@ -7,6 +7,7 @@ export type ReplacementsInline =
        * The N fields to write the value to
        */
       targets: ReplacementsTarget[];
+      sourceValue?: never;
     }
   | {
       /**
@@ -17,6 +18,7 @@ export type ReplacementsInline =
        * The N fields to write the value to
        */
       targets: ReplacementsTarget[];
+      source?: never;
     };
 export type PatchJson6902 =
   | {
@@ -24,14 +26,28 @@ export type PatchJson6902 =
        * relative file path for a json patch file inside a kustomization
        */
       path: string;
+      /**
+       * Refers to a Kubernetes object that the json patch will be applied to. It must refer to a Kubernetes resource under the purview of this kustomization
+       */
       target: PatchTarget;
+      from?: never;
+      op?: never;
+      patch?: never;
+      value?: never;
     }
   | {
       /**
        * inline json patch
        */
       patch: string;
+      /**
+       * Refers to a Kubernetes object that the json patch will be applied to. It must refer to a Kubernetes resource under the purview of this kustomization
+       */
       target: PatchTarget;
+      from?: never;
+      op?: never;
+      path?: never;
+      value?: never;
     }
   | {
       /**
@@ -47,9 +63,11 @@ export type PatchJson6902 =
        */
       path: string;
       value?: string | string[];
+      patch?: never;
+      target?: never;
     };
 
-export interface HttpsJsonSchemastoreOrgKustomizationJson {
+export interface Kustomization {
   apiVersion?: string;
   /**
    * DEPRECATED. Bases are relative paths or git repository URLs specifying a directory containing a kustomization.yaml file.
@@ -59,10 +77,6 @@ export interface HttpsJsonSchemastoreOrgKustomizationJson {
    * CommonAnnotations to add to all objects
    */
   commonAnnotations?: {
-    /**
-     * This interface was referenced by `undefined`'s JSON-Schema definition
-     * via the `patternProperty` ".*".
-     */
     [k: string]: string | undefined;
   };
   /**
@@ -73,10 +87,6 @@ export interface HttpsJsonSchemastoreOrgKustomizationJson {
    *  CommonLabels to add to all objects and selectors
    */
   commonLabels?: {
-    /**
-     * This interface was referenced by `undefined`'s JSON-Schema definition
-     * via the `patternProperty` ".*".
-     */
     [k: string]: string | undefined;
   };
   /**
@@ -123,6 +133,9 @@ export interface HttpsJsonSchemastoreOrgKustomizationJson {
    */
   labels?: Labels[];
   kind?: string;
+  /**
+   * Contains metadata about a Resource
+   */
   metadata?: Metadata;
   /**
    * NamePrefix will prefix the names of all resources mentioned in the kustomization file including generated configmaps and secrets
@@ -139,21 +152,31 @@ export interface HttpsJsonSchemastoreOrgKustomizationJson {
   /**
    * Substitute field(s) in N target(s) with a field from a source
    */
-  replacements?: (ReplacementsPath | ReplacementsInline)[];
+  replacements?: (
+    | (ReplacementsPath & {
+        source?: never;
+        sourceValue?: never;
+        targets?: never;
+      })
+    | ReplacementsInline
+  )[];
   /**
    * OpenAPI contains information about what kubernetes schema to use
    */
   openapi?: {
-    /**
-     * This interface was referenced by `undefined`'s JSON-Schema definition
-     * via the `patternProperty` ".*".
-     */
     [k: string]: string | undefined;
   };
   /**
    * Apply a patch to multiple resources
    */
-  patches?: (PatchesPatchPath | PatchesInlinePatch)[];
+  patches?: (
+    | (PatchesPatchPath & {
+        patch?: never;
+      })
+    | (PatchesInlinePatch & {
+        path?: never;
+      })
+  )[];
   /**
    * JSONPatches is a list of JSONPatch for applying JSON patch. See http://jsonpatch.com
    */
@@ -191,6 +214,7 @@ export interface HttpsJsonSchemastoreOrgKustomizationJson {
       }
     | {
         order?: 'fifo';
+        legacySortOptions?: never;
       };
   /**
    * Transformers is a list of files containing transformers
@@ -250,10 +274,6 @@ export interface GeneratorOptions {
    * Annotations to add to all generated resources
    */
   annotations?: {
-    /**
-     * This interface was referenced by `undefined`'s JSON-Schema definition
-     * via the `patternProperty` ".*".
-     */
     [k: string]: string | undefined;
   };
   /**
@@ -268,10 +288,6 @@ export interface GeneratorOptions {
    * Labels to add to all generated resources
    */
   labels?: {
-    /**
-     * This interface was referenced by `undefined`'s JSON-Schema definition
-     * via the `patternProperty` ".*".
-     */
     [k: string]: string | undefined;
   };
 }
@@ -320,10 +336,6 @@ export interface Labels {
    * Pairs contains the key-value pairs for labels to add
    */
   pairs?: {
-    /**
-     * This interface was referenced by `undefined`'s JSON-Schema definition
-     * via the `patternProperty` ".*".
-     */
     [k: string]: string | undefined;
   };
   /**
@@ -347,24 +359,13 @@ export interface FieldSpec {
   version?: string;
   [k: string]: unknown | undefined;
 }
-/**
- * Contains metadata about a Resource
- */
 export interface Metadata {
   name?: string;
   namespace?: string;
   labels?: {
-    /**
-     * This interface was referenced by `undefined`'s JSON-Schema definition
-     * via the `patternProperty` ".*".
-     */
     [k: string]: string | undefined;
   };
   annotations?: {
-    /**
-     * This interface was referenced by `undefined`'s JSON-Schema definition
-     * via the `patternProperty` ".*".
-     */
     [k: string]: string | undefined;
   };
 }
@@ -408,6 +409,9 @@ export interface ReplacementsSource {
   [k: string]: unknown | undefined;
 }
 export interface ReplacementsTarget {
+  /**
+   * Include objects that match this
+   */
   select: Selector;
   /**
    * Exclude objects that match this
@@ -428,7 +432,8 @@ export interface ReplacementsTarget {
   [k: string]: unknown | undefined;
 }
 /**
- * Include objects that match this
+ * Selector specifies a set of resources.
+ * Any resource that matches intersection of all conditions is included in this set.
  */
 export interface Selector {
   /**
@@ -465,6 +470,9 @@ export interface Selector {
 export interface PatchesPatchPath {
   options?: PatchesOptions;
   path: string;
+  /**
+   * Refers to a Kubernetes object that the patch will be applied to. It must refer to a Kubernetes resource under the purview of this kustomization
+   */
   target?: Selector;
 }
 export interface PatchesOptions {
@@ -474,11 +482,11 @@ export interface PatchesOptions {
 export interface PatchesInlinePatch {
   options?: PatchesOptions;
   patch: string;
+  /**
+   * Refers to a Kubernetes object that the patch will be applied to. It must refer to a Kubernetes resource under the purview of this kustomization
+   */
   target?: Selector;
 }
-/**
- * Refers to a Kubernetes object that the json patch will be applied to. It must refer to a Kubernetes resource under the purview of this kustomization
- */
 export interface PatchTarget {
   group?: string;
   kind: string;
@@ -518,22 +526,25 @@ export interface SecretArgs {
  * Represents a variable whose value will be sourced from a field in a Kubernetes object.
  */
 export interface Var {
+  /**
+   * Refers to the field of the object referred to by objref whose value will be extracted for use in replacing $(FOO)
+   */
   fieldref?: FieldSelector;
   /**
    * Value of identifier name e.g. FOO used in container args, annotations, Appears in pod template as $(FOO)
    */
   name: string;
+  /**
+   * Refers to a Kubernetes resource under the purview of this kustomization
+   */
   objref: Target;
 }
 /**
- * Refers to the field of the object referred to by objref whose value will be extracted for use in replacing $(FOO)
+ * Contains the fieldPath to an object field
  */
 export interface FieldSelector {
   fieldPath?: string;
 }
-/**
- * Refers to a Kubernetes resource under the purview of this kustomization
- */
 export interface Target {
   apiVersion?: string;
   group?: string;

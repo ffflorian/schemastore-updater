@@ -1,116 +1,183 @@
 /* eslint-disable */
 
 /**
- * Unique string identification of the probe
- */
-export type Id = string;
-/**
- * A human-readible probe name
- */
-export type Name = string;
-/**
- * Description of the probe
- */
-export type Description = string;
-/**
  * The number of seconds to repeat the probe
  */
 export type Interval = number;
-/**
- * Postgres uri connection configuration
- */
-export type URIConnection = string;
-/**
- * Postgres port to connect to
- */
-export type Port = number;
-/**
- * Name of the database
- */
-export type Database = string;
-/**
- * Username with access to the database
- */
-export type Username = string;
-/**
- * User's database password
- */
-export type Password = string;
 /**
  * Monitor postgres readiness
  */
 export type Postgres = (
   | {
-      uri: URIConnection;
+      /**
+       * URI connection
+       *
+       * Postgres uri connection configuration
+       */
+      uri: string;
+      database?: never;
+      host?: never;
+      password?: never;
+      port?: never;
+      username?: never;
     }
   | {
       /**
        * Postgres host address to connect to
+       *
+       * @default "172.15.0.1"
        */
       host: string;
-      port: Port;
-      database: Database;
-      username?: Username;
-      password?: Password;
+      /**
+       * Postgres port to connect to
+       *
+       * @default 5432
+       */
+      port: number;
+      /**
+       * Name of the database
+       *
+       * @default ""
+       */
+      database: string;
+      /**
+       * Username with access to the database
+       *
+       * @default ""
+       */
+      username?: string;
+      /**
+       * User's database password
+       *
+       * @default ""
+       */
+      password?: string;
       [k: string]: unknown | undefined;
     }
 )[];
-/**
- * The hostname or IP address of the redis server
- */
-export type RedisHost = string;
-/**
- * Port number used for the redis
- */
-export type PortNumber = number;
 /**
  * Monitor redis health
  */
 export type Redis = (
   | {
-      uri: URIConnection;
+      /**
+       * URI connection
+       *
+       * redis uri connection configuration
+       */
+      uri: string;
       [k: string]: unknown | undefined;
     }
   | {
-      host: RedisHost;
-      port: PortNumber;
-      password?: Password;
-      username?: Username;
+      /**
+       * Redis host
+       *
+       * The hostname or IP address of the redis server
+       *
+       * @default "172.15.0.1"
+       */
+      host: string;
+      /**
+       * Port number
+       *
+       * Port number used for the redis
+       *
+       * @default 6379
+       */
+      port: number;
+      /**
+       * Password used for the redis AUTH, if set.
+       *
+       * @default ""
+       */
+      password?: string;
+      /**
+       * Username used for the redis AUTH, if set.
+       *
+       * @default ""
+       */
+      username?: string;
       [k: string]: unknown | undefined;
     }
 )[];
 /**
- * The hostname or IP address of the MongoDB server
- */
-export type MongoDBURI = string;
-/**
- * The hostname or IP address of the MongoDB server
- */
-export type MongoDBHost = string;
-/**
  * Monitor MongoDB health
  */
 export type MongoDB = {
-  uri?: MongoDBURI;
-  host?: MongoDBHost;
-  port?: PortNumber;
-  password?: Password;
-  username?: Username;
+  /**
+   * MongoDB URI
+   *
+   * The hostname or IP address of the MongoDB server
+   *
+   * @default "mongodb://127.0.0.1:27017"
+   */
+  uri?: string;
+  /**
+   * MongoDB host
+   *
+   * The hostname or IP address of the MongoDB server
+   *
+   * @default "0.0.0.0.0"
+   */
+  host?: string;
+  /**
+   * Port number
+   *
+   * Port number used for the MongoDB
+   *
+   * @default 27017
+   */
+  port?: number;
+  /**
+   * Password used for the MongoDB AUTH, if set.
+   *
+   * @default ""
+   */
+  password?: string;
+  /**
+   * Username used for the MongoDB AUTH, if set.
+   *
+   * @default ""
+   */
+  username?: string;
   [k: string]: unknown | undefined;
 }[];
-/**
- * The hostname or IP address of the database server
- */
-export type DatabaseHost = string;
 /**
  * Monitor MariaDB/Mysql health
  */
 export type MariaDBMysql = {
-  host: DatabaseHost;
-  port: PortNumber;
-  username: Username;
-  password: Password;
-  database: Database;
+  /**
+   * Database host
+   *
+   * The hostname or IP address of the database server
+   *
+   * @default "0.0.0.0"
+   */
+  host: string;
+  /**
+   * Port number
+   *
+   * Port number used by your database server
+   *
+   * @default 3306
+   */
+  port: number;
+  /**
+   * User with access to the database
+   *
+   * @default ""
+   */
+  username: string;
+  /**
+   * User password for authentication
+   *
+   * @default ""
+   */
+  password: string;
+  /**
+   * @default "Name of the database"
+   */
+  database: string;
 }[];
 /**
  * The http method
@@ -118,76 +185,103 @@ export type MariaDBMysql = {
 export type HTTPMethod =
   'CONNECT' | 'DELETE' | 'GET' | 'HEAD' | 'LINK' | 'OPTIONS' | 'PATCH' | 'POST' | 'PURGE' | 'PUT' | 'TRACE' | 'UNLINK';
 /**
- * The remote URL address to probe
- */
-export type Url = string;
-/**
- * Set the timeout for the request in milliseconds, default is 10 seconds
- */
-export type Timeout = number;
-/**
- * Should response body be saved in the database
- */
-export type SaveBody = boolean;
-/**
- * An expression that will trigger an alert when its is logically true. See the assertions here: https://monika.hyperjump.tech/guides/alerts#alert-query
- */
-export type Assertion = string;
-/**
- * Message that will be sent to the notification channel
- */
-export type Message = string;
-/**
- * Note: Query is deprecated, please use assertion
- */
-export type Query = string;
-/**
  * The condition which will trigger an alert and the subsequent notification
  */
 export type Alerts = (
   | {
-      id?: Id;
-      assertion: Assertion;
-      message: Message;
+      /**
+       * Unique string identification of the alert
+       *
+       * @default "alert-1"
+       */
+      id?: string;
+      /**
+       * An expression that will trigger an alert when its is logically true. See the assertions here: https://monika.hyperjump.tech/guides/alerts#alert-query
+       *
+       * @default "response.status != 200"
+       */
+      assertion: string;
+      /**
+       * Message that will be sent to the notification channel
+       *
+       * @default "Http Response status code is not 200!"
+       */
+      message: string;
+      query?: never;
     }
   | {
-      id?: Id;
-      query: Query;
-      message: Message;
+      /**
+       * Unique string identification of the alert
+       *
+       * @default "alert-1"
+       */
+      id?: string;
+      /**
+       * Note: Query is deprecated, please use assertion
+       *
+       * @default "response.status != 200"
+       */
+      query: string;
+      /**
+       * Message that will be sent to the notification channel
+       *
+       * @default "Http Response status code is not 200!"
+       */
+      message: string;
+      assertion?: never;
     }
 )[];
 /**
- * If defined and to true, the request will ignore SSL certificate validity
+ * The data bytes transmitted in an HTTP transaction message immediately following the headers if there are any
  */
-export type AllowUnauthorized = boolean;
-/**
- * The request follows redirects as many times as specified here
- */
-export type FollowRedirects = number;
+export type Body = unknown;
 /**
  * The http or ping request to probe for
  */
 export type Requests = {
-  id?: Id;
-  method?: HTTPMethod;
-  url: Url;
-  timeout?: Timeout;
-  saveBody?: SaveBody;
-  alerts?: Alerts;
-  allowUnauthorized?: AllowUnauthorized;
-  body?: Body;
-  followRedirects?: FollowRedirects;
-  headers?: Headers;
   /**
-   * This interface was referenced by `undefined`'s JSON-Schema definition
-   * via the `patternProperty` "ping".
+   * Unique string identification of the request
+   *
+   * @default "1"
    */
-  [k: string]: boolean | Id | HTTPMethod | Timeout | Alerts | Body | Headers | undefined;
+  id?: string;
+  /**
+   * @default "GET"
+   */
+  method?: HTTPMethod;
+  /**
+   * The remote URL address to probe
+   *
+   * @default "https://api.github.com/zen"
+   */
+  url: string;
+  /**
+   * Set the timeout for the request in milliseconds, default is 10 seconds
+   *
+   * @default 10000
+   */
+  timeout?: number;
+  /**
+   * Should response body be saved in the database
+   *
+   * @default false
+   */
+  saveBody?: boolean;
+  alerts?: Alerts;
+  /**
+   * If defined and to true, the request will ignore SSL certificate validity
+   */
+  allowUnauthorized?: boolean;
+  body?: Body;
+  /**
+   * The request follows redirects as many times as specified here
+   *
+   * @default 21
+   */
+  followRedirects?: number;
+  headers?: Headers;
+  [k: `${string}ping${string}`]: boolean | undefined;
 }[];
-/**
- * Data payload for the request
- */
-export type Data = string;
 /**
  * Number of times an alert should return true before Monika sends incident notifications
  */
@@ -197,22 +291,41 @@ export type IncidentThreshold = number;
  */
 export type RecoveryThreshold = number;
 /**
- * The uri address to probe
- */
-export type Uri = string;
-/**
  * The ICMP ping probe
  */
 export type Ping = {
-  uri: Uri;
+  /**
+   * The uri address to probe
+   *
+   * @default "https://api.github.com/zen"
+   */
+  uri: string;
 }[];
 /**
  * Probe is a description of the target, methods, timing and payloads to begin monitoring/probing a target.
  */
 export type Probes = {
-  id: Id;
-  name?: Name;
-  description?: Description;
+  /**
+   * Unique string identification of the probe
+   *
+   * @default "probe-01"
+   */
+  id: string;
+  /**
+   * A human-readible probe name
+   *
+   * @default "zen-check-01"
+   */
+  name?: string;
+  /**
+   * Description of the probe
+   *
+   * @default "Ensure connectivity to github is successful"
+   */
+  description?: string;
+  /**
+   * @default 10
+   */
   interval?: Interval;
   postgres?: Postgres;
   redis?: Redis;
@@ -221,11 +334,18 @@ export type Probes = {
   mysql?: MariaDBMysql;
   requests?: Requests;
   socket?: Socket;
+  /**
+   * @default 5
+   */
   incidentThreshold?: IncidentThreshold;
+  /**
+   * @default 5
+   */
   recoveryThreshold?: RecoveryThreshold;
   alerts?: Alerts;
   ping?: Ping;
 }[];
+export type UrlFormat = string;
 /**
  * Alerts of incidents and recoveries will be sent via these notification channels
  */
@@ -253,19 +373,11 @@ export type Notifications = (
   | Pushbullet
   | Instatus
 )[];
-/**
- * Sends status notification periodically according to a cron schedule. Set to false to disable.
- */
-export type StatusNotification = string;
-/**
- * Monika configuration version
- */
-export type MonikaConfigurationVersion = string;
 
 /**
  * Monika monitoring configuration schema
  */
-export interface HttpsGithubComHyperjumptechMonikaMainMonikaConfigSchemaJson {
+export interface MonikaConfigSchema {
   probes?: Probes;
   notifications?: Notifications;
   /**
@@ -274,26 +386,36 @@ export interface HttpsGithubComHyperjumptechMonikaMainMonikaConfigSchemaJson {
   db_limit?: {
     /**
      * Maximum Monika database size
+     *
+     * @default 1000000000
      */
     max_db_size: number;
     /**
      * Delete strategy when limit reached
+     *
+     * @default 1
      */
     deleted_data: number;
     /**
      * Schedule to trim the db in crontab
+     *
+     * @default "*\/1 * * * *"
      */
     cron_schedule: string;
   };
-  'status-notification'?: StatusNotification;
+  /**
+   * Sends status notification periodically according to a cron schedule. Set to false to disable.
+   *
+   * @default "0 6 * * *"
+   */
+  'status-notification'?: string;
   certificate?: Certificate;
-  version?: MonikaConfigurationVersion;
-}
-/**
- * The data bytes transmitted in an HTTP transaction message immediately following the headers if there are any
- */
-export interface Body {
-  [k: string]: unknown | undefined;
+  /**
+   * Monika configuration version
+   *
+   * @default "1"
+   */
+  version?: string;
 }
 /**
  * A list of strings sent and received by both the client program and server on every HTTP request and response
@@ -357,12 +479,20 @@ export interface Socket {
    * Address to your host
    */
   host: string;
-  port: Port;
-  data: Data;
+  /**
+   * Host port to connect to
+   */
+  port: number;
+  /**
+   * Data payload for the request
+   */
+  data: string;
 }
 export interface Desktop {
   /**
    * Unique notification id
+   *
+   * @default "desktop-01"
    */
   id: string;
   type: 'desktop';
@@ -370,6 +500,8 @@ export interface Desktop {
 export interface Discord {
   /**
    * Unique notification id
+   *
+   * @default "discord-01"
    */
   id: string;
   type: 'discord';
@@ -380,12 +512,14 @@ export interface Discord {
     /**
      * The URL of the Discord Webhook that will receive notification
      */
-    url: string;
+    url: UrlFormat;
   };
 }
 export interface Workplace {
   /**
    * Unique notification id
+   *
+   * @default "workplace-01"
    */
   id: string;
   type: 'workplace';
@@ -406,6 +540,8 @@ export interface Workplace {
 export interface GoogleChat {
   /**
    * Unique notification id
+   *
+   * @default "google-chat-01"
    */
   id: string;
   type: 'google-chat';
@@ -416,12 +552,14 @@ export interface GoogleChat {
     /**
      * The webhook URL for your google chat
      */
-    url: string;
+    url: UrlFormat;
   };
 }
 export interface Lark {
   /**
    * Unique notification id
+   *
+   * @default "lark-01"
    */
   id: string;
   type: 'lark';
@@ -432,7 +570,7 @@ export interface Lark {
     /**
      * The webhook URL for your lark suite
      */
-    url: string;
+    url: UrlFormat;
   };
 }
 export interface Mailgun {
@@ -459,6 +597,8 @@ export interface Mailgun {
 export interface MicrosoftTeams {
   /**
    * Unique notification id
+   *
+   * @default "teams-01"
    */
   id: string;
   type: 'teams';
@@ -469,12 +609,14 @@ export interface MicrosoftTeams {
     /**
      * Your teams webhook URL
      */
-    url: string;
+    url: UrlFormat;
   };
 }
 export interface MonikaNotification {
   /**
    * Unique notification id
+   *
+   * @default "monika-01"
    */
   id: string;
   type: 'monika-notif';
@@ -485,12 +627,14 @@ export interface MonikaNotification {
     /**
      * Your Monika notification URL
      */
-    url: string;
+    url: UrlFormat;
   };
 }
 export interface Pagerduty {
   /**
    * Unique pagerduty notif id
+   *
+   * @default "pagerduty-01"
    */
   id: string;
   type: 'pagerduty';
@@ -513,6 +657,8 @@ export interface Pagerduty {
 export interface Sendgrid {
   /**
    * Unique sendgrid notification id
+   *
+   * @default "sendgrid-01"
    */
   id: string;
   type: 'sendgrid';
@@ -537,6 +683,8 @@ export interface Sendgrid {
 export interface Slack {
   /**
    * Unique slack notification id
+   *
+   * @default "slack-01"
    */
   id: string;
   type: 'slack';
@@ -547,12 +695,14 @@ export interface Slack {
     /**
      * The URL webhook for Slack
      */
-    url: string;
+    url: UrlFormat;
   };
 }
 export interface SMTP {
   /**
    * Unique smtp notification id
+   *
+   * @default "smtp-01"
    */
   id: string;
   type: 'smtp';
@@ -586,6 +736,8 @@ export interface SMTP {
 export interface Statuspage {
   /**
    * Notification identity number
+   *
+   * @default "statuspage"
    */
   id: string;
   type: 'statuspage';
@@ -606,6 +758,8 @@ export interface Statuspage {
 export interface Telegram {
   /**
    * Unique telegram notification id
+   *
+   * @default "telegram-01"
    */
   id: string;
   type: 'telegram';
@@ -626,6 +780,8 @@ export interface Telegram {
 export interface Webhook {
   /**
    * Unique webhook notification id
+   *
+   * @default "webhook-01"
    */
   id: string;
   type: 'webhook';
@@ -636,12 +792,14 @@ export interface Webhook {
     /**
      * The URL of the server that will receive the webhook notification
      */
-    url: string;
+    url: UrlFormat;
   };
 }
 export interface WhatsAppForBusiness {
   /**
    * Unique whatsapp notification id
+   *
+   * @default "whatsapp-01"
    */
   id: string;
   type: 'whatsapp';
@@ -656,7 +814,7 @@ export interface WhatsAppForBusiness {
     /**
      * The URL of the server that will receive the webhook notification
      */
-    url: string;
+    url: UrlFormat;
     /**
      * Your WhatsApp API username
      */
@@ -670,6 +828,8 @@ export interface WhatsAppForBusiness {
 export interface Dingtalk {
   /**
    * Unique Dingtalk notification id
+   *
+   * @default "dingtalk-01"
    */
   id: string;
   type: 'dingtalk';
@@ -686,6 +846,8 @@ export interface Dingtalk {
 export interface Pushover {
   /**
    * Unique Pushover notification id
+   *
+   * @default "pushover-01"
    */
   id: string;
   type: 'pushover';
@@ -706,6 +868,8 @@ export interface Pushover {
 export interface Gotify {
   /**
    * Unique Gotify notification id
+   *
+   * @default "Gotify-01"
    */
   id: string;
   type: 'gotify';
@@ -726,6 +890,8 @@ export interface Gotify {
 export interface Opsgenie {
   /**
    * Unique opsgenie notification id
+   *
+   * @default "opsgenie-01"
    */
   id: string;
   type: 'opsgenie';
@@ -742,6 +908,8 @@ export interface Opsgenie {
 export interface Pushbullet {
   /**
    * Unique notification id
+   *
+   * @default "pushbullet-01"
    */
   id: string;
   type: 'pushbullet';
@@ -762,6 +930,8 @@ export interface Pushbullet {
 export interface Instatus {
   /**
    * The type of notification
+   *
+   * @default "instatus"
    */
   id: string;
   type: 'instatus';

@@ -76,9 +76,7 @@ export interface JSONSchemaForTheAgrippaConfigFile {
   /**
    * Whether to generate React Native components
    */
-  reactNative?: {
-    [k: string]: unknown | undefined;
-  };
+  reactNative?: unknown;
   /**
    * Whether to log additional debug information
    */

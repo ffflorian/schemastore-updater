@@ -1,11 +1,136 @@
 /* eslint-disable */
 
+export type RelPathOrWebUrlMulti = RelPathOrWebUrl | RelPathOrWebUrl[];
+export type RelPathOrWebUrl = (WebUrl | RelPath) & string;
+export type WebUrl = string;
+export type RelPath = string;
+/**
+ * relative or absolute path to files that are neither source files nor their exports, but still useful in the repository (e.g. KiCAD library files);\
+ * multiple inputs possible (with one entry each)
+ */
+export type Auxiliary = RelPathOrWebUrlMulti;
+/**
+ * URL or repo-relative path to the bill of materials
+ */
+export type Bom = RelPathOrWebUrlMulti;
+export type CpcId = string | string[];
+/**
+ * IETF BCP 47 language tag(s)
+ */
+export type LanguageMulti = Language[] | Language;
+/**
+ * Language as a BCP 47 language tag
+ */
+export type Language = string;
+/**
+ * Published information under free open source license
+ */
+export type DocumentationProcessCommenced = 'ODRL-1';
+/**
+ * Provision of documentation files and in editable formats enabling collaboration development
+ */
+export type CollaborativeDocumentationInProgress = 'ODRL-2';
+/**
+ * Complete documentation as per DIN SPEC 3105-1
+ */
+export type FullDocumentationPublished = 'ODRL-3';
+/**
+ * Public evidence of documentation maturity
+ */
+export type FullDocumentationPublishedAudited = 'ODRL-3*';
+/**
+ * Product qualification documents published enabling decentralized commercial distribution
+ */
+export type FullDocumentationForProductQualification = 'ODRL-4';
+/**
+ * relative or absolute path to export file (e.g. STEP export of 3D model or PDF export of drawing);\
+ * multiple inputs possible (with one entry each)
+ */
+export type Export = RelPathOrWebUrlMulti;
+export type ImageMulti = Image | Image[];
+export type Image = RelPathOrWebUrl | ImageObject;
+/**
+ * A valid SPDX license expression
+ */
+export type SpdxLicenseExpression = string;
+export type StringMulti = string | string[];
+/**
+ * A person or organization
+ */
+export type Agent = Person | Organization;
+export type Email = string;
+/**
+ * Mass of the part in g (grams).
+ */
+export type Mass = number;
+/**
+ * working title of the OSH Module or Part
+ */
+export type Name = string;
+export type OrganizationMulti = StringMulti | Organization | Organization[];
+/**
+ * a physical component of an open source hardware module, for which technical documentation (design files etc.) is available under a free/open license
+ */
+export type Part = {
+  auxiliary?: Auxiliary;
+  export?: Export;
+  image?: ImageMulti;
+  mass?: Mass;
+  name: Name;
+  'outer-dimensions'?: OuterDimensions;
+  source?: Source;
+  tsdc?: Tsdc;
+} & (
+  | {
+      source: unknown;
+      export?: never;
+    }
+  | {
+      export: unknown;
+      source?: never;
+    }
+);
+/**
+ * relative or absolute path to source file (e.g. native CAD file);\
+ * multiple inputs possible (with one entry each)
+ */
+export type Source = RelPathOrWebUrlMulti;
+/**
+ * identifier of the applying Technology-specific Documentation Criteria (TsDC) according to DIN SPEC 3105-1 - get it from: <https://w3id.org/oseg/ont/tsdc/core> - multiple inputs possible (with one entry each)
+ */
+export type Tsdc = StringMulti;
+export type DoiOrWebUrlMulti = DoiOrWebUrl | DoiOrWebUrl[];
+export type DoiOrWebUrl = Doi | WebUrl;
+export type Doi = string;
+/**
+ * Product idea; needs are identified and initial specifications are defined
+ */
+export type Ideation = 'OTRL-1';
+/**
+ * Mature product concept has been formulated
+ */
+export type Conception = 'OTRL-2';
+/**
+ * Product model is developed
+ */
+export type Development = 'OTRL-3';
+/**
+ * Full functional prototype is built and tested
+ */
+export type PrototypingAndTesting = 'OTRL-4';
+/**
+ * Fairly reliable processes identified and characterized
+ */
+export type ManufacturingDevelopment = 'OTRL-5';
+/**
+ * Certificate marking conformity assessment or comparable
+ */
+export type ProductQualification = 'OTRL-6';
+
 /**
  * This is a JSON-Schema which can validate an 'okh.toml' file, which holds an Open Source Hardware (OSH) projects Open Know-How (OKH) meta-data.
  */
-export type Manifest = {
-  [k: string]: unknown | undefined;
-} & {
+export interface Manifest {
   /**
    * Link to OKH JSON-Schema
    */
@@ -17,24 +142,26 @@ export type Manifest = {
    * - [Open Source Ecology Germany](https://gitlab.opensourceecology.de/verein/projekte/cab/CAB)\
    * - [OSHWA certification programme](https://certification.oshwa.org/)
    */
-  attestation?: (RelPathOrWebUrl & RelPathOrWebUrl1) | (RelPathOrWebUrl & RelPathOrWebUrl1)[];
+  attestation?: RelPathOrWebUrlMulti;
   auxiliary?: Auxiliary;
   bom?: Bom;
   /**
    * repo-relative path to the contribution guide
    */
-  'contribution-guide'?: (WebUrl | RelPath) & string;
+  'contribution-guide'?: RelPathOrWebUrl;
   /**
    * patent class identifier of the Cooperative Patent Classification that describes best the field of technology of the OSH module.\
    * Get it from here: <https://worldwide.espacenet.com/classification>
    */
-  'cpc-patent-class'?: string | string[];
+  'cpc-patent-class'?: CpcId;
   /**
    * IETF BCP 47 language tag(s) for the language(s) in which the documentation is written
    */
-  'documentation-language'?: Language[] | Language;
+  'documentation-language'?: LanguageMulti;
   /**
    * ODRL-ID representing the development stage of the documentation; get it from: <https://w3id.org/oseg/ont/otrl>
+   *
+   * @default "ODRL-1"
    */
   'documentation-readiness-level'?:
     | DocumentationProcessCommenced
@@ -69,7 +196,7 @@ export type Manifest = {
    * or 'LicenseRef-AllRightsReserved' or similar
    * for projects clearly indicating that they are proprietary.
    */
-  license: string;
+  license: SpdxLicenseExpression;
   /**
    * organization/individual behind the hardware design (holder of intellectual property)
    */
@@ -77,12 +204,12 @@ export type Manifest = {
   /**
    * URL or repo-relative path to manufacturing instructions; multiple inputs possible (with one entry each)
    */
-  'manufacturing-instructions'?: (RelPathOrWebUrl & RelPathOrWebUrl1) | (RelPathOrWebUrl & RelPathOrWebUrl1)[];
+  'manufacturing-instructions'?: RelPathOrWebUrlMulti;
   mass?: Mass;
   /**
-   * working title of the OSH Module or Part
+   * Working title of the OSH component
    */
-  name: string;
+  name: Name;
   /**
    * version of OKH specification the OSH projects metadata follows (different version → different data fields in this file). In the past this was 'OKH-LOSHv1.0' for a long time; now it should be a minor version release of the OKH spec, e.g. '2.4'.
    */
@@ -90,7 +217,7 @@ export type Manifest = {
   /**
    * organization of the licensor or that represents (some of) the contributors of to project
    */
-  organization?: StringMulti | Organization | Organization[];
+  organization?: OrganizationMulti;
   'outer-dimensions'?: OuterDimensions;
   /**
    * physical component(s) of this open source hardware module, for which technical documentation (design files etc.) is available under a free/open license
@@ -99,173 +226,53 @@ export type Manifest = {
   /**
    * The DOI(s) or web URL(s) of one or multiple associated publication(s)
    */
-  publication?: DoiOrWebUrl | DoiOrWebUrl[];
+  publication?: DoiOrWebUrlMulti;
+  /**
+   * absolute HTTP IRI (ending int '/' or '#') representing the RDF namespace of the triples generated from the manifest, and optionally the name of the prefix
+   */
   rdf?: RdfNamespace;
   /**
    * repo-relative path (or absolute HTTP(S) URL) to to the corresponding ReadMe, which is the (human) entry-point into (the sources of) an OSH project
    */
-  readme?: (RelPathOrWebUrl & RelPathOrWebUrl1) | (RelPathOrWebUrl & RelPathOrWebUrl1)[];
+  readme?: RelPathOrWebUrlMulti;
   /**
    * URL or repo local path to the release package of this version of the OSH module
    */
-  release?: (WebUrl | RelPath) & string;
+  release?: RelPathOrWebUrl;
   /**
    * URL to the (human browsable) place where development happens;
    * typically a (git) repository or Wiki page.
    * Following this link, people should be able to contribute to the development:
    * reporting issues, suggesting changes, connecting to the team etc.
    */
-  repo: string;
+  repo: WebUrl;
   /**
    * associated software package(s) used to operate this piece of open source hardware
    */
   software?: Software[];
-  /**
-   * relative or absolute path to source file (e.g. native CAD file);\
-   * multiple inputs possible (with one entry each)
-   */
-  source?: (RelPathOrWebUrl & RelPathOrWebUrl1) | (RelPathOrWebUrl & RelPathOrWebUrl1)[];
+  source?: Source;
   /**
    * document-number of the official standard the OSH module complies;\
    * multiple inputs possible (with one entry each)
    */
-  'standard-compliance'?: string | string[];
+  'standard-compliance'?: StringMulti;
   /**
    * OTRL-ID representing the development stage of the OSH module; get it from: <https://w3id.org/oseg/ont/otrl>
+   *
+   * @default "OTRL-1"
    */
   'technology-readiness-level'?:
-    | Ideation
-    | Conception
-    | Development
-    | PrototypingAndTesting
-    | ManufacturingDevelopment
-    | ProductQualification;
-  /**
-   * identifier of the applying Technology-specific Documentation Criteria (TsDC) according to DIN SPEC 3105-1 - get it from: <https://w3id.org/oseg/ont/tsdc/core> - multiple inputs possible (with one entry each)
-   */
-  tsdc?: string | string[];
+    Ideation | Conception | Development | PrototypingAndTesting | ManufacturingDevelopment | ProductQualification;
+  tsdc?: Tsdc;
   /**
    * URL or repo-relative path to user manual
    */
-  'user-manual'?: (RelPathOrWebUrl & RelPathOrWebUrl1) | (RelPathOrWebUrl & RelPathOrWebUrl1)[];
+  'user-manual'?: RelPathOrWebUrlMulti;
   /**
    * version of this Module, preferably following the [semantic versioning-scheme v2.0.0](https://semver.org/#semantic-versioning-200)
    */
   version?: string;
-};
-export type RelPathOrWebUrl = WebUrl | RelPath;
-export type WebUrl = string;
-export type RelPath = string;
-export type RelPathOrWebUrl1 = string;
-/**
- * relative or absolute path to files that are neither source files nor their exports, but still useful in the repository (e.g. KiCAD library files);\
- * multiple inputs possible (with one entry each)
- */
-export type Auxiliary = (RelPathOrWebUrl & RelPathOrWebUrl1) | (RelPathOrWebUrl & RelPathOrWebUrl1)[];
-/**
- * URL or repo-relative path to the bill of materials
- */
-export type Bom = (RelPathOrWebUrl & RelPathOrWebUrl1) | (RelPathOrWebUrl & RelPathOrWebUrl1)[];
-/**
- * Language as a BCP 47 language tag
- */
-export type Language = string;
-/**
- * Published information under free open source license
- */
-export type DocumentationProcessCommenced = 'ODRL-1';
-/**
- * Provision of documentation files and in editable formats enabling collaboration development
- */
-export type CollaborativeDocumentationInProgress = 'ODRL-2';
-/**
- * Complete documentation as per DIN SPEC 3105-1
- */
-export type FullDocumentationPublished = 'ODRL-3';
-/**
- * Public evidence of documentation maturity
- */
-export type FullDocumentationPublishedAudited = 'ODRL-3*';
-/**
- * Product qualification documents published enabling decentralized commercial distribution
- */
-export type FullDocumentationForProductQualification = 'ODRL-4';
-/**
- * relative or absolute path to export file (e.g. STEP export of 3D model or PDF export of drawing);\
- * multiple inputs possible (with one entry each)
- */
-export type Export = (RelPathOrWebUrl & RelPathOrWebUrl1) | (RelPathOrWebUrl & RelPathOrWebUrl1)[];
-export type ImageMulti = Image | Image[];
-export type Image = (RelPathOrWebUrl & RelPathOrWebUrl1) | ImageObject;
-export type StringMulti = string | string[];
-/**
- * A person or organization
- */
-export type Agent = Person | Organization;
-/**
- * Mass of the part in g (grams).
- */
-export type Mass = number;
-/**
- * a physical component of an open source hardware module, for which technical documentation (design files etc.) is available under a free/open license
- */
-export type Part = {
-  auxiliary?: Auxiliary;
-  export?: Export;
-  image?: ImageMulti;
-  mass?: Mass;
-  name: Name;
-  'outer-dimensions'?: OuterDimensions;
-  /**
-   * relative or absolute path to source file (e.g. native CAD file);\
-   * multiple inputs possible (with one entry each)
-   */
-  source?: (RelPathOrWebUrl & RelPathOrWebUrl1) | (RelPathOrWebUrl & RelPathOrWebUrl1)[];
-  /**
-   * identifier of the applying Technology-specific Documentation Criteria (TsDC) according to DIN SPEC 3105-1 - get it from: <https://w3id.org/oseg/ont/tsdc/core> - multiple inputs possible (with one entry each)
-   */
-  tsdc?: string | string[];
-} & Part1;
-/**
- * working title of the OSH Module or Part
- */
-export type Name = string;
-export type Part1 =
-  | {
-      source: unknown;
-      [k: string]: unknown | undefined;
-    }
-  | {
-      export: unknown;
-      [k: string]: unknown | undefined;
-    };
-export type DoiOrWebUrl = Doi | WebUrl;
-export type Doi = string;
-/**
- * Product idea; needs are identified and initial specifications are defined
- */
-export type Ideation = 'OTRL-1';
-/**
- * Mature product concept has been formulated
- */
-export type Conception = 'OTRL-2';
-/**
- * Product model is developed
- */
-export type Development = 'OTRL-3';
-/**
- * Full functional prototype is built and tested
- */
-export type PrototypingAndTesting = 'OTRL-4';
-/**
- * Fairly reliable processes identified and characterized
- */
-export type ManufacturingDevelopment = 'OTRL-5';
-/**
- * Certificate marking conformity assessment or comparable
- */
-export type ProductQualification = 'OTRL-6';
-
+}
 /**
  * a single image reference (project relative path or absolute URL), optionally with additional meta-data
  */
@@ -273,7 +280,7 @@ export interface ImageObject {
   /**
    * Project relative path or absolute URL linking to the image file
    */
-  location: (WebUrl | RelPath) & string;
+  location: RelPathOrWebUrl;
   /**
    * Human oriented description of what is visible in the image.
    * This matters for example:
@@ -295,32 +302,27 @@ export interface ImageObject {
    * This is useful for things like the projects icon,
    * or the left-side view of the 3D model.
    */
-  slots?: ((
-    | {
-        [k: string]: unknown | undefined;
-      }
-    | (
-        | 'icon-main'
-        | 'icon-main-bw'
-        | 'logo'
-        | 'logo-bw'
-        | 'model-3d'
-        | 'model-from-back'
-        | 'model-from-below'
-        | 'model-from-front'
-        | 'model-from-left'
-        | 'model-from-right'
-        | 'model-from-above'
-        | 'model-main'
-        | 'organization-logo'
-        | 'organization-logo-bw'
-        | 'photo-packaging'
-        | 'photo-thing-main'
-        | 'social'
-        | 'symbol'
-      )
-  ) &
-    string)[];
+  slots?: (
+    | (string & {})
+    | 'icon-main'
+    | 'icon-main-bw'
+    | 'logo'
+    | 'logo-bw'
+    | 'model-3d'
+    | 'model-from-back'
+    | 'model-from-below'
+    | 'model-from-front'
+    | 'model-from-left'
+    | 'model-from-right'
+    | 'model-from-above'
+    | 'model-main'
+    | 'organization-logo'
+    | 'organization-logo-bw'
+    | 'photo-packaging'
+    | 'photo-thing-main'
+    | 'social'
+    | 'symbol'
+  )[];
   /**
    * Links to a tag fit to describe the image.
    * The available tags are predefined,
@@ -332,26 +334,21 @@ export interface ImageObject {
    * and each tag can be used by multiple images
    * even within a single project.
    */
-  tags?: ((
-    | {
-        [k: string]: unknown | undefined;
-      }
-    | (
-        | 'art'
-        | 'assembly'
-        | 'bw'
-        | 'color'
-        | 'diagram'
-        | 'drawing'
-        | 'gray'
-        | 'icon'
-        | 'logo'
-        | 'model'
-        | 'photo'
-        | 'screenshot'
-      )
-  ) &
-    string)[];
+  tags?: (
+    | (string & {})
+    | 'art'
+    | 'assembly'
+    | 'bw'
+    | 'color'
+    | 'diagram'
+    | 'drawing'
+    | 'gray'
+    | 'icon'
+    | 'logo'
+    | 'model'
+    | 'photo'
+    | 'screenshot'
+  )[];
 }
 /**
  * a text and the language it is written in
@@ -364,7 +361,7 @@ export interface LangText {
   /**
    * The BCP 47 language tag the content is written in
    */
-  language: string;
+  language: Language;
 }
 /**
  * A person (alive, dead, undead, or fictional)
@@ -373,7 +370,7 @@ export interface Person {
   /**
    * E-Mail of the person
    */
-  email?: string;
+  email?: Email;
   /**
    * Full name of the person
    */
@@ -381,7 +378,7 @@ export interface Person {
   /**
    * Home-page of the person
    */
-  url?: string;
+  url?: WebUrl;
   [k: string]: unknown | undefined;
 }
 /**
@@ -391,7 +388,7 @@ export interface Organization {
   /**
    * E-Mail of the organization
    */
-  email?: string;
+  email?: Email;
   /**
    * Name of the organization
    */
@@ -399,7 +396,7 @@ export interface Organization {
   /**
    * Home-page of the organization
    */
-  url?: string;
+  url?: WebUrl;
   [k: string]: unknown | undefined;
 }
 /**
@@ -410,9 +407,6 @@ export interface OuterDimensions {
   height: number;
   width: number;
 }
-/**
- * absolute HTTP IRI (ending int '/' or '#') representing the RDF namespace of the triples generated from the manifest, and optionally the name of the prefix
- */
 export interface RdfNamespace {
   namespace: string;
   prefix?: string;
@@ -421,9 +415,9 @@ export interface Software {
   /**
    * unambiguous reference to the installation guide for the corresponding software release
    */
-  'installation-guide'?: (WebUrl | RelPath) & string;
+  'installation-guide'?: RelPathOrWebUrl;
   /**
    * unambiguous reference to the software release used for this version of the OSH module
    */
-  release: (WebUrl | RelPath) & string;
+  release: RelPathOrWebUrl;
 }

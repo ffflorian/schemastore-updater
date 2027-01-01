@@ -1,8 +1,8 @@
 /* eslint-disable */
 
-export type Switch = boolean | ('yes' | 'no' | 'off');
-export type Layout =
-  unknown | ('header' | 'footer' | 'diff' | 'file' | 'files' | 'flag' | 'flags' | 'reach' | 'sunburst' | 'uncovered');
+export type Switch = boolean | 'yes' | 'no' | 'off';
+export type Branches = (string | null)[] | null;
+export type Layout = unknown;
 export type StatusGroup =
   | {
       default?: Status;
@@ -16,7 +16,6 @@ export type ManagementStatus = Default & {
   carryforward_behavior?: 'include' | 'exclude' | 'pass';
   [k: string]: unknown | undefined;
 };
-export type Branches = (string | null)[] | null;
 
 /**
  * Schema for codecov.yml files.
@@ -40,7 +39,7 @@ export interface JSONSchemaForCodecovConfigurationFiles {
     assume_all_flags?: boolean;
     strict_yaml_branch?: string;
     max_report_age?: string | number | boolean;
-    disable_default_path_fixes?: boolean;
+    disable_default_path_fixes?: Switch;
     require_ci_to_pass?: Switch;
     allow_pseudo_compare?: boolean;
     archive?: {
@@ -70,94 +69,63 @@ export interface JSONSchemaForCodecovConfigurationFiles {
   coverage?: {
     precision?: number;
     round?: 'down' | 'up' | 'nearest';
-    range?: string;
+    range?: string | [number | string, number | string];
     /**
      * Notifications. See https://docs.codecov.io/docs/notifications for details.
      */
     notify?: {
       irc?: {
-        url?: string;
-        branches?: string;
-        threshold?: string;
-        message?: string;
-        flags?: string;
-        base?: 'parent' | 'pr' | 'auto';
-        only_pulls?: boolean;
-        paths?: string[];
-        channel?: string;
-        password?: string;
-        nickserv_password?: string;
-        notice?: boolean;
-        [k: string]: unknown | undefined;
+        [k: string]:
+          | (Notification & {
+              channel?: string;
+              server?: string;
+              password?: string | null;
+              nickserv_password?: string;
+              notice?: Switch;
+              [k: string]: unknown | undefined;
+            })
+          | undefined;
       };
       /**
        * Slack. See https://docs.codecov.io/docs/notifications#section-slack for details.
        */
       slack?: {
-        url?: string;
-        branches?: string;
-        threshold?: string;
-        message?: string;
-        flags?: string;
-        base?: 'parent' | 'pr' | 'auto';
-        only_pulls?: boolean;
-        paths?: string[];
-        attachments?: unknown;
-        [k: string]: unknown | undefined;
+        [k: string]:
+          | (Notification & {
+              attachments?: Layout;
+              [k: string]: unknown | undefined;
+            })
+          | undefined;
       };
       /**
        * Gitter. See https://docs.codecov.io/docs/notifications#section-gitter for details.
        */
       gitter?: {
-        url?: string;
-        branches?: string;
-        threshold?: string;
-        message?: string;
-        flags?: string;
-        base?: 'parent' | 'pr' | 'auto';
-        only_pulls?: boolean;
-        paths?: string[];
-        [k: string]: unknown | undefined;
+        [k: string]: Notification | undefined;
       };
       /**
        * Hipchat. See https://docs.codecov.io/docs/notifications#section-hipchat for details.
        */
       hipchat?: {
-        url?: string;
-        branches?: string;
-        threshold?: string;
-        message?: string;
-        flags?: string;
-        base?: 'parent' | 'pr' | 'auto';
-        only_pulls?: boolean;
-        paths?: string[];
-        card?: boolean;
-        notify?: boolean;
-        [k: string]: unknown | undefined;
+        [k: string]:
+          | (Notification & {
+              card?: Switch;
+              notify?: Switch;
+              [k: string]: unknown | undefined;
+            })
+          | undefined;
       };
       webhook?: {
-        url?: string;
-        branches?: string;
-        threshold?: string;
-        message?: string;
-        flags?: string;
-        base?: 'parent' | 'pr' | 'auto';
-        only_pulls?: boolean;
-        paths?: string[];
-        [k: string]: unknown | undefined;
+        [k: string]: Notification | undefined;
       };
       email?: {
-        url?: string;
-        branches?: string;
-        threshold?: string;
-        message?: string;
-        flags?: string;
-        base?: 'parent' | 'pr' | 'auto';
-        only_pulls?: boolean;
-        paths?: string[];
-        layout?: Layout;
-        '+to'?: string[];
-        [k: string]: unknown | undefined;
+        [k: string]:
+          | (Notification & {
+              layout?: Layout;
+              to?: string[];
+              [k: string]: unknown | undefined;
+            })
+          | undefined;
       };
       [k: string]: unknown | undefined;
     };
@@ -165,13 +133,13 @@ export interface JSONSchemaForCodecovConfigurationFiles {
      * Commit status. See https://docs.codecov.io/docs/commit-status for details.
      */
     status?:
-      | boolean
+      | Switch
       | {
           default_rules?: {
             [k: string]: unknown | undefined;
           };
           project?: StatusGroup;
-          patch?: Default | ('yes' | 'no' | 'off') | boolean;
+          patch?: Default | 'yes' | 'no' | 'off' | boolean;
           changes?: StatusGroup;
         };
     [k: string]: unknown | undefined;
@@ -221,9 +189,9 @@ export interface JSONSchemaForCodecovConfigurationFiles {
   comment?:
     | {
         layout?: Layout;
-        require_changes?: Switch | string;
-        require_base?: boolean;
-        require_head?: boolean;
+        require_changes?: Switch | (string & {});
+        require_base?: Switch;
+        require_head?: Switch;
         branches?: Branches;
         behavior?: 'default' | 'once' | 'new' | 'spammy';
         flags?: string[] | null;
@@ -243,18 +211,57 @@ export interface JSONSchemaForCodecovConfigurationFiles {
     | 'off';
   [k: string]: unknown | undefined;
 }
+export interface Notification {
+  url?: string | null;
+  branches?: Branches;
+  /**
+   * @default "0%"
+   */
+  threshold?: string | number | null;
+  message?: string;
+  flags?: string[] | null;
+  base?: 'parent' | 'pr' | 'auto';
+  only_pulls?: Switch;
+  paths?: string[] | null;
+  [k: string]: unknown | undefined;
+}
 export interface Default {
+  /**
+   * @default "auto"
+   */
   target?: string | number | null;
+  /**
+   * @default "0%"
+   */
   threshold?: string | number | null;
   /**
    * @deprecated
+   * @default "auto"
    */
   base?: string;
+  /**
+   * @default []
+   */
   flags?: unknown[] | null;
+  /**
+   * @default []
+   */
   paths?: unknown[] | string | null;
+  /**
+   * @default []
+   */
   branches?: unknown[] | null;
+  /**
+   * @default "success"
+   */
   if_not_found?: 'failure' | 'success' | 'error' | 'ignore';
+  /**
+   * @default false
+   */
   informational?: boolean;
+  /**
+   * @default false
+   */
   only_pulls?: boolean;
   if_ci_failed?: 'error' | 'success' | 'failure' | 'ignore';
   flag_coverage_not_uploaded_behavior?: 'include' | 'exclude' | 'pass';
@@ -263,9 +270,21 @@ export interface Default {
 export interface Flag {
   joined?: boolean;
   required?: boolean;
-  ignore?: string[];
-  paths?: string[];
-  assume?: boolean | string[];
+  ignore?: string[] | null;
+  paths?: string[] | null;
+  assume?:
+    | boolean
+    | {
+        branches?: Branches;
+        [k: string]: unknown | undefined;
+      }
+    | string[];
+  /**
+   * See https://docs.codecov.com/docs/carryforward-flags for details.
+   */
+  carryforward?: boolean;
+  carryforward_mode?: 'all' | 'labels';
+  after_n_builds?: number;
   [k: string]: unknown | undefined;
 }
 export interface FlagRule {

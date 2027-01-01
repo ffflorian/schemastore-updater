@@ -4,6 +4,7 @@
  * Removes the rule.
  */
 export type NullRule = null;
+export type Keywords2 = Keywords | boolean;
 export type Keywords =
   | (
       | 'break'
@@ -35,9 +36,121 @@ export type Keywords =
     )[]
   | null;
 export type BlockKeywords =
-  | ('catch' | 'do' | 'else' | 'finally' | 'for' | 'function' | 'if' | 'try' | 'while')[]
+  ('catch' | 'do' | 'else' | 'finally' | 'for' | 'function' | 'if' | 'try' | 'while')[] | null;
+export type EsprimaNodeTypes =
+  | (
+      | 'ArrayExpression'
+      | 'ArrayPattern'
+      | 'ArrowFunctionExpression'
+      | 'AssignmentExpression'
+      | 'AssignmentPattern'
+      | 'BinaryExpression'
+      | 'BlockStatement'
+      | 'BreakStatement'
+      | 'CallExpression'
+      | 'CatchClause'
+      | 'ClassBody'
+      | 'ClassDeclaration'
+      | 'ClassExpression'
+      | 'ConditionalExpression'
+      | 'ContinueStatement'
+      | 'DebuggerStatement'
+      | 'DoWhileStatement'
+      | 'EmptyStatement'
+      | 'ExportAllDeclaration'
+      | 'ExportDefaultDeclaration'
+      | 'ExportNamedDeclaration'
+      | 'ExportSpecifier'
+      | 'ExpressionStatement'
+      | 'ForInStatement'
+      | 'ForStatement'
+      | 'FunctionDeclaration'
+      | 'FunctionExpression'
+      | 'Identifier'
+      | 'IfStatement'
+      | 'ImportDeclaration'
+      | 'ImportDefaultSpecifier'
+      | 'ImportNamespaceSpecifier'
+      | 'ImportSpecifier'
+      | 'LabeledStatement'
+      | 'Literal'
+      | 'LogicalExpression'
+      | 'MemberExpression'
+      | 'MethodDefinition'
+      | 'NewExpression'
+      | 'ObjectExpression'
+      | 'ObjectPattern'
+      | 'Program'
+      | 'Property'
+      | 'RestElement'
+      | 'ReturnStatement'
+      | 'SequenceExpression'
+      | 'SpreadElement'
+      | 'Super'
+      | 'SwitchCase'
+      | 'SwitchStatement'
+      | 'TaggedTemplateExpression'
+      | 'TemplateElement'
+      | 'TemplateLiteral'
+      | 'ThisExpression'
+      | 'ThrowStatement'
+      | 'TryStatement'
+      | 'UnaryExpression'
+      | 'UpdateExpression'
+      | 'VariableDeclaration'
+      | 'VariableDeclarator'
+      | 'WhileStatement'
+      | 'WithStatement'
+    )[]
   | null;
-export type Keywords2 = Keywords | boolean;
+export type Operators =
+  | (
+      | ','
+      | ':'
+      | '?'
+      | '^'
+      | '^='
+      | '|'
+      | '||'
+      | '|='
+      | '&'
+      | '&&'
+      | '&='
+      | '+'
+      | '+='
+      | '-'
+      | '-='
+      | '%'
+      | '%='
+      | '/'
+      | '/='
+      | '*'
+      | '*='
+      | '='
+      | '=='
+      | '==='
+      | '!='
+      | '!=='
+      | '>'
+      | '>>'
+      | '>>>'
+      | '>='
+      | '>>='
+      | '>>>='
+      | '<'
+      | '<<'
+      | '<='
+      | '<<='
+      | null
+    )[]
+  | boolean
+  | null;
+export type UnaryOperators = ('++' | '--' | '+' | '-' | '~' | '!')[] | boolean | null;
+export type BraceRules = {
+  beforeOpeningRoundBrace?: boolean | null;
+  beforeOpeningCurlyBrace?: boolean | null;
+  [k: string]: unknown | undefined;
+} | null;
 export type EqualityOperators = ('==' | '===' | '!=' | '!==' | null)[] | boolean | null;
 
 export interface JSONSchemaForJSCSConfigurationFiles {
@@ -63,11 +176,12 @@ export interface JSONSchemaForJSCSConfigurationFiles {
   disallowCommaBeforeLineBreak?:
     | boolean
     | NullRule
+    /**
+     * An object that contains an "allExcept" key equal to an array of quoted exceptions.
+     */
     | {
         /**
          * Array of quoted keywords to exempt.
-         *
-         * @minItems 0
          */
         allExcept?: 'function'[];
         [k: string]: unknown | undefined;
@@ -75,18 +189,19 @@ export interface JSONSchemaForJSCSConfigurationFiles {
   /**
    * Disallows curly braces after statements.
    */
-  disallowCurlyBraces?: Keywords | boolean;
+  disallowCurlyBraces?: Keywords2;
   /**
    * Disallows identifiers that start or end in _.  Some popular identifiers are automatically listed as exceptions:  __proto__ (javascript), _ (underscore.js), __filename (node.js global), __dirname (node.js global), super_ (node.js, used by util.inherits).
    */
   disallowDanglingUnderscores?:
     | boolean
     | NullRule
+    /**
+     * An object that contains an "allExcept" key equal to an array of quoted exceptions.
+     */
     | {
         /**
          * Array of quoted keywords to exempt.
-         *
-         * @minItems 0
          */
         allExcept?: string[];
         [k: string]: unknown | undefined;
@@ -97,11 +212,12 @@ export interface JSONSchemaForJSCSConfigurationFiles {
   disallowEmptyBlocks?:
     | boolean
     | NullRule
+    /**
+     * An object that contains an "allExcept" key equal to an array of quoted exceptions.
+     */
     | {
         /**
          * Array of quoted keywords to exempt.  Blocks containing only comments would not be considered empty.
-         *
-         * @minItems 0
          */
         allExcept?: 'comments'[];
         [k: string]: unknown | undefined;
@@ -129,69 +245,11 @@ export interface JSONSchemaForJSCSConfigurationFiles {
   /**
    * Disallows placing the specified keywords on a new line.
    */
-  disallowKeywordsOnNewLine?:
-    | (
-        | 'break'
-        | 'case'
-        | 'catch'
-        | 'continue'
-        | 'debugger'
-        | 'default'
-        | 'delete'
-        | 'do'
-        | 'else'
-        | 'finally'
-        | 'for'
-        | 'function'
-        | 'if'
-        | 'in'
-        | 'instanceof'
-        | 'new'
-        | 'return'
-        | 'switch'
-        | 'this'
-        | 'throw'
-        | 'try'
-        | 'typeof'
-        | 'var'
-        | 'void'
-        | 'while'
-        | 'with'
-      )[]
-    | null;
+  disallowKeywordsOnNewLine?: Keywords;
   /**
    * Disallows usage of the specified keywords.
    */
-  disallowKeywords?:
-    | (
-        | 'break'
-        | 'case'
-        | 'catch'
-        | 'continue'
-        | 'debugger'
-        | 'default'
-        | 'delete'
-        | 'do'
-        | 'else'
-        | 'finally'
-        | 'for'
-        | 'function'
-        | 'if'
-        | 'in'
-        | 'instanceof'
-        | 'new'
-        | 'return'
-        | 'switch'
-        | 'this'
-        | 'throw'
-        | 'try'
-        | 'typeof'
-        | 'var'
-        | 'void'
-        | 'while'
-        | 'with'
-      )[]
-    | null;
+  disallowKeywords?: Keywords;
   /**
    * Requires lines to not contain both spaces and tabs consecutively, or spaces after tabs only for alignment if "smart
    */
@@ -214,6 +272,9 @@ export interface JSONSchemaForJSCSConfigurationFiles {
   disallowMultipleSpaces?:
     | boolean
     | NullRule
+    /**
+     * An object that contains a "allowEOLComments" key equal to a boolean.
+     */
     | {
         allowEOLComments?: boolean | null;
         [k: string]: unknown | undefined;
@@ -224,14 +285,25 @@ export interface JSONSchemaForJSCSConfigurationFiles {
   disallowMultipleVarDecl?:
     | boolean
     | NullRule
+    /**
+     * An object that contains a "allowEOLComments" key equal to a boolean.
+     */
     | {
         strict?: boolean | null;
         /**
          * Array of quoted keywords to exempt.
-         *
-         * @minItems 0
          */
-        allExcept?: (('require' | 'undefined') & string)[];
+        allExcept?: /**
+         * Allows declarations where all variables are importing external modules with require.
+         */
+        ((
+          | 'require'
+          /**
+           * Allows declarations where all variables are not defined.
+           */
+          | 'undefined'
+        ) &
+          string)[];
         [k: string]: unknown | undefined;
       };
   /**
@@ -244,6 +316,9 @@ export interface JSONSchemaForJSCSConfigurationFiles {
   disallowNestedTernaries?:
     | boolean
     | NullRule
+    /**
+     * An object that contains a "maxLevel" property equal to an integer indicating the maximum levels of nesting to be allowed.
+     */
     | {
         /**
          * The maximum levels of ternary nesting to be allowed.
@@ -258,85 +333,21 @@ export interface JSONSchemaForJSCSConfigurationFiles {
     | BlockKeywords
     | boolean
     | NullRule
+    /**
+     * An object that contains a "value" key equal to a boolean or an array, and / or an "allExcept" key equal to an array of quoted exceptions.
+     */
     | {
         value?: unknown[] | boolean;
         /**
          * Array of quoted keywords to exempt.  If `multiline` is specified, when the conditions span on multiple lines, require a new line before the curly brace.
-         *
-         * @minItems 0
          */
-        allExcept?: (string | 'multiline')[];
+        allExcept?: ((string & {}) | 'multiline')[];
         [k: string]: unknown | undefined;
       };
   /**
    * Disallow use of certain node types (from Esprima/ESTree).  Value equals an array of parser node types to be disallowed.
    */
-  disallowNodeTypes?:
-    | (
-        | 'ArrayExpression'
-        | 'ArrayPattern'
-        | 'ArrowFunctionExpression'
-        | 'AssignmentExpression'
-        | 'AssignmentPattern'
-        | 'BinaryExpression'
-        | 'BlockStatement'
-        | 'BreakStatement'
-        | 'CallExpression'
-        | 'CatchClause'
-        | 'ClassBody'
-        | 'ClassDeclaration'
-        | 'ClassExpression'
-        | 'ConditionalExpression'
-        | 'ContinueStatement'
-        | 'DebuggerStatement'
-        | 'DoWhileStatement'
-        | 'EmptyStatement'
-        | 'ExportAllDeclaration'
-        | 'ExportDefaultDeclaration'
-        | 'ExportNamedDeclaration'
-        | 'ExportSpecifier'
-        | 'ExpressionStatement'
-        | 'ForInStatement'
-        | 'ForStatement'
-        | 'FunctionDeclaration'
-        | 'FunctionExpression'
-        | 'Identifier'
-        | 'IfStatement'
-        | 'ImportDeclaration'
-        | 'ImportDefaultSpecifier'
-        | 'ImportNamespaceSpecifier'
-        | 'ImportSpecifier'
-        | 'LabeledStatement'
-        | 'Literal'
-        | 'LogicalExpression'
-        | 'MemberExpression'
-        | 'MethodDefinition'
-        | 'NewExpression'
-        | 'ObjectExpression'
-        | 'ObjectPattern'
-        | 'Program'
-        | 'Property'
-        | 'RestElement'
-        | 'ReturnStatement'
-        | 'SequenceExpression'
-        | 'SpreadElement'
-        | 'Super'
-        | 'SwitchCase'
-        | 'SwitchStatement'
-        | 'TaggedTemplateExpression'
-        | 'TemplateElement'
-        | 'TemplateLiteral'
-        | 'ThisExpression'
-        | 'ThrowStatement'
-        | 'TryStatement'
-        | 'UnaryExpression'
-        | 'UpdateExpression'
-        | 'VariableDeclaration'
-        | 'VariableDeclarator'
-        | 'WhileStatement'
-        | 'WithStatement'
-      )[]
-    | null;
+  disallowNodeTypes?: EsprimaNodeTypes;
   /**
    * Disallows the not, not equals, and strict not equals operators in conditionals.
    */
@@ -348,48 +359,7 @@ export interface JSONSchemaForJSCSConfigurationFiles {
   /**
    * Requires putting certain operators on the next line rather than on the current line before a line break.
    */
-  disallowOperatorBeforeLineBreak?:
-    | (
-        | ','
-        | ':'
-        | '?'
-        | '^'
-        | '^='
-        | '|'
-        | '||'
-        | '|='
-        | '&'
-        | '&&'
-        | '&='
-        | '+'
-        | '+='
-        | '-'
-        | '-='
-        | '%'
-        | '%='
-        | '/'
-        | '/='
-        | '*'
-        | '*='
-        | '='
-        | '=='
-        | '==='
-        | '!='
-        | '!=='
-        | '>'
-        | '>>'
-        | '>>>'
-        | '>='
-        | '>>='
-        | '>>>='
-        | '<'
-        | '<<'
-        | '<='
-        | '<<='
-        | null
-      )[]
-    | boolean
-    | null;
+  disallowOperatorBeforeLineBreak?: Operators;
   /**
    * Disallow a newline after blocks.
    */
@@ -405,7 +375,7 @@ export interface JSONSchemaForJSCSConfigurationFiles {
   /**
    * Disallow an empty line above the specified keywords.
    */
-  disallowPaddingNewlinesBeforeKeywords?: Keywords | boolean;
+  disallowPaddingNewlinesBeforeKeywords?: Keywords2;
   /**
    * Disallows newline before line comments.
    */
@@ -416,6 +386,9 @@ export interface JSONSchemaForJSCSConfigurationFiles {
   disallowPaddingNewlinesInBlocks?:
     | boolean
     | NullRule
+    /**
+     * An object that contains a "open" key equal to a boolean, an "close" key equal to a boolean, and / or an "allExcept" key equal to an array of quoted exceptions.
+     */
     | {
         /**
          * A value of true validates that there is a newline before the closing brace in a block.  A value of false ignores the newline validation before the closing brace in a block.
@@ -427,8 +400,6 @@ export interface JSONSchemaForJSCSConfigurationFiles {
         open?: boolean;
         /**
          * Array of quoted keywords to exempt.  If `conditionals` is specified, conditionals (if, else if, else) blocks are ignored.  If `functions` is specified, function blocks are ignored.
-         *
-         * @minItems 0
          */
         allExcept?: ('conditionals' | 'functions')[];
         [k: string]: unknown | undefined;
@@ -447,15 +418,25 @@ export interface JSONSchemaForJSCSConfigurationFiles {
   disallowQuotedKeysInObjects?:
     | boolean
     | NullRule
+    /**
+     * An object that contains an "allExcept" key equal to an array of exception values.
+     */
     | {
         /**
          * Array of quoted keywords to exempt.
-         *
-         * @minItems 0
          */
-        allExcept?: (string | 'reserved')[];
+        allExcept?: (
+          | (string & {})
+          /**
+           * Allows ES3+ reserved words to remain quoted which is helpful when using this option with JSHint's es3 flag.
+           */
+          | 'reserved'
+        )[];
         [k: string]: unknown | undefined;
       }
+    /**
+     * Deprecated in favor of the object "allExcept": ["reserved"] rule format.
+     */
     | 'allButReserved';
   /**
    * Disallows lines from ending in a semicolon.
@@ -468,67 +449,30 @@ export interface JSONSchemaForJSCSConfigurationFiles {
   /**
    * Requires sticking binary operators to the right.
    */
-  disallowSpaceAfterBinaryOperators?:
-    | (
-        | ','
-        | ':'
-        | '?'
-        | '^'
-        | '^='
-        | '|'
-        | '||'
-        | '|='
-        | '&'
-        | '&&'
-        | '&='
-        | '+'
-        | '+='
-        | '-'
-        | '-='
-        | '%'
-        | '%='
-        | '/'
-        | '/='
-        | '*'
-        | '*='
-        | '='
-        | '=='
-        | '==='
-        | '!='
-        | '!=='
-        | '>'
-        | '>>'
-        | '>>>'
-        | '>='
-        | '>>='
-        | '>>>='
-        | '<'
-        | '<<'
-        | '<='
-        | '<<='
-        | null
-      )[]
-    | boolean
-    | null;
+  disallowSpaceAfterBinaryOperators?: Operators;
   /**
    * Disallows spaces after commas.
    */
   disallowSpaceAfterComma?:
     | boolean
     | NullRule
+    /**
+     * An object that contains an "allExcept" key equal to an array of quoted exceptions.
+     */
     | {
         /**
          * Array of quoted keywords to exempt.
-         *
-         * @minItems 0
          */
-        allExcept?: ('sparseArrays' & string)[];
+        allExcept?: /**
+         * Allow spaces in place of absent values in sparse arrays.
+         */
+        ('sparseArrays' & string)[];
         [k: string]: unknown | undefined;
       };
   /**
    * Disallows space after the specified keywords.  A value of true will require spaces after all possible keywords.
    */
-  disallowSpaceAfterKeywords?: Keywords | boolean;
+  disallowSpaceAfterKeywords?: Keywords2;
   /**
    * Requires that a line comment (//) not be followed by a space.
    */
@@ -539,65 +483,53 @@ export interface JSONSchemaForJSCSConfigurationFiles {
   disallowSpaceAfterObjectKeys?:
     | boolean
     | NullRule
+    /**
+     * An object that contains an "allExcept" key equal to an array of exception values.
+     */
     | {
         /**
          * Array of quoted keywords to exempt.
-         *
-         * @minItems 0
          */
-        allExcept?: (('singleline' | 'multiline' | 'aligned' | 'method') & string)[];
+        allExcept?: /**
+         * Ignores objects if the object only takes up a single line.
+         */
+        ((
+          | 'singleline'
+          /**
+           * Ignores objects if the object takes up multiple lines.
+           */
+          | 'multiline'
+          /**
+           * Ignores aligned object properties.
+           */
+          | 'aligned'
+          /**
+           * Ignores method declarations.
+           */
+          | 'method'
+        ) &
+          string)[];
         [k: string]: unknown | undefined;
       }
-    | (('ignoreSingleLine' | 'ignoreMultiLine') & string);
+    /**
+     * Ignores objects if the object only takes up a single line.
+     */
+    | ((
+        | 'ignoreSingleLine'
+        /**
+         * Ignores objects if the object takes up multiple lines.
+         */
+        | 'ignoreMultiLine'
+      ) &
+        string);
   /**
    * Requires sticking unary operators to the right.
    */
-  disallowSpaceAfterPrefixUnaryOperators?: ('++' | '--' | '+' | '-' | '~' | '!')[] | boolean | null;
+  disallowSpaceAfterPrefixUnaryOperators?: UnaryOperators;
   /**
    * Requires sticking binary operators to the left.
    */
-  disallowSpaceBeforeBinaryOperators?:
-    | (
-        | ','
-        | ':'
-        | '?'
-        | '^'
-        | '^='
-        | '|'
-        | '||'
-        | '|='
-        | '&'
-        | '&&'
-        | '&='
-        | '+'
-        | '+='
-        | '-'
-        | '-='
-        | '%'
-        | '%='
-        | '/'
-        | '/='
-        | '*'
-        | '*='
-        | '='
-        | '=='
-        | '==='
-        | '!='
-        | '!=='
-        | '>'
-        | '>>'
-        | '>>>'
-        | '>='
-        | '>>='
-        | '>>>='
-        | '<'
-        | '<<'
-        | '<='
-        | '<<='
-        | null
-      )[]
-    | boolean
-    | null;
+  disallowSpaceBeforeBinaryOperators?: Operators;
   /**
    * Disallows space before block statements (for loops, control structures).
    */
@@ -608,20 +540,27 @@ export interface JSONSchemaForJSCSConfigurationFiles {
   disallowSpaceBeforeComma?:
     | boolean
     | NullRule
+    /**
+     * An object that contains an "allExcept" key equal to an array of exception values.
+     */
     | {
         /**
          * Array of quoted keywords to exempt.
-         *
-         * @minItems 0
          */
-        allExcept?: ('sparseArrays' & string)[];
+        allExcept?: /**
+         * Allow spaces in place of absent values in sparse arrays.
+         */
+        ('sparseArrays' & string)[];
         [k: string]: unknown | undefined;
       }
+    /**
+     * Skip expression functions.
+     */
     | ('exceptExports' & string);
   /**
    * Disallows space before keyword.
    */
-  disallowSpaceBeforeKeywords?: Keywords | boolean;
+  disallowSpaceBeforeKeywords?: Keywords2;
   /**
    * Disallows space before object values.
    */
@@ -629,20 +568,21 @@ export interface JSONSchemaForJSCSConfigurationFiles {
   /**
    * Requires sticking unary operators to the left.
    */
-  disallowSpaceBeforePostfixUnaryOperators?: ('++' | '--' | '+' | '-' | '~' | '!')[] | boolean | null;
+  disallowSpaceBeforePostfixUnaryOperators?: UnaryOperators;
   /**
    * Disallows spaces before semicolons.
    */
   disallowSpaceBeforeSemicolon?:
     | boolean
     | NullRule
+    /**
+     * An object that contains an "allExcept" key equal to an array of exception tokens.
+     */
     | {
         /**
          * Array of quoted tokens to exempt (allows whitespace before semicolon if preceded by the specified token).
-         *
-         * @minItems 0
          */
-        allExcept?: (('(' | string) & string)[];
+        allExcept?: ('(' | (string & {}))[];
         [k: string]: unknown | undefined;
       };
   /**
@@ -652,11 +592,7 @@ export interface JSONSchemaForJSCSConfigurationFiles {
   /**
    * Disallows space before () or {} in anonymous function expressions.
    */
-  disallowSpacesInAnonymousFunctionExpression?: {
-    beforeOpeningRoundBrace?: boolean | null;
-    beforeOpeningCurlyBrace?: boolean | null;
-    [k: string]: unknown | undefined;
-  } | null;
+  disallowSpacesInAnonymousFunctionExpression?: BraceRules;
   /**
    * Disallows space before () in call expressions.
    */
@@ -667,6 +603,9 @@ export interface JSONSchemaForJSCSConfigurationFiles {
   disallowSpacesInConditionalExpression?:
     | boolean
     | NullRule
+    /**
+     * An object that contains keys of type boolean.
+     */
     | {
         afterConsequent?: boolean;
         afterTest?: boolean;
@@ -681,32 +620,23 @@ export interface JSONSchemaForJSCSConfigurationFiles {
   /**
    * Disallows space before `()` or `{}` in function expressions (both named and anonymous) and function declarations.
    */
-  disallowSpacesInFunction?: {
-    beforeOpeningRoundBrace?: boolean | null;
-    beforeOpeningCurlyBrace?: boolean | null;
-    [k: string]: unknown | undefined;
-  } | null;
+  disallowSpacesInFunction?: BraceRules;
   /**
    * Disallows space before () or {} in function declarations.
    */
-  disallowSpacesInFunctionDeclaration?: {
-    beforeOpeningRoundBrace?: boolean | null;
-    beforeOpeningCurlyBrace?: boolean | null;
-    [k: string]: unknown | undefined;
-  } | null;
+  disallowSpacesInFunctionDeclaration?: BraceRules;
   /**
    * Disallows space before `()` or `{}` in function expressions (both named and anonymous).
    */
-  disallowSpacesInFunctionExpression?: {
-    beforeOpeningRoundBrace?: boolean | null;
-    beforeOpeningCurlyBrace?: boolean | null;
-    [k: string]: unknown | undefined;
-  } | null;
+  disallowSpacesInFunctionExpression?: BraceRules;
   /**
    * Disallow space before or after * in generator functions.
    */
   disallowSpacesInGenerator?:
     | NullRule
+    /**
+     * At least one of the object properties must be present and it must be set to true.
+     */
     | {
         /**
          * A value of true disallows space before *.
@@ -721,24 +651,25 @@ export interface JSONSchemaForJSCSConfigurationFiles {
   /**
    * Disallows space before () or {} in named function expressions
    */
-  disallowSpacesInNamedFunctionExpression?: {
-    beforeOpeningRoundBrace?: boolean | null;
-    beforeOpeningCurlyBrace?: boolean | null;
-    [k: string]: unknown | undefined;
-  } | null;
+  disallowSpacesInNamedFunctionExpression?: BraceRules;
   /**
    * Disallows space after opening array square bracket and before closing.  Reports only on arrays, not on property accessors.  Use disallowSpacesInsideBrackets to report on all brackets.
    */
   disallowSpacesInsideArrayBrackets?:
-    | (boolean | 'all')
+    | boolean
+    | 'all'
     | NullRule
+    /**
+     * An object that contains an "allExcept" key equal to an array of exception tokens.
+     */
     | {
         /**
          * Array of quoted tokens to exempt.  Tokens should consist of an opener with a matching closer () {} [] etc.
-         *
-         * @minItems 0
          */
-        allExcept?: (('(' | ')' | '{' | '}' | '[' | ']') & string)[];
+        allExcept?: /**
+         * Tokens should consist of an opener with a matching closer () {} [] etc.
+         */
+        (('(' | ')' | '{' | '}' | '[' | ']') & string)[];
         [k: string]: unknown | undefined;
       }
     | ('nested' & string);
@@ -748,28 +679,37 @@ export interface JSONSchemaForJSCSConfigurationFiles {
   disallowSpacesInsideBrackets?:
     | boolean
     | NullRule
+    /**
+     * An object that contains an "allExcept" key equal to an array of exception tokens.
+     */
     | {
         /**
          * Array of quoted tokens to exempt.  Tokens should consist of an opener with a matching closer () {} [] etc.
-         *
-         * @minItems 0
          */
-        allExcept?: (('(' | ')' | '{' | '}' | '[' | ']') & string)[];
+        allExcept?: /**
+         * Tokens should consist of an opener with a matching closer () {} [] etc.
+         */
+        (('(' | ')' | '{' | '}' | '[' | ']') & string)[];
         [k: string]: unknown | undefined;
       };
   /**
    * Disallows space after opening object curly brace and before closing.
    */
   disallowSpacesInsideObjectBrackets?:
-    | (boolean | 'all')
+    | boolean
+    | 'all'
     | NullRule
+    /**
+     * An object that contains an "allExcept" key equal to an array of exception tokens.
+     */
     | {
         /**
          * Array of quoted tokens to exempt.  Applies only to closer tokens:  e.g. ) } ].  If a (closer) token is specified, the rule ignores contiguous (closer) tokens.
-         *
-         * @minItems 0
          */
-        allExcept?: ((')' | '}' | ']') & string)[];
+        allExcept?: /**
+         * Tokens should consist of an closer:  ) } ] etc.
+         */
+        ((')' | '}' | ']') & string)[];
         [k: string]: unknown | undefined;
       }
     | ('nested' & string);
@@ -777,15 +717,17 @@ export interface JSONSchemaForJSCSConfigurationFiles {
    * Disallows space after opening round bracket and before closing.
    */
   disallowSpacesInsideParentheses?:
-    | (boolean | 'all')
+    | boolean
+    | 'all'
     | NullRule
+    /**
+     * An object that contains an "only" key equal to an array of values which indicate where to apply this rule.
+     */
     | {
         /**
          * Array of quoted values to target.
-         *
-         * @minItems 0
          */
-        only?: ((('(' | ')' | '{' | '}' | '[' | ']' | 'function') | string) & string)[];
+        only?: ('(' | ')' | '{' | '}' | '[' | ']' | 'function' | (string & {}))[];
         [k: string]: unknown | undefined;
       };
   /**
@@ -794,13 +736,17 @@ export interface JSONSchemaForJSCSConfigurationFiles {
   disallowSpacesInsideParenthesizedExpression?:
     | boolean
     | NullRule
+    /**
+     * An object that contains an "allExcept" key equal to an array of quoted exceptions.
+     */
     | {
         /**
          * Array of quoted tokens or items to exempt.  Tokens should consist of an opener with a matching closer () {} [] or `function`.
-         *
-         * @minItems 0
          */
-        allExcept?: (('(' | ')' | '{' | '}' | '[' | ']' | 'function') & string)[];
+        allExcept?: /**
+         * Tokens should consist of an opener with a matching closer () {} [] etc. or `function`.
+         */
+        (('(' | ')' | '{' | '}' | '[' | ']' | 'function') & string)[];
         [k: string]: unknown | undefined;
       };
   /**
@@ -817,6 +763,8 @@ export interface JSONSchemaForJSCSConfigurationFiles {
   disallowTrailingComma?: boolean | NullRule;
   /**
    * Requires all lines to end on a non-whitespace character. Use "ignoreEmptyLines" to allow whitespace on empty lines (default is false).
+   *
+   * @default false
    */
   disallowTrailingWhitespace?: boolean | 'ignoreEmptyLines' | NullRule;
   /**
@@ -830,7 +778,7 @@ export interface JSONSchemaForJSCSConfigurationFiles {
   /**
    * Requires the variable to be the left hand operator when doing a boolean comparison.  Array of quoted operators or true to disallow yoda conditions for most possible comparison operators.
    */
-  disallowYodaConditions?: ('==' | '===' | '!=' | '!==' | null)[] | boolean | null;
+  disallowYodaConditions?: EqualityOperators;
   /**
    * Disables style checking for specified paths.
    */
@@ -842,13 +790,35 @@ export interface JSONSchemaForJSCSConfigurationFiles {
   maximumLineLength?:
     | number
     | NullRule
+    /**
+     * An object that contains an "allExcept" key equal to an array an array of conditions that will exempt a line, in addition to other attributes.
+     */
     | {
         /**
          * Array of conditions that will exempt a line.
-         *
-         * @minItems 0
          */
-        allExcept?: ('comments' | 'functionSignature' | 'regex' | 'require' | 'urlComments')[];
+        allExcept?: (
+          /**
+           * Allows comments to break the rule.
+           */
+          | 'comments'
+          /**
+           * Allows function definitions to break the rule.
+           */
+          | 'functionSignature'
+          /**
+           * Allows regular expression literals to break the rule.
+           */
+          | 'regex'
+          /**
+           * Allows require expressions to break the rule.
+           */
+          | 'require'
+          /**
+           * Allows comments with long urls to break the rule.
+           */
+          | 'urlComments'
+        )[];
         /**
          * Considered the tab character as number of specified spaces.
          */
@@ -865,13 +835,17 @@ export interface JSONSchemaForJSCSConfigurationFiles {
   maximumNumberOfLines?:
     | number
     | NullRule
+    /**
+     * An object that contains an "allExcept" key equal to an array an array of conditions that will exempt a line, in addition to other attributes.
+     */
     | {
         /**
          * Array of conditions that will exempt a line.
-         *
-         * @minItems 0
          */
-        allExcept?: 'comments'[];
+        allExcept?: /**
+         * Allows comments to break the rule.
+         */
+        'comments'[];
         /**
          * Lines should be at most the number of characters specified.
          */
@@ -896,24 +870,51 @@ export interface JSONSchemaForJSCSConfigurationFiles {
   /**
    * Enforces indentation of parameters in multiline functions.
    */
-  requireAlignedMultilineParams?: boolean | number | NullRule | 'firstParam';
+  requireAlignedMultilineParams?:
+    | boolean
+    | number
+    | NullRule
+    /**
+     * Use `firstParam` to require parameters on a new line to be aligned with the first parameter(s) on the previous line.
+     */
+    | 'firstParam';
   /**
    * Requires proper alignment in object literals.
    */
-  requireAlignedObjectValues?: NullRule | (('all' | 'ignoreFunction' | 'ignoreLineBreak') & string);
+  requireAlignedObjectValues?:
+    | NullRule
+    /**
+     * Use for strict mode.
+     */
+    | ((
+        | 'all'
+        /**
+         * Ignores objects if one of the property values is a function expression.
+         */
+        | 'ignoreFunction'
+        /**
+         * Ignores objects if there are line breaks between properties.
+         */
+        | 'ignoreLineBreak'
+      ) &
+        string);
   /**
    * Requires that a function expression be anonymous.
    */
   requireAnonymousFunctions?:
     | boolean
     | NullRule
+    /**
+     * An object that contains an "allExcept" key equal to an array of quoted exceptions.
+     */
     | {
         /**
          * Array of quoted keywords to exempt.
-         *
-         * @minItems 0
          */
-        allExcept?: 'declarations'[];
+        allExcept?: /**
+         * Ignores function declarations.
+         */
+        'declarations'[];
         [k: string]: unknown | undefined;
       };
   /**
@@ -948,23 +949,20 @@ export interface JSONSchemaForJSCSConfigurationFiles {
   requireCamelCaseOrUpperCaseIdentifiers?:
     | boolean
     | NullRule
+    /**
+     * An object that contains an "allExcept" key equal to an array of exception values, in addition to other attributes.
+     */
     | {
         /**
          * Array of String, RegExp, or ESTree RegExpLiteral values permitted as exceptions.
-         *
-         * @minItems 0
          */
         allExcept?: string[];
         /**
          * Array of String, RegExp, or ESTree RegExpLiteral values permitted as prefixes.
-         *
-         * @minItems 0
          */
         allowedPrefixes?: string[];
         /**
          * Array of String, RegExp, or ESTree RegExpLiteral values permitted as suffixes.
-         *
-         * @minItems 0
          */
         allowedSuffixes?: string[];
         /**
@@ -977,6 +975,9 @@ export interface JSONSchemaForJSCSConfigurationFiles {
         strict?: boolean;
         [k: string]: unknown | undefined;
       }
+    /**
+     * Deprecated in favor of the object "ignoreProperties" rule format.
+     */
     | 'ignoreProperties';
   /**
    * Requires the first alphabetical character of a comment to be uppercase, unless it is part of a multi-line textblock.  This rule automatically ignores jscs, jshint, eslint, and istanbul specific comments.
@@ -984,11 +985,12 @@ export interface JSONSchemaForJSCSConfigurationFiles {
   requireCapitalizedComments?:
     | boolean
     | NullRule
+    /**
+     * An object that contains an "allExcept" key equal to an array of quoted exceptions, in addition to other attributes.
+     */
     | {
         /**
          * Array of quoted keywords to exempt.
-         *
-         * @minItems 0
          */
         allExcept?: string[];
         /**
@@ -1003,11 +1005,12 @@ export interface JSONSchemaForJSCSConfigurationFiles {
   requireCapitalizedConstructorsNew?:
     | boolean
     | NullRule
+    /**
+     * An object that contains an "allExcept" key equal to an array of quoted exceptions.
+     */
     | {
         /**
          * Array of quoted keywords to exempt.
-         *
-         * @minItems 0
          */
         allExcept?: string[];
         [k: string]: unknown | undefined;
@@ -1018,11 +1021,12 @@ export interface JSONSchemaForJSCSConfigurationFiles {
   requireCapitalizedConstructors?:
     | boolean
     | NullRule
+    /**
+     * An object that contains an "allExcept" key equal to an array of quoted exceptions.
+     */
     | {
         /**
          * Array of quoted keywords to exempt.
-         *
-         * @minItems 0
          */
         allExcept?: string[];
         [k: string]: unknown | undefined;
@@ -1036,17 +1040,16 @@ export interface JSONSchemaForJSCSConfigurationFiles {
    */
   requireCurlyBraces?:
     | Keywords2
+    /**
+     * An object that contains a "keywords" or "allExcept" key equal to an array of quoted exceptions.
+     */
     | {
         /**
          * Array of quoted keywords that would require curly braces.
-         *
-         * @minItems 0
          */
         keywords?: string[];
         /**
          * Array of quoted keywords to exempt.  Allows not using braces in some instances; ex.  /*allowed:* / if (x) return; /* not allowed* / if (x) i++; given "allExcept": ["return", "continue", "break", ...],
-         *
-         * @minItems 0
          */
         allExcept?: string[];
         [k: string]: unknown | undefined;
@@ -1061,15 +1064,29 @@ export interface JSONSchemaForJSCSConfigurationFiles {
   requireDotNotation?:
     | boolean
     | NullRule
+    /**
+     * An object that contains an "allExcept" key equal to an array of exception values.
+     */
     | {
         /**
          * Array of quoted keywords to exempt.
-         *
-         * @minItems 0
          */
-        allExcept?: (('keywords' | 'snake_case') & string)[];
+        allExcept?: /**
+         * Allow quoted identifiers made of reserved words.
+         */
+        ((
+          | 'keywords'
+          /**
+           * Allow quoted snake cased identifiers.
+           */
+          | 'snake_case'
+        ) &
+          string)[];
         [k: string]: unknown | undefined;
       }
+    /**
+     * Allow quoted snake cased identifiers.
+     */
     | ('except_snake_case' & string);
   /**
    * Requires early return in a function.
@@ -1090,36 +1107,7 @@ export interface JSONSchemaForJSCSConfigurationFiles {
   /**
    * Requires placing the specified keywords on a new line.
    */
-  requireKeywordsOnNewLine?:
-    | (
-        | 'break'
-        | 'case'
-        | 'catch'
-        | 'continue'
-        | 'debugger'
-        | 'default'
-        | 'delete'
-        | 'do'
-        | 'else'
-        | 'finally'
-        | 'for'
-        | 'function'
-        | 'if'
-        | 'in'
-        | 'instanceof'
-        | 'new'
-        | 'return'
-        | 'switch'
-        | 'this'
-        | 'throw'
-        | 'try'
-        | 'typeof'
-        | 'var'
-        | 'void'
-        | 'while'
-        | 'with'
-      )[]
-    | null;
+  requireKeywordsOnNewLine?: Keywords;
   /**
    * Requires placing line feed after assigning a variable.
    */
@@ -1134,6 +1122,9 @@ export interface JSONSchemaForJSCSConfigurationFiles {
   requireMatchingFunctionName?:
     | boolean
     | NullRule
+    /**
+     * An object that contains an "includeModuleExports" key of boolean type.
+     */
     | {
         includeModuleExports?: boolean;
         [k: string]: unknown | undefined;
@@ -1148,15 +1139,22 @@ export interface JSONSchemaForJSCSConfigurationFiles {
   requireMultipleVarDecl?:
     | boolean
     | NullRule
+    /**
+     * An object that contains an "allExcept" key equal to an array of exception values.
+     */
     | {
         /**
          * Array of quoted keywords to exempt.
-         *
-         * @minItems 0
          */
-        allExcept?: ('require' & string)[];
+        allExcept?: /**
+         * `require` statements are allowed to have a var declaration per variable.
+         */
+        ('require' & string)[];
         [k: string]: unknown | undefined;
       }
+    /**
+     * If equal to 'onevar', requireMultipleVarDecl will allow only one var per function scope.
+     */
     | 'onevar';
   /**
    * Require unassigned functions to be named inline.
@@ -1164,11 +1162,12 @@ export interface JSONSchemaForJSCSConfigurationFiles {
   requireNamedUnassignedFunctions?:
     | boolean
     | NullRule
+    /**
+     * An object that contains an "allExcept" key equal to an array of quoted exceptions.
+     */
     | {
         /**
          * Array of quoted keywords to exempt.
-         *
-         * @minItems 0
          */
         allExcept?: string[];
         [k: string]: unknown | undefined;
@@ -1176,7 +1175,7 @@ export interface JSONSchemaForJSCSConfigurationFiles {
   /**
    * Requires newline before opening curly brace of all block statements.  If true, always requires newline before curly brace of block statements.  Array specifies block-type keywords after which newlines are required before curly brace.
    */
-  requireNewlineBeforeBlockStatements?: Keywords | boolean;
+  requireNewlineBeforeBlockStatements?: Keywords2;
   /**
    * Requires use of binary, hexadecimal, and octal literals instead of parseInt.
    */
@@ -1191,60 +1190,23 @@ export interface JSONSchemaForJSCSConfigurationFiles {
   requireObjectKeysOnNewLine?:
     | boolean
     | NullRule
+    /**
+     * An object that contains an "allExcept" key equal to an array of quoted exceptions.
+     */
     | {
         /**
          * Array of quoted keywords to exempt.
-         *
-         * @minItems 0
          */
-        allExcept?: ('sameLine' & string)[];
+        allExcept?: /**
+         * Ignores the rule if all the keys and values are on the same line.
+         */
+        ('sameLine' & string)[];
         [k: string]: unknown | undefined;
       };
   /**
    * Requires operators to appear before line breaks and not after.
    */
-  requireOperatorBeforeLineBreak?:
-    | (
-        | ','
-        | ':'
-        | '?'
-        | '^'
-        | '^='
-        | '|'
-        | '||'
-        | '|='
-        | '&'
-        | '&&'
-        | '&='
-        | '+'
-        | '+='
-        | '-'
-        | '-='
-        | '%'
-        | '%='
-        | '/'
-        | '/='
-        | '*'
-        | '*='
-        | '='
-        | '=='
-        | '==='
-        | '!='
-        | '!=='
-        | '>'
-        | '>>'
-        | '>>>'
-        | '>='
-        | '>>='
-        | '>>>='
-        | '<'
-        | '<<'
-        | '<='
-        | '<<='
-        | null
-      )[]
-    | boolean
-    | null;
+  requireOperatorBeforeLineBreak?: Operators;
   /**
    * Requires an extra blank newline after var declarations, as long as it is not the last expression in the current block.
    */
@@ -1255,13 +1217,32 @@ export interface JSONSchemaForJSCSConfigurationFiles {
   requirePaddingNewLinesAfterBlocks?:
     | boolean
     | NullRule
+    /**
+     * An object that contains an "allExcept" key equal to an array of quoted exceptions.
+     */
     | {
         /**
          * Array of quoted keywords to exempt.
-         *
-         * @minItems 0
          */
-        allExcept?: (('inCallExpressions' | 'inNewExpressions' | 'inArrayExpressions' | 'inProperties') & string)[];
+        allExcept?: /**
+         * Blocks don't need a line of padding in function argument lists.
+         */
+        ((
+          | 'inCallExpressions'
+          /**
+           * Blocks don't need a line of padding in constructor argument lists.
+           */
+          | 'inNewExpressions'
+          /**
+           * Blocks don't need a line of padding in arrays.
+           */
+          | 'inArrayExpressions'
+          /**
+           * Blocks don't need a line of padding as object properties.
+           */
+          | 'inProperties'
+        ) &
+          string)[];
         [k: string]: unknown | undefined;
       };
   /**
@@ -1270,13 +1251,17 @@ export interface JSONSchemaForJSCSConfigurationFiles {
   requirePaddingNewLinesAfterUseStrict?:
     | boolean
     | NullRule
+    /**
+     * An object that contains an "allExcept" key equal to an array of quoted exceptions.
+     */
     | {
         /**
          * Array of quoted keywords to exempt.
-         *
-         * @minItems 0
          */
-        allExcept?: ('require' & string)[];
+        allExcept?: /**
+         * Allows 'require' statements to occur immediately after 'use strict'.
+         */
+        ('require' & string)[];
         [k: string]: unknown | undefined;
       };
   /**
@@ -1286,20 +1271,24 @@ export interface JSONSchemaForJSCSConfigurationFiles {
   /**
    * Requires an empty line above the specified keywords unless the keyword is the first expression in a block.  If true, specifies that the spacedKeywords found in the utils module require an empty line above it.  Array values indicate keywords that require an empty line above it.
    */
-  requirePaddingNewlinesBeforeKeywords?: Keywords | boolean;
+  requirePaddingNewlinesBeforeKeywords?: Keywords2;
   /**
    * Requires newline before line comments.
    */
   requirePaddingNewLinesBeforeLineComments?:
     | boolean
     | NullRule
+    /**
+     * An object that contains an "allExcept" key equal to an array of quoted exceptions.
+     */
     | {
         /**
          * Array of quoted keywords to exempt.
-         *
-         * @minItems 0
          */
-        allExcept?: ('firstAfterCurly' & string)[];
+        allExcept?: /**
+         * Comments may be first line of block without extra padding.
+         */
+        ('firstAfterCurly' & string)[];
         [k: string]: unknown | undefined;
       };
   /**
@@ -1309,6 +1298,9 @@ export interface JSONSchemaForJSCSConfigurationFiles {
     | boolean
     | number
     | NullRule
+    /**
+     * At least one of the object properties must be true.
+     */
     | {
         /**
          * If true, validates that there is a newline after the opening brace in a block.
@@ -1320,10 +1312,18 @@ export interface JSONSchemaForJSCSConfigurationFiles {
         close?: boolean;
         /**
          * Array of quoted keywords to exempt.
-         *
-         * @minItems 0
          */
-        allExcept?: (('conditionals' | 'functions') & string)[];
+        allExcept?: /**
+         * Ignores conditional (if, else if, else) blocks.
+         */
+        ((
+          | 'conditionals'
+          /**
+           * Ignores function blocks.
+           */
+          | 'functions'
+        ) &
+          string)[];
         [k: string]: unknown | undefined;
       };
   /**
@@ -1353,78 +1353,42 @@ export interface JSONSchemaForJSCSConfigurationFiles {
   /**
    * Disallows sticking binary operators to the right.
    */
-  requireSpaceAfterBinaryOperators?:
-    | (
-        | ','
-        | ':'
-        | '?'
-        | '^'
-        | '^='
-        | '|'
-        | '||'
-        | '|='
-        | '&'
-        | '&&'
-        | '&='
-        | '+'
-        | '+='
-        | '-'
-        | '-='
-        | '%'
-        | '%='
-        | '/'
-        | '/='
-        | '*'
-        | '*='
-        | '='
-        | '=='
-        | '==='
-        | '!='
-        | '!=='
-        | '>'
-        | '>>'
-        | '>>>'
-        | '>='
-        | '>>='
-        | '>>>='
-        | '<'
-        | '<<'
-        | '<='
-        | '<<='
-        | null
-      )[]
-    | boolean
-    | null;
+  requireSpaceAfterBinaryOperators?: Operators;
   /**
    * Requires space after comma.
    */
   requireSpaceAfterComma?:
     | boolean
     | NullRule
+    /**
+     * An object that contains an "allExcept" key equal to an array of quoted exceptions.
+     */
     | {
         /**
          * Array of quoted keywords to exempt.
-         *
-         * @minItems 0
          */
-        allExcept?: ('trailing' & string)[];
+        allExcept?: /**
+         * Ignore trailing commas.
+         */
+        ('trailing' & string)[];
         [k: string]: unknown | undefined;
       };
   /**
    * Requires space after the specified keywords.  A value of true will disallow spaces after all possible keywords.
    */
-  requireSpaceAfterKeywords?: Keywords | boolean;
+  requireSpaceAfterKeywords?: Keywords2;
   /**
    * Requires that a line comment (`//`) be followed by a space.
    */
   requireSpaceAfterLineComment?:
     | boolean
     | NullRule
+    /**
+     * An object that contains an "allExcept" key equal to an array of exception values.
+     */
     | {
         /**
          * Array of allowed strings before space.
-         *
-         * @minItems 0
          */
         allExcept?: string[];
         [k: string]: unknown | undefined;
@@ -1437,52 +1401,11 @@ export interface JSONSchemaForJSCSConfigurationFiles {
   /**
    * Disallows sticking unary operators to the right.
    */
-  requireSpaceAfterPrefixUnaryOperators?: ('++' | '--' | '+' | '-' | '~' | '!')[] | boolean | null;
+  requireSpaceAfterPrefixUnaryOperators?: UnaryOperators;
   /**
    * Disallows sticking binary operators to the left.
    */
-  requireSpaceBeforeBinaryOperators?:
-    | (
-        | ','
-        | ':'
-        | '?'
-        | '^'
-        | '^='
-        | '|'
-        | '||'
-        | '|='
-        | '&'
-        | '&&'
-        | '&='
-        | '+'
-        | '+='
-        | '-'
-        | '-='
-        | '%'
-        | '%='
-        | '/'
-        | '/='
-        | '*'
-        | '*='
-        | '='
-        | '=='
-        | '==='
-        | '!='
-        | '!=='
-        | '>'
-        | '>>'
-        | '>>>'
-        | '>='
-        | '>>='
-        | '>>>='
-        | '<'
-        | '<<'
-        | '<='
-        | '<<='
-        | null
-      )[]
-    | boolean
-    | null;
+  requireSpaceBeforeBinaryOperators?: Operators;
   /**
    * Requires space before block statements (for loops, control structures).
    */
@@ -1498,11 +1421,12 @@ export interface JSONSchemaForJSCSConfigurationFiles {
     | BlockKeywords
     | boolean
     | NullRule
+    /**
+     * An object that contains an "allExcept" key equal to an array of exception values.
+     */
     | {
         /**
          * Array of allowed strings before space.
-         *
-         * @minItems 0
          */
         allExcept?: string[];
         [k: string]: unknown | undefined;
@@ -1514,7 +1438,7 @@ export interface JSONSchemaForJSCSConfigurationFiles {
   /**
    * Disallows sticking unary operators to the left.
    */
-  requireSpaceBeforePostfixUnaryOperators?: ('++' | '--' | '+' | '-' | '~' | '!')[] | boolean | null;
+  requireSpaceBeforePostfixUnaryOperators?: UnaryOperators;
   /**
    * Ensure there are spaces after argument separators in call expressions.
    */
@@ -1522,13 +1446,22 @@ export interface JSONSchemaForJSCSConfigurationFiles {
   /**
    * Requires space before `()` or `{}` in function expressions (both named and anonymous).
    */
-  requireSpacesInAnonymousFunctionExpression?: {
+  requireSpacesInAnonymousFunctionExpression?: /**
+   * An object with the following properties (one of "beforeOpeningRoundBrace" and "beforeOpeningCurlyBrace" must be provided):
+   */
+  {
     beforeOpeningRoundBrace?: boolean | null;
     beforeOpeningCurlyBrace?: boolean | null;
     /**
      * A boolean or an array of quoted exceptions.
      */
-    allExcept?: boolean | NullRule | ('shorthand' & string)[];
+    allExcept?:
+      | boolean
+      | NullRule
+      /**
+       * If "shorthand" is provided, spaces will not be required for ES6 method definitions.
+       */
+      | ('shorthand' & string)[];
     [k: string]: unknown | undefined;
   } | null;
   /**
@@ -1555,32 +1488,23 @@ export interface JSONSchemaForJSCSConfigurationFiles {
   /**
    * Requires space before `()` or `{}` in function expressions (both named and anonymous) and function declarations.
    */
-  requireSpacesInFunction?: {
-    beforeOpeningRoundBrace?: boolean | null;
-    beforeOpeningCurlyBrace?: boolean | null;
-    [k: string]: unknown | undefined;
-  } | null;
+  requireSpacesInFunction?: BraceRules;
   /**
    * Requires space before `()` or `{}` in function declarations.
    */
-  requireSpacesInFunctionDeclaration?: {
-    beforeOpeningRoundBrace?: boolean | null;
-    beforeOpeningCurlyBrace?: boolean | null;
-    [k: string]: unknown | undefined;
-  } | null;
+  requireSpacesInFunctionDeclaration?: BraceRules;
   /**
    * Requires space before `()` or `{}` in function expressions (both named and anonymous).
    */
-  requireSpacesInFunctionExpression?: {
-    beforeOpeningRoundBrace?: boolean | null;
-    beforeOpeningCurlyBrace?: boolean | null;
-    [k: string]: unknown | undefined;
-  } | null;
+  requireSpacesInFunctionExpression?: BraceRules;
   /**
    * Requires space before and after `*` in generator functions.
    */
   requireSpacesInGenerator?:
     | NullRule
+    /**
+     * An object where at least one of its properties must be present and it must be set to true.
+     */
     | {
         /**
          * If true, validates that there is a space before `*`.
@@ -1595,37 +1519,45 @@ export interface JSONSchemaForJSCSConfigurationFiles {
   /**
    * Requires space before `()` or `{}` in named function expressions.
    */
-  requireSpacesInNamedFunctionExpression?: {
-    beforeOpeningRoundBrace?: boolean | null;
-    beforeOpeningCurlyBrace?: boolean | null;
-    [k: string]: unknown | undefined;
-  } | null;
+  requireSpacesInNamedFunctionExpression?: BraceRules;
   /**
    * Requires space after opening array square bracket and before closing.  Reports only on arrays, not on property accessors.  Use requireSpacesInsideBrackets to report on all brackets.
    */
   requireSpacesInsideArrayBrackets?:
     | NullRule
+    /**
+     * An object that contains an "allExcept" key equal to an array of exception tokens.
+     */
     | {
         /**
          * Array of quoted tokens that can occur after an opening square bracket or before a closing square bracket without a space.
-         *
-         * @minItems 0
          */
         allExcept?: (('{' | '}' | '[' | ']') & string)[];
         [k: string]: unknown | undefined;
       }
-    | (('all' | 'allButNested') & string);
+    /**
+     * Strict mode.
+     */
+    | ((
+        | 'all'
+        /**
+         * Deprecated in favor of the object "allExcept": ["[", "]"] format.
+         */
+        | 'allButNested'
+      ) &
+        string);
   /**
    * Requires space after opening square bracket and before closing.  Reports on all on brackets, even on property accessors.  Use requireSpacesInsideArrayBrackets to exclude property accessors.
    */
   requireSpacesInsideBrackets?:
     | boolean
     | NullRule
+    /**
+     * An object that contains an "allExcept" key equal to an array of exception tokens.
+     */
     | {
         /**
          * Array of quoted tokens that can occur after an opening square bracket or before a closing square bracket without a space.
-         *
-         * @minItems 0
          */
         allExcept?: (('{' | '}' | '[' | ']') & string)[];
         [k: string]: unknown | undefined;
@@ -1635,46 +1567,72 @@ export interface JSONSchemaForJSCSConfigurationFiles {
    */
   requireSpacesInsideObjectBrackets?:
     | NullRule
+    /**
+     * An object that contains an "allExcept" key equal to an array of exception tokens.
+     */
     | {
         /**
          * Array of quoted tokens that can occur after an opening object brace or before a closing object brace without a space.
-         *
-         * @minItems 0
          */
         allExcept?: (('(' | ')' | '{' | '}' | '[' | ']') & string)[];
         [k: string]: unknown | undefined;
       }
-    | (('all' | 'allButNested') & string);
+    /**
+     * Strict mode.
+     */
+    | ((
+        | 'all'
+        /**
+         * Deprecated in favor of the object "allExcept": ["}"] format.
+         */
+        | 'allButNested'
+      ) &
+        string);
   /**
    * Requires space after opening round bracket and before closing.
    */
   requireSpacesInsideParentheses?:
     | NullRule
+    /**
+     * An object that contains an "except" key equal to an array of exception tokens, in addition to other attributes.
+     */
     | {
         all?: boolean;
         ignoreParenthesizedExpression?: boolean;
         /**
          * Array of quoted tokens that can occur after an opening bracket or before a closing bracket without a space.
-         *
-         * @minItems 0
          */
-        except?: ((('(' | ')' | '{' | '}' | '[' | ']') | string) & string)[];
+        except?: ('(' | ')' | '{' | '}' | '[' | ']' | (string & {}))[];
         [k: string]: unknown | undefined;
       }
-    | (('all' | 'allButNested') & string);
+    /**
+     * Strict mode.
+     */
+    | ((
+        | 'all'
+        /**
+         * Deprecated in favor of the object "except": ["(", ")"] format.  Ignores nested brackets in a row.
+         */
+        | 'allButNested'
+      ) &
+        string);
   /**
    * Requires space after opening and before closing grouping parentheses.
    */
   requireSpacesInsideParenthesizedExpression?:
     | boolean
     | NullRule
+    /**
+     * An object that contains an "allExcept" key equal to an array of exception values.
+     */
     | {
         /**
          * Array of quoted keywords to exempt.
-         *
-         * @minItems 0
          */
-        allExcept?: (('{' | '}' | 'function') & string)[];
+        allExcept?: /**
+         * Ignore parenthesized objects and functions.
+         */
+        (('{' | '}' | 'function') & string)[];
         [k: string]: unknown | undefined;
       };
   /**
@@ -1687,13 +1645,17 @@ export interface JSONSchemaForJSCSConfigurationFiles {
   requireTemplateStrings?:
     | boolean
     | NullRule
+    /**
+     * An object that contains an "allExcept" key equal to an array of exception values.
+     */
     | {
         /**
          * Array of quoted keywords to exempt.
-         *
-         * @minItems 0
          */
-        allExcept?: ('stringConcatenation' & string)[];
+        allExcept?: /**
+         * Ignores strings concatenated with other strings.
+         */
+        ('stringConcatenation' & string)[];
         [k: string]: unknown | undefined;
       };
   /**
@@ -1751,8 +1713,6 @@ export interface JSONSchemaForJSCSConfigurationFiles {
         position?: 'above' | 'beside';
         /**
          * Array of quoted exceptions (comments that start with these values will be excepted).
-         *
-         * @minItems 0
          */
         allExcept?: string[];
         [k: string]: unknown | undefined;
@@ -1768,14 +1728,24 @@ export interface JSONSchemaForJSCSConfigurationFiles {
         value: number | string;
         /**
          * Deprecated.  Require empty lines to be indented.
+         *
+         * @default false
          */
         includeEmptyLines?: boolean;
         /**
          * Array of quoted exceptions.
-         *
-         * @minItems 0
          */
-        allExcept?: (('comments' | 'emptyLines') & string)[];
+        allExcept?: /**
+         * Ignores comments.
+         */
+        ((
+          | 'comments'
+          /**
+           * Ignores empty lines, included by default.
+           */
+          | 'emptyLines'
+        ) &
+          string)[];
         [k: string]: unknown | undefined;
       };
   /**
@@ -1791,6 +1761,9 @@ export interface JSONSchemaForJSCSConfigurationFiles {
         reportOncePerFile?: boolean;
         [k: string]: unknown | undefined;
       }
+    /**
+     * Setting this is the same as validating the rule using `{character: String, reportOncePerFile: false}`.
+     */
     | ('CR' | 'LF' | 'CRLF');
   /**
    * Requires each element in array on a single line when array length is more than passed maximum number or array fills more than one line.
@@ -1813,11 +1786,57 @@ export interface JSONSchemaForJSCSConfigurationFiles {
   validateOrderInObjectKeys?:
     | boolean
     | NullRule
-    | (('asc' | 'asc-insensitive' | 'asc-natural' | 'desc' | 'desc-insensitive' | 'desc-natural') & string);
+    /**
+     * Requires sorting in ascending order.
+     */
+    | ((
+        | 'asc'
+        /**
+         * Requires sorting in ascending order (case-insensitive).
+         */
+        | 'asc-insensitive'
+        /**
+         * Requires sorting in ascending natural order.
+         */
+        | 'asc-natural'
+        /**
+         * Requires sorting in descending order.
+         */
+        | 'desc'
+        /**
+         * Requires sorting in descending order (case-insensitive).
+         */
+        | 'desc-insensitive'
+        /**
+         * Requires sorting in descending natural order.
+         */
+        | 'desc-natural'
+      ) &
+        string);
   /**
    * Enable validation of separators between function parameters.  Will ignore newlines.
    */
-  validateParameterSeparator?: NullRule | ((',' | ', ' | ' ,' | ' , ') & string);
+  validateParameterSeparator?:
+    | NullRule
+    /**
+     * Function parameters are immediately followed by a comma.
+     */
+    | ((
+        | ','
+        /**
+         * Function parameters are immediately followed by a comma and then a space.
+         */
+        | ', '
+        /**
+         * Function parameters are immediately followed by a space and then a comma.
+         */
+        | ' ,'
+        /**
+         * Function parameters are immediately followed by a space, a comma, and then a space.
+         */
+        | ' , '
+      ) &
+        string);
   /**
    * Requires all quote marks to be either the supplied value, or consistent if `true`.
    */
@@ -1832,14 +1851,34 @@ export interface JSONSchemaForJSCSConfigurationFiles {
         /**
          * The same effect as the non-object values.
          */
-        mark?: ('"' | "'") & string;
+        mark?: /**
+         * All strings require double quotes.
+         */
+        (
+          | '"'
+          /**
+           * All strings require single quotes.
+           */
+          | "'"
+        ) &
+          string;
         /**
          * Ignore JSX nodes.
          */
         ignoreJSX?: boolean;
         [k: string]: unknown | undefined;
       }
-    | (('"' | "'") & string);
+    /**
+     * All strings require double quotes.
+     */
+    | ((
+        | '"'
+        /**
+         * All strings require single quotes.
+         */
+        | "'"
+      ) &
+        string);
   [k: string]: unknown | undefined;
 }
 /**
@@ -1852,17 +1891,48 @@ export interface JsDoc {
   checkAnnotations?:
     | boolean
     | NullRule
+    /**
+     * By default, any tag from any preset is allowed.  You can pass Object to select preset with preset field and add custom tags with extra field.
+     */
     | {
-        preset?: ('closurecompiler' | 'jsdoc3' | 'jsduck5') & string;
+        preset?: /**
+         * https://github.com/google/closure-compiler
+         */
+        (
+          | 'closurecompiler'
+          /**
+           * https://github.com/jsdoc3/jsdoc
+           */
+          | 'jsdoc3'
+          /**
+           * https://github.com/senchalabs/jsduck
+           */
+          | 'jsduck5'
+        ) &
+          string;
         /**
          * Add custom tags with the extra field.  The extra field should contain tags in keys with true, false, or "some" for the values.
          */
         extra?: {
-          [k: string]: (boolean | 'some') | undefined;
+          [k: string]: boolean | 'some' | undefined;
         };
         [k: string]: unknown | undefined;
       }
-    | (('closurecompiler' | 'jsdoc3' | 'jsduck5') & string);
+    /**
+     * https://github.com/google/closure-compiler
+     */
+    | ((
+        | 'closurecompiler'
+        /**
+         * https://github.com/jsdoc3/jsdoc
+         */
+        | 'jsdoc3'
+        /**
+         * https://github.com/senchalabs/jsduck
+         */
+        | 'jsduck5'
+      ) &
+        string);
   /**
    * Checks whether all parameters are documented.
    */
@@ -1894,30 +1964,87 @@ export interface JsDoc {
   /**
    * Reports invalid types for bunch of tags.
    */
-  checkTypes?: boolean | NullRule | (('strictNativeCase' | 'capitalizedNativeCase') & string);
+  checkTypes?:
+    | boolean
+    | NullRule
+    /**
+     * The strictNativeCase mode checks that case of natives is the same as in this list: boolean, number, string, Object, Array, Date, RegExp.
+     */
+    | ((
+        | 'strictNativeCase'
+        /**
+         * The capitalizedNativeCase mode checks that the first letter in all native types and primitives is uppercased except the case with function in google closure format:  {function(...)}.
+         */
+        | 'capitalizedNativeCase'
+      ) &
+        string);
   /**
    * Reports redundant access declarations.
    */
-  checkRedundantAccess?: boolean | NullRule | (('enforceLeadingUnderscore' | 'enforceTrailingUnderscore') & string);
+  checkRedundantAccess?:
+    | boolean
+    | NullRule
+    /**
+     * If an @access tag is specified, the function name must contain a leading _underscore.
+     */
+    | ((
+        | 'enforceLeadingUnderscore'
+        /**
+         * If an @access tag is specified, the function name must contain a trailing underscore_.
+         */
+        | 'enforceTrailingUnderscore'
+      ) &
+        string);
   /**
    * Checks whether access declaration is set for _underscored function names.  Ignores a bunch of popular identifiers: __filename, __dirname, __proto__, __defineGetter__, super_, __constructor, etc.
    */
-  leadingUnderscoreAccess?: boolean | NullRule | (('private' | 'protected') & string);
+  leadingUnderscoreAccess?:
+    | boolean
+    | NullRule
+    /**
+     * Enforce only @private for all _underscored function names.
+     */
+    | ((
+        | 'private'
+        /**
+         * Enforce only @protected for all _underscored function names.
+         */
+        | 'protected'
+      ) &
+        string);
   /**
    * Checks whether jsdoc block exists.
    */
   enforceExistence?:
     | boolean
     | NullRule
+    /**
+     * An object that contains an "allExcept" key equal to an array of exception values.
+     */
     | {
         /**
          * Array of quoted keywords to exempt.
-         *
-         * @minItems 0
          */
-        allExcept?: (('expressions' | 'exports' | 'paramless-procedures') & string)[];
+        allExcept?: /**
+         * Skip expression functions.
+         */
+        ((
+          | 'expressions'
+          /**
+           * Skip module.exports = function () {};
+           */
+          | 'exports'
+          /**
+           * Functions without parameters and with empty return statements will be skipped.
+           */
+          | 'paramless-procedures'
+        ) &
+          string)[];
         [k: string]: unknown | undefined;
       }
+    /**
+     * Skip expression functions.
+     */
     | ('exceptExports' & string);
   /**
    * Checks whether a jsdoc param description has a hyphen before it (checks for -).

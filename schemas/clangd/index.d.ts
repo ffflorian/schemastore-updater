@@ -1,5 +1,7 @@
 /* eslint-disable */
 
+export type OneOrMorePath = string | string[];
+export type OneOrMoreFlags = string | string[];
 /**
  * An external index source
  * https://clangd.llvm.org/config.html#external
@@ -12,6 +14,8 @@ export type IndexSource =
        * https://clangd.llvm.org/config.html#external
        */
       File: string;
+      MountPoint?: never;
+      Server?: never;
     }
   | {
       /**
@@ -24,7 +28,10 @@ export type IndexSource =
        * https://clangd.llvm.org/config.html#external
        */
       MountPoint?: string;
+      File?: never;
     };
+export type OneOrMoreStrings = string | string[];
+export type OneOrMoreDiagnostics = (string & {}) | ClangTidyCheck | ((string & {}) | ClangTidyCheck)[];
 export type ClangTidyCheck =
   | 'abseil-cleanup-ctad'
   | 'abseil-duration-addition'
@@ -359,7 +366,7 @@ export type ClangTidyCheck =
   | 'readability-use-anyofallof'
   | 'zircon-temporary-objects';
 
-export interface HttpsJsonSchemastoreOrgClangdJson {
+export interface Clangd {
   If?: Conditions;
   CompileFlags?: CompilationFlags;
   Index?: CodeInterpretation;
@@ -377,12 +384,12 @@ export interface HttpsJsonSchemastoreOrgClangdJson {
      * Specify semantic token kinds that clangd should not send to client
      * https://clangd.llvm.org/config.html#disabledkinds
      */
-    DisabledKinds?: string | string[];
+    DisabledKinds?: OneOrMoreStrings;
     /**
      * Specify semantic token modifiers that clangd should not send to client
      * https://clangd.llvm.org/config.html#disabledmodifiers
      */
-    DisabledModifiers?: string | string[];
+    DisabledModifiers?: OneOrMoreStrings;
   };
   /**
    * Specify server side documentation code comment interpretation. Affects the format of the documentation string sent to the client for hover and code completions.
@@ -392,6 +399,8 @@ export interface HttpsJsonSchemastoreOrgClangdJson {
     /**
      * Determines the comment format of code documentation.
      * https://clangd.llvm.org/config.html#commentformat
+     *
+     * @default "Plaintext"
      */
     CommentFormat?: 'Plaintext' | 'Markdown' | 'Doxygen';
   };
@@ -406,12 +415,12 @@ export interface Conditions {
    * Path patterns
    * https://clangd.llvm.org/config.html#pathmatch
    */
-  PathMatch?: string | string[];
+  PathMatch?: OneOrMorePath;
   /**
    * An exclude path pattern
    * https://clangd.llvm.org/config.html#pathexclude
    */
-  PathExclude?: string | string[];
+  PathExclude?: OneOrMorePath;
 }
 /**
  * Flag lists to be added or removed
@@ -422,17 +431,19 @@ export interface CompilationFlags {
    * Flags to be added to the compile command
    * https://clangd.llvm.org/config.html#add
    */
-  Add?: string | string[];
+  Add?: OneOrMoreFlags;
   /**
    * Flags to be removed from the compile command
    * https://clangd.llvm.org/config.html#remove
    */
-  Remove?: string | string[];
+  Remove?: OneOrMoreFlags;
   /**
    * A directory to search for compilation database
    * https://clangd.llvm.org/config.html#compilationdatabase
+   *
+   * @default "Ancestors"
    */
-  CompilationDatabase?: string | ('Ancestors' | 'None');
+  CompilationDatabase?: (string & {}) | 'Ancestors' | 'None';
   /**
    * An `argv[0]` replacement
    * https://clangd.llvm.org/config.html#compiler
@@ -440,6 +451,8 @@ export interface CompilationFlags {
   Compiler?: string;
   /**
    * Whether Clangd should include its own built-in headers (like stddef.h), or use the system header found from the query driver.
+   *
+   * @default "Clangd"
    */
   BuiltinHeaders?: 'Clangd' | 'QueryDriver';
 }
@@ -450,12 +463,16 @@ export interface CodeInterpretation {
   /**
    * Whether to produce a project index from files built in the background
    * https://clangd.llvm.org/config.html#background
+   *
+   * @default "Build"
    */
   Background?: 'Build' | 'Skip';
   External?: IndexSource;
   /**
    * Whether to index a standard library
    * https://clangd.llvm.org/config.html#standardlibrary
+   *
+   * @default true
    */
   StandardLibrary?: boolean;
 }
@@ -468,17 +485,17 @@ export interface Style {
    * List of fully qualified namespaces
    * https://clangd.llvm.org/config.html#fullyqualifiednamespaces
    */
-  FullyQualifiedNamespaces?: string | string[];
+  FullyQualifiedNamespaces?: OneOrMoreStrings;
   /**
    * A list of regexes. Headers whose path matches one of these regexes are inserted using "" syntax
    * https://clangd.llvm.org/config#quotedheaders
    */
-  QuotedHeaders?: string | string[];
+  QuotedHeaders?: OneOrMoreStrings;
   /**
    * A list of regexes. Headers whose path matches one of these regexes are inserted using <> syntax.
    * https://clangd.llvm.org/config#angledheaders
    */
-  AngledHeaders?: string | string[];
+  AngledHeaders?: OneOrMoreStrings;
   [k: string]: unknown | undefined;
 }
 /**
@@ -495,6 +512,8 @@ export interface Diagnostics {
   /**
    * Whether to enable Include Cleaner's unused includes diagnostics
    * https://clangd.llvm.org/config.html#unusedincludes
+   *
+   * @default "Strict"
    */
   UnusedIncludes?: 'None' | 'Strict';
   Includes?: {
@@ -502,16 +521,20 @@ export interface Diagnostics {
      * A list of regexes. Include Cleaner will not produce diagnostics for headers whose path is a suffix match for any of these
      * https://clangd.llvm.org/config.html#ignoreheader
      */
-    IgnoreHeader?: string | string[];
+    IgnoreHeader?: OneOrMoreStrings;
     /**
      * Enables/disables detection of unused angled includes that are not from the Standard Library. Disabled by default to avoid false-positives caused by umbrella headers
      * https://clangd.llvm.org/config.html#analyzeangledincludes
+     *
+     * @default false
      */
     AnalyzeAngledIncludes?: boolean;
   };
   /**
    * Whether to enable Include Cleaner's missing includes diagnostics
    * https://clangd.llvm.org/config.html#missingincludes
+   *
+   * @default "None"
    */
   MissingIncludes?: 'None' | 'Strict';
 }
@@ -524,12 +547,12 @@ export interface ClangtidyOptions {
    * Checks to enable
    * https://clangd.llvm.org/config.html#add-1
    */
-  Add?: (string | ClangTidyCheck) | (string | ClangTidyCheck)[];
+  Add?: OneOrMoreDiagnostics;
   /**
    * Checks to disable
    * https://clangd.llvm.org/config.html#remove-1
    */
-  Remove?: (string | ClangTidyCheck) | (string | ClangTidyCheck)[];
+  Remove?: OneOrMoreDiagnostics;
   /**
    * Check's options
    * https://clangd.llvm.org/config.html#checkoptions
@@ -540,11 +563,15 @@ export interface ClangtidyOptions {
   /**
    * Whether to run clang-tidy checks that may slow down clangd.
    * https://clangd.llvm.org/config.html#fastcheckfilter
+   *
+   * @default "Strict"
    */
   FastCheckFilter?: 'Strict' | 'Loose' | 'None';
   /**
    * Whether to enable query-based custom checks. Needs a FastCheckFilter of Loose or None
    * https://clangd.llvm.org/config.html#experimentalcustomchecks
+   *
+   * @default false
    */
   ExperimentalCustomChecks?: boolean;
 }
@@ -561,19 +588,27 @@ export interface CompletionOptions {
   /**
    * Determines what is inserted in argument list position when completing a call to a function
    * https://clangd.llvm.org/config#argumentlists
+   *
+   * @default "FullPlaceholders"
    */
   ArgumentLists?: 'None' | 'OpenDelimiter' | 'Delimiters' | 'FullPlaceholders';
   /**
    * Whether to add #include directives when accepting code completions. Config equivalent of the CLI option --header-insertion.
+   *
+   * @default "IWYU"
    */
   HeaderInsertion?: 'IWYU' | 'Never';
   /**
    * Change how completion will suggest code snippets and code patterns.
+   *
+   * @default "All"
    */
   CodePatterns?: 'All' | 'None';
   /**
    * Controls whether exact or fuzzy matching is used to decide which macro symbols to offer during code completion.
    * https://clangd.llvm.org/config.html#macrofilter
+   *
+   * @default "ExactPrefix"
    */
   MacroFilter?: 'ExactPrefix' | 'FuzzyMatch';
 }
@@ -631,6 +666,8 @@ export interface HoverOptions {
   /**
    * Character limit for hovered macro expansions. Expansions that would be longer are not shown.
    * https://clangd.llvm.org/config.html#macrocontentslimit
+   *
+   * @default 2048
    */
   MacroContentsLimit?: number;
 }

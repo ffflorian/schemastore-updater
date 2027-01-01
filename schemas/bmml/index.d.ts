@@ -1,42 +1,6 @@
 /* eslint-disable */
 
 /**
- * Business model metadata
- */
-export type Meta = {
-  [k: string]: unknown | undefined;
-} & {
-  /**
-   * Name of the business model
-   */
-  name: string;
-  /**
-   * One-liner description
-   */
-  tagline?: string;
-  /**
-   * Creation date (ISO 8601)
-   */
-  created?: string;
-  /**
-   * Last updated date (ISO 8601)
-   */
-  updated?: string;
-  /**
-   * Portfolio position (Osterwalder's Invincible Company)
-   */
-  portfolio: 'explore' | 'exploit';
-  /**
-   * Current stage within the portfolio
-   */
-  stage: string;
-  /**
-   * Relative path to parent business model file
-   */
-  derived_from?: string;
-};
-
-/**
  * A YAML-based format for describing business models, based on Alexander Osterwalder's work (v2 structure)
  */
 export interface BMMLBusinessModelV2 {
@@ -85,6 +49,39 @@ export interface BMMLBusinessModelV2 {
    * Cost items (replaces v1 cost_structure)
    */
   costs?: Cost[];
+}
+/**
+ * Business model metadata
+ */
+export interface Meta {
+  /**
+   * Name of the business model
+   */
+  name: string;
+  /**
+   * One-liner description
+   */
+  tagline?: string;
+  /**
+   * Creation date (ISO 8601)
+   */
+  created?: string;
+  /**
+   * Last updated date (ISO 8601)
+   */
+  updated?: string;
+  /**
+   * Portfolio position (Osterwalder's Invincible Company)
+   */
+  portfolio: 'explore' | 'exploit';
+  /**
+   * Current stage within the portfolio
+   */
+  stage: string;
+  /**
+   * Relative path to parent business model file
+   */
+  derived_from?: string;
 }
 /**
  * A customer segment with optional profile (jobs, pains, gains)
@@ -236,14 +233,10 @@ export interface Fit {
   for: {
     /**
      * Value propositions in this fit
-     *
-     * @minItems 1
      */
     value_propositions: [string, ...string[]];
     /**
      * Customer segments in this fit
-     *
-     * @minItems 1
      */
     customer_segments: [string, ...string[]];
   };

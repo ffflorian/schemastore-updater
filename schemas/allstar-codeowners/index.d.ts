@@ -1,6 +1,10 @@
 /* eslint-disable */
 
-export type AllstarCODEOWNERSPolicyConfiguration = OrgConfig | RepoConfig;
+export type AllstarCODEOWNERSPolicyConfiguration =
+  | OrgConfig
+  | (RepoConfig & {
+      baseConfig?: never;
+    });
 /**
  * OptOutStrategy : set to true to change from opt-in to opt-out.
  */
@@ -42,10 +46,14 @@ export interface OrgConfig {
   optConfig?: OrgOptConfig;
   /**
    * Which action to take. Default log; other options include issue.
+   *
+   * @default "log"
    */
   action?: string;
   /**
    * Require presence of a CODEOWNERS file. Default false only validates an existing file.
+   *
+   * @default false
    */
   requireCODEOWNERS?: boolean;
   baseConfig?: BaseConfig;

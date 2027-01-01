@@ -2,11 +2,11 @@
 
 /**
  * A command line script or scripts.
-
-Available variables:
-%project:Directory% - The project directory
-%project:Name% - The project name
-%project:Version% - The project version
+ *
+ * Available variables:
+ * %project:Directory% - The project directory
+ * %project:Name% - The project name
+ * %project:Version% - The project version
  */
 export type Script = string | string[];
 
@@ -20,10 +20,14 @@ export interface JSONSchemaForDNXProjectJsonFiles {
   };
   /**
    * Glob pattern to specify files to exclude from publish output. (data type: string or array with glob pattern(s)). Example: [ "Folder1/*.ext", "Folder2/*.ext" ]
+   *
+   * @default ["obj/**\/*.*","bin/**\/*.*","**\/.*\/**"]
    */
   publishExclude?: string | string[];
   /**
    * Glob pattern to specify files to compile. (data type: string or array with glob pattern(s)). Example: [ "Folder1/*.ext", "Folder2/*.ext" ]
+   *
+   * @default "**\/*.cs"
    */
   compile?: string | string[];
   /**
@@ -36,6 +40,8 @@ export interface JSONSchemaForDNXProjectJsonFiles {
   compileFiles?: string | string[];
   /**
    * Glob pattern to specify files to include as content. (data type: string or array with glob pattern(s)). Example: [ "Folder1/*.ext", "Folder2/*.ext" ]
+   *
+   * @default "**\/*"
    */
   content?: string | string[];
   /**
@@ -48,6 +54,8 @@ export interface JSONSchemaForDNXProjectJsonFiles {
   contentFiles?: string | string[];
   /**
    * Glob pattern to specify files to use for preprocessing. (data type: string or array with glob pattern(s)). Example: [ "Folder1/*.ext", "Folder2/*.ext" ]
+   *
+   * @default "compiler/preprocess/**\/*.cs"
    */
   preprocess?: string | string[];
   /**
@@ -60,6 +68,8 @@ export interface JSONSchemaForDNXProjectJsonFiles {
   preprocessFiles?: string | string[];
   /**
    * Glob pattern to specify files to include as resources. (data type: string or array with glob pattern(s)). Example: [ "Folder1/*.ext", "Folder2/*.ext" ]
+   *
+   * @default ["compiler/resources/**\/*","**\/*.resx"]
    */
   resource?: string | string[];
   /**
@@ -72,6 +82,8 @@ export interface JSONSchemaForDNXProjectJsonFiles {
   resourceFiles?: string | string[];
   /**
    * Glob pattern to specify files to share with dependent projects. (data type: string or array with glob pattern(s)). Example: [ "Folder1/*.ext", "Folder2/*.ext" ]
+   *
+   * @default "compiler/shared/**\/*.cs"
    */
   shared?: string | string[];
   /**
@@ -88,6 +100,8 @@ export interface JSONSchemaForDNXProjectJsonFiles {
   exclude?: string | string[];
   /**
    * Default glob pattern to indicate files to exclude from other glob patterns. (data type: string or array with glob pattern(s)). Example: [ "Folder1/*.ext", "Folder2/*.ext" ]
+   *
+   * @default ["bin/**","obj/**","**\/*.xproj"]
    */
   excludeBuiltIn?: string | string[];
   commands?: {
@@ -120,6 +134,8 @@ export interface JSONSchemaForDNXProjectJsonFiles {
   licenseUrl?: string;
   /**
    * A Boolean value that specifies whether the client needs to ensure that the package license (described by licenseUrl) is accepted before the package is installed.
+   *
+   * @default false
    */
   requireLicenseAcceptance?: boolean;
   owners?: string[];
@@ -191,13 +207,31 @@ export interface JSONSchemaForDNXProjectJsonFiles {
 }
 export interface CompilationOptions {
   define?: string[];
+  /**
+   * @default false
+   */
   warningsAsErrors?: boolean;
+  /**
+   * @default false
+   */
   allowUnsafe?: boolean;
+  /**
+   * @default false
+   */
   emitEntryPoint?: boolean;
+  /**
+   * @default false
+   */
   optimize?: boolean;
   languageVersion?: 'csharp1' | 'csharp2' | 'csharp3' | 'csharp4' | 'csharp5' | 'csharp6' | 'experimental';
   keyFile?: string;
+  /**
+   * @default false
+   */
   delaySign?: boolean;
+  /**
+   * @default false
+   */
   useOssSigning?: boolean;
   [k: string]: unknown | undefined;
 }
@@ -206,6 +240,9 @@ export interface Dependencies {
     | string
     | {
         version?: string;
+        /**
+         * @default "default"
+         */
         type?: 'default' | 'build';
         /**
          * Restrict this dependency to matching only a Project or a Package

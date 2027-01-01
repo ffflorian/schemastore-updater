@@ -212,35 +212,35 @@ export type FlatpakBuilderManifest = {
    * This string will be suffixed to the Name key in the main application desktop file
    */
   'desktop-file-name-suffix'?: string;
-  [k: string]:
-    | IgnoredPropCustom
-    | IgnoredPropComment
-    | IgnoredPropSchema
-    | string
-    | boolean
-    | string[]
-    | BuildOptions
-    | Modules
-    | {
-        [k: string]: Extension | undefined;
-      }
-    | undefined;
+  $schema?: IgnoredPropSchema;
+  [k: `x-${string}`]: IgnoredPropCustom | undefined;
+  [k: `//${string}`]: IgnoredPropComment | undefined;
 } & (
   | {
       id: unknown;
-      [k: string]: unknown | undefined;
+      'app-id'?: never;
     }
   | {
       'app-id': unknown;
-      [k: string]: unknown | undefined;
+      id?: never;
     }
 );
 /**
  * An array of objects specifying the modules to be built in order. String members in the array are interpreted as the name of a separate json or yaml file that contains a module
  */
-export type Modules = {
-  [k: string]: unknown | undefined;
-}[];
+export type Modules = unknown[];
+/**
+ * JSON schema (ignored by flatpak-builder)
+ */
+export type IgnoredPropSchema = unknown;
+/**
+ * Custom property (ignored by flatpak-builder)
+ */
+export type IgnoredPropCustom = unknown;
+/**
+ * Comment property (ignored by flatpak-builder)
+ */
+export type IgnoredPropComment = unknown;
 
 /**
  * Object specifying the build environment
@@ -278,6 +278,38 @@ export interface BuildOptions {
    * If this is true, clear ldflags from previous build options before adding it from these options
    */
   'ldflags-override'?: boolean;
+  /**
+   * This is set in the environment variable RUSTFLAGS during the build. Multiple specifications of this (in e.g. per-arch area) are concatenated, separated by spaces
+   */
+  rustflags?: string;
+  /**
+   * If this is true, clear rustflags from previous build options before adding it from these options
+   */
+  'rustflags-override'?: boolean;
+  /**
+   * This is set in the environment variable CGO_CFLAGS during the build. Multiple specifications of this (in e.g. per-arch area) are concatenated, separated by spaces
+   */
+  'cgo-cflags'?: string;
+  /**
+   * If this is true, clear cgo-cflags from previous build options before adding it from these options
+   */
+  'cgo-cflags-override'?: boolean;
+  /**
+   * This is set in the environment variable CGO_CXXFLAGS during the build. Multiple specifications of this (in e.g. per-arch area) are concatenated, separated by spaces
+   */
+  'cgo-cxxflags'?: string;
+  /**
+   * If this is true, clear cgo-cxxflags from previous build options before adding it from these options
+   */
+  'cgo-cxxflags-override'?: boolean;
+  /**
+   * This is set in the environment variable CGO_LDFLAGS during the build. Multiple specifications of this (in e.g. per-arch area) are concatenated, separated by spaces
+   */
+  'cgo-ldflags'?: string;
+  /**
+   * If this is true, clear cgo-ldflags from previous build options before adding it from these options
+   */
+  'cgo-ldflags-override'?: boolean;
   /**
    * The build prefix for the modules (defaults to /app for applications and /usr for runtimes)
    */
@@ -317,7 +349,7 @@ export interface BuildOptions {
     /**
      * An environment variable
      *
-     * This interface was referenced by `undefined`'s JSON-Schema definition
+     * This interface was referenced by `BuildOptions`'s JSON-Schema definition
      * via the `patternProperty` "^[^=]+$".
      */
     [k: string]: string | undefined;
@@ -385,12 +417,6 @@ export interface BuildOptions {
 }
 /**
  * Extension define extension points in the app/runtime that can be implemented by extensions, supplying extra files which are available during runtime
- *
- * This interface was referenced by `undefined`'s JSON-Schema definition
- * via the `patternProperty` ".*".
- *
- * This interface was referenced by `undefined`'s JSON-Schema definition
- * via the `patternProperty` ".*".
  */
 export interface Extension {
   /**
@@ -424,33 +450,15 @@ export interface Extension {
   /**
    * A condition that must be true for the extension to be auto-downloaded
    */
-  'download-if'?: (
-    | ('active-gl-driver' | 'active-gtk-theme' | 'have-intel-gpu')
-    | {
-        [k: string]: unknown | undefined;
-      }
-  ) &
-    string;
+  'download-if'?: 'active-gl-driver' | 'active-gtk-theme' | 'have-intel-gpu' | (string & {});
   /**
    * A condition that must be true for the extension to be enabled. As of 1.1.1 this supports multiple conditions separated by semi-colons
    */
-  'enable-if'?: (
-    | ('active-gl-driver' | 'active-gtk-theme' | 'have-intel-gpu')
-    | {
-        [k: string]: unknown | undefined;
-      }
-  ) &
-    string;
+  'enable-if'?: 'active-gl-driver' | 'active-gtk-theme' | 'have-intel-gpu' | (string & {});
   /**
    * A condition that must be false for the extension to be considered unused when pruning. For example, flatpak uninstall --unused uses this information
    */
-  'autoprune-unless'?: (
-    | ('active-gl-driver' | 'active-gtk-theme' | 'have-intel-gpu')
-    | {
-        [k: string]: unknown | undefined;
-      }
-  ) &
-    string;
+  'autoprune-unless'?: 'active-gl-driver' | 'active-gtk-theme' | 'have-intel-gpu' | (string & {});
   /**
    * A list of relative paths of directories below the extension point directory that will be merged. Available since 0.9.1, and backported to the 0.8.x branch in 0.8.3
    */
@@ -471,31 +479,4 @@ export interface Extension {
    * The branches to use when looking for the extension. If this is not specified, it defaults to the branch of the application or runtime that the extension point is for. Available since 0.9.1, and backported to the 0.8.x branch in 0.8.4
    */
   versions?: string;
-}
-/**
- * Custom property (ignored by flatpak-builder)
- *
- * This interface was referenced by `undefined`'s JSON-Schema definition
- * via the `patternProperty` "^x-.*".
- */
-export interface IgnoredPropCustom {
-  [k: string]: unknown | undefined;
-}
-/**
- * Comment property (ignored by flatpak-builder)
- *
- * This interface was referenced by `undefined`'s JSON-Schema definition
- * via the `patternProperty` "^//.*".
- */
-export interface IgnoredPropComment {
-  [k: string]: unknown | undefined;
-}
-/**
- * JSON schema (ignored by flatpak-builder)
- *
- * This interface was referenced by `undefined`'s JSON-Schema definition
- * via the `patternProperty` "^\$schema$".
- */
-export interface IgnoredPropSchema {
-  [k: string]: unknown | undefined;
 }

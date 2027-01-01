@@ -11,7 +11,7 @@ export type LocalizedTextDef =
  * YAML descriptor for Enonic XP Applications.
  * https://developer.enonic.com/docs/code/stable/fundamentals/apps
  */
-export interface HttpsJsonSchemastoreOrgEnonicXpApplication800Json {
+export interface EnonicXpApplication800 {
   kind: 'Application';
   title?: LocalizedTextDef;
   description?: LocalizedTextDef;
@@ -21,9 +21,5 @@ export interface HttpsJsonSchemastoreOrgEnonicXpApplication800Json {
   config?: GenericValueDef;
 }
 export interface GenericValueDef {
-  [k: string]:
-    | {
-        [k: string]: unknown | undefined;
-      }
-    | undefined;
+  [k: string]: unknown | undefined;
 }

@@ -14,6 +14,8 @@ export interface Rustfmt {
    * By default this option is set as a percentage of `max_width` provided by `use_small_heuristics`, but a value set directly for `array_width` will take precedence.
    *
    * See also `max_width` and `use_small_heuristics`
+   *
+   * @default 60
    */
   array_width?: number;
   /**
@@ -26,6 +28,8 @@ export interface Rustfmt {
    * By default this option is set as a percentage of `max_width` provided by `use_small_heuristics`, but a value set directly for `attr_fn_like_width` will take precedence.
    *
    * See also `max_width` and `use_small_heuristics`
+   *
+   * @default 70
    */
   attr_fn_like_width?: number;
   /**
@@ -65,6 +69,8 @@ export interface Rustfmt {
    *         bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb;
    * }
    * ```
+   *
+   * @default "Front"
    */
   binop_separator?: 'Front' | 'Back';
   /**
@@ -105,6 +111,8 @@ export interface Rustfmt {
    *     println!("c");
    * }
    * ```
+   *
+   * @default 0
    */
   blank_lines_lower_bound?: number;
   /**
@@ -165,6 +173,8 @@ export interface Rustfmt {
    * ```
    *
    * See also: `blank_lines_lower_bound`
+   *
+   * @default 1
    */
   blank_lines_upper_bound?: number;
   /**
@@ -279,6 +289,8 @@ export interface Rustfmt {
    *     sit: T,
    * }
    * ```
+   *
+   * @default "SameLineWhere"
    */
   brace_style?: 'AlwaysNextLine' | 'PreferSameLine' | 'SameLineWhere';
   /**
@@ -291,12 +303,16 @@ export interface Rustfmt {
    * By default this option is set as a percentage of `max_width` provided by `use_small_heuristics`, but a value set directly for `chain_width` will take precedence.
    *
    * See also `max_width` and `use_small_heuristics`
+   *
+   * @default 60
    */
   chain_width?: number;
   /**
    * Whether to use colored output or not.
    *
    * Stable: No (tracking issue: [#3385](https://github.com/rust-lang/rustfmt/issues/3385))
+   *
+   * @default "Auto"
    */
   color?: 'Auto' | 'Always' | 'Never';
   /**
@@ -404,6 +420,8 @@ export interface Rustfmt {
    *     );
    * }
    * ```
+   *
+   * @default true
    */
   combine_control_expr?: boolean;
   /**
@@ -427,6 +445,8 @@ export interface Rustfmt {
    * ```
    *
    * See also `wrap_comments`.
+   *
+   * @default 80
    */
   comment_width?: number;
   /**
@@ -451,6 +471,8 @@ export interface Rustfmt {
    *     let (lorem, ipsum, ..) = (1, 2, 3, 4);
    * }
    * ```
+   *
+   * @default false
    */
   condense_wildcard_suffixes?: boolean;
   /**
@@ -498,6 +520,8 @@ export interface Rustfmt {
    *     }
    * }
    * ```
+   *
+   * @default "AlwaysSameLine"
    */
   control_brace_style?: 'AlwaysNextLine' | 'AlwaysSameLine' | 'ClosingNextLine';
   /**
@@ -506,6 +530,8 @@ export interface Rustfmt {
    * Note that this option may be soft-deprecated in the future once the [ignore](#ignore) option is stabilized. Nightly toolchain users are encouraged to use [ignore](#ignore) instead when possible.
    *
    * Stable: Yes
+   *
+   * @default false
    */
   disable_all_formatting?: boolean;
   /**
@@ -523,6 +549,8 @@ export interface Rustfmt {
    * ```
    *
    * Alternatively, you can use the `--edition` flag when running `rustfmt` directly.
+   *
+   * @default "2015"
    */
   edition?: '2015' | '2018' | '2021' | '2024';
   /**
@@ -550,6 +578,8 @@ export interface Rustfmt {
    * ```
    *
    * See also `brace_style`, `control_brace_style`.
+   *
+   * @default true
    */
   empty_item_single_line?: boolean;
   /**
@@ -597,6 +627,8 @@ export interface Rustfmt {
    *     VeryLongVariantNameHereCcc = 2,
    * }
    * ```
+   *
+   * @default 0
    */
   enum_discrim_align_threshold?: number;
   /**
@@ -608,6 +640,8 @@ export interface Rustfmt {
    * Stable: No (tracking issue: [#3391](https://github.com/rust-lang/rustfmt/issues/3391))
    *
    * See also `max_width`.
+   *
+   * @default false
    */
   error_on_line_overflow?: boolean;
   /**
@@ -615,6 +649,8 @@ export interface Rustfmt {
    * trailing whitespaces.
    *
    * Stable: No (tracking issue: [#3392](https://github.com/rust-lang/rustfmt/issues/3392))
+   *
+   * @default false
    */
   error_on_unformatted?: boolean;
   /**
@@ -727,6 +763,8 @@ export interface Rustfmt {
    * ```
    *
    * See also `fn_params_layout`
+   *
+   * @default "Tall"
    */
   fn_args_layout?: 'Compressed' | 'Tall' | 'Vertical';
   /**
@@ -739,6 +777,8 @@ export interface Rustfmt {
    * By default this option is set as a percentage of `max_width` provided by `use_small_heuristics`, but a value set directly for `fn_call_width` will take precedence.
    *
    * See also `max_width` and `use_small_heuristics`
+   *
+   * @default 60
    */
   fn_call_width?: number;
   /**
@@ -848,6 +888,8 @@ export interface Rustfmt {
    *     }
    * }
    * ```
+   *
+   * @default "Tall"
    */
   fn_params_layout?: 'Compressed' | 'Tall' | 'Vertical';
   /**
@@ -881,6 +923,8 @@ export interface Rustfmt {
    * ```
    *
    * See also `control_brace_style`.
+   *
+   * @default false
    */
   fn_single_line?: boolean;
   /**
@@ -905,6 +949,8 @@ export interface Rustfmt {
    *     pub static lorem: c_int;
    * }
    * ```
+   *
+   * @default true
    */
   force_explicit_abi?: boolean;
   /**
@@ -952,6 +998,8 @@ export interface Rustfmt {
    *     }
    * }
    * ```
+   *
+   * @default false
    */
   force_multiline_blocks?: boolean;
   /**
@@ -1002,6 +1050,8 @@ export interface Rustfmt {
    *     x + 1
    * }
    * ```
+   *
+   * @default false
    */
   format_code_in_doc_comments?: boolean;
   /**
@@ -1010,12 +1060,16 @@ export interface Rustfmt {
    * Possible values: any positive integer that is less than or equal to the value specified for `max_width`
    *
    * Stable: No (tracking issue: [#5359](https://github.com/rust-lang/rustfmt/issues/5359))
+   *
+   * @default 100
    */
   doc_comment_code_block_width?: number;
   /**
    * Value for [`use_small_heuristics`](#use_small_heuristics) for use in code blocks in doc comments. Only used if [`format_code_in_doc_comments`](#format_code_in_doc_comments) is true. `"Inherit"` uses the value of `use_small_heuristics`.
    *
    * Stable: No (tracking issue: [#6942](https://github.com/rust-lang/rustfmt/issues/6942))
+   *
+   * @default "Inherit"
    */
   doc_comment_code_block_small_heuristics?: 'Inherit' | 'Default' | 'Off' | 'Max';
   /**
@@ -1025,6 +1079,8 @@ export interface Rustfmt {
    * This option is currently ignored for stdin (`@generated` in stdin is ignored.)
    *
    * Stable: No (tracking issue: [#5080](https://github.com/rust-lang/rustfmt/issues/5080))
+   *
+   * @default true
    */
   format_generated_files?: boolean;
   /**
@@ -1035,6 +1091,8 @@ export interface Rustfmt {
    * Stable: No (tracking issue: [#5080](https://github.com/rust-lang/rustfmt/issues/5080))
    *
    * See also [format_generated_files](#format_generated_files) link here.
+   *
+   * @default 5
    */
   generated_marker_line_search_limit?: number;
   /**
@@ -1070,6 +1128,8 @@ export interface Rustfmt {
    * ```
    *
    * See also `format_macro_bodies`.
+   *
+   * @default false
    */
   format_macro_matchers?: boolean;
   /**
@@ -1101,6 +1161,8 @@ export interface Rustfmt {
    * ```
    *
    * See also `format_macro_matchers`.
+   *
+   * @default true
    */
   format_macro_bodies?: boolean;
   /**
@@ -1159,10 +1221,10 @@ export interface Rustfmt {
    *         const _: u8 = 0;
    * );
    * ```
+   *
+   * @default []
    */
-  skip_macro_invocations?: {
-    [k: string]: unknown | undefined;
-  };
+  skip_macro_invocations?: unknown;
   /**
    * Format string literals where necessary
    *
@@ -1187,6 +1249,8 @@ export interface Rustfmt {
    * ```
    *
    * See also `max_width`.
+   *
+   * @default false
    */
   format_strings?: boolean;
   /**
@@ -1212,12 +1276,16 @@ export interface Rustfmt {
    * ```
    *
    * See also: `tab_spaces`.
+   *
+   * @default false
    */
   hard_tabs?: boolean;
   /**
    * Control the case of the letters in hexadecimal literal values
    *
    * Stable: No (tracking issue: [#5081](https://github.com/rust-lang/rustfmt/issues/5081))
+   *
+   * @default "Preserve"
    */
   hex_literal_case?: 'Preserve' | 'Upper' | 'Lower';
   /**
@@ -1267,18 +1335,24 @@ export interface Rustfmt {
    *     let values = [1., 2., 3e10, 4f32];
    * }
    * ```
+   *
+   * @default "Preserve"
    */
   float_literal_trailing_zero?: 'Preserve' | 'Always' | 'IfNoPostfix' | 'Never';
   /**
    * This option is deprecated and has been renamed to `show_parse_errors` to avoid confusion around the double negative default of `hide_parse_errors=false`.
    *
    * Stable: No (tracking issue: [#3390](https://github.com/rust-lang/rustfmt/issues/3390))
+   *
+   * @default false
    */
   hide_parse_errors?: boolean;
   /**
    * Show parse errors if the parser failed to parse files.
    *
    * Stable: No (tracking issue: [#5977](https://github.com/rust-lang/rustfmt/issues/5977))
+   *
+   * @default true
    */
   show_parse_errors?: boolean;
   /**
@@ -1326,9 +1400,7 @@ export interface Rustfmt {
    * In this case, all files under `bar_dir` will be ignored, except files like `bar_dir/sub/what.rs`
    * or `bar_dir/another/what.rs`.
    */
-  ignore?: {
-    [k: string]: unknown | undefined;
-  };
+  ignore?: unknown;
   /**
    * Indent style of imports
    *
@@ -1352,6 +1424,8 @@ export interface Rustfmt {
    * ```
    *
    * See also: `imports_layout`.
+   *
+   * @default "Block"
    */
   imports_indent?: 'Block' | 'Visual';
   /**
@@ -1414,6 +1488,8 @@ export interface Rustfmt {
    *     fff,
    * };
    * ```
+   *
+   * @default "Mixed"
    */
   imports_layout?: 'Horizontal' | 'HorizontalVertical' | 'Mixed' | 'Vertical';
   /**
@@ -1666,6 +1742,8 @@ export interface Rustfmt {
    *     // body
    * }
    * ```
+   *
+   * @default "Block"
    */
   indent_style?: 'Block' | 'Visual';
   /**
@@ -1688,6 +1766,8 @@ export interface Rustfmt {
    * ```rust
    * #[cfg(feature = "alloc")] use core::slice;
    * ```
+   *
+   * @default 0
    */
   inline_attribute_width?: number;
   /**
@@ -1736,6 +1816,8 @@ export interface Rustfmt {
    * ```
    *
    * See also: `match_block_trailing_comma`.
+   *
+   * @default true
    */
   match_arm_blocks?: boolean;
   /**
@@ -1817,6 +1899,8 @@ export interface Rustfmt {
    *     }
    * }
    * ```
+   *
+   * @default "Never"
    */
   match_arm_leading_pipes?: 'Always' | 'Never' | 'Preserve';
   /**
@@ -1852,6 +1936,8 @@ export interface Rustfmt {
    *     }
    * }
    * ```
+   *
+   * @default true
    */
   match_arm_indent?: boolean;
   /**
@@ -1887,6 +1973,8 @@ export interface Rustfmt {
    * ```
    *
    * See also: `trailing_comma`, `match_arm_blocks`.
+   *
+   * @default false
    */
   match_block_trailing_comma?: boolean;
   /**
@@ -1897,6 +1985,8 @@ export interface Rustfmt {
    * Stable: Yes
    *
    * See also `error_on_line_overflow`.
+   *
+   * @default 100
    */
   max_width?: number;
   /**
@@ -1923,6 +2013,8 @@ export interface Rustfmt {
    * #[derive(Copy, Clone)]
    * pub enum Foo {}
    * ```
+   *
+   * @default true
    */
   merge_derives?: boolean;
   /**
@@ -2002,6 +2094,8 @@ export interface Rustfmt {
    *     qux::{h, i},
    * };
    * ```
+   *
+   * @default "Preserve"
    */
   imports_granularity?: 'Preserve' | 'Crate' | 'Module' | 'Item' | 'One';
   /**
@@ -2023,6 +2117,8 @@ export interface Rustfmt {
    * ```rust
    * use foo::{a, b, c, d, e, f, g};
    * ```
+   *
+   * @default false
    */
   merge_imports?: boolean;
   /**
@@ -2049,6 +2145,8 @@ export interface Rustfmt {
    * #### `Windows`
    *
    * Line endings will be converted to `\r\n`.
+   *
+   * @default "Auto"
    */
   newline_style?: 'Auto' | 'Native' | 'Unix' | 'Windows';
   /**
@@ -2076,6 +2174,8 @@ export interface Rustfmt {
    * // sit amet:
    * fn adipiscing() -> usize {}
    * ```
+   *
+   * @default false
    */
   normalize_comments?: boolean;
   /**
@@ -2104,6 +2204,8 @@ export interface Rustfmt {
    * /// Example item documentation
    * pub enum Foo {}
    * ```
+   *
+   * @default false
    */
   normalize_doc_attributes?: boolean;
   /**
@@ -2186,6 +2288,8 @@ export interface Rustfmt {
    *     ]);
    * }
    * ```
+   *
+   * @default false
    */
   overflow_delimited_expr?: boolean;
   /**
@@ -2209,6 +2313,8 @@ export interface Rustfmt {
    *     ((((foo()))));
    * }
    * ```
+   *
+   * @default true
    */
   remove_nested_parens?: boolean;
   /**
@@ -2252,6 +2358,8 @@ export interface Rustfmt {
    *     }
    * }
    * ```
+   *
+   * @default false
    */
   reorder_impl_items?: boolean;
   /**
@@ -2278,6 +2386,8 @@ export interface Rustfmt {
    * use dolor;
    * use sit;
    * ```
+   *
+   * @default true
    */
   reorder_imports?: boolean;
   /**
@@ -2348,6 +2458,8 @@ export interface Rustfmt {
    * use std::sync::Arc;
    * use uuid::Uuid;
    * ```
+   *
+   * @default "Preserve"
    */
   group_imports?: 'Preserve' | 'StdExternalCrate' | 'One';
   /**
@@ -2382,6 +2494,8 @@ export interface Rustfmt {
    *
    * **Note** `mod` with `#[macro_export]` will not be reordered since that could change the semantics
    * of the original source code.
+   *
+   * @default true
    */
   reorder_modules?: boolean;
   /**
@@ -2445,6 +2559,8 @@ export interface Rustfmt {
    * ```toml
    * required_version=">=1.0.0, <2.0.0"
    * ```
+   *
+   * @default "CARGO_PKG_VERSION"
    */
   required_version?: string;
   /**
@@ -2480,12 +2596,16 @@ export interface Rustfmt {
    * }
    * ```
    * See also `max_width`.
+   *
+   * @default 10
    */
   short_array_element_width_threshold?: number;
   /**
    * Don't reformat out of line modules
    *
    * Stable: No (tracking issue: [#3389](https://github.com/rust-lang/rustfmt/issues/3389))
+   *
+   * @default false
    */
   skip_children?: boolean;
   /**
@@ -2498,6 +2618,8 @@ export interface Rustfmt {
    * By default this option is set as a percentage of `max_width` provided by `use_small_heuristics`, but a value set directly for `single_line_if_else_max_width` will take precedence.
    *
    * See also `max_width` and `use_small_heuristics`
+   *
+   * @default 50
    */
   single_line_if_else_max_width?: number;
   /**
@@ -2570,6 +2692,8 @@ export interface Rustfmt {
    * ```
    *
    * See also `max_width` and `use_small_heuristics`
+   *
+   * @default 50
    */
   single_line_let_else_max_width?: number;
   /**
@@ -2601,6 +2725,8 @@ export interface Rustfmt {
    * ```
    *
    * See also: `space_before_colon`.
+   *
+   * @default true
    */
   space_after_colon?: boolean;
   /**
@@ -2632,6 +2758,8 @@ export interface Rustfmt {
    * ```
    *
    * See also: `space_after_colon`.
+   *
+   * @default false
    */
   space_before_colon?: boolean;
   /**
@@ -2687,6 +2815,8 @@ export interface Rustfmt {
    *     }
    * }
    * ```
+   *
+   * @default false
    */
   spaces_around_ranges?: boolean;
   /**
@@ -2716,6 +2846,8 @@ export interface Rustfmt {
    *     zzz: u32,
    * }
    * ```
+   *
+   * @default 0
    */
   struct_field_align_threshold?: number;
   /**
@@ -2744,6 +2876,8 @@ export interface Rustfmt {
    * ```
    *
    * See also: `indent_style`.
+   *
+   * @default true
    */
   struct_lit_single_line?: boolean;
   /**
@@ -2756,6 +2890,8 @@ export interface Rustfmt {
    * By default this option is set as a percentage of `max_width` provided by `use_small_heuristics`, but a value set directly for `struct_lit_width` will take precedence.
    *
    * See also `max_width`, `use_small_heuristics`, and `struct_lit_single_line`
+   *
+   * @default 18
    */
   struct_lit_width?: number;
   /**
@@ -2768,6 +2904,8 @@ export interface Rustfmt {
    * By default this option is set as a percentage of `max_width` provided by `use_small_heuristics`, but a value set directly for `struct_variant_width` will take precedence.
    *
    * See also `max_width` and `use_small_heuristics`
+   *
+   * @default 35
    */
   struct_variant_width?: number;
   /**
@@ -2793,6 +2931,8 @@ export interface Rustfmt {
    * [Rust Style Editions]: https://doc.rust-lang.org/nightly/style-guide/editions.html?highlight=editions#rust-style-editions
    * [Rust Style Guide]: https://doc.rust-lang.org/nightly/style-guide/
    * [RFC 3338]: https://rust-lang.github.io/rfcs/3338-style-evolution.html
+   *
+   * @default "2015"
    */
   style_edition?: string;
   /**
@@ -2828,6 +2968,8 @@ export interface Rustfmt {
    * ```
    *
    * See also: `hard_tabs`.
+   *
+   * @default 4
    */
   tab_spaces?: number;
   /**
@@ -2885,6 +3027,8 @@ export interface Rustfmt {
    * ```
    *
    * See also: `match_block_trailing_comma`.
+   *
+   * @default "Vertical"
    */
   trailing_comma?: 'Always' | 'Never' | 'Vertical';
   /**
@@ -2906,6 +3050,8 @@ export interface Rustfmt {
    *     return 0
    * }
    * ```
+   *
+   * @default true
    */
   trailing_semicolon?: boolean;
   /**
@@ -2929,12 +3075,16 @@ export interface Rustfmt {
    *     // body
    * }
    * ```
+   *
+   * @default "Wide"
    */
   type_punctuation_density?: 'Compressed' | 'Wide';
   /**
    * Enable unstable features on the unstable channel.
    *
    * Stable: No (tracking issue: [#3387](https://github.com/rust-lang/rustfmt/issues/3387))
+   *
+   * @default false
    */
   unstable_features?: boolean;
   /**
@@ -2978,6 +3128,8 @@ export interface Rustfmt {
    *     let b = Foo { x, y, z };
    * }
    * ```
+   *
+   * @default false
    */
   use_field_init_shorthand?: boolean;
   /**
@@ -3118,6 +3270,8 @@ export interface Rustfmt {
    * * `chain_width`
    * * `single_line_if_else_max_width`
    * * `single_line_let_else_max_width`
+   *
+   * @default "Default"
    */
   use_small_heuristics?: 'Default' | 'Off' | 'Max';
   /**
@@ -3143,6 +3297,8 @@ export interface Rustfmt {
    *     let lorem = ipsum.map(|dolor| dolor.sit())?;
    * }
    * ```
+   *
+   * @default false
    */
   use_try_shorthand?: boolean;
   /**
@@ -3158,6 +3314,8 @@ export interface Rustfmt {
    * ```toml
    * version = "Two"
    * ```
+   *
+   * @default "One"
    */
   version?: 'One' | 'Two';
   /**
@@ -3188,6 +3346,8 @@ export interface Rustfmt {
    * ```
    *
    * See also `brace_style`, `control_brace_style`.
+   *
+   * @default false
    */
   where_single_line?: boolean;
   /**
@@ -3237,6 +3397,8 @@ export interface Rustfmt {
    * /// # This doc comment is a very long header (it starts with a '#'). Had it not been a header it would have been wrapped. But because it is a header, it will not be. That is because wrapping a markdown header breaks it.
    * struct Foo {}
    * ```
+   *
+   * @default false
    */
   wrap_comments?: boolean;
   [k: string]: unknown | undefined;

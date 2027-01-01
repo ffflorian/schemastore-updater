@@ -1,13 +1,12 @@
 /* eslint-disable */
 
 /**
- * @minItems 1
- *
- * This interface was referenced by `undefined`'s JSON-Schema definition
+ * This interface was referenced by `SublimeSyntax`'s JSON-Schema definition
  * via the `patternProperty` "^[_a-zA-Z][a-zA-Z0-9_-]*$".
  */
 export type Patterns = [Pattern, ...Pattern[]];
 export type Pattern = MetaPattern | MatchPattern | IncludePattern | PrototypePattern;
+export type Push = string | [string, ...string[]] | Patterns;
 
 /**
  * JSON schema for *.sublime-syntax yaml
@@ -19,14 +18,10 @@ export interface SublimeSyntax {
   name?: string;
   /**
    * A list of strings, defining file extensions this syntax should be used for. Extensions listed here will be shown in file dialog dropdowns on some operating systems. If a file does not have a basename, e.g. .gitignore, the entirety of the filename including the leading . should be specified.
-   *
-   * @minItems 1
    */
   file_extensions?: [string, ...string[]];
   /**
    * A list of strings, also defining file extensions this syntax should be used for. These extensions are not listed in file dialogs.
-   *
-   * @minItems 1
    */
   hidden_file_extensions?: [string, ...string[]];
   /**
@@ -37,6 +32,9 @@ export interface SublimeSyntax {
    * The default scope assigned to all text in the file
    */
   scope: string;
+  /**
+   * @default 2
+   */
   version?: 1 | 2;
   /**
    * A base syntax (or list of syntaxes) to inherit from, specified using its package path, e.g. Packages/JavaScript/JavaScript.sublime-syntax. When using multiple inheritance, parent syntaxes are processed top to bottom and must share the same base. See Inheritance for an overview of syntax inheritance.
@@ -50,7 +48,7 @@ export interface SublimeSyntax {
    * https://www.sublimetext.com/docs/syntax.html#contexts
    */
   contexts: {
-    [k: string]: Patterns;
+    [k: string]: Patterns | undefined;
   };
   /**
    * Variables must be defined at the top level of the .sublime-syntax file, and are referenced within regxes via {{varname}}. Variables may themselves include other variables. Note that any text that doesn’t match {{[A-Za-z0-9_]+}} won’t be considered as a variable, so regexes can still include literal {{ characters, for example.
@@ -58,10 +56,10 @@ export interface SublimeSyntax {
    */
   variables?: {
     /**
-     * This interface was referenced by `undefined`'s JSON-Schema definition
+     * This interface was referenced by `SublimeSyntax`'s JSON-Schema definition
      * via the `patternProperty` "^[_a-zA-Z][a-zA-Z0-9_]*$".
      */
-    [k: string]: string;
+    [k: string]: string | undefined;
   };
   [k: string]: unknown | undefined;
 }
@@ -114,15 +112,15 @@ export interface MatchPattern {
    */
   captures?: {
     /**
-     * This interface was referenced by `undefined`'s JSON-Schema definition
+     * This interface was referenced by `MatchPattern`'s JSON-Schema definition
      * via the `patternProperty` "^\d+$".
      */
-    [k: string]: string;
+    [k: string]: string | undefined;
   };
   /**
    * The contexts to push onto the stack. This may be either a single context name, a list of context names, or an inline, anonymous context.
    */
-  push?: string | [string, ...string[]] | Patterns;
+  push?: Push;
   /**
    * Pops contexts off the stack. The value true will pop a single context. An integer greater than zero will pop the corresponding number of contexts. The pop key can be combined with push, set, embed and branch. When combined, the specified number of contexts will be popped off of the stack before the other action is performed. For push, embed and branch actions, the pop treats the match as if it were a lookahead, which means the match will not receive the meta_scope of the contexts that are popped.
    */
@@ -130,7 +128,7 @@ export interface MatchPattern {
   /**
    * Accepts the same arguments as push, but will first pop this context off, and then push the given context(s) onto the stack. Any match will receive the meta_scope of the context being popped and the context being pushed.
    */
-  set?: string | [string, ...string[]] | Patterns;
+  set?: Push;
   /**
    * Accepts the name of a single context to push into. While similar to push, it pops out of any number of nested contexts as soon as the escape pattern is found. This makes it an ideal tool for embedding one syntax within another.
    */
@@ -148,10 +146,10 @@ export interface MatchPattern {
      */
     escape_captures?: {
       /**
-       * This interface was referenced by `undefined`'s JSON-Schema definition
+       * This interface was referenced by `MatchPattern`'s JSON-Schema definition
        * via the `patternProperty` "^\d+$".
        */
-      [k: string]: string;
+      [k: string]: string | undefined;
     };
     /**
      * Accepts the names of two or more contexts, which are attempted in order. If a fail action is encountered, the highlighting of the file will be restarted at the character where the branch occurred, and the next context will be attempted.

@@ -8,18 +8,16 @@ export type Exports =
   | string
   | string[]
   | {
-      [k: string]: (string | string[]) | undefined;
+      [k: string]: string | string[] | undefined;
     };
 
-export interface HttpsJsonSchemastoreOrgOmletrcJson {
+export interface Omletrc {
   /**
    * The schema that the configuration file uses.
    */
   $schema?: 'https://www.schemastore.org/omletrc.json';
   /**
    * Filenames or glob patterns that will be included in the scan.
-   *
-   * @minItems 1
    */
   include?: [string, ...string[]];
   /**
@@ -47,5 +45,5 @@ export interface HttpsJsonSchemastoreOrgOmletrcJson {
   hookScript?: string;
 }
 export interface Aliases {
-  [k: string]: (string | string[]) | undefined;
+  [k: string]: string | string[] | undefined;
 }

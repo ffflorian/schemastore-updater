@@ -10,8 +10,20 @@ export interface MonadeCLIStackConfiguration {
   name: string;
   /**
    * Specifies whether to use the system-wide nginx service or spawn a local nginx process among other services. If not specified, 'system' is implied. Local nginx requires an nginx binary in the path. System wide nginx configuration is left to the user.
+   *
+   * @default "system"
    */
-  nginx?: 'system' | 'local';
+  nginx?: /**
+   * Use system nginx
+   */
+  (
+    | 'system'
+    /**
+     * Use local nginx process
+     */
+    | 'local'
+  ) &
+    ('system' | 'local');
   /**
    * A command to be run when the stack is stopped. The command will be run in a shell, so you can use shell features like pipes and redirects.
    */
@@ -73,10 +85,14 @@ export interface ProcConfig {
   port?: number;
   /**
    * If set to true, the proxy will forward requests to the service using HTTPS. The service must be configured to accept HTTPS requests. Setting this has no effect on the proxy external connections, that are always https
+   *
+   * @default false
    */
   proxy_https?: boolean;
   /**
    * If set to true, the service will be started when the stack is started. If set to false, the service will not be started automatically when the stack is started.
+   *
+   * @default false
    */
   autostart?: boolean;
   /**

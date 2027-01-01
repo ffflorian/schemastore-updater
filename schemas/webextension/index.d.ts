@@ -1,29 +1,6 @@
 /* eslint-disable */
 
 /**
- * There are two valid formats for shortcut keys: as a key combination or as a media key.
- *
- * Key combinations must consist of 2 or 3 keys (<modifier>+[<secondary_modifier>]+<key>), e.g.: "Ctrl+Shift+Z"
- *
- * If a key combination is already used by the browser (like "Ctrl+P") or by an existing add-on, then you can't override it. You can define it, but your event handler will not be called when the user presses the key combination.
- *
- * https://developer.mozilla.org/en-US/docs/Mozilla/Add-ons/WebExtensions/manifest.json/commands#shortcut_values
- */
-export type CommandShortcut = string;
-export type MatchPattern = string;
-/**
- *  An array of paths, relative to manifest.json, referencing JavaScript files that will be injected into matching pages.<br>Files are injected in the order given. This means that, injected scripts cab utilize scripts included prior to them.<br>The files are injected after any files in `css`, and at the time specified by `run_at`.
- */
-export type Scripts = string[];
-export type GlobPattern = string;
-export type MatchPatternStrict = string;
-export type Icon =
-  | string
-  | {
-      [k: string]: unknown | undefined;
-    };
-
-/**
  * The manifest.json file is the only file that every extension using WebExtension APIs must contain.
  *
  * Using manifest.json, you specify basic metadata about your extension such as the name and version, and can also specify aspects of your extension's functionality (such as background scripts, content scripts, and browser actions).
@@ -32,7 +9,142 @@ export type Icon =
  *
  * https://developer.mozilla.org/en-US/docs/Mozilla/Add-ons/WebExtensions/manifest.json
  */
-export interface JSONSchemaForWebExtensionsManifestFiles {
+export type JSONSchemaForWebExtensionsManifestFiles = (
+  | {
+      manifest_version: 2;
+      /**
+       * A browser action is a button that your extension adds to the browser's toolbar. The button has an icon, and may optionally have a popup whose content is specified using HTML, CSS, and JavaScript.
+       *
+       * This key is replaced by action in Manifest V3 extensions.
+       *
+       * If you supply a popup, then the popup is opened when the user clicks the button, and your JavaScript running in the popup can handle the user's interaction with it. If you don't supply a popup, then a click event is dispatched to your extension's background scripts when the user clicks the button.
+       *
+       * You can also create and manipulate browser actions programmatically using the browserAction API.
+       *
+       * https://developer.mozilla.org/en-US/docs/Mozilla/Add-ons/WebExtensions/manifest.json/browser_action
+       */
+      browser_action?: ExtensionButton;
+      /**
+       * Extensions have a content security policy (CSP) applied to them by default. The default policy restricts the sources from which extensions can load code (such as <script> resources) and disallows potentially unsafe practices such as the use of eval().<br>You can use this key to loosen or tighten the default policy. This key is specified in the same way as the Content-Security-Policy HTTP header.<br><br>https://developer.mozilla.org/en-US/docs/Mozilla/Add-ons/WebExtensions/manifest.json/content_security_policy
+       *
+       * @default "default-src 'self'"
+       */
+      content_security_policy?: string;
+      /**
+       * Sometimes you want to package resources—for example, images, HTML, CSS, or JavaScript—with your extension and make them available to web pages and other extensions.
+       *
+       * With the web_accessible_resources key, you list all the packaged resources that you want to make available to web pages. You specify them as paths relative to the manifest.json file.
+       *
+       * Note that content scripts don't need to be listed as web accessible resources.
+       *
+       * If an extension wants to use webRequest or declarativeNetRequest to redirect a public URL (e.g., HTTPS) to a page that's packaged in the extension, then the extension must list the page in the web_accessible_resources key.
+       *
+       * https://developer.mozilla.org/en-US/docs/Mozilla/Add-ons/WebExtensions/manifest.json/web_accessible_resources
+       */
+      web_accessible_resources?: Scripts;
+    }
+  | {
+      manifest_version: 3;
+      /**
+       * An action is a button that your extension adds to the browser's toolbar. The button has an icon, and may optionally have a popup whose content is specified using HTML, CSS, and JavaScript.
+       *
+       * This key replaces browser_action in Manifest V3 extensions.
+       *
+       * You must specify this key to include a browser toolbar button in your extension. When specified, you can manipulate the button programmatically using the action API.
+       *
+       * If you supply a popup, then the popup is opened when the user clicks the button, and your JavaScript running in the popup can handle the user's interaction with it. If you don't supply a popup, then a click event is dispatched to your extension's background scripts when the user clicks the button.
+       */
+      action?: ExtensionButton;
+      /**
+       * Extensions have a content security policy (CSP) applied to them by default. The default policy restricts the sources from which extensions can load code (such as <script> resources) and disallows potentially unsafe practices such as the use of eval().<br>You can use this key to loosen or tighten the default policy. This key is specified in the same way as the Content-Security-Policy HTTP header.<br><br>https://developer.mozilla.org/en-US/docs/Mozilla/Add-ons/WebExtensions/manifest.json/content_security_policy
+       */
+      content_security_policy?: {
+        /**
+         * The policy for extension pages, including HTML files and service workers.
+         *
+         * @default "script-src 'self'; upgrade-insecure-requests;"
+         */
+        extension_pages?: string;
+        /**
+         * The policy for sandboxed extension pages.
+         */
+        sandbox?: string;
+      };
+      /**
+       * Items: Use the host_permissions key to request access for the APIs in your extension that read or modify host data, such as cookies, webRequest, and tabs. This key is an array of strings, and each string is a request for a permission. Users can grant or revoke host permissions on an ad hoc basis. Therefore., most browsers treat host_permissions as optional.
+       *
+       * The extra privileges include:
+       * XMLHttpRequest and fetch access to those origins without cross-origin restrictions (though not for requests from content scripts, as was the case in Manifest V2).
+       * the ability to read tab-specific metadata without the "tabs" permission, such as the url, title, and favIconUrl properties of tabs.Tab objects.
+       * the ability to inject scripts programmatically (using tabs.executeScript()) into pages served from those origins.
+       * the ability to receive events from the webRequest API for these hosts.
+       * the ability to access cookies for that host using the cookies API, as long as the "cookies" API permission is also included.
+       * bypassing tracking protection for extension pages where a host is specified as a full domain or with wildcards.
+       *
+       * https://developer.mozilla.org/en-US/docs/Mozilla/Add-ons/WebExtensions/manifest.json/host_permissions
+       */
+      host_permissions?: MatchPattern[];
+      /**
+       * Sometimes you want to package resources—for example, images, HTML, CSS, or JavaScript—with your extension and make them available to web pages and other extensions.
+       *
+       * With the web_accessible_resources key, you list all the packaged resources that you want to make available to web pages. You specify them as paths relative to the manifest.json file.
+       *
+       * Note that content scripts don't need to be listed as web accessible resources.
+       *
+       * If an extension wants to use webRequest or declarativeNetRequest to redirect a public URL (e.g., HTTPS) to a page that's packaged in the extension, then the extension must list the page in the web_accessible_resources key.
+       *
+       * https://developer.mozilla.org/en-US/docs/Mozilla/Add-ons/WebExtensions/manifest.json/web_accessible_resources
+       */
+      web_accessible_resources?: ((
+        | {
+            /**
+             * A list of URL match patterns specifying the pages that can access the resources. Only the origin is used to match URLs. However:
+             * - In Firefox and Safari, any path can be included.
+             * - In Chrome, the path must be set to `/*`.
+             * Origins include subdomain matching.
+             * Defaults to `[]`, meaning that other websites cannot access the resource.
+             */
+            matches: Scripts;
+          }
+        | {
+            /**
+             * A list of extension IDs specifying the extensions that can access the resources. "*" matches all extensions.
+             * Defaults to `[]`, meaning that other extensions cannot access the resource.
+             */
+            extension_ids: Scripts;
+          }
+      ) & {
+        /**
+         * A list of extension IDs specifying the extensions that can access the resources. "*" matches all extensions.
+         * Defaults to `[]`, meaning that other extensions cannot access the resource.
+         *
+         * @default []
+         */
+        extension_ids?: Scripts;
+        /**
+         * A list of URL match patterns specifying the pages that can access the resources. Only the origin is used to match URLs. However:
+         * - In Firefox and Safari, any path can be included.
+         * - In Chrome, the path must be set to `/*`.
+         * Origins include subdomain matching.
+         * Defaults to `[]`, meaning that other websites cannot access the resource.
+         *
+         * @default []
+         */
+        matches?: Scripts;
+        /**
+         * An array of resources to be exposed. Resources are specified as strings and may contain `*` for wildcard matches. For example, `"/images/*"` exposes everything in the extension's `/images` directory recursively, while `"*.png"` exposes all PNG files.
+         */
+        resources: Scripts;
+        /**
+         * Whether resources to be accessible through the dynamic ID. The dynamic ID is generated per session and regenerated on browser restart or extension reload.
+         *
+         * @default false
+         */
+        use_dynamic_url?: boolean;
+        [k: string]: unknown | undefined;
+      })[];
+    }
+) & {
   /**
    * The extension's author, intended for display in the browser's user interface. If the developer key is supplied and it contains the "name`" property, it will override the author key. There's no way to specify multiple authors.
    *
@@ -46,17 +158,13 @@ export interface JSONSchemaForWebExtensionsManifestFiles {
   commands?: KeyboardShortcuts;
   /**
    * Instructs the browser to load content scripts into web pages whose URL matches a given pattern.<br><br>https://developer.mozilla.org/en-US/docs/Mozilla/Add-ons/WebExtensions/manifest.json/content_scripts
-   *
-   * @minItems 1
    */
   content_scripts?: [ContentScript, ...ContentScript[]];
-  /**
-   * Extensions have a content security policy (CSP) applied to them by default. The default policy restricts the sources from which extensions can load code (such as <script> resources) and disallows potentially unsafe practices such as the use of eval().<br>You can use this key to loosen or tighten the default policy. This key is specified in the same way as the Content-Security-Policy HTTP header.<br><br>https://developer.mozilla.org/en-US/docs/Mozilla/Add-ons/WebExtensions/manifest.json/content_security_policy
-   */
-  content_security_policy?: string;
   declarative_net_request?: DeclarativeNetRequestRulesets;
   /**
    * This key must be present if the extension contains the _locales directory, and must be absent otherwise. It identifies a subdirectory of _locales, and this subdirectory will be used to find the default strings for your extension.<br><br>https://developer.mozilla.org/en-US/docs/Mozilla/Add-ons/WebExtensions/manifest.json/default_locale
+   *
+   * @default "en"
    */
   default_locale?: string;
   /**
@@ -79,13 +187,15 @@ export interface JSONSchemaForWebExtensionsManifestFiles {
    */
   icons?: {
     /**
-     * This interface was referenced by `undefined`'s JSON-Schema definition
+     * This interface was referenced by `JSONSchemaForWebExtensionsManifestFiles`'s JSON-Schema definition
      * via the `patternProperty` "^[1-9]\d*$".
      */
     [k: string]: string | undefined;
   };
   /**
    * Use the incognito key to control how the extension works with private browsing windows.<br><br>Note: By default, extensions do not run in private browsing windows. Whether an extension can access private browsing windows is under user control. For details, see Extensions in Private Browsing. Your extension can check whether it can access private browsing windows using extension.isAllowedIncognitoAccess.<br><br>This is a string that can take any of these values:<br>"spanning" (the default): the extension will see events from private and non-private windows and tabs. Windows and tabs will get an incognito property in the `Window` or `Tab` that represents them. This property indicates whether or not the object is private<br>"split": the extension will be split between private and non-private windows. There are effectively two copies of the extension running: one sees only non-private windows, the other sees only private windows. Each copy has isolated access to Web APIs (so, for example, localStorage is not shared). However, the WebExtension API storage.local is shared. (Note: this setting is not supported by Firefox.)<br>"not_allowed": private tabs and windows are invisible to the extension.<br><br>https://developer.mozilla.org/en-US/docs/Mozilla/Add-ons/WebExtensions/manifest.json/incognito
+   *
+   * @default "spanning"
    */
   incognito?: 'spanning' | 'split' | 'not_allowed';
   /**
@@ -102,6 +212,8 @@ export interface JSONSchemaForWebExtensionsManifestFiles {
    * As of Chrome 35, apps (ChromeOS only from 2018) are assumed to be offline enabled and the default value of "offline_enabled" is true unless "webview" permission is requested. In this case, network connectivity is assumed to be required and "offline_enabled" defaults to false.
    *
    * The "offline_enabled" value is also used to determine whether a network connectivity check will be performed when launching an app in ChromeOS kiosk mode. A network connectivity check will be performed when apps are not offline enabled, and app launching put on hold until the device obtains connectivity to the Internet. https://developer.mozilla.org/en-US/docs/Mozilla/Add-ons/WebExtensions/manifest.json/offline_enabled
+   *
+   * @default true
    */
   offline_enabled?: boolean;
   omnibox?: Keywords;
@@ -114,48 +226,46 @@ export interface JSONSchemaForWebExtensionsManifestFiles {
    * https://developer.mozilla.org/en-US/docs/Mozilla/Add-ons/WebExtensions/manifest.json/optional_permissions
    */
   optional_permissions?: (
-    | string
-    | (
-        | 'activeTab'
-        | 'background'
-        | 'bookmarks'
-        | 'browserSettings'
-        | 'browsingData'
-        | 'clipboardRead'
-        | 'clipboardWrite'
-        | 'contentSettings'
-        | 'contextMenus'
-        | 'cookies'
-        | 'debugger'
-        | 'declarativeNetRequest'
-        | 'declarativeNetRequestFeedback'
-        | 'declarativeNetRequestWithHostAccess'
-        | 'devtools'
-        | 'downloads'
-        | 'downloads.open'
-        | 'find'
-        | 'geolocation'
-        | 'history'
-        | 'idle'
-        | 'management'
-        | 'nativeMessaging'
-        | 'notifications'
-        | 'pageCapture'
-        | 'pkcs11'
-        | 'privacy'
-        | 'proxy'
-        | 'scripting'
-        | 'search'
-        | 'sessions'
-        | 'tabHide'
-        | 'tabs'
-        | 'topSites'
-        | 'webNavigation'
-        | 'webRequest'
-        | 'webRequestBlocking'
-        | 'webRequestFilterResponse'
-        | 'webRequestFilterResponse.serviceWorkerScript'
-      )
+    | (string & {})
+    | 'activeTab'
+    | 'background'
+    | 'bookmarks'
+    | 'browserSettings'
+    | 'browsingData'
+    | 'clipboardRead'
+    | 'clipboardWrite'
+    | 'contentSettings'
+    | 'contextMenus'
+    | 'cookies'
+    | 'debugger'
+    | 'declarativeNetRequest'
+    | 'declarativeNetRequestFeedback'
+    | 'declarativeNetRequestWithHostAccess'
+    | 'devtools'
+    | 'downloads'
+    | 'downloads.open'
+    | 'find'
+    | 'geolocation'
+    | 'history'
+    | 'idle'
+    | 'management'
+    | 'nativeMessaging'
+    | 'notifications'
+    | 'pageCapture'
+    | 'pkcs11'
+    | 'privacy'
+    | 'proxy'
+    | 'scripting'
+    | 'search'
+    | 'sessions'
+    | 'tabHide'
+    | 'tabs'
+    | 'topSites'
+    | 'webNavigation'
+    | 'webRequest'
+    | 'webRequestBlocking'
+    | 'webRequestFilterResponse'
+    | 'webRequestFilterResponse.serviceWorkerScript'
   )[];
   /**
    * Use the options_page key to define an options page for your extension.
@@ -184,59 +294,57 @@ export interface JSONSchemaForWebExtensionsManifestFiles {
    * https://developer.mozilla.org/en-US/docs/Mozilla/Add-ons/WebExtensions/manifest.json/permissions
    */
   permissions?: (
-    | string
-    | (
-        | '<all_urls>'
-        | 'activeTab'
-        | 'alarms'
-        | 'background'
-        | 'bookmarks'
-        | 'browserSettings'
-        | 'browsingData'
-        | 'captivePortal'
-        | 'clipboardRead'
-        | 'clipboardWrite'
-        | 'contentSettings'
-        | 'contextMenus'
-        | 'contextualIdentities'
-        | 'cookies'
-        | 'debugger'
-        | 'declarativeNetRequest'
-        | 'declarativeNetRequestFeedback'
-        | 'declarativeNetRequestWithHostAccess'
-        | 'devtools '
-        | 'dns'
-        | 'downloads'
-        | 'downloads.open'
-        | 'find'
-        | 'geolocation'
-        | 'history'
-        | 'identity'
-        | 'idle'
-        | 'management'
-        | 'menus'
-        | 'menus.overrideContext'
-        | 'nativeMessaging'
-        | 'notifications'
-        | 'pageCapture'
-        | 'pkcs11'
-        | 'privacy'
-        | 'proxy'
-        | 'scripting'
-        | 'search'
-        | 'sessions'
-        | 'storage'
-        | 'tabHide'
-        | 'tabs'
-        | 'theme'
-        | 'topSites'
-        | 'unlimitedStorage'
-        | 'webNavigation'
-        | 'webRequest'
-        | 'webRequestBlocking'
-        | 'webRequestFilterResponse'
-        | 'webRequestFilterResponse.serviceWorkerScript'
-      )
+    | (string & {})
+    | '<all_urls>'
+    | 'activeTab'
+    | 'alarms'
+    | 'background'
+    | 'bookmarks'
+    | 'browserSettings'
+    | 'browsingData'
+    | 'captivePortal'
+    | 'clipboardRead'
+    | 'clipboardWrite'
+    | 'contentSettings'
+    | 'contextMenus'
+    | 'contextualIdentities'
+    | 'cookies'
+    | 'debugger'
+    | 'declarativeNetRequest'
+    | 'declarativeNetRequestFeedback'
+    | 'declarativeNetRequestWithHostAccess'
+    | 'devtools '
+    | 'dns'
+    | 'downloads'
+    | 'downloads.open'
+    | 'find'
+    | 'geolocation'
+    | 'history'
+    | 'identity'
+    | 'idle'
+    | 'management'
+    | 'menus'
+    | 'menus.overrideContext'
+    | 'nativeMessaging'
+    | 'notifications'
+    | 'pageCapture'
+    | 'pkcs11'
+    | 'privacy'
+    | 'proxy'
+    | 'scripting'
+    | 'search'
+    | 'sessions'
+    | 'storage'
+    | 'tabHide'
+    | 'tabs'
+    | 'theme'
+    | 'topSites'
+    | 'unlimitedStorage'
+    | 'webNavigation'
+    | 'webRequest'
+    | 'webRequestBlocking'
+    | 'webRequestFilterResponse'
+    | 'webRequestFilterResponse.serviceWorkerScript'
   )[];
   /**
    * Use this key to register one or more web-based protocol handlers.
@@ -275,6 +383,142 @@ export interface JSONSchemaForWebExtensionsManifestFiles {
    */
   version_name?: string;
   [k: string]: unknown | undefined;
+};
+export type ExtensionButton = CommonAction & {
+  /**
+   * Defines the part of the browser in which the button is initially placed.
+   *
+   * This property is only supported in Firefox.
+   *
+   * @default "menupanel"
+   */
+  default_area?: 'navbar' | 'menupanel' | 'tabstrip' | 'personaltoolbar';
+  /**
+   * This property enables you to specify different icons for themes depending on whether Firefox detects that the theme uses dark or light text.
+   */
+  theme_icons?: ThemeIcon[];
+  [k: string]: unknown | undefined;
+};
+export type Icon =
+  | string
+  | {
+      /**
+       * This interface was referenced by `Icon`'s JSON-Schema definition
+       * via the `patternProperty` "^[1-9]\d+$".
+       */
+      [k: string]: string | undefined;
+    };
+/**
+ * Do not set browser_style to true: its not support in Manifest V3 from Firefox 118. See Manifest V3 migration for browser_style.
+ *
+ * https://developer.mozilla.org/en-US/docs/Mozilla/Add-ons/WebExtensions/user_interface/Browser_styles#manifest_v3_migration
+ * @deprecated
+ */
+export type BrowserStyle = unknown;
+export type Scripts = string[];
+export type MatchPattern = string;
+export type GeckoSpecificSettings = GeckoVersionSupport & {
+  /**
+   * id is the extension ID
+   */
+  id?: string;
+  /**
+   * Link to an add-on update manifest. (Requires Gecko 45)
+   */
+  update_url?: string;
+  [k: string]: unknown | undefined;
+};
+/**
+ * There are two valid formats for shortcut keys: as a key combination or as a media key.
+ *
+ * Key combinations must consist of 2 or 3 keys (<modifier>+[<secondary_modifier>]+<key>), e.g.: "Ctrl+Shift+Z"
+ *
+ * If a key combination is already used by the browser (like "Ctrl+P") or by an existing add-on, then you can't override it. You can define it, but your event handler will not be called when the user presses the key combination.
+ *
+ * https://developer.mozilla.org/en-US/docs/Mozilla/Add-ons/WebExtensions/manifest.json/commands#shortcut_values
+ */
+export type CommandShortcut = string;
+export type GlobPattern = string;
+/**
+ * A page action is an icon that your extension adds inside the browser's URL bar.
+ *
+ * Your extension may optionally also supply an associated popup whose content is specified using HTML, CSS, and JavaScript.
+ *
+ * If you supply a popup, then the popup is opened when the user clicks the icon, and your JavaScript running in the popup can handle the user's interaction with it. If you don't supply a popup, then a click event is dispatched to your extension's background scripts when the user clicks the icon.
+ *
+ * Page actions are like browser actions, except that they are associated with particular web pages rather than with the browser as a whole. If an action is only relevant on certain pages, then you should use a page action and display it only on relevant pages. If an action is relevant to all pages or to the browser itself, use a browser action.
+ *
+ * https://developer.mozilla.org/en-US/docs/Mozilla/Add-ons/WebExtensions/manifest.json/page_action
+ */
+export type PagePopup = CommonAction & {
+  /**
+   * Hide the page action by default for pages whose URLs match any of the given match patterns.
+   *
+   * Note that page actions are always hidden by default unless show_matches is given. Therefore, it only makes sense to include this property if show_matches is also given, and will override the patterns in show_matches.
+   */
+  hide_matches?: MatchPatternStrict[];
+  /**
+   * Show the page action by default for pages whose URLs match any of the given patterns.
+   */
+  show_matches?: MatchPattern[];
+  /**
+   * Controls whether or not the page action should appear in the location bar by default when the user installs the extension.
+   *
+   * @default true
+   */
+  pinned?: boolean;
+  [k: string]: unknown | undefined;
+};
+export type MatchPatternStrict = string;
+export type Color = string | [number, number, number];
+
+export interface CommonAction {
+  /**
+   *  Use this to specify one or more icons for the browser action. The icon is shown in the browser toolbar by default.
+   *
+   * Icons are specified as URLs relative to the manifest.json file itself.
+   *
+   * You can specify a single icon file by supplying a string here
+   *
+   * To specify multiple icons in different sizes, specify an object here. The name of each property is the icon's height in pixels, and must be convertible to an integer. The value is the URL.
+   */
+  default_icon?: Icon;
+  /**
+   * The path to an HTML file containing the specification of the popup.
+   *
+   * The HTML file may include CSS and JavaScript files using <link> and <script> elements, just like a normal web page. However, <script> must have src attribute to load a file. Don't use <script> with embedded code, because you'll get a confusing Content Violation Policy error.
+   *
+   * Unlike a normal web page, JavaScript running in the popup can access all the WebExtension APIs (subject, of course, to the extension having the appropriate permissions).
+   *
+   * This is a localizable property.
+   */
+  default_popup?: string;
+  /**
+   * Tooltip for the button, displayed when the user moves their mouse over it. If the button is added to the browser's menu panel, this is also shown under the app icon.
+   *
+   * This is a localizable property.
+   */
+  default_title?: string;
+  browser_style?: BrowserStyle;
+  [k: string]: unknown | undefined;
+}
+export interface ThemeIcon {
+  /**
+   * A URL pointing to an icon. This icon displays when a theme using dark text is active (such as the Firefox Light theme, and the Default theme if no default_icon is specified).
+   *
+   * Icons are specified as URLs relative to the manifest.json file.
+   */
+  dark: string;
+  /**
+   * A URL pointing to an icon. This icon displays when a theme using light text is active (such as the Firefox Dark theme).
+   *
+   * Icons are specified as URLs relative to the manifest.json file.
+   */
+  light: string;
+  /**
+   * The size of the two icons in pixels.
+   */
+  size: 16 | 32;
 }
 /**
  * Use the background key to include one or more background scripts, a background page, or a Service worker in your extension.
@@ -323,6 +567,13 @@ export interface BackgroundScriptInclusions {
    * If omitted, this property defaults to classic.
    */
   type?: 'classic' | 'module';
+  /**
+   * The environments to use for the background scripts, in order of preference, if "service_worker" is specified together with "page" or "scripts".
+   *
+   * `document` requests that the background scripts are run in a page.
+   * `service_worker` requests that they are run in a service worker.
+   */
+  preferred_environment?: ('document' | 'service_worker')[];
 }
 /**
  * The browser_specific_settings key contains keys that are specific to a particular host application.
@@ -333,15 +584,23 @@ export interface BrowserSpecificSettings {
   safari?: SafariSpecificSettings;
   [k: string]: unknown | undefined;
 }
-export interface GeckoSpecificSettings {
+export interface GeckoVersionSupport {
   /**
-   * id is the extension ID
+   * Minimum version of Gecko to support. If the Browser version on which the extension is being installed or run is below this version, the extension is not installed or not run. If not provided, all versions earlier than strict_max_version are supported. "*" is not valid in this field.
+   *
+   * See the list of valid Gecko versions: https://addons.mozilla.org/api/v5/applications/firefox/
+   *
+   * @default "42a1"
    */
-  id?: string;
+  strict_min_version?: string;
   /**
-   * Link to an add-on update manifest. (Requires Gecko 45)
+   * Maximum version of Gecko to support. If the Browser version on which the extension is being installed or run is above this version, the extension is not installed or not run. Defaults to "*", which disables checking for a maximum version.
+   *
+   * See the list of valid Gecko versions: https://addons.mozilla.org/api/v5/applications/firefox/
+   *
+   * @default "*"
    */
-  update_url?: string;
+  strict_max_version?: string;
   [k: string]: unknown | undefined;
 }
 /**
@@ -352,12 +611,16 @@ export interface GeckoAndroidSpecificSettings {
    * Minimum version of Gecko to support. If the Browser version on which the extension is being installed or run is below this version, the extension is not installed or not run. If not provided, all versions earlier than strict_max_version are supported. "*" is not valid in this field.
    *
    * See the list of valid Gecko versions: https://addons.mozilla.org/api/v5/applications/firefox/
+   *
+   * @default "42a1"
    */
   strict_min_version?: string;
   /**
    * Maximum version of Gecko to support. If the Browser version on which the extension is being installed or run is above this version, the extension is not installed or not run. Defaults to "*", which disables checking for a maximum version.
    *
    * See the list of valid Gecko versions: https://addons.mozilla.org/api/v5/applications/firefox/
+   *
+   * @default "*"
    */
   strict_max_version?: string;
   [k: string]: unknown | undefined;
@@ -370,12 +633,16 @@ export interface SafariSpecificSettings {
    * Minimum version of Gecko to support. If the Browser version on which the extension is being installed or run is below this version, the extension is not installed or not run. If not provided, all versions earlier than strict_max_version are supported. "*" is not valid in this field.
    *
    * See the list of valid Gecko versions: https://addons.mozilla.org/api/v5/applications/firefox/
+   *
+   * @default "42a1"
    */
   strict_min_version?: string;
   /**
    * Maximum version of Gecko to support. If the Browser version on which the extension is being installed or run is above this version, the extension is not installed or not run. Defaults to "*", which disables checking for a maximum version.
    *
    * See the list of valid Gecko versions: https://addons.mozilla.org/api/v5/applications/firefox/
+   *
+   * @default "*"
    */
   strict_max_version?: string;
   [k: string]: unknown | undefined;
@@ -512,14 +779,23 @@ export interface CustomSpecialPages {
  * https://developer.mozilla.org/en-US/docs/Mozilla/Add-ons/WebExtensions/manifest.json/commands
  */
 export interface KeyboardShortcuts {
+  /**
+   * Works like a click on a toolbar button created with browserAction or specified in the browser_action key in the manifest.json key.
+   */
   _execute_browser_action?: Command;
+  /**
+   * Works like a click on an address bar button created with pageAction or specified in the page_action key in the manifest.json key.
+   */
   _execute_page_action?: Command;
+  /**
+   * Opens the extension's sidebar specified in the sidebar_action manifest.json key.
+   */
   _execute_sidebar_action?: Command;
-  [k: string]: Command | Command | Command | Command | undefined;
+  /**
+   * A custom command
+   */
+  [k: string]: Command | undefined;
 }
-/**
- * Works like a click on a toolbar button created with browserAction or specified in the browser_action key in the manifest.json key.
- */
 export interface Command {
   /**
    * A description of the shortcut; i.e. what it does
@@ -541,8 +817,6 @@ export interface Command {
 export interface ContentScript {
   /**
    * Specifies which pages this content script will be injected into.<br>There are other optional keys including and excluding.<br>In summary: Match the `matches` property, AND match the `include_globs` property, if present, AND NOT match the `exclude_matches` property, if present, AND NOT match the `exclude_globs` property, if present
-   *
-   * @minItems 1
    */
   matches: [MatchPattern, ...MatchPattern[]];
   /**
@@ -553,13 +827,20 @@ export interface ContentScript {
    *  An array of paths, relative to manifest.json, referencing CSS files that will be injected into matching pages.<br>Files are injected in the order given, and at the time specified by run_at.<br>Note: Firefox resolves URLs in injected CSS files relative to the CSS file itself, rather than to the page it's injected into.
    */
   css?: string[];
+  /**
+   *  An array of paths, relative to manifest.json, referencing JavaScript files that will be injected into matching pages.<br>Files are injected in the order given. This means that, injected scripts cab utilize scripts included prior to them.<br>The files are injected after any files in `css`, and at the time specified by `run_at`.
+   */
   js?: Scripts;
   /**
    *  This option determines when the files specified in css and js are injected. You can supply one of three strings here, each of which identifies a state in the process of loading a document. The states directly correspond to Document.readyState:<br>"document_start": Corresponds to loading. The DOM is still loading.<br>"document_end": Corresponds to interactive. The DOM has finished loading, but resources such as scripts and images may still be loading.<br>"document_idle": Corresponds to complete. The document and all its resources have finished loading.
+   *
+   * @default "document_idle"
    */
   run_at?: 'document_start' | 'document_end' | 'document_idle';
   /**
    * `true`: Inject the scripts specified in `js` and `css` into all frames matching the specified URL requirements, even if the frame is not the topmost frame in a tab. This does not inject into child frames where only their parent matches the URL requirements and the child frame does not match the URL requirements. The URL requirements are checked for each frame independently.<br>Note: This also applies to any tracker or ad that uses iframes, which means that enabling this could make your content script get called dozens of times on some pages.<br><br>false`: Inject only into frames matching the URL requirements which are the topmost frame in a tab.
+   *
+   * @default false
    */
   all_frames?: boolean;
   /**
@@ -572,8 +853,16 @@ export interface ContentScript {
   exclude_globs?: GlobPattern[];
   /**
    *  Insert the content scripts into pages whose URL is "about:blank" or "about:srcdoc", if the URL of the page that opened or created this page matches the patterns specified in the rest of the content_scripts key.<br>This is especially useful to run scripts in empty iframes, whose URL is "about:blank". To do this you should also set the all_frames key.
+   *
+   * @default false
    */
   match_about_blank?: boolean;
+  /**
+   * Insert the content scripts into pages with an opaque origin, such as "about:", "data:" and "blob:" URLs, if the origin of the page that created them matches the patterns in "matches". The patterns in "matches" must have a wildcard path. If this key is specified, "match_about_blank" is ignored.
+   *
+   * @default false
+   */
+  match_origin_as_fallback?: boolean;
   /**
    * The JavaScript world the script executes in.<br>"ISOLATED": The default content scripts execution environment. This environment is isolated from the page's context: while they share the same document, the global scopes and available APIs differ.<br>"MAIN": The web page's execution environment. This environment is shared with the web page without isolation. Scripts in this environment don't have any access to the APIs that are only available to content scripts.<br><br>Warning: Due to the lack of isolation, the web page can detect and interfere with the executed code. Do not use the MAIN world unless it is acceptable for web pages to read, access, or modify the logic or data that flows through the executed code. world, and therefore "MAIN", is not supported in Firefox (although it is planned, and the work to introduce it is tracked by Bug 1736575). In the meantime, JavaScript code running in the isolated content script sandbox can use the Firefox "Xray vision" feature, as described in Share objects with page scripts.
    */
@@ -621,7 +910,9 @@ export interface DeveloperInformation {
 /**
  * The dictionaries key specifies the locale_code for which your extension supplies a dictionary (like `en-US`).<br>If you use the dictionaries key, you must also set an ID for your extension using the browser_specific_settings manifest.json key.<br><br>https://developer.mozilla.org/en-US/docs/Mozilla/Add-ons/WebExtensions/manifest.json/dictionaries
  */
-export interface Localization {}
+export interface Localization {
+  [k: string]: never | undefined;
+}
 /**
  * Externally connectable controls which other extensions and web pages can communicate with an extension using runtime.connect() and runtime.sendMessage() message passing. If externally_connectable is not specified, all extensions can communicate with each other but not with web pages.<br><br>Note: For communication with web pages:<br>In Chrome, chrome.runtime.connect and chrome.runtime.sendMessage are used. These methods are only available when there is at least one extension listening for messages, see chrome.runtime will no longer be defined unconditionally in Chrome 106 for more details.<br>In Safari, browser.runtime.connect and browser.runtime.sendMessage are used.<br>In Firefox, neither API is supported. See Firefox bug 1319168.<br><br>https://developer.mozilla.org/en-US/docs/Mozilla/Add-ons/WebExtensions/manifest.json/externally_connectable
  */
@@ -669,45 +960,10 @@ export interface OptionsPage {
   browser_style?: BrowserStyle;
   /**
    * If true, the options page will open in a normal browser tab, rather than being integrated into the browser's add-ons manager.
+   *
+   * @default false
    */
   open_in_tab?: boolean;
-}
-/**
- * @deprecated
- * Do not set browser_style to true: its not support in Manifest V3 from Firefox 118. See Manifest V3 migration for browser_style.
- *
- * https://developer.mozilla.org/en-US/docs/Mozilla/Add-ons/WebExtensions/user_interface/Browser_styles#manifest_v3_migration
- */
-export interface BrowserStyle {
-  [k: string]: unknown | undefined;
-}
-/**
- * A page action is an icon that your extension adds inside the browser's URL bar.
- *
- * Your extension may optionally also supply an associated popup whose content is specified using HTML, CSS, and JavaScript.
- *
- * If you supply a popup, then the popup is opened when the user clicks the icon, and your JavaScript running in the popup can handle the user's interaction with it. If you don't supply a popup, then a click event is dispatched to your extension's background scripts when the user clicks the icon.
- *
- * Page actions are like browser actions, except that they are associated with particular web pages rather than with the browser as a whole. If an action is only relevant on certain pages, then you should use a page action and display it only on relevant pages. If an action is relevant to all pages or to the browser itself, use a browser action.
- *
- * https://developer.mozilla.org/en-US/docs/Mozilla/Add-ons/WebExtensions/manifest.json/page_action
- */
-export interface PagePopup {
-  /**
-   * Hide the page action by default for pages whose URLs match any of the given match patterns.
-   *
-   * Note that page actions are always hidden by default unless show_matches is given. Therefore, it only makes sense to include this property if show_matches is also given, and will override the patterns in show_matches.
-   */
-  hide_matches?: MatchPatternStrict[];
-  /**
-   * Show the page action by default for pages whose URLs match any of the given patterns.
-   */
-  show_matches?: MatchPattern[];
-  /**
-   * Controls whether or not the page action should appear in the location bar by default when the user installs the extension.
-   */
-  pinned?: boolean;
-  [k: string]: unknown | undefined;
 }
 /**
  * A protocol handler specification
@@ -717,7 +973,10 @@ export interface ProtocolHandler {
    * A string defining the protocol. It can either be one of the predefined protocols, or a custom name prefixed with "web+" or "ext+". For example: "web+foo" or "ext+foo". The custom name must consist only of lower-case ASCII characters. It's recommended that extensions use the "ext+" form.
    */
   protocol:
-    | string
+    | (string & {})
+    /**
+     * A pre-existing protocol allowed for use with WebExtensions.
+     */
     | (
         | 'bitcoin'
         | 'dat'
@@ -754,9 +1013,7 @@ export interface ProtocolHandler {
   /**
    * A string representing the URL of the handler. This string must include "%s" as a placeholder: this will be replaced with the escaped URL of the document to be handled. This URL might be a true URL, or it could be a phone number, email address, or so forth. This is a localizable property.
    */
-  uriTemplate: {
-    [k: string]: unknown | undefined;
-  };
+  uriTemplate: unknown;
 }
 /**
  * A sidebar is a pane that is displayed at the left-hand side of the browser window, next to the web page. The browser provides a UI that enables the user to see the currently available sidebars and to select a sidebar to display.
@@ -764,7 +1021,7 @@ export interface ProtocolHandler {
  * https://developer.mozilla.org/en-US/docs/Mozilla/Add-ons/WebExtensions/manifest.json/sidebar_action
  */
 export interface SidebarPage {
-  default_icon?: Icon & Icon1;
+  default_icon?: Icon;
   /**
    * The path to an HTML file that specifies the sidebar's contents.
    *
@@ -783,16 +1040,11 @@ export interface SidebarPage {
   default_title?: string;
   /**
    * Determines whether the sidebar should open on install. The default behavior is to open the sidebar when installation is completed.
+   *
+   * @default true
    */
   open_at_install?: boolean;
   browser_style?: BrowserStyle;
-}
-export interface Icon1 {
-  /**
-   * This interface was referenced by `Icon1`'s JSON-Schema definition
-   * via the `patternProperty` "^[1-9]\d+$".
-   */
-  [k: string]: string | undefined;
 }
 /**
  * Use the storage key to specify the name of the schema file that defines the structure of data in managed storage.
@@ -847,173 +1099,173 @@ export interface Colors {
   /**
    * The color of text and icons in the bookmark and find bars. Also, if tab_text isn't defined it sets the color of the active tab text and if icons isn't defined the color of the toolbar icons. Provided as Chrome compatible alias for toolbar_text.
    */
-  bookmark_text?: string | [number, number, number];
+  bookmark_text?: Color;
   /**
    * The color of the background of the pressed toolbar buttons.
    */
-  button_background_active?: string | [number, number, number];
+  button_background_active?: Color;
   /**
    * The color of the background of the toolbar buttons on hover.
    */
-  button_background_hover?: string | [number, number, number];
+  button_background_hover?: Color;
   /**
    * The color of toolbar icons, excluding those in the find toolbar.
    */
-  icons?: string | [number, number, number];
+  icons?: Color;
   /**
    * The color of toolbar icons in attention state such as the starred bookmark icon or finished download icon.
    */
-  icons_attention?: string | [number, number, number];
+  icons_attention?: Color;
   /**
    * The color of the header area background, displayed in the part of the header not covered or visible through the images specified in "theme_frame" and "additional_backgrounds".
    */
-  frame?: string | [number, number, number];
+  frame?: Color;
   /**
    * The color of the header area background when the browser window is inactive, displayed in the part of the header not covered or visible through the images specified in "theme_frame" and "additional_backgrounds".
    */
-  frame_inactive?: string | [number, number, number];
+  frame_inactive?: Color;
   /**
    * The new tab page background color.
    */
-  ntp_background?: string | [number, number, number];
+  ntp_background?: Color;
   /**
    * The new tab page card background color.
    */
-  ntp_card_background?: string | [number, number, number];
+  ntp_card_background?: Color;
   /**
    * The new tab page text color.
    */
-  ntp_text?: string | [number, number, number];
+  ntp_text?: Color;
   /**
    * The background color of popups (such as the URL bar dropdown and the arrow panels).
    */
-  popup?: string | [number, number, number];
+  popup?: Color;
   /**
    * The border color of popups.
    */
-  popup_border?: string | [number, number, number];
+  popup_border?: Color;
   /**
    * The background color of items highlighted using the keyboard inside popups (such as the selected URL bar dropdown item).
    */
-  popup_highlight?: string | [number, number, number];
+  popup_highlight?: Color;
   /**
    * The text color of items highlighted inside popups.
    */
-  popup_highlight_text?: string | [number, number, number];
+  popup_highlight_text?: Color;
   /**
    * The text color of popups.
    */
-  popup_text?: string | [number, number, number];
+  popup_text?: Color;
   /**
    * The background color of the sidebar.
    */
-  sidebar?: string | [number, number, number];
+  sidebar?: Color;
   /**
    * The border and splitter color of the browser sidebar
    */
-  sidebar_border?: string | [number, number, number];
+  sidebar_border?: Color;
   /**
    * The background color of highlighted rows in built-in sidebars
    */
-  sidebar_highlight?: string | [number, number, number];
+  sidebar_highlight?: Color;
   /**
    * The text color of highlighted rows in sidebars.
    */
-  sidebar_highlight_text?: string | [number, number, number];
+  sidebar_highlight_text?: Color;
   /**
    * The text color of sidebars.
    */
-  sidebar_text?: string | [number, number, number];
+  sidebar_text?: Color;
   /**
    * The color of the vertical separator of the background tabs.
    *
    * DEPRECATED
    */
-  tab_background_separator?: string | [number, number, number];
+  tab_background_separator?: Color;
   /**
    * The color of the text displayed in the inactive page tabs. If tab_text or bookmark_text isn't specified, applies to the active tab text.
    */
-  tab_background_text?: string | [number, number, number];
+  tab_background_text?: Color;
   /**
    * The color of the selected tab line.
    */
-  tab_line?: string | [number, number, number];
+  tab_line?: Color;
   /**
    * The color of the tab loading indicator and the tab loading burst.
    */
-  tab_loading?: string | [number, number, number];
+  tab_loading?: Color;
   /**
    * The background color of the selected tab. When not in use selected tab color is set by frame and the frame_inactive.
    */
-  tab_selected?: string | [number, number, number];
+  tab_selected?: Color;
   /**
    * Represents the text color for the selected tab. If tab_line isn't specified, it also defines the color of the selected tab line.
    */
-  tab_text?: string | [number, number, number];
+  tab_text?: Color;
   /**
    * The background color for the navigation bar, the bookmarks bar, and the selected tab.
    *
    * This also sets the background color of the "Find" bar.
    */
-  toolbar?: string | [number, number, number];
+  toolbar?: Color;
   /**
    * The color of the line separating the bottom of the toolbar from the region below.
    */
-  toolbar_bottom_separator?: string | [number, number, number];
+  toolbar_bottom_separator?: Color;
   /**
    * The background color for fields in the toolbar, such as the URL bar.
    *
    * This also sets the background color of the Find in page field.
    */
-  toolbar_field?: string | [number, number, number];
+  toolbar_field?: Color;
   /**
    * The border color for fields in the toolbar.
    *
    * This also sets the border color of the Find in page field.
    */
-  toolbar_field_border?: string | [number, number, number];
+  toolbar_field_border?: Color;
   /**
    * The focused border color for fields in the toolbar.
    */
-  toolbar_field_border_focus?: string | [number, number, number];
+  toolbar_field_border_focus?: Color;
   /**
    * The focused background color for fields in the toolbar, such as the URL bar.
    */
-  toolbar_field_focus?: string | [number, number, number];
+  toolbar_field_focus?: Color;
   /**
    * The background color used to indicate the current selection of text in the URL bar (and the search bar, if it's configured to be separate).
    */
-  toolbar_field_highlight?: string | [number, number, number];
+  toolbar_field_highlight?: Color;
   /**
    * The color used to draw text that's currently selected in the URL bar (and the search bar, if it's configured to be separate box).
    */
-  toolbar_field_highlight_text?: string | [number, number, number];
+  toolbar_field_highlight_text?: Color;
   /**
    * The color of separators inside the URL bar. In Firefox 58 this was implemented as toolbar_vertical_separator.
    *
    * DEPRECATED
    */
-  toolbar_field_separator?: string | [number, number, number];
+  toolbar_field_separator?: Color;
   /**
    * The color of text in fields in the toolbar, such as the URL bar. This also sets the color of text in the Find in page field.
    */
-  toolbar_field_text?: string | [number, number, number];
+  toolbar_field_text?: Color;
   /**
    * The color of text in focused fields in the toolbar, such as the URL bar.
    */
-  toolbar_field_text_focus?: string | [number, number, number];
+  toolbar_field_text_focus?: Color;
   /**
    * The color of toolbar text. This also sets the color of text in the "Find" bar.
    */
-  toolbar_text?: string | [number, number, number];
+  toolbar_text?: Color;
   /**
    * The color of the line separating the top of the toolbar from the region above.
    */
-  toolbar_top_separator?: string | [number, number, number];
+  toolbar_top_separator?: Color;
   /**
    * The color of the separator in the bookmarks toolbar.
    */
-  toolbar_vertical_separator?: string | [number, number, number];
+  toolbar_vertical_separator?: Color;
 }
 /**
  * Affects how the "additional_backgrounds" images are displayed and color schemes are applied.

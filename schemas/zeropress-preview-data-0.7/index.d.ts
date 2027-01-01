@@ -1,110 +1,33 @@
 /* eslint-disable */
 
 /**
- * Canonical site data consumed by ZeroPress Build Core and ZeroPress theme preview tooling.
+ * RFC 3339 date-time. JSON Schema format and the structural pattern aid editors; runtime validation is authoritative for real calendar dates and offset ranges.
  */
-export type ZeroPressPreviewDataV07 = {
-  /**
-   * Optional JSON Schema URI or path used by editors and tooling. ZeroPress core does not interpret this value.
-   */
-  $schema?: string;
-  /**
-   * Preview-data contract version.
-   */
-  version: '0.7';
-  /**
-   * Identifier of the generator that produced this payload.
-   */
-  generator: string;
-  /**
-   * RFC 3339 date-time. JSON Schema format and the structural pattern aid editors; runtime validation is authoritative for real calendar dates and offset ranges.
-   */
-  generated_at: string;
-  site: Site;
-  content: Content;
-  menus?: Menus;
-  widgets?: Widgets;
-  collections?: Collections;
-  custom_css?: CustomCss;
-  custom_html?: CustomHtml;
-};
-export type Site = {
-  title: string;
-  description: string;
-  /**
-   * Required canonical site origin. Use an empty string when the public origin is unknown.
-   */
-  url: '' | string;
-  /**
-   * Required media origin used to resolve relative media URLs. Use an empty string to preserve relative values. Non-empty values must be an HTTP(S) origin with an optional port and without credentials, path, query, or fragment. A trailing root slash is accepted, while canonical payloads omit it.
-   */
-  media_origin: '' | string;
-  /**
-   * Optional media delivery capability. Missing means none. media_domain requires a non-empty site.media_origin and means media URLs under that origin support ZeroPress image variant query parameters.
-   */
-  media_delivery_mode?: 'none' | 'media_domain';
-  favicon?: SiteFavicon;
-  logo?: SiteLogo;
-  newsletter?: SiteNewsletter;
-  comments?: SiteComments;
-  /**
-   * Whether generated HTML pages should include the ZeroPress generator meta tag. Missing or true exposes the generator; false omits it.
-   */
-  expose_generator?: boolean;
-  search?: SiteFeatureState;
-  feed?: SiteFeatureState;
-  archive?: SiteFeatureState;
-  locale: Locale;
-  posts_per_page: number;
-  /**
-   * Date style preset based on Intl.DateTimeFormat dateStyle. Use none to omit the date portion.
-   */
-  date_style: 'none' | 'short' | 'medium' | 'long' | 'full';
-  /**
-   * Time style preset based on Intl.DateTimeFormat timeStyle. Use none to omit the time portion.
-   */
-  time_style: 'none' | 'short' | 'medium' | 'long' | 'full';
-  timezone: Timezone;
-  robots?: SiteRobots;
-  permalinks?: Permalinks;
-  front_page?: FrontPage;
-  post_index?: PostIndex;
-  footer?: SiteFooter;
-  meta?: PreviewMeta;
-};
+export type DateTime = string;
+/**
+ * Empty string or an HTTP(S) origin without credentials, path, query, or fragment. A trailing root slash is accepted; canonical producers emit URL.origin.
+ */
+export type SiteOrigin = '' | (string & {});
+/**
+ * Empty string or an HTTP(S) origin without credentials, path, query, or fragment. A trailing root slash is accepted; canonical producers omit it.
+ */
+export type MediaOrigin = '' | (string & {});
+/**
+ * Credential-free absolute HTTP(S) URL or safe single-slash root-relative media URL with a non-root path. Bare and dot-relative paths are rejected.
+ */
+export type MediaUrl = (AbsoluteWebUrl | string) & string;
 /**
  * Credential-free absolute HTTP(S) URL. Query strings and fragments are allowed; unsafe characters, malformed percent encoding, and dot path segments are rejected by runtime validation.
  */
 export type AbsoluteWebUrl = string;
 /**
- * Optional newsletter CTA/island data for theme rendering. ZeroPress does not implement provider submit behavior.
+ * Credential-free absolute HTTP(S) URL or safe single-slash root-relative URL. The root path / is allowed. Bare and dot-relative paths are rejected.
  */
-export type SiteNewsletter = {
-  /**
-   * Whether themes should show the newsletter CTA or island.
-   */
-  enabled: boolean;
-  /**
-   * Optional theme-facing newsletter title. Themes own fallback copy.
-   */
-  title?: string;
-  /**
-   * Optional theme-facing newsletter description. Themes own fallback copy.
-   */
-  description?: string;
-  /**
-   * Optional theme-facing CTA label. Themes own fallback copy.
-   */
-  button_label?: string;
-  /**
-   * Optional external signup URL or same-host root-relative signup path.
-   */
-  signup_url?: AbsoluteWebUrl;
-  /**
-   * Optional iframe embed URL or same-host root-relative embed path.
-   */
-  embed_url?: AbsoluteWebUrl;
-};
+export type NavigationUrl = AbsoluteWebUrl;
+/**
+ * An absolute http(s) URL with a hostname or a same-host root-relative path. Credentials, query strings, fragments, protocol-relative URLs, unsafe characters, and malformed percent encoding are not allowed.
+ */
+export type CommentsApiBaseUrl = (AbsoluteWebUrl | string) & string;
 /**
  * Canonical BCP 47 locale. JSON Schema provides structural guidance; runtime validation is authoritative.
  */
@@ -130,42 +53,41 @@ export type FrontPage = {
   /**
    * Effective relative Page route path used when type is page.
    */
-  page_path?: string;
+  page_path?: PagePath;
   /**
    * Trusted full HTML used when type is standalone_html.
    */
   html?: string;
-} & FrontPage1;
-export type FrontPage1 =
+} & (
   | {
       type: 'theme_index';
       page_path?: never;
       html?: never;
-      [k: string]: unknown | undefined;
     }
   | {
       type: 'page';
       page_path: unknown;
       html?: never;
-      [k: string]: unknown | undefined;
     }
   | {
       type: 'standalone_html';
       html: unknown;
       page_path?: never;
-      [k: string]: unknown | undefined;
-    };
+    }
+);
+/**
+ * Effective relative Page route path. It has no leading or trailing slash, each segment follows the slug policy, and identity is compared after NFC normalization.
+ */
+export type PagePath = string;
 /**
  * Absolute public path for the post index route. Use / for the site root.
  */
 export type PostIndexPath = string;
 export type StructuredDataScalar = string | number | boolean | null;
-export type MediaUrl = AbsoluteWebUrl | string;
-export type MediaUrl1 = string;
 /**
- * RFC 3339 date-time. JSON Schema format and the structural pattern aid editors; runtime validation is authoritative for real calendar dates and offset ranges.
+ * A slug segment containing only Unicode letters, combining marks, decimal digits, isolated internal periods, hyphen, and underscore, with at least one letter or digit. Periods may not lead, trail, or appear consecutively. Decomposed input is accepted; canonical results and length are evaluated after NFC normalization.
  */
-export type DateTime = string;
+export type SlugSegment = string;
 export type StructuredDataValue1 = StructuredDataScalar | StructuredDataObject1 | StructuredDataArray1;
 export type StructuredDataValue2 = StructuredDataScalar | StructuredDataObject2 | StructuredDataArray2;
 export type StructuredDataValue3 = StructuredDataScalar | StructuredDataObject3 | StructuredDataArray3;
@@ -186,35 +108,39 @@ export type StructuredDataArray2 = StructuredDataValue3[];
  * @maxItems 256
  */
 export type StructuredDataArray1 = StructuredDataValue2[];
-/**
- * A slug segment containing only Unicode letters, combining marks, decimal digits, isolated internal periods, hyphen, and underscore, with at least one letter or digit. Periods may not lead, trail, or appear consecutively. Decomposed input is accepted; canonical results and length are evaluated after NFC normalization.
- */
-export type SlugSegment = string;
-export type Page = {
+export type Page = (
+  | {
+      allow_comments: true;
+      /**
+       * Optional positive public identifier used by comment providers. Required when page.allow_comments is true.
+       */
+      public_id: number;
+    }
+  | {
+      allow_comments?: false;
+    }
+) & {
   /**
    * Optional positive public identifier used by comment providers. Required when page.allow_comments is true.
    */
   public_id?: number;
   title: string;
   /**
-   * A slug segment containing only Unicode letters, combining marks, decimal digits, isolated internal periods, hyphen, and underscore, with at least one letter or digit. Periods may not lead, trail, or appear consecutively. Decomposed input is accepted; canonical results and length are evaluated after NFC normalization.
+   * Page leaf slug. Leaf slugs may repeat when their effective Page paths are distinct.
    */
-  slug: string;
+  slug: SlugSegment;
   /**
    * Optional explicit effective Page route path. When omitted, consumers apply the effective pages permalink to the Page slug.
    */
-  path?: string;
+  path?: PagePath;
   content: string;
   document_type: 'plaintext' | 'markdown' | 'html';
   excerpt?: string;
+  featured_image?: MediaUrl;
   /**
-   * Credential-free absolute HTTP(S) URL or safe single-slash root-relative media URL with a non-root path. Bare and dot-relative paths are rejected.
+   * Optional machine-readable page update timestamp.
    */
-  featured_image?: MediaUrl & MediaUrl1;
-  /**
-   * RFC 3339 date-time. JSON Schema format and the structural pattern aid editors; runtime validation is authoritative for real calendar dates and offset ranges.
-   */
-  updated_at_iso?: string;
+  updated_at_iso?: DateTime;
   meta?: PreviewMeta;
   data?: StructuredData;
   status: 'published' | 'draft';
@@ -224,8 +150,13 @@ export type Page = {
   discoverability?: 'default' | 'noindex' | 'delist';
   /**
    * Optional per-page comment policy. Missing means false.
+   *
+   * @default false
    */
   allow_comments?: boolean;
+  /**
+   * ZeroPress request metadata for this page. Required when ZeroPress comments are effective for the page; otherwise optional and ignored.
+   */
   comments?: ContentComments;
 };
 /**
@@ -237,28 +168,134 @@ export type CollectionItem = {
    */
   type: 'post' | 'page';
   /**
-   * A slug segment containing only Unicode letters, combining marks, decimal digits, isolated internal periods, hyphen, and underscore, with at least one letter or digit. Periods may not lead, trail, or appear consecutively. Decomposed input is accepted; canonical results and length are evaluated after NFC normalization.
+   * Post slug used only when type is post.
    */
-  slug?: string;
+  slug?: SlugSegment;
   /**
    * Effective Page route path used only when type is page.
    */
-  path?: string;
-} & CollectionItem1;
-export type CollectionItem1 =
+  path?: PagePath;
+} & (
   | {
       type: 'post';
       slug: unknown;
       path?: never;
-      [k: string]: unknown | undefined;
     }
   | {
       type: 'page';
       path: unknown;
       slug?: never;
-      [k: string]: unknown | undefined;
-    };
+    }
+);
 
+/**
+ * Canonical site data consumed by ZeroPress Build Core and ZeroPress theme preview tooling.
+ */
+export interface ZeroPressPreviewDataV07 {
+  /**
+   * Optional JSON Schema URI or path used by editors and tooling. ZeroPress core does not interpret this value.
+   */
+  $schema?: string;
+  /**
+   * Preview-data contract version.
+   */
+  version: '0.7';
+  /**
+   * Identifier of the generator that produced this payload.
+   */
+  generator: string;
+  /**
+   * RFC 3339 timestamp with Z or a numeric UTC offset indicating when the payload was generated.
+   */
+  generated_at: DateTime;
+  site: Site;
+  content: Content;
+  /**
+   * @default {}
+   */
+  menus?: Menus;
+  /**
+   * @default {}
+   */
+  widgets?: Widgets;
+  /**
+   * @default {}
+   */
+  collections?: Collections;
+  custom_css?: CustomCss;
+  custom_html?: CustomHtml;
+}
+export interface Site {
+  title: string;
+  description: string;
+  /**
+   * Required canonical site origin. Use an empty string when the public origin is unknown.
+   */
+  url: SiteOrigin;
+  /**
+   * Required media origin used to resolve relative media URLs. Use an empty string to preserve relative values. Non-empty values must be an HTTP(S) origin with an optional port and without credentials, path, query, or fragment. A trailing root slash is accepted, while canonical payloads omit it.
+   */
+  media_origin: MediaOrigin;
+  /**
+   * Optional media delivery capability. Missing means none. media_domain requires a non-empty site.media_origin and means media URLs under that origin support ZeroPress image variant query parameters.
+   *
+   * @default "none"
+   */
+  media_delivery_mode?: 'none' | 'media_domain';
+  favicon?: SiteFavicon;
+  logo?: SiteLogo;
+  newsletter?: SiteNewsletter;
+  /**
+   * Optional comment-provider configuration and site-level requested state. When omitted, the comment runtime is unavailable.
+   */
+  comments?: SiteComments;
+  /**
+   * Whether generated HTML pages should include the ZeroPress generator meta tag. Missing or true exposes the generator; false omits it.
+   *
+   * @default true
+   */
+  expose_generator?: boolean;
+  /**
+   * Site-level requested state for native static search. Missing means enabled; Build Core combines the request with theme capability.
+   *
+   * @default {"enabled":true}
+   */
+  search?: SiteFeatureState;
+  /**
+   * Site-level requested state for RSS feed generation. Missing means enabled; Build Core also requires a canonical site URL and feed generation to be enabled.
+   *
+   * @default {"enabled":true}
+   */
+  feed?: SiteFeatureState;
+  /**
+   * Site-level requested state for chronological archive generation. Missing means enabled; Build Core also requires an archive template.
+   *
+   * @default {"enabled":true}
+   */
+  archive?: SiteFeatureState;
+  locale: Locale;
+  posts_per_page: number;
+  /**
+   * Date style preset based on Intl.DateTimeFormat dateStyle. Use none to omit the date portion.
+   */
+  date_style: 'none' | 'short' | 'medium' | 'long' | 'full';
+  /**
+   * Time style preset based on Intl.DateTimeFormat timeStyle. Use none to omit the time portion.
+   */
+  time_style: 'none' | 'short' | 'medium' | 'long' | 'full';
+  timezone: Timezone;
+  /**
+   * Optional robots policy. Missing means allow_indexing true.
+   *
+   * @default {"allow_indexing":true}
+   */
+  robots?: SiteRobots;
+  permalinks?: Permalinks;
+  front_page?: FrontPage;
+  post_index?: PostIndex;
+  footer?: SiteFooter;
+  meta?: PreviewMeta;
+}
 /**
  * Optional site favicon links for HTML head output.
  */
@@ -266,23 +303,23 @@ export interface SiteFavicon {
   /**
    * ICO or generic favicon URL/path.
    */
-  icon?: (AbsoluteWebUrl | string) & string;
+  icon?: MediaUrl;
   /**
    * Dark color-scheme ICO or generic favicon URL/path.
    */
-  icon_dark?: (AbsoluteWebUrl | string) & string;
+  icon_dark?: MediaUrl;
   /**
    * SVG favicon URL/path.
    */
-  svg?: (AbsoluteWebUrl | string) & string;
+  svg?: MediaUrl;
   /**
    * PNG favicon URL/path.
    */
-  png?: (AbsoluteWebUrl | string) & string;
+  png?: MediaUrl;
   /**
    * Apple touch icon URL/path.
    */
-  apple_touch_icon?: (AbsoluteWebUrl | string) & string;
+  apple_touch_icon?: MediaUrl;
 }
 /**
  * Optional site logo data for theme rendering.
@@ -291,14 +328,43 @@ export interface SiteLogo {
   /**
    * Logo URL for theme rendering. Use a safe single-slash root-relative media path or a credential-free HTTP(S) URL with a path. Bare and dot-relative paths are not supported.
    */
-  src: (AbsoluteWebUrl | string) & string;
+  src: MediaUrl;
   /**
    * Optional logo alternative text. Themes may fall back to site.title when omitted.
    */
   alt?: string;
 }
 /**
- * Optional comment-provider configuration and site-level requested state. When omitted, the comment runtime is unavailable.
+ * Optional newsletter CTA/island data for theme rendering. ZeroPress does not implement provider submit behavior.
+ */
+export interface SiteNewsletter {
+  /**
+   * Whether themes should show the newsletter CTA or island.
+   */
+  enabled: boolean;
+  /**
+   * Optional theme-facing newsletter title. Themes own fallback copy.
+   */
+  title?: string;
+  /**
+   * Optional theme-facing newsletter description. Themes own fallback copy.
+   */
+  description?: string;
+  /**
+   * Optional theme-facing CTA label. Themes own fallback copy.
+   */
+  button_label?: string;
+  /**
+   * Optional external signup URL or same-host root-relative signup path.
+   */
+  signup_url?: NavigationUrl;
+  /**
+   * Optional iframe embed URL or same-host root-relative embed path.
+   */
+  embed_url?: NavigationUrl;
+}
+/**
+ * Optional site-level comment-provider configuration and requested state. Consumer defaults are applied without mutating preview-data.
  */
 export interface SiteComments {
   /**
@@ -308,36 +374,49 @@ export interface SiteComments {
   /**
    * Comment service base URL or same-host root-relative path. Provider-specific consumers derive content endpoints from this value.
    */
-  api_base_url: (AbsoluteWebUrl | string) & string;
+  api_base_url: CommentsApiBaseUrl;
   /**
    * Comment API provider. Missing means zeropress.
+   *
+   * @default "zeropress"
    */
   provider?: 'zeropress' | 'wordpress';
   /**
    * Preferred comment page size from 1 through 100. Missing means 50.
+   *
+   * @default 50
    */
   per_page?: number;
   /**
    * Preferred comment order. Missing means desc.
+   *
+   * @default "desc"
    */
   order?: 'asc' | 'desc';
+  /**
+   * Optional threaded-comment display policy.
+   */
   threading?: SiteCommentsThreading;
 }
 /**
- * Optional threaded-comment display policy.
+ * Threaded-comment display policy resolved by consumers.
  */
 export interface SiteCommentsThreading {
   /**
    * Whether threaded comment display is enabled. Missing means true.
+   *
+   * @default true
    */
   enabled?: boolean;
   /**
    * Maximum threaded comment display depth from 2 through 10. Missing means 2.
+   *
+   * @default 2
    */
   max_depth?: number;
 }
 /**
- * Site-level requested state for native static search. Missing means enabled; Build Core combines the request with theme capability.
+ * Closed requested-state object used by optional site search, feed, and archive controls.
  */
 export interface SiteFeatureState {
   /**
@@ -346,7 +425,7 @@ export interface SiteFeatureState {
   enabled: boolean;
 }
 /**
- * Optional robots policy. Missing means allow_indexing true.
+ * Closed site robots policy used by Build Core and exposed to themes.
  */
 export interface SiteRobots {
   /**
@@ -414,10 +493,7 @@ export interface Content {
 export interface Author {
   id: string;
   display_name: string;
-  /**
-   * Credential-free absolute HTTP(S) URL or safe single-slash root-relative media URL with a non-root path. Bare and dot-relative paths are rejected.
-   */
-  avatar?: MediaUrl & MediaUrl1;
+  avatar?: MediaUrl;
 }
 export interface Post {
   public_id: number;
@@ -425,17 +501,14 @@ export interface Post {
   /**
    * Post route identity. Values must be unique after NFC normalization within content.posts.
    */
-  slug: string;
+  slug: SlugSegment;
   content: string;
   document_type: 'plaintext' | 'markdown' | 'html';
   excerpt: string;
   published_at_iso: DateTime;
   updated_at_iso: DateTime;
   author_id: string;
-  /**
-   * Credential-free absolute HTTP(S) URL or safe single-slash root-relative media URL with a non-root path. Bare and dot-relative paths are rejected.
-   */
-  featured_image?: MediaUrl & MediaUrl1;
+  featured_image?: MediaUrl;
   meta?: PreviewMeta;
   data?: StructuredData;
   status: 'published' | 'draft';
@@ -445,8 +518,13 @@ export interface Post {
   discoverability?: 'default' | 'noindex' | 'delist';
   /**
    * Optional per-post comment policy. Missing means false.
+   *
+   * @default false
    */
   allow_comments?: boolean;
+  /**
+   * ZeroPress request metadata for this post. Required when ZeroPress comments are effective for the post; otherwise optional and ignored.
+   */
   comments?: ContentComments;
   category_slugs: SlugSegment[];
   /**
@@ -473,7 +551,7 @@ export interface StructuredDataObject4 {
   [k: string]: StructuredDataScalar | undefined;
 }
 /**
- * ZeroPress request metadata for this post. Required when ZeroPress comments are effective for the post; otherwise optional and ignored.
+ * ZeroPress request metadata for a content item. This object is required when ZeroPress comments are effective for that item; otherwise it is optional and ignored.
  */
 export interface ContentComments {
   /**
@@ -493,9 +571,9 @@ export interface Tag {
 }
 export interface Media {
   /**
-   * Credential-free absolute HTTP(S) URL or safe single-slash root-relative media URL with a non-root path. Bare and dot-relative paths are rejected.
+   * Managed media source URL or path. Matches existing media fields such as featured_image or avatar after renderer normalization.
    */
-  src: (AbsoluteWebUrl | string) & string;
+  src: MediaUrl;
   width: number;
   height: number;
   alt?: string;
@@ -530,11 +608,14 @@ export interface MenuItem {
   /**
    * Resolved absolute http(s) URL or safe relative web path.
    */
-  url: AbsoluteWebUrl;
+  url: NavigationUrl;
   /**
    * Link target semantics for the theme.
    */
   target: '_self' | '_blank';
+  /**
+   * Optional scalar display metadata such as icon, badge, or accent.
+   */
   meta?: PreviewMeta;
   /**
    * Nested child menu items.

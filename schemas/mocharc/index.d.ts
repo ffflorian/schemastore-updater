@@ -74,55 +74,55 @@ export interface MochaJSConfigurationFileSchema {
   /**
    * Clear the terminal before each run when watch is set
    */
-  'clear-screen'?: boolean;
+  'clear-screen'?: Bool;
   /**
    * Report tests without executing them
    */
-  'dry-run'?: boolean;
+  'dry-run'?: Bool;
   /**
    * Report tests as failed when affected by hook failures (before/beforeEach)
    */
-  'fail-hook-affected-tests'?: boolean;
+  'fail-hook-affected-tests'?: Bool;
   /**
    * Fail test run if no test(s) encountered
    */
-  'fail-zero'?: boolean;
+  'fail-zero'?: Bool;
   /**
    * Node or V8 option (no leading "--")
    */
-  'node-option'?: string | string[];
+  'node-option'?: StringArray;
   /**
    * Do not fail the test run if tests failed
    */
-  'pass-on-failing-test-suite'?: boolean;
+  'pass-on-failing-test-suite'?: Bool;
   /**
    * Use POSIX and UNIX shell exit codes as Mocha's return value
    */
-  'posix-exit-codes'?: boolean;
+  'posix-exit-codes'?: Bool;
   /**
    * Force-enable color output (alias for color)
    */
-  colors?: boolean;
+  colors?: Bool;
   /**
    * Force-disable color output
    */
-  'no-colors'?: boolean;
+  'no-colors'?: Bool;
   /**
    * Ignore file(s) or glob pattern(s) (alias for ignore)
    */
-  exclude?: string | string[];
+  exclude?: StringArray;
   /**
    * List allowed global variables (alias for global)
    */
-  globals?: string | string[];
+  globals?: StringArray;
   /**
    * List built-in user interfaces and exit
    */
-  'list-interfaces'?: boolean;
+  'list-interfaces'?: Bool;
   /**
    * List built-in reporters and exit
    */
-  'list-reporters'?: boolean;
+  'list-reporters'?: Bool;
   /**
    * Specify test timeout threshold, in milliseconds or as a duration string like "2s". 0 or false disables timeouts
    * https://mochajs.org/running/cli/#--timeout-ms--t-ms

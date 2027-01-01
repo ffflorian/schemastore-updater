@@ -26,6 +26,8 @@ export interface TYPO3SiteSetConfiguration {
   optionalDependencies?: string[];
   /**
    * Hides the set in the backend.
+   *
+   * @default false
    */
   hidden?: boolean;
   /**

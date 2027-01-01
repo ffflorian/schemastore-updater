@@ -3,7 +3,7 @@
 /**
  * Schema for ArangoDB Foxx service manifests
  */
-export interface HttpsJsonSchemastoreOrgFoxxManifestJson {
+export interface FoxxManifest {
   /**
    * An object defining the configuration options this service requires.
    */
@@ -16,16 +16,18 @@ export interface HttpsJsonSchemastoreOrgFoxxManifestJson {
           description?: string;
           /**
            * The type of value expected for this option.
+           *
+           * @default "string"
            */
           type: 'integer' | 'boolean' | 'number' | 'string' | 'json' | 'password' | 'int' | 'bool';
           /**
            * The default value for this option in plain JSON. Can be omitted to provide no default value.
            */
-          default?: {
-            [k: string]: unknown | undefined;
-          };
+          default?: unknown;
           /**
            * Whether the service can not function without this option. Defaults to true unless a default value is provided.
+           *
+           * @default true
            */
           required?: boolean;
           [k: string]: unknown | undefined;
@@ -41,32 +43,38 @@ export interface HttpsJsonSchemastoreOrgFoxxManifestJson {
    */
   dependencies?: {
     [k: string]:
-      | (
-          | string
-          | {
-              /**
-               * Name of the API the service expects.
-               */
-              name?: string;
-              /**
-               * The semantic version ranges of the API the service expects.
-               */
-              version?: string;
-              /**
-               * A description of how the API is used or why it is needed.
-               */
-              description?: string;
-              /**
-               * Whether the service can not function without this dependency.
-               */
-              required?: boolean;
-              /**
-               * Whether the dependency can be specified more than once.
-               */
-              multiple?: boolean;
-              [k: string]: unknown | undefined;
-            }
-        )
+      | string
+      | {
+          /**
+           * Name of the API the service expects.
+           *
+           * @default "*"
+           */
+          name?: string;
+          /**
+           * The semantic version ranges of the API the service expects.
+           *
+           * @default "*"
+           */
+          version?: string;
+          /**
+           * A description of how the API is used or why it is needed.
+           */
+          description?: string;
+          /**
+           * Whether the service can not function without this dependency.
+           *
+           * @default true
+           */
+          required?: boolean;
+          /**
+           * Whether the dependency can be specified more than once.
+           *
+           * @default false
+           */
+          multiple?: boolean;
+          [k: string]: unknown | undefined;
+        }
       | undefined;
   };
   /**
@@ -82,6 +90,9 @@ export interface HttpsJsonSchemastoreOrgFoxxManifestJson {
    * An object indicating the semantic version ranges of ArangoDB (or compatible environments) the service will be compatible with.
    */
   engines?: {
+    /**
+     * @default "^3.0.0"
+     */
     arangodb?: string;
     [k: string]: string | undefined;
   };
@@ -90,32 +101,36 @@ export interface HttpsJsonSchemastoreOrgFoxxManifestJson {
    */
   files?: {
     [k: string]:
-      | (
-          | string
-          | {
-              /**
-               * Relative path of the file or folder within the service.
-               */
-              path: string;
-              /**
-               * If set to true the file will be served with gzip-encoding if supported by the client. This can be useful when serving text files like client-side JavaScript, CSS or HTML.
-               */
-              gzip?: boolean;
-              /**
-               * The MIME content type of the file. Defaults to an intelligent guess based on the filename's extension.
-               */
-              type?: string;
-              [k: string]: unknown | undefined;
-            }
-        )
+      | string
+      | {
+          /**
+           * Relative path of the file or folder within the service.
+           */
+          path: string;
+          /**
+           * If set to true the file will be served with gzip-encoding if supported by the client. This can be useful when serving text files like client-side JavaScript, CSS or HTML.
+           *
+           * @default false
+           */
+          gzip?: boolean;
+          /**
+           * The MIME content type of the file. Defaults to an intelligent guess based on the filename's extension.
+           */
+          type?: string;
+          [k: string]: unknown | undefined;
+        }
       | undefined;
   };
   /**
    * The relative path to the Foxx JavaScript files in the service, e.g. "lib". Defaults to the folder containing this manifest.
+   *
+   * @default "."
    */
   lib?: string;
   /**
    * The relative path to the main entry point of this service (relative to lib), e.g. "index.js".
+   *
+   * @default "index.js"
    */
   main?: string;
   /**
@@ -129,6 +144,8 @@ export interface HttpsJsonSchemastoreOrgFoxxManifestJson {
   };
   /**
    * A path/pattern or list of paths/patterns of JavaScript tests provided for this service.
+   *
+   * @default "test/**\/*.js"
    */
   tests?: string | string[];
   /**
@@ -137,6 +154,8 @@ export interface HttpsJsonSchemastoreOrgFoxxManifestJson {
   author?: string;
   /**
    * A list of names of people that have contributed to the development of the service in some way. This will be shown in the web interface.
+   *
+   * Items: Human-readable representation of the contributor, e.g. their name.
    */
   contributors?: string[];
   /**
@@ -145,6 +164,8 @@ export interface HttpsJsonSchemastoreOrgFoxxManifestJson {
   description?: string;
   /**
    * A list of keywords that help categorize this service. This is used by the Foxx Store installers to organize services.
+   *
+   * Items: A keyword relevant to the service.
    */
   keywords?: string[];
   /**

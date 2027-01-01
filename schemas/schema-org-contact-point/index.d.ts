@@ -3,15 +3,7 @@
 /**
  * This is a JSON schema representation of the schema.org Action schema: https://schema.org/ContactPoint
  */
-export type JSONSchemaForSchemaOrgContactPoint = (
-  | {
-      context?: Context;
-      graph?: Graph;
-      common?: Common;
-      [k: string]: unknown | undefined;
-    }
-  | JSONSchemaForSchemaOrgThing[]
-) & {
+export type JSONSchemaForSchemaOrgContactPoint = JSONSchemaForSchemaOrgThing & {
   /**
    * override the @context property to ensure the schema.org URI is used
    */
@@ -23,17 +15,15 @@ export type JSONSchemaForSchemaOrgContactPoint = (
   /**
    * The geographic area where a service or offered item is provided. Supersedes serviceArea.
    */
-  areaServed?:
-    | (JSONSchemaForSchemaOrgThing | JSONSchemaForSchemaOrgThing | JSONSchemaForSchemaOrgThing | string)[]
-    | (JSONSchemaForSchemaOrgThing | JSONSchemaForSchemaOrgThing | JSONSchemaForSchemaOrgThing | string);
+  areaServed?: (JSONSchemaForSchemaOrgThing | string)[] | JSONSchemaForSchemaOrgThing | string;
   /**
    * A language someone may use with the item. Please use one of the language codes from the IETF BCP 47 standard. See also inLanguage
    */
-  availableLanguage?: (string | JSONSchemaForSchemaOrgThing) | (string | JSONSchemaForSchemaOrgThing)[];
+  availableLanguage?: string | JSONSchemaForSchemaOrgThing | (string | JSONSchemaForSchemaOrgThing)[];
   /**
    * An option available on this contact point (e.g. a toll-free number or support for hearing-impaired callers).
    */
-  contactOption?: ('HearingImpairedSupported' | 'TollFree')[] | ('HearingImpairedSupported' | 'TollFree');
+  contactOption?: ('HearingImpairedSupported' | 'TollFree')[] | 'HearingImpairedSupported' | 'TollFree';
   /**
    * A person or organization can have different contact points, for different purposes. For example, a sales contact point, a PR contact point and so on. This property is used to specify the kind of contact point.
    */
@@ -46,11 +36,14 @@ export type JSONSchemaForSchemaOrgContactPoint = (
    * The fax number.
    */
   faxNumber?: string;
+  /**
+   * The hours during which this service or contact is available. (OpeningHoursSpecification)
+   */
   hoursAvailable?: JSONSchemaForSchemaOrgThing;
   /**
    * The product or service this support contact point is related to (such as product support for a particular product line). This can be a specific product or product line (e.g. "iPhone") or a general category of products or services (e.g. "smartphones").
    */
-  productSupported?: (string | JSONSchemaForSchemaOrgThing)[] | (string | JSONSchemaForSchemaOrgThing);
+  productSupported?: (string | JSONSchemaForSchemaOrgThing)[] | string | JSONSchemaForSchemaOrgThing;
   /**
    * The telephone number.
    */
@@ -60,15 +53,7 @@ export type JSONSchemaForSchemaOrgContactPoint = (
 /**
  * This is a JSON schema representation of the schema.org Thing schema: https://schema.org/Thing
  */
-export type JSONSchemaForSchemaOrgThing = (
-  | {
-      context?: Context;
-      graph?: Graph;
-      common?: Common;
-      [k: string]: unknown | undefined;
-    }
-  | JSONSchemaForSchemaOrgThing[]
-) & {
+export type JSONSchemaForSchemaOrgThing = SchemaForJSONLD & {
   /**
    * override the @context property to ensure the schema.org URI is used
    */
@@ -125,6 +110,20 @@ export type JSONSchemaForSchemaOrgThing = (
   url?: string;
   [k: string]: unknown | undefined;
 };
+export type SchemaForJSONLD =
+  | {
+      context?: Context;
+      graph?: Graph;
+      common?: Common;
+      [k: string]: unknown | undefined;
+    }
+  | JsonldSchemaForJSONLD[];
+export type JsonldSchemaForJSONLD = {
+  context?: Context;
+  graph?: Graph;
+  common?: Common;
+  [k: string]: unknown | undefined;
+};
 
 export interface Context {
   /**
@@ -143,7 +142,7 @@ export interface Graph {
   /**
    * Used to express a graph.
    */
-  '@graph'?: Common[] | Common1;
+  '@graph'?: Common[] | Common;
   [k: string]: unknown | undefined;
 }
 export interface Common {
@@ -166,19 +165,15 @@ export interface Common {
   /**
    * Used to set the default container type for a term.
    */
-  '@container'?: ('@language' | '@list' | '@index' | '@set') | null;
+  '@container'?: '@language' | '@list' | '@index' | '@set' | null;
   /**
    * Used to express an ordered set of data.
    */
-  '@list'?: {
-    [k: string]: unknown | undefined;
-  };
+  '@list'?: unknown;
   /**
    * Used to express an unordered set of data and to ensure that values are always represented as arrays.
    */
-  '@set'?: {
-    [k: string]: unknown | undefined;
-  };
+  '@set'?: unknown;
   /**
    * Used to express reverse properties.
    */
@@ -196,91 +191,5 @@ export interface Common {
    * Used to expand properties and values in @type with a common prefix IRI
    */
   '@vocab'?: string | null;
-  [k: string]:
-    | Common
-    | string
-    | boolean
-    | number
-    | null
-    | unknown[]
-    | '@language'
-    | '@list'
-    | '@index'
-    | '@set'
-    | {
-        [k: string]: unknown | undefined;
-      }
-    | {
-        [k: string]: Common | undefined;
-      }
-    | undefined;
-}
-export interface Common1 {
-  /**
-   * Used to uniquely identify things that are being described in the document with IRIs or blank node identifiers.
-   */
-  '@id'?: string;
-  /**
-   * Used to specify the data that is associated with a particular property in the graph.
-   */
-  '@value'?: string | boolean | number | null;
-  /**
-   * Used to specify the language for a particular string value or the default language of a JSON-LD document.
-   */
-  '@language'?: string | null;
-  /**
-   * Used to set the data type of a node or typed value.
-   */
-  '@type'?: string | unknown[] | null;
-  /**
-   * Used to set the default container type for a term.
-   */
-  '@container'?: ('@language' | '@list' | '@index' | '@set') | null;
-  /**
-   * Used to express an ordered set of data.
-   */
-  '@list'?: {
-    [k: string]: unknown | undefined;
-  };
-  /**
-   * Used to express an unordered set of data and to ensure that values are always represented as arrays.
-   */
-  '@set'?: {
-    [k: string]: unknown | undefined;
-  };
-  /**
-   * Used to express reverse properties.
-   */
-  '@reverse'?:
-    | {
-        [k: string]: Common | undefined;
-      }
-    | string
-    | null;
-  /**
-   * Used to set the base IRI against which relative IRIs are resolved
-   */
-  '@base'?: string | null;
-  /**
-   * Used to expand properties and values in @type with a common prefix IRI
-   */
-  '@vocab'?: string | null;
-  [k: string]:
-    | Common
-    | string
-    | boolean
-    | number
-    | null
-    | unknown[]
-    | '@language'
-    | '@list'
-    | '@index'
-    | '@set'
-    | {
-        [k: string]: unknown | undefined;
-      }
-    | {
-        [k: string]: Common | undefined;
-      }
-    | undefined;
+  [k: string]: unknown | undefined;
 }

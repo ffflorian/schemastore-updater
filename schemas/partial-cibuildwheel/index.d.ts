@@ -6,21 +6,69 @@
 export type CIBW_INHERIT =
   | string
   | {
+      /**
+       * @default "none"
+       */
       'audit-command'?: Inherit;
+      /**
+       * @default "none"
+       */
       'audit-requires'?: Inherit;
+      /**
+       * @default "none"
+       */
       'before-all'?: Inherit;
+      /**
+       * @default "none"
+       */
       'before-build'?: Inherit;
+      /**
+       * @default "none"
+       */
       'before-test'?: Inherit;
+      /**
+       * @default "none"
+       */
       'config-settings'?: Inherit;
+      /**
+       * @default "none"
+       */
       environment?: Inherit;
+      /**
+       * @default "none"
+       */
       'environment-pass'?: Inherit;
+      /**
+       * @default "none"
+       */
       'xbuild-tools'?: Inherit;
+      /**
+       * @default "none"
+       */
       'repair-wheel-command'?: Inherit;
+      /**
+       * @default "none"
+       */
       'test-command'?: Inherit;
+      /**
+       * @default "none"
+       */
       'test-extras'?: Inherit;
+      /**
+       * @default "none"
+       */
       'test-sources'?: Inherit;
+      /**
+       * @default "none"
+       */
       'test-groups'?: Inherit;
+      /**
+       * @default "none"
+       */
       'test-requires'?: Inherit;
+      /**
+       * @default "none"
+       */
       'test-environment'?: Inherit;
     };
 /**
@@ -28,47 +76,20 @@ export type CIBW_INHERIT =
  */
 export type Inherit = 'none' | 'prepend' | 'append';
 /**
- * Execute a shell command to audit each wheel after it is repaired. Use {wheel} for each wheel path, or {abi3_wheel} to only audit abi3 wheels.
- */
-export type CIBW_AUDIT_COMMAND = string | string[];
-/**
- * Install Python dependencies for the audit step.
- */
-export type CIBW_AUDIT_REQUIRES = string | string[];
-/**
- * Change the architectures built on your machine by default.
- */
-export type CIBW_ARCHS = string | string[];
-/**
- * Execute a shell command on the build system before any wheels are built.
- */
-export type CIBW_BEFORE_ALL = string | string[];
-/**
- * Execute a shell command preparing each wheel's build.
- */
-export type CIBW_BEFORE_BUILD = string | string[];
-/**
- * Execute a shell command before testing each wheel.
- */
-export type CIBW_BEFORE_TEST = string | string[];
-/**
- * Choose the Python versions to build.
- */
-export type CIBW_BUILD = string | string[];
-/**
  * Set the tool to use to build, either "build" (default), "build[uv]", "uv", or "pip" ("pyodide-build" for pyodide)
  */
-export type CIBW_BUILD_FRONTEND =
-  | ('pip' | 'build' | 'build[uv]' | 'uv' | 'pyodide-build' | 'default')
-  | string
+export type PartialCibuildwheelBuildFrontendCIBW_BUILD_FRONTEND =
+  | 'pip'
+  | 'build'
+  | 'build[uv]'
+  | 'uv'
+  | 'pyodide-build'
+  | 'default'
+  | (string & {})
   | {
       name: 'pip' | 'build' | 'build[uv]' | 'uv' | 'pyodide-build';
       args?: string[];
     };
-/**
- * Increase/decrease the output of pip wheel.
- */
-export type CIBW_BUILD_VERBOSITY = number;
 /**
  * Specify config-settings for the build backend.
  */
@@ -76,14 +97,15 @@ export type CIBW_CONFIG_SETTINGS =
   | string
   | {
       /**
-       * This interface was referenced by `undefined`'s JSON-Schema definition
+       * This interface was referenced by `CIBW_CONFIG_SETTINGS`'s JSON-Schema definition
        * via the `patternProperty` ".+".
        */
       [k: string]: string | string[] | undefined;
     };
 export type CIBW_CONTAINER_ENGINE =
-  | ('docker' | 'podman')
-  | string
+  | 'docker'
+  | 'podman'
+  | (string & {})
   | {
       name: 'docker' | 'podman';
       'create-args'?: string[];
@@ -93,13 +115,16 @@ export type CIBW_CONTAINER_ENGINE =
  * Specify how cibuildwheel controls the versions of the tools it uses
  */
 export type CIBW_DEPENDENCY_VERSIONS =
-  | ('pinned' | 'latest')
-  | string
+  | 'pinned'
+  | 'latest'
+  | (string & {})
   | {
       file?: string;
+      packages?: never;
     }
   | {
       packages?: string[];
+      file?: never;
     };
 /**
  * Enable or disable certain builds.
@@ -116,87 +141,11 @@ export type CIBW_ENVIRONMENT =
   | string
   | {
       /**
-       * This interface was referenced by `undefined`'s JSON-Schema definition
+       * This interface was referenced by `CIBW_ENVIRONMENT`'s JSON-Schema definition
        * via the `patternProperty` ".+".
        */
       [k: string]: string | undefined;
     };
-/**
- * Set environment variables on the host to pass-through to the container during the build.
- */
-export type CIBW_ENVIRONMENT_PASS = string | string[];
-/**
- * Specify alternative manylinux / musllinux container images
- */
-export type CIBW_MANYLINUX_AARCH64_IMAGE = string;
-/**
- * Specify alternative manylinux / musllinux container images
- */
-export type CIBW_MANYLINUX_ARMV7L_IMAGE = string;
-/**
- * Specify alternative manylinux / musllinux container images
- */
-export type CIBW_MANYLINUX_I686_IMAGE = string;
-/**
- * Specify alternative manylinux / musllinux container images
- */
-export type CIBW_MANYLINUX_PPC64LE_IMAGE = string;
-/**
- * Specify alternative manylinux / musllinux container images
- */
-export type CIBW_MANYLINUX_PYPY_AARCH64_IMAGE = string;
-/**
- * Specify alternative manylinux / musllinux container images
- */
-export type CIBW_MANYLINUX_PYPY_I686_IMAGE = string;
-/**
- * Specify alternative manylinux / musllinux container images
- */
-export type CIBW_MANYLINUX_PYPY_X86_64_IMAGE = string;
-/**
- * Specify alternative manylinux / musllinux container images
- */
-export type CIBW_MANYLINUX_RISCV64_IMAGE = string;
-/**
- * Specify alternative manylinux / musllinux container images
- */
-export type CIBW_MANYLINUX_S390X_IMAGE = string;
-/**
- * Specify alternative manylinux / musllinux container images
- */
-export type CIBW_MANYLINUX_X86_64_IMAGE = string;
-/**
- * Specify alternative manylinux / musllinux container images
- */
-export type CIBW_MUSLLINUX_AARCH64_IMAGE = string;
-/**
- * Specify alternative manylinux / musllinux container images
- */
-export type CIBW_MUSLLINUX_ARMV7L_IMAGE = string;
-/**
- * Specify alternative manylinux / musllinux container images
- */
-export type CIBW_MUSLLINUX_I686_IMAGE = string;
-/**
- * Specify alternative manylinux / musllinux container images
- */
-export type CIBW_MUSLLINUX_PPC64LE_IMAGE = string;
-/**
- * Specify alternative manylinux / musllinux container images
- */
-export type CIBW_MUSLLINUX_RISCV64_IMAGE = string;
-/**
- * Specify alternative manylinux / musllinux container images
- */
-export type CIBW_MUSLLINUX_S390X_IMAGE = string;
-/**
- * Specify alternative manylinux / musllinux container images
- */
-export type CIBW_MUSLLINUX_X86_64_IMAGE = string;
-/**
- * Binaries on the path that should be included in an isolated cross-build environment
- */
-export type CIBW_XBUILD_TOOLS = string | string[];
 /**
  * Platform-specific files in the build environment
  */
@@ -204,47 +153,11 @@ export type CIBW_XBUILD_FILES =
   | string
   | {
       /**
-       * This interface was referenced by `undefined`'s JSON-Schema definition
+       * This interface was referenced by `CIBW_XBUILD_FILES`'s JSON-Schema definition
        * via the `patternProperty` ".+".
        */
       [k: string]: string | string[] | undefined;
     };
-/**
- * Specify the version of Pyodide to use
- */
-export type CIBW_PYODIDE_VERSION = string;
-/**
- * Execute a shell command to repair each built wheel.
- */
-export type CIBW_REPAIR_WHEEL_COMMAND = string | string[];
-/**
- * Choose the Python versions to skip.
- */
-export type CIBW_SKIP = string | string[];
-/**
- * Execute a shell command to test each built wheel.
- */
-export type CIBW_TEST_COMMAND = string | string[];
-/**
- * Install your wheel for testing using `extras_require`
- */
-export type CIBW_TEST_EXTRAS = string | string[];
-/**
- * Test files that are required by the test environment
- */
-export type CIBW_TEST_SOURCES = string | string[];
-/**
- * Install extra groups when testing
- */
-export type CIBW_TEST_GROUPS = string | string[];
-/**
- * Install Python dependencies before running the tests
- */
-export type CIBW_TEST_REQUIRES = string | string[];
-/**
- * Skip running tests on some builds.
- */
-export type CIBW_TEST_SKIP = string | string[];
 /**
  * Set environment variables for the test environment
  */
@@ -252,7 +165,7 @@ export type CIBW_TEST_ENVIRONMENT =
   | string
   | {
       /**
-       * This interface was referenced by `undefined`'s JSON-Schema definition
+       * This interface was referenced by `CIBW_TEST_ENVIRONMENT`'s JSON-Schema definition
        * via the `patternProperty` ".+".
        */
       [k: string]: string | undefined;
@@ -262,16 +175,22 @@ export type CIBW_TEST_ENVIRONMENT =
  */
 export type CIBW_TEST_RUNTIME =
   | string
-  | {}
+  | {
+      [k: string]: never | undefined;
+    }
   | {
       args: string[];
     };
 /**
  * Set the tool to use to build, either "build" (default), "build[uv]", "uv", or "pip"
  */
-export type CIBW_BUILD_FRONTEND1 =
-  | ('pip' | 'build' | 'build[uv]' | 'uv' | 'default')
-  | string
+export type CIBW_BUILD_FRONTEND =
+  | 'pip'
+  | 'build'
+  | 'build[uv]'
+  | 'uv'
+  | 'default'
+  | (string & {})
   | {
       name: 'pip' | 'build' | 'build[uv]' | 'uv';
       args?: string[];
@@ -279,9 +198,10 @@ export type CIBW_BUILD_FRONTEND1 =
 /**
  * On the pyodide platform, the build frontend must be "pyodide-build"
  */
-export type CIBW_BUILD_FRONTEND2 =
-  | ('pyodide-build' | 'default')
-  | string
+export type PyodideBuildFrontendCIBW_BUILD_FRONTEND =
+  | 'pyodide-build'
+  | 'default'
+  | (string & {})
   | {
       name: 'pyodide-build';
       args?: string[];
@@ -290,51 +210,241 @@ export type CIBW_BUILD_FRONTEND2 =
 /**
  * cibuildwheel's settings. Generated with ./bin/generate_schema.py --schemastore from cibuildwheel.
  */
-export interface HttpsJsonSchemastoreOrgPartialCibuildwheelJson {
+export interface PartialCibuildwheel {
   inherit?: CIBW_INHERIT;
-  'audit-command'?: CIBW_AUDIT_COMMAND;
-  'audit-requires'?: CIBW_AUDIT_REQUIRES;
-  archs?: CIBW_ARCHS;
-  'before-all'?: CIBW_BEFORE_ALL;
-  'before-build'?: CIBW_BEFORE_BUILD;
-  'before-test'?: CIBW_BEFORE_TEST;
-  build?: CIBW_BUILD;
-  'build-frontend'?: CIBW_BUILD_FRONTEND;
-  'build-verbosity'?: CIBW_BUILD_VERBOSITY;
+  /**
+   * CIBW_AUDIT_COMMAND
+   *
+   * Execute a shell command to audit each wheel after it is repaired. Use {wheel} for each wheel path, or {abi3_wheel} to only audit abi3 wheels.
+   */
+  'audit-command'?: string | string[];
+  /**
+   * CIBW_AUDIT_REQUIRES
+   *
+   * Install Python dependencies for the audit step.
+   */
+  'audit-requires'?: string | string[];
+  /**
+   * CIBW_ARCHS
+   *
+   * Change the architectures built on your machine by default.
+   */
+  archs?: string | string[];
+  /**
+   * CIBW_BEFORE_ALL
+   *
+   * Execute a shell command on the build system before any wheels are built.
+   */
+  'before-all'?: string | string[];
+  /**
+   * CIBW_BEFORE_BUILD
+   *
+   * Execute a shell command preparing each wheel's build.
+   */
+  'before-build'?: string | string[];
+  /**
+   * CIBW_BEFORE_TEST
+   *
+   * Execute a shell command before testing each wheel.
+   */
+  'before-test'?: string | string[];
+  /**
+   * CIBW_BUILD
+   *
+   * Choose the Python versions to build.
+   *
+   * @default ["*"]
+   */
+  build?: string | string[];
+  /**
+   * @default "default"
+   */
+  'build-frontend'?: PartialCibuildwheelBuildFrontendCIBW_BUILD_FRONTEND;
+  /**
+   * CIBW_BUILD_VERBOSITY
+   *
+   * Increase/decrease the output of pip wheel.
+   *
+   * @default 0
+   */
+  'build-verbosity'?: number;
   'config-settings'?: CIBW_CONFIG_SETTINGS;
   'container-engine'?: CIBW_CONTAINER_ENGINE;
+  /**
+   * @default "pinned"
+   */
   'dependency-versions'?: CIBW_DEPENDENCY_VERSIONS;
   enable?: CIBW_ENABLE;
   environment?: CIBW_ENVIRONMENT;
-  'environment-pass'?: CIBW_ENVIRONMENT_PASS;
-  'manylinux-aarch64-image'?: CIBW_MANYLINUX_AARCH64_IMAGE;
-  'manylinux-armv7l-image'?: CIBW_MANYLINUX_ARMV7L_IMAGE;
-  'manylinux-i686-image'?: CIBW_MANYLINUX_I686_IMAGE;
-  'manylinux-ppc64le-image'?: CIBW_MANYLINUX_PPC64LE_IMAGE;
-  'manylinux-pypy_aarch64-image'?: CIBW_MANYLINUX_PYPY_AARCH64_IMAGE;
-  'manylinux-pypy_i686-image'?: CIBW_MANYLINUX_PYPY_I686_IMAGE;
-  'manylinux-pypy_x86_64-image'?: CIBW_MANYLINUX_PYPY_X86_64_IMAGE;
-  'manylinux-riscv64-image'?: CIBW_MANYLINUX_RISCV64_IMAGE;
-  'manylinux-s390x-image'?: CIBW_MANYLINUX_S390X_IMAGE;
-  'manylinux-x86_64-image'?: CIBW_MANYLINUX_X86_64_IMAGE;
-  'musllinux-aarch64-image'?: CIBW_MUSLLINUX_AARCH64_IMAGE;
-  'musllinux-armv7l-image'?: CIBW_MUSLLINUX_ARMV7L_IMAGE;
-  'musllinux-i686-image'?: CIBW_MUSLLINUX_I686_IMAGE;
-  'musllinux-ppc64le-image'?: CIBW_MUSLLINUX_PPC64LE_IMAGE;
-  'musllinux-riscv64-image'?: CIBW_MUSLLINUX_RISCV64_IMAGE;
-  'musllinux-s390x-image'?: CIBW_MUSLLINUX_S390X_IMAGE;
-  'musllinux-x86_64-image'?: CIBW_MUSLLINUX_X86_64_IMAGE;
-  'xbuild-tools'?: CIBW_XBUILD_TOOLS;
+  /**
+   * CIBW_ENVIRONMENT_PASS
+   *
+   * Set environment variables on the host to pass-through to the container during the build.
+   */
+  'environment-pass'?: string | string[];
+  /**
+   * CIBW_MANYLINUX_AARCH64_IMAGE
+   *
+   * Specify alternative manylinux / musllinux container images
+   */
+  'manylinux-aarch64-image'?: string;
+  /**
+   * CIBW_MANYLINUX_ARMV7L_IMAGE
+   *
+   * Specify alternative manylinux / musllinux container images
+   */
+  'manylinux-armv7l-image'?: string;
+  /**
+   * CIBW_MANYLINUX_I686_IMAGE
+   *
+   * Specify alternative manylinux / musllinux container images
+   */
+  'manylinux-i686-image'?: string;
+  /**
+   * CIBW_MANYLINUX_PPC64LE_IMAGE
+   *
+   * Specify alternative manylinux / musllinux container images
+   */
+  'manylinux-ppc64le-image'?: string;
+  /**
+   * CIBW_MANYLINUX_PYPY_AARCH64_IMAGE
+   *
+   * Specify alternative manylinux / musllinux container images
+   */
+  'manylinux-pypy_aarch64-image'?: string;
+  /**
+   * CIBW_MANYLINUX_PYPY_I686_IMAGE
+   *
+   * Specify alternative manylinux / musllinux container images
+   */
+  'manylinux-pypy_i686-image'?: string;
+  /**
+   * CIBW_MANYLINUX_PYPY_X86_64_IMAGE
+   *
+   * Specify alternative manylinux / musllinux container images
+   */
+  'manylinux-pypy_x86_64-image'?: string;
+  /**
+   * CIBW_MANYLINUX_RISCV64_IMAGE
+   *
+   * Specify alternative manylinux / musllinux container images
+   */
+  'manylinux-riscv64-image'?: string;
+  /**
+   * CIBW_MANYLINUX_S390X_IMAGE
+   *
+   * Specify alternative manylinux / musllinux container images
+   */
+  'manylinux-s390x-image'?: string;
+  /**
+   * CIBW_MANYLINUX_X86_64_IMAGE
+   *
+   * Specify alternative manylinux / musllinux container images
+   */
+  'manylinux-x86_64-image'?: string;
+  /**
+   * CIBW_MUSLLINUX_AARCH64_IMAGE
+   *
+   * Specify alternative manylinux / musllinux container images
+   */
+  'musllinux-aarch64-image'?: string;
+  /**
+   * CIBW_MUSLLINUX_ARMV7L_IMAGE
+   *
+   * Specify alternative manylinux / musllinux container images
+   */
+  'musllinux-armv7l-image'?: string;
+  /**
+   * CIBW_MUSLLINUX_I686_IMAGE
+   *
+   * Specify alternative manylinux / musllinux container images
+   */
+  'musllinux-i686-image'?: string;
+  /**
+   * CIBW_MUSLLINUX_PPC64LE_IMAGE
+   *
+   * Specify alternative manylinux / musllinux container images
+   */
+  'musllinux-ppc64le-image'?: string;
+  /**
+   * CIBW_MUSLLINUX_RISCV64_IMAGE
+   *
+   * Specify alternative manylinux / musllinux container images
+   */
+  'musllinux-riscv64-image'?: string;
+  /**
+   * CIBW_MUSLLINUX_S390X_IMAGE
+   *
+   * Specify alternative manylinux / musllinux container images
+   */
+  'musllinux-s390x-image'?: string;
+  /**
+   * CIBW_MUSLLINUX_X86_64_IMAGE
+   *
+   * Specify alternative manylinux / musllinux container images
+   */
+  'musllinux-x86_64-image'?: string;
+  /**
+   * CIBW_XBUILD_TOOLS
+   *
+   * Binaries on the path that should be included in an isolated cross-build environment
+   */
+  'xbuild-tools'?: string | string[];
   'xbuild-files'?: CIBW_XBUILD_FILES;
-  'pyodide-version'?: CIBW_PYODIDE_VERSION;
-  'repair-wheel-command'?: CIBW_REPAIR_WHEEL_COMMAND;
-  skip?: CIBW_SKIP;
-  'test-command'?: CIBW_TEST_COMMAND;
-  'test-extras'?: CIBW_TEST_EXTRAS;
-  'test-sources'?: CIBW_TEST_SOURCES;
-  'test-groups'?: CIBW_TEST_GROUPS;
-  'test-requires'?: CIBW_TEST_REQUIRES;
-  'test-skip'?: CIBW_TEST_SKIP;
+  /**
+   * CIBW_PYODIDE_VERSION
+   *
+   * Specify the version of Pyodide to use
+   */
+  'pyodide-version'?: string;
+  /**
+   * CIBW_REPAIR_WHEEL_COMMAND
+   *
+   * Execute a shell command to repair each built wheel.
+   */
+  'repair-wheel-command'?: string | string[];
+  /**
+   * CIBW_SKIP
+   *
+   * Choose the Python versions to skip.
+   */
+  skip?: string | string[];
+  /**
+   * CIBW_TEST_COMMAND
+   *
+   * Execute a shell command to test each built wheel.
+   */
+  'test-command'?: string | string[];
+  /**
+   * CIBW_TEST_EXTRAS
+   *
+   * Install your wheel for testing using `extras_require`
+   */
+  'test-extras'?: string | string[];
+  /**
+   * CIBW_TEST_SOURCES
+   *
+   * Test files that are required by the test environment
+   */
+  'test-sources'?: string | string[];
+  /**
+   * CIBW_TEST_GROUPS
+   *
+   * Install extra groups when testing
+   */
+  'test-groups'?: string | string[];
+  /**
+   * CIBW_TEST_REQUIRES
+   *
+   * Install Python dependencies before running the tests
+   */
+  'test-requires'?: string | string[];
+  /**
+   * CIBW_TEST_SKIP
+   *
+   * Skip running tests on some builds.
+   */
+  'test-skip'?: string | string[];
   'test-environment'?: CIBW_TEST_ENVIRONMENT;
   'test-runtime'?: CIBW_TEST_RUNTIME;
   /**
@@ -348,61 +458,277 @@ export interface HttpsJsonSchemastoreOrgPartialCibuildwheelJson {
     inherit?:
       | string
       | {
+          /**
+           * @default "none"
+           */
           'audit-command'?: Inherit;
+          /**
+           * @default "none"
+           */
           'audit-requires'?: Inherit;
+          /**
+           * @default "none"
+           */
           'before-all'?: Inherit;
+          /**
+           * @default "none"
+           */
           'before-build'?: Inherit;
+          /**
+           * @default "none"
+           */
           'before-test'?: Inherit;
+          /**
+           * @default "none"
+           */
           'config-settings'?: Inherit;
+          /**
+           * @default "none"
+           */
           environment?: Inherit;
+          /**
+           * @default "none"
+           */
           'environment-pass'?: Inherit;
+          /**
+           * @default "none"
+           */
           'xbuild-tools'?: Inherit;
+          /**
+           * @default "none"
+           */
           'repair-wheel-command'?: Inherit;
+          /**
+           * @default "none"
+           */
           'test-command'?: Inherit;
+          /**
+           * @default "none"
+           */
           'test-extras'?: Inherit;
+          /**
+           * @default "none"
+           */
           'test-sources'?: Inherit;
+          /**
+           * @default "none"
+           */
           'test-groups'?: Inherit;
+          /**
+           * @default "none"
+           */
           'test-requires'?: Inherit;
+          /**
+           * @default "none"
+           */
           'test-environment'?: Inherit;
         };
-    'audit-command'?: CIBW_AUDIT_COMMAND;
-    'audit-requires'?: CIBW_AUDIT_REQUIRES;
-    'before-all'?: CIBW_BEFORE_ALL;
-    'before-build'?: CIBW_BEFORE_BUILD;
-    'before-test'?: CIBW_BEFORE_TEST;
-    'build-frontend'?: CIBW_BUILD_FRONTEND;
-    'build-verbosity'?: CIBW_BUILD_VERBOSITY;
+    /**
+     * CIBW_AUDIT_COMMAND
+     *
+     * Execute a shell command to audit each wheel after it is repaired. Use {wheel} for each wheel path, or {abi3_wheel} to only audit abi3 wheels.
+     */
+    'audit-command'?: string | string[];
+    /**
+     * CIBW_AUDIT_REQUIRES
+     *
+     * Install Python dependencies for the audit step.
+     */
+    'audit-requires'?: string | string[];
+    /**
+     * CIBW_BEFORE_ALL
+     *
+     * Execute a shell command on the build system before any wheels are built.
+     */
+    'before-all'?: string | string[];
+    /**
+     * CIBW_BEFORE_BUILD
+     *
+     * Execute a shell command preparing each wheel's build.
+     */
+    'before-build'?: string | string[];
+    /**
+     * CIBW_BEFORE_TEST
+     *
+     * Execute a shell command before testing each wheel.
+     */
+    'before-test'?: string | string[];
+    /**
+     * @default "default"
+     */
+    'build-frontend'?: PartialCibuildwheelBuildFrontendCIBW_BUILD_FRONTEND;
+    /**
+     * CIBW_BUILD_VERBOSITY
+     *
+     * Increase/decrease the output of pip wheel.
+     *
+     * @default 0
+     */
+    'build-verbosity'?: number;
     'config-settings'?: CIBW_CONFIG_SETTINGS;
     'container-engine'?: CIBW_CONTAINER_ENGINE;
+    /**
+     * @default "pinned"
+     */
     'dependency-versions'?: CIBW_DEPENDENCY_VERSIONS;
     environment?: CIBW_ENVIRONMENT;
-    'environment-pass'?: CIBW_ENVIRONMENT_PASS;
-    'manylinux-aarch64-image'?: CIBW_MANYLINUX_AARCH64_IMAGE;
-    'manylinux-armv7l-image'?: CIBW_MANYLINUX_ARMV7L_IMAGE;
-    'manylinux-i686-image'?: CIBW_MANYLINUX_I686_IMAGE;
-    'manylinux-ppc64le-image'?: CIBW_MANYLINUX_PPC64LE_IMAGE;
-    'manylinux-pypy_aarch64-image'?: CIBW_MANYLINUX_PYPY_AARCH64_IMAGE;
-    'manylinux-pypy_i686-image'?: CIBW_MANYLINUX_PYPY_I686_IMAGE;
-    'manylinux-pypy_x86_64-image'?: CIBW_MANYLINUX_PYPY_X86_64_IMAGE;
-    'manylinux-riscv64-image'?: CIBW_MANYLINUX_RISCV64_IMAGE;
-    'manylinux-s390x-image'?: CIBW_MANYLINUX_S390X_IMAGE;
-    'manylinux-x86_64-image'?: CIBW_MANYLINUX_X86_64_IMAGE;
-    'musllinux-aarch64-image'?: CIBW_MUSLLINUX_AARCH64_IMAGE;
-    'musllinux-armv7l-image'?: CIBW_MUSLLINUX_ARMV7L_IMAGE;
-    'musllinux-i686-image'?: CIBW_MUSLLINUX_I686_IMAGE;
-    'musllinux-ppc64le-image'?: CIBW_MUSLLINUX_PPC64LE_IMAGE;
-    'musllinux-riscv64-image'?: CIBW_MUSLLINUX_RISCV64_IMAGE;
-    'musllinux-s390x-image'?: CIBW_MUSLLINUX_S390X_IMAGE;
-    'musllinux-x86_64-image'?: CIBW_MUSLLINUX_X86_64_IMAGE;
-    'xbuild-tools'?: CIBW_XBUILD_TOOLS;
+    /**
+     * CIBW_ENVIRONMENT_PASS
+     *
+     * Set environment variables on the host to pass-through to the container during the build.
+     */
+    'environment-pass'?: string | string[];
+    /**
+     * CIBW_MANYLINUX_AARCH64_IMAGE
+     *
+     * Specify alternative manylinux / musllinux container images
+     */
+    'manylinux-aarch64-image'?: string;
+    /**
+     * CIBW_MANYLINUX_ARMV7L_IMAGE
+     *
+     * Specify alternative manylinux / musllinux container images
+     */
+    'manylinux-armv7l-image'?: string;
+    /**
+     * CIBW_MANYLINUX_I686_IMAGE
+     *
+     * Specify alternative manylinux / musllinux container images
+     */
+    'manylinux-i686-image'?: string;
+    /**
+     * CIBW_MANYLINUX_PPC64LE_IMAGE
+     *
+     * Specify alternative manylinux / musllinux container images
+     */
+    'manylinux-ppc64le-image'?: string;
+    /**
+     * CIBW_MANYLINUX_PYPY_AARCH64_IMAGE
+     *
+     * Specify alternative manylinux / musllinux container images
+     */
+    'manylinux-pypy_aarch64-image'?: string;
+    /**
+     * CIBW_MANYLINUX_PYPY_I686_IMAGE
+     *
+     * Specify alternative manylinux / musllinux container images
+     */
+    'manylinux-pypy_i686-image'?: string;
+    /**
+     * CIBW_MANYLINUX_PYPY_X86_64_IMAGE
+     *
+     * Specify alternative manylinux / musllinux container images
+     */
+    'manylinux-pypy_x86_64-image'?: string;
+    /**
+     * CIBW_MANYLINUX_RISCV64_IMAGE
+     *
+     * Specify alternative manylinux / musllinux container images
+     */
+    'manylinux-riscv64-image'?: string;
+    /**
+     * CIBW_MANYLINUX_S390X_IMAGE
+     *
+     * Specify alternative manylinux / musllinux container images
+     */
+    'manylinux-s390x-image'?: string;
+    /**
+     * CIBW_MANYLINUX_X86_64_IMAGE
+     *
+     * Specify alternative manylinux / musllinux container images
+     */
+    'manylinux-x86_64-image'?: string;
+    /**
+     * CIBW_MUSLLINUX_AARCH64_IMAGE
+     *
+     * Specify alternative manylinux / musllinux container images
+     */
+    'musllinux-aarch64-image'?: string;
+    /**
+     * CIBW_MUSLLINUX_ARMV7L_IMAGE
+     *
+     * Specify alternative manylinux / musllinux container images
+     */
+    'musllinux-armv7l-image'?: string;
+    /**
+     * CIBW_MUSLLINUX_I686_IMAGE
+     *
+     * Specify alternative manylinux / musllinux container images
+     */
+    'musllinux-i686-image'?: string;
+    /**
+     * CIBW_MUSLLINUX_PPC64LE_IMAGE
+     *
+     * Specify alternative manylinux / musllinux container images
+     */
+    'musllinux-ppc64le-image'?: string;
+    /**
+     * CIBW_MUSLLINUX_RISCV64_IMAGE
+     *
+     * Specify alternative manylinux / musllinux container images
+     */
+    'musllinux-riscv64-image'?: string;
+    /**
+     * CIBW_MUSLLINUX_S390X_IMAGE
+     *
+     * Specify alternative manylinux / musllinux container images
+     */
+    'musllinux-s390x-image'?: string;
+    /**
+     * CIBW_MUSLLINUX_X86_64_IMAGE
+     *
+     * Specify alternative manylinux / musllinux container images
+     */
+    'musllinux-x86_64-image'?: string;
+    /**
+     * CIBW_XBUILD_TOOLS
+     *
+     * Binaries on the path that should be included in an isolated cross-build environment
+     */
+    'xbuild-tools'?: string | string[];
     'xbuild-files'?: CIBW_XBUILD_FILES;
-    'pyodide-version'?: CIBW_PYODIDE_VERSION;
-    'repair-wheel-command'?: CIBW_REPAIR_WHEEL_COMMAND;
-    'test-command'?: CIBW_TEST_COMMAND;
-    'test-extras'?: CIBW_TEST_EXTRAS;
-    'test-sources'?: CIBW_TEST_SOURCES;
-    'test-groups'?: CIBW_TEST_GROUPS;
-    'test-requires'?: CIBW_TEST_REQUIRES;
+    /**
+     * CIBW_PYODIDE_VERSION
+     *
+     * Specify the version of Pyodide to use
+     */
+    'pyodide-version'?: string;
+    /**
+     * CIBW_REPAIR_WHEEL_COMMAND
+     *
+     * Execute a shell command to repair each built wheel.
+     */
+    'repair-wheel-command'?: string | string[];
+    /**
+     * CIBW_TEST_COMMAND
+     *
+     * Execute a shell command to test each built wheel.
+     */
+    'test-command'?: string | string[];
+    /**
+     * CIBW_TEST_EXTRAS
+     *
+     * Install your wheel for testing using `extras_require`
+     */
+    'test-extras'?: string | string[];
+    /**
+     * CIBW_TEST_SOURCES
+     *
+     * Test files that are required by the test environment
+     */
+    'test-sources'?: string | string[];
+    /**
+     * CIBW_TEST_GROUPS
+     *
+     * Install extra groups when testing
+     */
+    'test-groups'?: string | string[];
+    /**
+     * CIBW_TEST_REQUIRES
+     *
+     * Install Python dependencies before running the tests
+     */
+    'test-requires'?: string | string[];
     'test-environment'?: CIBW_TEST_ENVIRONMENT;
     'test-runtime'?: CIBW_TEST_RUNTIME;
   }[];
@@ -413,61 +739,281 @@ export interface HttpsJsonSchemastoreOrgPartialCibuildwheelJson {
     inherit?:
       | string
       | {
+          /**
+           * @default "none"
+           */
           'audit-command'?: Inherit;
+          /**
+           * @default "none"
+           */
           'audit-requires'?: Inherit;
+          /**
+           * @default "none"
+           */
           'before-all'?: Inherit;
+          /**
+           * @default "none"
+           */
           'before-build'?: Inherit;
+          /**
+           * @default "none"
+           */
           'before-test'?: Inherit;
+          /**
+           * @default "none"
+           */
           'config-settings'?: Inherit;
+          /**
+           * @default "none"
+           */
           environment?: Inherit;
+          /**
+           * @default "none"
+           */
           'environment-pass'?: Inherit;
+          /**
+           * @default "none"
+           */
           'xbuild-tools'?: Inherit;
+          /**
+           * @default "none"
+           */
           'repair-wheel-command'?: Inherit;
+          /**
+           * @default "none"
+           */
           'test-command'?: Inherit;
+          /**
+           * @default "none"
+           */
           'test-extras'?: Inherit;
+          /**
+           * @default "none"
+           */
           'test-sources'?: Inherit;
+          /**
+           * @default "none"
+           */
           'test-groups'?: Inherit;
+          /**
+           * @default "none"
+           */
           'test-requires'?: Inherit;
+          /**
+           * @default "none"
+           */
           'test-environment'?: Inherit;
         };
-    'audit-command'?: CIBW_AUDIT_COMMAND;
-    'audit-requires'?: CIBW_AUDIT_REQUIRES;
-    archs?: CIBW_ARCHS;
-    'before-all'?: CIBW_BEFORE_ALL;
-    'before-build'?: CIBW_BEFORE_BUILD;
-    'before-test'?: CIBW_BEFORE_TEST;
-    'build-frontend'?: CIBW_BUILD_FRONTEND1;
-    'build-verbosity'?: CIBW_BUILD_VERBOSITY;
+    /**
+     * CIBW_AUDIT_COMMAND
+     *
+     * Execute a shell command to audit each wheel after it is repaired. Use {wheel} for each wheel path, or {abi3_wheel} to only audit abi3 wheels.
+     */
+    'audit-command'?: string | string[];
+    /**
+     * CIBW_AUDIT_REQUIRES
+     *
+     * Install Python dependencies for the audit step.
+     */
+    'audit-requires'?: string | string[];
+    /**
+     * CIBW_ARCHS
+     *
+     * Change the architectures built on your machine by default.
+     */
+    archs?: string | string[];
+    /**
+     * CIBW_BEFORE_ALL
+     *
+     * Execute a shell command on the build system before any wheels are built.
+     */
+    'before-all'?: string | string[];
+    /**
+     * CIBW_BEFORE_BUILD
+     *
+     * Execute a shell command preparing each wheel's build.
+     */
+    'before-build'?: string | string[];
+    /**
+     * CIBW_BEFORE_TEST
+     *
+     * Execute a shell command before testing each wheel.
+     */
+    'before-test'?: string | string[];
+    /**
+     * @default "default"
+     */
+    'build-frontend'?: CIBW_BUILD_FRONTEND;
+    /**
+     * CIBW_BUILD_VERBOSITY
+     *
+     * Increase/decrease the output of pip wheel.
+     *
+     * @default 0
+     */
+    'build-verbosity'?: number;
     'config-settings'?: CIBW_CONFIG_SETTINGS;
     'container-engine'?: CIBW_CONTAINER_ENGINE;
     environment?: CIBW_ENVIRONMENT;
-    'environment-pass'?: CIBW_ENVIRONMENT_PASS;
-    'manylinux-aarch64-image'?: CIBW_MANYLINUX_AARCH64_IMAGE;
-    'manylinux-armv7l-image'?: CIBW_MANYLINUX_ARMV7L_IMAGE;
-    'manylinux-i686-image'?: CIBW_MANYLINUX_I686_IMAGE;
-    'manylinux-ppc64le-image'?: CIBW_MANYLINUX_PPC64LE_IMAGE;
-    'manylinux-pypy_aarch64-image'?: CIBW_MANYLINUX_PYPY_AARCH64_IMAGE;
-    'manylinux-pypy_i686-image'?: CIBW_MANYLINUX_PYPY_I686_IMAGE;
-    'manylinux-pypy_x86_64-image'?: CIBW_MANYLINUX_PYPY_X86_64_IMAGE;
-    'manylinux-riscv64-image'?: CIBW_MANYLINUX_RISCV64_IMAGE;
-    'manylinux-s390x-image'?: CIBW_MANYLINUX_S390X_IMAGE;
-    'manylinux-x86_64-image'?: CIBW_MANYLINUX_X86_64_IMAGE;
-    'musllinux-aarch64-image'?: CIBW_MUSLLINUX_AARCH64_IMAGE;
-    'musllinux-armv7l-image'?: CIBW_MUSLLINUX_ARMV7L_IMAGE;
-    'musllinux-i686-image'?: CIBW_MUSLLINUX_I686_IMAGE;
-    'musllinux-ppc64le-image'?: CIBW_MUSLLINUX_PPC64LE_IMAGE;
-    'musllinux-riscv64-image'?: CIBW_MUSLLINUX_RISCV64_IMAGE;
-    'musllinux-s390x-image'?: CIBW_MUSLLINUX_S390X_IMAGE;
-    'musllinux-x86_64-image'?: CIBW_MUSLLINUX_X86_64_IMAGE;
-    'xbuild-tools'?: CIBW_XBUILD_TOOLS;
+    /**
+     * CIBW_ENVIRONMENT_PASS
+     *
+     * Set environment variables on the host to pass-through to the container during the build.
+     */
+    'environment-pass'?: string | string[];
+    /**
+     * CIBW_MANYLINUX_AARCH64_IMAGE
+     *
+     * Specify alternative manylinux / musllinux container images
+     */
+    'manylinux-aarch64-image'?: string;
+    /**
+     * CIBW_MANYLINUX_ARMV7L_IMAGE
+     *
+     * Specify alternative manylinux / musllinux container images
+     */
+    'manylinux-armv7l-image'?: string;
+    /**
+     * CIBW_MANYLINUX_I686_IMAGE
+     *
+     * Specify alternative manylinux / musllinux container images
+     */
+    'manylinux-i686-image'?: string;
+    /**
+     * CIBW_MANYLINUX_PPC64LE_IMAGE
+     *
+     * Specify alternative manylinux / musllinux container images
+     */
+    'manylinux-ppc64le-image'?: string;
+    /**
+     * CIBW_MANYLINUX_PYPY_AARCH64_IMAGE
+     *
+     * Specify alternative manylinux / musllinux container images
+     */
+    'manylinux-pypy_aarch64-image'?: string;
+    /**
+     * CIBW_MANYLINUX_PYPY_I686_IMAGE
+     *
+     * Specify alternative manylinux / musllinux container images
+     */
+    'manylinux-pypy_i686-image'?: string;
+    /**
+     * CIBW_MANYLINUX_PYPY_X86_64_IMAGE
+     *
+     * Specify alternative manylinux / musllinux container images
+     */
+    'manylinux-pypy_x86_64-image'?: string;
+    /**
+     * CIBW_MANYLINUX_RISCV64_IMAGE
+     *
+     * Specify alternative manylinux / musllinux container images
+     */
+    'manylinux-riscv64-image'?: string;
+    /**
+     * CIBW_MANYLINUX_S390X_IMAGE
+     *
+     * Specify alternative manylinux / musllinux container images
+     */
+    'manylinux-s390x-image'?: string;
+    /**
+     * CIBW_MANYLINUX_X86_64_IMAGE
+     *
+     * Specify alternative manylinux / musllinux container images
+     */
+    'manylinux-x86_64-image'?: string;
+    /**
+     * CIBW_MUSLLINUX_AARCH64_IMAGE
+     *
+     * Specify alternative manylinux / musllinux container images
+     */
+    'musllinux-aarch64-image'?: string;
+    /**
+     * CIBW_MUSLLINUX_ARMV7L_IMAGE
+     *
+     * Specify alternative manylinux / musllinux container images
+     */
+    'musllinux-armv7l-image'?: string;
+    /**
+     * CIBW_MUSLLINUX_I686_IMAGE
+     *
+     * Specify alternative manylinux / musllinux container images
+     */
+    'musllinux-i686-image'?: string;
+    /**
+     * CIBW_MUSLLINUX_PPC64LE_IMAGE
+     *
+     * Specify alternative manylinux / musllinux container images
+     */
+    'musllinux-ppc64le-image'?: string;
+    /**
+     * CIBW_MUSLLINUX_RISCV64_IMAGE
+     *
+     * Specify alternative manylinux / musllinux container images
+     */
+    'musllinux-riscv64-image'?: string;
+    /**
+     * CIBW_MUSLLINUX_S390X_IMAGE
+     *
+     * Specify alternative manylinux / musllinux container images
+     */
+    'musllinux-s390x-image'?: string;
+    /**
+     * CIBW_MUSLLINUX_X86_64_IMAGE
+     *
+     * Specify alternative manylinux / musllinux container images
+     */
+    'musllinux-x86_64-image'?: string;
+    /**
+     * CIBW_XBUILD_TOOLS
+     *
+     * Binaries on the path that should be included in an isolated cross-build environment
+     */
+    'xbuild-tools'?: string | string[];
     'xbuild-files'?: CIBW_XBUILD_FILES;
-    'pyodide-version'?: CIBW_PYODIDE_VERSION;
-    'repair-wheel-command'?: CIBW_REPAIR_WHEEL_COMMAND;
-    'test-command'?: CIBW_TEST_COMMAND;
-    'test-extras'?: CIBW_TEST_EXTRAS;
-    'test-sources'?: CIBW_TEST_SOURCES;
-    'test-groups'?: CIBW_TEST_GROUPS;
-    'test-requires'?: CIBW_TEST_REQUIRES;
+    /**
+     * CIBW_PYODIDE_VERSION
+     *
+     * Specify the version of Pyodide to use
+     */
+    'pyodide-version'?: string;
+    /**
+     * CIBW_REPAIR_WHEEL_COMMAND
+     *
+     * Execute a shell command to repair each built wheel.
+     *
+     * @default "auditwheel repair -w {dest_dir} {wheel}"
+     */
+    'repair-wheel-command'?: string | string[];
+    /**
+     * CIBW_TEST_COMMAND
+     *
+     * Execute a shell command to test each built wheel.
+     */
+    'test-command'?: string | string[];
+    /**
+     * CIBW_TEST_EXTRAS
+     *
+     * Install your wheel for testing using `extras_require`
+     */
+    'test-extras'?: string | string[];
+    /**
+     * CIBW_TEST_SOURCES
+     *
+     * Test files that are required by the test environment
+     */
+    'test-sources'?: string | string[];
+    /**
+     * CIBW_TEST_GROUPS
+     *
+     * Install extra groups when testing
+     */
+    'test-groups'?: string | string[];
+    /**
+     * CIBW_TEST_REQUIRES
+     *
+     * Install Python dependencies before running the tests
+     */
+    'test-requires'?: string | string[];
     'test-environment'?: CIBW_TEST_ENVIRONMENT;
     'test-runtime'?: CIBW_TEST_RUNTIME;
   };
@@ -478,42 +1024,172 @@ export interface HttpsJsonSchemastoreOrgPartialCibuildwheelJson {
     inherit?:
       | string
       | {
+          /**
+           * @default "none"
+           */
           'audit-command'?: Inherit;
+          /**
+           * @default "none"
+           */
           'audit-requires'?: Inherit;
+          /**
+           * @default "none"
+           */
           'before-all'?: Inherit;
+          /**
+           * @default "none"
+           */
           'before-build'?: Inherit;
+          /**
+           * @default "none"
+           */
           'before-test'?: Inherit;
+          /**
+           * @default "none"
+           */
           'config-settings'?: Inherit;
+          /**
+           * @default "none"
+           */
           environment?: Inherit;
+          /**
+           * @default "none"
+           */
           'xbuild-tools'?: Inherit;
+          /**
+           * @default "none"
+           */
           'repair-wheel-command'?: Inherit;
+          /**
+           * @default "none"
+           */
           'test-command'?: Inherit;
+          /**
+           * @default "none"
+           */
           'test-extras'?: Inherit;
+          /**
+           * @default "none"
+           */
           'test-sources'?: Inherit;
+          /**
+           * @default "none"
+           */
           'test-groups'?: Inherit;
+          /**
+           * @default "none"
+           */
           'test-requires'?: Inherit;
+          /**
+           * @default "none"
+           */
           'test-environment'?: Inherit;
         };
-    'audit-command'?: CIBW_AUDIT_COMMAND;
-    'audit-requires'?: CIBW_AUDIT_REQUIRES;
-    archs?: CIBW_ARCHS;
-    'before-all'?: CIBW_BEFORE_ALL;
-    'before-build'?: CIBW_BEFORE_BUILD;
-    'before-test'?: CIBW_BEFORE_TEST;
-    'build-frontend'?: CIBW_BUILD_FRONTEND1;
-    'build-verbosity'?: CIBW_BUILD_VERBOSITY;
+    /**
+     * CIBW_AUDIT_COMMAND
+     *
+     * Execute a shell command to audit each wheel after it is repaired. Use {wheel} for each wheel path, or {abi3_wheel} to only audit abi3 wheels.
+     */
+    'audit-command'?: string | string[];
+    /**
+     * CIBW_AUDIT_REQUIRES
+     *
+     * Install Python dependencies for the audit step.
+     */
+    'audit-requires'?: string | string[];
+    /**
+     * CIBW_ARCHS
+     *
+     * Change the architectures built on your machine by default.
+     */
+    archs?: string | string[];
+    /**
+     * CIBW_BEFORE_ALL
+     *
+     * Execute a shell command on the build system before any wheels are built.
+     */
+    'before-all'?: string | string[];
+    /**
+     * CIBW_BEFORE_BUILD
+     *
+     * Execute a shell command preparing each wheel's build.
+     */
+    'before-build'?: string | string[];
+    /**
+     * CIBW_BEFORE_TEST
+     *
+     * Execute a shell command before testing each wheel.
+     */
+    'before-test'?: string | string[];
+    /**
+     * @default "default"
+     */
+    'build-frontend'?: CIBW_BUILD_FRONTEND;
+    /**
+     * CIBW_BUILD_VERBOSITY
+     *
+     * Increase/decrease the output of pip wheel.
+     *
+     * @default 0
+     */
+    'build-verbosity'?: number;
     'config-settings'?: CIBW_CONFIG_SETTINGS;
+    /**
+     * @default "pinned"
+     */
     'dependency-versions'?: CIBW_DEPENDENCY_VERSIONS;
     environment?: CIBW_ENVIRONMENT;
-    'xbuild-tools'?: CIBW_XBUILD_TOOLS;
+    /**
+     * CIBW_XBUILD_TOOLS
+     *
+     * Binaries on the path that should be included in an isolated cross-build environment
+     */
+    'xbuild-tools'?: string | string[];
     'xbuild-files'?: CIBW_XBUILD_FILES;
-    'pyodide-version'?: CIBW_PYODIDE_VERSION;
-    'repair-wheel-command'?: CIBW_REPAIR_WHEEL_COMMAND;
-    'test-command'?: CIBW_TEST_COMMAND;
-    'test-extras'?: CIBW_TEST_EXTRAS;
-    'test-sources'?: CIBW_TEST_SOURCES;
-    'test-groups'?: CIBW_TEST_GROUPS;
-    'test-requires'?: CIBW_TEST_REQUIRES;
+    /**
+     * CIBW_PYODIDE_VERSION
+     *
+     * Specify the version of Pyodide to use
+     */
+    'pyodide-version'?: string;
+    /**
+     * CIBW_REPAIR_WHEEL_COMMAND
+     *
+     * Execute a shell command to repair each built wheel.
+     *
+     * @default "delvewheel repair -w {dest_dir} -v {wheel}"
+     */
+    'repair-wheel-command'?: string | string[];
+    /**
+     * CIBW_TEST_COMMAND
+     *
+     * Execute a shell command to test each built wheel.
+     */
+    'test-command'?: string | string[];
+    /**
+     * CIBW_TEST_EXTRAS
+     *
+     * Install your wheel for testing using `extras_require`
+     */
+    'test-extras'?: string | string[];
+    /**
+     * CIBW_TEST_SOURCES
+     *
+     * Test files that are required by the test environment
+     */
+    'test-sources'?: string | string[];
+    /**
+     * CIBW_TEST_GROUPS
+     *
+     * Install extra groups when testing
+     */
+    'test-groups'?: string | string[];
+    /**
+     * CIBW_TEST_REQUIRES
+     *
+     * Install Python dependencies before running the tests
+     */
+    'test-requires'?: string | string[];
     'test-environment'?: CIBW_TEST_ENVIRONMENT;
     'test-runtime'?: CIBW_TEST_RUNTIME;
   };
@@ -524,42 +1200,172 @@ export interface HttpsJsonSchemastoreOrgPartialCibuildwheelJson {
     inherit?:
       | string
       | {
+          /**
+           * @default "none"
+           */
           'audit-command'?: Inherit;
+          /**
+           * @default "none"
+           */
           'audit-requires'?: Inherit;
+          /**
+           * @default "none"
+           */
           'before-all'?: Inherit;
+          /**
+           * @default "none"
+           */
           'before-build'?: Inherit;
+          /**
+           * @default "none"
+           */
           'before-test'?: Inherit;
+          /**
+           * @default "none"
+           */
           'config-settings'?: Inherit;
+          /**
+           * @default "none"
+           */
           environment?: Inherit;
+          /**
+           * @default "none"
+           */
           'xbuild-tools'?: Inherit;
+          /**
+           * @default "none"
+           */
           'repair-wheel-command'?: Inherit;
+          /**
+           * @default "none"
+           */
           'test-command'?: Inherit;
+          /**
+           * @default "none"
+           */
           'test-extras'?: Inherit;
+          /**
+           * @default "none"
+           */
           'test-sources'?: Inherit;
+          /**
+           * @default "none"
+           */
           'test-groups'?: Inherit;
+          /**
+           * @default "none"
+           */
           'test-requires'?: Inherit;
+          /**
+           * @default "none"
+           */
           'test-environment'?: Inherit;
         };
-    'audit-command'?: CIBW_AUDIT_COMMAND;
-    'audit-requires'?: CIBW_AUDIT_REQUIRES;
-    archs?: CIBW_ARCHS;
-    'before-all'?: CIBW_BEFORE_ALL;
-    'before-build'?: CIBW_BEFORE_BUILD;
-    'before-test'?: CIBW_BEFORE_TEST;
-    'build-frontend'?: CIBW_BUILD_FRONTEND1;
-    'build-verbosity'?: CIBW_BUILD_VERBOSITY;
+    /**
+     * CIBW_AUDIT_COMMAND
+     *
+     * Execute a shell command to audit each wheel after it is repaired. Use {wheel} for each wheel path, or {abi3_wheel} to only audit abi3 wheels.
+     */
+    'audit-command'?: string | string[];
+    /**
+     * CIBW_AUDIT_REQUIRES
+     *
+     * Install Python dependencies for the audit step.
+     */
+    'audit-requires'?: string | string[];
+    /**
+     * CIBW_ARCHS
+     *
+     * Change the architectures built on your machine by default.
+     */
+    archs?: string | string[];
+    /**
+     * CIBW_BEFORE_ALL
+     *
+     * Execute a shell command on the build system before any wheels are built.
+     */
+    'before-all'?: string | string[];
+    /**
+     * CIBW_BEFORE_BUILD
+     *
+     * Execute a shell command preparing each wheel's build.
+     */
+    'before-build'?: string | string[];
+    /**
+     * CIBW_BEFORE_TEST
+     *
+     * Execute a shell command before testing each wheel.
+     */
+    'before-test'?: string | string[];
+    /**
+     * @default "default"
+     */
+    'build-frontend'?: CIBW_BUILD_FRONTEND;
+    /**
+     * CIBW_BUILD_VERBOSITY
+     *
+     * Increase/decrease the output of pip wheel.
+     *
+     * @default 0
+     */
+    'build-verbosity'?: number;
     'config-settings'?: CIBW_CONFIG_SETTINGS;
+    /**
+     * @default "pinned"
+     */
     'dependency-versions'?: CIBW_DEPENDENCY_VERSIONS;
     environment?: CIBW_ENVIRONMENT;
-    'xbuild-tools'?: CIBW_XBUILD_TOOLS;
+    /**
+     * CIBW_XBUILD_TOOLS
+     *
+     * Binaries on the path that should be included in an isolated cross-build environment
+     */
+    'xbuild-tools'?: string | string[];
     'xbuild-files'?: CIBW_XBUILD_FILES;
-    'pyodide-version'?: CIBW_PYODIDE_VERSION;
-    'repair-wheel-command'?: CIBW_REPAIR_WHEEL_COMMAND;
-    'test-command'?: CIBW_TEST_COMMAND;
-    'test-extras'?: CIBW_TEST_EXTRAS;
-    'test-sources'?: CIBW_TEST_SOURCES;
-    'test-groups'?: CIBW_TEST_GROUPS;
-    'test-requires'?: CIBW_TEST_REQUIRES;
+    /**
+     * CIBW_PYODIDE_VERSION
+     *
+     * Specify the version of Pyodide to use
+     */
+    'pyodide-version'?: string;
+    /**
+     * CIBW_REPAIR_WHEEL_COMMAND
+     *
+     * Execute a shell command to repair each built wheel.
+     *
+     * @default "delocate-wheel --require-archs {delocate_archs} -w {dest_dir} -v {wheel}"
+     */
+    'repair-wheel-command'?: string | string[];
+    /**
+     * CIBW_TEST_COMMAND
+     *
+     * Execute a shell command to test each built wheel.
+     */
+    'test-command'?: string | string[];
+    /**
+     * CIBW_TEST_EXTRAS
+     *
+     * Install your wheel for testing using `extras_require`
+     */
+    'test-extras'?: string | string[];
+    /**
+     * CIBW_TEST_SOURCES
+     *
+     * Test files that are required by the test environment
+     */
+    'test-sources'?: string | string[];
+    /**
+     * CIBW_TEST_GROUPS
+     *
+     * Install extra groups when testing
+     */
+    'test-groups'?: string | string[];
+    /**
+     * CIBW_TEST_REQUIRES
+     *
+     * Install Python dependencies before running the tests
+     */
+    'test-requires'?: string | string[];
     'test-environment'?: CIBW_TEST_ENVIRONMENT;
     'test-runtime'?: CIBW_TEST_RUNTIME;
   };
@@ -570,42 +1376,170 @@ export interface HttpsJsonSchemastoreOrgPartialCibuildwheelJson {
     inherit?:
       | string
       | {
+          /**
+           * @default "none"
+           */
           'audit-command'?: Inherit;
+          /**
+           * @default "none"
+           */
           'audit-requires'?: Inherit;
+          /**
+           * @default "none"
+           */
           'before-all'?: Inherit;
+          /**
+           * @default "none"
+           */
           'before-build'?: Inherit;
+          /**
+           * @default "none"
+           */
           'before-test'?: Inherit;
+          /**
+           * @default "none"
+           */
           'config-settings'?: Inherit;
+          /**
+           * @default "none"
+           */
           environment?: Inherit;
+          /**
+           * @default "none"
+           */
           'xbuild-tools'?: Inherit;
+          /**
+           * @default "none"
+           */
           'repair-wheel-command'?: Inherit;
+          /**
+           * @default "none"
+           */
           'test-command'?: Inherit;
+          /**
+           * @default "none"
+           */
           'test-extras'?: Inherit;
+          /**
+           * @default "none"
+           */
           'test-sources'?: Inherit;
+          /**
+           * @default "none"
+           */
           'test-groups'?: Inherit;
+          /**
+           * @default "none"
+           */
           'test-requires'?: Inherit;
+          /**
+           * @default "none"
+           */
           'test-environment'?: Inherit;
         };
-    'audit-command'?: CIBW_AUDIT_COMMAND;
-    'audit-requires'?: CIBW_AUDIT_REQUIRES;
-    archs?: CIBW_ARCHS;
-    'before-all'?: CIBW_BEFORE_ALL;
-    'before-build'?: CIBW_BEFORE_BUILD;
-    'before-test'?: CIBW_BEFORE_TEST;
-    'build-frontend'?: CIBW_BUILD_FRONTEND2;
-    'build-verbosity'?: CIBW_BUILD_VERBOSITY;
+    /**
+     * CIBW_AUDIT_COMMAND
+     *
+     * Execute a shell command to audit each wheel after it is repaired. Use {wheel} for each wheel path, or {abi3_wheel} to only audit abi3 wheels.
+     */
+    'audit-command'?: string | string[];
+    /**
+     * CIBW_AUDIT_REQUIRES
+     *
+     * Install Python dependencies for the audit step.
+     */
+    'audit-requires'?: string | string[];
+    /**
+     * CIBW_ARCHS
+     *
+     * Change the architectures built on your machine by default.
+     */
+    archs?: string | string[];
+    /**
+     * CIBW_BEFORE_ALL
+     *
+     * Execute a shell command on the build system before any wheels are built.
+     */
+    'before-all'?: string | string[];
+    /**
+     * CIBW_BEFORE_BUILD
+     *
+     * Execute a shell command preparing each wheel's build.
+     */
+    'before-build'?: string | string[];
+    /**
+     * CIBW_BEFORE_TEST
+     *
+     * Execute a shell command before testing each wheel.
+     */
+    'before-test'?: string | string[];
+    /**
+     * @default "pyodide-build"
+     */
+    'build-frontend'?: PyodideBuildFrontendCIBW_BUILD_FRONTEND;
+    /**
+     * CIBW_BUILD_VERBOSITY
+     *
+     * Increase/decrease the output of pip wheel.
+     *
+     * @default 0
+     */
+    'build-verbosity'?: number;
     'config-settings'?: CIBW_CONFIG_SETTINGS;
+    /**
+     * @default "pinned"
+     */
     'dependency-versions'?: CIBW_DEPENDENCY_VERSIONS;
     environment?: CIBW_ENVIRONMENT;
-    'xbuild-tools'?: CIBW_XBUILD_TOOLS;
+    /**
+     * CIBW_XBUILD_TOOLS
+     *
+     * Binaries on the path that should be included in an isolated cross-build environment
+     */
+    'xbuild-tools'?: string | string[];
     'xbuild-files'?: CIBW_XBUILD_FILES;
-    'pyodide-version'?: CIBW_PYODIDE_VERSION;
-    'repair-wheel-command'?: CIBW_REPAIR_WHEEL_COMMAND;
-    'test-command'?: CIBW_TEST_COMMAND;
-    'test-extras'?: CIBW_TEST_EXTRAS;
-    'test-sources'?: CIBW_TEST_SOURCES;
-    'test-groups'?: CIBW_TEST_GROUPS;
-    'test-requires'?: CIBW_TEST_REQUIRES;
+    /**
+     * CIBW_PYODIDE_VERSION
+     *
+     * Specify the version of Pyodide to use
+     */
+    'pyodide-version'?: string;
+    /**
+     * CIBW_REPAIR_WHEEL_COMMAND
+     *
+     * Execute a shell command to repair each built wheel.
+     */
+    'repair-wheel-command'?: string | string[];
+    /**
+     * CIBW_TEST_COMMAND
+     *
+     * Execute a shell command to test each built wheel.
+     */
+    'test-command'?: string | string[];
+    /**
+     * CIBW_TEST_EXTRAS
+     *
+     * Install your wheel for testing using `extras_require`
+     */
+    'test-extras'?: string | string[];
+    /**
+     * CIBW_TEST_SOURCES
+     *
+     * Test files that are required by the test environment
+     */
+    'test-sources'?: string | string[];
+    /**
+     * CIBW_TEST_GROUPS
+     *
+     * Install extra groups when testing
+     */
+    'test-groups'?: string | string[];
+    /**
+     * CIBW_TEST_REQUIRES
+     *
+     * Install Python dependencies before running the tests
+     */
+    'test-requires'?: string | string[];
     'test-environment'?: CIBW_TEST_ENVIRONMENT;
     'test-runtime'?: CIBW_TEST_RUNTIME;
   };
@@ -616,42 +1550,172 @@ export interface HttpsJsonSchemastoreOrgPartialCibuildwheelJson {
     inherit?:
       | string
       | {
+          /**
+           * @default "none"
+           */
           'audit-command'?: Inherit;
+          /**
+           * @default "none"
+           */
           'audit-requires'?: Inherit;
+          /**
+           * @default "none"
+           */
           'before-all'?: Inherit;
+          /**
+           * @default "none"
+           */
           'before-build'?: Inherit;
+          /**
+           * @default "none"
+           */
           'before-test'?: Inherit;
+          /**
+           * @default "none"
+           */
           'config-settings'?: Inherit;
+          /**
+           * @default "none"
+           */
           environment?: Inherit;
+          /**
+           * @default "none"
+           */
           'xbuild-tools'?: Inherit;
+          /**
+           * @default "none"
+           */
           'repair-wheel-command'?: Inherit;
+          /**
+           * @default "none"
+           */
           'test-command'?: Inherit;
+          /**
+           * @default "none"
+           */
           'test-extras'?: Inherit;
+          /**
+           * @default "none"
+           */
           'test-sources'?: Inherit;
+          /**
+           * @default "none"
+           */
           'test-groups'?: Inherit;
+          /**
+           * @default "none"
+           */
           'test-requires'?: Inherit;
+          /**
+           * @default "none"
+           */
           'test-environment'?: Inherit;
         };
-    'audit-command'?: CIBW_AUDIT_COMMAND;
-    'audit-requires'?: CIBW_AUDIT_REQUIRES;
-    archs?: CIBW_ARCHS;
-    'before-all'?: CIBW_BEFORE_ALL;
-    'before-build'?: CIBW_BEFORE_BUILD;
-    'before-test'?: CIBW_BEFORE_TEST;
-    'build-frontend'?: CIBW_BUILD_FRONTEND1;
-    'build-verbosity'?: CIBW_BUILD_VERBOSITY;
+    /**
+     * CIBW_AUDIT_COMMAND
+     *
+     * Execute a shell command to audit each wheel after it is repaired. Use {wheel} for each wheel path, or {abi3_wheel} to only audit abi3 wheels.
+     */
+    'audit-command'?: string | string[];
+    /**
+     * CIBW_AUDIT_REQUIRES
+     *
+     * Install Python dependencies for the audit step.
+     */
+    'audit-requires'?: string | string[];
+    /**
+     * CIBW_ARCHS
+     *
+     * Change the architectures built on your machine by default.
+     */
+    archs?: string | string[];
+    /**
+     * CIBW_BEFORE_ALL
+     *
+     * Execute a shell command on the build system before any wheels are built.
+     */
+    'before-all'?: string | string[];
+    /**
+     * CIBW_BEFORE_BUILD
+     *
+     * Execute a shell command preparing each wheel's build.
+     */
+    'before-build'?: string | string[];
+    /**
+     * CIBW_BEFORE_TEST
+     *
+     * Execute a shell command before testing each wheel.
+     */
+    'before-test'?: string | string[];
+    /**
+     * @default "default"
+     */
+    'build-frontend'?: CIBW_BUILD_FRONTEND;
+    /**
+     * CIBW_BUILD_VERBOSITY
+     *
+     * Increase/decrease the output of pip wheel.
+     *
+     * @default 0
+     */
+    'build-verbosity'?: number;
     'config-settings'?: CIBW_CONFIG_SETTINGS;
+    /**
+     * @default "pinned"
+     */
     'dependency-versions'?: CIBW_DEPENDENCY_VERSIONS;
     environment?: CIBW_ENVIRONMENT;
-    'xbuild-tools'?: CIBW_XBUILD_TOOLS;
+    /**
+     * CIBW_XBUILD_TOOLS
+     *
+     * Binaries on the path that should be included in an isolated cross-build environment
+     */
+    'xbuild-tools'?: string | string[];
     'xbuild-files'?: CIBW_XBUILD_FILES;
-    'pyodide-version'?: CIBW_PYODIDE_VERSION;
-    'repair-wheel-command'?: CIBW_REPAIR_WHEEL_COMMAND;
-    'test-command'?: CIBW_TEST_COMMAND;
-    'test-extras'?: CIBW_TEST_EXTRAS;
-    'test-sources'?: CIBW_TEST_SOURCES;
-    'test-groups'?: CIBW_TEST_GROUPS;
-    'test-requires'?: CIBW_TEST_REQUIRES;
+    /**
+     * CIBW_PYODIDE_VERSION
+     *
+     * Specify the version of Pyodide to use
+     */
+    'pyodide-version'?: string;
+    /**
+     * CIBW_REPAIR_WHEEL_COMMAND
+     *
+     * Execute a shell command to repair each built wheel.
+     *
+     * @default "auditwheel repair --ldpaths {ldpaths} -w {dest_dir} {wheel}"
+     */
+    'repair-wheel-command'?: string | string[];
+    /**
+     * CIBW_TEST_COMMAND
+     *
+     * Execute a shell command to test each built wheel.
+     */
+    'test-command'?: string | string[];
+    /**
+     * CIBW_TEST_EXTRAS
+     *
+     * Install your wheel for testing using `extras_require`
+     */
+    'test-extras'?: string | string[];
+    /**
+     * CIBW_TEST_SOURCES
+     *
+     * Test files that are required by the test environment
+     */
+    'test-sources'?: string | string[];
+    /**
+     * CIBW_TEST_GROUPS
+     *
+     * Install extra groups when testing
+     */
+    'test-groups'?: string | string[];
+    /**
+     * CIBW_TEST_REQUIRES
+     *
+     * Install Python dependencies before running the tests
+     */
+    'test-requires'?: string | string[];
     'test-environment'?: CIBW_TEST_ENVIRONMENT;
     'test-runtime'?: CIBW_TEST_RUNTIME;
   };
@@ -662,42 +1726,170 @@ export interface HttpsJsonSchemastoreOrgPartialCibuildwheelJson {
     inherit?:
       | string
       | {
+          /**
+           * @default "none"
+           */
           'audit-command'?: Inherit;
+          /**
+           * @default "none"
+           */
           'audit-requires'?: Inherit;
+          /**
+           * @default "none"
+           */
           'before-all'?: Inherit;
+          /**
+           * @default "none"
+           */
           'before-build'?: Inherit;
+          /**
+           * @default "none"
+           */
           'before-test'?: Inherit;
+          /**
+           * @default "none"
+           */
           'config-settings'?: Inherit;
+          /**
+           * @default "none"
+           */
           environment?: Inherit;
+          /**
+           * @default "none"
+           */
           'xbuild-tools'?: Inherit;
+          /**
+           * @default "none"
+           */
           'repair-wheel-command'?: Inherit;
+          /**
+           * @default "none"
+           */
           'test-command'?: Inherit;
+          /**
+           * @default "none"
+           */
           'test-extras'?: Inherit;
+          /**
+           * @default "none"
+           */
           'test-sources'?: Inherit;
+          /**
+           * @default "none"
+           */
           'test-groups'?: Inherit;
+          /**
+           * @default "none"
+           */
           'test-requires'?: Inherit;
+          /**
+           * @default "none"
+           */
           'test-environment'?: Inherit;
         };
-    'audit-command'?: CIBW_AUDIT_COMMAND;
-    'audit-requires'?: CIBW_AUDIT_REQUIRES;
-    archs?: CIBW_ARCHS;
-    'before-all'?: CIBW_BEFORE_ALL;
-    'before-build'?: CIBW_BEFORE_BUILD;
-    'before-test'?: CIBW_BEFORE_TEST;
-    'build-frontend'?: CIBW_BUILD_FRONTEND1;
-    'build-verbosity'?: CIBW_BUILD_VERBOSITY;
+    /**
+     * CIBW_AUDIT_COMMAND
+     *
+     * Execute a shell command to audit each wheel after it is repaired. Use {wheel} for each wheel path, or {abi3_wheel} to only audit abi3 wheels.
+     */
+    'audit-command'?: string | string[];
+    /**
+     * CIBW_AUDIT_REQUIRES
+     *
+     * Install Python dependencies for the audit step.
+     */
+    'audit-requires'?: string | string[];
+    /**
+     * CIBW_ARCHS
+     *
+     * Change the architectures built on your machine by default.
+     */
+    archs?: string | string[];
+    /**
+     * CIBW_BEFORE_ALL
+     *
+     * Execute a shell command on the build system before any wheels are built.
+     */
+    'before-all'?: string | string[];
+    /**
+     * CIBW_BEFORE_BUILD
+     *
+     * Execute a shell command preparing each wheel's build.
+     */
+    'before-build'?: string | string[];
+    /**
+     * CIBW_BEFORE_TEST
+     *
+     * Execute a shell command before testing each wheel.
+     */
+    'before-test'?: string | string[];
+    /**
+     * @default "default"
+     */
+    'build-frontend'?: CIBW_BUILD_FRONTEND;
+    /**
+     * CIBW_BUILD_VERBOSITY
+     *
+     * Increase/decrease the output of pip wheel.
+     *
+     * @default 0
+     */
+    'build-verbosity'?: number;
     'config-settings'?: CIBW_CONFIG_SETTINGS;
+    /**
+     * @default "pinned"
+     */
     'dependency-versions'?: CIBW_DEPENDENCY_VERSIONS;
     environment?: CIBW_ENVIRONMENT;
-    'xbuild-tools'?: CIBW_XBUILD_TOOLS;
+    /**
+     * CIBW_XBUILD_TOOLS
+     *
+     * Binaries on the path that should be included in an isolated cross-build environment
+     */
+    'xbuild-tools'?: string | string[];
     'xbuild-files'?: CIBW_XBUILD_FILES;
-    'pyodide-version'?: CIBW_PYODIDE_VERSION;
-    'repair-wheel-command'?: CIBW_REPAIR_WHEEL_COMMAND;
-    'test-command'?: CIBW_TEST_COMMAND;
-    'test-extras'?: CIBW_TEST_EXTRAS;
-    'test-sources'?: CIBW_TEST_SOURCES;
-    'test-groups'?: CIBW_TEST_GROUPS;
-    'test-requires'?: CIBW_TEST_REQUIRES;
+    /**
+     * CIBW_PYODIDE_VERSION
+     *
+     * Specify the version of Pyodide to use
+     */
+    'pyodide-version'?: string;
+    /**
+     * CIBW_REPAIR_WHEEL_COMMAND
+     *
+     * Execute a shell command to repair each built wheel.
+     */
+    'repair-wheel-command'?: string | string[];
+    /**
+     * CIBW_TEST_COMMAND
+     *
+     * Execute a shell command to test each built wheel.
+     */
+    'test-command'?: string | string[];
+    /**
+     * CIBW_TEST_EXTRAS
+     *
+     * Install your wheel for testing using `extras_require`
+     */
+    'test-extras'?: string | string[];
+    /**
+     * CIBW_TEST_SOURCES
+     *
+     * Test files that are required by the test environment
+     */
+    'test-sources'?: string | string[];
+    /**
+     * CIBW_TEST_GROUPS
+     *
+     * Install extra groups when testing
+     */
+    'test-groups'?: string | string[];
+    /**
+     * CIBW_TEST_REQUIRES
+     *
+     * Install Python dependencies before running the tests
+     */
+    'test-requires'?: string | string[];
     'test-environment'?: CIBW_TEST_ENVIRONMENT;
     'test-runtime'?: CIBW_TEST_RUNTIME;
   };

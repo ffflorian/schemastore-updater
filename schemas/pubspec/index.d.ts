@@ -1,15 +1,36 @@
 /* eslint-disable */
 
+export type Version = string;
 /**
  * Version range of the package or SDK to use
  */
-export type VersionConstraint = ('any' | '') | Version | string;
-export type Version = string;
+export type VersionConstraint =
+  /**
+   * Allows any version of the package. This is not recommended for performance reasons
+   */
+  ('any' | '') | (Version & {}) | (string & {});
 export type Dependency =
-  | (('any' | '') | Version | string)
+  | VersionConstraint
   | null
-  | SDKDependency
-  | HostedDependency
+  | (SDKDependency & {
+      git?: never;
+      hosted?: never;
+      path?: never;
+    })
+  | (HostedDependencyOnTheDefaultPackageServer & {
+      git?: never;
+      hosted?: never;
+      path?: never;
+      sdk?: never;
+    })
+  | (HostedDependency & {
+      git?: never;
+      path?: never;
+      sdk?: never;
+    })
+  /**
+   * Git dependency
+   */
   | {
       git:
         | string
@@ -33,16 +54,20 @@ export type Dependency =
             [k: string]: unknown | undefined;
           };
       version?: VersionConstraint;
+      hosted?: never;
+      path?: never;
+      sdk?: never;
     }
+  /**
+   * Path dependency
+   */
   | {
       path?: string;
+      git?: never;
+      hosted?: never;
+      sdk?: never;
+      version?: never;
     };
-/**
- * A list of flavors that include the asset. [Learn more.](https://docs.flutter.dev/deployment/flavors#conditionally-bundling-assets-based-on-flavor)
- *
- * Items: The name of the flavor
- */
-export type AssetFlavors = string[];
 /**
  * A list of transformers to apply to the asset. [Learn more.](https://docs.flutter.dev/ui/assets/asset-transformation)
  */
@@ -51,9 +76,6 @@ export type AssetTransformers = {
    * A Dart command-line app that is invoked with dart run with at least two arguments: --input, which contains the path to the file to transform and --output, which is the location where the transformer code must write its output to
    */
   package: string;
-  /**
-   * @minItems 1
-   */
   args?: [string, ...string[]];
   [k: string]: unknown | undefined;
 }[];
@@ -69,9 +91,6 @@ export type Fonts = {
    * The name of the typeface. You use this name in the `fontFamily` property of a `TextStyle` object.
    */
   family: string;
-  /**
-   * @minItems 1
-   */
   fonts: [
     {
       /**
@@ -106,12 +125,6 @@ export type Fonts = {
   ];
   [k: string]: unknown | undefined;
 }[];
-/**
- * Shaders, in the form of GLSL files with the .frag extension. The Flutter command-line tool compiles the shader to its appropriate backend format, and generates its necessary runtime metadata. The compiled shader is then included in the application just like an asset. [Learn more](https://docs.flutter.dev/ui/design/graphics/fragment-shaders#adding-shaders-to-an-application)
- *
- * Items: Path to a GLSL shader
- */
-export type FragmentShaders = string[];
 
 /**
  * Dart Pubspec file
@@ -123,8 +136,10 @@ export interface Pubspec {
   name: string;
   /**
    * A version number is required to host your package on the pub.dev site, but can be omitted for local-only packages. If you omit it, your package is implicitly versioned 0.0.0. [Learn more](https://dart.dev/tools/pub/pubspec#version)
+   *
+   * @default "0.1.0"
    */
-  version?: string;
+  version?: Version;
   /**
    * A short, plain text sales-pitch for your package in English. [Learn More](https://dart.dev/tools/pub/pubspec#description)
    */
@@ -165,7 +180,7 @@ export interface Pubspec {
   /**
    * Can be used to specify a custom pub package server to publish. Specify none to prevent a package from being published. [Learn more.](https://dart.dev/tools/pub/pubspec#publish_to)
    */
-  publish_to?: (string | 'none') & string;
+  publish_to?: (string & {}) | 'none';
   /**
    * List of URLs where users can sponsor development of the package. [Learn more.](https://dart.dev/tools/pub/pubspec#funding)
    */
@@ -176,310 +191,72 @@ export interface Pubspec {
   false_secrets?: unknown[];
   /**
    * Showcase widgets or other visual elements using screenshots displayed that will be displayed on pub.dev. [Learn more.](https://dart.dev/tools/pub/pubspec#screenshots)
-   *
-   * @maxItems 10
    */
   screenshots?:
     | []
+    | [PubspecScreenshotsItem]
+    | [PubspecScreenshotsItem, PubspecScreenshotsItem]
+    | [PubspecScreenshotsItem, PubspecScreenshotsItem, PubspecScreenshotsItem]
+    | [PubspecScreenshotsItem, PubspecScreenshotsItem, PubspecScreenshotsItem, PubspecScreenshotsItem]
     | [
-        {
-          description: string;
-          path: string;
-          [k: string]: unknown | undefined;
-        }
+        PubspecScreenshotsItem,
+        PubspecScreenshotsItem,
+        PubspecScreenshotsItem,
+        PubspecScreenshotsItem,
+        PubspecScreenshotsItem
       ]
     | [
-        {
-          description: string;
-          path: string;
-          [k: string]: unknown | undefined;
-        },
-        {
-          description: string;
-          path: string;
-          [k: string]: unknown | undefined;
-        }
+        PubspecScreenshotsItem,
+        PubspecScreenshotsItem,
+        PubspecScreenshotsItem,
+        PubspecScreenshotsItem,
+        PubspecScreenshotsItem,
+        PubspecScreenshotsItem
       ]
     | [
-        {
-          description: string;
-          path: string;
-          [k: string]: unknown | undefined;
-        },
-        {
-          description: string;
-          path: string;
-          [k: string]: unknown | undefined;
-        },
-        {
-          description: string;
-          path: string;
-          [k: string]: unknown | undefined;
-        }
+        PubspecScreenshotsItem,
+        PubspecScreenshotsItem,
+        PubspecScreenshotsItem,
+        PubspecScreenshotsItem,
+        PubspecScreenshotsItem,
+        PubspecScreenshotsItem,
+        PubspecScreenshotsItem
       ]
     | [
-        {
-          description: string;
-          path: string;
-          [k: string]: unknown | undefined;
-        },
-        {
-          description: string;
-          path: string;
-          [k: string]: unknown | undefined;
-        },
-        {
-          description: string;
-          path: string;
-          [k: string]: unknown | undefined;
-        },
-        {
-          description: string;
-          path: string;
-          [k: string]: unknown | undefined;
-        }
+        PubspecScreenshotsItem,
+        PubspecScreenshotsItem,
+        PubspecScreenshotsItem,
+        PubspecScreenshotsItem,
+        PubspecScreenshotsItem,
+        PubspecScreenshotsItem,
+        PubspecScreenshotsItem,
+        PubspecScreenshotsItem
       ]
     | [
-        {
-          description: string;
-          path: string;
-          [k: string]: unknown | undefined;
-        },
-        {
-          description: string;
-          path: string;
-          [k: string]: unknown | undefined;
-        },
-        {
-          description: string;
-          path: string;
-          [k: string]: unknown | undefined;
-        },
-        {
-          description: string;
-          path: string;
-          [k: string]: unknown | undefined;
-        },
-        {
-          description: string;
-          path: string;
-          [k: string]: unknown | undefined;
-        }
+        PubspecScreenshotsItem,
+        PubspecScreenshotsItem,
+        PubspecScreenshotsItem,
+        PubspecScreenshotsItem,
+        PubspecScreenshotsItem,
+        PubspecScreenshotsItem,
+        PubspecScreenshotsItem,
+        PubspecScreenshotsItem,
+        PubspecScreenshotsItem
       ]
     | [
-        {
-          description: string;
-          path: string;
-          [k: string]: unknown | undefined;
-        },
-        {
-          description: string;
-          path: string;
-          [k: string]: unknown | undefined;
-        },
-        {
-          description: string;
-          path: string;
-          [k: string]: unknown | undefined;
-        },
-        {
-          description: string;
-          path: string;
-          [k: string]: unknown | undefined;
-        },
-        {
-          description: string;
-          path: string;
-          [k: string]: unknown | undefined;
-        },
-        {
-          description: string;
-          path: string;
-          [k: string]: unknown | undefined;
-        }
-      ]
-    | [
-        {
-          description: string;
-          path: string;
-          [k: string]: unknown | undefined;
-        },
-        {
-          description: string;
-          path: string;
-          [k: string]: unknown | undefined;
-        },
-        {
-          description: string;
-          path: string;
-          [k: string]: unknown | undefined;
-        },
-        {
-          description: string;
-          path: string;
-          [k: string]: unknown | undefined;
-        },
-        {
-          description: string;
-          path: string;
-          [k: string]: unknown | undefined;
-        },
-        {
-          description: string;
-          path: string;
-          [k: string]: unknown | undefined;
-        },
-        {
-          description: string;
-          path: string;
-          [k: string]: unknown | undefined;
-        }
-      ]
-    | [
-        {
-          description: string;
-          path: string;
-          [k: string]: unknown | undefined;
-        },
-        {
-          description: string;
-          path: string;
-          [k: string]: unknown | undefined;
-        },
-        {
-          description: string;
-          path: string;
-          [k: string]: unknown | undefined;
-        },
-        {
-          description: string;
-          path: string;
-          [k: string]: unknown | undefined;
-        },
-        {
-          description: string;
-          path: string;
-          [k: string]: unknown | undefined;
-        },
-        {
-          description: string;
-          path: string;
-          [k: string]: unknown | undefined;
-        },
-        {
-          description: string;
-          path: string;
-          [k: string]: unknown | undefined;
-        },
-        {
-          description: string;
-          path: string;
-          [k: string]: unknown | undefined;
-        }
-      ]
-    | [
-        {
-          description: string;
-          path: string;
-          [k: string]: unknown | undefined;
-        },
-        {
-          description: string;
-          path: string;
-          [k: string]: unknown | undefined;
-        },
-        {
-          description: string;
-          path: string;
-          [k: string]: unknown | undefined;
-        },
-        {
-          description: string;
-          path: string;
-          [k: string]: unknown | undefined;
-        },
-        {
-          description: string;
-          path: string;
-          [k: string]: unknown | undefined;
-        },
-        {
-          description: string;
-          path: string;
-          [k: string]: unknown | undefined;
-        },
-        {
-          description: string;
-          path: string;
-          [k: string]: unknown | undefined;
-        },
-        {
-          description: string;
-          path: string;
-          [k: string]: unknown | undefined;
-        },
-        {
-          description: string;
-          path: string;
-          [k: string]: unknown | undefined;
-        }
-      ]
-    | [
-        {
-          description: string;
-          path: string;
-          [k: string]: unknown | undefined;
-        },
-        {
-          description: string;
-          path: string;
-          [k: string]: unknown | undefined;
-        },
-        {
-          description: string;
-          path: string;
-          [k: string]: unknown | undefined;
-        },
-        {
-          description: string;
-          path: string;
-          [k: string]: unknown | undefined;
-        },
-        {
-          description: string;
-          path: string;
-          [k: string]: unknown | undefined;
-        },
-        {
-          description: string;
-          path: string;
-          [k: string]: unknown | undefined;
-        },
-        {
-          description: string;
-          path: string;
-          [k: string]: unknown | undefined;
-        },
-        {
-          description: string;
-          path: string;
-          [k: string]: unknown | undefined;
-        },
-        {
-          description: string;
-          path: string;
-          [k: string]: unknown | undefined;
-        },
-        {
-          description: string;
-          path: string;
-          [k: string]: unknown | undefined;
-        }
+        PubspecScreenshotsItem,
+        PubspecScreenshotsItem,
+        PubspecScreenshotsItem,
+        PubspecScreenshotsItem,
+        PubspecScreenshotsItem,
+        PubspecScreenshotsItem,
+        PubspecScreenshotsItem,
+        PubspecScreenshotsItem,
+        PubspecScreenshotsItem,
+        PubspecScreenshotsItem
       ];
   /**
    * Pub.dev displays the topics on the package page as well as in the search results. [See the list of available topics](https://pub.dev/topics) [Learn more.](https://dart.dev/tools/pub/pubspec#topics)
-   *
-   * @maxItems 5
    */
   topics?:
     | []
@@ -506,10 +283,14 @@ export interface Pubspec {
   flutter?: {
     /**
      * Whether this project uses the Material Design package. Required if you use the Material icon font
+     *
+     * @default true
      */
     'uses-material-design'?: boolean;
     /**
      * Enables generation of localized strings from arb files
+     *
+     * @default false
      */
     generate?: boolean;
     /**
@@ -519,13 +300,27 @@ export interface Pubspec {
       | string
       | {
           path: string;
-          flavors?: AssetFlavors;
+          /**
+           * Asset Flavors
+           *
+           * A list of flavors that include the asset. [Learn more.](https://docs.flutter.dev/deployment/flavors#conditionally-bundling-assets-based-on-flavor)
+           *
+           * Items: The name of the flavor
+           */
+          flavors?: string[];
           transformers?: AssetTransformers;
           platforms?: AssetPlatforms;
         }
     )[];
     fonts?: Fonts;
-    shaders?: FragmentShaders;
+    /**
+     * Fragment Shaders
+     *
+     * Shaders, in the form of GLSL files with the .frag extension. The Flutter command-line tool compiles the shader to its appropriate backend format, and generates its necessary runtime metadata. The compiled shader is then included in the application just like an asset. [Learn more](https://docs.flutter.dev/ui/design/graphics/fragment-shaders#adding-shaders-to-an-application)
+     *
+     * Items: Path to a GLSL shader
+     */
+    shaders?: string[];
     [k: string]: unknown | undefined;
   } | null;
   [k: string]: unknown | undefined;
@@ -540,6 +335,9 @@ export interface SDKDependency {
   sdk: string;
   version?: VersionConstraint;
 }
+export interface HostedDependencyOnTheDefaultPackageServer {
+  version: VersionConstraint;
+}
 export interface HostedDependency {
   hosted:
     | string
@@ -553,3 +351,9 @@ export interface HostedDependency {
       };
   version?: VersionConstraint;
 }
+
+export type PubspecScreenshotsItem = {
+  description: string;
+  path: string;
+  [k: string]: unknown | undefined;
+};

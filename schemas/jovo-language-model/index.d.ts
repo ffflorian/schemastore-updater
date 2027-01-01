@@ -67,7 +67,7 @@ export interface JSONSchemaForJovoLanguageModels {
       [k: string]: unknown | undefined;
     }[];
     entities?: (DialogflowEntity & {
-      [k: string]: unknown | undefined;
+      name: string;
     })[];
     [k: string]: unknown | undefined;
   };

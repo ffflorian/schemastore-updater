@@ -14,39 +14,35 @@ export interface StaticAnalysisResultsFormatSARIFVersion200Csd2Beta20190109JSONS
   version: '2.0.0-csd.2.beta.2019-01-09';
   /**
    * The set of runs contained in this log file.
-   *
-   * @minItems 0
    */
   runs: Run[];
   /**
    * Key/value pairs that provide additional information about the log file.
    */
-  properties?: {
-    /**
-     * A set of distinct strings that provide additional information.
-     *
-     * @minItems 0
-     */
-    tags?: string[];
-    [k: string]: unknown | undefined;
-  };
+  properties?: PropertyBag;
 }
 /**
  * Describes a single run of an analysis tool, and contains the output of that run.
  */
 export interface Run {
+  /**
+   * Information about the tool or tool pipeline that generated the results in this run. A run can only contain results produced by a single tool or tool pipeline. A run can aggregate results from multiple log files, as long as context around the tool run (tool command-line arguments and the like) is identical for all aggregated files.
+   */
   tool: Tool;
   /**
    * Describes the invocation of the analysis tool.
    *
-   * @minItems 0
+   * @default []
    */
   invocations?: Invocation[];
+  /**
+   * A conversion object that describes how a converter transformed an analysis tool's native output format into the SARIF format.
+   */
   conversion?: Conversion;
   /**
    * Specifies the revision in version control of the files that were scanned.
    *
-   * @minItems 0
+   * @default []
    */
   versionControlProvenance?: VersionControlDetails[];
   /**
@@ -57,14 +53,12 @@ export interface Run {
   };
   /**
    * An array of file objects relevant to the run.
-   *
-   * @minItems 0
    */
   files?: File[];
   /**
    * An array of logical locations such as namespaces, types or functions.
    *
-   * @minItems 0
+   * @default []
    */
   logicalLocations?: LogicalLocation[];
   /**
@@ -75,16 +69,20 @@ export interface Run {
   };
   /**
    * The set of results contained in an SARIF log. The results array can be omitted when a run is solely exporting rules metadata. It must be present (but may be empty) if a log file represents an actual scan.
-   *
-   * @minItems 0
    */
   results?: Result[];
+  /**
+   * Items that can be localized, such as message strings and rule metadata.
+   */
   resources?: Resources;
+  /**
+   * Automation details that describe this run.
+   */
   id?: RunAutomationDetails;
   /**
    * Automation details that describe the aggregate of runs to which this run belongs.
    *
-   * @minItems 0
+   * @default []
    */
   aggregateIds?: RunAutomationDetails[];
   /**
@@ -93,6 +91,8 @@ export interface Run {
   baselineInstanceGuid?: string;
   /**
    * The MIME type of all rich text message properties in the run. Default: "text/markdown;variant=GFM"
+   *
+   * @default "text/markdown;variant=GFM"
    */
   richMessageMimeType?: string;
   /**
@@ -110,29 +110,26 @@ export interface Run {
   /**
    * An ordered list of character sequences that were treated as line breaks when computing region information for the run.
    *
-   * @minItems 1
+   * @default ["\r\n","\n"]
    */
   newlineSequences?: [string, ...string[]];
   /**
    * Specifies the unit in which the tool measures columns.
+   *
+   * @default "unicodeCodePoints"
    */
   columnKind?: 'utf16CodeUnits' | 'unicodeCodePoints';
+  /**
+   * References to external property files that should be inlined with the content of a root log file.
+   */
   externalPropertyFiles?: ExternalPropertyFiles;
   /**
    * Key/value pairs that provide additional information about the run.
    */
-  properties?: {
-    /**
-     * A set of distinct strings that provide additional information.
-     *
-     * @minItems 0
-     */
-    tags?: string[];
-    [k: string]: unknown | undefined;
-  };
+  properties?: PropertyBag;
 }
 /**
- * Information about the tool or tool pipeline that generated the results in this run. A run can only contain results produced by a single tool or tool pipeline. A run can aggregate results from multiple log files, as long as context around the tool run (tool command-line arguments and the like) is identical for all aggregated files.
+ * The analysis tool that was run.
  */
 export interface Tool {
   /**
@@ -165,20 +162,26 @@ export interface Tool {
   sarifLoggerVersion?: string;
   /**
    * The tool language (expressed as an ISO 649 two-letter lowercase culture code) and region (expressed as an ISO 3166 two-letter uppercase subculture code associated with a country or region).
+   *
+   * @default "en-US"
    */
   language?: string;
   /**
    * Key/value pairs that provide additional information about the tool.
    */
-  properties?: {
-    /**
-     * A set of distinct strings that provide additional information.
-     *
-     * @minItems 0
-     */
-    tags?: string[];
-    [k: string]: unknown | undefined;
-  };
+  properties?: PropertyBag;
+}
+/**
+ * Key/value pairs that provide additional information about the object.
+ */
+export interface PropertyBag {
+  /**
+   * A set of distinct strings that provide additional information.
+   *
+   * @default []
+   */
+  tags?: string[];
+  [k: string]: unknown | undefined;
 }
 /**
  * The runtime environment of the analysis tool run.
@@ -190,20 +193,16 @@ export interface Invocation {
   commandLine?: string;
   /**
    * An array of strings, containing in order the command line arguments passed to the tool from the operating system.
-   *
-   * @minItems 0
    */
   arguments?: string[];
   /**
    * The locations of any response files specified on the tool's command line.
-   *
-   * @minItems 0
    */
   responseFiles?: FileLocation[];
   /**
    * A set of files relevant to the invocation of the tool.
    *
-   * @minItems 0
+   * @default []
    */
   attachments?: Attachment[];
   /**
@@ -221,13 +220,13 @@ export interface Invocation {
   /**
    * A list of runtime conditions detected by the tool during the analysis.
    *
-   * @minItems 0
+   * @default []
    */
   toolNotifications?: Notification[];
   /**
    * A list of conditions detected by the tool that are relevant to the tool's configuration.
    *
-   * @minItems 0
+   * @default []
    */
   configurationNotifications?: Notification[];
   /**
@@ -262,7 +261,13 @@ export interface Invocation {
    * The process id for the analysis tool run.
    */
   processId?: number;
+  /**
+   * An absolute URI specifying the location of the analysis tool's executable.
+   */
   executableLocation?: FileLocation;
+  /**
+   * The working directory for the analysis tool run.
+   */
   workingDirectory?: FileLocation;
   /**
    * The environment variables associated with the analysis tool process, expressed as key/value pairs.
@@ -270,22 +275,26 @@ export interface Invocation {
   environmentVariables?: {
     [k: string]: string | undefined;
   };
+  /**
+   * A file containing the standard input stream to the process that was invoked.
+   */
   stdin?: FileLocation;
+  /**
+   * A file containing the standard output stream from the process that was invoked.
+   */
   stdout?: FileLocation;
+  /**
+   * A file containing the standard error stream from the process that was invoked.
+   */
   stderr?: FileLocation;
+  /**
+   * A file containing the interleaved standard output and standard error stream from the process that was invoked.
+   */
   stdoutStderr?: FileLocation;
   /**
    * Key/value pairs that provide additional information about the invocation.
    */
-  properties?: {
-    /**
-     * A set of distinct strings that provide additional information.
-     *
-     * @minItems 0
-     */
-    tags?: string[];
-    [k: string]: unknown | undefined;
-  };
+  properties?: PropertyBag;
 }
 /**
  * Specifies the location of a file.
@@ -301,54 +310,46 @@ export interface FileLocation {
   uriBaseId?: string;
   /**
    * The index within the run files array of the file object associated with the file location.
+   *
+   * @default -1
    */
   fileIndex?: number;
   /**
    * Key/value pairs that provide additional information about the file location.
    */
-  properties?: {
-    /**
-     * A set of distinct strings that provide additional information.
-     *
-     * @minItems 0
-     */
-    tags?: string[];
-    [k: string]: unknown | undefined;
-  };
+  properties?: PropertyBag;
 }
 /**
  * A file relevant to a tool invocation or to a result.
  */
 export interface Attachment {
+  /**
+   * A message describing the role played by the attachment.
+   */
   description?: Message;
+  /**
+   * The location of the attachment.
+   */
   fileLocation: FileLocation;
   /**
    * An array of regions of interest within the attachment.
    *
-   * @minItems 0
+   * @default []
    */
   regions?: Region[];
   /**
    * An array of rectangles specifying areas of interest within the image.
    *
-   * @minItems 0
+   * @default []
    */
   rectangles?: Rectangle[];
   /**
    * Key/value pairs that provide additional information about the attachment.
    */
-  properties?: {
-    /**
-     * A set of distinct strings that provide additional information.
-     *
-     * @minItems 0
-     */
-    tags?: string[];
-    [k: string]: unknown | undefined;
-  };
+  properties?: PropertyBag;
 }
 /**
- * A message describing the role played by the attachment.
+ * Encapsulates a message intended to be read by the end user.
  */
 export interface Message {
   /**
@@ -370,21 +371,13 @@ export interface Message {
   /**
    * An array of strings to substitute into the message string.
    *
-   * @minItems 0
+   * @default []
    */
   arguments?: string[];
   /**
    * Key/value pairs that provide additional information about the message.
    */
-  properties?: {
-    /**
-     * A set of distinct strings that provide additional information.
-     *
-     * @minItems 0
-     */
-    tags?: string[];
-    [k: string]: unknown | undefined;
-  };
+  properties?: PropertyBag;
 }
 /**
  * A region within a file where a result was detected.
@@ -422,7 +415,13 @@ export interface Region {
    * The length of the region in bytes.
    */
   byteLength?: number;
+  /**
+   * The portion of the file contents within the specified region.
+   */
   snippet?: FileContent;
+  /**
+   * A message relevant to the region.
+   */
   message?: Message;
   /**
    * Specifies the source language, if any, of the portion of the file specified by the region object.
@@ -431,18 +430,10 @@ export interface Region {
   /**
    * Key/value pairs that provide additional information about the region.
    */
-  properties?: {
-    /**
-     * A set of distinct strings that provide additional information.
-     *
-     * @minItems 0
-     */
-    tags?: string[];
-    [k: string]: unknown | undefined;
-  };
+  properties?: PropertyBag;
 }
 /**
- * The portion of the file contents within the specified region.
+ * Represents content from an external file.
  */
 export interface FileContent {
   /**
@@ -456,15 +447,7 @@ export interface FileContent {
   /**
    * Key/value pairs that provide additional information about the external file.
    */
-  properties?: {
-    /**
-     * A set of distinct strings that provide additional information.
-     *
-     * @minItems 0
-     */
-    tags?: string[];
-    [k: string]: unknown | undefined;
-  };
+  properties?: PropertyBag;
 }
 /**
  * An area within an image.
@@ -486,19 +469,14 @@ export interface Rectangle {
    * The X coordinate of the right edge of the rectangle, measured in the image's natural units.
    */
   right?: number;
+  /**
+   * A message relevant to the rectangle.
+   */
   message?: Message;
   /**
    * Key/value pairs that provide additional information about the rectangle.
    */
-  properties?: {
-    /**
-     * A set of distinct strings that provide additional information.
-     *
-     * @minItems 0
-     */
-    tags?: string[];
-    [k: string]: unknown | undefined;
-  };
+  properties?: PropertyBag;
 }
 /**
  * Describes a condition relevant to the tool itself, as opposed to being relevant to a target being analyzed by the tool.
@@ -514,12 +492,22 @@ export interface Notification {
   ruleId?: string;
   /**
    * The index within the run resources array of the rule object, if any, associated with this notification.
+   *
+   * @default -1
    */
   ruleIndex?: number;
+  /**
+   * The file and region relevant to this notification.
+   */
   physicalLocation?: PhysicalLocation;
+  /**
+   * A message that describes the condition that was encountered.
+   */
   message: Message;
   /**
    * A value specifying the severity level of the notification.
+   *
+   * @default "warning"
    */
   level?: 'note' | 'warning' | 'error';
   /**
@@ -530,102 +518,89 @@ export interface Notification {
    * The Coordinated Universal Time (UTC) date and time at which the analysis tool generated the notification.
    */
   timeUtc?: string;
+  /**
+   * The runtime exception, if any, relevant to this notification.
+   */
   exception?: Exception;
   /**
    * Key/value pairs that provide additional information about the notification.
    */
-  properties?: {
-    /**
-     * A set of distinct strings that provide additional information.
-     *
-     * @minItems 0
-     */
-    tags?: string[];
-    [k: string]: unknown | undefined;
-  };
+  properties?: PropertyBag;
 }
 /**
- * The file and region relevant to this notification.
+ * A physical location relevant to a result. Specifies a reference to a programming artifact together with a range of bytes or characters within that artifact.
  */
 export interface PhysicalLocation {
   /**
    * Value that distinguishes this physical location from all other physical locations in this run object.
    */
   id?: number;
+  /**
+   * The location of the file.
+   */
   fileLocation: FileLocation;
+  /**
+   * Specifies a portion of the file.
+   */
   region?: Region;
+  /**
+   * Specifies a portion of the file that encloses the region. Allows a viewer to display additional context around the region.
+   */
   contextRegion?: Region;
   /**
    * Key/value pairs that provide additional information about the physical location.
    */
-  properties?: {
-    /**
-     * A set of distinct strings that provide additional information.
-     *
-     * @minItems 0
-     */
-    tags?: string[];
-    [k: string]: unknown | undefined;
-  };
+  properties?: PropertyBag;
 }
-/**
- * The runtime exception, if any, relevant to this notification.
- */
 export interface Exception {
   /**
    * A string that identifies the kind of exception, for example, the fully qualified type name of an object that was thrown, or the symbolic name of a signal.
    */
   kind?: string;
+  /**
+   * A message that describes the exception.
+   */
   message?: Message;
+  /**
+   * The sequence of function calls leading to the exception.
+   */
   stack?: Stack;
   /**
    * An array of exception objects each of which is considered a cause of this exception.
    *
-   * @minItems 0
+   * @default []
    */
   innerExceptions?: Exception[];
   /**
    * Key/value pairs that provide additional information about the exception.
    */
-  properties?: {
-    /**
-     * A set of distinct strings that provide additional information.
-     *
-     * @minItems 0
-     */
-    tags?: string[];
-    [k: string]: unknown | undefined;
-  };
+  properties?: PropertyBag;
   [k: string]: unknown | undefined;
 }
 /**
- * The sequence of function calls leading to the exception.
+ * A call stack that is relevant to a result.
  */
 export interface Stack {
+  /**
+   * A message relevant to this call stack.
+   */
   message?: Message;
   /**
    * An array of stack frames that represents a sequence of calls, rendered in reverse chronological order, that comprise the call stack.
-   *
-   * @minItems 0
    */
   frames: StackFrame[];
   /**
    * Key/value pairs that provide additional information about the stack.
    */
-  properties?: {
-    /**
-     * A set of distinct strings that provide additional information.
-     *
-     * @minItems 0
-     */
-    tags?: string[];
-    [k: string]: unknown | undefined;
-  };
+  properties?: PropertyBag;
 }
 /**
  * A function call within a stack trace.
  */
 export interface StackFrame {
+  /**
+   * The location to which this stack frame refers.
+   */
   location?: Location;
   /**
    * The name of the module that contains the code of this stack frame.
@@ -646,26 +621,21 @@ export interface StackFrame {
   /**
    * The parameters of the call that is executing.
    *
-   * @minItems 0
+   * @default []
    */
   parameters?: string[];
   /**
    * Key/value pairs that provide additional information about the stack frame.
    */
-  properties?: {
-    /**
-     * A set of distinct strings that provide additional information.
-     *
-     * @minItems 0
-     */
-    tags?: string[];
-    [k: string]: unknown | undefined;
-  };
+  properties?: PropertyBag;
 }
 /**
- * The location to which this stack frame refers.
+ * A location within a programming artifact.
  */
 export interface Location {
+  /**
+   * Identifies the file and region.
+   */
   physicalLocation?: PhysicalLocation;
   /**
    * The human-readable fully qualified name of the logical location. If run.logicalLocations is present, this value matches a property name within that object, from which further information about the logical location can be obtained.
@@ -673,52 +643,47 @@ export interface Location {
   fullyQualifiedLogicalName?: string;
   /**
    * The index within the logical locations array of the logical location associated with the result.
+   *
+   * @default -1
    */
   logicalLocationIndex?: number;
+  /**
+   * A message relevant to the location.
+   */
   message?: Message;
   /**
    * A set of regions relevant to the location.
    *
-   * @minItems 0
+   * @default []
    */
   annotations?: Region[];
   /**
    * Key/value pairs that provide additional information about the location.
    */
-  properties?: {
-    /**
-     * A set of distinct strings that provide additional information.
-     *
-     * @minItems 0
-     */
-    tags?: string[];
-    [k: string]: unknown | undefined;
-  };
+  properties?: PropertyBag;
 }
 /**
- * A conversion object that describes how a converter transformed an analysis tool's native output format into the SARIF format.
+ * Describes how a converter transformed the output of a static analysis tool from the analysis tool's native output format into the SARIF format.
  */
 export interface Conversion {
+  /**
+   * A tool object that describes the converter.
+   */
   tool: Tool;
+  /**
+   * An invocation object that describes the invocation of the converter.
+   */
   invocation?: Invocation;
   /**
    * The locations of the analysis tool's per-run log files.
    *
-   * @minItems 0
+   * @default []
    */
   analysisToolLogFiles?: FileLocation[];
   /**
    * Key/value pairs that provide additional information about the conversion.
    */
-  properties?: {
-    /**
-     * A set of distinct strings that provide additional information.
-     *
-     * @minItems 0
-     */
-    tags?: string[];
-    [k: string]: unknown | undefined;
-  };
+  properties?: PropertyBag;
 }
 /**
  * Specifies the information necessary to retrieve a desired revision from a version control system.
@@ -744,27 +709,27 @@ export interface VersionControlDetails {
    * A Coordinated Universal Time (UTC) date and time that can be used to synchronize an enlistment to the state of the repository at that time.
    */
   asOfTimeUtc?: string;
+  /**
+   * The location in the local file system to which the root of the repository was mapped at the time of the analysis.
+   */
   mappedTo?: FileLocation;
   /**
    * Key/value pairs that provide additional information about the version control details.
    */
-  properties?: {
-    /**
-     * A set of distinct strings that provide additional information.
-     *
-     * @minItems 0
-     */
-    tags?: string[];
-    [k: string]: unknown | undefined;
-  };
+  properties?: PropertyBag;
 }
 /**
  * A single file. In some cases, this file might be nested within another file.
  */
 export interface File {
+  /**
+   * The location of the file.
+   */
   fileLocation?: FileLocation;
   /**
    * Identifies the index of the immediate parent of the file, if this file is nested.
+   *
+   * @default -1
    */
   parentIndex?: number;
   /**
@@ -778,7 +743,7 @@ export interface File {
   /**
    * The role or roles played by the file in the analysis.
    *
-   * @minItems 0
+   * @default []
    */
   roles?: (
     | 'analysisTarget'
@@ -798,6 +763,9 @@ export interface File {
    * The MIME type (RFC 2045) of the file.
    */
   mimeType?: string;
+  /**
+   * The contents of the file.
+   */
   contents?: FileContent;
   /**
    * Specifies the encoding for a file object that refers to a text file.
@@ -820,15 +788,7 @@ export interface File {
   /**
    * Key/value pairs that provide additional information about the file.
    */
-  properties?: {
-    /**
-     * A set of distinct strings that provide additional information.
-     *
-     * @minItems 0
-     */
-    tags?: string[];
-    [k: string]: unknown | undefined;
-  };
+  properties?: PropertyBag;
 }
 /**
  * A logical location of a construct that produced a result.
@@ -848,6 +808,8 @@ export interface LogicalLocation {
   decoratedName?: string;
   /**
    * Identifies the index of the immediate parent of the construct in which the result was detected. For example, this property might point to a logical location that represents the namespace that holds a type.
+   *
+   * @default -1
    */
   parentIndex?: number;
   /**
@@ -857,15 +819,7 @@ export interface LogicalLocation {
   /**
    * Key/value pairs that provide additional information about the logical location.
    */
-  properties?: {
-    /**
-     * A set of distinct strings that provide additional information.
-     *
-     * @minItems 0
-     */
-    tags?: string[];
-    [k: string]: unknown | undefined;
-  };
+  properties?: PropertyBag;
 }
 /**
  * A network of nodes and directed edges that describes some aspect of the structure of the code (for example, a call graph).
@@ -875,31 +829,26 @@ export interface Graph {
    * A string that uniquely identifies the graph within a run.graphs or result.graphs array.
    */
   id: string;
+  /**
+   * A description of the graph.
+   */
   description?: Message;
   /**
    * An array of node objects representing the nodes of the graph.
    *
-   * @minItems 0
+   * @default []
    */
   nodes?: Node[];
   /**
    * An array of edge objects representing the edges of the graph.
    *
-   * @minItems 0
+   * @default []
    */
   edges?: Edge[];
   /**
    * Key/value pairs that provide additional information about the graph.
    */
-  properties?: {
-    /**
-     * A set of distinct strings that provide additional information.
-     *
-     * @minItems 0
-     */
-    tags?: string[];
-    [k: string]: unknown | undefined;
-  };
+  properties?: PropertyBag;
 }
 /**
  * Represents a node in a graph.
@@ -909,26 +858,24 @@ export interface Node {
    * A string that uniquely identifies the node within its graph.
    */
   id: string;
+  /**
+   * A short description of the node.
+   */
   label?: Message;
+  /**
+   * A code location associated with the node.
+   */
   location?: Location;
   /**
    * Array of child nodes.
    *
-   * @minItems 0
+   * @default []
    */
   children?: Node[];
   /**
    * Key/value pairs that provide additional information about the node.
    */
-  properties?: {
-    /**
-     * A set of distinct strings that provide additional information.
-     *
-     * @minItems 0
-     */
-    tags?: string[];
-    [k: string]: unknown | undefined;
-  };
+  properties?: PropertyBag;
 }
 /**
  * Represents a directed edge in a graph.
@@ -938,6 +885,9 @@ export interface Edge {
    * A string that uniquely identifies the edge within its graph.
    */
   id: string;
+  /**
+   * A short description of the edge.
+   */
   label?: Message;
   /**
    * Identifies the source node (the node at which the edge starts).
@@ -950,15 +900,7 @@ export interface Edge {
   /**
    * Key/value pairs that provide additional information about the edge.
    */
-  properties?: {
-    /**
-     * A set of distinct strings that provide additional information.
-     *
-     * @minItems 0
-     */
-    tags?: string[];
-    [k: string]: unknown | undefined;
-  };
+  properties?: PropertyBag;
 }
 /**
  * A result produced by an analysis tool.
@@ -970,18 +912,26 @@ export interface Result {
   ruleId?: string;
   /**
    * The index within the run resources array of the rule object associated with this result.
+   *
+   * @default -1
    */
   ruleIndex?: number;
   /**
    * A value specifying the severity level of the result.
    */
   level?: 'notApplicable' | 'pass' | 'note' | 'warning' | 'error' | 'open';
+  /**
+   * A message that describes the result. The first sentence of the message only will be displayed when visible space is limited.
+   */
   message: Message;
+  /**
+   * Identifies the file that the analysis tool was instructed to scan. This need not be the same as the file where the result actually occurred.
+   */
   analysisTarget?: FileLocation;
   /**
    * The set of locations where the result was detected. Specify only one location unless the problem indicated by the result can only be corrected by making a change at every specified location.
    *
-   * @minItems 0
+   * @default []
    */
   locations?: Location[];
   /**
@@ -1011,13 +961,13 @@ export interface Result {
   /**
    * An array of 'stack' objects relevant to the result.
    *
-   * @minItems 0
+   * @default []
    */
   stacks?: Stack[];
   /**
    * An array of 'codeFlow' objects relevant to the result.
    *
-   * @minItems 0
+   * @default []
    */
   codeFlows?: CodeFlow[];
   /**
@@ -1028,20 +978,16 @@ export interface Result {
   };
   /**
    * An array of one or more unique 'graphTraversal' objects.
-   *
-   * @minItems 1
    */
   graphTraversals?: [GraphTraversal, ...GraphTraversal[]];
   /**
    * A set of locations relevant to this result.
    *
-   * @minItems 0
+   * @default []
    */
   relatedLocations?: Location[];
   /**
    * A set of flags indicating one or more suppression conditions.
-   *
-   * @minItems 0
    */
   suppressionStates?: ('suppressedInSource' | 'suppressedExternally')[];
   /**
@@ -1050,12 +996,14 @@ export interface Result {
   baselineState?: 'new' | 'existing' | 'absent';
   /**
    * A number representing the priority or importance of the result.
+   *
+   * @default -1
    */
   rank?: number;
   /**
    * A set of files relevant to the result.
    *
-   * @minItems 0
+   * @default []
    */
   attachments?: Attachment[];
   /**
@@ -1064,85 +1012,70 @@ export interface Result {
   hostedViewerUri?: string;
   /**
    * The URIs of the work items associated with this result.
-   *
-   * @minItems 0
    */
   workItemUris?: string[];
+  /**
+   * Information about how and when the result was detected.
+   */
   provenance?: ResultProvenance;
   /**
    * An array of 'fix' objects, each of which represents a proposed fix to the problem indicated by the result.
    *
-   * @minItems 0
+   * @default []
    */
   fixes?: Fix[];
   /**
    * Key/value pairs that provide additional information about the result.
    */
-  properties?: {
-    /**
-     * A set of distinct strings that provide additional information.
-     *
-     * @minItems 0
-     */
-    tags?: string[];
-    [k: string]: unknown | undefined;
-  };
+  properties?: PropertyBag;
 }
 /**
  * A set of threadFlows which together describe a pattern of code execution relevant to detecting a result.
  */
 export interface CodeFlow {
+  /**
+   * A message relevant to the code flow.
+   */
   message?: Message;
   /**
    * An array of one or more unique threadFlow objects, each of which describes the progress of a program through a thread of execution.
-   *
-   * @minItems 1
    */
   threadFlows: [ThreadFlow, ...ThreadFlow[]];
   /**
    * Key/value pairs that provide additional information about the code flow.
    */
-  properties?: {
-    /**
-     * A set of distinct strings that provide additional information.
-     *
-     * @minItems 0
-     */
-    tags?: string[];
-    [k: string]: unknown | undefined;
-  };
+  properties?: PropertyBag;
 }
 export interface ThreadFlow {
   /**
    * An string that uniquely identifies the threadFlow within the codeFlow in which it occurs.
    */
   id?: string;
+  /**
+   * A message relevant to the thread flow.
+   */
   message?: Message;
   /**
    * A temporally ordered array of 'threadFlowLocation' objects, each of which describes a location visited by the tool while producing the result.
-   *
-   * @minItems 1
    */
   locations: [ThreadFlowLocation, ...ThreadFlowLocation[]];
   /**
    * Key/value pairs that provide additional information about the thread flow.
    */
-  properties?: {
-    /**
-     * A set of distinct strings that provide additional information.
-     *
-     * @minItems 0
-     */
-    tags?: string[];
-    [k: string]: unknown | undefined;
-  };
+  properties?: PropertyBag;
   [k: string]: unknown | undefined;
 }
 /**
  * A location visited by an analysis tool while simulating or monitoring the execution of a program.
  */
 export interface ThreadFlowLocation {
+  /**
+   * The code location.
+   */
   location?: Location;
+  /**
+   * The call stack leading to this location.
+   */
   stack?: Stack;
   /**
    * A string describing the type of this location.
@@ -1177,15 +1110,7 @@ export interface ThreadFlowLocation {
   /**
    * Key/value pairs that provide additional information about the threadflow location.
    */
-  properties?: {
-    /**
-     * A set of distinct strings that provide additional information.
-     *
-     * @minItems 0
-     */
-    tags?: string[];
-    [k: string]: unknown | undefined;
-  };
+  properties?: PropertyBag;
 }
 /**
  * Represents a path through a graph.
@@ -1195,6 +1120,9 @@ export interface GraphTraversal {
    * A string that uniquely identifies that graph being traversed.
    */
   graphId: string;
+  /**
+   * A description of this graph traversal.
+   */
   description?: Message;
   /**
    * Values of relevant expressions at the start of the graph traversal.
@@ -1205,21 +1133,13 @@ export interface GraphTraversal {
   /**
    * The sequences of edges traversed by this graph traversal.
    *
-   * @minItems 0
+   * @default []
    */
   edgeTraversals?: EdgeTraversal[];
   /**
    * Key/value pairs that provide additional information about the graph traversal.
    */
-  properties?: {
-    /**
-     * A set of distinct strings that provide additional information.
-     *
-     * @minItems 0
-     */
-    tags?: string[];
-    [k: string]: unknown | undefined;
-  };
+  properties?: PropertyBag;
 }
 /**
  * Represents the traversal of a single edge during a graph traversal.
@@ -1229,6 +1149,9 @@ export interface EdgeTraversal {
    * Identifies the edge being traversed.
    */
   edgeId: string;
+  /**
+   * A message to display to the user as the edge is traversed.
+   */
   message?: Message;
   /**
    * The values of relevant expressions after the edge has been traversed.
@@ -1243,18 +1166,10 @@ export interface EdgeTraversal {
   /**
    * Key/value pairs that provide additional information about the edge traversal.
    */
-  properties?: {
-    /**
-     * A set of distinct strings that provide additional information.
-     *
-     * @minItems 0
-     */
-    tags?: string[];
-    [k: string]: unknown | undefined;
-  };
+  properties?: PropertyBag;
 }
 /**
- * Information about how and when the result was detected.
+ * Contains information about how and when a result was detected.
  */
 export interface ResultProvenance {
   /**
@@ -1280,91 +1195,67 @@ export interface ResultProvenance {
   /**
    * An array of physicalLocation objects which specify the portions of an analysis tool's output that a converter transformed into the result.
    *
-   * @minItems 0
+   * @default []
    */
   conversionSources?: PhysicalLocation[];
   /**
    * Key/value pairs that provide additional information about the result.
    */
-  properties?: {
-    /**
-     * A set of distinct strings that provide additional information.
-     *
-     * @minItems 0
-     */
-    tags?: string[];
-    [k: string]: unknown | undefined;
-  };
+  properties?: PropertyBag;
 }
 /**
  * A proposed fix for the problem represented by a result object. A fix specifies a set of file to modify. For each file, it specifies a set of bytes to remove, and provides a set of new bytes to replace them.
  */
 export interface Fix {
+  /**
+   * A message that describes the proposed fix, enabling viewers to present the proposed change to an end user.
+   */
   description?: Message;
   /**
    * One or more file changes that comprise a fix for a result.
-   *
-   * @minItems 1
    */
   fileChanges: [FileChange, ...FileChange[]];
   /**
    * Key/value pairs that provide additional information about the fix.
    */
-  properties?: {
-    /**
-     * A set of distinct strings that provide additional information.
-     *
-     * @minItems 0
-     */
-    tags?: string[];
-    [k: string]: unknown | undefined;
-  };
+  properties?: PropertyBag;
 }
 /**
  * A change to a single file.
  */
 export interface FileChange {
+  /**
+   * The location of the file to change.
+   */
   fileLocation: FileLocation;
   /**
    * An array of replacement objects, each of which represents the replacement of a single region in a single file specified by 'fileLocation'.
-   *
-   * @minItems 1
    */
   replacements: [Replacement, ...Replacement[]];
   /**
    * Key/value pairs that provide additional information about the file change.
    */
-  properties?: {
-    /**
-     * A set of distinct strings that provide additional information.
-     *
-     * @minItems 0
-     */
-    tags?: string[];
-    [k: string]: unknown | undefined;
-  };
+  properties?: PropertyBag;
 }
 /**
  * The replacement of a single region of a file.
  */
 export interface Replacement {
+  /**
+   * The region of the file to delete.
+   */
   deletedRegion: Region;
+  /**
+   * The content to insert at the location specified by the 'deletedRegion' property.
+   */
   insertedContent?: FileContent;
   /**
    * Key/value pairs that provide additional information about the replacement.
    */
-  properties?: {
-    /**
-     * A set of distinct strings that provide additional information.
-     *
-     * @minItems 0
-     */
-    tags?: string[];
-    [k: string]: unknown | undefined;
-  };
+  properties?: PropertyBag;
 }
 /**
- * Items that can be localized, such as message strings and rule metadata.
+ * Container for items that require localization.
  */
 export interface Resources {
   /**
@@ -1376,21 +1267,13 @@ export interface Resources {
   /**
    * An array of rule objects relevant to the run.
    *
-   * @minItems 0
+   * @default []
    */
   rules?: Rule[];
   /**
    * Key/value pairs that provide additional information about the resources.
    */
-  properties?: {
-    /**
-     * A set of distinct strings that provide additional information.
-     *
-     * @minItems 0
-     */
-    tags?: string[];
-    [k: string]: unknown | undefined;
-  };
+  properties?: PropertyBag;
   [k: string]: unknown | undefined;
 }
 /**
@@ -1403,12 +1286,19 @@ export interface Rule {
   id?: string;
   /**
    * An array of stable, opaque identifiers by which this rule was known in some previous version of the analysis tool.
-   *
-   * @minItems 0
    */
   deprecatedIds?: string[];
+  /**
+   * A rule identifier that is understandable to an end user.
+   */
   name?: Message;
+  /**
+   * A concise description of the rule. Should be a single sentence that is understandable when visible space is limited to a single line of text.
+   */
   shortDescription?: Message;
+  /**
+   * A description of the rule. Should, as far as possible, provide details sufficient to enable resolution of any problem indicated by the result.
+   */
   fullDescription?: Message;
   /**
    * A set of name/value pairs with arbitrary names. The value within each name/value pair consists of plain text interspersed with placeholders, which can be used to construct a message in combination with an arbitrary number of additional string arguments.
@@ -1422,27 +1312,25 @@ export interface Rule {
   richMessageStrings?: {
     [k: string]: string | undefined;
   };
+  /**
+   * Information about the rule that can be configured at runtime.
+   */
   configuration?: RuleConfiguration;
   /**
    * A URI where the primary documentation for the rule can be found.
    */
   helpUri?: string;
+  /**
+   * Provides the primary documentation for the rule, useful when there is no online documentation.
+   */
   help?: Message;
   /**
    * Key/value pairs that provide additional information about the rule.
    */
-  properties?: {
-    /**
-     * A set of distinct strings that provide additional information.
-     *
-     * @minItems 0
-     */
-    tags?: string[];
-    [k: string]: unknown | undefined;
-  };
+  properties?: PropertyBag;
 }
 /**
- * Information about the rule that can be configured at runtime.
+ * Information about a rule that can be configured at runtime.
  */
 export interface RuleConfiguration {
   /**
@@ -1451,42 +1339,32 @@ export interface RuleConfiguration {
   enabled?: boolean;
   /**
    * Specifies the default severity level for results generated by this rule.
+   *
+   * @default "warning"
    */
   defaultLevel?: 'note' | 'warning' | 'error';
   /**
    * Specifies the default priority or importance for results generated by this rule.
+   *
+   * @default -1
    */
   defaultRank?: number;
+  /**
+   * Contains configuration information specific to this rule.
+   */
   parameters?: PropertyBag;
   /**
    * Key/value pairs that provide additional information about the rule configuration.
    */
-  properties?: {
-    /**
-     * A set of distinct strings that provide additional information.
-     *
-     * @minItems 0
-     */
-    tags?: string[];
-    [k: string]: unknown | undefined;
-  };
+  properties?: PropertyBag;
 }
 /**
- * Contains configuration information specific to this rule.
- */
-export interface PropertyBag {
-  /**
-   * A set of distinct strings that provide additional information.
-   *
-   * @minItems 0
-   */
-  tags?: string[];
-  [k: string]: unknown | undefined;
-}
-/**
- * Automation details that describe this run.
+ * Information that describes a run's identity and role within an engineering system process.
  */
 export interface RunAutomationDetails {
+  /**
+   * A description of the identity and role played within the engineering system by this object's containing run object.
+   */
   description?: Message;
   /**
    * A hierarchical string that uniquely identifies this object's containing run object.
@@ -1503,79 +1381,49 @@ export interface RunAutomationDetails {
   /**
    * Key/value pairs that provide additional information about the run automation details.
    */
-  properties?: {
-    /**
-     * A set of distinct strings that provide additional information.
-     *
-     * @minItems 0
-     */
-    tags?: string[];
-    [k: string]: unknown | undefined;
-  };
+  properties?: PropertyBag;
 }
 /**
  * References to external property files that should be inlined with the content of a root log file.
  */
 export interface ExternalPropertyFiles {
+  /**
+   * An external property file containing a run.conversion object to be merged with the root log file.
+   */
   conversion?: ExternalPropertyFile;
+  /**
+   * An external property file containing a run.graphs object to be merged with the root log file.
+   */
   graphs?: ExternalPropertyFile;
+  /**
+   * An external property file containing a run.resources object to be merged with the root log file.
+   */
   resources?: ExternalPropertyFile;
   /**
    * An external property file containing a run.properties object to be merged with the root log file.
    */
-  properties?: {
-    fileLocation?: FileLocation;
-    /**
-     * A stable, unique identifier for the external property file in the form of a GUID.
-     */
-    instanceGuid?: string;
-    /**
-     * A non-negative integer specifying the number of items contained in the external property file.
-     */
-    itemCount?: number;
-    /**
-     * Key/value pairs that provide additional information about the external property file.
-     */
-    properties?: {
-      /**
-       * A set of distinct strings that provide additional information.
-       *
-       * @minItems 0
-       */
-      tags?: string[];
-      [k: string]: unknown | undefined;
-    };
-    [k: string]: unknown | undefined;
-  };
+  properties?: ExternalPropertyFile;
   /**
    * An array of external property files containing run.files arrays to be merged with the root log file.
-   *
-   * @minItems 1
    */
   files?: [ExternalPropertyFile, ...ExternalPropertyFile[]];
   /**
    * An array of external property files containing run.invocations arrays to be merged with the root log file.
-   *
-   * @minItems 1
    */
   invocations?: [ExternalPropertyFile, ...ExternalPropertyFile[]];
   /**
    * An array of external property files containing run.logicalLocations arrays to be merged with the root log file.
-   *
-   * @minItems 1
    */
   logicalLocations?: [ExternalPropertyFile, ...ExternalPropertyFile[]];
   /**
    * An array of external property files containing run.results arrays to be merged with the root log file.
-   *
-   * @minItems 1
    */
   results?: [ExternalPropertyFile, ...ExternalPropertyFile[]];
 }
-/**
- * An external property file containing a run.conversion object to be merged with the root log file.
- */
 export interface ExternalPropertyFile {
+  /**
+   * The location of the external property file.
+   */
   fileLocation?: FileLocation;
   /**
    * A stable, unique identifier for the external property file in the form of a GUID.
@@ -1588,14 +1436,6 @@ export interface ExternalPropertyFile {
   /**
    * Key/value pairs that provide additional information about the external property file.
    */
-  properties?: {
-    /**
-     * A set of distinct strings that provide additional information.
-     *
-     * @minItems 0
-     */
-    tags?: string[];
-    [k: string]: unknown | undefined;
-  };
+  properties?: PropertyBag;
   [k: string]: unknown | undefined;
 }

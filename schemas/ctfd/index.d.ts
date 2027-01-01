@@ -9,8 +9,17 @@ export type File =
       [k: string]: unknown | undefined;
     }
   | string;
+export type FromEnv =
+  | {
+      /**
+       * The environment variable to look at
+       */
+      from_env?: string;
+      [k: string]: unknown | undefined;
+    }
+  | string;
 
-export interface HttpsJsonSchemastoreOrgCtfdJson {
+export interface Ctfd {
   appearance: Appearance;
   theme?: Theme;
   accounts?: Accounts;
@@ -26,6 +35,8 @@ export interface HttpsJsonSchemastoreOrgCtfdJson {
   admin: Admin;
   /**
    * The mode of your CTFd, either users or teams
+   *
+   * @default "users"
    */
   mode?: 'users' | 'teams';
   uploads?: Upload[];
@@ -54,29 +65,15 @@ export interface Theme {
   /**
    * The frontend logo
    */
-  logo?:
-    | {
-        /**
-         * The file to import content from
-         */
-        from_file?: string;
-        [k: string]: unknown | undefined;
-      }
-    | string;
+  logo?: File;
   /**
    * The frontend small icon
    */
-  small_icon?:
-    | {
-        /**
-         * The file to import content from
-         */
-        from_file?: string;
-        [k: string]: unknown | undefined;
-      }
-    | string;
+  small_icon?: File;
   /**
    * The frontend theme name
+   *
+   * @default "core"
    */
   name?: string;
   /**
@@ -86,39 +83,15 @@ export interface Theme {
   /**
    * The frontend header
    */
-  header?:
-    | {
-        /**
-         * The file to import content from
-         */
-        from_file?: string;
-        [k: string]: unknown | undefined;
-      }
-    | string;
+  header?: File;
   /**
    * The frontend footer
    */
-  footer?:
-    | {
-        /**
-         * The file to import content from
-         */
-        from_file?: string;
-        [k: string]: unknown | undefined;
-      }
-    | string;
+  footer?: File;
   /**
    * The frontend settings (JSON)
    */
-  settings?:
-    | {
-        /**
-         * The file to import content from
-         */
-        from_file?: string;
-        [k: string]: unknown | undefined;
-      }
-    | string;
+  settings?: File;
 }
 /**
  * Accounts parameters, like rate limiting or default permissions
@@ -179,6 +152,8 @@ export interface Challenges {
   view_self_submissions: boolean;
   /**
    * The behavior to adopt in case a player reached the submission rate limiting
+   *
+   * @default "lockout"
    */
   max_attempts_behavior: 'lockout' | 'timeout';
   /**
@@ -191,6 +166,8 @@ export interface Challenges {
   hints_free_public_access: boolean;
   /**
    * Who can see and submit challenge ratings
+   *
+   * @default "public"
    */
   challenge_ratings: 'public' | 'private' | 'disabled';
 }
@@ -201,15 +178,7 @@ export interface Pages {
   /**
    * Define the /robots.txt file content, for web crawlers indexing
    */
-  robots_txt?:
-    | {
-        /**
-         * The file to import content from
-         */
-        from_file?: string;
-        [k: string]: unknown | undefined;
-      }
-    | string;
+  robots_txt?: File;
   additional?: Page[];
 }
 /**
@@ -226,30 +195,30 @@ export interface Page {
   route: string;
   /**
    * Format to consume the content
+   *
+   * @default "markdown"
    */
   format?: 'markdown' | 'html';
   /**
    * The page content. If you need to use images, please use an external CDN to make sure the content is replicable
    */
-  content:
-    | {
-        /**
-         * The file to import content from
-         */
-        from_file?: string;
-        [k: string]: unknown | undefined;
-      }
-    | string;
+  content: File;
   /**
    * Set the page as a draft
+   *
+   * @default false
    */
   draft?: boolean;
   /**
    * Hide or show the page to users
+   *
+   * @default false
    */
   hidden?: boolean;
   /**
    * Configure whether the page require authentication or not
+   *
+   * @default false
    */
   auth_required?: boolean;
 }
@@ -272,18 +241,26 @@ export interface MajorLeagueCyber {
 export interface Settings {
   /**
    * The visibility for the challenges. Please refer to CTFd documentation (https://docs.ctfd.io/docs/settings/visibility-settings/)
+   *
+   * @default "private"
    */
   challenge_visibility?: 'public' | 'private' | 'admins';
   /**
    * The visibility for the accounts. Please refer to CTFd documentation (https://docs.ctfd.io/docs/settings/visibility-settings/)
+   *
+   * @default "public"
    */
   account_visibility?: 'public' | 'private' | 'admins';
   /**
    * The visibility for the scoreboard. Please refer to CTFd documentation (https://docs.ctfd.io/docs/settings/visibility-settings/)
+   *
+   * @default "public"
    */
   score_visibility?: 'public' | 'private' | 'admins';
   /**
    * The visibility for the registration. Please refer to CTFd documentation (https://docs.ctfd.io/docs/settings/visibility-settings/)
+   *
+   * @default "public"
    */
   registration_visibility?: 'public' | 'private' | 'admins';
   /**
@@ -308,11 +285,26 @@ export interface Security {
  * Email rules and server credentials
  */
 export interface Email {
+  /**
+   * The registration email
+   */
   registration: EmailContent;
-  confirmation: EmailContent1;
-  new_account: EmailContent2;
-  password_reset: EmailContent3;
-  password_reset_confirmation: EmailContent4;
+  /**
+   * The confirmation email
+   */
+  confirmation: EmailContent;
+  /**
+   * The new account email
+   */
+  new_account: EmailContent;
+  /**
+   * The password reset email
+   */
+  password_reset: EmailContent;
+  /**
+   * The password reset confirmation email
+   */
+  password_reset_confirmation: EmailContent;
   /**
    * The 'From:' to sent to mail with
    */
@@ -342,62 +334,7 @@ export interface Email {
    */
   starttls?: boolean;
 }
-/**
- * The registration email
- */
 export interface EmailContent {
-  /**
-   * Subject of the email
-   */
-  subject?: string;
-  /**
-   * Body (or content) or the email
-   */
-  body?: string;
-}
-/**
- * The confirmation email
- */
-export interface EmailContent1 {
-  /**
-   * Subject of the email
-   */
-  subject?: string;
-  /**
-   * Body (or content) or the email
-   */
-  body?: string;
-}
-/**
- * The new account email
- */
-export interface EmailContent2 {
-  /**
-   * Subject of the email
-   */
-  subject?: string;
-  /**
-   * Body (or content) or the email
-   */
-  body?: string;
-}
-/**
- * The password reset email
- */
-export interface EmailContent3 {
-  /**
-   * Subject of the email
-   */
-  subject?: string;
-  /**
-   * Body (or content) or the email
-   */
-  body?: string;
-}
-/**
- * The password reset confirmation email
- */
-export interface EmailContent4 {
   /**
    * Subject of the email
    */
@@ -439,26 +376,21 @@ export interface Social {
   /**
    * A template for social shares
    */
-  template?:
-    | {
-        /**
-         * The file to import content from
-         */
-        from_file?: string;
-        [k: string]: unknown | undefined;
-      }
-    | string;
+  template?: File;
 }
 /**
  * Legal contents for players
  */
 export interface Legal {
+  /**
+   * The Terms of Services
+   */
   tos: ExternalReference;
-  privacy_policy: ExternalReference1;
+  /**
+   * The Privacy Policy
+   */
+  privacy_policy: ExternalReference;
 }
-/**
- * The Terms of Services
- */
 export interface ExternalReference {
   /**
    * The URL to access the content
@@ -467,36 +399,7 @@ export interface ExternalReference {
   /**
    * The content of the reference
    */
-  content?:
-    | {
-        /**
-         * The file to import content from
-         */
-        from_file?: string;
-        [k: string]: unknown | undefined;
-      }
-    | string;
-}
-/**
- * The Privacy Policy
- */
-export interface ExternalReference1 {
-  /**
-   * The URL to access the content
-   */
-  url?: string;
-  /**
-   * The content of the reference
-   */
-  content?:
-    | {
-        /**
-         * The file to import content from
-         */
-        from_file?: string;
-        [k: string]: unknown | undefined;
-      }
-    | string;
+  content?: File;
 }
 /**
  * Admin accesses
@@ -505,39 +408,15 @@ export interface Admin {
   /**
    * The administrator name. Immutable, or need the administrator to change the CTFd data AND the configuration file
    */
-  name:
-    | {
-        /**
-         * The environment variable to look at
-         */
-        from_env?: string;
-        [k: string]: unknown | undefined;
-      }
-    | string;
+  name: FromEnv;
   /**
    * The administrator email address. Immutable, or need the administrator to change the CTFd data AND the configuration file
    */
-  email:
-    | {
-        /**
-         * The environment variable to look at
-         */
-        from_env?: string;
-        [k: string]: unknown | undefined;
-      }
-    | string;
+  email: FromEnv;
   /**
    * The administrator password, recommended to use the varenvs. Immutable, or need the administrator to change the CTFd data AND the configuration file
    */
-  password:
-    | {
-        /**
-         * The environment variable to look at
-         */
-        from_env?: string;
-        [k: string]: unknown | undefined;
-      }
-    | string;
+  password: FromEnv;
 }
 /**
  * Upload defines a file or content to upload as per the setup

@@ -1,10 +1,6 @@
 /* eslint-disable */
 
 /**
- * The version of the product, e.g '5.0' or '1.1'
- */
-export type ProductVersion = string;
-/**
  * The end-of-life (EOL) date for this Product when it is considered to be out of support. The value may be `null` if the EOL date is undetermined, e.g. when a product is still a prerelease.
  */
 export type EndOfLifeDate = DateYYYYMMDD | null;
@@ -13,29 +9,17 @@ export type EndOfLifeDate = DateYYYYMMDD | null;
  */
 export type DateYYYYMMDD = string;
 /**
- * `true` if the latest release of this product includes a security update, `false` otherwise.
+ * A SemVer-compatible version string
  */
-export type LatestReleaseIncludesSecurityUpdate = boolean;
+export type ReleaseVersion = string;
 /**
- * A date in the format YYYY-MM-DD
+ * An enumeration describing the different release types of a product
  */
-export type LatestReleaseDate = string;
+export type ReleaseType = 'sts' | 'lts';
 /**
- * The version of the latest release
+ * An enumeration describing the different support phases of a product
  */
-export type LatestReleaseVersion = string;
-/**
- * The version of the runtime included in the latest release
- */
-export type LatestRuntimeVersion = string;
-/**
- * The version of the SDK included in the latest release. This is usually the SDK with the highest feature band. A ProductRelease may include multiple SDKs across different feature bands, all of which carry the same runtime version.
- */
-export type LatestSdkVersion = string;
-/**
- * The name of the product.
- */
-export type ProductName = string;
+export type SupportPhase = 'preview' | 'go-live' | 'active' | 'maintenance' | 'eol';
 
 /**
  * A collection of manifests for .NET products, which is updated with each preview and stable release of the .NET SDK and/or Runtime
@@ -47,14 +31,41 @@ export interface JSONSchemaForNETProductCollectionManifests {
   'releases-index': Product[];
 }
 export interface Product {
-  'channel-version': ProductVersion;
+  /**
+   * ProductVersion
+   *
+   * The version of the product, e.g '5.0' or '1.1'
+   */
+  'channel-version': string;
   'eol-date'?: EndOfLifeDate;
-  security: LatestReleaseIncludesSecurityUpdate;
-  'latest-release-date': LatestReleaseDate;
-  'latest-release': LatestReleaseVersion;
-  'latest-runtime': LatestRuntimeVersion;
-  'latest-sdk': LatestSdkVersion;
-  product: ProductName;
+  /**
+   * LatestReleaseIncludesSecurityUpdate
+   *
+   * `true` if the latest release of this product includes a security update, `false` otherwise.
+   */
+  security: boolean;
+  /**
+   * The date of the latest release of this product.
+   */
+  'latest-release-date': DateYYYYMMDD;
+  /**
+   * The version of the latest release
+   */
+  'latest-release': ReleaseVersion;
+  /**
+   * The version of the runtime included in the latest release
+   */
+  'latest-runtime': ReleaseVersion;
+  /**
+   * The version of the SDK included in the latest release. This is usually the SDK with the highest feature band. A ProductRelease may include multiple SDKs across different feature bands, all of which carry the same runtime version.
+   */
+  'latest-sdk': ReleaseVersion;
+  /**
+   * ProductName
+   *
+   * The name of the product.
+   */
+  product: string;
   /**
    * The URL pointing to the releases.json file that contains information about all the releases associated with this Product.
    */
@@ -62,11 +73,11 @@ export interface Product {
   /**
    * The type of Product release indicating whether the release is Standard Term Support (sts) or Long Term Support (lts).
    */
-  'release-type': 'sts' | 'lts';
+  'release-type': ReleaseType;
   /**
    * The support phase of the Product.
    */
-  'support-phase': 'preview' | 'go-live' | 'active' | 'maintenance' | 'eol';
+  'support-phase': SupportPhase;
   /**
    * The URL pointing to the supported-os.json file that contains information about the operating systems supported by this Product.
    */

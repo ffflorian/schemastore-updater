@@ -100,21 +100,19 @@ export type CompileCommands = string;
  * CycloneDX component type(s) to include. Choices are validated against --spec-version.
  */
 export type ComponentType =
-  | (
-      | 'application'
-      | 'framework'
-      | 'library'
-      | 'container'
-      | 'platform'
-      | 'operating-system'
-      | 'device'
-      | 'device-driver'
-      | 'firmware'
-      | 'file'
-      | 'machine-learning-model'
-      | 'data'
-      | 'cryptographic-asset'
-    )
+  | 'application'
+  | 'framework'
+  | 'library'
+  | 'container'
+  | 'platform'
+  | 'operating-system'
+  | 'device'
+  | 'device-driver'
+  | 'firmware'
+  | 'file'
+  | 'machine-learning-model'
+  | 'data'
+  | 'cryptographic-asset'
   | (
       | 'application'
       | 'framework'
@@ -182,15 +180,13 @@ export type FailOnError = boolean;
  * Experimental feature flags to enable. Advanced users only.
  */
 export type FeatureFlags =
-  | (
-      | 'safe-pip-install'
-      | 'suggest-build-tools'
-      | 'ruby-docker-install'
-      | 'resolve-gradle-distribution'
-      | 'gradle-prefer-lockfile'
-      | 'gradle-verification-fallback'
-      | 'jvm-tool-setup'
-    )
+  | 'safe-pip-install'
+  | 'suggest-build-tools'
+  | 'ruby-docker-install'
+  | 'resolve-gradle-distribution'
+  | 'gradle-prefer-lockfile'
+  | 'gradle-verification-fallback'
+  | 'jvm-tool-setup'
   | (
       | 'safe-pip-install'
       | 'suggest-build-tools'
@@ -308,6 +304,9 @@ export type MetadataProperty =
           [k: string]: unknown | undefined;
         }
     )[]
+  /**
+   * Property names mapped to a value or a list of values.
+   */
   | {
       [k: string]: string | number | boolean | (string | number | boolean)[] | undefined;
     };
@@ -483,16 +482,14 @@ export type SpecVersion = 1.6 | 1.7 | 2 | '1.6' | '1.7' | '2.0';
  * The list of standards which may consist of regulations, industry or organizational-specific standards, maturity models, best practices, or any other requirements which can be evaluated against or attested to.
  */
 export type Standard =
-  | (
-      | 'asvs-5.0'
-      | 'asvs-4.0.3'
-      | 'bsimm-v13'
-      | 'masvs-2.0.0'
-      | 'nist_ssdf-1.1'
-      | 'pcissc-secure-slc-1.1'
-      | 'scvs-1.0.0'
-      | 'ssaf-DRAFT-2023-11'
-    )
+  | 'asvs-5.0'
+  | 'asvs-4.0.3'
+  | 'bsimm-v13'
+  | 'masvs-2.0.0'
+  | 'nist_ssdf-1.1'
+  | 'pcissc-secure-slc-1.1'
+  | 'scvs-1.0.0'
+  | 'ssaf-DRAFT-2023-11'
   | (
       | 'asvs-5.0'
       | 'asvs-4.0.3'
@@ -543,15 +540,13 @@ export type TeaToken = string;
  * Analysis technique to use
  */
 export type Technique =
-  | (
-      | 'auto'
-      | 'source-code-analysis'
-      | 'binary-analysis'
-      | 'manifest-analysis'
-      | 'hash-comparison'
-      | 'instrumentation'
-      | 'filename'
-    )
+  | 'auto'
+  | 'source-code-analysis'
+  | 'binary-analysis'
+  | 'manifest-analysis'
+  | 'hash-comparison'
+  | 'instrumentation'
+  | 'filename'
   | (
       | 'auto'
       | 'source-code-analysis'
@@ -596,33 +591,93 @@ export interface CdxgenProjectConfiguration {
   allowedAgentMarketplaces?: AllowedAgentMarketplaces;
   'api-key'?: ApiKey;
   apiKey?: ApiKey;
+  /**
+   * @default "OWASP Foundation"
+   */
   author?: Author;
+  /**
+   * @default true
+   */
   'auto-compositions'?: AutoCompositions;
+  /**
+   * @default true
+   */
   autoCompositions?: AutoCompositions;
   'auto-create'?: AutoCreate;
   autoCreate?: AutoCreate;
+  /**
+   * @default false
+   */
   'bom-audit'?: BomAudit;
+  /**
+   * @default false
+   */
   bomAudit?: BomAudit;
   'bom-audit-categories'?: BomAuditCategories;
   bomAuditCategories?: BomAuditCategories;
+  /**
+   * @default "high"
+   */
   'bom-audit-fail-severity'?: BomAuditFailSeverity;
+  /**
+   * @default "high"
+   */
   bomAuditFailSeverity?: BomAuditFailSeverity;
+  /**
+   * @default false
+   */
   'bom-audit-include-bundled'?: BomAuditIncludeBundled;
+  /**
+   * @default false
+   */
   bomAuditIncludeBundled?: BomAuditIncludeBundled;
+  /**
+   * @default false
+   */
   'bom-audit-include-trusted'?: BomAuditIncludeTrusted;
+  /**
+   * @default false
+   */
   bomAuditIncludeTrusted?: BomAuditIncludeTrusted;
   'bom-audit-max-targets'?: BomAuditMaxTargets;
   bomAuditMaxTargets?: BomAuditMaxTargets;
+  /**
+   * @default "low"
+   */
   'bom-audit-min-severity'?: BomAuditMinSeverity;
+  /**
+   * @default "low"
+   */
   bomAuditMinSeverity?: BomAuditMinSeverity;
+  /**
+   * @default false
+   */
   'bom-audit-only-trusted'?: BomAuditOnlyTrusted;
+  /**
+   * @default false
+   */
   bomAuditOnlyTrusted?: BomAuditOnlyTrusted;
+  /**
+   * @default "nist-ir-8547"
+   */
   'bom-audit-policy'?: BomAuditPolicy;
+  /**
+   * @default "nist-ir-8547"
+   */
   bomAuditPolicy?: BomAuditPolicy;
   'bom-audit-rules-dir'?: BomAuditRulesDir;
   bomAuditRulesDir?: BomAuditRulesDir;
+  /**
+   * @default "all"
+   */
   'bom-audit-scope'?: BomAuditScope;
+  /**
+   * @default "all"
+   */
   bomAuditScope?: BomAuditScope;
+  /**
+   * @default true
+   */
   cache?: Cache;
   'cache-ttl'?: CacheTtl;
   cacheTtl?: CacheTtl;
@@ -632,6 +687,9 @@ export interface CdxgenProjectConfiguration {
   caxaAppDir?: CaxaAppDir;
   'cmake-cache'?: CmakeCache;
   cmakeCache?: CmakeCache;
+  /**
+   * @default "auto"
+   */
   color?: Color;
   'compile-commands'?: CompileCommands;
   compileCommands?: CompileCommands;
@@ -640,23 +698,62 @@ export interface CdxgenProjectConfiguration {
   'data-flow-slices-file'?: DataFlowSlicesFile;
   dataFlowSlicesFile?: DataFlowSlicesFile;
   deep?: Deep;
+  /**
+   * @default "deps.slices.json"
+   */
   'deps-slices-file'?: DepsSlicesFile;
+  /**
+   * @default "deps.slices.json"
+   */
   depsSlicesFile?: DepsSlicesFile;
+  /**
+   * @default false
+   */
   'dry-run'?: DryRun;
+  /**
+   * @default false
+   */
   dryRun?: DryRun;
+  /**
+   * @default false
+   */
   'env-audit'?: EnvAudit;
+  /**
+   * @default false
+   */
   envAudit?: EnvAudit;
+  /**
+   * @default false
+   */
   evidence?: Evidence;
   'evinse-output'?: EvinseOutput;
   evinseOutput?: EvinseOutput;
   exclude?: Exclude;
   'exclude-type'?: ExcludeType;
   excludeType?: ExcludeType;
+  /**
+   * @default false
+   */
   'experimental-mcp-pinning'?: ExperimentalMcpPinning;
+  /**
+   * @default false
+   */
   experimentalMcpPinning?: ExperimentalMcpPinning;
+  /**
+   * @default false
+   */
   'export-proto'?: ExportProto;
+  /**
+   * @default false
+   */
   exportProto?: ExportProto;
+  /**
+   * @default false
+   */
   'fail-on-error'?: FailOnError;
+  /**
+   * @default false
+   */
   failOnError?: FailOnError;
   'feature-flags'?: FeatureFlags;
   featureFlags?: FeatureFlags;
@@ -666,22 +763,58 @@ export interface CdxgenProjectConfiguration {
   generateKeyAndSign?: GenerateKeyAndSign;
   'git-branch'?: GitBranch;
   gitBranch?: GitBranch;
+  /**
+   * @default false
+   */
   'include-crypto'?: IncludeCrypto;
+  /**
+   * @default false
+   */
   includeCrypto?: IncludeCrypto;
   'include-crypto-node-modules'?: IncludeCryptoNodeModules;
   includeCryptoNodeModules?: IncludeCryptoNodeModules;
+  /**
+   * @default false
+   */
   'include-formulation'?: IncludeFormulation;
+  /**
+   * @default false
+   */
   includeFormulation?: IncludeFormulation;
   'include-regex'?: IncludeRegex;
   includeRegex?: IncludeRegex;
+  /**
+   * @default false
+   */
   'include-release-notes'?: IncludeReleaseNotes;
+  /**
+   * @default false
+   */
   includeReleaseNotes?: IncludeReleaseNotes;
+  /**
+   * @default false
+   */
   'include-runtime'?: IncludeRuntime;
+  /**
+   * @default false
+   */
   includeRuntime?: IncludeRuntime;
+  /**
+   * @default true
+   */
   'install-deps'?: InstallDeps;
+  /**
+   * @default true
+   */
   installDeps?: InstallDeps;
   introspect?: Introspect;
+  /**
+   * @default true
+   */
   'introspect-annotate'?: IntrospectAnnotate;
+  /**
+   * @default true
+   */
   introspectAnnotate?: IntrospectAnnotate;
   'introspect-fail-below'?: IntrospectFailBelow;
   introspectFailBelow?: IntrospectFailBelow;
@@ -691,32 +824,77 @@ export interface CdxgenProjectConfiguration {
   introspectReport?: IntrospectReport;
   'is-latest'?: IsLatest;
   isLatest?: IsLatest;
+  /**
+   * @default false
+   */
   'json-pretty'?: JsonPretty;
+  /**
+   * @default false
+   */
   jsonPretty?: JsonPretty;
   'license-policy'?: LicensePolicy;
   licensePolicy?: LicensePolicy;
+  /**
+   * @default false
+   */
   'license-ref'?: LicenseRef;
+  /**
+   * @default false
+   */
   licenseRef?: LicenseRef;
   lifecycle?: Lifecycle;
+  /**
+   * @default "text"
+   */
   'log-format'?: LogFormat;
+  /**
+   * @default "text"
+   */
   logFormat?: LogFormat;
   'memory-safety-sarif'?: MemorySafetySarif;
   memorySafetySarif?: MemorySafetySarif;
   'metadata-property'?: MetadataProperty;
   metadataProperty?: MetadataProperty;
+  /**
+   * @default 0
+   */
   'min-confidence'?: MinConfidence;
+  /**
+   * @default 0
+   */
   minConfidence?: MinConfidence;
   'no-babel'?: NoBabel;
   noBabel?: NoBabel;
+  /**
+   * @default false
+   */
   'no-banner'?: NoBanner;
+  /**
+   * @default false
+   */
   noBanner?: NoBanner;
+  /**
+   * @default false
+   */
   'no-ignore'?: NoIgnore;
+  /**
+   * @default false
+   */
   noIgnore?: NoIgnore;
   only?: Only;
   'openapi-spec-file'?: OpenapiSpecFile;
   openapiSpecFile?: OpenapiSpecFile;
+  /**
+   * @default "bom.json"
+   */
   output?: Output;
+  /**
+   * @default true
+   */
   'package-extensions'?: PackageExtensions;
+  /**
+   * @default true
+   */
   packageExtensions?: PackageExtensions;
   'parent-project-id'?: ParentProjectId;
   parentProjectId?: ParentProjectId;
@@ -725,7 +903,13 @@ export interface CdxgenProjectConfiguration {
   'parent-project-version'?: ParentProjectVersion;
   parentProjectVersion?: ParentProjectVersion;
   print?: Print;
+  /**
+   * @default "generic"
+   */
   profile?: Profile;
+  /**
+   * @default true
+   */
   progress?: Progress;
   'project-group'?: ProjectGroup;
   projectGroup?: ProjectGroup;
@@ -735,15 +919,39 @@ export interface CdxgenProjectConfiguration {
   projectName?: ProjectName;
   'project-tag'?: ProjectTag;
   projectTag?: ProjectTag;
+  /**
+   * @default ""
+   */
   'project-version'?: ProjectVersion;
+  /**
+   * @default ""
+   */
   projectVersion?: ProjectVersion;
+  /**
+   * @default "bom.cdx"
+   */
   'proto-bin-file'?: ProtoBinFile;
+  /**
+   * @default "bom.cdx"
+   */
   protoBinFile?: ProtoBinFile;
+  /**
+   * @default "artifact"
+   */
   'purl-source'?: PurlSource;
+  /**
+   * @default "artifact"
+   */
   purlSource?: PurlSource;
+  /**
+   * @default false
+   */
   quiet?: Quiet;
   'reachables-slices-file'?: ReachablesSlicesFile;
   reachablesSlicesFile?: ReachablesSlicesFile;
+  /**
+   * @default true
+   */
   recurse?: Recurse;
   'release-notes-current-tag'?: ReleaseNotesCurrentTag;
   releaseNotesCurrentTag?: ReleaseNotesCurrentTag;
@@ -753,24 +961,66 @@ export interface CdxgenProjectConfiguration {
   requiredOnly?: RequiredOnly;
   'resolve-class'?: ResolveClass;
   resolveClass?: ResolveClass;
+  /**
+   * @default true
+   */
   rust?: Rust;
+  /**
+   * @default true
+   */
   scalasem?: Scalasem;
   'scalasem-command'?: ScalasemCommand;
   scalasemCommand?: ScalasemCommand;
+  /**
+   * @default false
+   */
   'scalasem-include-tests'?: ScalasemIncludeTests;
+  /**
+   * @default false
+   */
   scalasemIncludeTests?: ScalasemIncludeTests;
+  /**
+   * @default "semantics.slices.json"
+   */
   'semantics-slices-file'?: SemanticsSlicesFile;
+  /**
+   * @default "semantics.slices.json"
+   */
   semanticsSlicesFile?: SemanticsSlicesFile;
   server?: Server;
+  /**
+   * @default "127.0.0.1"
+   */
   'server-host'?: ServerHost;
+  /**
+   * @default "127.0.0.1"
+   */
   serverHost?: ServerHost;
+  /**
+   * @default 9090
+   */
   'server-port'?: ServerPort;
+  /**
+   * @default 9090
+   */
   serverPort?: ServerPort;
   'server-url'?: ServerUrl;
   serverUrl?: ServerUrl;
+  /**
+   * @default false
+   */
   'skip-dt-tls-check'?: SkipDtTlsCheck;
+  /**
+   * @default false
+   */
   skipDtTlsCheck?: SkipDtTlsCheck;
+  /**
+   * @default 1.7
+   */
   'spec-version'?: SpecVersion;
+  /**
+   * @default 1.7
+   */
   specVersion?: SpecVersion;
   standard?: Standard;
   'tea-artifact-url'?: TeaArtifactUrl;
@@ -787,26 +1037,47 @@ export interface CdxgenProjectConfiguration {
   teaLeafIdentifier?: TeaLeafIdentifier;
   'tea-publish'?: TeaPublish;
   teaPublish?: TeaPublish;
+  /**
+   * @default "INITIAL_RELEASE"
+   */
   'tea-reason'?: TeaReason;
+  /**
+   * @default "INITIAL_RELEASE"
+   */
   teaReason?: TeaReason;
   'tea-token'?: TeaToken;
   teaToken?: TeaToken;
   technique?: Technique;
   'tlp-classification'?: TlpClassification;
   tlpClassification?: TlpClassification;
+  /**
+   * @default false
+   */
   tui?: Tui;
   type?: Type;
   'usages-slices-file'?: UsagesSlicesFile;
   usagesSlicesFile?: UsagesSlicesFile;
+  /**
+   * @default true
+   */
   validate?: Validate;
   verbose?: Verbose;
   'metadata-properties'?: MetadataProperty;
   metadataProperties?: MetadataProperty;
   c?: ResolveClass;
   'exclude-regex'?: Exclude;
+  /**
+   * @default "bom.json"
+   */
   o?: Output;
   p?: Print;
+  /**
+   * @default false
+   */
   q?: Quiet;
+  /**
+   * @default true
+   */
   r?: Recurse;
   t?: Type;
   [k: string]: unknown | undefined;

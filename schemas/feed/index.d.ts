@@ -11,11 +11,24 @@ export type Hubs = {
   url: string;
   [k: string]: unknown | undefined;
 }[];
-export type Item = {
+export type Item = (
+  | {
+      /**
+       * The HTML representation of the content
+       */
+      content_html: string;
+    }
+  | {
+      /**
+       * The plain text representation of the content
+       */
+      content_text: string;
+    }
+) & {
   attachments?: Attachments;
   /**
-   * @deprecated
    * Use the "authors" key instead, even when there is only one author. Existing feeds can include both "author" and "authors" for compatibility with existing feed readers. Feed readers should always prefer `authors` if present.
+   * @deprecated
    */
   author?: Author;
   authors?: Author[];
@@ -68,8 +81,8 @@ export type Item = {
    * Is the URL of the resource described by the item. It's the permalink. This may be the same as the id — but should be present regardless.
    */
   url?: string;
-  [k: string]: Extension;
-} & Item1;
+  [k: `_${string}`]: Extension | undefined;
+};
 /**
  * Lists related resources
  */
@@ -78,14 +91,11 @@ export type Attachments = Attachment[];
  * Can have any plain text values you want. Tags tend to be just one word, but they may be anything. Note: they are not the equivalent of Twitter hashtags. Some blogging systems and other feed formats call these categories.
  */
 export type Tags = string[];
-export type Item1 = {
-  [k: string]: unknown | undefined;
-};
 
 export interface JSONSchemaForTheJSONFeedFormat {
   /**
-   * @deprecated
    * Use the "authors" key instead, even when there is only one author. Existing feeds can include both "author" and "authors" for compatibility with existing feed readers. Feed readers should always prefer `authors` if present.
+   * @deprecated
    */
   author?: Author;
   authors?: Author[];
@@ -134,8 +144,8 @@ export interface JSONSchemaForTheJSONFeedFormat {
   /**
    * The URL of the version of the format the feed uses. This should appear at the very top, though we recognize that not all JSON generators allow for ordering.
    */
-  version: 'https://jsonfeed.org/version/1.1' | string;
-  [k: string]: Extension;
+  version: 'https://jsonfeed.org/version/1.1' | (string & {});
+  [k: `_${string}`]: Extension | undefined;
 }
 /**
  * Specifies the feed author
@@ -153,21 +163,21 @@ export interface Author {
    * Is the URL of a site owned by the author. It could be a blog, micro-blog, Twitter account, and so on. Ideally the linked-to page provides a way to contact the author, but that's not required.
    */
   url?: string;
-  [k: string]: Extension;
+  [k: `_${string}`]: Extension | undefined;
 }
 /**
  * Custom extension to the JSON Feed format
  *
+ * This interface was referenced by `JSONSchemaForTheJSONFeedFormat`'s JSON-Schema definition
+ * via the `patternProperty` "^_[a-zA-Z]([^.]+)$".
+ *
  * This interface was referenced by `Author`'s JSON-Schema definition
  * via the `patternProperty` "^_[a-zA-Z]([^.]+)$".
  *
+ * This interface was referenced by `Item`'s JSON-Schema definition
+ * via the `patternProperty` "^_[a-zA-Z]([^.]+)$".
+ *
  * This interface was referenced by `Attachment`'s JSON-Schema definition
- * via the `patternProperty` "^_[a-zA-Z]([^.]+)$".
- *
- * This interface was referenced by `undefined`'s JSON-Schema definition
- * via the `patternProperty` "^_[a-zA-Z]([^.]+)$".
- *
- * This interface was referenced by `JSONSchemaForTheJSONFeedFormat`'s JSON-Schema definition
  * via the `patternProperty` "^_[a-zA-Z]([^.]+)$".
  */
 export interface Extension {
@@ -198,5 +208,5 @@ export interface Attachment {
    * Specifies the location of the attachment
    */
   url: string;
-  [k: string]: Extension;
+  [k: `_${string}`]: Extension | undefined;
 }

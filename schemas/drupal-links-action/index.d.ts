@@ -1,27 +1,39 @@
 /* eslint-disable */
 
-export type TheStaticTitleForTheLocalAction = string;
-export type TheTranslationContextForTheTitleValue = string;
-export type TheRouteNameUsedToGenerateALink = string;
-export type TheWeightOfTheLocalAction = number;
-export type TheRouteNamesWhereThisLocalActionAppears = string[];
-export type ClassForLocalActionImplementations = string;
-export type DeriverClass = string;
-export type CacheTags = string[];
-
 export interface JSONSchemaForDrupalActionLinksFile {
   [k: string]:
     | {
-        title?: TheStaticTitleForTheLocalAction;
-        title_context?: TheTranslationContextForTheTitleValue;
-        route_name?: TheRouteNameUsedToGenerateALink;
+        /**
+         * The static title for the local action
+         */
+        title?: string;
+        /**
+         * The translation context for the title value.
+         */
+        title_context?: string;
+        /**
+         * The route name used to generate a link
+         */
+        route_name?: string;
         route_parameters?: RouteParametersForGeneratingALink;
-        weight?: TheWeightOfTheLocalAction;
+        /**
+         * The weight of the local action
+         */
+        weight?: number;
         options?: ArrayOfLinkOptions;
-        appears_on?: TheRouteNamesWhereThisLocalActionAppears;
-        class?: ClassForLocalActionImplementations;
-        deriver?: DeriverClass;
-        cache_tags?: CacheTags;
+        /**
+         * The route names where this local action appears
+         */
+        appears_on?: string[];
+        /**
+         * Class for local action implementations
+         */
+        class?: string;
+        /**
+         * Deriver class
+         */
+        deriver?: string;
+        cache_tags?: string[];
         [k: string]: unknown | undefined;
       }
     | undefined;

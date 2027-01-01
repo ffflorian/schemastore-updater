@@ -15,9 +15,6 @@ export interface Solidarity {
    * List of requirement rules for your particular environment
    */
   requirements: {
-    /**
-     * @minItems 1
-     */
     [k: string]: [Cli | Dir | File | Env | Shell | Custom, ...(Cli | Dir | File | Env | Shell | Custom)[]] | undefined;
   };
   [k: string]: unknown | undefined;

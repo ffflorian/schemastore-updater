@@ -102,6 +102,9 @@ export interface ClaudeCodePluginMarketplace {
     )[];
     hooks?:
       | string
+      /**
+       * Additional hooks (in addition to those in hooks/hooks.json, if it exists)
+       */
       | {
           [k: string]:
             | {
@@ -295,6 +298,9 @@ export interface ClaudeCodePluginMarketplace {
         }
       | (
           | string
+          /**
+           * Additional hooks (in addition to those in hooks/hooks.json, if it exists)
+           */
           | {
               [k: string]:
                 | {
@@ -490,6 +496,9 @@ export interface ClaudeCodePluginMarketplace {
     commands?:
       | string
       | string[]
+      /**
+       * Object mapping of command names to their metadata and source files. Command name becomes the slash command name (e.g., "about" → "/plugin:about")
+       */
       | {
           [k: string]:
             | {
@@ -585,12 +594,81 @@ export interface ClaudeCodePluginMarketplace {
     }[];
     mcpServers?:
       | string
+      /**
+       * MCP server configurations keyed by server name
+       */
       | {
           [k: string]:
-            | (
+            | {
+                type?: 'stdio';
+                command: string;
+                /**
+                 * @default []
+                 */
+                args?: string[];
+                env?: {
+                  [k: string]: string | undefined;
+                };
+                [k: string]: unknown | undefined;
+              }
+            | {
+                type: 'sse';
+                url: string;
+                headers?: {
+                  [k: string]: string | undefined;
+                };
+                headersHelper?: string;
+                oauth?: {
+                  clientId?: string;
+                  callbackPort?: number;
+                  authServerMetadataUrl?: string;
+                  scopes?: string;
+                  xaa?: boolean;
+                  [k: string]: unknown | undefined;
+                };
+                [k: string]: unknown | undefined;
+              }
+            | {
+                type: 'http';
+                url: string;
+                headers?: {
+                  [k: string]: string | undefined;
+                };
+                headersHelper?: string;
+                oauth?: {
+                  clientId?: string;
+                  callbackPort?: number;
+                  authServerMetadataUrl?: string;
+                  scopes?: string;
+                  xaa?: boolean;
+                  [k: string]: unknown | undefined;
+                };
+                [k: string]: unknown | undefined;
+              }
+            | {
+                type: 'ws';
+                url: string;
+                headers?: {
+                  [k: string]: string | undefined;
+                };
+                headersHelper?: string;
+                [k: string]: unknown | undefined;
+              }
+            | undefined;
+        }
+      | (
+          | string
+          /**
+           * Inline MCP server configurations
+           */
+          | {
+              [k: string]:
                 | {
                     type?: 'stdio';
                     command: string;
+                    /**
+                     * @default []
+                     */
                     args?: string[];
                     env?: {
                       [k: string]: string | undefined;
@@ -640,72 +718,14 @@ export interface ClaudeCodePluginMarketplace {
                     headersHelper?: string;
                     [k: string]: unknown | undefined;
                   }
-              )
-            | undefined;
-        }
-      | (
-          | string
-          | {
-              [k: string]:
-                | (
-                    | {
-                        type?: 'stdio';
-                        command: string;
-                        args?: string[];
-                        env?: {
-                          [k: string]: string | undefined;
-                        };
-                        [k: string]: unknown | undefined;
-                      }
-                    | {
-                        type: 'sse';
-                        url: string;
-                        headers?: {
-                          [k: string]: string | undefined;
-                        };
-                        headersHelper?: string;
-                        oauth?: {
-                          clientId?: string;
-                          callbackPort?: number;
-                          authServerMetadataUrl?: string;
-                          scopes?: string;
-                          xaa?: boolean;
-                          [k: string]: unknown | undefined;
-                        };
-                        [k: string]: unknown | undefined;
-                      }
-                    | {
-                        type: 'http';
-                        url: string;
-                        headers?: {
-                          [k: string]: string | undefined;
-                        };
-                        headersHelper?: string;
-                        oauth?: {
-                          clientId?: string;
-                          callbackPort?: number;
-                          authServerMetadataUrl?: string;
-                          scopes?: string;
-                          xaa?: boolean;
-                          [k: string]: unknown | undefined;
-                        };
-                        [k: string]: unknown | undefined;
-                      }
-                    | {
-                        type: 'ws';
-                        url: string;
-                        headers?: {
-                          [k: string]: string | undefined;
-                        };
-                        headersHelper?: string;
-                        [k: string]: unknown | undefined;
-                      }
-                  )
                 | undefined;
             }
         )[];
     lspServers?:
       | string
+      /**
+       * LSP server configurations keyed by server name
+       */
       | {
           [k: string]:
             | {
@@ -725,6 +745,8 @@ export interface ClaudeCodePluginMarketplace {
                 };
                 /**
                  * Communication transport mechanism
+                 *
+                 * @default "stdio"
                  */
                 transport?: 'stdio' | 'socket';
                 /**
@@ -736,15 +758,11 @@ export interface ClaudeCodePluginMarketplace {
                 /**
                  * Initialization options passed to the server during initialization
                  */
-                initializationOptions?: {
-                  [k: string]: unknown | undefined;
-                };
+                initializationOptions?: unknown;
                 /**
                  * Settings passed to the server via workspace/didChangeConfiguration
                  */
-                settings?: {
-                  [k: string]: unknown | undefined;
-                };
+                settings?: unknown;
                 /**
                  * Workspace folder path to use for the server
                  */
@@ -770,6 +788,9 @@ export interface ClaudeCodePluginMarketplace {
         }
       | (
           | string
+          /**
+           * Inline LSP server configurations
+           */
           | {
               [k: string]:
                 | {
@@ -789,6 +810,8 @@ export interface ClaudeCodePluginMarketplace {
                     };
                     /**
                      * Communication transport mechanism
+                     *
+                     * @default "stdio"
                      */
                     transport?: 'stdio' | 'socket';
                     /**
@@ -800,15 +823,11 @@ export interface ClaudeCodePluginMarketplace {
                     /**
                      * Initialization options passed to the server during initialization
                      */
-                    initializationOptions?: {
-                      [k: string]: unknown | undefined;
-                    };
+                    initializationOptions?: unknown;
                     /**
                      * Settings passed to the server via workspace/didChangeConfiguration
                      */
-                    settings?: {
-                      [k: string]: unknown | undefined;
-                    };
+                    settings?: unknown;
                     /**
                      * Workspace folder path to use for the server
                      */
@@ -853,8 +872,10 @@ export interface ClaudeCodePluginMarketplace {
           description: string;
           /**
            * Arm trigger. "always" arms at session start and on plugin reload. "on-skill-invoke:<skill>" arms the first time that skill is dispatched (via Skill tool or slash command).
+           *
+           * @default "always"
            */
-          when?: 'always' | string;
+          when?: 'always' | (string & {});
         }[];
     /**
      * Settings to merge into the user settings while this plugin is enabled. Only the documented allowlisted keys are applied.
@@ -912,6 +933,9 @@ export interface ClaudeCodePluginMarketplace {
      */
     source:
       | string
+      /**
+       * NPM package as plugin source
+       */
       | {
           source: 'npm';
           /**
@@ -960,6 +984,9 @@ export interface ClaudeCodePluginMarketplace {
           sha?: string;
           [k: string]: unknown | undefined;
         }
+      /**
+       * Plugin located in a subdirectory of a larger repository (monorepo). Only the specified subdirectory is materialized; the rest of the repo is not downloaded.
+       */
       | {
           source: 'git-subdir';
           /**
@@ -990,6 +1017,8 @@ export interface ClaudeCodePluginMarketplace {
     tags?: string[];
     /**
      * Require the plugin manifest to be present in the plugin folder. If false, the marketplace entry provides the manifest.
+     *
+     * @default true
      */
     strict?: boolean;
     [k: string]: unknown | undefined;

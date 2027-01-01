@@ -14,7 +14,7 @@ export type ABCInventoryTransaction =
 export type ABCStatus =
   'RELEASED' | 'CONDITIONAL_RELEASED' | 'QUARANTINE' | 'IN_TRANSIT' | 'ON_HOLD' | 'EXPIRED' | 'DAMAGED' | 'REJECTED';
 /**
- * This interface was referenced by `undefined`'s JSON-Schema definition
+ * This interface was referenced by `ABCInventoryModuleDataJSONSchema`'s JSON-Schema definition
  * via the `patternProperty` "^[a-zA-Z0-9_-]+$".
  */
 export type ABCInventoryEntry = ABCInventoryEntryWithoutUpstreams | ABCInventoryEntryWithUpstreams;
@@ -29,7 +29,7 @@ export interface ABCInventoryModuleDataJSONSchema {
   $schema: 'https://json.schemastore.org/abc-inventory-module-data-5.2.0.json';
   ABCProducts: {
     /**
-     * This interface was referenced by `undefined`'s JSON-Schema definition
+     * This interface was referenced by `ABCInventoryModuleDataJSONSchema`'s JSON-Schema definition
      * via the `patternProperty` "^[a-zA-Z0-9_-]+$".
      */
     [k: string]:
@@ -41,7 +41,7 @@ export interface ABCInventoryModuleDataJSONSchema {
   };
   ABCVendors: {
     /**
-     * This interface was referenced by `undefined`'s JSON-Schema definition
+     * This interface was referenced by `ABCInventoryModuleDataJSONSchema`'s JSON-Schema definition
      * via the `patternProperty` "^[a-zA-Z0-9_-]+$".
      */
     [k: string]:
@@ -53,7 +53,7 @@ export interface ABCInventoryModuleDataJSONSchema {
   };
   ABCMaterialCategories: {
     /**
-     * This interface was referenced by `undefined`'s JSON-Schema definition
+     * This interface was referenced by `ABCInventoryModuleDataJSONSchema`'s JSON-Schema definition
      * via the `patternProperty` "^[a-zA-Z0-9_-]+$".
      */
     [k: string]:
@@ -66,7 +66,7 @@ export interface ABCInventoryModuleDataJSONSchema {
   };
   ABCMaterialNumbers: {
     /**
-     * This interface was referenced by `undefined`'s JSON-Schema definition
+     * This interface was referenced by `ABCInventoryModuleDataJSONSchema`'s JSON-Schema definition
      * via the `patternProperty` "^[a-zA-Z0-9_-]+$".
      */
     [k: string]:
@@ -84,7 +84,7 @@ export interface ABCInventoryModuleDataJSONSchema {
   };
   ABCLocations: {
     /**
-     * This interface was referenced by `undefined`'s JSON-Schema definition
+     * This interface was referenced by `ABCInventoryModuleDataJSONSchema`'s JSON-Schema definition
      * via the `patternProperty` "^[a-zA-Z0-9_-]+$".
      */
     [k: string]:
@@ -96,7 +96,7 @@ export interface ABCInventoryModuleDataJSONSchema {
   };
   ABCTags: {
     /**
-     * This interface was referenced by `undefined`'s JSON-Schema definition
+     * This interface was referenced by `ABCInventoryModuleDataJSONSchema`'s JSON-Schema definition
      * via the `patternProperty` "^[a-zA-Z0-9_-]+$".
      */
     [k: string]:
@@ -108,7 +108,7 @@ export interface ABCInventoryModuleDataJSONSchema {
   };
   ABCReasonCodes: {
     /**
-     * This interface was referenced by `undefined`'s JSON-Schema definition
+     * This interface was referenced by `ABCInventoryModuleDataJSONSchema`'s JSON-Schema definition
      * via the `patternProperty` "^[a-zA-Z0-9_-]+$".
      */
     [k: string]:

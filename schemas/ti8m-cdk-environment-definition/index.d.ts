@@ -1,8 +1,5 @@
 /* eslint-disable */
 
-/**
- * Defines a check, failure of which leads to the restart of the service
- */
 export type Probe = {
   /**
    * (optional) the initial delay to wait before starting to probe in seconds
@@ -79,39 +76,11 @@ export type HostAliases = {
 /**
  * Label for a desired node selector
  */
-export type NodeSelector = {
-  /**
-   * nodeSelector key
-   */
-  key?: string;
-  /**
-   * nodeSelector value
-   */
-  value?: string;
-  [k: string]: unknown | undefined;
-} & unknown[];
+export type NodeSelector = unknown[];
 /**
  * podAntiAffinity
  */
-export type PodAntiAffinity = {
-  /**
-   * podAntiAffinity key
-   */
-  key?: string;
-  /**
-   * podAntiAffinity operator
-   */
-  operator?: string;
-  /**
-   * podAntiAffinity values
-   */
-  values?: string[];
-  /**
-   * podAntiAffinity topologyKey
-   */
-  topologyKey?: string;
-  [k: string]: unknown | undefined;
-} & unknown[];
+export type PodAntiAffinity = unknown[];
 /**
  * ports exposed by the service
  */
@@ -151,6 +120,8 @@ export type ConfigFiles = {
   target?: string;
   /**
    * Whether the file is binary. Needed for kubernetes environments so that binaryData is used in the ConfigMap.
+   *
+   * @default false
    */
   isBinaryFile?: boolean;
   [k: string]: unknown | undefined;
@@ -213,12 +184,15 @@ export interface EnvironmentDefinition {
    * configuration sets, which can be referenced from the service definitions
    */
   'config-set'?: {
+    /**
+     * A set of service-configurations applied to several services in the same way.
+     */
     [k: string]: ServiceConfiguration | undefined;
   };
   /**
    * list of services which are part of this environment
    */
-  services?: (ServiceConfiguration1 & {
+  services?: (ServiceConfiguration & {
     /**
      * a convenient name, unique within the environment.
      */
@@ -261,18 +235,11 @@ export interface EnvironmentDefinition {
   })[];
   [k: string]: unknown | undefined;
 }
-/**
- * A set of service-configurations applied to several services in the same way.
- */
 export interface ServiceConfiguration {
   /**
    * List of environment variables set in the Container/Pod
    */
   environment?: {
-    /**
-     * This interface was referenced by `undefined`'s JSON-Schema definition
-     * via the `patternProperty` "^.*$".
-     */
     [k: string]:
       | {
           /**
@@ -286,23 +253,42 @@ export interface ServiceConfiguration {
         }
       | string
       | number
-      | boolean;
+      | boolean
+      | undefined;
   };
   /**
    * The entrypoint that is used to start the image (Only works with docker-compose and OpenShift
    */
   entrypoint?: string;
   additionalLabels?: {
+    /**
+     * List of labels for deployments
+     */
     deployment?: Labels;
-    service?: Labels1;
+    /**
+     * List of labels for services
+     */
+    service?: Labels;
   };
+  /**
+   * Defines a check, failure of which leads to the restart of the service
+   */
   liveness?: Probe;
+  /**
+   * A startup probe indicates whether the application within a container is started. All other probes are disabled until the startup succeeds
+   */
   startup?: Probe;
+  /**
+   * Defines a check, failure of which leads to the service not receiving any requests
+   */
   readiness?: Probe;
   /**
    * How to roll out changed versions of the service (Recreate or Rolling)
    */
   deploymentStrategy?: {
+    /**
+     * @default "Recreate"
+     */
     type?: 'Rolling' | 'Recreate';
     params?: {
       /**
@@ -350,8 +336,14 @@ export interface ServiceConfiguration {
    * Number of desired instances.
    */
   replicas?: number | string | TemplateParameterReference;
+  /**
+   * Specifies resource usage of a container instance
+   */
   resources?: ResourceSpec;
-  deploymentResources?: ResourceSpec1;
+  /**
+   * Specifies resource usage of a deployment container instance
+   */
+  deploymentResources?: ResourceSpec;
   nodeSelector?: NodeSelector;
   /**
    * Tolerations section for Openshift
@@ -367,6 +359,9 @@ export interface ServiceConfiguration {
   'secret-files'?: SecretFiles;
   volumes?:
     | Volumes
+    /**
+     * For docker-compose targets: Keys in this object are directories on the host (if they contain slashes), or names of global volumes (if there are no slashes)
+     */
     | {
         [k: string]: unknown | undefined;
       };
@@ -394,43 +389,20 @@ export interface ServiceConfiguration {
   revisionHistoryLimit?: number;
   [k: string]: unknown | undefined;
 }
-/**
- * List of labels for deployments
- */
 export interface Labels {
-  /**
-   * This interface was referenced by `Labels`'s JSON-Schema definition
-   * via the `patternProperty` "^.*$".
-   *
-   * This interface was referenced by `Labels1`'s JSON-Schema definition
-   * via the `patternProperty` "^.*$".
-   */
-  [k: string]: string;
+  [k: string]: string | undefined;
 }
-/**
- * List of labels for services
- */
-export interface Labels1 {
-  /**
-   * This interface was referenced by `Labels`'s JSON-Schema definition
-   * via the `patternProperty` "^.*$".
-   *
-   * This interface was referenced by `Labels1`'s JSON-Schema definition
-   * via the `patternProperty` "^.*$".
-   */
-  [k: string]: string;
-}
-/**
- * Specifies resource usage of a container instance
- */
 export interface ResourceSpec {
+  /**
+   * Upper limits of resources available to a container instance
+   */
   limits?: Resources;
-  requests?: Resources1;
+  /**
+   * Amount of resources necessary to run a container instance. Must be less than limits.
+   */
+  requests?: Resources;
   [k: string]: unknown | undefined;
 }
-/**
- * Upper limits of resources available to a container instance
- */
 export interface Resources {
   /**
    * The number of cores, can be specified as integer cores, or in milli-cores (eg: '100m')
@@ -440,28 +412,6 @@ export interface Resources {
    * The amount of main memory in either of M,G (base 10) or Mi, Gi (base 2). (eg: '3Gi')
    */
   memory: TemplateParameterReference;
-  [k: string]: unknown | undefined;
-}
-/**
- * Amount of resources necessary to run a container instance. Must be less than limits.
- */
-export interface Resources1 {
-  /**
-   * The number of cores, can be specified as integer cores, or in milli-cores (eg: '100m')
-   */
-  cpu: TemplateParameterReference;
-  /**
-   * The amount of main memory in either of M,G (base 10) or Mi, Gi (base 2). (eg: '3Gi')
-   */
-  memory: TemplateParameterReference;
-  [k: string]: unknown | undefined;
-}
-/**
- * Specifies resource usage of a deployment container instance
- */
-export interface ResourceSpec1 {
-  limits?: Resources;
-  requests?: Resources1;
   [k: string]: unknown | undefined;
 }
 export interface Toleration {
@@ -509,135 +459,5 @@ export interface TemplateParameter {
   name: string;
   value: string;
   description: string;
-  [k: string]: unknown | undefined;
-}
-export interface ServiceConfiguration1 {
-  /**
-   * List of environment variables set in the Container/Pod
-   */
-  environment?: {
-    /**
-     * This interface was referenced by `undefined`'s JSON-Schema definition
-     * via the `patternProperty` "^.*$".
-     */
-    [k: string]:
-      | {
-          /**
-           * the name of the secret to reference
-           */
-          keyRefName?: string;
-          /**
-           * the (entry) key of the referenced secret
-           */
-          key?: string;
-        }
-      | string
-      | number
-      | boolean;
-  };
-  /**
-   * The entrypoint that is used to start the image (Only works with docker-compose and OpenShift
-   */
-  entrypoint?: string;
-  additionalLabels?: {
-    deployment?: Labels;
-    service?: Labels1;
-  };
-  liveness?: Probe;
-  startup?: Probe;
-  readiness?: Probe;
-  /**
-   * How to roll out changed versions of the service (Recreate or Rolling)
-   */
-  deploymentStrategy?: {
-    type?: 'Rolling' | 'Recreate';
-    params?: {
-      /**
-       * Number of seconds to wait between pod updates
-       */
-      updatePeriodSeconds?: number;
-      /**
-       * Number of seconds to wait between evaluations of the deployment status
-       */
-      intervalSeconds?: number;
-      /**
-       * Time to wait for a successful scale-up before rolling back to the previous deployment
-       */
-      timeoutSeconds?: number | TemplateParameterReference;
-      /**
-       * Maximum temporary excess number of pods above the desired number of replicas
-       */
-      maxSurge?: number | TemplateParameterReference;
-      /**
-       * Maximum temporarily lacking pods compared to the desired number of replicas
-       */
-      maxUnavailable?: number | TemplateParameterReference;
-      [k: string]: unknown | undefined;
-    };
-    [k: string]: unknown | undefined;
-  };
-  /**
-   * true, if this service needs a database schema to persist information.
-   */
-  needsDbSchema?: boolean;
-  /**
-   * Image pull policy for openshift. Default: IfNotPresent
-   */
-  'pull-policy'?: 'IfNotPresent' | 'Always';
-  /**
-   * The service account to use for Openshift.
-   */
-  'service-account'?: string;
-  /**
-   * The name of the service account to use for Openshift.
-   */
-  'service-account-name'?: string;
-  'host-aliases'?: HostAliases;
-  /**
-   * Number of desired instances.
-   */
-  replicas?: number | string | TemplateParameterReference;
-  resources?: ResourceSpec;
-  deploymentResources?: ResourceSpec1;
-  nodeSelector?: NodeSelector;
-  /**
-   * Tolerations section for Openshift
-   */
-  tolerations?: Toleration[];
-  podAntiAffinity?: PodAntiAffinity;
-  'port-override'?: PortOverride;
-  /**
-   * marks this service as 'network load-balanced'. On AWS this is a simple alternative to setting up a router and ingresses, which is the preferred method.
-   */
-  nlb?: boolean;
-  'config-files'?: ConfigFiles;
-  'secret-files'?: SecretFiles;
-  volumes?:
-    | Volumes
-    | {
-        [k: string]: unknown | undefined;
-      };
-  /**
-   * Custom data object which will be passed as is into the render context
-   */
-  customData?: {
-    [k: string]: unknown | undefined;
-  };
-  expose?: Expose;
-  'template-parameters'?: TemplateParameter[];
-  'external-port'?: number;
-  'external-ip'?: string;
-  /**
-   * (K8s/OpenShift only) Indicates whether a service account token should be mounted
-   */
-  disableAutomountServiceAccountToken?: boolean;
-  /**
-   * (K8s/OpenShift only) Indicates whether information about services should be injected into pod's environment variables, matching the syntax of Docker links
-   */
-  disableServiceLinks?: boolean;
-  /**
-   * (K8s/OpenShift only) The number of old ReplicationControllers to retain to allow for rollbacks
-   */
-  revisionHistoryLimit?: number;
   [k: string]: unknown | undefined;
 }

@@ -1,30 +1,52 @@
 /* eslint-disable */
 
-export interface JSONSchemaForWebApplicationManifestFilesWithWebShareTargetAndWebShareTargetLevel2Extensions {
-  share_target?: ShareTarget;
-  [k: string]: unknown | undefined;
-}
 /**
- * Declares the application to be a web share target, and describes how it receives share data.
+ * Describes how the application receives share data.
  */
-export interface ShareTarget {
+export type ShareTarget = (
+  | {
+      enctype?: 'application/x-www-form-urlencoded' | 'APPLICATION/X-WWW-FORM-URLENCODED';
+    }
+  | {
+      enctype: 'multipart/form-data' | 'MULTIPART/FORM-DATA';
+      /**
+       * The HTTP request method for the web share target.
+       */
+      method: 'GET' | 'POST' | 'get' | 'post';
+    }
+) & {
   /**
    * The URL for the web share target.
    */
   action: string;
   /**
    * The HTTP request method for the web share target.
+   *
+   * @default "GET"
    */
   method?: 'GET' | 'POST' | 'get' | 'post';
   /**
    * This member specifies the encoding in the share request.
+   *
+   * @default "application/x-www-form-urlencoded"
    */
   enctype?:
     | 'application/x-www-form-urlencoded'
     | 'multipart/form-data'
     | 'APPLICATION/X-WWW-FORM-URLENCODED'
     | 'MULTIPART/FORM-DATA';
+  /**
+   * Specifies what data gets shared in the request.
+   */
   params: ShareTargetParams;
+  [k: string]: unknown | undefined;
+};
+
+export interface JSONSchemaForWebApplicationManifestFilesWithWebShareTargetAndWebShareTargetLevel2Extensions {
+  /**
+   * Declares the application to be a web share target, and describes how it receives share data.
+   */
+  share_target?: ShareTarget;
   [k: string]: unknown | undefined;
 }
 /**

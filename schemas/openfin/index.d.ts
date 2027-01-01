@@ -86,13 +86,7 @@ export interface JSONSchemaForOpenFinApplicationConfigurationFiles {
     /**
      * Specifies what version of the runtime the app should use. The value can either be a specific version or a release channel (e.g. alpha).
      */
-    version: (
-      | {
-          [k: string]: unknown | undefined;
-        }
-      | ('alpha' | 'beta' | 'canary' | 'stable' | 'staging')
-    ) &
-      string;
+    version: (string & {}) | 'alpha' | 'beta' | 'canary' | 'stable' | 'staging';
   };
   /**
    * Settings for the app's desktop shortcut
@@ -145,23 +139,33 @@ export interface JSONSchemaForOpenFinApplicationConfigurationFiles {
     accelerator?: {
       /**
        * If true, allows the Dev Tools to be opened with the keyboard shortcut: Ctrl+Shift+i.
+       *
+       * @default false
        */
       devtools?: boolean;
       /**
        * If true, allows a window to reload with the keyboard shortcuts: Ctrl+r or F5.
+       *
+       * @default false
        */
       reload?: boolean;
       /**
        * If true, allows a window to reload while ignoring the cache with the keyboard shortcuts: Ctrl+Shift or Shift+F5.
+       *
+       * @default false
        */
       reloadIgnoreCache?: boolean;
       /**
        * If true, enables the Zoom keyboard shortcuts: Ctrl+ (Zoom in), Ctrl- (Zoom out) and Ctrl+0 (Restore to 100%).
+       *
+       * @default false
        */
       zoom?: boolean;
     };
     /**
      * A flag to always position the window at the top of the window stack.
+     *
+     * @default false
      */
     alwaysOnTop?: boolean;
     /**
@@ -170,18 +174,26 @@ export interface JSONSchemaForOpenFinApplicationConfigurationFiles {
     applicationIcon?: string;
     /**
      * A flag to automatically show the Window when it is created.
+     *
+     * @default false
      */
     autoShow?: boolean;
     /**
      * Allow non API created child windows, such as window.open, to authenticate.
+     *
+     * @default true
      */
     childWindowAutoAuth?: boolean;
     /**
      * Clear InterApplication subscriptions of all child windows when main window is reloaded.
+     *
+     * @default true
      */
     clearChildSubscriptionsOnReload?: boolean;
     /**
      * A flag to show the context menu when right-clicking on a window. Gives access to the Developer Console for the Window.
+     *
+     * @default true
      */
     contextMenu?: boolean;
     /**
@@ -199,22 +211,32 @@ export interface JSONSchemaForOpenFinApplicationConfigurationFiles {
     };
     /**
      * Specifies that the window will be positioned in the center of the primary monitor when loaded for the first time on a machine. When the window corresponding to that id is loaded again, the position from before the window was closed is used.
+     *
+     * @default false
      */
     defaultCentered?: boolean;
     /**
      * The default height of the window. Specifies the height of the window when loaded for the first time on a machine. When the window corresponding to that id is loaded again, the height is taken to be the last height of the window before it was closed.
+     *
+     * @default 500
      */
     defaultHeight?: number;
     /**
      * The default left position of the window. Specifies the position of the left of the window when loaded for the first time on a machine. When the window corresponding to that id is loaded again, the value of left is taken to be the last value before the window was closed.
+     *
+     * @default 10
      */
     defaultLeft?: number;
     /**
      * The default top position of the window. Specifies the position of the top of the window when loaded for the first time on a machine. When the window corresponding to that id is loaded again, the value of top is taken to be the last value before the window was closed.
+     *
+     * @default 10
      */
     defaultTop?: number;
     /**
      * The default width of the window. Specifies the width of the window when loaded for the first time on a machine. When the window corresponding to that id is loaded again, the width is taken to be the last width of the window before it was closed.
+     *
+     * @default 800
      */
     defaultWidth?: number;
     /**
@@ -223,6 +245,8 @@ export interface JSONSchemaForOpenFinApplicationConfigurationFiles {
     description?: string;
     /**
      * A flag to show the frame.
+     *
+     * @default true
      */
     frame?: boolean;
     /**
@@ -231,14 +255,20 @@ export interface JSONSchemaForOpenFinApplicationConfigurationFiles {
     icon?: string;
     /**
      * The maximum height of a window. Will default to the OS defined value if set to -1.
+     *
+     * @default -1
      */
     maxHeight?: number;
     /**
      * A flag that lets the window be maximized.
+     *
+     * @default true
      */
     maximizable?: boolean;
     /**
      * The maximum width of a window. Will default to the OS defined value if set to -1.
+     *
+     * @default -1
      */
     maxWidth?: number;
     /**
@@ -255,10 +285,14 @@ export interface JSONSchemaForOpenFinApplicationConfigurationFiles {
     name: string;
     /**
      * A flag to configure the application as a non persistent. Runtime exits if there are no persistent apps running.
+     *
+     * @default false
      */
     nonPersistent?: boolean;
     /**
      * A flag that specifies how transparent the window will be. This value is clamped between 0.0 and 1.0.
+     *
+     * @default 1
      */
     opacity?: number;
     /**
@@ -291,6 +325,8 @@ export interface JSONSchemaForOpenFinApplicationConfigurationFiles {
     }[];
     /**
      * A flag to drop to allow the user to resize the window.
+     *
+     * @default true
      */
     resizable?: boolean;
     /**
@@ -299,23 +335,33 @@ export interface JSONSchemaForOpenFinApplicationConfigurationFiles {
     resizeRegion?: {
       /**
        * Defines a region in pixels of an additional square at the bottom right corner of a frameless window.
+       *
+       * @default 4
        */
       bottomRightCorner?: number;
       /**
        * Defines a region in pixels that will respond to user mouse interaction for resizing a frameless window.
+       *
+       * @default 2
        */
       size?: number;
     };
     /**
      * A flag to cache the location of the window or not.
+     *
+     * @default true
      */
     saveWindowState?: boolean;
     /**
      * A flag to show the Window's icon in the taskbar.
+     *
+     * @default true
      */
     showTaskbarIcon?: boolean;
     /**
      * A string that sets the window to be "minimized", "maximized", or "normal" on creation.
+     *
+     * @default "normal"
      */
     state?: 'maximized' | 'minimized' | 'normal';
     /**
@@ -336,6 +382,8 @@ export interface JSONSchemaForOpenFinApplicationConfigurationFiles {
     uuid: string;
     /**
      * When set to false, the page will render before the "load" event is fired on the window. Caution, when false you will see an initial empty white window.
+     *
+     * @default true
      */
     waitForPageLoad?: boolean;
   };
@@ -353,10 +401,14 @@ export interface JSONSchemaForOpenFinApplicationConfigurationFiles {
     email: string;
     /**
      * To disable the error reporting feature, set this value to false.
+     *
+     * @default true
      */
     enableErrorReporting?: boolean;
     /**
      * When set to true, prompts end users with a dialog when a deployment error occurs from within the RVM and enables them send along log files from their machine. Error reports are delivered to your email address set in supportInformation.
+     *
+     * @default false
      */
     forwardErrorReports?: boolean;
     /**

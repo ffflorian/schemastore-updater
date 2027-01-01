@@ -11,18 +11,6 @@ export type Command = string;
  */
 export type Commands = Command[];
 /**
- * Whether to automatically focus windows underneath the cursor
- */
-export type FocusFollowsCursor = boolean;
-/**
- * Whether to switch back and forth between the previously focused workspace when focusing the current workspace
- */
-export type ToggleWorkspaceOnRefocus = boolean;
-/**
- * Whether to automatically move the cursor on the specified trigger
- */
-export type Enabled = boolean;
-/**
  * Trigger for cursor jump
  */
 export type Trigger = 'monitor_focus' | 'window_focus';
@@ -31,42 +19,26 @@ export type Trigger = 'monitor_focus' | 'window_focus';
  */
 export type HideMethod = 'cloak' | 'hide' | 'place_in_corner';
 /**
- * Affects which windows get shown in the native Windows taskbar. Has no effect if hide_method is 'hide'
- */
-export type ShowAllInTaskbar = boolean;
-/**
- * Whether to scale the gaps with the DPI of the monitor
- */
-export type ScaleWithDpi = boolean;
-/**
- * Gap between adjacent windows
- */
-export type InnerGap = string;
-/**
  * Gap between windows and the screen edge. Can be a single string or an object with per-edge values
  */
 export type OuterGap =
   | string
   | {
-      top?: Top;
-      right?: Right;
-      bottom?: Bottom;
-      left?: Left;
+      top?: string;
+      right?: string;
+      bottom?: string;
+      left?: string;
     };
-export type Top = string;
-export type Right = string;
-export type Bottom = string;
-export type Left = string;
 /**
  * Gap between a single window and the screen edge when it's the only window in the workspace. Same format as outer_gap
  */
 export type SingleWindowOuterGap =
   | string
   | {
-      top?: Top;
-      right?: Right;
-      bottom?: Bottom;
-      left?: Left;
+      top?: string;
+      right?: string;
+      bottom?: string;
+      left?: string;
     };
 export type Color = string;
 export type Style = 'square' | 'rounded' | 'small_rounded';
@@ -75,282 +47,194 @@ export type Opacity = string;
  * New windows are created in this state whenever possible
  */
 export type InitialState = 'tiling' | 'floating';
-/**
- * Whether to center floating windows by default
- */
-export type Centered = boolean;
-/**
- * Whether to show floating windows as always on top
- */
-export type ShownOnTop = boolean;
-/**
- * Maximize the window if possible
- */
-export type Maximized = boolean;
-/**
- * A height of the bar
- * https://github.com/glzr-io/glazewm?tab=readme-ov-file#bar-configuration
- */
-export type Height = string;
-/**
- * A background of the bar
- * https://github.com/glzr-io/glazewm?tab=readme-ov-file#bar-configuration
- */
-export type Background = string;
-/**
- * A foreground of the bar
- * https://github.com/glzr-io/glazewm?tab=readme-ov-file#bar-configuration
- */
-export type Foreground = string;
-/**
- * A font family of the bar
- * https://github.com/glzr-io/glazewm?tab=readme-ov-file#bar-configuration
- */
+export type Length = string;
+export type BackgroundProperty = Color;
+export type ForegroundProperty = Color;
 export type FontFamily = string;
-/**
- * A font size of the bar
- * https://github.com/glzr-io/glazewm?tab=readme-ov-file#bar-configuration
- */
-export type FontSize = string;
-/**
- * A font weight of the bar
- * https://github.com/glzr-io/glazewm?tab=readme-ov-file#bar-configuration
- */
+export type FontSizeProperty = Length;
 export type FontWeight = number;
-/**
- * A border width of the bar
- * https://github.com/glzr-io/glazewm?tab=readme-ov-file#bar-configuration
- */
 export type BorderWidth = string;
+export type BorderColorProperty = Color;
 /**
- * A border color of the bar
- * https://github.com/glzr-io/glazewm?tab=readme-ov-file#bar-configuration
+ * Items: Component settings
+ * https://github.com/glzr-io/glazewm?tab=readme-ov-file#bar-component-configuration
  */
-export type BorderColor = string;
+export type Components = [
+  {
+    type: Type;
+    /**
+     * @default "0 10px 0 0"
+     */
+    margin?: Margin;
+    /**
+     * @default "0"
+     */
+    padding?: ComponentPaddingProperty;
+    /**
+     * @default "1"
+     */
+    opacity?: ComponentOpacityProperty;
+    /**
+     * @default "#101010"
+     */
+    background?: ComponentBackgroundProperty;
+    /**
+     * @default "white"
+     */
+    foreground?: ComponentForegroundProperty;
+    /**
+     * @default "Segoe UI"
+     */
+    font_family?: ComponentFontFamilyProperty;
+    /**
+     * @default "13px"
+     */
+    font_size?: ComponentFontSizeProperty;
+    /**
+     * @default 400
+     */
+    font_weight?: ComponentFontWeightProperty;
+    /**
+     * @default "0"
+     */
+    border_width?: ComponentBorderWidthProperty;
+    /**
+     * @default "blue"
+     */
+    border_color?: ComponentBorderColorProperty;
+    [k: string]: unknown | undefined;
+  },
+  ...{
+    type: Type;
+    /**
+     * @default "0 10px 0 0"
+     */
+    margin?: Margin;
+    /**
+     * @default "0"
+     */
+    padding?: ComponentPaddingProperty;
+    /**
+     * @default "1"
+     */
+    opacity?: ComponentOpacityProperty;
+    /**
+     * @default "#101010"
+     */
+    background?: ComponentBackgroundProperty;
+    /**
+     * @default "white"
+     */
+    foreground?: ComponentForegroundProperty;
+    /**
+     * @default "Segoe UI"
+     */
+    font_family?: ComponentFontFamilyProperty;
+    /**
+     * @default "13px"
+     */
+    font_size?: ComponentFontSizeProperty;
+    /**
+     * @default 400
+     */
+    font_weight?: ComponentFontWeightProperty;
+    /**
+     * @default "0"
+     */
+    border_width?: ComponentBorderWidthProperty;
+    /**
+     * @default "blue"
+     */
+    border_color?: ComponentBorderColorProperty;
+    [k: string]: unknown | undefined;
+  }[]
+];
 /**
- * A padding of the bar
- * https://github.com/glzr-io/glazewm?tab=readme-ov-file#bar-configuration
+ * A type of the component
+ * https://github.com/glzr-io/glazewm?tab=readme-ov-file#bar-component-configuration
  */
+export type Type = string;
+/**
+ * A margin of the component
+ * https://github.com/glzr-io/glazewm?tab=readme-ov-file#bar-component-configuration
+ */
+export type Margin = string;
+/**
+ * A padding of the component
+ * https://github.com/glzr-io/glazewm?tab=readme-ov-file#bar-component-configuration
+ */
+export type ComponentPaddingProperty = Padding;
 export type Padding = string;
 /**
- * A horizontal offset of the bar
- * https://github.com/glzr-io/glazewm?tab=readme-ov-file#bar-configuration
+ * An opacity of the component
+ * https://github.com/glzr-io/glazewm?tab=readme-ov-file#bar-component-configuration
  */
-export type OffsetX = number;
+export type ComponentOpacityProperty = Opacity;
 /**
- * A vertical offset of the bar
- * https://github.com/glzr-io/glazewm?tab=readme-ov-file#bar-configuration
+ * A background of the component
+ * https://github.com/glzr-io/glazewm?tab=readme-ov-file#bar-component-configuration
  */
-export type OffsetY = number;
+export type ComponentBackgroundProperty = BackgroundProperty;
 /**
- * A border radius of the bar
- * https://github.com/glzr-io/glazewm?tab=readme-ov-file#bar-configuration
+ * A foreground of the component
+ * https://github.com/glzr-io/glazewm?tab=readme-ov-file#bar-component-configuration
  */
-export type BorderRadius = number;
+export type ComponentForegroundProperty = ForegroundProperty;
 /**
- * Left component settings
- * https://github.com/glzr-io/glazewm?tab=readme-ov-file#bar-configuration
- *
- * @minItems 1
+ * A font family of the component
+ * https://github.com/glzr-io/glazewm?tab=readme-ov-file#bar-component-configuration
  */
-export type ComponentsLeft = [
-  {
-    [k: string]: unknown | undefined;
-  } & {
-    [k: string]: unknown | undefined;
-  } & {
-    [k: string]: unknown | undefined;
-  } & {
-    [k: string]: unknown | undefined;
-  } & {
-    [k: string]: unknown | undefined;
-  } & {
-    [k: string]: unknown | undefined;
-  } & {
-    [k: string]: unknown | undefined;
-  } & {
-    [k: string]: unknown | undefined;
-  } & {
-    [k: string]: unknown | undefined;
-  } & {
-    [k: string]: unknown | undefined;
-  } & {
-    [k: string]: unknown | undefined;
-  },
-  ...({
-    [k: string]: unknown | undefined;
-  } & {
-    [k: string]: unknown | undefined;
-  } & {
-    [k: string]: unknown | undefined;
-  } & {
-    [k: string]: unknown | undefined;
-  } & {
-    [k: string]: unknown | undefined;
-  } & {
-    [k: string]: unknown | undefined;
-  } & {
-    [k: string]: unknown | undefined;
-  } & {
-    [k: string]: unknown | undefined;
-  } & {
-    [k: string]: unknown | undefined;
-  } & {
-    [k: string]: unknown | undefined;
-  } & {
-    [k: string]: unknown | undefined;
-  })[]
-];
+export type ComponentFontFamilyProperty = FontFamily;
 /**
- * Center component settings
- * https://github.com/glzr-io/glazewm?tab=readme-ov-file#bar-configuration
- *
- * @minItems 1
+ * A font size of the component
+ * https://github.com/glzr-io/glazewm?tab=readme-ov-file#bar-component-configuration
  */
-export type ComponentsCenter = [
-  {
-    [k: string]: unknown | undefined;
-  } & {
-    [k: string]: unknown | undefined;
-  } & {
-    [k: string]: unknown | undefined;
-  } & {
-    [k: string]: unknown | undefined;
-  } & {
-    [k: string]: unknown | undefined;
-  } & {
-    [k: string]: unknown | undefined;
-  } & {
-    [k: string]: unknown | undefined;
-  } & {
-    [k: string]: unknown | undefined;
-  } & {
-    [k: string]: unknown | undefined;
-  } & {
-    [k: string]: unknown | undefined;
-  } & {
-    [k: string]: unknown | undefined;
-  },
-  ...({
-    [k: string]: unknown | undefined;
-  } & {
-    [k: string]: unknown | undefined;
-  } & {
-    [k: string]: unknown | undefined;
-  } & {
-    [k: string]: unknown | undefined;
-  } & {
-    [k: string]: unknown | undefined;
-  } & {
-    [k: string]: unknown | undefined;
-  } & {
-    [k: string]: unknown | undefined;
-  } & {
-    [k: string]: unknown | undefined;
-  } & {
-    [k: string]: unknown | undefined;
-  } & {
-    [k: string]: unknown | undefined;
-  } & {
-    [k: string]: unknown | undefined;
-  })[]
-];
+export type ComponentFontSizeProperty = FontSizeProperty;
 /**
- * Right component settings
- * https://github.com/glzr-io/glazewm?tab=readme-ov-file#bar-configuration
- *
- * @minItems 1
+ * A font weight of the component
+ * https://github.com/glzr-io/glazewm?tab=readme-ov-file#bar-component-configuration
  */
-export type ComponentsRight = [
-  {
-    [k: string]: unknown | undefined;
-  } & {
-    [k: string]: unknown | undefined;
-  } & {
-    [k: string]: unknown | undefined;
-  } & {
-    [k: string]: unknown | undefined;
-  } & {
-    [k: string]: unknown | undefined;
-  } & {
-    [k: string]: unknown | undefined;
-  } & {
-    [k: string]: unknown | undefined;
-  } & {
-    [k: string]: unknown | undefined;
-  } & {
-    [k: string]: unknown | undefined;
-  } & {
-    [k: string]: unknown | undefined;
-  } & {
-    [k: string]: unknown | undefined;
-  },
-  ...({
-    [k: string]: unknown | undefined;
-  } & {
-    [k: string]: unknown | undefined;
-  } & {
-    [k: string]: unknown | undefined;
-  } & {
-    [k: string]: unknown | undefined;
-  } & {
-    [k: string]: unknown | undefined;
-  } & {
-    [k: string]: unknown | undefined;
-  } & {
-    [k: string]: unknown | undefined;
-  } & {
-    [k: string]: unknown | undefined;
-  } & {
-    [k: string]: unknown | undefined;
-  } & {
-    [k: string]: unknown | undefined;
-  } & {
-    [k: string]: unknown | undefined;
-  })[]
-];
+export type ComponentFontWeightProperty = FontWeight;
 /**
- * The name of the workspace
+ * A border width of the component
+ * https://github.com/glzr-io/glazewm?tab=readme-ov-file#bar-component-configuration
  */
-export type Name = string;
+export type ComponentBorderWidthProperty = BorderWidth;
 /**
- * Whether to keep the workspace alive when it has no windows
+ * A border color of the component
+ * https://github.com/glzr-io/glazewm?tab=readme-ov-file#bar-component-configuration
  */
-export type KeepAlive = boolean;
-/**
- * Optional display name for the workspace, used in 3rd-party apps like Zebar
- */
-export type DisplayName = string;
-/**
- * Bind the workspace to a specific monitor index
- */
-export type BindToMonitor = number;
+export type ComponentBorderColorProperty = BorderColorProperty;
 /**
  * Workspace settings
  * https://github.com/glzr-io/glazewm?tab=readme-ov-file#workspaces
  */
 export type Workspaces = {
-  name: Name;
-  keep_alive?: KeepAlive;
-  display_name?: DisplayName;
-  bind_to_monitor?: BindToMonitor;
+  /**
+   * The name of the workspace
+   */
+  name: string;
+  /**
+   * Whether to keep the workspace alive when it has no windows
+   */
+  keep_alive?: boolean;
+  /**
+   * Optional display name for the workspace, used in 3rd-party apps like Zebar
+   */
+  display_name?: string;
+  /**
+   * Bind the workspace to a specific monitor index
+   */
+  bind_to_monitor?: number;
 }[];
 /**
  * Match criteria for this window rule. All criteria within a match item are ANDed together. Multiple match items are ORed together
- *
- * @minItems 1
  */
 export type Match = [MatchCriterion, ...MatchCriterion[]];
 /**
  * Window events that trigger this rule. Defaults to [Manage, TitleChange]
- *
- * @minItems 1
  */
 export type On = ['focus' | 'manage' | 'title_change', ...('focus' | 'manage' | 'title_change')[]];
-/**
- * Whether to only run this rule once per window
- */
-export type RunOnce = boolean;
 /**
  * Window rule settings
  * https://github.com/glzr-io/glazewm?tab=readme-ov-file#window-rules
@@ -359,19 +243,17 @@ export type WindowRules = {
   commands: Commands;
   match: Match;
   on?: On;
-  run_once?: RunOnce;
+  /**
+   * Whether to only run this rule once per window
+   *
+   * @default false
+   */
+  run_once?: boolean;
 }[];
-/**
- * Keybindings for this binding mode
- *
- * @minItems 1
- */
 export type Keybindings = [Keybinding, ...Keybinding[]];
 /**
  * Keybindings
  * https://github.com/glzr-io/glazewm?tab=readme-ov-file#keybindings
- *
- * @minItems 1
  */
 export type Bindings = [Binding, ...Binding[]];
 /**
@@ -384,12 +266,21 @@ export type Binding = string;
  * https://github.com/glzr-io/glazewm?tab=readme-ov-file#binding-modes
  */
 export type BindingModes = {
-  name: Name;
-  display_name?: DisplayName;
+  /**
+   * The name of the binding mode
+   */
+  name: string;
+  /**
+   * Optional display name for the binding mode
+   */
+  display_name?: string;
+  /**
+   * Keybindings for this binding mode
+   */
   keybindings: Keybindings;
 }[];
 
-export interface HttpsJsonSchemastoreOrgGlazewmJson {
+export interface Glazewm {
   general?: General;
   gaps?: Gaps;
   window_effects?: WindowEffects;
@@ -398,6 +289,10 @@ export interface HttpsJsonSchemastoreOrgGlazewmJson {
   workspaces?: Workspaces;
   window_rules?: WindowRules;
   binding_modes?: BindingModes;
+  /**
+   * Global keybinding settings
+   * https://github.com/glzr-io/glazewm?tab=readme-ov-file#keybindings
+   */
   keybindings?: Keybindings;
   [k: string]: unknown | undefined;
 }
@@ -406,20 +301,55 @@ export interface HttpsJsonSchemastoreOrgGlazewmJson {
  * https://github.com/glzr-io/glazewm?tab=readme-ov-file#general-configuration
  */
 export interface General {
+  /**
+   * Commands to run when the WM has started
+   */
   startup_commands?: Commands;
+  /**
+   * Commands to run just before the WM is shutdown
+   */
   shutdown_commands?: Commands;
+  /**
+   * Commands to run after the WM config is reloaded
+   */
   config_reload_commands?: Commands;
-  focus_follows_cursor?: FocusFollowsCursor;
-  toggle_workspace_on_refocus?: ToggleWorkspaceOnRefocus;
+  /**
+   * Whether to automatically focus windows underneath the cursor
+   *
+   * @default false
+   */
+  focus_follows_cursor?: boolean;
+  /**
+   * Whether to switch back and forth between the previously focused workspace when focusing the current workspace
+   *
+   * @default false
+   */
+  toggle_workspace_on_refocus?: boolean;
   cursor_jump?: CursorJump;
+  /**
+   * @default "cloak"
+   */
   hide_method?: HideMethod;
-  show_all_in_taskbar?: ShowAllInTaskbar;
+  /**
+   * Affects which windows get shown in the native Windows taskbar. Has no effect if hide_method is 'hide'
+   *
+   * @default false
+   */
+  show_all_in_taskbar?: boolean;
 }
 /**
  * Cursor jump settings
  */
 export interface CursorJump {
-  enabled?: Enabled;
+  /**
+   * Whether to automatically move the cursor on the specified trigger
+   *
+   * @default true
+   */
+  enabled?: boolean;
+  /**
+   * @default "monitor_focus"
+   */
   trigger?: Trigger;
 }
 /**
@@ -427,8 +357,18 @@ export interface CursorJump {
  * https://github.com/glzr-io/glazewm?tab=readme-ov-file#gaps
  */
 export interface Gaps {
-  scale_with_dpi?: ScaleWithDpi;
-  inner_gap?: InnerGap;
+  /**
+   * Whether to scale the gaps with the DPI of the monitor
+   *
+   * @default true
+   */
+  scale_with_dpi?: boolean;
+  /**
+   * Gap between adjacent windows
+   *
+   * @default "20px"
+   */
+  inner_gap?: string;
   outer_gap?: OuterGap;
   single_window_outer_gap?: SingleWindowOuterGap;
 }
@@ -444,79 +384,76 @@ export interface WindowEffects {
  * Visual effects to apply to the focused window
  */
 export interface FocusedWindow {
+  /**
+   * Highlight the window with a colored border. Exclusive to Windows 11 due to API limitations
+   */
   border?: Border;
   hide_title_bar?: HideTitleBar;
+  /**
+   * Change the corner style of the window's frame. Exclusive to Windows 11 due to API limitations
+   */
   corner_style?: CornerStyle;
   transparency?: Transparency;
 }
-/**
- * Highlight the window with a colored border. Exclusive to Windows 11 due to API limitations
- */
 export interface Border {
-  enabled?: Enabled;
+  /**
+   * @default true
+   */
+  enabled?: boolean;
   color?: Color;
 }
 /**
  * Remove the title bar from the window's frame
  */
 export interface HideTitleBar {
-  enabled?: Enabled;
+  /**
+   * @default false
+   */
+  enabled?: boolean;
 }
-/**
- * Change the corner style of the window's frame. Exclusive to Windows 11 due to API limitations
- */
 export interface CornerStyle {
-  enabled?: Enabled;
+  /**
+   * @default false
+   */
+  enabled?: boolean;
+  /**
+   * @default "square"
+   */
   style?: Style;
 }
 /**
  * Change the transparency of the window
  */
 export interface Transparency {
-  enabled?: Enabled;
+  /**
+   * @default false
+   */
+  enabled?: boolean;
   opacity?: Opacity;
 }
 /**
  * Visual effects to apply to non-focused windows
  */
 export interface OtherWindows {
-  border?: Border1;
-  hide_title_bar?: HideTitleBar1;
-  corner_style?: CornerStyle1;
-  transparency?: Transparency1;
-}
-/**
- * Highlight the window with a colored border
- */
-export interface Border1 {
-  enabled?: Enabled;
-  color?: Color;
-}
-/**
- * Remove the title bar from the window's frame
- */
-export interface HideTitleBar1 {
-  enabled?: Enabled;
-}
-/**
- * Change the corner style of the window's frame
- */
-export interface CornerStyle1 {
-  enabled?: Enabled;
-  style?: Style;
-}
-/**
- * Change the transparency of the window
- */
-export interface Transparency1 {
-  enabled?: Enabled;
-  opacity?: Opacity;
+  /**
+   * Highlight the window with a colored border
+   */
+  border?: Border;
+  hide_title_bar?: HideTitleBar;
+  /**
+   * Change the corner style of the window's frame
+   */
+  corner_style?: CornerStyle;
+  transparency?: Transparency;
 }
 /**
  * Window behavior settings
  * https://github.com/glzr-io/glazewm?tab=readme-ov-file#window-behavior
  */
 export interface WindowBehavior {
+  /**
+   * @default "tiling"
+   */
   initial_state?: InitialState;
   state_defaults?: StateDefaults;
 }
@@ -531,37 +468,147 @@ export interface StateDefaults {
  * Default options for floating windows
  */
 export interface Floating {
-  centered?: Centered;
-  shown_on_top?: ShownOnTop;
+  /**
+   * Whether to center floating windows by default
+   *
+   * @default true
+   */
+  centered?: boolean;
+  /**
+   * Whether to show floating windows as always on top
+   *
+   * @default false
+   */
+  shown_on_top?: boolean;
 }
 /**
  * Default options for fullscreen windows
  */
 export interface Fullscreen {
-  maximized?: Maximized;
-  shown_on_top?: ShownOnTop;
+  /**
+   * Maximize the window if possible
+   *
+   * @default false
+   */
+  maximized?: boolean;
+  /**
+   * Whether to show fullscreen windows as always on top
+   *
+   * @default false
+   */
+  shown_on_top?: boolean;
 }
 /**
  * Bar settings
  * https://github.com/glzr-io/glazewm?tab=readme-ov-file#bar-configuration
  */
 export interface Bar {
-  height?: Height;
+  /**
+   * A height of the bar
+   * https://github.com/glzr-io/glazewm?tab=readme-ov-file#bar-configuration
+   *
+   * @default "40px"
+   */
+  height?: Length;
+  /**
+   * An opacity of the bar
+   * https://github.com/glzr-io/glazewm?tab=readme-ov-file#bar-configuration
+   *
+   * @default "1"
+   */
   opacity?: Opacity;
-  background?: Background;
-  foreground?: Foreground;
+  /**
+   * A background of the bar
+   * https://github.com/glzr-io/glazewm?tab=readme-ov-file#bar-configuration
+   *
+   * @default "#101010"
+   */
+  background?: BackgroundProperty;
+  /**
+   * A foreground of the bar
+   * https://github.com/glzr-io/glazewm?tab=readme-ov-file#bar-configuration
+   *
+   * @default "white"
+   */
+  foreground?: ForegroundProperty;
+  /**
+   * A font family of the bar
+   * https://github.com/glzr-io/glazewm?tab=readme-ov-file#bar-configuration
+   *
+   * @default "Segoe UI"
+   */
   font_family?: FontFamily;
-  font_size?: FontSize;
+  /**
+   * A font size of the bar
+   * https://github.com/glzr-io/glazewm?tab=readme-ov-file#bar-configuration
+   *
+   * @default "13px"
+   */
+  font_size?: FontSizeProperty;
+  /**
+   * A font weight of the bar
+   * https://github.com/glzr-io/glazewm?tab=readme-ov-file#bar-configuration
+   *
+   * @default 400
+   */
   font_weight?: FontWeight;
+  /**
+   * A border width of the bar
+   * https://github.com/glzr-io/glazewm?tab=readme-ov-file#bar-configuration
+   *
+   * @default "0"
+   */
   border_width?: BorderWidth;
-  border_color?: BorderColor;
-  padding?: Padding;
-  offset_x?: OffsetX;
-  offset_y?: OffsetY;
-  border_radius?: BorderRadius;
-  components_left?: ComponentsLeft;
-  components_center?: ComponentsCenter;
-  components_right?: ComponentsRight;
+  /**
+   * A border color of the bar
+   * https://github.com/glzr-io/glazewm?tab=readme-ov-file#bar-configuration
+   *
+   * @default "blue"
+   */
+  border_color?: BorderColorProperty;
+  /**
+   * A padding of the bar
+   * https://github.com/glzr-io/glazewm?tab=readme-ov-file#bar-configuration
+   *
+   * @default "4px 6px 4px 6px"
+   */
+  padding?: string;
+  /**
+   * A horizontal offset of the bar
+   * https://github.com/glzr-io/glazewm?tab=readme-ov-file#bar-configuration
+   *
+   * @default 0
+   */
+  offset_x?: number;
+  /**
+   * A vertical offset of the bar
+   * https://github.com/glzr-io/glazewm?tab=readme-ov-file#bar-configuration
+   *
+   * @default 0
+   */
+  offset_y?: number;
+  /**
+   * A border radius of the bar
+   * https://github.com/glzr-io/glazewm?tab=readme-ov-file#bar-configuration
+   *
+   * @default 0
+   */
+  border_radius?: number;
+  /**
+   * Left component settings
+   * https://github.com/glzr-io/glazewm?tab=readme-ov-file#bar-configuration
+   */
+  components_left?: Components;
+  /**
+   * Center component settings
+   * https://github.com/glzr-io/glazewm?tab=readme-ov-file#bar-configuration
+   */
+  components_center?: Components;
+  /**
+   * Right component settings
+   * https://github.com/glzr-io/glazewm?tab=readme-ov-file#bar-configuration
+   */
+  components_right?: Components;
 }
 /**
  * A match criterion for window rules

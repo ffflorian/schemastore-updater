@@ -27,11 +27,15 @@ export interface TheConfigurationForAllTheModules {
    * This interface was referenced by `TheConfigurationForAllTheModules`'s JSON-Schema definition
    * via the `patternProperty` "^[a-zA-Z0-9_-]+$".
    */
-  [k: string]: {
-    'properties.desired': {
-      [k: string]: unknown | undefined;
-    };
-  };
+  [k: string]:
+    | {
+        'properties.desired': {
+          [k: string]: unknown | undefined;
+        };
+      }
+    | ConfigurationForTheEdgeAgentModule
+    | ConfigurationForTheEdgeHubModule
+    | undefined;
 }
 export interface ConfigurationForTheEdgeAgentModule {
   'properties.desired': {
@@ -43,14 +47,16 @@ export interface ConfigurationForTheEdgeAgentModule {
         loggingOptions?: string;
         registryCredentials?: {
           /**
-           * This interface was referenced by `undefined`'s JSON-Schema definition
+           * This interface was referenced by `ConfigurationForTheEdgeAgentModule`'s JSON-Schema definition
            * via the `patternProperty` "^[^.# ]+$".
            */
-          [k: string]: {
-            username: string;
-            password: string;
-            address: string;
-          };
+          [k: string]:
+            | {
+                username: string;
+                password: string;
+                address: string;
+              }
+            | undefined;
         };
       };
     };
@@ -65,34 +71,38 @@ export interface ConfigurationForTheEdgeAgentModule {
     };
     modules: {
       /**
-       * This interface was referenced by `undefined`'s JSON-Schema definition
+       * This interface was referenced by `ConfigurationForTheEdgeAgentModule`'s JSON-Schema definition
        * via the `patternProperty` "^[a-zA-Z0-9_-]+$".
        */
-      [k: string]: {
-        version?: string;
-        type: ModuleType;
-        status: Status;
-        restartPolicy: RestartPolicy;
-        env?: Env;
-        settings: ModuleSettings;
-        imagePullPolicy?: ImagePullPolicy;
-        startupOrder?: StartupOrder;
-      };
+      [k: string]:
+        | {
+            version?: string;
+            type: ModuleType;
+            status: Status;
+            restartPolicy: RestartPolicy;
+            env?: Env;
+            settings: ModuleSettings;
+            imagePullPolicy?: ImagePullPolicy;
+            startupOrder?: StartupOrder;
+          }
+        | undefined;
     };
   };
 }
 export interface ModuleSettings {
   image: string;
-  [k: string]: CreateOptions;
+  [k: `createoptions${string}` | `createOptions${string}`]: CreateOptions | undefined;
 }
 export interface Env {
   /**
    * This interface was referenced by `Env`'s JSON-Schema definition
    * via the `patternProperty` "^[^\+#$\s\.]+$".
    */
-  [k: string]: {
-    value: number | string | boolean;
-  };
+  [k: string]:
+    | {
+        value: number | string | boolean;
+      }
+    | undefined;
 }
 export interface TheEdgehubSchema {
   type: ModuleType;
@@ -108,7 +118,7 @@ export interface ConfigurationForTheEdgeHubModule {
     schemaVersion: string;
     routes: {
       /**
-       * This interface was referenced by `undefined`'s JSON-Schema definition
+       * This interface was referenced by `ConfigurationForTheEdgeHubModule`'s JSON-Schema definition
        * via the `patternProperty` "^[^\.\$# ]+$".
        */
       [k: string]:
@@ -117,7 +127,8 @@ export interface ConfigurationForTheEdgeHubModule {
             priority?: number;
             timeToLiveSecs?: number;
           }
-        | string;
+        | string
+        | undefined;
     };
     storeAndForwardConfiguration?: {
       timeToLiveSecs: number;

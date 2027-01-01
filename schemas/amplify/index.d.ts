@@ -53,13 +53,22 @@ export interface Backend {
  * Build phases with preBuild, build, and postBuild steps
  */
 export interface BuildPhases {
+  /**
+   * Commands to run before the build
+   */
   preBuild?: Phase;
-  build?: Phase1;
-  postBuild?: Phase2;
+  /**
+   * Build commands
+   */
+  build?: Phase;
+  /**
+   * Commands to run after the build
+   */
+  postBuild?: Phase;
   [k: string]: unknown | undefined;
 }
 /**
- * Commands to run before the build
+ * A build phase containing commands to execute
  */
 export interface Phase {
   /**
@@ -70,39 +79,7 @@ export interface Phase {
    * Runtime versions to use (e.g., nodejs: 18)
    */
   'runtime-versions'?: {
-    [k: string]: (string | number) | undefined;
-  };
-  [k: string]: unknown | undefined;
-}
-/**
- * Build commands
- */
-export interface Phase1 {
-  /**
-   * Shell commands to execute in this phase
-   */
-  commands?: string[];
-  /**
-   * Runtime versions to use (e.g., nodejs: 18)
-   */
-  'runtime-versions'?: {
-    [k: string]: (string | number) | undefined;
-  };
-  [k: string]: unknown | undefined;
-}
-/**
- * Commands to run after the build
- */
-export interface Phase2 {
-  /**
-   * Shell commands to execute in this phase
-   */
-  commands?: string[];
-  /**
-   * Runtime versions to use (e.g., nodejs: 18)
-   */
-  'runtime-versions'?: {
-    [k: string]: (string | number) | undefined;
+    [k: string]: string | number | undefined;
   };
   [k: string]: unknown | undefined;
 }
@@ -163,57 +140,18 @@ export interface Test {
  * Test phases with preTest, test, and postTest steps
  */
 export interface TestPhases {
-  preTest?: Phase3;
-  test?: Phase4;
-  postTest?: Phase5;
-  [k: string]: unknown | undefined;
-}
-/**
- * Commands to run before tests
- */
-export interface Phase3 {
   /**
-   * Shell commands to execute in this phase
+   * Commands to run before tests
    */
-  commands?: string[];
+  preTest?: Phase;
   /**
-   * Runtime versions to use (e.g., nodejs: 18)
+   * Test commands
    */
-  'runtime-versions'?: {
-    [k: string]: (string | number) | undefined;
-  };
-  [k: string]: unknown | undefined;
-}
-/**
- * Test commands
- */
-export interface Phase4 {
+  test?: Phase;
   /**
-   * Shell commands to execute in this phase
+   * Commands to run after tests
    */
-  commands?: string[];
-  /**
-   * Runtime versions to use (e.g., nodejs: 18)
-   */
-  'runtime-versions'?: {
-    [k: string]: (string | number) | undefined;
-  };
-  [k: string]: unknown | undefined;
-}
-/**
- * Commands to run after tests
- */
-export interface Phase5 {
-  /**
-   * Shell commands to execute in this phase
-   */
-  commands?: string[];
-  /**
-   * Runtime versions to use (e.g., nodejs: 18)
-   */
-  'runtime-versions'?: {
-    [k: string]: (string | number) | undefined;
-  };
+  postTest?: Phase;
   [k: string]: unknown | undefined;
 }
 /**

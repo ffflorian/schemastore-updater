@@ -1,35 +1,6 @@
 /* eslint-disable */
 
 /**
- * A list of additional Minecraft versions to accept when installing or updating mods.
- */
-export type AcceptableGameVersions = string[];
-/**
- * The folder in which new metadata files will be added, defaulting to a folder based on the category (mods, resourcepacks, etc; if the category is unknown the current directory is used).
- */
-export type MetaFolder = string;
-/**
- * DEPRECATED. `mods-folder` is now deprecated; aliased to `meta-folder`.
- */
-export type ModsFolder = string;
-/**
- * The base folder from which meta-folder will be resolved, defaulting to the current directory (so you can put all mods/etc in a subfolder while still using the default behaviour).
- */
-export type MetaFolderBase = string;
-/**
- * If this is set to true, packwiz will not generate hashes of local files, to prevent merge conflicts and inconsistent hashes when using git/etc. `packwiz refresh --build` can be used in this mode to generate internal hashes for distributing the pack with packwiz-installer.
- */
-export type NoInternalHashes = boolean;
-/**
- * The folder in which datapacks are to be added; specific to the datapack loader mod you use, and must be set to add datapacks (that are not bundled as mods).
- */
-export type DatapackFolder = string;
-/**
- * UNDOCUMENTED. Used for export manifest.
- */
-export type CurseForgeProjectID = number;
-
-/**
  * The main modpack file for a packwiz modpack.
  */
 export interface PackTomlPackwiz {
@@ -108,12 +79,32 @@ export interface VersionsObject {
  * Additional options can be configured in the `[options]` section of `pack.toml`.
  */
 export interface AdditionalOptions {
-  'acceptable-game-versions'?: AcceptableGameVersions;
-  'meta-folder'?: MetaFolder;
-  'mods-folder'?: ModsFolder;
-  'meta-folder-base'?: MetaFolderBase;
-  'no-internal-hashes'?: NoInternalHashes;
-  'datapack-folder'?: DatapackFolder;
+  /**
+   * A list of additional Minecraft versions to accept when installing or updating mods.
+   */
+  'acceptable-game-versions'?: string[];
+  /**
+   * The folder in which new metadata files will be added, defaulting to a folder based on the category (mods, resourcepacks, etc; if the category is unknown the current directory is used).
+   */
+  'meta-folder'?: string;
+  /**
+   * DEPRECATED. `mods-folder` is now deprecated; aliased to `meta-folder`.
+   */
+  'mods-folder'?: string;
+  /**
+   * The base folder from which meta-folder will be resolved, defaulting to the current directory (so you can put all mods/etc in a subfolder while still using the default behaviour).
+   */
+  'meta-folder-base'?: string;
+  /**
+   * If this is set to true, packwiz will not generate hashes of local files, to prevent merge conflicts and inconsistent hashes when using git/etc. `packwiz refresh --build` can be used in this mode to generate internal hashes for distributing the pack with packwiz-installer.
+   *
+   * @default false
+   */
+  'no-internal-hashes'?: boolean;
+  /**
+   * The folder in which datapacks are to be added; specific to the datapack loader mod you use, and must be set to add datapacks (that are not bundled as mods).
+   */
+  'datapack-folder'?: string;
 }
 /**
  * UNDOCUMENTED. Options used for modpack exports. Currently only used for CurseForge.
@@ -125,5 +116,10 @@ export interface ExportOptions {
  * UNDOCUMENTED. Options used for CurseForge exports.
  */
 export interface CurseForgeExportOptions {
-  'project-id'?: CurseForgeProjectID;
+  /**
+   * CurseForge Project ID
+   *
+   * UNDOCUMENTED. Used for export manifest.
+   */
+  'project-id'?: number;
 }

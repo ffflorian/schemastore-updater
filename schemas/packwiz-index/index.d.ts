@@ -10,6 +10,8 @@ export interface IndexTomlPackwiz {
   'hash-format': 'sha256' | 'sha512' | 'sha1' | 'md5' | 'murmur2';
   /**
    * The files listed in this index. If it is not defined, defaults to an empty list.
+   *
+   * @default []
    */
   files?: FileObject[];
 }

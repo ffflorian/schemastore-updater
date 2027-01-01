@@ -1,107 +1,121 @@
 /* eslint-disable */
 
 /**
- * The schema version of this config file
- */
-export type Version = string;
-/**
- * A list of paths or files which Sourcery will ignore.
- */
-export type Ignore = string[];
-export type Enable = string[];
-/**
- * A list of rule IDs Sourcery will never suggest.
- */
-export type Disable = string[];
-/**
  * An enumeration.
  */
 export type RuleType = 'refactoring' | 'suggestion' | 'comment' | 'hover';
 /**
  * A string specifying the lowest Python version your project supports. Sourcery will not suggest refactorings requiring a higher Python version.
  */
-export type PythonVersion = string | PythonVersion1;
-export type Major = number;
-export type Minor = number;
-export type Id = string;
-export type Description = string;
-export type Pattern = string;
+export type RuleSettingsConfigPythonVersion = string | PythonVersion;
 /**
  * An enumeration.
  */
 export type RuleLanguage = 'python' | 'java' | 'javascript' | 'typescript';
-export type Replacement = string;
-export type Condition = string;
-export type Explanation = string;
-export type Include = string[];
-export type Exclude = string[];
-export type Match = string;
-export type Expect = string;
-export type NoMatch = string;
-export type Tests = (MatchRuleTestConfig | NoMatchRuleTestConfig)[];
-export type Tags = string[];
+export type Tests = (
+  | (MatchRuleTestConfig & {
+      'no-match'?: never;
+    })
+  | (NoMatchRuleTestConfig & {
+      expect?: never;
+      match?: never;
+    })
+)[];
 /**
  * A list of custom rules Sourcery will include in its analysis.
  */
 export type Rules = RuleConfig[];
-export type QualityThreshold = number;
-export type Labels = string[];
-export type IgnoreLabels = string[];
-export type RequestReview = string | RequestReview1;
-export type Origin = string;
-export type Forked = string;
-export type SourceryBranch = string;
-export type MinLines = number;
-export type MinDuplicates = number;
-export type IdenticalClonesOnly = boolean;
-export type Url = string;
-export type SslCertsFile = string;
-export type NoSslVerify = boolean;
+export type GitHubConfigRequestReview = string | RequestReview;
 
 export interface SourceryYAMLSchema {
-  version?: Version;
-  ignore?: Ignore;
-  rule_settings?: RuleSettings;
+  /**
+   * The schema version of this config file
+   *
+   * @default "1"
+   */
+  version?: string;
+  /**
+   * A list of paths or files which Sourcery will ignore.
+   *
+   * @default []
+   */
+  ignore?: string[];
+  rule_settings?: RuleSettingsConfig;
+  /**
+   * @default []
+   */
   rules?: Rules;
+  /**
+   * @default {}
+   */
   rule_tags?: RuleTags;
-  metrics?: Metrics;
-  github?: Github;
-  clone_detection?: CloneDetection;
-  proxy?: Proxy;
+  /**
+   * @default {"quality_threshold":25}
+   */
+  metrics?: MetricsConfig;
+  github?: GitHubConfig;
+  /**
+   * @default {"min_lines":3,"min_duplicates":2,"identical_clones_only":false}
+   */
+  clone_detection?: CloneDetectionConfig;
+  /**
+   * @default {"url":null,"ssl_certs_file":null,"no_ssl_verify":false}
+   */
+  proxy?: ProxyConfig;
 }
-export interface RuleSettings {
-  enable?: Enable;
-  disable?: Disable;
+export interface RuleSettingsConfig {
+  /**
+   * @default ["default"]
+   */
+  enable?: string[];
+  /**
+   * A list of rule IDs Sourcery will never suggest.
+   *
+   * @default []
+   */
+  disable?: string[];
+  /**
+   * @default ["refactoring","suggestion","comment"]
+   */
   rule_types?: RuleType[];
-  python_version?: PythonVersion;
+  python_version?: RuleSettingsConfigPythonVersion;
 }
-export interface PythonVersion1 {
-  major: Major;
-  minor: Minor;
+export interface PythonVersion {
+  major: number;
+  minor: number;
   [k: string]: unknown | undefined;
 }
 export interface RuleConfig {
-  id: Id;
-  description: Description;
-  pattern: Pattern;
+  id: string;
+  description: string;
+  pattern: string;
+  /**
+   * @default "python"
+   */
   language?: RuleLanguage;
-  replacement?: Replacement;
-  condition?: Condition;
-  explanation?: Explanation;
+  replacement?: string;
+  condition?: string;
+  explanation?: string;
   paths?: PathsConfig;
+  /**
+   * @default []
+   */
   tests?: Tests;
-  tags?: Tags;
+  /**
+   * @default []
+   */
+  tags?: string[];
 }
 export interface PathsConfig {
-  include?: Include;
-  exclude?: Exclude;
+  include?: string[];
+  exclude?: string[];
 }
 export interface MatchRuleTestConfig {
-  match: Match;
-  expect?: Expect;
+  match: string;
+  expect?: string;
 }
 export interface NoMatchRuleTestConfig {
-  'no-match': NoMatch;
+  'no-match': string;
 }
 /**
  * Additional rule tags.
@@ -109,26 +123,59 @@ export interface NoMatchRuleTestConfig {
 export interface RuleTags {
   [k: string]: string[] | undefined;
 }
-export interface Metrics {
-  quality_threshold?: QualityThreshold;
+export interface MetricsConfig {
+  /**
+   * @default 25
+   */
+  quality_threshold?: number;
 }
-export interface Github {
-  labels?: Labels;
-  ignore_labels?: IgnoreLabels;
-  request_review?: RequestReview;
-  sourcery_branch?: SourceryBranch;
+export interface GitHubConfig {
+  /**
+   * @default []
+   */
+  labels?: string[];
+  /**
+   * @default ["sourcery-ignore"]
+   */
+  ignore_labels?: string[];
+  /**
+   * @default "author"
+   */
+  request_review?: GitHubConfigRequestReview;
+  /**
+   * @default "sourcery-dev/{base_branch}"
+   */
+  sourcery_branch?: string;
 }
-export interface RequestReview1 {
-  origin?: Origin;
-  forked?: Forked;
+export interface RequestReview {
+  /**
+   * @default ""
+   */
+  origin?: string;
+  /**
+   * @default ""
+   */
+  forked?: string;
 }
-export interface CloneDetection {
-  min_lines?: MinLines;
-  min_duplicates?: MinDuplicates;
-  identical_clones_only?: IdenticalClonesOnly;
+export interface CloneDetectionConfig {
+  /**
+   * @default 3
+   */
+  min_lines?: number;
+  /**
+   * @default 2
+   */
+  min_duplicates?: number;
+  /**
+   * @default false
+   */
+  identical_clones_only?: boolean;
 }
-export interface Proxy {
-  url?: Url;
-  ssl_certs_file?: SslCertsFile;
-  no_ssl_verify?: NoSslVerify;
+export interface ProxyConfig {
+  url?: string;
+  ssl_certs_file?: string;
+  /**
+   * @default false
+   */
+  no_ssl_verify?: boolean;
 }

@@ -13,34 +13,54 @@ export type PrometheusRules = {
         /**
          * How often rules in the group are evaluated.
          */
-        interval?: string | null;
+        interval?: Duration;
         /**
          * Offset the rule evaluation timestamp of this particular group by the specified duration into the past.
          */
-        query_offset?: string | null;
+        query_offset?: Duration;
         /**
          * Labels to add or overwrite before storing the result for its rules. Labels defined in <rule> will override the key if it has a collision.
          */
-        labels?: {
-          [k: string]: LabelValue | undefined;
-        } | null;
+        labels?: Labels;
         /**
          * Limit the number of alerts an alerting rule and series a recording rule can produce. 0 is no limit.
+         *
+         * @default 0
          */
         limit?: number | null;
-        rules?: (RecordingRule | AlertingRule)[] | null;
+        rules?:
+          | (
+              | (RecordingRule & {
+                  alert?: never;
+                  annotations?: never;
+                  for?: never;
+                  keep_firing_for?: never;
+                })
+              | (AlertingRule & {
+                  metadata?: never;
+                  record?: never;
+                })
+            )[]
+          | null;
       }[]
     | null;
 } | null;
+export type Duration = string | null;
+export type Labels = {
+  [k: string]: LabelValue | undefined;
+} | null;
 /**
- * This interface was referenced by `undefined`'s JSON-Schema definition
+ * This interface was referenced by `Labels`'s JSON-Schema definition
  * via the `patternProperty` "^[a-zA-Z_][a-zA-Z0-9_]*$".
  */
 export type LabelValue = string;
+export type Annotations = {
+  [k: string]: TmplString | undefined;
+} | null;
 /**
  * A string which is template-expanded before usage.
  *
- * This interface was referenced by `undefined`'s JSON-Schema definition
+ * This interface was referenced by `Annotations`'s JSON-Schema definition
  * via the `patternProperty` "^[a-zA-Z_][a-zA-Z0-9_]*$".
  */
 export type TmplString = string;
@@ -57,9 +77,15 @@ export interface RecordingRule {
   /**
    * Labels to add or overwrite before storing the result.
    */
-  labels?: {
-    [k: string]: LabelValue | undefined;
-  } | null;
+  labels?: Labels;
+  /**
+   * Optional metric metadata for the recorded time series.
+   */
+  metadata?: {
+    help?: string;
+    type?: 'counter' | 'gauge' | 'histogram' | 'gaugehistogram' | 'summary' | 'info' | 'stateset' | 'unknown';
+    unit?: string;
+  };
 }
 export interface AlertingRule {
   /**
@@ -73,21 +99,17 @@ export interface AlertingRule {
   /**
    * Alerts are considered firing once they have been returned for this long. Alerts which have not yet fired for long enough are considered pending.
    */
-  for?: string | null;
+  for?: Duration;
   /**
    * How long an alert will continue firing after the condition that triggered it has cleared.
    */
-  keep_firing_for?: string | null;
+  keep_firing_for?: Duration;
   /**
    * Labels to add or overwrite for each alert.
    */
-  labels?: {
-    [k: string]: LabelValue | undefined;
-  } | null;
+  labels?: Labels;
   /**
    * Annotations to add to each alert.
    */
-  annotations?: {
-    [k: string]: TmplString | undefined;
-  } | null;
+  annotations?: Annotations;
 }

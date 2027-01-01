@@ -1,6 +1,14 @@
 /* eslint-disable */
 
-export type Direction = 'dependencies' | 'dependents';
+export type Direction =
+  /**
+   * Construct a map from module to its dependencies (i.e., the modules that it imports).
+   */
+  | 'dependencies'
+  /**
+   * Construct a map from module to its dependents (i.e., the modules that import it).
+   */
+  | 'dependents';
 export type RuleSelector =
   | 'A'
   | 'A0'
@@ -2462,11 +2470,27 @@ export type BannedAliases = string[];
 export type ParametrizeNameType = 'csv' | 'tuple' | 'list';
 export type ParametrizeValuesRowType = 'tuple' | 'list';
 export type ParametrizeValuesType = 'tuple' | 'list';
-export type Quote = 'double' | 'single';
+export type Quote =
+  /**
+   * Use double quotes.
+   */
+  | 'double'
+  /**
+   * Use single quotes.
+   */
+  | 'single';
 export type ImportSelector = ImportSelection | ImportSelectorSettings;
 export type ImportSelection = AllImports | string[];
 export type AllImports = 'all';
-export type Strictness = 'parents' | 'all';
+export type Strictness =
+  /**
+   * Ban imports that extend into the parent module or beyond.
+   */
+  | 'parents'
+  /**
+   * Ban all relative imports.
+   */
+  | 'all';
 export type AnnotationSemanticsSelection =
   | {
       [k: string]: RuntimeSemantics | undefined;
@@ -2481,23 +2505,75 @@ export type AnnotationSemanticsSelection =
  * their decorators, but also via their base classes, so this determines
  * what happens when two sources disagree)
  */
-export type RuntimeSemantics = 'required' | 'ambiguous';
-export type DocstringCodeLineWidth = LineWidth | 'dynamic';
+export type RuntimeSemantics =
+  /**
+   * Assume that all targeted annotations are going to be evaluated at runtime
+   * at some point. So all referenced bindings need to be available at runtime.
+   */
+  | 'required'
+  /**
+   * Do not make any assumptions about how the targeted annotations are going
+   * to be interacted with, assume the current execution context of any referenced
+   * bindings is already correct.
+   */
+  | 'ambiguous';
+export type DocstringCodeLineWidth =
+  | LineWidth
+  /**
+   * Respect the line length limit setting for the surrounding Python code.
+   */
+  | 'dynamic';
 /**
  * The maximum visual width to which the formatter should try to limit a line.
  */
 export type LineWidth = number;
-export type IndentStyle = 'tab' | 'space';
-export type LineEnding = 'auto' | 'lf' | 'cr-lf' | 'native';
+export type IndentStyle =
+  /**
+   * Use tabs to indent code.
+   */
+  | 'tab'
+  /**
+   * Use [`IndentWidth`] spaces to indent code.
+   */
+  | 'space';
+export type LineEnding =
+  /**
+   * The newline style is detected automatically on a file per file basis.
+   * Files with mixed line endings will be converted to the first detected line ending.
+   * Defaults to [`LineEnding::Lf`] for a files that contain no line endings.
+   */
+  | 'auto'
+  /**
+   * Line endings will be converted to `\n` as is common on Unix.
+   */
+  | 'lf'
+  /**
+   * Line endings will be converted to `\r\n` as is common on Windows.
+   */
+  | 'cr-lf'
+  /**
+   * Line endings will be converted to `\n` on Unix and `\r\n` on Windows.
+   */
+  | 'native';
 export type NestedStringQuoteStyle = 'alternating' | 'preferred';
 export type QuoteStyle = 'single' | 'double' | 'preserve';
 /**
  * The size of a tab.
  */
 export type IndentWidth = number;
-export type ImportSection = ImportType | string;
+export type ImportSection = ImportType | (string & {});
 export type ImportType = 'future' | 'standard-library' | 'third-party' | 'first-party' | 'local-folder';
-export type RelativeImportsOrder = 'closest-to-furthest' | 'furthest-to-closest';
+export type RelativeImportsOrder =
+  /**
+   * Place "closer" imports (fewer `.` characters, most local) before
+   * "further" imports (more `.` characters, least local).
+   */
+  | 'closest-to-furthest'
+  /**
+   * Place "further" imports (more `.` characters, least local) imports
+   * before "closer" imports (fewer `.` characters, most local).
+   */
+  | 'furthest-to-closest';
 export type NameImports = string;
 /**
  * The length of a line of text that is considered too long.
@@ -2505,7 +2581,19 @@ export type NameImports = string;
  * The allowed range of values is 1..=65535
  */
 export type LineLength = number;
-export type Convention = 'google' | 'numpy' | 'pep257';
+export type Convention =
+  /**
+   * Use Google-style docstrings.
+   */
+  | 'google'
+  /**
+   * Use NumPy-style docstrings.
+   */
+  | 'numpy'
+  /**
+   * Use PEP257-style docstrings.
+   */
+  | 'pep257';
 export type ConstantType = 'bytes' | 'complex' | 'float' | 'int' | 'str';
 export type AllowedValue = string | number | AllowedFloatValue;
 export type AllowedFloatValue = number;
@@ -2527,9 +2615,9 @@ export type RequiredVersion = string;
 
 export interface Options {
   /**
-   * @deprecated
    * A list of allowed "confusable" Unicode characters to ignore when
    * enforcing `RUF001`, `RUF002`, and `RUF003`.
+   * @deprecated
    */
   'allowed-confusables'?: string[] | null;
   /**
@@ -2555,11 +2643,11 @@ export interface Options {
    */
   'cache-dir'?: string | null;
   /**
-   * @deprecated
    * A regular expression used to identify "dummy" variables, or those which
    * should be ignored when enforcing (e.g.) unused-variable rules. The
    * default expression matches `_`, `__`, `_var`, and `_次`, but not `_var_`
    * or `_次_`.
+   * @deprecated
    */
   'dummy-variable-rgx'?: string | null;
   /**
@@ -2582,10 +2670,10 @@ export interface Options {
    */
   exclude?: string[] | null;
   /**
-   * @deprecated
    * Whether to require exact codes to select preview rules. When enabled,
    * preview rules will not be selected by prefixes — the full code of each
    * preview rule will be required to enable the rule.
+   * @deprecated
    */
   'explicit-preview-rules'?: boolean | null;
   /**
@@ -2623,13 +2711,12 @@ export interface Options {
    */
   'extend-exclude'?: string[] | null;
   /**
-   * @deprecated
    * A list of rule codes or prefixes to consider fixable, in addition to those
    * specified by [`fixable`](#lint_fixable).
+   * @deprecated
    */
   'extend-fixable'?: RuleSelector[] | null;
   /**
-   * @deprecated
    * A list of rule codes or prefixes to ignore, in addition to those
    * specified by `ignore`.
    *
@@ -2640,6 +2727,7 @@ export interface Options {
    * setting), while `extend-ignore` would _add_ to the inherited set. Ruff
    * now merges both `ignore` and `extend-ignore` into a single set, so the
    * distinction no longer applies. Use [`ignore`](#lint_ignore) instead.
+   * @deprecated
    */
   'extend-ignore'?: RuleSelector[] | null;
   /**
@@ -2653,17 +2741,20 @@ export interface Options {
    */
   'extend-include'?: string[] | null;
   /**
-   * @deprecated
    * A list of mappings from file pattern to rule codes or prefixes to
    * exclude, in addition to any rules excluded by [`per-file-ignores`](#lint_per-file-ignores).
+   * @deprecated
    */
-  'extend-per-file-ignores'?: {
+  'extend-per-file-ignores'?: /**
+   * @deprecated
+   */
+  {
     [k: string]: RuleSelector[] | undefined;
   } | null;
   /**
-   * @deprecated
    * A list of rule codes or prefixes for which unsafe fixes should be considered
    * safe.
+   * @deprecated
    */
   'extend-safe-fixes'?: RuleSelector[] | null;
   /**
@@ -2690,15 +2781,15 @@ export interface Options {
    */
   'extend-select'?: RuleSelector[] | null;
   /**
-   * @deprecated
    * A list of rule codes or prefixes to consider non-auto-fixable, in addition to those
    * specified by [`unfixable`](#lint_unfixable).
+   * @deprecated
    */
   'extend-unfixable'?: RuleSelector[] | null;
   /**
-   * @deprecated
    * A list of rule codes or prefixes for which safe fixes should be considered
    * unsafe.
+   * @deprecated
    */
   'extend-unsafe-fixes'?: RuleSelector[] | null;
   /**
@@ -2715,11 +2806,11 @@ export interface Options {
     [k: string]: Language | undefined;
   } | null;
   /**
-   * @deprecated
    * A list of rule codes or prefixes that are unsupported by Ruff, but should be
    * preserved when (e.g.) validating `# noqa` directives. Useful for
    * retaining `# noqa` directives that cover plugins not yet implemented
    * by Ruff.
+   * @deprecated
    */
   external?: string[] | null;
   /**
@@ -2733,94 +2824,94 @@ export interface Options {
    */
   'fix-only'?: boolean | null;
   /**
-   * @deprecated
    * A list of rule codes or prefixes to consider fixable. By default,
    * all rules are considered fixable.
+   * @deprecated
    */
   fixable?: RuleSelector[] | null;
   /**
-   * @deprecated
    * Options for the `flake8-annotations` plugin.
+   * @deprecated
    */
   'flake8-annotations'?: Flake8AnnotationsOptions | null;
   /**
-   * @deprecated
    * Options for the `flake8-bandit` plugin.
+   * @deprecated
    */
   'flake8-bandit'?: Flake8BanditOptions | null;
   /**
-   * @deprecated
    * Options for the `flake8-boolean-trap` plugin.
+   * @deprecated
    */
   'flake8-boolean-trap'?: Flake8BooleanTrapOptions | null;
   /**
-   * @deprecated
    * Options for the `flake8-bugbear` plugin.
+   * @deprecated
    */
   'flake8-bugbear'?: Flake8BugbearOptions | null;
   /**
-   * @deprecated
    * Options for the `flake8-builtins` plugin.
+   * @deprecated
    */
   'flake8-builtins'?: Flake8BuiltinsOptions | null;
   /**
-   * @deprecated
    * Options for the `flake8-comprehensions` plugin.
+   * @deprecated
    */
   'flake8-comprehensions'?: Flake8ComprehensionsOptions | null;
   /**
-   * @deprecated
    * Options for the `flake8-copyright` plugin.
+   * @deprecated
    */
   'flake8-copyright'?: Flake8CopyrightOptions | null;
   /**
-   * @deprecated
    * Options for the `flake8-errmsg` plugin.
+   * @deprecated
    */
   'flake8-errmsg'?: Flake8ErrMsgOptions | null;
   /**
-   * @deprecated
    * Options for the `flake8-gettext` plugin.
+   * @deprecated
    */
   'flake8-gettext'?: Flake8GetTextOptions | null;
   /**
-   * @deprecated
    * Options for the `flake8-implicit-str-concat` plugin.
+   * @deprecated
    */
   'flake8-implicit-str-concat'?: Flake8ImplicitStrConcatOptions | null;
   /**
-   * @deprecated
    * Options for the `flake8-import-conventions` plugin.
+   * @deprecated
    */
   'flake8-import-conventions'?: Flake8ImportConventionsOptions | null;
   /**
-   * @deprecated
    * Options for the `flake8-pytest-style` plugin.
+   * @deprecated
    */
   'flake8-pytest-style'?: Flake8PytestStyleOptions | null;
   /**
-   * @deprecated
    * Options for the `flake8-quotes` plugin.
+   * @deprecated
    */
   'flake8-quotes'?: Flake8QuotesOptions | null;
   /**
-   * @deprecated
    * Options for the `flake8_self` plugin.
+   * @deprecated
    */
   'flake8-self'?: Flake8SelfOptions | null;
   /**
-   * @deprecated
    * Options for the `flake8-tidy-imports` plugin.
+   * @deprecated
    */
   'flake8-tidy-imports'?: Flake8TidyImportsOptions | null;
   /**
-   * @deprecated
    * Options for the `flake8-type-checking` plugin.
+   * @deprecated
    */
   'flake8-type-checking'?: Flake8TypeCheckingOptions | null;
   /**
-   * @deprecated
    * Options for the `flake8-unused-arguments` plugin.
+   * @deprecated
    */
   'flake8-unused-arguments'?: Flake8UnusedArgumentsOptions | null;
   /**
@@ -2841,7 +2932,6 @@ export interface Options {
    */
   format?: FormatOptions | null;
   /**
-   * @deprecated
    * A list of rule codes or prefixes to ignore. Prefixes can specify exact
    * rules (like `F841`), entire groups (like `F`), or anything in
    * between.
@@ -2853,10 +2943,10 @@ export interface Options {
    *
    * In preview, categories like `correctness` and `suspicious` can be used
    * in addition to rule codes and linter group prefixes.
+   * @deprecated
    */
   ignore?: RuleSelector[] | null;
   /**
-   * @deprecated
    * Avoid automatically removing unused imports in `__init__.py` files. Such
    * imports will still be flagged, but with a dedicated message suggesting
    * that the import is either added to the module's `__all__` symbol, or
@@ -2864,6 +2954,7 @@ export interface Options {
    *
    * This option is enabled by default, but you can opt-in to removal of imports
    * via an unsafe fix.
+   * @deprecated
    */
   'ignore-init-module-imports'?: boolean | null;
   /**
@@ -2893,8 +2984,8 @@ export interface Options {
    */
   'indent-width'?: IndentWidth | null;
   /**
-   * @deprecated
    * Options for the `isort` plugin.
+   * @deprecated
    */
   isort?: IsortOptions | null;
   /**
@@ -2937,8 +3028,8 @@ export interface Options {
    */
   'logger-objects'?: string[] | null;
   /**
-   * @deprecated
    * Options for the `mccabe` plugin.
+   * @deprecated
    */
   mccabe?: McCabeOptions | null;
   /**
@@ -2973,19 +3064,22 @@ export interface Options {
    */
   'output-prefer-rule-codes'?: boolean | null;
   /**
-   * @deprecated
    * Options for the `pep8-naming` plugin.
+   * @deprecated
    */
   'pep8-naming'?: Pep8NamingOptions | null;
   /**
-   * @deprecated
    * A list of mappings from file pattern to rule codes or prefixes to
    * exclude, when considering any matching files. An initial '!' negates
    * the file pattern.
    *
    * For more information on the glob syntax, refer to the [`globset` documentation](https://docs.rs/globset/latest/globset/#syntax).
+   * @deprecated
    */
-  'per-file-ignores'?: {
+  'per-file-ignores'?: /**
+   * @deprecated
+   */
+  {
     [k: string]: RuleSelector[] | undefined;
   } | null;
   /**
@@ -3011,28 +3105,28 @@ export interface Options {
    */
   preview?: boolean | null;
   /**
-   * @deprecated
    * Options for the `pycodestyle` plugin.
+   * @deprecated
    */
   pycodestyle?: PycodestyleOptions | null;
   /**
-   * @deprecated
    * Options for the `pydocstyle` plugin.
+   * @deprecated
    */
   pydocstyle?: PydocstyleOptions | null;
   /**
-   * @deprecated
    * Options for the `pyflakes` plugin.
+   * @deprecated
    */
   pyflakes?: PyflakesOptions | null;
   /**
-   * @deprecated
    * Options for the `pylint` plugin.
+   * @deprecated
    */
   pylint?: PylintOptions | null;
   /**
-   * @deprecated
    * Options for the `pyupgrade` plugin.
+   * @deprecated
    */
   pyupgrade?: PyUpgradeOptions | null;
   /**
@@ -3053,7 +3147,6 @@ export interface Options {
    */
   'respect-gitignore'?: boolean | null;
   /**
-   * @deprecated
    * A list of rule codes or prefixes to enable. Prefixes can specify exact
    * rules (like `F841`), entire groups (like `F`), or anything in
    * between.
@@ -3065,6 +3158,7 @@ export interface Options {
    *
    * In preview, categories like `correctness` and `suspicious` can be used
    * in addition to rule codes and linter group prefixes.
+   * @deprecated
    */
   select?: RuleSelector[] | null;
   /**
@@ -3142,16 +3236,15 @@ export interface Options {
    */
   'target-version'?: PythonVersion | null;
   /**
-   * @deprecated
    * A list of task tags to recognize (e.g., "TODO", "FIXME", "XXX").
    *
    * Comments starting with these tags will be ignored by commented-out code
    * detection (`ERA`), and skipped by line-length rules (`E501`) if
    * [`ignore-overlong-task-comments`](#lint_pycodestyle_ignore-overlong-task-comments) is set to `true`.
+   * @deprecated
    */
   'task-tags'?: string[] | null;
   /**
-   * @deprecated
    * A list of modules whose exports should be treated equivalently to
    * members of the `typing` module.
    *
@@ -3160,11 +3253,12 @@ export interface Options {
    * from a compatibility module. If omitted, any members imported from
    * modules apart from `typing` and `typing_extensions` will be treated
    * as ordinary Python objects.
+   * @deprecated
    */
   'typing-modules'?: string[] | null;
   /**
-   * @deprecated
    * A list of rule codes or prefixes to consider non-fixable.
+   * @deprecated
    */
   unfixable?: RuleSelector[] | null;
   /**
@@ -3358,30 +3452,30 @@ export interface Flake8BuiltinsOptions {
    */
   'allowed-modules'?: string[] | null;
   /**
-   * @deprecated
    * DEPRECATED: This option has been renamed to `allowed-modules`. Use `allowed-modules` instead.
    *
    * List of builtin module names to allow.
    *
    * This option is ignored if both `allowed-modules` and `builtins-allowed-modules` are set.
+   * @deprecated
    */
   'builtins-allowed-modules'?: string[] | null;
   /**
-   * @deprecated
    * DEPRECATED: This option has been renamed to `ignorelist`. Use `ignorelist` instead.
    *
    * Ignore list of builtins.
    *
    * This option is ignored if both `ignorelist` and `builtins-ignorelist` are set.
+   * @deprecated
    */
   'builtins-ignorelist'?: string[] | null;
   /**
-   * @deprecated
    * DEPRECATED: This option has been renamed to `strict-checking`. Use `strict-checking` instead.
    *
    * Compare module names instead of full module paths.
    *
    * This option is ignored if both `strict-checking` and `builtins-strict-checking` are set.
+   * @deprecated
    */
   'builtins-strict-checking'?: boolean | null;
   /**
@@ -3703,6 +3797,9 @@ export interface Flake8TidyImportsOptions {
   'require-lazy'?: ImportSelector | null;
 }
 export interface ImportSelectorSettings {
+  /**
+   * @default []
+   */
   exclude?: string[];
   include: ImportSelection;
 }
@@ -4455,7 +4552,6 @@ export interface LintOptions {
    */
   'extend-fixable'?: RuleSelector[] | null;
   /**
-   * @deprecated
    * A list of rule codes or prefixes to ignore, in addition to those
    * specified by `ignore`.
    *
@@ -4466,6 +4562,7 @@ export interface LintOptions {
    * setting), while `extend-ignore` would _add_ to the inherited set. Ruff
    * now merges both `ignore` and `extend-ignore` into a single set, so the
    * distinction no longer applies. Use [`ignore`](#lint_ignore) instead.
+   * @deprecated
    */
   'extend-ignore'?: RuleSelector[] | null;
   /**
@@ -4503,9 +4600,9 @@ export interface LintOptions {
    */
   'extend-select'?: RuleSelector[] | null;
   /**
-   * @deprecated
    * A list of rule codes or prefixes to consider non-auto-fixable, in addition to those
    * specified by [`unfixable`](#lint_unfixable).
+   * @deprecated
    */
   'extend-unfixable'?: RuleSelector[] | null;
   /**
@@ -4616,7 +4713,6 @@ export interface LintOptions {
    */
   ignore?: RuleSelector[] | null;
   /**
-   * @deprecated
    * Avoid automatically removing unused imports in `__init__.py` files. Such
    * imports will still be flagged, but with a dedicated message suggesting
    * that the import is either added to the module's `__all__` symbol, or
@@ -4624,6 +4720,7 @@ export interface LintOptions {
    *
    * This option is enabled by default, but you can opt-in to removal of imports
    * via an unsafe fix.
+   * @deprecated
    */
   'ignore-init-module-imports'?: boolean | null;
   /**
@@ -5137,12 +5234,12 @@ export interface RuffOptions {
    */
   'allowed-markup-calls'?: string[] | null;
   /**
-   * @deprecated
    * A list of additional callable names that behave like
    * [`markupsafe.Markup`](https://markupsafe.palletsprojects.com/en/stable/escaping/#markupsafe.Markup).
    *
    * Expects to receive a list of fully-qualified names (e.g., `webhelpers.html.literal`, rather than
    * `literal`).
+   * @deprecated
    */
   'extend-markup-names'?: string[] | null;
   /**

@@ -5,15 +5,12 @@
  */
 export interface InsurancesRepository {
   insurances?: {
-    [k: string]: Insurance;
+    [k: string]: Insurance | undefined;
   };
   [k: string]: unknown | undefined;
 }
 /**
  * An insurance
- *
- * This interface was referenced by `undefined`'s JSON-Schema definition
- * via the `patternProperty` ".*".
  */
 export interface Insurance {
   insuranceData: {
@@ -26,21 +23,13 @@ export interface Insurance {
   vsdServiceProvider?: {
     name: string;
     TU: Fachdienste;
-    RU: Fachdienste1;
+    RU: Fachdienste;
   };
 }
 /**
  * A list of TI service locations
  */
 export interface Fachdienste {
-  ufs: string;
-  cms: string;
-  vsdd: string;
-}
-/**
- * A list of TI service locations
- */
-export interface Fachdienste1 {
   ufs: string;
   cms: string;
   vsdd: string;

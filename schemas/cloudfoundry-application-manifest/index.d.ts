@@ -1,6 +1,17 @@
 /* eslint-disable */
 
 /**
+ * Credentials used to download custom buildpacks or to pull custom stacks, keyed by host. Each entry contains a username and password, or a token for Cloud Native Buildpacks only. Set to null to clear previously stored credentials.
+ * https://v3-apidocs.cloudfoundry.org/version/3.240.0/#space-manifest-app-level-configuration
+ */
+export type Credentials = {
+  [k: string]:
+    | {
+        [k: string]: unknown | undefined;
+      }
+    | undefined;
+} | null;
+/**
  * Type of liveliness health check to perform; 'none' is deprecated and an alias to process. Default is 'port'.
  *
  * Liveness health checks are performed to validate that app instances are running. When liveness health checks fail, the app instance is marked as crashed and is restarted.
@@ -45,6 +56,8 @@ export type ServiceName = string;
 export interface CloudFoundryApplicationManifest {
   /**
    * The version of the manifest schema. Currently, the only valid version is 1.
+   *
+   * @default 1
    */
   version?: number;
   applications: Application[];
@@ -55,6 +68,11 @@ export interface Application {
    */
   name: string;
   /**
+   * DEPRECATED. The buildpack to use for the app. Migrate to `buildpacks`.
+   * https://docs.cloudfoundry.org/devguide/deploy-apps/manifest-attributes.html#buildpack-deprecated
+   */
+  buildpack?: string | null;
+  /**
    * `buildpacks` may contain:
    *
    * a) An empty array, which will automatically select the appropriate default buildpack according to the coding language;
@@ -63,15 +81,27 @@ export interface Application {
    */
   buildpacks?: string[];
   /**
+   * Backward-compatible alias for `credentials`. The two cannot be used together.
+   * https://v3-apidocs.cloudfoundry.org/version/3.240.0/#space-manifest-app-level-configuration
+   */
+  'cnb-credentials'?: Credentials;
+  /**
    * The command used to start the process; this overrides start commands from Procfiles and buildpacks.
    */
   command?: string;
+  credentials?: Credentials;
+  /**
+   * Creates a route for the app if true, using the app name as the hostname and the organization's default domain. Ignored if `routes` or `no-route` is specified or if the app already has routes. Cannot be used together with `random-route`.
+   * https://v3-apidocs.cloudfoundry.org/version/3.240.0/#space-manifest-app-level-configuration
+   */
+  'default-route'?: boolean;
   /**
    * The disk limit for all instances of the web process. This attribute requires a unit of measurement: B, K, KB, M, MB, G, GB, T, or TB in upper case or lower case.
    */
   disk_quota?: string;
   docker?: Docker;
   env?: EnvironmentVariables;
+  features?: Features;
   'health-check-type'?: HealthCheckType;
   'health-check-http-endpoint'?: HealthCheckHTTPEndpoint;
   'health-check-invocation-timeout'?: HealthCheckInvocationTimeout;
@@ -84,6 +114,11 @@ export interface Application {
    * The number of instances to run. Default is 1.
    */
   instances?: number;
+  /**
+   * The application lifecycle to use for staging and running the app. Default is 'buildpack' unless the `docker` attribute is specified.
+   * https://docs.cloudfoundry.org/devguide/deploy-apps/manifest-attributes.html#lifecycle
+   */
+  lifecycle?: 'buildpack' | 'cnb' | 'docker';
   /**
    * The log-rate-limit-per-second attribute specifies the log rate limit for all instances of an app. This attribute requires a unit of measurement: B, K, KB, M, MB, G, or GB, in either uppercase or lowercase. Default is 16K.
    */
@@ -144,22 +179,42 @@ export interface EnvironmentVariables {
   [k: string]: unknown | undefined;
 }
 /**
+ * A key-value mapping of app feature names to booleans indicating whether the feature is enabled.
+ * https://docs.cloudfoundry.org/devguide/deploy-apps/manifest-attributes.html#features
+ */
+export interface Features {
+  /**
+   * Enable SSHing into the app.
+   */
+  ssh?: boolean;
+  /**
+   * Enable versioning of the app.
+   */
+  revisions?: boolean;
+  /**
+   * Enable k8s service bindings for the app.
+   */
+  'service-binding-k8s'?: boolean;
+  /**
+   * Enable file-based VCAP service bindings for the app.
+   */
+  'file-based-vcap-services'?: boolean;
+  [k: string]: boolean | undefined;
+}
+/**
  * The metadata attribute tags your apps with additional information. You can specify two types of metadata: labels and annotations.
  */
 export interface Metadata {
-  annotations?: Annotations;
-  labels?: Labels;
+  /**
+   * Annotations allow you to add non-identifying metadata to Cloud Foundry resources. You cannot query based on annotations. Also, there are fewer restrictions for key-value pairs of annotations than there are for labels. For example, you can include contact information of persons responsible for the resource, or tool information for debugging purposes.
+   */
+  annotations?: KVMetadata;
+  /**
+   * Labels allow you to identify and select Cloud Foundry resources. For example, if you label all apps running in production or all spaces that contain Internet-facing apps, you can then search for them.
+   */
+  labels?: KVMetadata;
 }
-/**
- * Annotations allow you to add non-identifying metadata to Cloud Foundry resources. You cannot query based on annotations. Also, there are fewer restrictions for key-value pairs of annotations than there are for labels. For example, you can include contact information of persons responsible for the resource, or tool information for debugging purposes.
- */
-export interface Annotations {
-  [k: string]: unknown | undefined;
-}
-/**
- * Labels allow you to identify and select Cloud Foundry resources. For example, if you label all apps running in production or all spaces that contain Internet-facing apps, you can then search for them.
- */
-export interface Labels {
+export interface KVMetadata {
   [k: string]: unknown | undefined;
 }
 /**
@@ -202,6 +257,11 @@ export interface Process {
    * Time in seconds at which the health-check will report failure. Default is 60 (seconds).
    */
   timeout?: number;
+  /**
+   * The user under which the process runs.
+   * https://v3-apidocs.cloudfoundry.org/version/3.240.0/#space-manifest-process-level-configuration
+   */
+  user?: string;
 }
 export interface Route {
   /**
@@ -212,6 +272,25 @@ export interface Route {
    * Protocol to use for this route.
    */
   protocol?: 'http2' | 'http1' | 'tcp';
+  options?: RouteOptions;
+}
+/**
+ * Options to be applied to the route.
+ * https://docs.cloudfoundry.org/devguide/deploy-apps/manifest-attributes.html#routes
+ */
+export interface RouteOptions {
+  /**
+   * How Gorouter distributes requests across the app instances. 'hash' requires hash-based routing to be enabled on the platform.
+   */
+  loadbalancing?: 'round-robin' | 'least-connection' | 'hash';
+  /**
+   * The HTTP header used for hash-based routing decisions. Required when `loadbalancing` is 'hash' and not allowed with other algorithms.
+   */
+  hash_header?: string;
+  /**
+   * The balance factor used to manage load imbalance for hash-based routing: 0, or a value between 1.1 and 10. Only allowed when `loadbalancing` is 'hash'. If omitted or 0, the load situation is not considered.
+   */
+  hash_balance?: number | string;
 }
 export interface ServiceClass {
   /**

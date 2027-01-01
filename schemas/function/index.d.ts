@@ -1,35 +1,5 @@
 /* eslint-disable */
 
-export type BindingBase = {
-  name: string;
-  type: string;
-  direction: 'in' | 'out' | 'inout';
-  /**
-   * The data type hint for the binding parameter (string, binary, or stream).
-   */
-  dataType?: 'string' | 'binary' | 'stream';
-  [k: string]: unknown | undefined;
-} & (
-  | DynamicBinding
-  | (
-      | ServiceBusBinding
-      | BlobBinding
-      | ManualTriggerBinding
-      | EventHubBinding
-      | TimerTriggerBinding
-      | QueueBinding
-      | HttpBinding
-      | MobileBinding
-      | DocumentDBBinding
-      | TableBinding
-      | NotificationHubBinding
-      | TwilioSmsBinding
-      | SendGridBinding
-      | SqlBinding
-      | KustoBinding
-      | MySqlBinding
-    )
-);
 export type ServiceBusBinding = {
   /**
    * The service bus queue to monitor (if using a queue)
@@ -52,8 +22,7 @@ export type ServiceBusBinding = {
    */
   accessRights?: 'manage' | 'listen' | 'send';
   [k: string]: unknown | undefined;
-} & ServiceBusBinding1;
-export type ServiceBusBinding1 =
+} & (
   | {
       type?: 'serviceBusTrigger';
       direction?: 'in';
@@ -63,7 +32,8 @@ export type ServiceBusBinding1 =
       type?: 'serviceBus';
       direction?: 'out';
       [k: string]: unknown | undefined;
-    };
+    }
+);
 export type BlobBinding = {
   /**
    * The path to the blob container
@@ -74,8 +44,7 @@ export type BlobBinding = {
    */
   connection?: string;
   [k: string]: unknown | undefined;
-} & BlobBinding1;
-export type BlobBinding1 =
+} & (
   | {
       type?: 'blobTrigger';
       direction?: 'in';
@@ -84,7 +53,8 @@ export type BlobBinding1 =
   | {
       type?: 'blob';
       [k: string]: unknown | undefined;
-    };
+    }
+);
 export type EventHubBinding = {
   /**
    * The event hub path.
@@ -95,8 +65,7 @@ export type EventHubBinding = {
    */
   connection?: string;
   [k: string]: unknown | undefined;
-} & EventHubBinding1;
-export type EventHubBinding1 =
+} & (
   | {
       type?: 'eventHubTrigger';
       direction?: 'in';
@@ -114,7 +83,8 @@ export type EventHubBinding1 =
       type?: 'eventHub';
       direction?: 'out';
       [k: string]: unknown | undefined;
-    };
+    }
+);
 export type QueueBinding = {
   /**
    * The queue name.
@@ -125,8 +95,7 @@ export type QueueBinding = {
    */
   connection?: string;
   [k: string]: unknown | undefined;
-} & QueueBinding1;
-export type QueueBinding1 =
+} & (
   | {
       type?: 'queueTrigger';
       direction?: 'in';
@@ -136,7 +105,8 @@ export type QueueBinding1 =
       type?: 'queue';
       direction?: 'out';
       [k: string]: unknown | undefined;
-    };
+    }
+);
 export type HttpBinding =
   | {
       type?: 'httpTrigger';
@@ -151,6 +121,8 @@ export type HttpBinding =
       webHookType?: string;
       /**
        * The function HTTP authorization level.
+       *
+       * @default "function"
        */
       authLevel?: 'anonymous' | 'function' | 'admin';
       methods?: ('get' | 'post' | 'delete' | 'head' | 'patch' | 'put' | 'options' | 'trace')[];
@@ -176,8 +148,7 @@ export type MobileBinding = {
    */
   apiKey?: string;
   [k: string]: unknown | undefined;
-} & MobileBinding1;
-export type MobileBinding1 =
+} & (
   | {
       direction?: 'in';
       /**
@@ -189,7 +160,8 @@ export type MobileBinding1 =
   | {
       direction?: 'out';
       [k: string]: unknown | undefined;
-    };
+    }
+);
 export type DocumentDBBinding = {
   type?: 'documentDB';
   /**
@@ -205,8 +177,7 @@ export type DocumentDBBinding = {
    */
   collectionName?: string;
   [k: string]: unknown | undefined;
-} & DocumentDBBinding1;
-export type DocumentDBBinding1 =
+} & (
   | {
       direction?: 'in';
       /**
@@ -226,7 +197,8 @@ export type DocumentDBBinding1 =
        */
       createIfNotExists?: boolean;
       [k: string]: unknown | undefined;
-    };
+    }
+);
 export type TableBinding = {
   type?: 'table';
   /**
@@ -246,8 +218,7 @@ export type TableBinding = {
    */
   connection?: string;
   [k: string]: unknown | undefined;
-} & TableBinding1;
-export type TableBinding1 =
+} & (
   | {
       direction?: 'in';
       /**
@@ -263,15 +234,15 @@ export type TableBinding1 =
   | {
       direction?: 'out';
       [k: string]: unknown | undefined;
-    };
+    }
+);
 export type SqlBinding = {
   /**
    * The name of the app setting that contains the SQL connection string used to connect to the database.
    */
   connectionStringSetting?: string;
   [k: string]: unknown | undefined;
-} & SqlBinding1;
-export type SqlBinding1 =
+} & (
   | {
       type?: 'sqlTrigger';
       /**
@@ -305,7 +276,8 @@ export type SqlBinding1 =
        */
       commandText?: string;
       [k: string]: unknown | undefined;
-    };
+    }
+);
 export type KustoBinding = {
   /**
    * Name of the app setting that contains the kusto connection string used to connect to kusto.
@@ -321,8 +293,7 @@ export type KustoBinding = {
   managedServiceIdentity?: string;
   type?: 'kusto';
   [k: string]: unknown | undefined;
-} & KustoBinding1;
-export type KustoBinding1 =
+} & (
   | {
       direction?: 'in';
       /**
@@ -350,15 +321,15 @@ export type KustoBinding1 =
        */
       dataFormat?: string;
       [k: string]: unknown | undefined;
-    };
+    }
+);
 export type MySqlBinding = {
   /**
    * The name of the app setting that contains the MySql connection string used to connect to the database.
    */
   connectionStringSetting?: string;
   [k: string]: unknown | undefined;
-} & MySqlBinding1;
-export type MySqlBinding1 =
+} & (
   | {
       type?: 'mysql';
       direction?: 'in';
@@ -392,7 +363,8 @@ export type MySqlBinding1 =
        */
       tableName?: string;
       [k: string]: unknown | undefined;
-    };
+    }
+);
 
 export interface JSONSchemaForAzureFunctionsFunctionJsonFiles {
   /**
@@ -421,6 +393,8 @@ export interface JSONSchemaForAzureFunctionsFunctionJsonFiles {
   retry?: {
     /**
      * Retry strategy to use for retrying function executions
+     *
+     * @default "exponentialBackoff"
      */
     strategy?: 'exponentialBackoff' | 'fixedDelay';
     /**
@@ -444,13 +418,40 @@ export interface JSONSchemaForAzureFunctionsFunctionJsonFiles {
   /**
    * A list of function bindings.
    */
-  bindings?: BindingBase[];
+  bindings?: (BindingBase &
+    (
+      | DynamicBinding
+      | ServiceBusBinding
+      | BlobBinding
+      | ManualTriggerBinding
+      | EventHubBinding
+      | TimerTriggerBinding
+      | QueueBinding
+      | HttpBinding
+      | MobileBinding
+      | DocumentDBBinding
+      | TableBinding
+      | NotificationHubBinding
+      | TwilioSmsBinding
+      | SendGridBinding
+      | SqlBinding
+      | KustoBinding
+      | MySqlBinding
+    ))[];
+  [k: string]: unknown | undefined;
+}
+export interface BindingBase {
+  name: string;
+  type: string;
+  direction: 'in' | 'out' | 'inout';
+  /**
+   * The data type hint for the binding parameter (string, binary, or stream).
+   */
+  dataType?: 'string' | 'binary' | 'stream';
   [k: string]: unknown | undefined;
 }
 export interface DynamicBinding {
-  type?: {
-    [k: string]: unknown | undefined;
-  };
+  type?: unknown;
   direction?: 'in' | 'out' | 'inout';
   [k: string]: unknown | undefined;
 }

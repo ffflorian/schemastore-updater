@@ -6,9 +6,6 @@
 export type StyleColor = string;
 /**
  * Custom metadata ignored by Glamour.
- *
- * This interface was referenced by `GlamourStyle`'s JSON-Schema definition
- * via the `patternProperty` "^_".
  */
 export type ExtensionMetadata =
   | unknown[]
@@ -57,16 +54,7 @@ export interface GlamourStyle {
   table?: StyleTable;
   task?: StyleTask;
   text?: StylePrimitive;
-  [k: string]:
-    | ExtensionMetadata
-    | string
-    | StyleBlock
-    | StyleCodeBlock
-    | StylePrimitive
-    | StyleList
-    | StyleTable
-    | StyleTask
-    | undefined;
+  [k: `_${string}`]: ExtensionMetadata | undefined;
 }
 /**
  * Block element style settings.

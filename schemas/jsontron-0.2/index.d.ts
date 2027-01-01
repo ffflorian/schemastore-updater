@@ -1,23 +1,21 @@
 /* eslint-disable */
 
+export type Sugar = string | Assertion | [string | Assertion, ...(string | Assertion)[]];
+
 /**
  * Jsontron vocabulary: Schematron-like rules, assert, report, and let keywords with id/flag/role metadata, over JSON Schema, using jq expressions.
  */
 export interface Jsontron02 {
   /**
    * Array of rules. Each rule selects context nodes with a jq expression and runs asserts and/or reports.
-   *
-   * @minItems 1
    */
   rules?: [
     (
       | {
           asserts: unknown;
-          [k: string]: unknown | undefined;
         }
       | {
           reports: unknown;
-          [k: string]: unknown | undefined;
         }
     ) & {
       /**
@@ -31,56 +29,19 @@ export interface Jsontron02 {
       let?: Let;
       /**
        * Assertions that FAIL when the test is not jq-truthy (classic Schematron assert).
-       *
-       * @minItems 1
        */
       asserts?: [Assertion, ...Assertion[]];
       /**
        * Assertions that FAIL when the test IS jq-truthy (classic Schematron report).
-       *
-       * @minItems 1
        */
       reports?: [Assertion, ...Assertion[]];
-    } & (
-        | {
-            asserts: unknown;
-            [k: string]: unknown | undefined;
-          }
-        | {
-            reports: unknown;
-            [k: string]: unknown | undefined;
-          }
-      ) & {
-        /**
-         * jq expression evaluated against the current instance; each result is a context node.
-         */
-        context: string;
-        /**
-         * Optional human-readable identifier prefixed to every failure message produced by this rule as [id].
-         */
-        id?: string;
-        let?: Let;
-        /**
-         * Assertions that FAIL when the test is not jq-truthy (classic Schematron assert).
-         *
-         * @minItems 1
-         */
-        asserts?: [Assertion, ...Assertion[]];
-        /**
-         * Assertions that FAIL when the test IS jq-truthy (classic Schematron report).
-         *
-         * @minItems 1
-         */
-        reports?: [Assertion, ...Assertion[]];
-      },
+    },
     ...((
       | {
           asserts: unknown;
-          [k: string]: unknown | undefined;
         }
       | {
           reports: unknown;
-          [k: string]: unknown | undefined;
         }
     ) & {
       /**
@@ -94,57 +55,25 @@ export interface Jsontron02 {
       let?: Let;
       /**
        * Assertions that FAIL when the test is not jq-truthy (classic Schematron assert).
-       *
-       * @minItems 1
        */
       asserts?: [Assertion, ...Assertion[]];
       /**
        * Assertions that FAIL when the test IS jq-truthy (classic Schematron report).
-       *
-       * @minItems 1
        */
       reports?: [Assertion, ...Assertion[]];
-    } & (
-        | {
-            asserts: unknown;
-            [k: string]: unknown | undefined;
-          }
-        | {
-            reports: unknown;
-            [k: string]: unknown | undefined;
-          }
-      ) & {
-        /**
-         * jq expression evaluated against the current instance; each result is a context node.
-         */
-        context: string;
-        /**
-         * Optional human-readable identifier prefixed to every failure message produced by this rule as [id].
-         */
-        id?: string;
-        let?: Let;
-        /**
-         * Assertions that FAIL when the test is not jq-truthy (classic Schematron assert).
-         *
-         * @minItems 1
-         */
-        asserts?: [Assertion, ...Assertion[]];
-        /**
-         * Assertions that FAIL when the test IS jq-truthy (classic Schematron report).
-         *
-         * @minItems 1
-         */
-        reports?: [Assertion, ...Assertion[]];
-      })[]
+    })[]
   ];
   /**
    * Sugar for a rule with context ".". String, object, or array of those; all append to one context="." rule. Fails when the test is not jq-truthy.
    */
-  assert?: string | Assertion | [string | Assertion, ...(string | Assertion)[]];
+  assert?: Sugar;
   /**
    * Sugar for a rule with context "." whose test polarity is inverted (Schematron report). Fails when the test IS jq-truthy.
    */
-  report?: string | Assertion | [string | Assertion, ...(string | Assertion)[]];
+  report?: Sugar;
+  /**
+   * Schema-level let bindings in scope for every rule at this schema location, alongside $root.
+   */
   let?: Let;
   [k: string]: unknown | undefined;
 }

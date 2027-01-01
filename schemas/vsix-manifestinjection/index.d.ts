@@ -80,6 +80,8 @@ export interface ProgIds {
   appUserModelId?: string;
   /**
    * Arguments to pass to the executable.
+   *
+   * @default ""
    */
   arguments?: string;
   /**

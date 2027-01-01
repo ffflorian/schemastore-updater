@@ -1,5 +1,6 @@
 /* eslint-disable */
 
+export type Text = string;
 /**
  * A palette's name within the marketplace, its file name under palettes/ without .toml
  */
@@ -22,7 +23,7 @@ export interface TthemeMarketplace {
   /**
    * What the marketplace holds, shown in Browse, ttheme marketplace and the marketplace page
    */
-  description?: string;
+  description?: Text;
   /**
    * Who keeps the marketplace
    */
@@ -34,11 +35,11 @@ export interface TthemeMarketplace {
     /**
      * An address for questions about the marketplace
      */
-    email?: string;
+    email?: Text;
     /**
      * The owner's page, such as a GitHub profile
      */
-    url?: string;
+    url?: Text;
     [k: string]: unknown | undefined;
   };
   /**
@@ -50,6 +51,8 @@ export interface TthemeMarketplace {
   };
   /**
    * Whether a palette that leaves the marketplace without a rename is removed from the machines that installed it; by default they keep their copy
+   *
+   * @default false
    */
   force_remove_deleted_palettes?: boolean;
   /**
@@ -59,8 +62,8 @@ export interface TthemeMarketplace {
     [k: string]: unknown | undefined;
   };
   /**
-   * A palette's name within the marketplace, its file name under palettes/ without .toml
+   * The built-in marketplace's own key: its palette that stays out of every list and the new-tab rotation, still used by name. Any other marketplace leaves it out
    */
-  fallback?: string;
+  fallback?: Palette;
   [k: string]: unknown | undefined;
 }

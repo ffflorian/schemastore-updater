@@ -3,7 +3,7 @@
 /**
  * USTX file format for OpenUTAU
  */
-export interface HttpsJsonSchemastoreOrgOpenutauUstxJson {
+export interface OpenutauUstx {
   /**
    * Name of the project
    */

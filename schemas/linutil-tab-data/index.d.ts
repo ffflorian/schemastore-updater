@@ -1,86 +1,53 @@
 /* eslint-disable */
 
-/**
- * The name of a tab
- */
-export type Name = string;
-/**
- * Whether the tab entries should be able to multi select
- */
-export type MultiSelectable = boolean;
+export type StringProperty = string;
 /**
  * The data of a tab
- *
- * @minItems 1
  */
-export type Data = [DataEntry, ...DataEntry[]];
-/**
- * The script run of a tab entry
- */
-export type Script = string;
-/**
- * Description of the tab entry
- */
-export type Description = string;
-/**
- * The task list of a tab entry
- */
-export type TaskList = string;
+export type DataData = [DataEntry, ...DataEntry[]];
 /**
  * Preconditions of a tab entry
- *
- * @minItems 1
  */
 export type Preconditions = [PreconditionEntry, ...PreconditionEntry[]];
 /**
- * Whether to require the condition to match or not for a precondition entry
- */
-export type Matches = boolean;
-/**
- * The environment variable of a data
- */
-export type Environment = string;
-/**
- * The command pre-condition of a data
- */
-export type CommandExists = null;
-/**
- * The file pre-condition of a data
- */
-export type File = string;
-/**
- * The values of a tab precondition entry
- *
- * @minItems 1
- */
-export type Values = [Entry, ...Entry[]];
-/**
- * The entry of values
- */
-export type Entry = string;
-/**
  * The entries of a tab entry
- *
- * @minItems 1
  */
-export type Entries = [Entry1, ...Entry1[]];
+export type Entries = [Entry, ...Entry[]];
 
 /**
  * Tab data
  */
 export interface TabData {
-  name: Name;
-  multi_selectable?: MultiSelectable;
-  data: Data;
+  /**
+   * The name of a tab
+   */
+  name: StringProperty;
+  /**
+   * Whether the tab entries should be able to multi select
+   */
+  multi_selectable?: boolean;
+  data: DataData;
 }
 /**
  * The data entry of a tab
  */
 export interface DataEntry {
-  name?: Name;
-  script?: Script;
-  description?: Description;
-  task_list?: TaskList;
+  /**
+   * The name of a tab entry
+   */
+  name?: StringProperty;
+  /**
+   * The script run of a tab entry
+   */
+  script?: StringProperty;
+  /**
+   * Description of the tab entry
+   */
+  description?: StringProperty;
+  /**
+   * The task list of a tab entry
+   */
+  task_list?: StringProperty;
   preconditions?: Preconditions;
   entries?: Entries;
 }
@@ -88,25 +55,59 @@ export interface DataEntry {
  * The precondition entry of a tab entry
  */
 export interface PreconditionEntry {
-  matches?: Matches;
-  data?: Data1;
-  values?: Values;
+  /**
+   * Whether to require the condition to match or not for a precondition entry
+   */
+  matches?: boolean;
+  data?: PreconditionEntryData;
+  /**
+   * The values of a tab precondition entry
+   *
+   * Items: entry
+   *
+   * The entry of values
+   */
+  values?: [string, ...string[]];
 }
 /**
  * The data of a tab precondition entry
  */
-export interface Data1 {
-  environment?: Environment;
-  command_exists?: CommandExists;
-  file?: File;
+export interface PreconditionEntryData {
+  /**
+   * The environment variable of a data
+   */
+  environment?: StringProperty;
+  /**
+   * The command pre-condition of a data
+   */
+  command_exists?: null;
+  /**
+   * The file pre-condition of a data
+   */
+  file?: StringProperty;
 }
 /**
  * The entry
  */
-export interface Entry1 {
-  name?: Name;
-  script?: Script;
-  matches?: Matches;
-  description?: Description;
-  task_list?: TaskList;
+export interface Entry {
+  /**
+   * The name of a tab entry
+   */
+  name?: StringProperty;
+  /**
+   * The script run of a tab entry
+   */
+  script?: StringProperty;
+  /**
+   * Whether to require the condition to match or not for an entry
+   */
+  matches?: boolean;
+  /**
+   * Description of the tab entry
+   */
+  description?: StringProperty;
+  /**
+   * The task list of a tab entry
+   */
+  task_list?: StringProperty;
 }

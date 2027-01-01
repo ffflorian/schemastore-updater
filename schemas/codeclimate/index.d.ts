@@ -1,30 +1,123 @@
 /* eslint-disable */
 
-/**
- * Required to adjust maintainability checks.
- */
-export type Version = string;
-export type URL = string;
-export type Path = string;
 export type Prepare = {
-  url?: URL;
-  path?: Path;
+  url?: string;
+  path?: string;
   [k: string]: unknown | undefined;
 }[];
+export type ArgumentCount = Enabled & {
+  config?: {
+    /**
+     * @default 4
+     */
+    threshold?: Threshold;
+    [k: string]: unknown | undefined;
+  };
+  [k: string]: unknown | undefined;
+};
 export type Threshold = number | null;
-export type Enabled1 = boolean;
-export type ExcludePattern = string;
-export type ExcludePatterns = ExcludePattern[];
+export type ComplexLogic = Enabled & {
+  config?: {
+    /**
+     * @default 4
+     */
+    threshold?: Threshold;
+    [k: string]: unknown | undefined;
+  };
+  [k: string]: unknown | undefined;
+};
+export type FileLines = Enabled & {
+  config?: {
+    /**
+     * @default 250
+     */
+    threshold?: Threshold;
+    [k: string]: unknown | undefined;
+  };
+  [k: string]: unknown | undefined;
+};
+export type MethodComplexity = Enabled & {
+  config?: {
+    /**
+     * @default 5
+     */
+    threshold?: Threshold;
+    [k: string]: unknown | undefined;
+  };
+  [k: string]: unknown | undefined;
+};
+export type MethodCount = Enabled & {
+  config?: {
+    /**
+     * @default 20
+     */
+    threshold?: Threshold;
+    [k: string]: unknown | undefined;
+  };
+  [k: string]: unknown | undefined;
+};
+export type MethodLines = Enabled & {
+  config?: {
+    /**
+     * @default 25
+     */
+    threshold?: Threshold;
+    [k: string]: unknown | undefined;
+  };
+  [k: string]: unknown | undefined;
+};
+export type NestedControlFlow = Enabled & {
+  config?: {
+    /**
+     * @default 4
+     */
+    threshold?: Threshold;
+    [k: string]: unknown | undefined;
+  };
+  [k: string]: unknown | undefined;
+};
+export type ReturnStatements = Enabled & {
+  config?: {
+    /**
+     * @default 4
+     */
+    threshold?: Threshold;
+    [k: string]: unknown | undefined;
+  };
+  [k: string]: unknown | undefined;
+};
+export type SimilarCode = Enabled & {
+  config?: {
+    threshold?: Threshold;
+    [k: string]: unknown | undefined;
+  };
+  [k: string]: unknown | undefined;
+};
+export type IdenticalCode = Enabled & {
+  config?: {
+    threshold?: Threshold;
+    [k: string]: unknown | undefined;
+  };
+  [k: string]: unknown | undefined;
+};
 
 /**
  * Configuration file as an alternative for configuring your repository in the settings page.
  */
 export interface CodeClimateConfiguration {
-  version?: Version;
+  /**
+   * Required to adjust maintainability checks.
+   *
+   * @default "2"
+   */
+  version?: string;
   prepare?: Prepare;
   checks?: Checks;
   plugins?: Plugins;
-  exclude_patterns?: ExcludePatterns;
+  /**
+   * Items: Exclude Pattern
+   */
+  exclude_patterns?: string[];
   [k: string]: unknown | undefined;
 }
 export interface Checks {
@@ -40,74 +133,11 @@ export interface Checks {
   'identical-code'?: IdenticalCode;
   [k: string]: unknown | undefined;
 }
-export interface ArgumentCount {
-  config?: {
-    threshold?: Threshold;
-    [k: string]: unknown | undefined;
-  };
-  [k: string]: unknown | undefined;
-}
-export interface ComplexLogic {
-  config?: {
-    threshold?: Threshold;
-    [k: string]: unknown | undefined;
-  };
-  [k: string]: unknown | undefined;
-}
-export interface FileLines {
-  config?: {
-    threshold?: Threshold;
-    [k: string]: unknown | undefined;
-  };
-  [k: string]: unknown | undefined;
-}
-export interface MethodComplexity {
-  config?: {
-    threshold?: Threshold;
-    [k: string]: unknown | undefined;
-  };
-  [k: string]: unknown | undefined;
-}
-export interface MethodCount {
-  config?: {
-    threshold?: Threshold;
-    [k: string]: unknown | undefined;
-  };
-  [k: string]: unknown | undefined;
-}
-export interface MethodLines {
-  config?: {
-    threshold?: Threshold;
-    [k: string]: unknown | undefined;
-  };
-  [k: string]: unknown | undefined;
-}
-export interface NestedControlFlow {
-  config?: {
-    threshold?: Threshold;
-    [k: string]: unknown | undefined;
-  };
-  [k: string]: unknown | undefined;
-}
-export interface ReturnStatements {
-  config?: {
-    threshold?: Threshold;
-    [k: string]: unknown | undefined;
-  };
-  [k: string]: unknown | undefined;
-}
-export interface SimilarCode {
-  config?: {
-    threshold?: Threshold;
-    [k: string]: unknown | undefined;
-  };
-  [k: string]: unknown | undefined;
-}
-export interface IdenticalCode {
-  config?: {
-    threshold?: Threshold;
-    [k: string]: unknown | undefined;
-  };
+export interface Enabled {
+  /**
+   * @default true
+   */
+  enabled?: boolean;
   [k: string]: unknown | undefined;
 }
 /**
@@ -115,8 +145,4 @@ export interface IdenticalCode {
  */
 export interface Plugins {
   [k: string]: Enabled | undefined;
-}
-export interface Enabled {
-  enabled?: Enabled1;
-  [k: string]: unknown | undefined;
 }

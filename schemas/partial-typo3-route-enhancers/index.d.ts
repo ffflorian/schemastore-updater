@@ -6,11 +6,12 @@
 export type TYPO3RouteEnhancers = {
   [k: string]: Enhancer | undefined;
 } | null;
-export type Enhancer = {
+
+export interface Enhancer {
   /**
    * Type of the enhancer.
    */
-  type: ('Simple' | 'Plugin' | 'Extbase' | 'PageType') | string;
+  type: 'Simple' | 'Plugin' | 'Extbase' | 'PageType' | (string & {});
   /**
    * Pages the enhancer is used on, like 13 or 'page["doktype"] == 1'.
    */
@@ -22,13 +23,17 @@ export type Enhancer = {
     [k: string]: Aspect | undefined;
   };
   [k: string]: unknown | undefined;
-};
-export type Aspect = {
+}
+export interface Aspect {
   /**
    * Type of the aspect.
    */
   type:
-    | ('LocaleModifier' | 'PersistedAliasMapper' | 'PersistedPatternMapper' | 'StaticRangeMapper' | 'StaticValueMapper')
-    | string;
+    | 'LocaleModifier'
+    | 'PersistedAliasMapper'
+    | 'PersistedPatternMapper'
+    | 'StaticRangeMapper'
+    | 'StaticValueMapper'
+    | (string & {});
   [k: string]: unknown | undefined;
-};
+}

@@ -1,29 +1,43 @@
 /* eslint-disable */
 
-export type TheStaticTitleForTheLocalTask = string;
-export type TheTranslationContextForTheTitleValue = string;
-export type TheNameOfTheRouteThisTaskLinksTo = string;
-export type TheRouteNameWhereTheRootTabAppears = string;
-export type ThePluginIDOfTheParentTab = string;
-export type TheWeightOfTheTab = number;
-export type ClassForTaskImplementations = string;
-export type DeriverClass = string;
-export type CacheTags = string[];
-
 export interface JSONSchemaForDrupalTaskLinksFile {
   [k: string]:
     | {
-        title?: TheStaticTitleForTheLocalTask;
-        title_context?: TheTranslationContextForTheTitleValue;
-        route_name?: TheNameOfTheRouteThisTaskLinksTo;
+        /**
+         * The static title for the local task
+         */
+        title?: string;
+        /**
+         * The translation context for the title value.
+         */
+        title_context?: string;
+        /**
+         * The name of the route this task links to
+         */
+        route_name?: string;
         route_parameters?: ParametersForRouteVariablesWhenGeneratingALink;
-        base_route?: TheRouteNameWhereTheRootTabAppears;
-        parent_id?: ThePluginIDOfTheParentTab;
-        weight?: TheWeightOfTheTab;
+        /**
+         * The route name where the root tab appears
+         */
+        base_route?: string;
+        /**
+         * The plugin ID of the parent tab
+         */
+        parent_id?: string;
+        /**
+         * The weight of the tab
+         */
+        weight?: number;
         options?: ArrayOfLinkOptions;
-        class?: ClassForTaskImplementations;
-        deriver?: DeriverClass;
-        cache_tags?: CacheTags;
+        /**
+         * Class for task implementations
+         */
+        class?: string;
+        /**
+         * Deriver class
+         */
+        deriver?: string;
+        cache_tags?: string[];
       }
     | undefined;
 }

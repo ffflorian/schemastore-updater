@@ -3,6 +3,8 @@
 export interface AiderCLIOptionsSchema {
   /**
    * Use gpt-4-0613 model for the main chat. Default: false
+   *
+   * @default false
    */
   '4'?: boolean;
   /**
@@ -51,10 +53,14 @@ export interface AiderCLIOptionsSchema {
   'list-models'?: string;
   /**
    * Specify a file with aider model settings for unknown models. Default: .aider.model.settings.yml
+   *
+   * @default ".aider.model.settings.yml"
    */
   'model-settings-file'?: string;
   /**
    * Specify a file with context window and costs for unknown models. Default: .aider.model.metadata.json
+   *
+   * @default ".aider.model.metadata.json"
    */
   'model-metadata-file'?: string;
   /**
@@ -71,6 +77,8 @@ export interface AiderCLIOptionsSchema {
   'thinking-tokens'?: string;
   /**
    * Verify the SSL cert when connecting to models. Default: true
+   *
+   * @default true
    */
   'verify-ssl'?: boolean;
   /**
@@ -87,6 +95,8 @@ export interface AiderCLIOptionsSchema {
   architect?: boolean;
   /**
    * Enable/disable automatic acceptance of architect changes. Default: true
+   *
+   * @default true
    */
   'auto-accept-architect'?: boolean;
   /**
@@ -103,10 +113,14 @@ export interface AiderCLIOptionsSchema {
   'editor-edit-format'?: string;
   /**
    * Only work with models that have meta-data available. Default: true
+   *
+   * @default true
    */
   'show-model-warnings'?: boolean;
   /**
    * Check if model accepts settings like reasoning_effort/thinking_tokens. Default: true
+   *
+   * @default true
    */
   'check-model-accepts-settings'?: boolean;
   /**
@@ -115,10 +129,14 @@ export interface AiderCLIOptionsSchema {
   'max-chat-history-tokens'?: string;
   /**
    * Enable caching of prompts. Default: false
+   *
+   * @default false
    */
   'cache-prompts'?: boolean;
   /**
    * Number of times to ping at 5min intervals to keep prompt cache warm. Default: 0
+   *
+   * @default "0"
    */
   'cache-keepalive-pings'?: string;
   /**
@@ -127,22 +145,32 @@ export interface AiderCLIOptionsSchema {
   'map-tokens'?: string;
   /**
    * Control how often the repo map is refreshed. Default: auto
+   *
+   * @default "auto"
    */
   'map-refresh'?: string;
   /**
    * Multiplier for map tokens when no files are specified. Default: 2
+   *
+   * @default "2"
    */
   'map-multiplier-no-files'?: string;
   /**
    * Specify the chat input history file. Default: .aider.input.history
+   *
+   * @default ".aider.input.history"
    */
   'input-history-file'?: string;
   /**
    * Specify the chat history file. Default: .aider.chat.history.md
+   *
+   * @default ".aider.chat.history.md"
    */
   'chat-history-file'?: string;
   /**
    * Restore the previous chat history messages. Default: false
+   *
+   * @default false
    */
   'restore-chat-history'?: boolean;
   /**
@@ -151,22 +179,32 @@ export interface AiderCLIOptionsSchema {
   'llm-history-file'?: string;
   /**
    * Use colors suitable for a dark terminal background. Default: false
+   *
+   * @default false
    */
   'dark-mode'?: boolean;
   /**
    * Use colors suitable for a light terminal background. Default: false
+   *
+   * @default false
    */
   'light-mode'?: boolean;
   /**
    * Enable/disable pretty, colorized output. Default: true
+   *
+   * @default true
    */
   pretty?: boolean;
   /**
    * Enable/disable streaming responses. Default: true
+   *
+   * @default true
    */
   stream?: boolean;
   /**
    * Set the color for user input. Default: #00cc00
+   *
+   * @default "#00cc00"
    */
   'user-input-color'?: string;
   /**
@@ -175,14 +213,20 @@ export interface AiderCLIOptionsSchema {
   'tool-output-color'?: string;
   /**
    * Set the color for tool error messages. Default: #FF2222
+   *
+   * @default "#FF2222"
    */
   'tool-error-color'?: string;
   /**
    * Set the color for tool warning messages. Default: #FFA500
+   *
+   * @default "#FFA500"
    */
   'tool-warning-color'?: string;
   /**
    * Set the color for assistant output. Default: #0088ff
+   *
+   * @default "#0088ff"
    */
   'assistant-output-color'?: string;
   /**
@@ -203,38 +247,56 @@ export interface AiderCLIOptionsSchema {
   'completion-menu-current-bg-color'?: string;
   /**
    * Set the markdown code theme. Default: default
+   *
+   * @default "default"
    */
   'code-theme'?: string;
   /**
    * Show diffs when committing changes. Default: false
+   *
+   * @default false
    */
   'show-diffs'?: boolean;
   /**
    * Enable/disable looking for a git repo. Default: true
+   *
+   * @default true
    */
   git?: boolean;
   /**
    * Enable/disable adding .aider* to .gitignore. Default: true
+   *
+   * @default true
    */
   gitignore?: boolean;
   /**
    * Enable/disable the addition of files listed in .gitignore to Aider's editing scope. Default: false
+   *
+   * @default false
    */
   'add-gitignore-files'?: boolean;
   /**
    * Specify the aider ignore file. Default: .aiderignore
+   *
+   * @default ".aiderignore"
    */
   aiderignore?: string;
   /**
    * Only consider files in the current subtree of the git repository. Default: false
+   *
+   * @default false
    */
   'subtree-only'?: boolean;
   /**
    * Enable/disable auto commit of LLM changes. Default: true
+   *
+   * @default true
    */
   'auto-commits'?: boolean;
   /**
    * Enable/disable commits when repo is found dirty. Default: true
+   *
+   * @default true
    */
   'dirty-commits'?: boolean;
   /**
@@ -247,22 +309,32 @@ export interface AiderCLIOptionsSchema {
   'attribute-committer'?: boolean;
   /**
    * Prefix commit messages with ‘aider: ‘ if aider authored the changes. Default: false
+   *
+   * @default false
    */
   'attribute-commit-message-author'?: boolean;
   /**
    * Prefix all commit messages with ‘aider: ‘. Default: false
+   *
+   * @default false
    */
   'attribute-commit-message-committer'?: boolean;
   /**
    * Attribute aider edits using the Co-authored-by trailer in the commit message. Default: false
+   *
+   * @default false
    */
   'attribute-co-authored-by'?: boolean;
   /**
    * Enable/disable git pre-commit hooks with –no-verify. Default: false
+   *
+   * @default false
    */
   'git-commit-verify'?: boolean;
   /**
    * Commit all pending changes with a suitable commit message, then exit. Default: false
+   *
+   * @default false
    */
   commit?: boolean;
   /**
@@ -271,18 +343,26 @@ export interface AiderCLIOptionsSchema {
   'commit-prompt'?: string;
   /**
    * Perform a dry run without modifying files. Default: false
+   *
+   * @default false
    */
   'dry-run'?: boolean;
   /**
    * Skip the sanity check for the git repository. Default: false
+   *
+   * @default false
    */
   'skip-sanity-check-repo'?: boolean;
   /**
    * Enable/disable watching files for ai coding comments. Default: false
+   *
+   * @default false
    */
   'watch-files'?: boolean;
   /**
    * Lint and fix provided files, or dirty files if none provided. Default: false
+   *
+   * @default false
    */
   lint?: boolean;
   /**
@@ -291,6 +371,8 @@ export interface AiderCLIOptionsSchema {
   'lint-cmd'?: string[];
   /**
    * Enable/disable automatic linting after changes. Default: true
+   *
+   * @default true
    */
   'auto-lint'?: boolean;
   /**
@@ -299,10 +381,14 @@ export interface AiderCLIOptionsSchema {
   'test-cmd'?: string[];
   /**
    * Enable/disable automatic testing after changes. Default: false
+   *
+   * @default false
    */
   'auto-test'?: boolean;
   /**
    * Run tests, fix problems found and then exit. Default: false
+   *
+   * @default false
    */
   test?: boolean;
   /**
@@ -315,6 +401,8 @@ export interface AiderCLIOptionsSchema {
   'analytics-log'?: string;
   /**
    * Permanently disable analytics. Default: false
+   *
+   * @default false
    */
   'analytics-disable'?: boolean;
   /**
@@ -327,10 +415,14 @@ export interface AiderCLIOptionsSchema {
   'analytics-posthog-project-api-key'?: string;
   /**
    * Check for updates and return status in the exit code. Default: false
+   *
+   * @default false
    */
   'just-check-update'?: boolean;
   /**
    * Check for new aider versions on launch. Default: true
+   *
+   * @default true
    */
   'check-update'?: boolean;
   /**
@@ -339,10 +431,14 @@ export interface AiderCLIOptionsSchema {
   'show-release-notes'?: boolean;
   /**
    * Install the latest version from the main branch. Default: false
+   *
+   * @default false
    */
   'install-main-branch'?: boolean;
   /**
    * Upgrade aider to the latest version from PyPI. Default: false
+   *
+   * @default false
    */
   upgrade?: boolean;
   /**
@@ -359,10 +455,14 @@ export interface AiderCLIOptionsSchema {
   'message-file'?: string;
   /**
    * Run aider in your browser. Default: false
+   *
+   * @default false
    */
   gui?: boolean;
   /**
    * Enable automatic copy/paste of chat between aider and web UI. Default: false
+   *
+   * @default false
    */
   'copy-paste'?: boolean;
   /**
@@ -371,26 +471,38 @@ export interface AiderCLIOptionsSchema {
   apply?: string;
   /**
    * Apply clipboard contents as edits using the main model’s editor format. Default: false
+   *
+   * @default false
    */
   'apply-clipboard-edits'?: boolean;
   /**
    * Do all startup activities then exit before accepting user input. Default: false
+   *
+   * @default false
    */
   exit?: boolean;
   /**
    * Print the repo map and exit. Default: false
+   *
+   * @default false
    */
   'show-repo-map'?: boolean;
   /**
    * Print the system prompts and exit. Default: false
+   *
+   * @default false
    */
   'show-prompts'?: boolean;
   /**
    * Audio format for voice recording. Default: wav
+   *
+   * @default "wav"
    */
   'voice-format'?: string;
   /**
    * Specify the language for voice using ISO 639-1 code. Default: en
+   *
+   * @default "en"
    */
   'voice-language'?: string;
   /**
@@ -399,6 +511,8 @@ export interface AiderCLIOptionsSchema {
   'voice-input-device'?: string;
   /**
    * Never prompt for or attempt to install Playwright for web scraping. Default: false
+   *
+   * @default false
    */
   'disable-playwright'?: boolean;
   /**
@@ -411,6 +525,8 @@ export interface AiderCLIOptionsSchema {
   read?: string[];
   /**
    * Use VI editing mode in the terminal. Default: false
+   *
+   * @default false
    */
   vim?: boolean;
   /**
@@ -427,6 +543,8 @@ export interface AiderCLIOptionsSchema {
   'yes-always'?: boolean;
   /**
    * Enable verbose output. Default: false
+   *
+   * @default false
    */
   verbose?: boolean;
   /**
@@ -435,10 +553,14 @@ export interface AiderCLIOptionsSchema {
   load?: string;
   /**
    * Specify the encoding for input and output. Default: utf-8
+   *
+   * @default "utf-8"
    */
   encoding?: string;
   /**
    * Line endings to use when writing files. Default: platform
+   *
+   * @default "platform"
    */
   'line-endings'?: string;
   /**
@@ -447,22 +569,32 @@ export interface AiderCLIOptionsSchema {
   config?: string;
   /**
    * Specify the .env file to load. Default: .env
+   *
+   * @default ".env"
    */
   'env-file'?: string;
   /**
    * Enable/disable suggesting shell commands. Default: true
+   *
+   * @default true
    */
   'suggest-shell-commands'?: boolean;
   /**
    * Enable/disable fancy input with history and completion. Default: true
+   *
+   * @default true
    */
   'fancy-input'?: boolean;
   /**
    * Enable/disable multi-line input mode with Meta-Enter to submit. Default: false
+   *
+   * @default false
    */
   multiline?: boolean;
   /**
    * Enable/disable terminal bell notifications when LLM responses are ready. Default: false
+   *
+   * @default false
    */
   notifications?: boolean;
   /**
@@ -471,6 +603,8 @@ export interface AiderCLIOptionsSchema {
   'notifications-command'?: string;
   /**
    * Enable/disable detection and offering to add URLs to chat. Default: true
+   *
+   * @default true
    */
   'detect-urls'?: boolean;
   /**
@@ -479,30 +613,44 @@ export interface AiderCLIOptionsSchema {
   editor?: string;
   /**
    * Use claude-3-opus-20240229 model for the main chat. Default: false
+   *
+   * @default false
    */
   opus?: boolean;
   /**
    * Use anthropic/claude-3-7-sonnet-20250219 model for the main chat. Default: false
+   *
+   * @default false
    */
   sonnet?: boolean;
   /**
    * Use claude-3-5-haiku-20241022 model for the main chat. Default: false
+   *
+   * @default false
    */
   haiku?: boolean;
   /**
    * Use gpt-4o-mini model for the main chat. Default: false
+   *
+   * @default false
    */
   mini?: boolean;
   /**
    * Use deepseek/deepseek-chat model for the main chat. Default: false
+   *
+   * @default false
    */
   deepseek?: boolean;
   /**
    * Use o1-mini model for the main chat. Default: false
+   *
+   * @default false
    */
   'o1-mini'?: boolean;
   /**
    * Use o1-preview model for the main chat. Default: false
+   *
+   * @default false
    */
   'o1-preview'?: boolean;
   /**
@@ -511,14 +659,20 @@ export interface AiderCLIOptionsSchema {
   'shell-completions'?: 'bash' | 'tcsh' | 'zsh';
   /**
    * Use gpt-4o model for the main chat. Default: false
+   *
+   * @default false
    */
   '4o'?: boolean;
   /**
    * Use gpt-4-1106-preview model for the main chat. Default: false
+   *
+   * @default false
    */
   '4-turbo'?: boolean;
   /**
    * Use gpt-3.5-turbo model for the main chat. Default: false
+   *
+   * @default false
    */
   '35turbo'?: boolean;
   [k: string]: unknown | undefined;

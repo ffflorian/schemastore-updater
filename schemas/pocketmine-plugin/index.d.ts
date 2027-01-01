@@ -1,6 +1,6 @@
 /* eslint-disable */
 
-export interface HttpsJsonSchemastoreOrgPocketminePluginJson {
+export interface PocketminePlugin {
   /**
    * The PocketMine API version(s) supported by the plugin. The array should be minimized such that no two API versions.
    */
@@ -80,6 +80,9 @@ export interface HttpsJsonSchemastoreOrgPocketminePluginJson {
    * Name of the plugin
    */
   name: string;
+  /**
+   * Permissions to be registered by this plugin automatically. Permissions can still be registered dynamically.
+   */
   permissions?: PermissionChildren;
   /**
    * The plugin prefix used in the logger, defaults to plugin name
@@ -99,48 +102,13 @@ export interface HttpsJsonSchemastoreOrgPocketminePluginJson {
   website?: string;
   [k: string]: unknown | undefined;
 }
-/**
- * Permissions to be registered by this plugin automatically. Permissions can still be registered dynamically.
- */
 export interface PermissionChildren {
   [k: string]:
     | {
-        children?: PermissionChildren1;
         /**
-         * Indicates whether players have this permission by default.
+         * The child permissions. Toggling the parent permission will toggle all child permissions too.
          */
-        default?:
-          | '!admin'
-          | '!op'
-          | '!operator'
-          | 'admin'
-          | false
-          | 'false'
-          | 'isadmin'
-          | 'isop'
-          | 'isoperator'
-          | 'notadmin'
-          | 'notop'
-          | 'notoperator'
-          | 'op'
-          | 'operator'
-          | true
-          | 'true';
-        /**
-         * Description of the permission
-         */
-        description?: string;
-        [k: string]: unknown | undefined;
-      }
-    | undefined;
-}
-/**
- * The child permissions. Toggling the parent permission will toggle all child permissions too.
- */
-export interface PermissionChildren1 {
-  [k: string]:
-    | {
-        children?: PermissionChildren1;
+        children?: PermissionChildren;
         /**
          * Indicates whether players have this permission by default.
          */

@@ -58,16 +58,46 @@ export type PropertiesDisplayPropertiesOnBeforeStop = string;
 export type PropertiesClearScreen = boolean;
 
 export interface NodehawkConfigurationSchema {
+  /**
+   * @default "./src"
+   */
   paths?: PropertiesPaths;
+  /**
+   * @default "."
+   */
   root?: PropertiesRoot;
+  /**
+   * @default ""
+   */
   ignored?: PropertiesIgnored;
+  /**
+   * @default ""
+   */
   exec: PropertiesExec;
+  /**
+   * @default 4000
+   */
   port?: PropertiesPort;
+  /**
+   * @default 3
+   */
   logLevel?: PropertiesLogLevel;
+  /**
+   * @default 1500
+   */
   buffer?: PropertiesBuffer;
+  /**
+   * @default 100
+   */
   bufferPoll?: PropertiesBufferPoll;
   display?: PropertiesDisplay;
+  /**
+   * @default true
+   */
   clearScreen?: PropertiesClearScreen;
+  /**
+   * @default {}
+   */
   env?: PropertiesEnv;
   [k: string]: unknown | undefined;
 }
@@ -75,10 +105,25 @@ export interface NodehawkConfigurationSchema {
  * The various messages to display during different events.
  */
 export interface PropertiesDisplay {
+  /**
+   * @default "Starting..."
+   */
   onBeforeStart?: PropertiesDisplayPropertiesOnBeforeStart;
+  /**
+   * @default "Started"
+   */
   onStart?: PropertiesDisplayPropertiesOnStart;
+  /**
+   * @default "Restarting..."
+   */
   onBeforeRestart?: PropertiesDisplayPropertiesOnBeforeRestart;
+  /**
+   * @default "Restarted"
+   */
   onRestart?: PropertiesDisplayPropertiesOnRestart;
+  /**
+   * @default "Stopping..."
+   */
   onBeforeStop?: PropertiesDisplayPropertiesOnBeforeStop;
   [k: string]: unknown | undefined;
 }

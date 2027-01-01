@@ -68,7 +68,7 @@ export type FileType =
 /**
  * JReleaser 1.11.0-SNAPSHOT
  */
-export interface HttpsJsonSchemastoreOrgJreleaser1110Json {
+export interface Jreleaser1110 {
   announce?: Announce;
   assemble?: Assemble;
   catalog?: Catalog;
@@ -99,36 +99,24 @@ export interface Announce {
   bluesky?: BlueskyAnnouncer;
   configuredHttp?: HttpAnnouncers;
   configuredWebhooks?: WebhooksAnnouncer;
-  discord?: DiscordAnnouncer & {
-    [k: string]: unknown | undefined;
-  };
+  discord?: DiscordAnnouncer;
   discourse?: DiscourseAnnouncer;
   discussions?: DiscussionsAnnouncer;
-  gitter?: GitterAnnouncer & {
-    [k: string]: unknown | undefined;
-  };
-  googleChat?: GoogleChatAnnouncer & {
-    [k: string]: unknown | undefined;
-  };
+  gitter?: GitterAnnouncer;
+  googleChat?: GoogleChatAnnouncer;
   http?: HttpAnnouncerMap &
     ({
       [k: string]: HttpAnnouncer | undefined;
     } | null);
   linkedin?: LinkedinAnnouncer;
-  mail?: SmtpAnnouncer & {
-    [k: string]: unknown | undefined;
-  };
+  mail?: SmtpAnnouncer;
   mastodon?: MastodonAnnouncer;
-  mattermost?: MattermostAnnouncer & {
-    [k: string]: unknown | undefined;
-  };
+  mattermost?: MattermostAnnouncer;
   openCollective?: OpenCollectiveAnnouncer;
   sdkman?: SdkmanAnnouncer;
   slack?: SlackAnnouncer;
   smtp?: SmtpAnnouncer;
-  teams?: TeamsAnnouncer & {
-    [k: string]: unknown | undefined;
-  };
+  teams?: TeamsAnnouncer;
   telegram?: TelegramAnnouncer;
   twitter?: TwitterAnnouncer;
   webhooks?: WebhookAnnouncerMap &

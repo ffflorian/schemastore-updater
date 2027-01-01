@@ -15,14 +15,20 @@ export interface TypewizConfigurationSchema {
   instrument?: {
     /**
      * Try to find even more types by combining static analysis with the runtime analysis. TypeWiz will try to use TypeScript's inferred types when determining the type of a function argument.
+     *
+     * @default false
      */
     instrumentCallExpressions?: boolean;
     /**
      * Find type of this in non-class member functions. Requires common.tsConfig to be set
+     *
+     * @default false
      */
     instrumentImplicitThis?: boolean;
     /**
      * Don't add a declaration of $_$twiz to instrumented files.
+     *
+     * @default false
      */
     skipTwizDeclarations?: boolean;
     [k: string]: unknown | undefined;

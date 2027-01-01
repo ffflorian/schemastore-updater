@@ -6,11 +6,17 @@
  * Can be a non-negative integer (inline small functions up to the given weight)
  * or one of the predefined strategies: `"default"`, `"avoid"`.
  */
-export type InliningStrategy = number | ('default' | 'avoid');
+export type InliningStrategy =
+  | number
+  /**
+   * A predefined strategy: `"default"` or `"avoid"`.
+   */
+  | ('default' | 'avoid');
 /**
  * Allows inheriting keys from a workspace.
  */
-export type MaybeWorkspace4 = (TomlWorkspaceDependency | (string | DetailedTomlDependency)) | undefined;
+export type MaybeWorkspace4 = TomlWorkspaceDependency | TomlDependency;
+export type TomlDependency = string | DetailedTomlDependency;
 /**
  * Type representing a path for use in `Scarb.toml` where all paths are expected to be relative to
  * it.
@@ -24,7 +30,7 @@ export type MaybeWorkspace2 = TomlWorkspaceField | string[];
 /**
  * Allows inheriting keys from a workspace.
  */
-export type MaybeWorkspace = TomlWorkspaceField1 | string;
+export type MaybeWorkspace = TomlWorkspaceField | string;
 /**
  * A valid Cairo package name.
  *
@@ -38,16 +44,17 @@ export type PackageName = string;
 /**
  * Allows inheriting keys from a workspace.
  */
-export type MaybeWorkspace3 = TomlWorkspaceField2 | (string | boolean);
-export type TomlDependency = (string | DetailedTomlDependency) | undefined;
+export type MaybeWorkspace3 = TomlWorkspaceField | PathOrBool;
+export type PathOrBool = string | boolean;
 /**
  * Allows inheriting keys from a workspace.
  */
-export type MaybeWorkspace5 = (WorkspaceScriptDefinition | string) | undefined;
+export type MaybeWorkspace5 = WorkspaceScriptDefinition | ScriptDefinition;
+export type ScriptDefinition = string;
 /**
  * Allows inheriting keys from a workspace.
  */
-export type MaybeWorkspace7 = (TomlWorkspaceTargetDefault | TomlTargetDefaults) | undefined;
+export type MaybeWorkspace7 = TomlWorkspaceTargetDefault | TomlTargetDefaults;
 /**
  * Allows inheriting keys from a workspace.
  */
@@ -55,16 +62,7 @@ export type MaybeWorkspace8 = TomlWorkspaceBuildExternalContracts | string[];
 /**
  * Allows inheriting keys from a workspace.
  */
-export type MaybeWorkspace6 =
-  | (
-      | TomlWorkspaceTool
-      | {
-          [k: string]: unknown | undefined;
-        }
-    )
-  | undefined;
-export type PathOrBool = string | boolean;
-export type ScriptDefinition = string | undefined;
+export type MaybeWorkspace6 = unknown;
 
 /**
  * This type is used to deserialize `Scarb.toml` files.
@@ -320,16 +318,16 @@ export interface TomlTarget3 {
   [k: string]: unknown | undefined;
 }
 /**
- * The type when inheriting from a workspace.
+ * When { workspace = true } you cannot define other keys that configure the source of
+ * the dependency such as `version`, `registry`, `path`, `git`, `branch`, `tag`, `rev`.
+ * You can also not define `default-features`.
+ * Only `features` is allowed.
  */
 export interface TomlWorkspaceDependency {
   features?: string[] | null;
   workspace: boolean;
   [k: string]: unknown | undefined;
 }
-/**
- * Detailed specification as a table, e.g. `package = { version = "<version>" }`.
- */
 export interface DetailedTomlDependency {
   /**
    * Git branch to use when `git` is specified.
@@ -537,7 +535,7 @@ export interface TomlPackage {
    * The name must use only ASCII lowercase alphanumeric characters or _, and cannot be empty. It also must not be a valid Cairo keyword or a wildcard pattern (_).
    * - See official documentation at: <https://docs.swmansion.com/scarb/docs/reference/manifest.html#name>
    */
-  name: string;
+  name: PackageName;
   /**
    * **UNSTABLE** This package does not depend on Cairo's `core`.
    */
@@ -590,29 +588,14 @@ export interface TomlPackage {
     [k: string]: string | undefined;
   } | null;
   /**
-   * Allows inheriting keys from a workspace.
+   * Package version obeying Semantic Versioning (semver), e.g. `"0.1.0"`.
+   * Can be inherited from the workspace via `{ workspace = true }`.
+   * - See official documentation at: <https://docs.swmansion.com/scarb/docs/reference/manifest.html#version>
    */
-  version: TomlWorkspaceField1 | string;
+  version: MaybeWorkspace;
   [k: string]: unknown | undefined;
 }
-/**
- * The type when inheriting from a workspace.
- */
 export interface TomlWorkspaceField {
-  workspace: boolean;
-  [k: string]: unknown | undefined;
-}
-/**
- * The type when inheriting from a workspace.
- */
-export interface TomlWorkspaceField1 {
-  workspace: boolean;
-  [k: string]: unknown | undefined;
-}
-/**
- * The type when inheriting from a workspace.
- */
-export interface TomlWorkspaceField2 {
   workspace: boolean;
   [k: string]: unknown | undefined;
 }
@@ -633,9 +616,6 @@ export interface TomlProfile {
   } | null;
   [k: string]: unknown | undefined;
 }
-/**
- * The type when inheriting from a workspace.
- */
 export interface WorkspaceScriptDefinition {
   /**
    * If `true`, the script entry is defined at the workspace level and can be
@@ -656,35 +636,15 @@ export interface TomlTarget4 {
   'source-path'?: string | null;
   [k: string]: unknown | undefined;
 }
-/**
- * The type when inheriting from a workspace.
- */
 export interface TomlWorkspaceTargetDefault {
   workspace: boolean;
   [k: string]: unknown | undefined;
 }
-/**
- * The "defined" type, or the type that that is used when not inheriting from a workspace.
- */
 export interface TomlTargetDefaults {
   'build-external-contracts': MaybeWorkspace8;
   [k: string]: unknown | undefined;
 }
-/**
- * The type when inheriting from a workspace.
- */
 export interface TomlWorkspaceBuildExternalContracts {
-  workspace: boolean;
-  [k: string]: unknown | undefined;
-}
-/**
- * The type when inheriting from a workspace.
- */
-export interface TomlWorkspaceTool {
-  /**
-   * If `true`, indicates that the tool configuration is defined at the
-   * workspace level and should be inherited by members.
-   */
   workspace: boolean;
   [k: string]: unknown | undefined;
 }

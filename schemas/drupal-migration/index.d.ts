@@ -1,46 +1,67 @@
 /* eslint-disable */
 
-export type TheMigrationIDMachineName = string;
-export type TheHumanReadableLabelForTheMigration = string;
-export type WhetherTheMigrationIsAuditable = boolean;
-export type ListOfTagsUsedByThePluginManagerForFiltering = string[];
-export type DeriverClass = string;
-export type SourcePluginID = string;
-export type DestinationPluginID = string | null;
-export type ListOfMigrationIDsThatMustBeRunBeforeThisMigration = string[];
-export type ListOfMigrationIDsThatIfTheyExistMustBeRunBefore = string[];
-export type ListOfPluginProviders = string[];
-export type ClassForMigrationImplementation = string | null;
-
 export interface JSONSchemaForDrupalMigrationFiles {
-  id?: TheMigrationIDMachineName;
-  label?: TheHumanReadableLabelForTheMigration;
-  audit?: WhetherTheMigrationIsAuditable;
-  migration_tags?: ListOfTagsUsedByThePluginManagerForFiltering;
-  deriver?: DeriverClass;
+  /**
+   * The migration ID (machine name)
+   */
+  id?: string;
+  /**
+   * The human-readable label for the migration
+   */
+  label?: string;
+  /**
+   * Whether the migration is auditable
+   */
+  audit?: boolean;
+  /**
+   * List of tags, used by the plugin manager for filtering
+   */
+  migration_tags?: string[];
+  /**
+   * Deriver class
+   */
+  deriver?: string;
   source?: TheSourcePluginConfiguration;
   process?: TheConfigurationDescribingTheProcessPlugins;
   destination?: TheDestinationPluginConfiguration;
   migration_dependencies?: MigrationsToRunBeforeThisMigration;
   dependencies?: TheMigrationSDependencies;
-  provider?: ListOfPluginProviders;
-  class?: ClassForMigrationImplementation;
+  /**
+   * List of plugin providers
+   */
+  provider?: string[];
+  /**
+   * Class for migration implementation
+   */
+  class?: string | null;
   [k: string]: unknown | undefined;
 }
 export interface TheSourcePluginConfiguration {
-  plugin: SourcePluginID;
+  /**
+   * Source plugin ID
+   */
+  plugin: string;
   [k: string]: unknown | undefined;
 }
 export interface TheConfigurationDescribingTheProcessPlugins {
   [k: string]: unknown | undefined;
 }
 export interface TheDestinationPluginConfiguration {
-  plugin: DestinationPluginID;
+  /**
+   * Destination plugin ID
+   */
+  plugin: string | null;
   [k: string]: unknown | undefined;
 }
 export interface MigrationsToRunBeforeThisMigration {
-  required?: ListOfMigrationIDsThatMustBeRunBeforeThisMigration;
-  optional?: ListOfMigrationIDsThatIfTheyExistMustBeRunBefore;
+  /**
+   * List of migration IDs that must be run before this migration
+   */
+  required?: string[];
+  /**
+   * List of migration IDs that, if they exist, must be run before
+   */
+  optional?: string[];
   [k: string]: unknown | undefined;
 }
 export interface TheMigrationSDependencies {

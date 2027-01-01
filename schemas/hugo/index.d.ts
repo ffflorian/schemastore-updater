@@ -17,17 +17,15 @@ export type CacheBusters = {
  * The front matter options
  * https://gohugo.io/content-management/front-matter#front-matter-cascade
  */
-export type FrontMatterOptions = Cascade | Cascade[];
-/**
- * The aliases
- * https://gohugo.io/content-management/front-matter#predefined
- */
+export type CascadeFrontMatterOptions = Cascade | Cascade[];
 export type UniqueStringArray = string[];
+export type StringOrStringArray = string | string[];
 /**
- * The mount options
- * https://gohugo.io/hugo-modules/configuration/#module-configuration-mounts
+ * Length of time expressed in seconds (s), minutes (m), and hours (h)
  */
-export type MountOptions = {
+export type Duration = string | 0;
+export type HugoVersion = string;
+export type Mounts = {
   /**
    * The source path
    * https://gohugo.io/hugo-modules/configuration/#module-configuration-mounts
@@ -41,24 +39,26 @@ export type MountOptions = {
   /**
    * Whether to disable watching
    * https://gohugo.io/hugo-modules/configuration/#module-configuration-mounts
+   *
+   * @default false
    */
   disableWatch?: boolean;
   /**
-   * @deprecated
    * DEPRECATED. Deprecated in v0.153.0. Use `sites` instead.
    * https://gohugo.io/hugo-modules/configuration/#module-configuration-mounts
+   * @deprecated
    */
   lang?: string;
   /**
-   * @deprecated
    * DEPRECATED. Deprecated in v0.153.0. Use `files` instead.
    * https://gohugo.io/hugo-modules/configuration/#module-configuration-mounts
+   * @deprecated
    */
   includeFiles?: string | string[];
   /**
-   * @deprecated
    * DEPRECATED. Deprecated in v0.153.0. Use `files` instead.
    * https://gohugo.io/hugo-modules/configuration/#module-configuration-mounts
+   * @deprecated
    */
   excludeFiles?: string | string[];
   /**
@@ -75,22 +75,12 @@ export type MountOptions = {
      * The sites matrix
      * https://gohugo.io/quick-reference/glossary/#sites-matrix
      */
-    matrix?: {
-      languages?: string[];
-      roles?: string[];
-      versions?: string[];
-      [k: string]: unknown | undefined;
-    };
+    matrix?: SiteDimensions;
     /**
      * The sites complements
      * https://gohugo.io/quick-reference/glossary/#sites-complements
      */
-    complements?: {
-      languages?: string[];
-      roles?: string[];
-      versions?: string[];
-      [k: string]: unknown | undefined;
-    };
+    complements?: SiteDimensions;
     [k: string]: unknown | undefined;
   };
 }[];
@@ -134,13 +124,21 @@ export type ImportOptions = {
    * https://gohugo.io/hugo-modules/configuration/#module-configuration-imports
    */
   version?: string;
-  mounts?: MountOptions;
+  /**
+   * The mount options
+   * https://gohugo.io/hugo-modules/configuration/#module-configuration-mounts
+   */
+  mounts?: Mounts;
 }[];
 /**
  * The permalink options
  * https://gohugo.io/configuration/permalinks/
  */
 export type PermalinkOptions =
+  /**
+   * Map form: define URL patterns per page kind (page, section, term)
+   * https://gohugo.io/configuration/permalinks/#map-form
+   */
   | {
       _merge?: MergeType;
       page?: PermalinkConfiguration;
@@ -150,9 +148,10 @@ export type PermalinkOptions =
     }
   | {
       /**
-       * A permalink
+       * The URL pattern to apply
+       * https://gohugo.io/configuration/permalinks/
        */
-      pattern: string;
+      pattern: PermalinkDefinition;
       /**
        * Optional page matcher. If omitted, the pattern applies to all pages
        * https://gohugo.io/configuration/permalinks/
@@ -182,12 +181,7 @@ export type PermalinkOptions =
            * The sites matrix
            * https://gohugo.io/quick-reference/glossary/#sites-matrix
            */
-          matrix?: {
-            languages?: string[];
-            roles?: string[];
-            versions?: string[];
-            [k: string]: unknown | undefined;
-          };
+          matrix?: SiteDimensions;
           [k: string]: unknown | undefined;
         };
         [k: string]: unknown | undefined;
@@ -216,11 +210,15 @@ export type RelatedContentOptionSEntry = {
   /**
    * The index type
    * https://gohugo.io/content-management/related/#config-options-per-index
+   *
+   * @default "basic"
    */
   type?: 'basic' | 'fragments';
   /**
    * Apply a type specific filter to the result of a search. This is currently only used for the fragments type
    * https://gohugo.io/content-management/related/#config-options-per-index
+   *
+   * @default false
    */
   applyFilter?: boolean;
   /**
@@ -231,6 +229,8 @@ export type RelatedContentOptionSEntry = {
   /**
    * A percentage (0-100) used to remove common keywords from the index
    * https://gohugo.io/content-management/related/#config-options-per-index
+   *
+   * @default 0
    */
   cardinalityThreshold?: number;
   /**
@@ -241,19 +241,39 @@ export type RelatedContentOptionSEntry = {
   /**
    * Enable/disable lowering the case keywords in both the indexes and the queries
    * https://gohugo.io/content-management/related/#config-options-per-index
+   *
+   * @default false
    */
   toLower?: boolean;
+  /**
+   * Whether to split string values on whitespace before indexing
+   * https://gohugo.io/configuration/related-content/#tokenize
+   *
+   * @default false
+   */
+  tokenize?: boolean;
+  /**
+   * The minimum token length in Unicode code points when `tokenize` is `true`
+   * https://gohugo.io/configuration/related-content/#mintokenlength
+   *
+   * @default 0
+   */
+  minTokenLength?: number;
 }[];
 
 export interface HugoStaticSiteGeneratorConfigFileSchema {
   /**
    * The directory to store archetype files
    * https://gohugo.io/getting-started/configuration/#archetypedir
+   *
+   * @default "archetypes"
    */
   archetypeDir?: string;
   /**
    * The directory to store asset files
    * https://gohugo.io/getting-started/configuration/#assetdir
+   *
+   * @default "assets"
    */
   assetDir?: string;
   /**
@@ -265,16 +285,22 @@ export interface HugoStaticSiteGeneratorConfigFileSchema {
   /**
    * Include/exclude the drafts when building
    * https://gohugo.io/getting-started/configuration/#builddrafts-false
+   *
+   * @default false
    */
   buildDrafts?: boolean;
   /**
    * Include/exclude the content already expired
    * https://gohugo.io/getting-started/configuration/#buildexpired
+   *
+   * @default false
    */
   buildExpired?: boolean;
   /**
    * Include/exclude the content with `publishDate` in the future
    * https://gohugo.io/getting-started/configuration/#buildfuture
+   *
+   * @default false
    */
   buildFuture?: boolean;
   /**
@@ -283,45 +309,61 @@ export interface HugoStaticSiteGeneratorConfigFileSchema {
    */
   cacheDir?: string;
   caches?: CacheOptions;
-  cascade?: FrontMatterOptions;
+  cascade?: CascadeFrontMatterOptions;
   /**
    * Enable/disable relative URLs to absolute conversion
    * https://gohugo.io/getting-started/configuration/#canonifyurls
+   *
+   * @default false
    */
   canonifyURLs?: boolean;
   /**
    * Enable/disable the automatic capitalize of list titles
    * https://gohugo.io/configuration/all/#capitalizelisttitles
+   *
+   * @default true
    */
   capitalizeListTitles?: boolean;
   /**
    * Enable/disable cleaning of the destination directory
    * https://gohugo.io/configuration/all/#cleandestinationdir
+   *
+   * @default false
    */
   cleanDestinationDir?: boolean;
   /**
    * The directory where content files are stored
    * https://gohugo.io/getting-started/configuration/#contentdir
+   *
+   * @default "content"
    */
   contentDir?: string;
   /**
    * The copyright notice for your site
    * https://gohugo.io/getting-started/configuration/#copyright
+   *
+   * @default ""
    */
   copyright?: string;
   /**
    * The directory where data files are stored
    * https://gohugo.io/getting-started/configuration/#datadir
+   *
+   * @default "data"
    */
   dataDir?: string;
   /**
    * The default content language for the content without language indicator
    * https://gohugo.io/getting-started/configuration/#defaultcontentlanguage
+   *
+   * @default "en"
    */
   defaultContentLanguage?: string;
   /**
    * Enable/disable rendering the default content language in subdir
    * https://gohugo.io/getting-started/configuration/#defaultcontentlanguageinsubdir
+   *
+   * @default false
    */
   defaultContentLanguageInSubdir?: boolean;
   /**
@@ -332,56 +374,85 @@ export interface HugoStaticSiteGeneratorConfigFileSchema {
   /**
    * Enable/disable generation of the alias redirects
    * https://gohugo.io/getting-started/configuration/#disablealiases
+   *
+   * @default false
    */
   disableAliases?: boolean;
   /**
-   * Enable/disable generation of of the alias redirect to the default language when DefaultContentLanguageInSubdir is true
+   * DEPRECATED. Deprecated in v0.172.0. Use `disableDefaultSiteRedirect` instead.
    * https://gohugo.io/configuration/all/#disabledefaultlanguageredirect
+   * @deprecated
+   * @default false
    */
-  disableDefaultLanguateRedirect?: boolean;
+  disableDefaultLanguageRedirect?: boolean;
+  /**
+   * Enable/disable generation of the alias redirect to the default site
+   * https://gohugo.io/configuration/all/#disabledefaultsiteredirect
+   *
+   * @default false
+   */
+  disableDefaultSiteRedirect?: boolean;
   /**
    * Enable/disable injecting a generator meta tag in the HTML head on the home page only
    * https://gohugo.io/getting-started/configuration/#disablehugogeneratorinject
+   *
+   * @default false
    */
   disableHugoGeneratorInject?: boolean;
   /**
    * Disabled kinds of pages
    * https://gohugo.io/getting-started/configuration/#disablekinds
    */
-  disableKinds?: ('page' | 'home' | 'section' | 'taxonomy' | 'term' | 'rss' | 'sitemap' | 'robotstxt' | '404')[];
+  disableKinds?: (
+    'page' | 'home' | 'section' | 'taxonomy' | 'term' | 'rss' | 'RSS' | 'sitemap' | 'robotstxt' | 'robotsTXT' | '404'
+  )[];
   /**
    * Enable/disable automatic live reloading of browser window
    * https://gohugo.io/getting-started/configuration/#disablelivereload
+   *
+   * @default false
    */
   disableLiveReload?: boolean;
   /**
    * Enable/disable the url/path to lowercase conversion
    * https://gohugo.io/getting-started/configuration/#disablepathtolower
+   *
+   * @default false
    */
   disablePathToLower?: boolean;
   /**
    * Enable/disable Emoji emoticons support for page content
    * https://gohugo.io/getting-started/configuration/#enableemoji
+   *
+   * @default false
    */
   enableEmoji?: boolean;
   /**
    * Enable/disable .GitInfo object for each page
    * https://gohugo.io/getting-started/configuration/#enablegitinfo
+   *
+   * @default false
    */
   enableGitInfo?: boolean;
   /**
    * Enable/disable inline shortcode support
    * https://gohugo.io/getting-started/configuration/#enableinlineshortcodes
+   *
+   * @default false
    */
   enableInlineShortcodes?: boolean;
   /**
    * Enable/disable placeholder substitution instead of the default value or an empty string if a translation is missing
    * https://gohugo.io/getting-started/configuration/#enablemissingtranslationplaceholders
+   *
+   * @default false
    */
   enableMissingTranslationPlaceholders?: boolean;
   /**
    * Enable/disable generation of robots.txt file
    * https://gohugo.io/getting-started/configuration/#enablerobotstxt
+   *
+   * @default false
    */
   enableRobotsTXT?: boolean;
   /**
@@ -389,7 +460,7 @@ export interface HugoStaticSiteGeneratorConfigFileSchema {
    * https://gohugo.io/configuration/all/#environment
    */
   environment?: string;
-  frontmatter?: FrontMatterOptions1;
+  frontmatter?: FrontmatterFrontMatterOptions;
   /**
    *
    * https://gohugo.io/configuration/http-cache/
@@ -401,12 +472,12 @@ export interface HugoStaticSiteGeneratorConfigFileSchema {
          * List of glob patterns to exclude from caching
          * https://gohugo.io/configuration/http-cache/#cacheforexcludes
          */
-        excludes?: string | string[];
+        excludes?: StringOrStringArray;
         /**
          * A list of glob patterns to cache
          * https://gohugo.io/configuration/http-cache/#cacheforincludes
          */
-        includes?: string | string[];
+        includes?: StringOrStringArray;
         [k: string]: unknown | undefined;
       };
       [k: string]: unknown | undefined;
@@ -421,23 +492,23 @@ export interface HugoStaticSiteGeneratorConfigFileSchema {
        * The minimum polling interval. This is used after a recent change and gradually increases towards polls.high
        * https://gohugo.io/configuration/http-cache/#pollslow
        */
-      low?: string | 0;
+      low?: Duration;
       /**
        * The maximum polling interval. This is used when the resource is considered stable
        * https://gohugo.io/configuration/http-cache/#pollshigh
        */
-      high?: string | 0;
+      high?: Duration;
       for?: {
         /**
          * A list of glob patterns to exclude from polling for this configuration
          * https://gohugo.io/configuration/http-cache/#pollsforexcludes
          */
-        excludes?: string | string[];
+        excludes?: StringOrStringArray;
         /**
          * A list of glob patterns to include in polling for this configuration
          * https://gohugo.io/configuration/http-cache/#pollsforincludes
          */
-        includes?: string | string[];
+        includes?: StringOrStringArray;
         [k: string]: unknown | undefined;
       };
       [k: string]: unknown | undefined;
@@ -447,30 +518,42 @@ export interface HugoStaticSiteGeneratorConfigFileSchema {
   /**
    * The designated directory for translation tables
    * https://gohugo.io/configuration/all/#i18ndir
+   *
+   * @default "i18n"
    */
   i18nDir?: string;
   /**
    * The prefix for footnote anchors
    * https://gohugo.io/getting-started/configuration/#footnoteanchorprefix
+   *
+   * @default ""
    */
   footnoteAnchorPrefix?: string;
   /**
    * The text to display for footnote return links
    * https://gohugo.io/getting-started/configuration/#footnotereturnlinkcontents
+   *
+   * @default ""
    */
   footnoteReturnLinkContents?: string;
   /**
    * The Google Analytics tracking ID
    * https://gohugo.io/getting-started/configuration/#googleanalytics
+   *
+   * @default ""
    */
   googleAnalytics?: string;
   /**
    * Enable/disable auto-detecting Chinese/Japanese/Korean Languages in the content
    * https://gohugo.io/getting-started/configuration/#hascjklanguage
+   *
+   * @default false
    */
   hasCJKLanguage?: boolean;
   /**
    * Enable/disable usage of the cache directory
+   *
+   * @default false
    */
   ignoreCache?: boolean;
   /**
@@ -497,6 +580,8 @@ export interface HugoStaticSiteGeneratorConfigFileSchema {
     /**
      * The default resample filter
      * https://gohugo.io/content-management/image-processing/#resampling-filter
+     *
+     * @default "Box"
      */
     resampleFilter?:
       | 'NearestNeighbor'
@@ -513,35 +598,73 @@ export interface HugoStaticSiteGeneratorConfigFileSchema {
       | 'Blackman'
       | 'Bartlett'
       | 'Welch'
-      | 'Cosine';
+      | 'Cosine'
+      | 'nearestNeighbor'
+      | 'box'
+      | 'linear'
+      | 'hermite'
+      | 'mitchellNetravali'
+      | 'catmullRom'
+      | 'bSpline'
+      | 'gaussian'
+      | 'lanczos'
+      | 'hann'
+      | 'hamming'
+      | 'blackman'
+      | 'bartlett'
+      | 'welch'
+      | 'cosine';
     /**
-     * @deprecated
      * DEPRECATED. Deprecated in v0.163.0. Use `jpeg.quality`, `webp.quality` and `avif.quality` instead.
      * https://gohugo.io/configuration/imaging/#top-level-settings
+     * @deprecated
      */
     quality?: number;
     /**
-     * @deprecated
      * DEPRECATED. Deprecated in v0.163.0. Use `webp.hint` and `avif.hint` instead.
      * https://gohugo.io/configuration/imaging/#top-level-settings
+     * @deprecated
      */
     hint?: 'picture' | 'photo' | 'drawing' | 'icon' | 'text';
     /**
      * The anchor used when cropping pictures with either .Fill or .Crop
      * https://gohugo.io/content-management/image-processing/#image-processing-config
+     *
+     * @default "Smart"
      */
     anchor?:
-      'Smart' | 'TopLeft' | 'Top' | 'TopRight' | 'Left' | 'Center' | 'Right' | 'BottomLeft' | 'Bottom' | 'BottomRight';
+      | 'Smart'
+      | 'TopLeft'
+      | 'Top'
+      | 'TopRight'
+      | 'Left'
+      | 'Center'
+      | 'Right'
+      | 'BottomLeft'
+      | 'Bottom'
+      | 'BottomRight'
+      | 'smart'
+      | 'topLeft'
+      | 'top'
+      | 'topRight'
+      | 'left'
+      | 'center'
+      | 'right'
+      | 'bottomLeft'
+      | 'bottom'
+      | 'bottomRight';
     /**
      * The default background color
      * https://gohugo.io/content-management/image-processing/#image-processing-config
+     *
+     * @default "#ffffff"
      */
     bgColor?: string;
     exif?: ExifOptions;
     /**
-     * @deprecated
      * DEPRECATED. Deprecated in v0.163.0. Use `webp.compression` and `avif.compression` instead.
      * https://gohugo.io/configuration/imaging/#top-level-settings
+     * @deprecated
      */
     compression?: 'lossy' | 'lossless';
     avif?: AVIFOptions;
@@ -552,27 +675,43 @@ export interface HugoStaticSiteGeneratorConfigFileSchema {
   /**
    * The language tag as described in RFC 5646.
    * https://gohugo.io/configuration/all/#locale
+   *
+   * @default ""
    */
   locale?: string;
   /**
    * The language tag as defined by RFC 5646
    * https://gohugo.io/getting-started/configuration/#languagecode
+   *
+   * @default ""
    */
   languageCode?: string;
+  /**
+   * @default {}
+   */
   languages?: LanguageOptions;
   /**
    * The directory containing layout templates
    * https://gohugo.io/configuration/all/#layoutdir
+   *
+   * @default "layouts"
    */
   layoutDir?: string;
+  /**
+   * The disabled languages
+   * https://gohugo.io/content-management/multilingual/#disable-a-language
+   */
   disableLanguages?: UniqueStringArray;
   /**
    * The main sections of a site. Used by the MainSections method
    * https://gohugo.io/configuration/all/#mainsections
    */
-  mainSections?: string | string[];
+  mainSections?: StringOrStringArray;
   markup?: MarkdownOptions;
   mediaTypes?: MediaTypeSOptions;
+  /**
+   * DEPRECATED. Removed in latest versions use 'menus' instead
+   */
   menu?: MediaMenuOptions;
   menus?: MediaMenuOptions;
   /**
@@ -584,36 +723,50 @@ export interface HugoStaticSiteGeneratorConfigFileSchema {
     /**
      *
      * https://gohugo.io/getting-started/configuration/#configure-minify
+     *
+     * @default false
      */
     disableCSS?: boolean;
     /**
      *
      * https://gohugo.io/getting-started/configuration/#configure-minify
+     *
+     * @default false
      */
     disableHTML?: boolean;
     /**
      *
      * https://gohugo.io/getting-started/configuration/#configure-minify
+     *
+     * @default false
      */
     disableJS?: boolean;
     /**
      *
      * https://gohugo.io/getting-started/configuration/#configure-minify
+     *
+     * @default false
      */
     disableJSON?: boolean;
     /**
      *
      * https://gohugo.io/getting-started/configuration/#configure-minify
+     *
+     * @default false
      */
     disableSVG?: boolean;
     /**
      *
      * https://gohugo.io/getting-started/configuration/#configure-minify
+     *
+     * @default false
      */
     disableXML?: boolean;
     /**
      *
      * https://gohugo.io/getting-started/configuration/#configure-minify
+     *
+     * @default false
      */
     minifyOutput?: boolean;
     /**
@@ -629,13 +782,24 @@ export interface HugoStaticSiteGeneratorConfigFileSchema {
         /**
          *
          * https://gohugo.io/getting-started/configuration/#configure-minify
+         *
+         * @default true
          */
         keepCSS2?: boolean;
         /**
          *
          * https://gohugo.io/getting-started/configuration/#configure-minify
+         *
+         * @default 0
          */
         precision?: number;
+        /**
+         * CSS version to use for output, 0 is the latest.
+         * https://gohugo.io/configuration/minify/
+         *
+         * @default 0
+         */
+        version?: number;
       };
       /**
        *
@@ -645,36 +809,64 @@ export interface HugoStaticSiteGeneratorConfigFileSchema {
         /**
          *
          * https://gohugo.io/getting-started/configuration/#configure-minify
+         *
+         * @default false
          */
         keepComments?: boolean;
         /**
-         *
-         * https://gohugo.io/getting-started/configuration/#configure-minify
+         * DEPRECATED. Use `keepSpecialComments` instead.
+         * https://gohugo.io/configuration/minify/
+         * @deprecated
+         * @default true
          */
         keepConditionalComments?: boolean;
         /**
          *
+         * https://gohugo.io/configuration/minify/
+         *
+         * @default true
+         */
+        keepSpecialComments?: boolean;
+        /**
+         *
+         * https://gohugo.io/configuration/minify/
+         *
+         * @default ["",""]
+         */
+        templateDelims?: [string, string];
+        /**
+         *
          * https://gohugo.io/getting-started/configuration/#configure-minify
+         *
+         * @default true
          */
         keepDefaultAttrVals?: boolean;
         /**
          *
          * https://gohugo.io/getting-started/configuration/#configure-minify
+         *
+         * @default true
          */
         keepDocumentTags?: boolean;
         /**
          *
          * https://gohugo.io/getting-started/configuration/#configure-minify
+         *
+         * @default true
          */
         keepEndTags?: boolean;
         /**
          *
          * https://gohugo.io/getting-started/configuration/#configure-minify
+         *
+         * @default false
          */
         keepQuotes?: boolean;
         /**
          *
          * https://gohugo.io/getting-started/configuration/#configure-minify
+         *
+         * @default false
          */
         keepWhitespace?: boolean;
       };
@@ -686,16 +878,22 @@ export interface HugoStaticSiteGeneratorConfigFileSchema {
         /**
          * Keeps variable names as they are and omits shortening variable names.
          * https://gohugo.io/getting-started/configuration/#configure-minify
+         *
+         * @default false
          */
         keepVarNames?: boolean;
         /**
          *
          * https://gohugo.io/getting-started/configuration/#configure-minify
+         *
+         * @default false
          */
         noNullishOperator?: boolean;
         /**
          * Number of significant digits to preserve for numbers, 0 means no trimming.
          * https://gohugo.io/getting-started/configuration/#configure-minify
+         *
+         * @default 0
          */
         precision?: number;
         /**
@@ -712,11 +910,15 @@ export interface HugoStaticSiteGeneratorConfigFileSchema {
         /**
          *
          * https://gohugo.io/getting-started/configuration/#configure-minify
+         *
+         * @default false
          */
         keepNumbers?: boolean;
         /**
          *
          * https://gohugo.io/getting-started/configuration/#configure-minify
+         *
+         * @default 0
          */
         precision?: number;
       };
@@ -728,9 +930,18 @@ export interface HugoStaticSiteGeneratorConfigFileSchema {
         /**
          *
          * https://gohugo.io/getting-started/configuration/#configure-minify
+         *
+         * @default 0
          */
         precision?: number;
         keepComments?: boolean;
+        /**
+         *
+         * https://gohugo.io/configuration/minify/
+         *
+         * @default ["","x-bind"]
+         */
+        keepNamespaces?: string[];
       };
       /**
        *
@@ -740,6 +951,8 @@ export interface HugoStaticSiteGeneratorConfigFileSchema {
         /**
          *
          * https://gohugo.io/getting-started/configuration/#configure-minify
+         *
+         * @default false
          */
         keepWhitespace?: boolean;
       };
@@ -748,69 +961,108 @@ export interface HugoStaticSiteGeneratorConfigFileSchema {
   /**
    * The module options
    * https://gohugo.io/hugo-modules/configuration/
+   *
+   * @default {"noProxy":"none","noVendor":"","private":"*.*","proxy":"direct","replacements":"","workspace":""}
    */
   module?: {
     _merge?: MergeType;
     /**
      * The glob pattern matching the paths to skip when vendoring
      * https://gohugo.io/hugo-modules/configuration/#module-configuration-top-level
+     *
+     * @default ""
      */
     noVendor?: string;
     /**
+     * The `GOAUTH` value to use when running the Go command for module operations
+     * https://gohugo.io/configuration/module/#auth
+     *
+     * @default ""
+     */
+    auth?: string;
+    /**
      * Enable/disable picking the vendored module closest to the module using it
      * https://gohugo.io/hugo-modules/configuration/#module-configuration-top-level
+     *
+     * @default false
      */
     vendorClosest?: boolean;
     /**
      * The proxy server to download the remote modules
      * https://gohugo.io/hugo-modules/configuration/#module-configuration-top-level
+     *
+     * @default "direct"
      */
     proxy?: string;
     /**
      * The glob list of the matching paths that should not use the proxy configured above
      * https://gohugo.io/hugo-modules/configuration/#module-configuration-top-level
+     *
+     * @default "none"
      */
     noProxy?: string;
     /**
      * The glob list of the matching paths that should be treated as private
      * https://gohugo.io/hugo-modules/configuration/#module-configuration-top-level
+     *
+     * @default "*.*"
      */
     private?: string;
     /**
      * The workspace file to use. This enables Go workspace mode.
      * https://gohugo.io/hugo-modules/configuration/#module-configuration-top-level
+     *
+     * @default "off"
      */
     workspace?: string;
     /**
      * The list of the module path to directory replacement mapping
      * https://gohugo.io/hugo-modules/configuration/#module-configuration-top-level
+     *
+     * @default ""
      */
     replacements?: string;
     hugoVersion?: Version;
     imports?: ImportOptions;
-    mounts?: MountOptions;
+    /**
+     * The mount options
+     * https://gohugo.io/hugo-modules/configuration/#module-configuration-mounts
+     */
+    mounts?: Mounts;
   };
   /**
    * The content editor
    * https://gohugo.io/getting-started/configuration/#newcontenteditor
+   *
+   * @default ""
    */
   newContentEditor?: string;
   /**
    * Enable/disable creation of the .hugo_build.lock file
    * https://gohugo.io/configuration/all/#nobuildlock
+   *
+   * @default false
    */
   noBuildLock?: boolean;
   /**
    * Enable/disable syncing permission mode of files
    * https://gohugo.io/getting-started/configuration/#nochmod
+   *
+   * @default false
    */
   noChmod?: boolean;
   /**
    * Enable/disable syncing modification time of files
    * https://gohugo.io/getting-started/configuration/#notimes
+   *
+   * @default false
    */
   noTimes?: boolean;
-  outputFormats?: OutputFormatOptions;
+  /**
+   * The output format options
+   * https://gohugo.io/templates/output-formats/#configure-output-formats
+   */
+  outputFormats?: OutputFormats;
   /**
    * Enable/disable output formats per page kind
    * https://gohugo.io/configuration/outputs/
@@ -828,11 +1080,15 @@ export interface HugoStaticSiteGeneratorConfigFileSchema {
   /**
    * The default number of elements per page in pagination
    * https://gohugo.io/getting-started/configuration/#paginate
+   *
+   * @default 10
    */
   paginate?: number;
   /**
    * The path element used during pagination
    * https://gohugo.io/getting-started/configuration/#paginatepath
+   *
+   * @default "page"
    */
   paginatePath?: string;
   /**
@@ -843,16 +1099,22 @@ export interface HugoStaticSiteGeneratorConfigFileSchema {
     /**
      * Enable/disable alias generation for the first pager
      * https://gohugo.io/configuration/pagination/#disablealiases
+     *
+     * @default false
      */
     disableAliases?: boolean;
     /**
      * The number of pages per pager
      * https://gohugo.io/configuration/pagination/#pagersize
+     *
+     * @default 10
      */
     pagerSize?: number;
     /**
      * The segment of each pager URL indicating that the target page is a pager
      * https://gohugo.io/configuration/pagination/#path
+     *
+     * @default "page"
      */
     path?: string;
     [k: string]: unknown | undefined;
@@ -860,6 +1122,8 @@ export interface HugoStaticSiteGeneratorConfigFileSchema {
   /**
    * Whether to panic on the first WARNING
    * https://gohugo.io/configuration/all/#paniconwarning
+   *
+   * @default false
    */
   panicOnWarning?: boolean;
   /**
@@ -873,21 +1137,29 @@ export interface HugoStaticSiteGeneratorConfigFileSchema {
   /**
    * Pluralize/leave titles in lists
    * https://gohugo.io/getting-started/configuration/#pluralizelisttitles
+   *
+   * @default true
    */
   pluralizeListTitles?: boolean;
   /**
    * Enable/disable the logging WARNINGs for each missing translation
    * https://gohugo.io/configuration/all/#printi18nwarnings
+   *
+   * @default false
    */
   printI18nWarnings?: boolean;
   /**
    * Enable/disable the logging of WARNINGs when publishing two or more files to the same path
    * https://gohugo.io/configuration/all/#printpathwarnings
+   *
+   * @default false
    */
   printPathWarnings?: boolean;
   /**
    * Enable/disable the logging WARNINGs for each unused template
    * https://gohugo.io/configuration/all/#printunusedtemplates
+   *
+   * @default false
    */
   printUnusedTemplates?: boolean;
   /**
@@ -898,7 +1170,10 @@ export interface HugoStaticSiteGeneratorConfigFileSchema {
     /**
      * Disqus embedded template privacy settings
      */
-    dispus?: {
+    disqus?: {
+      /**
+       * @default false
+       */
       disable?: boolean;
       [k: string]: unknown | undefined;
     };
@@ -906,7 +1181,13 @@ export interface HugoStaticSiteGeneratorConfigFileSchema {
      * Google analytics embedded template privacy settings
      */
     googleAnalytics?: {
+      /**
+       * @default false
+       */
       disable?: boolean;
+      /**
+       * @default false
+       */
       respectDoNotTrack?: boolean;
       [k: string]: unknown | undefined;
     };
@@ -914,7 +1195,13 @@ export interface HugoStaticSiteGeneratorConfigFileSchema {
      * Instagram embedded template privacy settings
      */
     instagram?: {
+      /**
+       * @default false
+       */
       disable?: boolean;
+      /**
+       * @default false
+       */
       simple?: boolean;
       [k: string]: unknown | undefined;
     };
@@ -922,8 +1209,17 @@ export interface HugoStaticSiteGeneratorConfigFileSchema {
      * DEPRECATED. Do not use. Deprecated in v0.141.0. Use the x shortcode instead.
      */
     twitter?: {
+      /**
+       * @default false
+       */
       disable?: boolean;
+      /**
+       * @default false
+       */
       enableDNT?: boolean;
+      /**
+       * @default false
+       */
       simple?: boolean;
       [k: string]: unknown | undefined;
     };
@@ -931,8 +1227,17 @@ export interface HugoStaticSiteGeneratorConfigFileSchema {
      * Vimeo embedded template privacy settings
      */
     vimeo?: {
+      /**
+       * @default false
+       */
       disable?: boolean;
+      /**
+       * @default false
+       */
       enableDNT?: boolean;
+      /**
+       * @default false
+       */
       simple?: boolean;
       [k: string]: unknown | undefined;
     };
@@ -944,16 +1249,22 @@ export interface HugoStaticSiteGeneratorConfigFileSchema {
       /**
        * Enable/disable the X shortcode
        * https://gohugo.io/shortcodes/x/#disable
+       *
+       * @default false
        */
       disable?: boolean;
       /**
        * Whether to prevent X from using post and embedded page data for personalized suggestions and ads
        * https://gohugo.io/shortcodes/x/#enablednt
+       *
+       * @default false
        */
       enableDNT?: boolean;
       /**
        * Enable/disable usage of javascript in X shortcode
        * https://gohugo.io/shortcodes/x/#simple
+       *
+       * @default false
        */
       simple?: boolean;
       [k: string]: unknown | undefined;
@@ -962,7 +1273,13 @@ export interface HugoStaticSiteGeneratorConfigFileSchema {
      * Toutube embedded template privacy settings
      */
     youtube?: {
+      /**
+       * @default false
+       */
       disable?: boolean;
+      /**
+       * @default false
+       */
       privacyEnhanced?: boolean;
       [k: string]: unknown | undefined;
     };
@@ -971,19 +1288,25 @@ export interface HugoStaticSiteGeneratorConfigFileSchema {
   /**
    * The directory where Hugo writes the final static site
    * https://gohugo.io/getting-started/configuration/#publishdir
+   *
+   * @default "public"
    */
   publishDir?: string;
   related?: RelatedContentOptions;
   /**
    * Enable/disable making all relative URLs relative to content root
    * https://gohugo.io/getting-started/configuration/#relativeurls
+   *
+   * @default false
    */
   relativeURLs?: boolean;
   /**
    * The logging level for page links cannot be resolved
    * https://gohugo.io/getting-started/configuration/#reflinkserrorlevel
+   *
+   * @default "ERROR"
    */
-  refLinksErrorLevel?: 'ERROR' | 'WARNING';
+  refLinksErrorLevel?: 'ERROR' | 'WARNING' | 'error' | 'warning';
   /**
    * The placeholder when a page reference cannot be found in `ref` or `relref`
    * https://gohugo.io/getting-started/configuration/#reflinksnotfoundurl
@@ -992,6 +1315,8 @@ export interface HugoStaticSiteGeneratorConfigFileSchema {
   /**
    * Remove/leave non-spacing marks from composite characters in content paths
    * https://gohugo.io/getting-started/configuration/#removepathaccents
+   *
+   * @default false
    */
   removePathAccents?: boolean;
   /**
@@ -1002,11 +1327,15 @@ export interface HugoStaticSiteGeneratorConfigFileSchema {
   /**
    * The designated directory for caching output from asset pipelines
    * https://gohugo.io/configuration/all/#resourcedir
+   *
+   * @default "resources"
    */
   resourceDir?: string;
   /**
    * DEPRECATED. Use 'services.rss.limit' instead
    * https://gohugo.io/getting-started/configuration/#rsslimit
+   *
+   * @default -1
    */
   rssLimit?: number;
   /**
@@ -1137,6 +1466,8 @@ export interface HugoStaticSiteGeneratorConfigFileSchema {
       /**
        * The maximum number of items to include in an RSS feed
        * https://gohugo.io/configuration/services/#rsslimit
+       *
+       * @default -1
        */
       limit?: number;
       [k: string]: unknown | undefined;
@@ -1152,32 +1483,48 @@ export interface HugoStaticSiteGeneratorConfigFileSchema {
       /**
        *
        * https://gohugo.io/configuration/services/#xdisableinlinecss
+       *
+       * @default false
        */
       disableInlineCSS?: boolean;
       [k: string]: unknown | undefined;
     };
     [k: string]: unknown | undefined;
   };
+  /**
+   * @default {"changefreq":"","disable":false,"filename":"sitemap.xml","priority":-1}
+   */
   sitemap?: SitemapOptions;
   /**
    * The designated directory for static files
    * https://gohugo.io/configuration/all/#staticdir
+   *
+   * @default "static"
    */
   staticDir?: string;
   /**
    * The length of text in words to show in a .Summary
    * https://gohugo.io/getting-started/configuration/#summarylength
+   *
+   * @default 70
    */
   summaryLength?: number;
+  /**
+   * @default {"category":"categories","tag":"tags"}
+   */
   taxonomies?: TaxonomyOptions;
   /**
    * Enable/disable printing template execution metrics to the console
    * https://gohugo.io/troubleshooting/performance/#template-metrics
+   *
+   * @default false
    */
   templateMetrics?: boolean;
   /**
    * Enable/disable printing template execution improvement hints to the console
    * https://gohugo.io/troubleshooting/performance/#template-metrics
+   *
+   * @default false
    */
   templateMetricsHints?: boolean;
   /**
@@ -1188,13 +1535,17 @@ export interface HugoStaticSiteGeneratorConfigFileSchema {
   /**
    * The directory where themes are stored
    * https://gohugo.io/getting-started/configuration/#themesdir
+   *
+   * @default "themes"
    */
   themesDir?: string;
   /**
-   * The timeout for generating page contents
-   * https://gohugo.io/getting-started/configuration/#timeout
+   * The timeout for generating page contents, either as a duration or in seconds
+   * https://gohugo.io/configuration/all/#timeout
+   *
+   * @default "60s"
    */
-  timeout?: string;
+  timeout?: string | number;
   /**
    * The time zone
    * https://gohugo.io/getting-started/configuration/#timezone
@@ -1779,16 +2130,24 @@ export interface HugoStaticSiteGeneratorConfigFileSchema {
   /**
    * The title case style
    * https://gohugo.io/getting-started/configuration/#titlecasestyle
+   *
+   * @default "ap"
    */
   titleCaseStyle?: 'ap' | 'chicago' | 'go' | 'firstupper' | 'none';
   /**
-   * Enable/disable adding file extensions to urls
-   * https://gohugo.io/getting-started/configuration/#uglyurls
+   * Enable/disable adding file extensions to urls, for the whole site or per section
+   * https://gohugo.io/configuration/ugly-urls/
    */
-  uglyURLs?: boolean;
+  uglyURLs?:
+    | boolean
+    | {
+        [k: string]: boolean | undefined;
+      };
   /**
    * Enable/disable watching filesystem for changes and recreating as needed
    * https://gohugo.io/getting-started/configuration/#watch
+   *
+   * @default false
    */
   watch?: boolean;
   [k: string]: unknown | undefined;
@@ -1802,21 +2161,53 @@ export interface BuildOptions {
   /**
    * The time when to use the cached resources in `/resources/_gen` for `PostCSS` and `ToCSS`
    * https://gohugo.io/getting-started/configuration/#configure-build
+   *
+   * @default "fallback"
    */
   useResourceCacheWhen?: 'never' | 'always' | 'fallback';
   /**
-   * @deprecated
    * Enable/disable `hugo_stats.json` writing to the root project directory.
    * Although still functional, the writeStats key will be deprecated in a future release.
    * https://gohugo.io/getting-started/configuration/#configure-build
+   * @deprecated
+   * @default false
    */
   writeStats?: boolean;
   buildStats?: BuildStats;
   /**
    * Enable/disable `jsconfig.json` writing into your `/assets` folder with mapping of imports from running `js.Build`
    * https://gohugo.io/getting-started/configuration/#configure-build
+   *
+   * @default false
    */
   noJSConfigInAssets?: boolean;
+  /**
+   * Remove stale files from the `public` directory before rendering the site
+   * https://gohugo.io/configuration/build/#clean-destination-directory
+   */
+  cleanDestinationDir?: {
+    /**
+     * Whether to clean the `public` directory before rendering the site
+     * https://gohugo.io/configuration/build/#enable
+     *
+     * @default false
+     */
+    enable?: boolean;
+    /**
+     * Glob patterns matching directories to preserve, relative to the `public` directory
+     * https://gohugo.io/configuration/build/#keepdirs
+     *
+     * @default ["{**\/,}.*"]
+     */
+    keepDirs?: string[];
+    /**
+     * Glob patterns matching files to preserve, relative to the `public` directory
+     * https://gohugo.io/configuration/build/#keepfiles
+     *
+     * @default ["{**\/,}.{git,gitignore,gitattributes}"]
+     */
+    keepFiles?: string[];
+  };
   cachebusters?: CacheBusters;
 }
 /**
@@ -1824,9 +2215,21 @@ export interface BuildOptions {
  * https://gohugo.io/getting-started/configuration/#configure-build
  */
 export interface BuildStats {
+  /**
+   * @default false
+   */
   enable?: boolean;
+  /**
+   * @default false
+   */
   disableClasses?: boolean;
+  /**
+   * @default false
+   */
   disableIDs?: boolean;
+  /**
+   * @default false
+   */
   disableTags?: boolean;
   [k: string]: unknown | undefined;
 }
@@ -1844,6 +2247,8 @@ export interface CacheOptions {
         /**
          * The duration before the cache entry will be evicted
          * https://gohugo.io/getting-started/configuration/#the-keywords-explained
+         *
+         * @default -1
          */
         maxAge?: number | string;
         /**
@@ -1856,7 +2261,15 @@ export interface CacheOptions {
     | undefined;
 }
 export interface Cascade {
+  /**
+   * The aliases
+   * https://gohugo.io/content-management/front-matter#predefined
+   */
   aliases?: UniqueStringArray;
+  /**
+   * The audio
+   * https://gohugo.io/content-management/front-matter#predefined
+   */
   audio?: UniqueStringArray;
   /**
    *
@@ -1905,12 +2318,20 @@ export interface Cascade {
    * https://gohugo.io/content-management/front-matter#predefined
    */
   headless?: boolean;
+  /**
+   * The images
+   * https://gohugo.io/content-management/front-matter#predefined
+   */
   images?: UniqueStringArray;
   /**
    * Specify that the page language is (not) the CJK language
    * https://gohugo.io/content-management/front-matter#predefined
    */
   isCJKLanguage?: boolean;
+  /**
+   * The keywords
+   * https://gohugo.io/content-management/front-matter#predefined
+   */
   keywords?: UniqueStringArray;
   /**
    * The layout
@@ -1959,7 +2380,11 @@ export interface Cascade {
    * https://gohugo.io/content-management/front-matter#predefined
    */
   modified?: string;
-  outputs?: OutputFormatOptions;
+  /**
+   * The output formats to render
+   * https://gohugo.io/content-management/front-matter/#outputs
+   */
+  outputs?: UniqueStringArray;
   params?: {
     [k: string]: unknown | undefined;
   };
@@ -1989,15 +2414,13 @@ export interface Cascade {
      * https://gohugo.io/configuration/sitemap/#disable
      */
     disable?: boolean;
-    priority?: number &
-      (
-        | -1
-        | {
-            [k: string]: unknown | undefined;
-          }
-      );
+    priority?: number & (-1 | number);
     [k: string]: unknown | undefined;
   };
+  /**
+   * The series
+   * https://gohugo.io/content-management/front-matter#predefined
+   */
   series?: UniqueStringArray;
   /**
    * The slug
@@ -2030,6 +2453,18 @@ export interface Cascade {
      * https://gohugo.io/content-management/front-matter#front-matter-cascade
      */
     lang?: string;
+    /**
+     * A sites matrix matching any combination of content dimensions including language, version, and role
+     * https://gohugo.io/configuration/cascade/#target
+     */
+    sites?: {
+      /**
+       * The sites matrix
+       * https://gohugo.io/quick-reference/glossary/#sites-matrix
+       */
+      matrix?: SiteDimensions;
+      [k: string]: unknown | undefined;
+    };
   };
   /**
    * The title
@@ -2052,6 +2487,10 @@ export interface Cascade {
    * https://gohugo.io/content-management/front-matter#predefined
    */
   url?: string;
+  /**
+   * The videos
+   * https://gohugo.io/content-management/front-matter#predefined
+   */
   videos?: UniqueStringArray;
   /**
    * The weight
@@ -2064,173 +2503,8 @@ export interface Cascade {
    *
    * This interface was referenced by `Cascade`'s JSON-Schema definition
    * via the `patternProperty` "^(?!aliases|audio|build|date|description|draft|expiryDate|headless|images|isCJKLanguage|keywords|layout|lastmod|linkTitle|markup|menus|modified|outputs|params|pubdate|publishDate|published|resources|sitemap|series|slug|summary|target|title|translationKey|type|unpublishdate|url|videos|weight)$".
-   *
-   * This interface was referenced by `Cascade`'s JSON-Schema definition
-   * via the `patternProperty` "^(?!aliases|audio|build|date|description|draft|expiryDate|headless|images|isCJKLanguage|keywords|layout|lastmod|linkTitle|markup|menus|modified|outputs|params|pubdate|publishDate|published|resources|sitemap|series|slug|summary|target|title|translationKey|type|unpublishdate|url|videos|weight)$".
    */
-  [k: string]:
-    | {
-        [k: string]: unknown | undefined;
-      }
-    | UniqueStringArray
-    | UniqueStringArray
-    | {
-        /**
-         *
-         * https://gohugo.io/content-management/build-options/#list
-         */
-        list?: 'always' | 'local' | 'never';
-        /**
-         *
-         * https://gohugo.io/content-management/build-options/#publishresources
-         */
-        publishResources?: boolean;
-        /**
-         *
-         * https://gohugo.io/content-management/build-options/#render
-         */
-        render?: 'always' | 'link' | 'never';
-        [k: string]: unknown | undefined;
-      }
-    | string
-    | boolean
-    | UniqueStringArray
-    | UniqueStringArray
-    | 'rst'
-    | 'md'
-    | string[]
-    | {
-        [k: string]:
-          | {
-              identifier?: string;
-              name?: string;
-              params?: {
-                [k: string]: unknown | undefined;
-              };
-              parent?: string;
-              post?: string;
-              pre?: string;
-              weight?: number;
-              [k: string]: unknown | undefined;
-            }
-          | undefined;
-      }
-    | OutputFormatOptions
-    | ResourceOptions
-    | {
-        /**
-         *
-         * https://gohugo.io/configuration/sitemap/#changefreq
-         */
-        changefreq?: '' | 'always' | 'hourly' | 'daily' | 'weekly' | 'monthly' | 'yearly' | 'never';
-        /**
-         * https://gohugo.io/configuration/sitemap/#disable
-         */
-        disable?: boolean;
-        priority?: number &
-          (
-            | -1
-            | {
-                [k: string]: unknown | undefined;
-              }
-          );
-        [k: string]: unknown | undefined;
-      }
-    | UniqueStringArray
-    | {
-        environment?: string;
-        /**
-         * The glob pattern matching the content path below /content
-         * https://gohugo.io/content-management/front-matter#front-matter-cascade
-         */
-        path?: string;
-        /**
-         * The glob pattern matching the page's kind
-         * https://gohugo.io/content-management/front-matter#front-matter-cascade
-         */
-        kind?: string;
-        /**
-         * The glob pattern matching the page's language
-         * https://gohugo.io/content-management/front-matter#front-matter-cascade
-         */
-        lang?: string;
-      }
-    | UniqueStringArray
-    | number
-    | undefined;
-}
-/**
- * The output format options
- * https://gohugo.io/content-management/front-matter#predefined
- */
-export interface OutputFormatOptions {
-  [k: string]: OutputFormatOptions1 | undefined;
-}
-/**
- * The output format options
- * https://gohugo.io/templates/output-formats/#configure-output-formats
- */
-export interface OutputFormatOptions1 {
-  /**
-   * The identifier
-   * https://gohugo.io/templates/output-formats/#configure-output-formats
-   */
-  name?: string;
-  /**
-   * The media type
-   * https://gohugo.io/templates/output-formats/#media-types
-   */
-  mediaType?: string;
-  /**
-   * The path
-   * https://gohugo.io/templates/output-formats/#configure-output-formats
-   */
-  path?: string;
-  /**
-   * The base filename for the list filenames
-   * https://gohugo.io/templates/output-formats/#configure-output-formats
-   */
-  baseName?: string;
-  /**
-   *
-   * https://gohugo.io/templates/output-formats/#configure-output-formats
-   */
-  rel?: string;
-  /**
-   * The replacement for `http://` or `https://` in `baseURL`
-   * https://gohugo.io/templates/output-formats/#configure-output-formats
-   */
-  protocol?: string;
-  /**
-   * Enable/disable Go's plain text templates parser for the templates
-   * https://gohugo.io/templates/output-formats/#configure-output-formats
-   */
-  isPlainText?: boolean;
-  /**
-   *
-   * https://gohugo.io/templates/output-formats/#configure-output-formats
-   */
-  isHTML?: boolean;
-  /**
-   * Enable/disable adding file extensions to urls
-   * https://gohugo.io/templates/output-formats/#configure-output-formats
-   */
-  noUgly?: boolean;
-  /**
-   * Include/exclude this format in an AlternativeOutputFormats format listing
-   * https://gohugo.io/templates/output-formats/#configure-output-formats
-   */
-  notAlternative?: boolean;
-  /**
-   * Enable/disable .Permalink and .RelPermalink return the rendering output format
-   * https://gohugo.io/templates/output-formats/#configure-output-formats
-   */
-  permalinkable?: boolean;
-  /**
-   * The weight
-   * https://gohugo.io/templates/output-formats/#configure-output-formats
-   */
-  weight?: number;
+  [k: string]: unknown | undefined;
 }
 /**
  * The resource options
@@ -2258,74 +2532,49 @@ export interface ParamOptions {
    * The param
    * https://gohugo.io/content-management/page-resources/#page-resources-metadata
    */
-  [k: string]:
-    | {
-        [k: string]: unknown | undefined;
-      }
-    | undefined;
+  [k: string]: unknown | undefined;
+}
+export interface SiteDimensions {
+  /**
+   * Glob patterns matching the languages
+   */
+  languages?: StringOrStringArray;
+  /**
+   * Glob patterns matching the roles
+   */
+  roles?: StringOrStringArray;
+  /**
+   * Glob patterns matching the versions
+   */
+  versions?: StringOrStringArray;
+  [k: string]: unknown | undefined;
 }
 /**
  * The front matter options
  * https://gohugo.io/configuration/front-matter/#dates
  */
-export interface FrontMatterOptions1 {
+export interface FrontmatterFrontMatterOptions {
   _merge?: MergeType;
   /**
    *
    * https://gohugo.io/configuration/front-matter/#dates
    */
-  date?: (
-    | ':default'
-    | ':fileModTime'
-    | ':filename'
-    | ':git'
-    | 'date'
-    | 'lastmod'
-    | 'modified'
-    | 'pubdate'
-    | 'publishDate'
-    | 'publishdate'
-    | 'published'
-  )[];
+  date?: string[];
   /**
    *
    * https://gohugo.io/configuration/front-matter/#dates
    */
-  expiryDate?: (':default' | 'expirydate' | 'expiryDate' | 'unpublishdate' | 'unpublishDate')[];
+  expiryDate?: string[];
   /**
    *
    * https://gohugo.io/configuration/front-matter/#dates
    */
-  lastmod?: (
-    | ':default'
-    | ':fileModTime'
-    | ':filename'
-    | ':git'
-    | 'date'
-    | 'lastmod'
-    | 'modified'
-    | 'pubdate'
-    | 'publishDate'
-    | 'publishdate'
-    | 'published'
-  )[];
+  lastmod?: string[];
   /**
    *
    * https://gohugo.io/configuration/front-matter/#dates
    */
-  publishDate?: (
-    | ':default'
-    | ':fileModTime'
-    | ':filename'
-    | ':git'
-    | 'date'
-    | 'lastmod'
-    | 'modified'
-    | 'pubdate'
-    | 'publishDate'
-    | 'publishdate'
-    | 'published'
-  )[];
+  publishDate?: string[];
 }
 /**
  * Exif options
@@ -2335,21 +2584,29 @@ export interface ExifOptions {
   /**
    * The regexp matching the included fields
    * https://gohugo.io/content-management/image-processing/#image-processing-config
+   *
+   * @default ""
    */
   includeFields?: string;
   /**
    * The regexp matching the excluded fields
    * https://gohugo.io/content-management/image-processing/#image-processing-config
+   *
+   * @default ""
    */
   excludeFields?: string;
   /**
    * Enable/disable extracting the 'photo taken' date/time into .Date
    * https://gohugo.io/content-management/image-processing/#image-processing-config
+   *
+   * @default false
    */
   disableDate?: boolean;
   /**
    * Enable/disable extracting the 'photo taken where' into .Long and .Lat
    * https://gohugo.io/content-management/image-processing/#image-processing-config
+   *
+   * @default false
    */
   disableLatLong?: boolean;
 }
@@ -2361,21 +2618,29 @@ export interface AVIFOptions {
   /**
    * The encoding strategy
    * https://gohugo.io/configuration/imaging/#avif
+   *
+   * @default "lossy"
    */
   compression?: 'lossy' | 'lossless';
   /**
    * The encoder speed
    * https://gohugo.io/configuration/imaging/#avif
+   *
+   * @default 10
    */
   encoderSpeed?: number;
   /**
    * The content hint
    * https://gohugo.io/configuration/imaging/#avif
+   *
+   * @default "photo"
    */
   hint?: 'picture' | 'photo' | 'drawing' | 'icon' | 'text';
   /**
    * The visual fidelity
    * https://gohugo.io/configuration/imaging/#avif
+   *
+   * @default 60
    */
   quality?: number;
 }
@@ -2387,6 +2652,8 @@ export interface JPEGOptions {
   /**
    * The visual fidelity
    * https://gohugo.io/configuration/imaging/#jpeg
+   *
+   * @default 75
    */
   quality?: number;
 }
@@ -2398,26 +2665,36 @@ export interface WebPOptions {
   /**
    * The encoding strategy
    * https://gohugo.io/configuration/imaging/#webp
+   *
+   * @default "lossy"
    */
   compression?: 'lossy' | 'lossless';
   /**
    * The content hint
    * https://gohugo.io/configuration/imaging/#webp
+   *
+   * @default "photo"
    */
   hint?: 'picture' | 'photo' | 'drawing' | 'icon' | 'text';
   /**
    * The effort level of the compression algorithm
    * https://gohugo.io/configuration/imaging/#webp
+   *
+   * @default 2
    */
   method?: number;
   /**
    * The visual fidelity
    * https://gohugo.io/configuration/imaging/#webp
+   *
+   * @default 75
    */
   quality?: number;
   /**
    * Whether to use sharp RGB-to-YUV conversion
    * https://gohugo.io/configuration/imaging/#webp
+   *
+   * @default false
    */
   useSharpYuv?: boolean;
 }
@@ -2434,6 +2711,8 @@ export interface MetaOptions {
   /**
    * The metadata sources to include
    * https://gohugo.io/configuration/imaging/#meta-method
+   *
+   * @default ["exif","iptc"]
    */
   sources?: ('exif' | 'iptc' | 'xmp')[];
 }
@@ -2464,10 +2743,15 @@ export interface MarkdownOptions {
   /**
    * The default markdown renderer
    * https://gohugo.io/getting-started/configuration-markup#blackfriday
+   *
+   * @default "goldmark"
    */
   defaultMarkdownHandler?: 'goldmark' | 'blackfriday';
   goldmark?: GoldmarkOptions;
   highlight?: HighlightingOptions;
+  /**
+   * @default {"endLevel":3,"ordered":false,"startLevel":2}
+   */
   tableOfContents?: TableOfContentsOptions;
   [k: string]: unknown | undefined;
 }
@@ -2476,55 +2760,78 @@ export interface MarkdownOptions {
  * https://docs.asciidoctor.org/asciidoctor/latest/cli/man1/asciidoctor/#processing-information
  */
 export interface AsciidocExtOptions {
+  /**
+   * @default {}
+   */
   attributes?: DocumentAttributes;
   /**
    * The backend output file format
    * https://docs.asciidoctor.org/asciidoctor/latest/cli/man1/asciidoctor/#document-settings
+   *
+   * @default "html5"
    */
   backend?: 'html5' | 'docbook5' | 'manpage' | 'html';
   /**
    *
    * https://gohugo.io/getting-started/configuration-markup#configure-markup
+   *
+   * @default []
    */
   extensions?: string[];
   /**
    * The minimum logging level
    * https://docs.asciidoctor.org/asciidoctor/latest/cli/man1/asciidoctor/#processing-information
+   *
+   * @default "fatal"
    */
   failureLevel?: string;
   /**
    *
    * https://gohugo.io/getting-started/configuration-markup#configure-markup
+   *
+   * @default true
    */
   noHeaderOrFooter?: boolean;
   /**
    *
    * https://gohugo.io/getting-started/configuration-markup#configure-markup
+   *
+   * @default false
    */
   preserveTOC?: boolean;
   /**
    * The safe mode
    * https://docs.asciidoctor.org/asciidoctor/latest/safe-modes/
+   *
+   * @default "unsafe"
    */
   safeMode?: 'unsafe' | 'safe' | 'server' | 'secure';
   /**
    * Enable/disable section title's auto-numbering
    * https://docs.asciidoctor.org/asciidoctor.js/latest/cli/options/#document-conversion
+   *
+   * @default false
    */
   sectionNumbers?: boolean;
   /**
    * Include/exclude the backtrace information on errors
    * https://gohugo.io/getting-started/configuration-markup#configure-markup
+   *
+   * @default false
    */
   trace?: boolean;
   /**
    * Enable/disable verbose error printing
    * https://gohugo.io/getting-started/configuration-markup#configure-markup
+   *
+   * @default false
    */
   verbose?: boolean;
   /**
    *
    * https://gohugo.io/getting-started/configuration-markup#configure-markup
+   *
+   * @default false
    */
   workingFolderCurrent?: boolean;
 }
@@ -2542,66 +2849,98 @@ export interface DocumentAttributes {
 export interface BlackfridayOptions {
   /**
    * https://gohugo.io/getting-started/configuration-markup#blackfriday
+   *
+   * @default false
    */
   angledQuotes?: boolean;
   /**
    * https://gohugo.io/getting-started/configuration-markup#blackfriday
+   *
+   * @default null
    */
   extensions?: string[] | null;
   /**
    * https://gohugo.io/getting-started/configuration-markup#blackfriday
+   *
+   * @default null
    */
   extensionsMask?: string | null;
   /**
    * https://gohugo.io/getting-started/configuration-markup#blackfriday
+   *
+   * @default ""
    */
   footnoteAnchorPrefix?: string;
   /**
    * https://gohugo.io/getting-started/configuration-markup#blackfriday
+   *
+   * @default ""
    */
   footnoteReturnLinkContents?: string;
   /**
    * https://gohugo.io/getting-started/configuration-markup#blackfriday
+   *
+   * @default true
    */
   fractions?: boolean;
   /**
    * https://gohugo.io/getting-started/configuration-markup#blackfriday
+   *
+   * @default false
    */
   hrefTargetBlank?: boolean;
   /**
    * https://gohugo.io/getting-started/configuration-markup#blackfriday
+   *
+   * @default true
    */
   latexDashes?: boolean;
   /**
    * https://gohugo.io/getting-started/configuration-markup#blackfriday
+   *
+   * @default false
    */
   nofollowLinks?: boolean;
   /**
    * https://gohugo.io/getting-started/configuration-markup#blackfriday
+   *
+   * @default false
    */
   noreferrerLinks?: boolean;
   /**
    * https://gohugo.io/getting-started/configuration-markup#blackfriday
+   *
+   * @default true
    */
   plainIDAnchors?: boolean;
   /**
    * https://gohugo.io/getting-started/configuration-markup#blackfriday
+   *
+   * @default false
    */
   skipHTML?: boolean;
   /**
    * https://gohugo.io/getting-started/configuration-markup#blackfriday
+   *
+   * @default true
    */
   smartDashes?: boolean;
   /**
    * https://gohugo.io/getting-started/configuration-markup#blackfriday
+   *
+   * @default true
    */
   smartypants?: boolean;
   /**
    * https://gohugo.io/getting-started/configuration-markup#blackfriday
+   *
+   * @default false
    */
   smartypantsQuotesNBSP?: boolean;
   /**
    * https://gohugo.io/getting-started/configuration-markup#blackfriday
+   *
+   * @default true
    */
   taskLists?: boolean;
 }
@@ -2613,6 +2952,8 @@ export interface GoldmarkOptions {
   /**
    * Enable/disable duplication of resources per language
    * https://gohugo.io/configuration/markup/#duplicateresourcefiles
+   *
+   * @default false
    */
   duplicateResourceFiles?: boolean;
   extensions?: ExtensionOptions;
@@ -2646,6 +2987,9 @@ export interface GoldmarkOptions {
     };
     [k: string]: unknown | undefined;
   };
+  /**
+   * @default {"hardWraps":false,"unsafe":false,"xhtml":false}
+   */
   renderer?: RendererOptions;
 }
 /**
@@ -2656,36 +3000,50 @@ export interface ExtensionOptions {
   /**
    *
    * https://gohugo.io/getting-started/configuration-markup#goldmark
+   *
+   * @default true
    */
   definitionList?: boolean;
   /**
    *
    * https://gohugo.io/getting-started/configuration-markup#goldmark
+   *
+   * @default true
    */
   footnote?: boolean;
   /**
    *
    * https://gohugo.io/getting-started/configuration-markup#goldmark
+   *
+   * @default true
    */
   linkify?: boolean;
   /**
    *
    * https://gohugo.io/getting-started/configuration-markup#goldmark
+   *
+   * @default "https"
    */
   linkifyProtocol?: string;
   /**
    *
    * https://gohugo.io/getting-started/configuration-markup#goldmark
+   *
+   * @default true
    */
   strikethrough?: boolean;
   /**
    *
    * https://gohugo.io/getting-started/configuration-markup#goldmark
+   *
+   * @default true
    */
   table?: boolean;
   /**
    *
    * https://gohugo.io/getting-started/configuration-markup#goldmark
+   *
+   * @default true
    */
   taskList?: boolean;
   /**
@@ -2693,9 +3051,21 @@ export interface ExtensionOptions {
    * https://github.com/yuin/goldmark?tab=readme-ov-file#cjk-extension
    */
   cjk?: {
+    /**
+     * @default false
+     */
     enable?: boolean;
+    /**
+     * @default false
+     */
     eastAsianLineBreaks?: boolean;
+    /**
+     * @default "simple"
+     */
     eastAsianLineBreaksStyle?: string;
+    /**
+     * @default false
+     */
     escapedSpace?: boolean;
     [k: string]: unknown | undefined;
   };
@@ -2704,6 +3074,9 @@ export interface ExtensionOptions {
    * https://gohugo.io/configuration/markup/#passthrough
    */
   passthrough?: {
+    /**
+     * @default false
+     */
     enable?: boolean;
     delimiters?: {
       /**
@@ -2725,16 +3098,49 @@ export interface ExtensionOptions {
   typographer?:
     | boolean
     | {
+        /**
+         * @default false
+         */
         disable?: boolean;
+        /**
+         * @default "&hellip;"
+         */
         ellipsis?: string;
+        /**
+         * @default "&rsquo;"
+         */
         apostrophe?: string;
+        /**
+         * @default "&ndash;"
+         */
         enDash?: string;
+        /**
+         * @default "&mdash;"
+         */
         emDash?: string;
+        /**
+         * @default "&laquo;"
+         */
         leftAngleQuote?: string;
+        /**
+         * @default "&ldquo;"
+         */
         leftDoubleQuote?: string;
+        /**
+         * @default "&lsquo;"
+         */
         leftSingleQuote?: string;
+        /**
+         * @default "&raquo;"
+         */
         rightAngleQuote?: string;
+        /**
+         * @default "&rdquo;"
+         */
         rightDoubleQuote?: string;
+        /**
+         * @default "&rsquo;"
+         */
         rightSingleQuote?: string;
         [k: string]: unknown | undefined;
       };
@@ -2746,11 +3152,15 @@ export interface ExtensionOptions {
     /**
      *
      * https://gohugo.io/configuration/markup/#extras
+     *
+     * @default {"enable":false}
      */
     delete?: {
       /**
        *
        * https://gohugo.io/configuration/markup/#extras
+       *
+       * @default false
        */
       enable?: boolean;
       [k: string]: unknown | undefined;
@@ -2758,11 +3168,15 @@ export interface ExtensionOptions {
     /**
      *
      * https://gohugo.io/configuration/markup/#extras
+     *
+     * @default {"enable":false}
      */
     insert?: {
       /**
        *
        * https://gohugo.io/configuration/markup/#extras
+       *
+       * @default false
        */
       enable?: boolean;
       [k: string]: unknown | undefined;
@@ -2770,11 +3184,15 @@ export interface ExtensionOptions {
     /**
      *
      * https://gohugo.io/configuration/markup/#extras
+     *
+     * @default {"enable":false}
      */
     mark?: {
       /**
        *
        * https://gohugo.io/configuration/markup/#extras
+       *
+       * @default false
        */
       enable?: boolean;
       [k: string]: unknown | undefined;
@@ -2782,11 +3200,15 @@ export interface ExtensionOptions {
     /**
      *
      * https://gohugo.io/configuration/markup/#extras
+     *
+     * @default {"enable":false}
      */
     subscript?: {
       /**
        *
        * https://gohugo.io/configuration/markup/#extras
+       *
+       * @default false
        */
       enable?: boolean;
       [k: string]: unknown | undefined;
@@ -2794,11 +3216,15 @@ export interface ExtensionOptions {
     /**
      *
      * https://gohugo.io/configuration/markup/#extras
+     *
+     * @default {"enable":false}
      */
     superscript?: {
       /**
        *
        * https://gohugo.io/configuration/markup/#extras
+       *
+       * @default false
        */
       enable?: boolean;
       [k: string]: unknown | undefined;
@@ -2814,27 +3240,37 @@ export interface ParserOptions {
   /**
    *
    * https://gohugo.io/getting-started/configuration-markup#goldmark
+   *
+   * @default {"block":false,"title":true}
    */
   attribute?: {
     /**
      *
      * https://gohugo.io/getting-started/configuration-markup#goldmark
+     *
+     * @default false
      */
     block?: boolean;
     /**
      *
      * https://gohugo.io/getting-started/configuration-markup#goldmark
+     *
+     * @default true
      */
     title?: boolean;
   };
   /**
    *
    * https://gohugo.io/getting-started/configuration-markup#goldmark
+   *
+   * @default true
    */
   autoHeadingID?: boolean;
   /**
    * DEPRECATED.
    * https://gohugo.io/getting-started/configuration-markup#goldmark
+   *
+   * @default "github"
    */
   autoHeadingIDType?: string;
   /**
@@ -2845,11 +3281,15 @@ export interface ParserOptions {
   /**
    * The strategy used to automatically generate id attributes
    * https://gohugo.io/configuration/markup/#parserautoidtype
+   *
+   * @default "github"
    */
   autoIDType?: 'github' | 'github-ascii' | 'blackfriday';
   /**
    *
    * https://gohugo.io/getting-started/configuration-markup#goldmark
+   *
+   * @default true
    */
   wrapStandAloneImageWithinParagraph?: boolean;
 }
@@ -2861,16 +3301,22 @@ export interface RendererOptions {
   /**
    *
    * https://gohugo.io/getting-started/configuration-markup#goldmark
+   *
+   * @default false
    */
   hardWraps?: boolean;
   /**
    *
    * https://gohugo.io/getting-started/configuration-markup#goldmark
+   *
+   * @default false
    */
   unsafe?: boolean;
   /**
    *
    * https://gohugo.io/getting-started/configuration-markup#goldmark
+   *
+   * @default false
    */
   xhtml?: boolean;
 }
@@ -2882,67 +3328,94 @@ export interface HighlightingOptions {
   /**
    * Enable/disable anchors on line numbers
    * https://gohugo.io/getting-started/configuration-markup#highlight
+   *
+   * @default false
    */
   anchorLineNos?: boolean;
   /**
    *
    * https://gohugo.io/getting-started/configuration-markup#highlight
+   *
+   * @default true
    */
   codeFences?: boolean;
   /**
    *
    * https://gohugo.io/getting-started/configuration-markup#highlight
+   *
+   * @default false
    */
   guessSyntax?: boolean;
   /**
    * The highlighted line number range
    * https://gohugo.io/getting-started/configuration-markup#highlight
+   *
+   * @default ""
    */
   hl_Lines?: number | string;
   /**
    * Enable/disable rendering the highlighted code without a wrapping container
    * https://gohugo.io/configuration/markup/#hl_inline
+   *
+   * @default false
    */
   hl_inline?: boolean;
   /**
    * The prefix for the anchors on line numbers
    * https://gohugo.io/getting-started/configuration-markup#highlight
+   *
+   * @default ""
    */
   lineAnchors?: string;
   /**
    * The first line
    * https://gohugo.io/getting-started/configuration-markup#highlight
+   *
+   * @default 1
    */
   lineNoStart?: number;
   /**
    * Enable/disable line numbers
    * https://gohugo.io/getting-started/configuration-markup#highlight
+   *
+   * @default false
    */
-  lineNos?: boolean | ('table' | 'inline');
+  lineNos?: boolean | 'table' | 'inline';
   /**
    *
    * https://gohugo.io/getting-started/configuration-markup#highlight
+   *
+   * @default true
    */
   lineNumbersInTable?: boolean;
   /**
    *
    * https://gohugo.io/getting-started/configuration-markup#highlight
+   *
+   * @default true
    */
   noClasses?: boolean;
   /**
    * DEPRECATED.
    * https://gohugo.io/getting-started/configuration-markup#highlight
+   *
+   * @default false
    */
   noHl?: boolean;
   /**
    *
    * https://gohugo.io/quick-reference/syntax-highlighting-styles/
+   *
+   * @default "monokai"
    */
   style?:
     | 'abap'
     | 'algol'
     | 'algol_nu'
     | 'arduino'
+    | 'ashen'
+    | 'aura-theme-dark'
+    | 'aura-theme-dark-soft'
     | 'autumn'
     | 'average'
     | 'base16-snazzy'
@@ -2953,10 +3426,12 @@ export interface HighlightingOptions {
     | 'catppuccin-macchiato'
     | 'catppuccin-mocha'
     | 'colorful'
+    | 'darcula'
     | 'doom-one'
     | 'doom-one2'
     | 'dracula'
     | 'emacs'
+    | 'evergarden'
     | 'friendly'
     | 'fruity'
     | 'github-dark'
@@ -2966,6 +3441,9 @@ export interface HighlightingOptions {
     | 'hr_high_contrast'
     | 'hrdark'
     | 'igor'
+    | 'kanagawa-dragon'
+    | 'kanagawa-lotus'
+    | 'kanagawa-wave'
     | 'lovelace'
     | 'manni'
     | 'modus-operandi'
@@ -2975,6 +3453,7 @@ export interface HighlightingOptions {
     | 'murphy'
     | 'native'
     | 'nord'
+    | 'nordic'
     | 'onedark'
     | 'onesenterprise'
     | 'paraiso-dark'
@@ -2986,12 +3465,17 @@ export interface HighlightingOptions {
     | 'rose-pine-dawn'
     | 'rose-pine-moon'
     | 'rose-pine'
+    | 'rpgle'
     | 'rrt'
     | 'solarized-dark'
     | 'solarized-dark256'
     | 'solarized-light'
     | 'swapoff'
     | 'tango'
+    | 'tokyonight-day'
+    | 'tokyonight-moon'
+    | 'tokyonight-night'
+    | 'tokyonight-storm'
     | 'trac'
     | 'vim'
     | 'vs'
@@ -3002,11 +3486,15 @@ export interface HighlightingOptions {
   /**
    *
    * https://gohugo.io/getting-started/configuration-markup#highlight
+   *
+   * @default 4
    */
   tabWidth?: number;
   /**
    * The class or classes to use for the outermost element of the highlighted code
    * https://gohugo.io/configuration/markup/#wrapperclass
+   *
+   * @default "highlight"
    */
   wrapperClass?: string;
 }
@@ -3018,16 +3506,22 @@ export interface TableOfContentsOptions {
   /**
    * The start heading level
    * https://gohugo.io/getting-started/configuration-markup#table-of-contents
+   *
+   * @default 2
    */
   startLevel?: number;
   /**
    * The end heading level
    * https://gohugo.io/getting-started/configuration-markup#table-of-contents
+   *
+   * @default 3
    */
   endLevel?: number;
   /**
    * Enable/disable ordered list generation
    * https://gohugo.io/getting-started/configuration-markup#table-of-contents
+   *
+   * @default false
    */
   ordered?: boolean;
 }
@@ -3045,6 +3539,8 @@ export interface MediaTypeSOptions {
     /**
      *
      * https://gohugo.io/templates/output-formats/#media-types
+     *
+     * @default ["json"]
      */
     suffixes?: string[];
     [k: string]: unknown | undefined;
@@ -3057,6 +3553,8 @@ export interface MediaTypeSOptions {
     /**
      *
      * https://gohugo.io/templates/output-formats/#media-types
+     *
+     * @default ["webmanifest"]
      */
     suffixes?: string[];
     [k: string]: unknown | undefined;
@@ -3069,6 +3567,8 @@ export interface MediaTypeSOptions {
     /**
      *
      * https://gohugo.io/templates/output-formats/#media-types
+     *
+     * @default ["webmanifest"]
      */
     suffixes?: string[];
     [k: string]: unknown | undefined;
@@ -3081,6 +3581,8 @@ export interface MediaTypeSOptions {
     /**
      *
      * https://gohugo.io/templates/output-formats/#media-types
+     *
+     * @default ["pdf"]
      */
     suffixes?: string[];
     [k: string]: unknown | undefined;
@@ -3093,6 +3595,8 @@ export interface MediaTypeSOptions {
     /**
      *
      * https://gohugo.io/templates/output-formats/#media-types
+     *
+     * @default ["xml","rss"]
      */
     suffixes?: string[];
     [k: string]: unknown | undefined;
@@ -3105,6 +3609,8 @@ export interface MediaTypeSOptions {
     /**
      *
      * https://gohugo.io/templates/output-formats/#media-types
+     *
+     * @default ["toml"]
      */
     suffixes?: string[];
     [k: string]: unknown | undefined;
@@ -3117,6 +3623,8 @@ export interface MediaTypeSOptions {
     /**
      *
      * https://gohugo.io/templates/output-formats/#media-types
+     *
+     * @default ["wasm"]
      */
     suffixes?: string[];
     [k: string]: unknown | undefined;
@@ -3129,6 +3637,8 @@ export interface MediaTypeSOptions {
     /**
      *
      * https://gohugo.io/templates/output-formats/#media-types
+     *
+     * @default ["xml"]
      */
     suffixes?: string[];
     [k: string]: unknown | undefined;
@@ -3141,6 +3651,8 @@ export interface MediaTypeSOptions {
     /**
      *
      * https://gohugo.io/templates/output-formats/#media-types
+     *
+     * @default ["yaml","yml"]
      */
     suffixes?: string[];
     [k: string]: unknown | undefined;
@@ -3153,6 +3665,8 @@ export interface MediaTypeSOptions {
     /**
      *
      * https://gohugo.io/templates/output-formats/#media-types
+     *
+     * @default ["otf"]
      */
     suffixes?: string[];
     [k: string]: unknown | undefined;
@@ -3165,6 +3679,8 @@ export interface MediaTypeSOptions {
     /**
      *
      * https://gohugo.io/templates/output-formats/#media-types
+     *
+     * @default ["ttf"]
      */
     suffixes?: string[];
     [k: string]: unknown | undefined;
@@ -3177,6 +3693,8 @@ export interface MediaTypeSOptions {
     /**
      *
      * https://gohugo.io/templates/output-formats/#media-types
+     *
+     * @default ["bmp"]
      */
     suffixes?: string[];
     [k: string]: unknown | undefined;
@@ -3189,6 +3707,8 @@ export interface MediaTypeSOptions {
     /**
      *
      * https://gohugo.io/templates/output-formats/#media-types
+     *
+     * @default ["gif"]
      */
     suffixes?: string[];
     [k: string]: unknown | undefined;
@@ -3201,6 +3721,8 @@ export interface MediaTypeSOptions {
     /**
      *
      * https://gohugo.io/templates/output-formats/#media-types
+     *
+     * @default ["jpg","jpeg","jpe","jif","jfif"]
      */
     suffixes?: string[];
     [k: string]: unknown | undefined;
@@ -3213,6 +3735,8 @@ export interface MediaTypeSOptions {
     /**
      *
      * https://gohugo.io/templates/output-formats/#media-types
+     *
+     * @default ["png"]
      */
     suffixes?: string[];
     [k: string]: unknown | undefined;
@@ -3225,6 +3749,8 @@ export interface MediaTypeSOptions {
     /**
      *
      * https://gohugo.io/templates/output-formats/#media-types
+     *
+     * @default ["svg"]
      */
     suffixes?: string[];
     [k: string]: unknown | undefined;
@@ -3237,6 +3763,8 @@ export interface MediaTypeSOptions {
     /**
      *
      * https://gohugo.io/templates/output-formats/#media-types
+     *
+     * @default ["tif","tiff"]
      */
     suffixes?: string[];
     [k: string]: unknown | undefined;
@@ -3249,6 +3777,8 @@ export interface MediaTypeSOptions {
     /**
      *
      * https://gohugo.io/templates/output-formats/#media-types
+     *
+     * @default ["webp"]
      */
     suffixes?: string[];
     [k: string]: unknown | undefined;
@@ -3261,6 +3791,8 @@ export interface MediaTypeSOptions {
     /**
      *
      * https://gohugo.io/templates/output-formats/#media-types
+     *
+     * @default ["ics"]
      */
     suffixes?: string[];
     [k: string]: unknown | undefined;
@@ -3273,6 +3805,8 @@ export interface MediaTypeSOptions {
     /**
      *
      * https://gohugo.io/templates/output-formats/#media-types
+     *
+     * @default ["css"]
      */
     suffixes?: string[];
     [k: string]: unknown | undefined;
@@ -3285,6 +3819,8 @@ export interface MediaTypeSOptions {
     /**
      *
      * https://gohugo.io/templates/output-formats/#media-types
+     *
+     * @default ["csv"]
      */
     suffixes?: string[];
     [k: string]: unknown | undefined;
@@ -3297,6 +3833,8 @@ export interface MediaTypeSOptions {
     /**
      *
      * https://gohugo.io/templates/output-formats/#media-types
+     *
+     * @default ["html"]
      */
     suffixes?: string[];
     [k: string]: unknown | undefined;
@@ -3309,6 +3847,8 @@ export interface MediaTypeSOptions {
     /**
      *
      * https://gohugo.io/templates/output-formats/#media-types
+     *
+     * @default ["js","jsm","mjs"]
      */
     suffixes?: string[];
     [k: string]: unknown | undefined;
@@ -3321,6 +3861,8 @@ export interface MediaTypeSOptions {
     /**
      *
      * https://gohugo.io/templates/output-formats/#media-types
+     *
+     * @default ["jsx"]
      */
     suffixes?: string[];
     [k: string]: unknown | undefined;
@@ -3333,6 +3875,8 @@ export interface MediaTypeSOptions {
     /**
      *
      * https://gohugo.io/templates/output-formats/#media-types
+     *
+     * @default ["md","markdown"]
      */
     suffixes?: string[];
     [k: string]: unknown | undefined;
@@ -3345,6 +3889,8 @@ export interface MediaTypeSOptions {
     /**
      *
      * https://gohugo.io/templates/output-formats/#media-types
+     *
+     * @default ["txt"]
      */
     suffixes?: string[];
     [k: string]: unknown | undefined;
@@ -3357,6 +3903,8 @@ export interface MediaTypeSOptions {
     /**
      *
      * https://gohugo.io/templates/output-formats/#media-types
+     *
+     * @default ["tsx"]
      */
     suffixes?: string[];
     [k: string]: unknown | undefined;
@@ -3369,6 +3917,8 @@ export interface MediaTypeSOptions {
     /**
      *
      * https://gohugo.io/templates/output-formats/#media-types
+     *
+     * @default ["ts"]
      */
     suffixes?: string[];
     [k: string]: unknown | undefined;
@@ -3381,6 +3931,8 @@ export interface MediaTypeSOptions {
     /**
      *
      * https://gohugo.io/templates/output-formats/#media-types
+     *
+     * @default ["sass"]
      */
     suffixes?: string[];
     [k: string]: unknown | undefined;
@@ -3393,6 +3945,8 @@ export interface MediaTypeSOptions {
     /**
      *
      * https://gohugo.io/templates/output-formats/#media-types
+     *
+     * @default ["scss"]
      */
     suffixes?: string[];
     [k: string]: unknown | undefined;
@@ -3405,6 +3959,8 @@ export interface MediaTypeSOptions {
     /**
      *
      * https://gohugo.io/templates/output-formats/#media-types
+     *
+     * @default ["3gpp","3gp"]
      */
     suffixes?: string[];
     [k: string]: unknown | undefined;
@@ -3417,6 +3973,8 @@ export interface MediaTypeSOptions {
     /**
      *
      * https://gohugo.io/templates/output-formats/#media-types
+     *
+     * @default ["mp4"]
      */
     suffixes?: string[];
     [k: string]: unknown | undefined;
@@ -3429,6 +3987,8 @@ export interface MediaTypeSOptions {
     /**
      *
      * https://gohugo.io/templates/output-formats/#media-types
+     *
+     * @default ["mpg","mpeg"]
      */
     suffixes?: string[];
     [k: string]: unknown | undefined;
@@ -3441,6 +4001,8 @@ export interface MediaTypeSOptions {
     /**
      *
      * https://gohugo.io/templates/output-formats/#media-types
+     *
+     * @default ["ogv"]
      */
     suffixes?: string[];
     [k: string]: unknown | undefined;
@@ -3453,6 +4015,8 @@ export interface MediaTypeSOptions {
     /**
      *
      * https://gohugo.io/templates/output-formats/#media-types
+     *
+     * @default ["webm"]
      */
     suffixes?: string[];
     [k: string]: unknown | undefined;
@@ -3465,6 +4029,8 @@ export interface MediaTypeSOptions {
     /**
      *
      * https://gohugo.io/templates/output-formats/#media-types
+     *
+     * @default ["avi"]
      */
     suffixes?: string[];
     [k: string]: unknown | undefined;
@@ -3478,6 +4044,8 @@ export interface MediaTypeSOptions {
         /**
          *
          * https://gohugo.io/configuration/media-types/#delimiter
+         *
+         * @default "."
          */
         delimiter?: string;
         /**
@@ -3499,7 +4067,8 @@ export interface MediaTypeSOptions {
     | undefined;
 }
 /**
- * DEPRECATED. Removed in latest versions use 'menus' instead
+ * The menu options
+ * https://gohugo.io/content-management/menus/#add-non-content-entries-to-a-menu
  */
 export interface MediaMenuOptions {
   _merge?: MergeType;
@@ -3574,17 +4143,114 @@ export interface Version {
    * The minimum required version
    * https://gohugo.io/hugo-modules/configuration/#module-configuration-hugoversion
    */
-  min?: string;
+  min?: HugoVersion;
   /**
    * The maximum required version
    * https://gohugo.io/hugo-modules/configuration/#module-configuration-hugoversion
    */
-  max?: string;
+  max?: HugoVersion;
   /**
    * Enable/disable requiring the extended version
    * https://gohugo.io/hugo-modules/configuration/#module-configuration-hugoversion
    */
   extended?: boolean;
+}
+export interface OutputFormats {
+  [k: string]: OutputFormatOptions | undefined;
+}
+/**
+ * The output format options
+ * https://gohugo.io/templates/output-formats/#configure-output-formats
+ */
+export interface OutputFormatOptions {
+  /**
+   * The identifier
+   * https://gohugo.io/templates/output-formats/#configure-output-formats
+   */
+  name?: string;
+  /**
+   * The media type
+   * https://gohugo.io/templates/output-formats/#media-types
+   */
+  mediaType?: string;
+  /**
+   * The path
+   * https://gohugo.io/templates/output-formats/#configure-output-formats
+   */
+  path?: string;
+  /**
+   * The base filename for the list filenames
+   * https://gohugo.io/templates/output-formats/#configure-output-formats
+   *
+   * @default "index"
+   */
+  baseName?: string;
+  /**
+   *
+   * https://gohugo.io/templates/output-formats/#configure-output-formats
+   *
+   * @default "alternate"
+   */
+  rel?: string;
+  /**
+   * The replacement for `http://` or `https://` in `baseURL`
+   * https://gohugo.io/templates/output-formats/#configure-output-formats
+   */
+  protocol?: string;
+  /**
+   * Enable/disable Go's plain text templates parser for the templates
+   * https://gohugo.io/templates/output-formats/#configure-output-formats
+   *
+   * @default false
+   */
+  isPlainText?: boolean;
+  /**
+   *
+   * https://gohugo.io/templates/output-formats/#configure-output-formats
+   *
+   * @default false
+   */
+  isHTML?: boolean;
+  /**
+   * Enable/disable adding file extensions to urls
+   * https://gohugo.io/templates/output-formats/#configure-output-formats
+   *
+   * @default false
+   */
+  noUgly?: boolean;
+  /**
+   * Enable/disable ugly URLs for this output format when `uglyURLs` is `false`
+   * https://gohugo.io/configuration/output-formats/#ugly
+   *
+   * @default false
+   */
+  ugly?: boolean;
+  /**
+   * Enable/disable publishing files to the root of the `public` directory
+   * https://gohugo.io/configuration/output-formats/#root
+   *
+   * @default false
+   */
+  root?: boolean;
+  /**
+   * Include/exclude this format in an AlternativeOutputFormats format listing
+   * https://gohugo.io/templates/output-formats/#configure-output-formats
+   *
+   * @default false
+   */
+  notAlternative?: boolean;
+  /**
+   * Enable/disable .Permalink and .RelPermalink return the rendering output format
+   * https://gohugo.io/templates/output-formats/#configure-output-formats
+   *
+   * @default false
+   */
+  permalinkable?: boolean;
+  /**
+   * The weight
+   * https://gohugo.io/templates/output-formats/#configure-output-formats
+   */
+  weight?: number;
 }
 /**
  * The related content options
@@ -3595,16 +4261,22 @@ export interface RelatedContentOptions {
   /**
    *
    * https://gohugo.io/content-management/related/#top-level-config-options
+   *
+   * @default 80
    */
   threshold?: number;
   /**
    * Include/exclude the pages newer than the current page
    * https://gohugo.io/content-management/related/#top-level-config-options
+   *
+   * @default false
    */
   includeNewer?: boolean;
   /**
    * Enable/disable lowering the case keywords in both the indexes and the queries
    * https://gohugo.io/content-management/related/#top-level-config-options
+   *
+   * @default false
    */
   toLower?: boolean;
   indices?: RelatedContentOptionSEntry;
@@ -3618,11 +4290,15 @@ export interface SecurityOptions {
   /**
    * Regular expressions matching media types of content formats allowed in the content directory
    * https://gohugo.io/configuration/security/#allowcontent
+   *
+   * @default ["! ^text/html$"]
    */
   allowContent?: string[];
   /**
    * Controls whether inline shortcodes are enabled
    * https://gohugo.io/configuration/security/#enableinlineshortcodes
+   *
+   * @default false
    */
   enableInlineShortcodes?: boolean;
   /**
@@ -3633,6 +4309,8 @@ export interface SecurityOptions {
     /**
      * Regular expressions matching names of external executables Hugo is permitted to run
      * https://gohugo.io/configuration/security/#execallow
+     *
+     * @default ["^(dart-)?sass(-embedded)?$","^go$","^git$","^node$","^postcss$","^tailwindcss$"]
      */
     allow?: string[];
     /**
@@ -3644,11 +4322,15 @@ export interface SecurityOptions {
   /**
    * Controls which environment variables are accessible via template functions
    * https://gohugo.io/configuration/security/#funcs
+   *
+   * @default {"getenv":["^HUGO_","^CI$"]}
    */
   funcs?: {
     /**
      * Regular expressions for environment variable names accessible via the os.Getenv function
      * https://gohugo.io/configuration/security/#funcsgetenv
+     *
+     * @default ["^HUGO_","^CI$"]
      */
     getenv?: string[];
   };
@@ -3663,13 +4345,24 @@ export interface SecurityOptions {
      */
     mediaTypes?: string[];
     /**
+     * Whether resources.GetRemote honors the `HTTP_PROXY`, `HTTPS_PROXY` and `NO_PROXY` environment variables
+     * https://gohugo.io/configuration/security/#httpproxyfromenvironment
+     *
+     * @default false
+     */
+    proxyFromEnvironment?: boolean;
+    /**
      * Regular expressions matching HTTP methods allowed by resources.GetRemote
      * https://gohugo.io/configuration/security/#httpmethods
+     *
+     * @default ["(?i)GET|POST"]
      */
     methods?: string[];
     /**
      * Regular expressions matching URLs that resources.GetRemote is allowed to access
      * https://gohugo.io/configuration/security/#httpurls
+     *
+     * @default ["(?i)^https?://[a-z0-9]","! ^https?://\\d+\\.","! (?i)localhost","! (?i)^https?://[^/?#]*@"]
      */
     urls?: string[];
   };
@@ -3686,31 +4379,43 @@ export interface SecurityOptions {
       /**
        * Whether to disable the Node.js permission model
        * https://gohugo.io/configuration/security/#nodepermissionsdisable
+       *
+       * @default false
        */
       disable?: boolean;
       /**
        * Node.js tool names permitted to load native addons
        * https://gohugo.io/configuration/security/#nodepermissionsallowaddons
+       *
+       * @default ["tailwindcss"]
        */
       allowAddons?: string[];
       /**
        * Node.js tool names permitted to spawn child processes
        * https://gohugo.io/configuration/security/#nodepermissionsallowchildprocess
+       *
+       * @default ["tailwindcss"]
        */
       allowChildProcess?: string[];
       /**
        * File system paths Node.js tools may read
        * https://gohugo.io/configuration/security/#nodepermissionsallowread
+       *
+       * @default ["."]
        */
       allowRead?: string[];
       /**
        * Node.js tool names permitted to spawn worker threads
        * https://gohugo.io/configuration/security/#nodepermissionsallowworker
+       *
+       * @default ["tailwindcss"]
        */
       allowWorker?: string[];
       /**
        * File system paths Node.js tools may write
        * https://gohugo.io/configuration/security/#nodepermissionsallowwrite
+       *
+       * @default []
        */
       allowWrite?: string[];
     };
@@ -3748,29 +4453,31 @@ export interface SitemapOptions {
   /**
    *
    * https://gohugo.io/configuration/sitemap/#changefreq
+   *
+   * @default ""
    */
   changefreq?: '' | 'always' | 'hourly' | 'daily' | 'weekly' | 'monthly' | 'yearly' | 'never';
   /**
    *
    * https://gohugo.io/configuration/sitemap/#disable
+   *
+   * @default false
    */
   disable?: boolean;
   /**
    *
    * https://gohugo.io/configuration/sitemap/#filename
+   *
+   * @default "sitemap.xml"
    */
   filename?: string;
   /**
    *
    * https://gohugo.io/configuration/sitemap/#priority
+   *
+   * @default -1
    */
-  priority?: number &
-    (
-      | -1
-      | {
-          [k: string]: unknown | undefined;
-        }
-    );
+  priority?: number & (-1 | number);
 }
 /**
  * The taxonomy options
@@ -3781,11 +4488,15 @@ export interface TaxonomyOptions {
   /**
    * The default taxonomy
    * https://gohugo.io/content-management/taxonomies#configure-taxonomies
+   *
+   * @default "tags"
    */
   tag?: string;
   /**
    * The default taxonomy
    * https://gohugo.io/content-management/taxonomies#configure-taxonomies
+   *
+   * @default "categories"
    */
   category?: string;
   /**

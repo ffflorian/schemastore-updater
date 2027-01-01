@@ -9,6 +9,9 @@ export type Task =
   | {
       cmd: Command;
       help?: string;
+      /**
+       * @default false
+       */
       use_vars?: UseVariables;
       cwd?: CurrentWorkingDirectory;
       [k: string]: unknown | undefined;
@@ -31,12 +34,8 @@ export type CurrentWorkingDirectory = string;
  * This interface was referenced by `Variables`'s JSON-Schema definition
  * via the `patternProperty` "^[0-9a-zA-Z_-]+$".
  */
-export type Variable = VariableValue | Variable1;
+export type VariablesVariable = VariableValue | Variable;
 export type VariableValue = string;
-/**
- * Command to prefix every task with, such as `poetry run` or `time`
- */
-export type Runner = string;
 
 /**
  * tasks runner for python projects
@@ -56,10 +55,13 @@ export interface Tasks {
  * variables used in your tasks
  */
 export interface Variables {
-  [k: string]: Variable | undefined;
+  [k: string]: VariablesVariable | undefined;
 }
-export interface Variable1 {
+export interface Variable {
   var?: VariableValue;
+  /**
+   * @default false
+   */
   recursive?: boolean;
   [k: string]: unknown | undefined;
 }
@@ -67,7 +69,13 @@ export interface Variable1 {
  * global scope settings for taskipy
  */
 export interface Settings {
+  /**
+   * @default false
+   */
   use_vars?: UseVariables;
   cwd?: CurrentWorkingDirectory;
-  runner?: Runner;
+  /**
+   * Command to prefix every task with, such as `poetry run` or `time`
+   */
+  runner?: string;
 }

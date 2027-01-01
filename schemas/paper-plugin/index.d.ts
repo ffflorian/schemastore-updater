@@ -1,6 +1,8 @@
 /* eslint-disable */
 
 export type PluginName = string;
+export type PluginClass = string;
+export type PermDefault = 'true' | true | 'false' | false | 'op' | 'not op';
 
 /**
  * JSON schema for Paper Plugin YAML
@@ -9,19 +11,19 @@ export interface PaperPaperPluginYml {
   /**
    * The name of the plugin
    */
-  name: string;
+  name: PluginName;
   /**
    * The main class of the plugin
    */
-  main: string;
+  main: PluginClass;
   /**
    * The main class of the custom bootstrapper for the plugin
    */
-  bootstrapper?: string;
+  bootstrapper?: PluginClass;
   /**
    * The main class of the custom plugin loader for the plugin
    */
-  loader?: string;
+  loader?: PluginClass;
   /**
    * Satisfies dependency requirements as this plugin. When resolving dependencies, if a plugin requires a plugin in this list, this plugin will satisfy it.
    */
@@ -61,7 +63,7 @@ export interface PaperPaperPluginYml {
   /**
    * Default value for permissions. Defaults to 'op'
    */
-  'default-perm'?: 'true' | true | 'false' | false | 'op' | 'not op';
+  'default-perm'?: PermDefault;
   /**
    * Permissions for this plugin
    */
@@ -76,7 +78,13 @@ export interface PaperPaperPluginYml {
    * Plugin dependencies.
    */
   dependencies?: {
+    /**
+     * Dependencies for the plugin bootstrapper
+     */
     bootstrap?: DependencyGroup;
+    /**
+     * Dependencies for the server
+     */
     server?: DependencyGroup;
   };
   [k: string]: unknown | undefined;
@@ -88,7 +96,7 @@ export interface Permission {
   /**
    * Default for this permission
    */
-  default?: 'true' | true | 'false' | false | 'op' | 'not op';
+  default?: PermDefault;
   description?: string;
   children?:
     | string[]
@@ -96,9 +104,6 @@ export interface Permission {
         [k: string]: boolean | Permission | undefined;
       };
 }
-/**
- * Dependencies for the plugin bootstrapper
- */
 export interface DependencyGroup {
   [k: string]: Dependency | undefined;
 }

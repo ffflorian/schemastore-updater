@@ -1,9 +1,162 @@
 /* eslint-disable */
 
+export type PropertyDefinition = (
+  | {
+      readOnly?: never;
+    }
+  | {
+      readonly?: never;
+    }
+) &
+  (
+    | {
+        readOnly?: never;
+      }
+    | {
+        createOnly?: never;
+      }
+  ) & {
+    /**
+     * The name of property, in camelCase
+     */
+    name: string;
+    /**
+     * The description of the property
+     */
+    description?: string;
+    /**
+     * The type of property
+     */
+    type:
+      | 'array'
+      | 'bigint'
+      | 'blob.long'
+      | 'blob.medium'
+      | 'blob.tiny'
+      | 'blob'
+      | 'boolean'
+      | 'char'
+      | 'date'
+      | 'dateTime'
+      | 'decimal'
+      | 'encrypted'
+      | 'enum'
+      | 'float'
+      | 'id'
+      | 'int'
+      | 'json'
+      | 'jsonb'
+      | 'manyToMany'
+      | 'password'
+      | 'relationship'
+      | 'secret'
+      | 'smallint'
+      | 'text'
+      | 'timestamp'
+      | 'varchar';
+    /**
+     * Options to define array property
+     */
+    arrayOptions?: {
+      /**
+       * The type of each array element
+       */
+      type: 'char' | 'date' | 'dateTime' | 'decimal' | 'enum' | 'id' | 'int' | 'timestamp' | 'varchar';
+      /**
+       * Set max length to property
+       */
+      length?: number;
+      /**
+       * Set max length to property
+       */
+      maxLength?: number;
+      /**
+       * Values for enum type
+       */
+      enumOptions?: string[];
+      [k: string]: unknown | undefined;
+    };
+    /**
+     * Set max length to property
+     */
+    length?: number;
+    /**
+     * Set max length to property
+     */
+    maxLength?: number;
+    /**
+     * Set property to nullable
+     */
+    nullable?: boolean;
+    /**
+     * Set property as unsigned
+     */
+    unsigned?: boolean;
+    /**
+     * Set property to primary key
+     */
+    primaryKey?: boolean;
+    /**
+     * Define an index on this property: 'index' for a regular index or 'unique' for a uniqueness constraint
+     */
+    index?: 'index' | 'unique';
+    /**
+     * Fields to do composite unique index
+     */
+    indexFields?: string[];
+    /**
+     * The name of index, if there are various indexes with the same name, they will be grouped
+     */
+    indexName?: string;
+    /**
+     * Index access method/algorithm used by the database engine (Btree, GIN, HASH, etc.)
+     */
+    indexUsing?: 'Btree' | 'GIN' | 'HASH' | 'spgist' | 'GiST' | 'BRIN';
+    /**
+     * Set property as i18n, this property will be used to translate the entity in the translation table
+     */
+    isI18n?: boolean;
+    /**
+     * Values for enum type
+     */
+    enumOptions?: string[];
+    /**
+     * Default value for property
+     */
+    defaultValue?: string | number | boolean | unknown[];
+    /**
+     * Example value for property, this value will be used in swagger documentation
+     */
+    example?: number | string | boolean | unknown[];
+    /**
+     * Total digits of the number and length of the decimal places in the back of the number, example: [10, 2].
+     */
+    decimals?: number[];
+    /**
+     * Set number property as auto increment
+     */
+    autoIncrement?: boolean;
+    /**
+     * The system computes this property's value; the client never writes it, on any operation (create or update). Mutually exclusive with createOnly on the same property.
+     */
+    readOnly?: boolean;
+    /**
+     * Deprecated alias for readOnly. core-back no longer reads it; the CLI loader still accepts it and normalises it to readOnly when loading a YAML schema. Use readOnly instead.
+     */
+    readonly?: boolean;
+    /**
+     * The client chooses this property's value at creation and it is frozen afterwards: accepted on create, rejected on update. Does NOT belong here: a UI-only lock (use widget instead), a system-computed value (use readOnly instead), or a freeze conditioned on the record's state or a state machine (implement those by hand). Mutually exclusive with readOnly on the same property.
+     */
+    createOnly?: boolean;
+    /**
+     * Apply timezone to date property, by default is true
+     */
+    applyTimezone?: boolean;
+    relationship?: RelationshipDefinition;
+    widget?: WidgetDefinition;
+  };
 /**
- * Layers the operation is excluded from
- *
- * @minItems 1
+ * Non-empty list of unique layers: rest, graphql, api (shorthand for rest plus graphql), app and ui
  */
 export type LayersDefinition = [
   'api' | 'rest' | 'graphql' | 'app' | 'ui',
@@ -13,25 +166,26 @@ export type LayersDefinition = [
  * Operations to be excluded from the module. A plain string excludes the operation from every layer it has; the object form { operation, layers } excludes it only from the listed layers: rest (@api REST controller and its DTO), graphql (@api resolver and its SDL field), api (shorthand for rest plus graphql), app (@app handler and service), ui (frontend route, button and GraphQL document). A layer the operation does not have is a generation error
  */
 export type ExcludedOperationDefinition = (
-  | (
-      | 'count'
-      | 'create'
-      | 'createBatch'
-      | 'deleteById'
-      | 'delete'
-      | 'findById'
-      | 'find'
-      | 'get'
-      | 'max'
-      | 'min'
-      | 'paginate'
-      | 'getRaw'
-      | 'sum'
-      | 'updateAndIncrement'
-      | 'updateById'
-      | 'update'
-      | 'upsert'
-    )
+  | 'count'
+  | 'create'
+  | 'createBatch'
+  | 'deleteById'
+  | 'delete'
+  | 'findById'
+  | 'find'
+  | 'get'
+  | 'max'
+  | 'min'
+  | 'paginate'
+  | 'getRaw'
+  | 'sum'
+  | 'updateAndIncrement'
+  | 'updateById'
+  | 'update'
+  | 'upsert'
+  /**
+   * Excludes one operation from the listed layers only: rest = @api REST controller and its DTO; graphql = @api resolver and its SDL field; api = shorthand for rest plus graphql; app = @app handler and service; ui = frontend route, button and GraphQL document
+   */
   | {
       operation:
         | 'count'
@@ -51,13 +205,100 @@ export type ExcludedOperationDefinition = (
         | 'updateById'
         | 'update'
         | 'upsert';
+      /**
+       * Layers the operation is excluded from
+       */
       layers: LayersDefinition;
     }
 )[];
 /**
+ * UI widget that will be rendered for this property
+ */
+export type WidgetDefinition = (
+  | {
+      type?:
+        | 'async-multiple-search-select'
+        | 'async-search-select'
+        | 'color-picker'
+        | 'dialog-string-list'
+        | 'grid-elements-manager'
+        | 'grid-select-multiple-elements'
+        | 'inline-string-list'
+        | 'multiple-search-select'
+        | 'multiple-select'
+        | 'search-select'
+        | 'select';
+    }
+  | {
+      type: 'grid-select-element';
+      displayFields: DisplayFields;
+    }
+) & {
+  /**
+   * The type of widget
+   */
+  type?:
+    | 'async-multiple-search-select'
+    | 'async-search-select'
+    | 'color-picker'
+    | 'dialog-string-list'
+    | 'grid-elements-manager'
+    | 'grid-select-element'
+    | 'grid-select-multiple-elements'
+    | 'inline-string-list'
+    | 'multiple-search-select'
+    | 'multiple-select'
+    | 'search-select'
+    | 'select';
+  /**
+   * CSS class for widget
+   */
+  className?: string;
+  /**
+   * Web component order on detail view
+   */
+  detailSort?: number;
+  /**
+   * Set hidden widget on detail view
+   */
+  isDetailHidden?: boolean;
+  /**
+   * Web component order on list view
+   */
+  listSort?: number;
+  /**
+   * Set hidden widget on list view
+   */
+  isListHidden?: boolean;
+  displayFields?: DisplayFields;
+  /**
+   * Name of the tab where the field will be placed, enabling a tab-based form layout
+   */
+  tab?: string;
+  /**
+   * Name of the group that groups fields into a section within the form, either inside a tab or standalone
+   */
+  group?: string;
+  /**
+   * Per-property column span override on the form's 12-column grid. Integer 1-12. When omitted, the codegen picks a default by type (and by maxLength for varchar)
+   */
+  span?: number;
+  /**
+   * Field help shown in a tooltip beside the form label. Both values are seeds of the module translation files: once seeded, the translation JSON owns them
+   */
+  hint?: {
+    /**
+     * Help text of the field
+     */
+    text: string;
+    /**
+     * Optional example value, shown as an extra line in the tooltip
+     */
+    example?: string;
+  };
+};
+/**
  * Fields to display in the grid-select-element widget
- *
- * @minItems 1
  */
 export type DisplayFields = [string, ...string[]];
 
@@ -67,6 +308,8 @@ export type DisplayFields = [string, ...string[]];
 export interface AuroraAgileMetaFramework {
   /**
    * Schema version
+   *
+   * @default "0.0.1"
    */
   version?: string;
   /**
@@ -87,18 +330,26 @@ export interface AuroraAgileMetaFramework {
   aggregateName: string;
   /**
    * Enabled authentication for this module
+   *
+   * @default false
    */
   hasOAuth?: boolean;
   /**
    * Enabled tenant for this module
+   *
+   * @default false
    */
   hasTenant?: boolean;
   /**
    * Enabled auditing for this module
+   *
+   * @default false
    */
   hasAuditing?: boolean;
   /**
    * Strategy the generator uses to persist translations for properties marked with isI18n. 'embedded' stores per-locale JSON in a <property>_i18n jsonb column alongside a <property>_i18n_search_text column on the same table (best for 1-2 translatable fields); 'table' derives a companion <aggregate>_i18n table with a FK to the parent (best for many translatable fields or fields expected to grow). Ignored when no property sets isI18n.
+   *
+   * @default "embedded"
    */
   i18nStrategy?: 'embedded' | 'table';
   /**
@@ -120,10 +371,14 @@ export interface AuroraAgileMetaFramework {
 export interface FrontDefinition {
   /**
    * Grammatical gender to be used in the front application
+   *
+   * @default "masculine"
    */
   gender?: 'masculine' | 'feminine';
   /**
    * Icon library to be used in the front application
+   *
+   * @default "@ng-icons/lucide"
    */
   iconModule?:
     | '@ng-icons/bootstrap-icons'
@@ -176,6 +431,8 @@ export interface FrontDefinition {
   detailMode?: 'view' | 'dialog';
   /**
    * Width of the create/edit dialog when detailMode is 'dialog'. Named size tokens that map to a definite, responsive width (min(92vw, cap)) so the dialog never resizes with its selected content: sm=28rem, md=42rem, lg=56rem, xl=72rem, full=min(95vw,90rem). Use larger tokens for forms with more fields that need more screen from the start. Ignored when detailMode is 'view'. Defaults to 'md'.
+   *
+   * @default "md"
    */
   dialogWidth?: 'sm' | 'md' | 'lg' | 'xl' | 'full';
   /**
@@ -186,146 +443,6 @@ export interface FrontDefinition {
    * Human-readable display label for this aggregate. Accepts either an identifier (a single property name, e.g. 'name', 'email') or an interpolation template with {fieldName} placeholders (e.g. '{code} - {name}', 'Plan: {planId}'). Codegen substitutes placeholders with the corresponding property reference at emit time; segments that are not valid JS identifiers inside braces are emitted as literal text. Defaults to 'name' when unset. Used for list-component delete confirmation toasts and FK column display rendering.
    */
   displayField?: string;
-}
-export interface PropertyDefinition {
-  /**
-   * The name of property, in camelCase
-   */
-  name: string;
-  /**
-   * The description of the property
-   */
-  description?: string;
-  /**
-   * The type of property
-   */
-  type:
-    | 'array'
-    | 'bigint'
-    | 'blob.long'
-    | 'blob.medium'
-    | 'blob.tiny'
-    | 'blob'
-    | 'boolean'
-    | 'char'
-    | 'date'
-    | 'dateTime'
-    | 'decimal'
-    | 'encrypted'
-    | 'enum'
-    | 'float'
-    | 'id'
-    | 'int'
-    | 'json'
-    | 'jsonb'
-    | 'manyToMany'
-    | 'password'
-    | 'relationship'
-    | 'secret'
-    | 'smallint'
-    | 'text'
-    | 'timestamp'
-    | 'varchar';
-  /**
-   * Options to define array property
-   */
-  arrayOptions?: {
-    /**
-     * The type of each array element
-     */
-    type: 'char' | 'date' | 'dateTime' | 'decimal' | 'enum' | 'id' | 'int' | 'timestamp' | 'varchar';
-    /**
-     * Set max length to property
-     */
-    length?: number;
-    /**
-     * Set max length to property
-     */
-    maxLength?: number;
-    /**
-     * Values for enum type
-     */
-    enumOptions?: string[];
-    [k: string]: unknown | undefined;
-  };
-  /**
-   * Set max length to property
-   */
-  length?: number;
-  /**
-   * Set max length to property
-   */
-  maxLength?: number;
-  /**
-   * Set property to nullable
-   */
-  nullable?: boolean;
-  /**
-   * Set property as unsigned
-   */
-  unsigned?: boolean;
-  /**
-   * Set property to primary key
-   */
-  primaryKey?: boolean;
-  /**
-   * Define an index on this property: 'index' for a regular index or 'unique' for a uniqueness constraint
-   */
-  index?: 'index' | 'unique';
-  /**
-   * Fields to do composite unique index
-   */
-  indexFields?: string[];
-  /**
-   * The name of index, if there are various indexes with the same name, they will be grouped
-   */
-  indexName?: string;
-  /**
-   * Index access method/algorithm used by the database engine (Btree, GIN, HASH, etc.)
-   */
-  indexUsing?: 'Btree' | 'GIN' | 'HASH' | 'spgist' | 'GiST' | 'BRIN';
-  /**
-   * Set property as i18n, this property will be used to translate the entity in the translation table
-   */
-  isI18n?: boolean;
-  /**
-   * Values for enum type
-   */
-  enumOptions?: string[];
-  /**
-   * Default value for property
-   */
-  defaultValue?: string | number | boolean | unknown[];
-  /**
-   * Example value for property, this value will be used in swagger documentation
-   */
-  example?: number | string | boolean | unknown[];
-  /**
-   * Total digits of the number and length of the decimal places in the back of the number, example: [10, 2].
-   */
-  decimals?: number[];
-  /**
-   * Set number property as auto increment
-   */
-  autoIncrement?: boolean;
-  /**
-   * The system computes this property's value; the client never writes it, on any operation (create or update). Mutually exclusive with createOnly on the same property.
-   */
-  readOnly?: boolean;
-  /**
-   * Deprecated alias for readOnly. core-back no longer reads it; the CLI loader still accepts it and normalises it to readOnly when loading a YAML schema. Use readOnly instead.
-   */
-  readonly?: boolean;
-  /**
-   * The client chooses this property's value at creation and it is frozen afterwards: accepted on create, rejected on update. Does NOT belong here: a UI-only lock (use widget instead), a system-computed value (use readOnly instead), or a freeze conditioned on the record's state or a state machine (implement those by hand). Mutually exclusive with readOnly on the same property.
-   */
-  createOnly?: boolean;
-  /**
-   * Apply timezone to date property, by default is true
-   */
-  applyTimezone?: boolean;
-  relationship?: RelationshipDefinition;
-  widget?: WidgetDefinition;
 }
 /**
  * Relationship definition for this property
@@ -407,82 +524,19 @@ export interface PivotTableDefinition {
   aggregateName?: string;
   /**
    * Enabled authentication for this pivot table
+   *
+   * @default false
    */
   hasOAuth?: boolean;
   /**
    * Enabled auditing for pivot table
+   *
+   * @default false
    */
   hasAuditing?: boolean;
   aggregateProperties?: PropertyDefinition[];
   excludedFiles?: string[];
   excludedOperations?: ExcludedOperationDefinition;
-}
-/**
- * UI widget that will be rendered for this property
- */
-export interface WidgetDefinition {
-  /**
-   * The type of widget
-   */
-  type?:
-    | 'async-multiple-search-select'
-    | 'async-search-select'
-    | 'color-picker'
-    | 'dialog-string-list'
-    | 'grid-elements-manager'
-    | 'grid-select-element'
-    | 'grid-select-multiple-elements'
-    | 'inline-string-list'
-    | 'multiple-search-select'
-    | 'multiple-select'
-    | 'search-select'
-    | 'select';
-  /**
-   * CSS class for widget
-   */
-  className?: string;
-  /**
-   * Web component order on detail view
-   */
-  detailSort?: number;
-  /**
-   * Set hidden widget on detail view
-   */
-  isDetailHidden?: boolean;
-  /**
-   * Web component order on list view
-   */
-  listSort?: number;
-  /**
-   * Set hidden widget on list view
-   */
-  isListHidden?: boolean;
-  displayFields?: DisplayFields;
-  /**
-   * Name of the tab where the field will be placed, enabling a tab-based form layout
-   */
-  tab?: string;
-  /**
-   * Name of the group that groups fields into a section within the form, either inside a tab or standalone
-   */
-  group?: string;
-  /**
-   * Per-property column span override on the form's 12-column grid. Integer 1-12. When omitted, the codegen picks a default by type (and by maxLength for varchar)
-   */
-  span?: number;
-  /**
-   * Field help shown in a tooltip beside the form label. Both values are seeds of the module translation files: once seeded, the translation JSON owns them
-   */
-  hint?: {
-    /**
-     * Help text of the field
-     */
-    text: string;
-    /**
-     * Optional example value, shown as an extra line in the tooltip
-     */
-    example?: string;
-  };
 }
 export interface AdditionalApisDefinition {
   /**
@@ -497,6 +551,9 @@ export interface AdditionalApisDefinition {
    * Verb of api rest
    */
   httpMethod: 'get' | 'post' | 'put' | 'delete' | 'patch';
+  /**
+   * Layers this additional API is NOT emitted in: rest (REST controller), graphql (resolver and its SDL field), api (shorthand for rest plus graphql), app (@app handler), ui (frontend GraphQL document). A layer is excluded only when listed
+   */
   excludedLayers?: LayersDefinition;
   [k: string]: unknown | undefined;
 }

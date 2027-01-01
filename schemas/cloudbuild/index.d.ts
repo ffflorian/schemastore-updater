@@ -5,6 +5,10 @@
  */
 export type AutomapSubstitutions = boolean;
 /**
+ * Time limit for executing the build or particular build step. The timeout field of a build step specifies the amount of time the step is allowed to run, and the timeout field of a build specifies the amount of time the build is allowed to run.
+ */
+export type Timeout = string;
+/**
  * Allows you to upload non-container Go modules to Go repositories in Artifact Registry.
  */
 export type GoModules = {
@@ -21,9 +25,9 @@ export type GoModules = {
    */
   repositoryProjectId?: string;
   /**
-   * @deprecated
    * DEPRECATED. Use repositoryProjectId, the spelling used by the build config file reference.
    * The ID of the Google Cloud project that contains your Artifact Registry Go repository.
+   * @deprecated
    */
   repositoryProject_id?: string;
   /**
@@ -38,16 +42,16 @@ export type GoModules = {
    * The version of the Go module.
    */
   moduleVersion: string;
-} & GoModules1;
-export type GoModules1 =
+} & (
   | {
       repositoryProjectId: unknown;
-      [k: string]: unknown | undefined;
+      repositoryProject_id?: never;
     }
   | {
       repositoryProject_id: unknown;
-      [k: string]: unknown | undefined;
-    };
+      repositoryProjectId?: never;
+    }
+);
 
 /**
  * A build resource in the Cloud Build API.
@@ -75,12 +79,20 @@ export interface GoogleCloudBuildBuildConfigFile {
    * A list of images to be pushed upon the successful completion of all build steps. The images are pushed using the builder service account's credentials. The digests of the pushed images will be stored in the Build resource's results field. If any of the images fail to be pushed, the build status is marked FAILURE.
    */
   images?: string[];
+  /**
+   * Special options for this build.
+   */
   options?: BuildOptions;
+  /**
+   * Artifacts produced by the build that should be uploaded upon successful completion of all build steps.
+   */
   artifacts?: Artifacts;
   /**
    * Amount of time that this build should be allowed to run, to second granularity. If this amount of time elapses, work on the build will cease and the build status will be TIMEOUT.
+   *
+   * @default "600s"
    */
-  timeout?: string;
+  timeout?: Timeout;
   /**
    * Secrets to decrypt using Cloud Key Management Service.
    */
@@ -125,6 +137,8 @@ export interface GoogleCloudBuildBuildConfigFile {
   serviceAccount?: string;
   /**
    * Specifies the amount of time a build can be queued. If a build is in the queue for longer than the value set in queueTtl, the build expires and the build status is set to EXPIRED.
+   *
+   * @default "3600s"
    */
   queueTtl?: string;
   [k: string]: unknown | undefined;
@@ -179,7 +193,7 @@ export interface BuildStep {
   /**
    * Time limit for executing this build step. If not defined, the step has no time limit and will be allowed to continue to run until either it completes or the build itself times out.
    */
-  timeout?: string;
+  timeout?: Timeout;
   /**
    * Unique identifier for this build step, used in waitFor to reference this build step as a dependency.
    */
@@ -228,12 +242,14 @@ export interface Volume {
   [k: string]: unknown | undefined;
 }
 /**
- * Special options for this build.
+ * Optional arguments to enable specific features of builds.
  */
 export interface BuildOptions {
   automapSubstitutions?: AutomapSubstitutions;
   /**
    * Compute Engine machine type on which to run the build.
+   *
+   * @default "UNSPECIFIED"
    */
   machineType?:
     'E2_HIGHCPU_8' | 'E2_HIGHCPU_32' | 'E2_MEDIUM' | 'N1_HIGHCPU_8' | 'N1_HIGHCPU_32' | 'E2_STANDARD_2' | 'UNSPECIFIED';
@@ -314,9 +330,12 @@ export interface BuildOptions {
   workerRelease?: string;
 }
 /**
- * Artifacts produced by the build that should be uploaded upon successful completion of all build steps.
+ * Artifacts produced by a build that should be uploaded upon successful completion of all build steps.
  */
 export interface Artifacts {
+  /**
+   * A list of objects to be uploaded to Cloud Storage upon successful completion of all build steps. Files in the workspace matching specified paths globs will be uploaded to the specified Cloud Storage location using the builder service account's credentials. The location and generation of the uploaded objects will be stored in the Build resource's results field. If any objects fail to be pushed, the build is marked FAILURE.
+   */
   objects?: ArtifactObjects;
   /**
    * Allows you to upload non-container Go modules to Go repositories in Artifact Registry.
@@ -347,7 +366,7 @@ export interface Artifacts {
   [k: string]: unknown | undefined;
 }
 /**
- * A list of objects to be uploaded to Cloud Storage upon successful completion of all build steps. Files in the workspace matching specified paths globs will be uploaded to the specified Cloud Storage location using the builder service account's credentials. The location and generation of the uploaded objects will be stored in the Build resource's results field. If any objects fail to be pushed, the build is marked FAILURE.
+ * Files in the workspace to upload to Cloud Storage upon successful completion of all build steps.
  */
 export interface ArtifactObjects {
   /**

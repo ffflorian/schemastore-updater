@@ -1,75 +1,37 @@
 /* eslint-disable */
 
 /**
- * JSON-LD contexts used to interpret terms. Must include the KYA context.
- *
- * @minItems 1
- */
-export type JSONLDContext = [string, ...string[]];
-/**
  * A URI value.
  */
 export type URI = string;
 /**
- * JSON-LD types for the verifiable presentation. Must include VerifiablePresentation and KyaManifest.
- *
- * @minItems 1
- */
-export type ManifestTypes = {
-  [k: string]: unknown | undefined;
-} & [string, ...string[]];
-/**
- * The KYA specification version this manifest conforms to.
- */
-export type KYAVersion = string;
-/**
  * A DID string per the DID URI scheme.
  */
 export type DecentralizedIdentifier = string;
-/**
- * A short human-readable name for the agent.
- */
-export type AgentName = string;
-/**
- * A concise human-readable description of the agent’s purpose and constraints.
- */
-export type AgentLabel = string;
 /**
  * URIs (often DIDs or fragments) identifying authorities overseeing the agent’s operation.
  */
 export type GoverningAuthority = URI[];
 /**
  * Inventory of public keys (verification methods) used by the agent and its governance.
- *
- * @minItems 1
  */
 export type VerificationMethods = [VerificationMethod, ...VerificationMethod[]];
 /**
  * Verification method URIs authorized for authentication.
- *
- * @minItems 1
  */
 export type AuthenticationKeys = [URI, ...URI[]];
 /**
  * Verification method URIs authorized to assert statements (e.g., sign agent actions).
- *
- * @minItems 1
  */
 export type AssertionKeys = [URI, ...URI[]];
 /**
  * Verification method URIs authorized to invoke governance capabilities, including manifest updates.
- *
- * @minItems 1
  */
 export type GovernanceKeys = [URI, ...URI[]];
 /**
  * Verification method URIs used for key agreement (e.g., encrypted channels).
  */
 export type KeyAgreementKeys = URI[];
-/**
- * Minimum number of valid governance proofs expected for the manifest (policy-level threshold).
- */
-export type MinimumProofsRequired = number;
 /**
  * A 32-byte SHA-256 digest encoded as 64 hex characters.
  */
@@ -79,35 +41,31 @@ export type SHA256HexDigest = string;
  */
 export type PermissionMode = 'strict' | 'permissive';
 /**
- * Hostnames or domains the agent is allowed to interact with.
- */
-export type PermittedDomains = string[];
-/**
- * Region or jurisdiction codes in which operation is permitted (policy-defined).
- */
-export type PermittedRegions = string[];
-/**
- * Region or jurisdiction codes in which operation is forbidden (policy-defined).
- */
-export type ForbiddenRegions = string[];
-/**
- * Maximum permitted value for a single transaction (units defined by currency).
- */
-export type MaximumTransactionValue = number;
-/**
- * ISO 4217 currency code associated with value-denominated limits.
- */
-export type Currency = string;
-/**
  * A compact duration string (e.g., 30d, 12h, 60m).
  */
 export type Duration = string;
 /**
- * Optional deployment metadata, including update policy and confidential compute constraints.
+ * Deployment policy and confidential compute (TEE) constraints.
  */
-export type Deployment = {
+export type Deployment = (
+  | {
+      updatePolicy?: 'immutable';
+    }
+  | {
+      updatePolicy: 'signedRelease';
+      authoritativeSigner: DecentralizedIdentifier;
+    }
+) & {
+  info?: string;
+  updatePolicy?: 'immutable' | 'signedRelease';
+  authoritativeSigner?: DecentralizedIdentifier;
+  tee: TrustedExecutionEnvironment;
   [k: string]: unknown | undefined;
 };
+/**
+ * A hex-encoded string.
+ */
+export type HexString = string;
 /**
  * An RFC 3339 date-time string.
  */
@@ -133,12 +91,38 @@ export type EmbeddedVerifiableCredential = (
       [k: string]: unknown | undefined;
     }
 ) & {
+  id: URI;
+  type: [string, ...string[]];
+  issuer: DecentralizedIdentifier;
+  validFrom?: DateTime;
+  issuanceDate?: DateTime;
+  validUntil?: DateTime;
+  credentialStatus?: {
+    [k: string]: unknown | undefined;
+  };
+  credentialSubject: unknown;
+  challengeService?: ChallengeService[];
+  evidence?: EvidenceItem[];
+  proof: unknown;
   [k: string]: unknown | undefined;
-} & VCPayloadDispatch;
+};
 /**
- * Conditional typing rules mapping known VC types to credentialSubject shapes.
+ * A verifier challenge protocol or endpoint used to validate an embedded claim (e.g., ZK solvency).
  */
-export type VCPayloadDispatch = {
+export type ChallengeService = (
+  | {
+      method: 'directQuery';
+    }
+  | {
+      method: 'proverIntermediary';
+      verificationKeyMultibase: string;
+    }
+) & {
+  type: string;
+  challengeEndpoint?: URI;
+  method: 'directQuery' | 'proverIntermediary';
+  supportedQueries: [string, ...string[]];
+  verificationKeyMultibase?: string;
   [k: string]: unknown | undefined;
 };
 /**
@@ -147,8 +131,6 @@ export type VCPayloadDispatch = {
 export type VerifiableCredentials = VerifiableCredentialEntry[];
 /**
  * Cryptographic proofs establishing integrity and authorized governance invocation.
- *
- * @minItems 1
  */
 export type ManifestProofs = [ManifestProof, ...ManifestProof[]];
 
@@ -156,30 +138,96 @@ export type ManifestProofs = [ManifestProof, ...ManifestProof[]];
  * Know Your Agent (KYA) Manifest for autonomous AI agents (identity, governance, and operational constraints).
  */
 export interface KYAManifest {
-  '@context': JSONLDContext;
+  /**
+   * JSON-LD Context
+   *
+   * JSON-LD contexts used to interpret terms. Must include the KYA context.
+   */
+  '@context': [string, ...string[]];
+  /**
+   * A globally unique identifier for this manifest (URI).
+   */
   id: URI;
-  type: ManifestTypes;
-  kyaVersion: KYAVersion;
+  /**
+   * Manifest Types
+   *
+   * JSON-LD types for the verifiable presentation. Must include VerifiablePresentation and KyaManifest.
+   */
+  type: [string, ...string[]];
+  /**
+   * The KYA specification version this manifest conforms to.
+   */
+  kyaVersion: string;
+  /**
+   * The DID identifying the autonomous agent process governed by this manifest.
+   */
   agentId: DecentralizedIdentifier;
-  name?: AgentName;
-  label?: AgentLabel;
+  /**
+   * Agent Name
+   *
+   * A short human-readable name for the agent.
+   */
+  name?: string;
+  /**
+   * Agent Label
+   *
+   * A concise human-readable description of the agent’s purpose and constraints.
+   */
+  label?: string;
   governingAuthority?: GoverningAuthority;
   verificationMethod: VerificationMethods;
   authentication: AuthenticationKeys;
   assertionMethod: AssertionKeys;
   capabilityInvocation: GovernanceKeys;
   keyAgreement?: KeyAgreementKeys;
-  minProofsRequired?: MinimumProofsRequired;
-  legal?: LegalTerms;
+  /**
+   * Minimum Proofs Required
+   *
+   * Minimum number of valid governance proofs expected for the manifest (policy-level threshold).
+   */
+  minProofsRequired?: number;
+  /**
+   * Optional legal terms and dispute resolution metadata.
+   */
+  legal?: LegalMetadata;
   permissionMode?: PermissionMode;
-  permittedDomains?: PermittedDomains;
-  permittedRegions?: PermittedRegions;
-  forbiddenRegions?: ForbiddenRegions;
-  maxTransactionValue?: MaximumTransactionValue;
-  currency?: Currency;
+  /**
+   * Hostnames or domains the agent is allowed to interact with.
+   */
+  permittedDomains?: string[];
+  /**
+   * Region or jurisdiction codes in which operation is permitted (policy-defined).
+   */
+  permittedRegions?: string[];
+  /**
+   * Region or jurisdiction codes in which operation is forbidden (policy-defined).
+   */
+  forbiddenRegions?: string[];
+  /**
+   * Maximum Transaction Value
+   *
+   * Maximum permitted value for a single transaction (units defined by currency).
+   */
+  maxTransactionValue?: number;
+  /**
+   * ISO 4217 currency code associated with value-denominated limits.
+   */
+  currency?: string;
+  /**
+   * Rate and spend-limiting constraints, such as rolling period spend caps.
+   */
   operatingLimits?: OperatingLimits;
+  /**
+   * Policy constraints defining when multi-signature or specific signers are required.
+   */
   signingPolicy?: SigningPolicy;
+  /**
+   * Optional deployment metadata, including update policy and confidential compute constraints.
+   */
   deployment?: Deployment;
+  /**
+   * Optional governance endpoints, visibility, and oracle references.
+   */
   governance?: Governance;
   treasury?: Treasury;
   verifiableCredential?: VerifiableCredentials;
@@ -197,9 +245,9 @@ export interface VerificationMethod {
   [k: string]: unknown | undefined;
 }
 /**
- * Optional legal terms and dispute resolution metadata.
+ * Legal terms reference and dispute resolution configuration.
  */
-export interface LegalTerms {
+export interface LegalMetadata {
   termsUri?: URI;
   termsHash?: SHA256HexDigest;
   disputeResolution?: DisputeResolutionPath[];
@@ -220,7 +268,7 @@ export interface DisputeResolutionPath {
   [k: string]: unknown | undefined;
 }
 /**
- * Rate and spend-limiting constraints, such as rolling period spend caps.
+ * Limits expressed over rolling time windows (e.g., spend per period).
  */
 export interface OperatingLimits {
   periodSpendLimit?: number;
@@ -228,7 +276,7 @@ export interface OperatingLimits {
   [k: string]: unknown | undefined;
 }
 /**
- * Policy constraints defining when multi-signature or specific signers are required.
+ * Constraints describing signature thresholds by intent and conditions.
  */
 export interface SigningPolicy {
   defaultSignaturesRequired: number;
@@ -245,16 +293,27 @@ export interface SigningConstraint {
   };
   requirement: {
     threshold: number;
-    /**
-     * @minItems 1
-     */
     signers: [string, ...string[]];
     [k: string]: unknown | undefined;
   };
   [k: string]: unknown | undefined;
 }
 /**
- * Optional governance endpoints, visibility, and oracle references.
+ * Confidential compute parameters used to bind an agent deployment to verifiable hardware attestation.
+ */
+export interface TrustedExecutionEnvironment {
+  hardwareLabel?: string;
+  framework: 'sevSnp' | 'tdx' | 'sgx' | 'nitro';
+  measurementHash?: HexString;
+  signerHash?: HexString;
+  minimumSvn?: number;
+  allowDebug?: boolean;
+  attestationUri?: URI;
+  bindingMechanism?: 'reportData' | 'pubkeyHash';
+  [k: string]: unknown | undefined;
+}
+/**
+ * Governance endpoints, validity interval, visibility, and oracle configuration.
  */
 export interface Governance {
   controlUri: URI;
@@ -272,14 +331,8 @@ export interface Governance {
  */
 export interface Oracle {
   id: string;
-  /**
-   * @minItems 1
-   */
   serviceEndpoint: [URI, ...URI[]];
   providerDid?: DecentralizedIdentifier;
-  /**
-   * @minItems 1
-   */
   purpose: [string, ...string[]];
   role?: 'primary' | 'backup' | 'validator';
   safetyBounds?: OracleSafetyBounds;
@@ -300,15 +353,18 @@ export interface OracleSafetyBounds {
  */
 export interface TreasuryItem {
   id: URI;
-  /**
-   * @minItems 1
-   */
   assetHints: [string, ...string[]];
-  /**
-   * @minItems 1
-   */
   networks: [string, ...string[]];
   usage: 'operational' | 'reserve' | 'escrow' | 'receivable';
+  [k: string]: unknown | undefined;
+}
+/**
+ * An evidence reference; if an id is present, a digest is required for integrity binding.
+ */
+export interface EvidenceItem {
+  type?: string;
+  id?: URI;
+  digestMultibase?: string;
   [k: string]: unknown | undefined;
 }
 /**
@@ -316,9 +372,6 @@ export interface TreasuryItem {
  */
 export interface ReferencedVerifiableCredential {
   id: URI;
-  /**
-   * @minItems 1
-   */
   type: [string, ...string[]];
   issuer: DecentralizedIdentifier;
   digestMultibase: string;

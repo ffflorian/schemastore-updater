@@ -11,7 +11,7 @@ export type LocalizedTextDef =
  * YAML descriptor for Enonic XP Services.
  * https://developer.enonic.com/docs/code/stable/http
  */
-export interface HttpsJsonSchemastoreOrgEnonicXpService800B4Json {
+export interface EnonicXpService800B4 {
   kind: 'Service';
   allow?: string[];
   title?: LocalizedTextDef;

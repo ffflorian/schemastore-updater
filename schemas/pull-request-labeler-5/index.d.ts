@@ -10,11 +10,22 @@ export type Any = Match[];
 export type Label = (
   | {
       all: All;
+      any?: never;
+      'base-branch'?: never;
+      'changed-files'?: never;
+      'head-branch'?: never;
     }
   | {
       any: Any;
+      all?: never;
+      'base-branch'?: never;
+      'changed-files'?: never;
+      'head-branch'?: never;
     }
-  | Match
+  | (Match & {
+      all?: never;
+      any?: never;
+    })
 )[];
 
 /**
