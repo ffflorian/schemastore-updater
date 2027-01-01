@@ -165,7 +165,7 @@ export async function updateSchemas(options: CliOptions): Promise<UpdateStats> {
         `${JSON.stringify(createSchemaPackageJson(schemaId, nextPackageVersion), null, 2)}\n`,
         'utf-8'
       );
-      await writeFile(packageReadmePath, createSchemaReadme(schemaId, new Date()), 'utf-8');
+      await writeFile(packageReadmePath, createSchemaReadme(schemaId, schemaRelativePath, new Date()), 'utf-8');
 
       const generatedContent = await readFile(generatedFilePath);
       const generatedSha256 = sha256FromBuffer(generatedContent);
@@ -290,7 +290,7 @@ function createSchemaPackageJson(
   };
 }
 
-function createSchemaReadme(schemaId: string, updatedAt: Date): string {
+function createSchemaReadme(schemaId: string, schemaRelativePath: string, updatedAt: Date): string {
   const formattedUpdatedAt = formatReadmeDate(updatedAt);
 
   return `# Installation
@@ -302,6 +302,13 @@ This package contains type definitions for ${schemaId}.
 ## Details
 
 Files were exported from https://github.com/ffflorian/schemastore-updater/tree/main/schemas/${schemaId}.
+
+The original schema is available at https://github.com/SchemaStore/schemastore/blob/HEAD/src/schemas/json/${schemaRelativePath}.
+
+## Reporting Bugs
+
+* Wrong or missing properties in the schema: https://github.com/SchemaStore/schemastore/issues
+* Problems with the generated types or this package: https://github.com/ffflorian/schemastore-updater/issues
 
 ## Additional Details
 

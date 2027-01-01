@@ -86,7 +86,7 @@ Maintain and evolve a TypeScript CLI that:
 Each generated schema package must contain:
 
 1. `index.d.ts`
-2. `README.md`
+2. `README.md` (links to the original schema in SchemaStore and says where to report bugs)
 3. `package.json`
 4. `LICENSE` (copied from repository root `LICENSE`)
 

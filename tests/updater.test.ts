@@ -72,6 +72,11 @@ describe('updateSchemas', () => {
     expect(generatedReadme).toContain(
       'https://github.com/ffflorian/schemastore-updater/tree/main/schemas/accelerator-schema'
     );
+    expect(generatedReadme).toContain(
+      'https://github.com/SchemaStore/schemastore/blob/HEAD/src/schemas/json/accelerator/schema.json'
+    );
+    expect(generatedReadme).toContain('https://github.com/SchemaStore/schemastore/issues');
+    expect(generatedReadme).toContain('https://github.com/ffflorian/schemastore-updater/issues');
     expect(generatorLog).toContain('No schema generation or type-check errors.');
 
     const updateSummary = await readFile(path.join(context.workspaceDir, 'update-summary.md'), 'utf-8');
