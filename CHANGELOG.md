@@ -1,3 +1,14 @@
+## [3.9.1](https://github.com/ffflorian/schemastore-updater/compare/v3.9.0...v3.9.1) (2027-01-01)
+
+### Bug Fixes
+
+* remove deduplicateGeneratedTypes post-processing ([#1790](https://github.com/ffflorian/schemastore-updater/issues/1790)) ([8117fe1](https://github.com/ffflorian/schemastore-updater/commit/8117fe140c0fbafd6d4982ed0c5aac846054f4fd))
+
+### Miscellaneous Chores
+
+* **schemas:** force regenerate all schemas ([#1789](https://github.com/ffflorian/schemastore-updater/issues/1789)) ([4cedb4f](https://github.com/ffflorian/schemastore-updater/commit/4cedb4f0f33ee693fe1ba229c7beaee36a25bc55))
+* update published flags ([#1791](https://github.com/ffflorian/schemastore-updater/issues/1791)) ([60f2fcb](https://github.com/ffflorian/schemastore-updater/commit/60f2fcbbed20091b050f8f17ea71d2765bb1b060))
+
 ## [3.9.0](https://github.com/ffflorian/schemastore-updater/compare/v3.8.25...v3.9.0) (2027-01-01)
 
 ### Features
