@@ -1,6 +1,13 @@
 /* eslint-disable */
 
 export type Rule =
+  /**
+   * 🐊Putout rule
+   *
+   * "off" means rule is off
+   * "on" means it is a on
+   *
+   */
   | ('on' | 'off')
   | [
       'on' | 'off',
@@ -17,7 +24,7 @@ export type Rule =
     ]
   | ['on' | 'off', string];
 
-export interface HttpsJsonSchemastoreOrgPutoutJson {
+export interface Putout {
   /**
    * Tell 🐊Putout which printer to use
    */
@@ -49,11 +56,8 @@ export interface HttpsJsonSchemastoreOrgPutoutJson {
    * Allows to match rules for files and folders, specified by glob patterns.
    */
   match?: {
-    /**
-     * This interface was referenced by `undefined`'s JSON-Schema definition
-     * via the `patternProperty` "additionalProperties".
-     */
-    [k: string]: Rules | never | undefined;
+    [k: `${string}additionalProperties${string}`]: never | undefined;
+    [k: string]: Rules | undefined;
   };
   /**
    * Tell 🐊Putout which plugins to load
@@ -63,9 +67,6 @@ export interface HttpsJsonSchemastoreOrgPutoutJson {
 }
 /**
  * 🐊Putout comes with a large number of rules. You can modify which rules your project uses.
- *
- * This interface was referenced by `undefined`'s JSON-Schema definition
- * via the `patternProperty` "^.*$".
  */
 export interface Rules {
   'apply-arrow'?: Rule;

@@ -12,13 +12,18 @@ export type _ListOfGlobs = string[];
  */
 export type AnIdentifierForATarget = string;
 /**
+ * On which packages the builder is applied by default
+ */
+export type AutoApply = 'none' | 'dependents' | 'all_packages' | 'root_package';
+/**
  * To construct a key, you join the package name and the builder name with a colon. The legacy separator `|` is accepted too.
  */
 export type AnIdentifierForABuilder = string;
 export type RunsBefore = AnIdentifierForABuilder[];
 /**
+ * Whether the outputs should be stored in a hidden cache or in the source directory.
  */
-export type TheNameOfTheDartLibraryTargetThatContainsTheImport = string;
+export type BuildTo = 'cache' | 'source';
 
 /**
  * Configuration for Dart's build system
@@ -46,6 +51,9 @@ export interface BuildYamlFiles {
   };
 }
 export interface BuildTarget {
+  /**
+   * @default true
+   */
   auto_apply_builders?: boolean;
   builders?: {
     [k: string]: TargetBuilderConfig | undefined;
@@ -54,6 +62,9 @@ export interface BuildTarget {
   sources?: InputSet;
 }
 export interface TargetBuilderConfig {
+  /**
+   * @default true
+   */
   enabled?: boolean;
   generate_for?: InputSet;
   options?: OptionsToApplyToABuilder;
@@ -73,23 +84,32 @@ export interface BuilderDefinition {
     [k: string]: string[] | undefined;
   };
   /**
-   * On which packages the builder is applied by default
+   * @default "none"
    */
-  auto_apply?: 'none' | 'dependents' | 'all_packages' | 'root_package';
+  auto_apply?: AutoApply;
   required_inputs?: string[];
   runs_before?: RunsBefore;
   applies_builders?: AnIdentifierForABuilder[];
+  /**
+   * @default false
+   */
   is_optional?: boolean;
   /**
-   * Whether the outputs should be stored in a hidden cache or in the source directory.
+   * @default "cache"
    */
-  build_to?: 'cache' | 'source';
+  build_to?: BuildTo;
   /**
    * Whether this builder adds code to a library using `BuildStep.librarySourceSink`. Requires `build_to: source` and cannot be combined with `is_optional: true`.
+   *
+   * @default false
    */
   adds_to_library?: boolean;
   defaults?: TargetBuilderConfigDefaults;
-  target?: TheNameOfTheDartLibraryTargetThatContainsTheImport;
+  /**
+   * The name of the dart_library target that contains the import
+   * @deprecated
+   */
+  target?: string;
 }
 export interface TargetBuilderConfigDefaults {
   generate_for?: InputSet;

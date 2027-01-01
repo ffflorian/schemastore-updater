@@ -4,7 +4,13 @@
  * Configuration for Dart tests
  */
 export type DartTestYaml = TestConfiguration & {
+  /**
+   * The (usually relative) file: URL of another configuration file to load.
+   */
   include?: string;
+  /**
+   * @default ["test"]
+   */
   paths?: string[];
   /**
    * Filename pattern that the test runner uses to find test files in directories.
@@ -28,8 +34,14 @@ export type DartTestYaml = TestConfiguration & {
   exclude_tags?: string;
   /**
    * The platforms on which tests should be run.
+   *
+   * @default ["vm"]
    */
   platforms?: string[];
+  /**
+   * The compilers that tests should be compiled with by default.
+   */
+  compilers?: string[];
   /**
    * The default number of test suites to run in parallel. This defaults to approximately half the number of processors on the current machine. Setting it to 1 will disable concurrency
    */
@@ -58,7 +70,7 @@ export type DartTestYaml = TestConfiguration & {
    */
   custom_html_template_path?: string;
   presets?: {
-    [k: string]: RunnerConfiguration | undefined;
+    [k: string]: RunnerConfiguration | null | undefined;
   };
   /**
    * Commonly used in a preset, it can be used to enable present inheritance by adding the configuration from another preset.
@@ -68,7 +80,7 @@ export type DartTestYaml = TestConfiguration & {
    * Applies test or runner options when a specific operating system is used
    */
   on_os?: {
-    [k: string]: RunnerConfiguration | undefined;
+    [k: string]: RunnerConfiguration | null | undefined;
   };
   override_platforms?: {
     [k: string]:
@@ -90,31 +102,23 @@ export type DartTestYaml = TestConfiguration & {
   };
   [k: string]: unknown | undefined;
 };
-export type Timeout = NoTimeout | ExactTimeout | MultiplicativeTimeout;
+export type Timeout = NoTimeout | (ExactTimeout & {}) | (MultiplicativeTimeout & {});
 /**
  * Indicates that tests should never time out.
+ *
+ * Indicates that loading suites should never time out.
  */
 export type NoTimeout = 'none';
 /**
  * Exact timeout duration for a test.
+ *
+ * Exact timeout duration for loading a suite.
  */
 export type ExactTimeout = string;
 /**
  * Timeout is applied as a multiple of the default value (30 seconds)
  */
 export type MultiplicativeTimeout = string;
-/**
- * This field controls whether or not traces caused by errors are trimmed to remove internal stack frames. This includes frames from the Dart core libraries, the stack_trace package, and the test package itself.
- */
-export type RemoveInternalStackFrames = boolean;
-/**
- * Disabling stack trace chaining will improve performance for heavily async code at the cost of debuggability.
- */
-export type WhetherStackTracesAreChained = boolean;
-/**
- * Whether or not stack traces caused by errors while running Dart compiled to JS are converted back to Dart style.
- */
-export type ConvertJSTracesToDartTraces = boolean;
 export type Skip = SkipTheTestIfTrue | ReasonForSkippingTheTest;
 export type SkipTheTestIfTrue = boolean;
 export type ReasonForSkippingTheTest = string;
@@ -123,25 +127,33 @@ export type _TestConfigurationInner = TestConfiguration & {
    * A preset used in a test configuration can contain test configuration.
    */
   presets?: {
-    [k: string]: TestConfiguration | undefined;
+    [k: string]: TestConfiguration | null | undefined;
   };
   /**
    * Applies test options when a specific operating system is used
    */
   on_os?: {
-    [k: string]: TestConfiguration | undefined;
+    [k: string]: TestConfiguration | null | undefined;
   };
   [k: string]: unknown | undefined;
 };
 export type FoldStackFrameOptions =
   | {
       except?: string[];
+      only?: never;
     }
   | {
       only?: string[];
+      except?: never;
     };
 export type RunnerConfiguration = TestConfiguration & {
+  /**
+   * The (usually relative) file: URL of another configuration file to load.
+   */
   include?: string;
+  /**
+   * @default ["test"]
+   */
   paths?: string[];
   /**
    * Filename pattern that the test runner uses to find test files in directories.
@@ -165,8 +177,14 @@ export type RunnerConfiguration = TestConfiguration & {
   exclude_tags?: string;
   /**
    * The platforms on which tests should be run.
+   *
+   * @default ["vm"]
    */
   platforms?: string[];
+  /**
+   * The compilers that tests should be compiled with by default.
+   */
+  compilers?: string[];
   /**
    * The default number of test suites to run in parallel. This defaults to approximately half the number of processors on the current machine. Setting it to 1 will disable concurrency
    */
@@ -195,7 +213,7 @@ export type RunnerConfiguration = TestConfiguration & {
    */
   custom_html_template_path?: string;
   presets?: {
-    [k: string]: RunnerConfiguration | undefined;
+    [k: string]: RunnerConfiguration | null | undefined;
   };
   /**
    * Commonly used in a preset, it can be used to enable present inheritance by adding the configuration from another preset.
@@ -205,7 +223,7 @@ export type RunnerConfiguration = TestConfiguration & {
    * Applies test or runner options when a specific operating system is used
    */
   on_os?: {
-    [k: string]: RunnerConfiguration | undefined;
+    [k: string]: RunnerConfiguration | null | undefined;
   };
   override_platforms?: {
     [k: string]:
@@ -228,40 +246,84 @@ export type RunnerConfiguration = TestConfiguration & {
   [k: string]: unknown | undefined;
 };
 /**
- * The arguments are parsed in the same way as the POSIX shell
- */
-export type ExtraArgumentsToTheExecutable = string;
-/**
  * The executable to run. Can be a plain basename, an absolute path or a relative path on Windows.
  */
 export type Executable = string;
-export type RunTheBrowserInHeadlessMode = boolean;
 
 export interface TestConfiguration {
   timeout?: Timeout;
-  verbose_trace?: RemoveInternalStackFrames;
-  chain_stack_traces?: WhetherStackTracesAreChained;
-  js_trace?: ConvertJSTracesToDartTraces;
+  /**
+   * How long compiling and loading a test suite may take.
+   */
+  suite_load_timeout?: NoTimeout | (ExactTimeout & {});
+  /**
+   * This field disables all timeouts for all tests. This can be useful when debugging.
+   *
+   * @default false
+   */
+  'ignore-timeouts'?: boolean;
+  /**
+   * Remove internal stack frames
+   *
+   * This field controls whether or not traces caused by errors are trimmed to remove internal stack frames. This includes frames from the Dart core libraries, the stack_trace package, and the test package itself.
+   *
+   * @default false
+   */
+  verbose_trace?: boolean;
+  /**
+   * Whether stack traces are chained
+   *
+   * Disabling stack trace chaining will improve performance for heavily async code at the cost of debuggability.
+   */
+  chain_stack_traces?: boolean;
+  /**
+   * Convert JS traces to Dart traces
+   *
+   * Whether or not stack traces caused by errors while running Dart compiled to JS are converted back to Dart style.
+   *
+   * @default false
+   */
+  js_trace?: boolean;
   skip?: Skip;
   /**
    * This field controls how many times a test is retried upon failure.
    */
   retry?: number;
   test_on?: string;
+  /**
+   * This can be used to disable test randomization for certain tests, regardless of the --test-randomize-ordering-seed configuration.
+   *
+   * @default true
+   */
+  allow_test_randomization?: boolean;
+  /**
+   * This can be used to allow multiple tests in the same suite to have the same name.
+   *
+   * @default false
+   */
+  allow_duplicate_test_names?: boolean;
+  /**
+   * The tags that tests may use, and optionally the test configuration to apply to the tests with that tag.
+   */
   tags?: {
-    [k: string]: _TestConfigurationInner | undefined;
+    [k: string]: _TestConfigurationInner | null | undefined;
   };
   /**
    * Adds additional tags. This is usually used in a tag definition to enable tag inheritance.
    */
   add_tags?: string[];
   on_platform?: {
-    [k: string]: _TestConfigurationInner | undefined;
+    [k: string]: _TestConfigurationInner | null | undefined;
   };
   [k: string]: unknown | undefined;
 }
 export interface SettingsForBrowsersAndNodeJs {
-  arguments?: ExtraArgumentsToTheExecutable;
+  /**
+   * Extra arguments to the executable
+   *
+   * The arguments are parsed in the same way as the POSIX shell
+   */
+  arguments?: string;
   executable?:
     | Executable
     | {
@@ -269,5 +331,8 @@ export interface SettingsForBrowsersAndNodeJs {
         mac_os?: Executable;
         windows?: Executable;
       };
-  headless?: RunTheBrowserInHeadlessMode;
+  /**
+   * Run the browser in headless mode
+   */
+  headless?: boolean;
 }

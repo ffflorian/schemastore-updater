@@ -1,6 +1,114 @@
 /* eslint-disable */
 
 /**
+ * A schema
+ * https://json-schema.org/understanding-json-schema
+ */
+export type MetaschemaDraft07UnofficialStrict = EntityRequirementsAndDependencies & {
+  /**
+   * A schema used to validate this JSON schema
+   */
+  $schema?: string;
+  /**
+   * An id of the current property or definition
+   * https://json-schema.org/learn/getting-started-step-by-step#create-a-schema-definition
+   */
+  $id?: string;
+  $comment?: CommentProperty;
+  $ref?: RefProperty;
+  /**
+   * Definitions
+   */
+  $defs?: {
+    /**
+     * A definition
+     */
+    [k: string]: SubSchemaEntity | undefined;
+  };
+  /**
+   * Definitions
+   */
+  definitions?: {
+    /**
+     * A definition
+     */
+    [k: string]: SubSchemaEntity | undefined;
+  };
+  title?: TitleProperty;
+  description?: DescriptionProperty;
+  /**
+   * @default "string"
+   */
+  type?: TypeProperty;
+  /**
+   * @default 0
+   */
+  minimum?: MinimumProperty;
+  /**
+   * @default 0
+   */
+  maximum?: MaximumProperty;
+  /**
+   * @default 0
+   */
+  exclusiveMinimum?: ExclusiveMinimumProperty;
+  /**
+   * @default 0
+   */
+  exclusiveMaximum?: ExclusiveMaximumProperty;
+  /**
+   * @default 1
+   */
+  multipleOf?: MultipleOfProperty;
+  minLength?: MinLengthProperty;
+  maxLength?: MaxLengthProperty;
+  pattern?: PatternProperty;
+  format?: FormatProperty;
+  enum?: EnumProperty;
+  items?: ItemsProperty;
+  /**
+   * @default 1
+   */
+  minItems?: MinItemsProperty;
+  /**
+   * @default 1
+   */
+  maxItems?: MaxItemsProperty;
+  /**
+   * @default false
+   */
+  uniqueItems?: UniqueItemsProperty;
+  required?: RequiredProperty;
+  properties?: PropertiesProperty;
+  patternProperties?: PatternPropertiesProperty;
+  additionalProperties?: AdditionalPropertiesProperty;
+  /**
+   * @default 1
+   */
+  minProperties?: MinPropertiesProperty;
+  /**
+   * @default 1
+   */
+  maxProperties?: MaxPropertiesProperty;
+  const?: ConstProperty;
+  default?: DefaultProperty;
+  examples?: ExamplesProperty;
+  not?: NotProperty;
+  anyOf?: AnyOfProperty;
+  oneOf?: OneOfProperty;
+  allOf?: AllOfProperty;
+  if?: IfProperty;
+  then?: ThenProperty;
+  else?: ElseProperty;
+  [k: string]: unknown | undefined;
+};
+export type EntityRequirementsAndDependencies = {
+  title: unknown;
+  description: unknown;
+  type: unknown;
+  [k: string]: unknown | undefined;
+};
+/**
  * A comment of the current property or definition
  * https://json-schema.org/understanding-json-schema/reference/generic.html#id3
  */
@@ -10,6 +118,76 @@ export type CommentProperty = string;
  * https://json-schema.org/understanding-json-schema/structuring.html#ref
  */
 export type RefProperty = string;
+export type SubSchemaEntity = {
+  $comment?: CommentProperty;
+  $ref?: RefProperty;
+  description?: string;
+  id?: string;
+  /**
+   * @default "string"
+   */
+  type?: TypeProperty;
+  /**
+   * @default 0
+   */
+  minimum?: MinimumProperty;
+  /**
+   * @default 0
+   */
+  maximum?: MaximumProperty;
+  /**
+   * @default 0
+   */
+  exclusiveMinimum?: ExclusiveMinimumProperty;
+  /**
+   * @default 0
+   */
+  exclusiveMaximum?: ExclusiveMaximumProperty;
+  /**
+   * @default 1
+   */
+  multipleOf?: MultipleOfProperty;
+  minLength?: MinLengthProperty;
+  maxLength?: MaxLengthProperty;
+  pattern?: PatternProperty;
+  enum?: EnumProperty;
+  items?: ItemsProperty;
+  /**
+   * @default 1
+   */
+  minItems?: MinItemsProperty;
+  /**
+   * @default 1
+   */
+  maxItems?: MaxItemsProperty;
+  /**
+   * @default false
+   */
+  uniqueItems?: UniqueItemsProperty;
+  required?: RequiredProperty;
+  properties?: PropertiesProperty;
+  patternProperties?: PatternPropertiesProperty;
+  additionalProperties?: AdditionalPropertiesProperty;
+  /**
+   * @default 1
+   */
+  minProperties?: MinPropertiesProperty;
+  /**
+   * @default 1
+   */
+  maxProperties?: MaxPropertiesProperty;
+  const?: ConstProperty;
+  default?: DefaultProperty;
+  examples?: ExamplesProperty;
+  not?: NotProperty;
+  anyOf?: AnyOfProperty;
+  oneOf?: OneOfProperty;
+  allOf?: AllOfProperty;
+  if?: IfProperty;
+  then?: ThenProperty;
+  else?: ElseProperty;
+  [k: string]: unknown | undefined;
+};
 /**
  * A type of the current property or definition
  * https://json-schema.org/understanding-json-schema/reference/type.html
@@ -59,15 +237,16 @@ export type PatternProperty = string;
  * Valid values of the current property or definition
  * https://json-schema.org/understanding-json-schema/reference/generic.html?highlight=enum#enumerated-values
  *
- * @minItems 1
- *
  * Items: A valid value of the current property or definition
  * https://json-schema.org/understanding-json-schema/reference/generic.html?highlight=enum#enumerated-values
  */
-export type EnumProperty = [
-  boolean | number | null | number | string,
-  ...(boolean | number | null | number | string)[]
-];
+export type EnumProperty = [SimpleType, ...SimpleType[]];
+export type SimpleType = boolean | number | null | string;
+/**
+ * Items of the current property or definition
+ * https://json-schema.org/understanding-json-schema/reference/array.html?highlight=items#items
+ */
+export type ItemsProperty = SubSchemaEntity;
 /**
  * A minimum item count of the current property or definition
  * https://json-schema.org/understanding-json-schema/reference/array.html?highlight=items#length
@@ -87,12 +266,81 @@ export type UniqueItemsProperty = boolean;
  * Required sub-properties of the current property or definition
  * https://json-schema.org/understanding-json-schema/reference/object.html?highlight=required#required-properties
  *
- * @minItems 1
- *
  * Items: A required sub-property of the current property or definition
  * https://json-schema.org/understanding-json-schema/reference/object.html?highlight=required#required-properties
  */
 export type RequiredProperty = [string, ...string[]];
+export type Entity = EntityRequirementsAndDependencies & {
+  $comment?: CommentProperty;
+  $ref?: RefProperty;
+  title?: TitleProperty;
+  description?: DescriptionProperty;
+  /**
+   * @default "string"
+   */
+  type?: TypeProperty;
+  /**
+   * @default 0
+   */
+  minimum?: MinimumProperty;
+  /**
+   * @default 0
+   */
+  maximum?: MaximumProperty;
+  /**
+   * @default 0
+   */
+  exclusiveMinimum?: ExclusiveMinimumProperty;
+  /**
+   * @default 0
+   */
+  exclusiveMaximum?: ExclusiveMaximumProperty;
+  /**
+   * @default 1
+   */
+  multipleOf?: MultipleOfProperty;
+  minLength?: MinLengthProperty;
+  maxLength?: MaxLengthProperty;
+  pattern?: PatternProperty;
+  format?: FormatProperty;
+  enum?: EnumProperty;
+  items?: ItemsProperty;
+  /**
+   * @default 1
+   */
+  minItems?: MinItemsProperty;
+  /**
+   * @default 1
+   */
+  maxItems?: MaxItemsProperty;
+  /**
+   * @default false
+   */
+  uniqueItems?: UniqueItemsProperty;
+  required?: RequiredProperty;
+  properties?: PropertiesProperty;
+  patternProperties?: PatternPropertiesProperty;
+  additionalProperties?: AdditionalPropertiesProperty;
+  /**
+   * @default 1
+   */
+  minProperties?: MinPropertiesProperty;
+  /**
+   * @default 1
+   */
+  maxProperties?: MaxPropertiesProperty;
+  const?: ConstProperty;
+  default?: DefaultProperty;
+  examples?: ExamplesProperty;
+  not?: NotProperty;
+  anyOf?: AnyOfProperty;
+  oneOf?: OneOfProperty;
+  allOf?: AllOfProperty;
+  if?: IfProperty;
+  then?: ThenProperty;
+  else?: ElseProperty;
+  [k: string]: unknown | undefined;
+};
 /**
  * A title of the current property or definition
  * https://json-schema.org/understanding-json-schema/reference/generic.html?highlight=title#annotations
@@ -141,203 +389,122 @@ export type MinPropertiesProperty = number;
  */
 export type MaxPropertiesProperty = number;
 /**
+ * A constant of the current property or definition
+ * https://json-schema.org/understanding-json-schema/reference/generic.html?highlight=const#constant-values
+ */
+export type ConstProperty = SimpleType;
+/**
+ * A default of the current property or definition
+ * https://json-schema.org/understanding-json-schema/reference/generic.html?highlight=default#annotations
+ */
+export type DefaultProperty = SimpleType;
+/**
  * Examples of the current property or definition
  * https://json-schema.org/understanding-json-schema/reference/generic.html?highlight=default#annotations
  *
  * Items: An example of the current property or definition
  * https://json-schema.org/understanding-json-schema/reference/generic.html?highlight=default#annotations
  */
-export type ExamplesProperty = (boolean | number | null | string)[];
+export type ExamplesProperty = SimpleType[];
+/**
+ * A sub-schema should not match of the current property or definition
+ * https://json-schema.org/understanding-json-schema/reference/combining.html?highlight=anyof#not
+ */
+export type NotProperty = {
+  $comment?: CommentProperty;
+  $ref?: RefProperty;
+  description?: string;
+  id?: string;
+  /**
+   * @default "string"
+   */
+  type?: TypeProperty;
+  /**
+   * @default 0
+   */
+  minimum?: MinimumProperty;
+  /**
+   * @default 0
+   */
+  maximum?: MaximumProperty;
+  /**
+   * @default 0
+   */
+  exclusiveMinimum?: ExclusiveMinimumProperty;
+  /**
+   * @default 0
+   */
+  exclusiveMaximum?: ExclusiveMaximumProperty;
+  /**
+   * @default 1
+   */
+  multipleOf?: MultipleOfProperty;
+  minLength?: MinLengthProperty;
+  maxLength?: MaxLengthProperty;
+  pattern?: PatternProperty;
+  enum?: EnumProperty;
+  items?: ItemsProperty;
+  /**
+   * @default 1
+   */
+  minItems?: MinItemsProperty;
+  /**
+   * @default 1
+   */
+  maxItems?: MaxItemsProperty;
+  /**
+   * @default false
+   */
+  uniqueItems?: UniqueItemsProperty;
+  required?: RequiredProperty;
+  properties?: PropertiesProperty;
+  patternProperties?: PatternPropertiesProperty;
+  additionalProperties?: AdditionalPropertiesProperty;
+  /**
+   * @default 1
+   */
+  minProperties?: MinPropertiesProperty;
+  /**
+   * @default 1
+   */
+  maxProperties?: MaxPropertiesProperty;
+  const?: ConstProperty;
+  default?: DefaultProperty;
+  examples?: ExamplesProperty;
+  not?: NotProperty;
+  anyOf?: AnyOfProperty;
+  oneOf?: OneOfProperty;
+  allOf?: AllOfProperty;
+  if?: IfProperty;
+  then?: ThenProperty;
+  else?: ElseProperty;
+  [k: string]: unknown | undefined;
+};
 /**
  * A requirement to match at least one sub-schema of the current property or definition
  * https://json-schema.org/understanding-json-schema/reference/combining.html?highlight=anyof#anyof
  *
- * @minItems 2
+ * Items: A sub-schema of the current property or definition
+ * https://json-schema.org/understanding-json-schema/reference/combining.html?highlight=anyof#anyof
  */
 export type AnyOfProperty = [SubSchemaEntity, SubSchemaEntity, ...SubSchemaEntity[]];
 /**
  * A requirement to match at one sub-schema of the current property or definition
  * https://json-schema.org/understanding-json-schema/reference/combining.html?highlight=anyof#oneof
  *
- * @minItems 2
+ * Items: A sub-schema of the current property or definition
+ * https://json-schema.org/understanding-json-schema/reference/combining.html?highlight=anyof#oneof
  */
 export type OneOfProperty = [SubSchemaEntity, SubSchemaEntity, ...SubSchemaEntity[]];
 /**
  * A requirement to match all sub-schemas of the current property or definition
  * https://json-schema.org/understanding-json-schema/reference/combining.html?highlight=anyof#allof
  *
- * @minItems 2
+ * Items: A sub-schema of the current property or definition
+ * https://json-schema.org/understanding-json-schema/reference/combining.html?highlight=anyof#allof
  */
 export type AllOfProperty = [SubSchemaEntity, SubSchemaEntity, ...SubSchemaEntity[]];
 
-/**
- * A schema
- * https://json-schema.org/understanding-json-schema
- */
-export interface HttpsJsonSchemastoreOrgMetaschemaDraft07UnofficialStrictJson {
-  /**
-   * A schema used to validate this JSON schema
-   */
-  $schema?: string;
-  /**
-   * An id of the current property or definition
-   * https://json-schema.org/learn/getting-started-step-by-step#create-a-schema-definition
-   */
-  $id?: string;
-  $comment?: CommentProperty;
-  $ref?: RefProperty;
-  /**
-   * Definitions
-   */
-  $defs?: {
-    [k: string]: SubSchemaEntity | undefined;
-  };
-  /**
-   * Definitions
-   */
-  definitions?: {
-    [k: string]: SubSchemaEntity | undefined;
-  };
-  title: TitleProperty;
-  description: DescriptionProperty;
-  type: TypeProperty;
-  minimum?: MinimumProperty;
-  maximum?: MaximumProperty;
-  exclusiveMinimum?: ExclusiveMinimumProperty;
-  exclusiveMaximum?: ExclusiveMaximumProperty;
-  multipleOf?: MultipleOfProperty;
-  minLength?: MinLengthProperty;
-  maxLength?: MaxLengthProperty;
-  pattern?: PatternProperty;
-  format?: FormatProperty;
-  enum?: EnumProperty;
-  items?: ItemsProperty;
-  minItems?: MinItemsProperty;
-  maxItems?: MaxItemsProperty;
-  uniqueItems?: UniqueItemsProperty;
-  required?: RequiredProperty;
-  properties?: PropertiesProperty;
-  patternProperties?: PatternPropertiesProperty;
-  additionalProperties?: AdditionalPropertiesProperty;
-  minProperties?: MinPropertiesProperty;
-  maxProperties?: MaxPropertiesProperty;
-  /**
-   * A constant of the current property or definition
-   * https://json-schema.org/understanding-json-schema/reference/generic.html?highlight=const#constant-values
-   */
-  const?: boolean | number | null | string;
-  /**
-   * A default of the current property or definition
-   * https://json-schema.org/understanding-json-schema/reference/generic.html?highlight=default#annotations
-   */
-  default?: boolean | number | null | string;
-  examples?: ExamplesProperty;
-  not?: NotProperty;
-  anyOf?: AnyOfProperty;
-  oneOf?: OneOfProperty;
-  allOf?: AllOfProperty;
-  if?: IfProperty;
-  then?: ThenProperty;
-  else?: ElseProperty;
-  [k: string]: unknown | undefined;
-}
-/**
- * A definition
- */
-export interface SubSchemaEntity {
-  $comment?: CommentProperty;
-  $ref?: RefProperty;
-  description?: string;
-  id?: string;
-  type?: TypeProperty;
-  minimum?: MinimumProperty;
-  maximum?: MaximumProperty;
-  exclusiveMinimum?: ExclusiveMinimumProperty;
-  exclusiveMaximum?: ExclusiveMaximumProperty;
-  multipleOf?: MultipleOfProperty;
-  minLength?: MinLengthProperty;
-  maxLength?: MaxLengthProperty;
-  pattern?: PatternProperty;
-  enum?: EnumProperty;
-  items?: ItemsProperty;
-  minItems?: MinItemsProperty;
-  maxItems?: MaxItemsProperty;
-  uniqueItems?: UniqueItemsProperty;
-  required?: RequiredProperty;
-  properties?: PropertiesProperty;
-  patternProperties?: PatternPropertiesProperty;
-  additionalProperties?: AdditionalPropertiesProperty;
-  minProperties?: MinPropertiesProperty;
-  maxProperties?: MaxPropertiesProperty;
-  /**
-   * A constant of the current property or definition
-   * https://json-schema.org/understanding-json-schema/reference/generic.html?highlight=const#constant-values
-   */
-  const?: boolean | number | null | string;
-  /**
-   * A default of the current property or definition
-   * https://json-schema.org/understanding-json-schema/reference/generic.html?highlight=default#annotations
-   */
-  default?: boolean | number | null | string;
-  examples?: ExamplesProperty;
-  not?: NotProperty;
-  anyOf?: AnyOfProperty;
-  oneOf?: OneOfProperty;
-  allOf?: AllOfProperty;
-  if?: IfProperty;
-  then?: ThenProperty;
-  else?: ElseProperty;
-  [k: string]: unknown | undefined;
-}
-/**
- * Items of the current property or definition
- * https://json-schema.org/understanding-json-schema/reference/array.html?highlight=items#items
- */
-export interface ItemsProperty {
-  $comment?: CommentProperty;
-  $ref?: RefProperty;
-  description?: string;
-  id?: string;
-  type?: TypeProperty;
-  minimum?: MinimumProperty;
-  maximum?: MaximumProperty;
-  exclusiveMinimum?: ExclusiveMinimumProperty;
-  exclusiveMaximum?: ExclusiveMaximumProperty;
-  multipleOf?: MultipleOfProperty;
-  minLength?: MinLengthProperty;
-  maxLength?: MaxLengthProperty;
-  pattern?: PatternProperty;
-  enum?: EnumProperty;
-  items?: ItemsProperty;
-  minItems?: MinItemsProperty;
-  maxItems?: MaxItemsProperty;
-  uniqueItems?: UniqueItemsProperty;
-  required?: RequiredProperty;
-  properties?: PropertiesProperty;
-  patternProperties?: PatternPropertiesProperty;
-  additionalProperties?: AdditionalPropertiesProperty;
-  minProperties?: MinPropertiesProperty;
-  maxProperties?: MaxPropertiesProperty;
-  /**
-   * A constant of the current property or definition
-   * https://json-schema.org/understanding-json-schema/reference/generic.html?highlight=const#constant-values
-   */
-  const?: boolean | number | null | string;
-  /**
-   * A default of the current property or definition
-   * https://json-schema.org/understanding-json-schema/reference/generic.html?highlight=default#annotations
-   */
-  default?: boolean | number | null | string;
-  examples?: ExamplesProperty;
-  not?: NotProperty;
-  anyOf?: AnyOfProperty;
-  oneOf?: OneOfProperty;
-  allOf?: AllOfProperty;
-  if?: IfProperty;
-  then?: ThenProperty;
-  else?: ElseProperty;
-  [k: string]: unknown | undefined;
-}
 /**
  * Sub-properties of the current property or definition
  * https://json-schema.org/understanding-json-schema/reference/object.html?highlight=properties#properties
@@ -346,111 +513,14 @@ export interface PropertiesProperty {
   [k: string]: unknown | undefined;
 }
 /**
- * A sub-property of the current property or definition
- * https://json-schema.org/understanding-json-schema/reference/object.html?highlight=properties#properties
- *
- * This interface was referenced by `PropertiesProperty`'s JSON-Schema definition
- * via the `patternProperty` ".".
- */
-export interface Entity {
-  $comment?: CommentProperty;
-  $ref?: RefProperty;
-  title: TitleProperty;
-  description: DescriptionProperty;
-  type: TypeProperty;
-  minimum?: MinimumProperty;
-  maximum?: MaximumProperty;
-  exclusiveMinimum?: ExclusiveMinimumProperty;
-  exclusiveMaximum?: ExclusiveMaximumProperty;
-  multipleOf?: MultipleOfProperty;
-  minLength?: MinLengthProperty;
-  maxLength?: MaxLengthProperty;
-  pattern?: PatternProperty;
-  format?: FormatProperty;
-  enum?: EnumProperty;
-  items?: ItemsProperty;
-  minItems?: MinItemsProperty;
-  maxItems?: MaxItemsProperty;
-  uniqueItems?: UniqueItemsProperty;
-  required?: RequiredProperty;
-  properties?: PropertiesProperty;
-  patternProperties?: PatternPropertiesProperty;
-  additionalProperties?: AdditionalPropertiesProperty;
-  minProperties?: MinPropertiesProperty;
-  maxProperties?: MaxPropertiesProperty;
-  /**
-   * A constant of the current property or definition
-   * https://json-schema.org/understanding-json-schema/reference/generic.html?highlight=const#constant-values
-   */
-  const?: boolean | number | null | string;
-  /**
-   * A default of the current property or definition
-   * https://json-schema.org/understanding-json-schema/reference/generic.html?highlight=default#annotations
-   */
-  default?: boolean | number | null | string;
-  examples?: ExamplesProperty;
-  /**
-   * A sub-schema should not match of the current property or definition
-   * https://json-schema.org/understanding-json-schema/reference/combining.html?highlight=anyof#not
-   */
-  not?: {
-    $comment?: CommentProperty;
-    $ref?: RefProperty;
-    description?: string;
-    id?: string;
-    type?: TypeProperty;
-    minimum?: MinimumProperty;
-    maximum?: MaximumProperty;
-    exclusiveMinimum?: ExclusiveMinimumProperty;
-    exclusiveMaximum?: ExclusiveMaximumProperty;
-    multipleOf?: MultipleOfProperty;
-    minLength?: MinLengthProperty;
-    maxLength?: MaxLengthProperty;
-    pattern?: PatternProperty;
-    enum?: EnumProperty;
-    items?: ItemsProperty;
-    minItems?: MinItemsProperty;
-    maxItems?: MaxItemsProperty;
-    uniqueItems?: UniqueItemsProperty;
-    required?: RequiredProperty;
-    properties?: PropertiesProperty;
-    patternProperties?: PatternPropertiesProperty;
-    additionalProperties?: AdditionalPropertiesProperty;
-    minProperties?: MinPropertiesProperty;
-    maxProperties?: MaxPropertiesProperty;
-    /**
-     * A constant of the current property or definition
-     * https://json-schema.org/understanding-json-schema/reference/generic.html?highlight=const#constant-values
-     */
-    const?: boolean | number | null | string;
-    /**
-     * A default of the current property or definition
-     * https://json-schema.org/understanding-json-schema/reference/generic.html?highlight=default#annotations
-     */
-    default?: boolean | number | null | string;
-    examples?: ExamplesProperty;
-    not?: NotProperty;
-    anyOf?: AnyOfProperty;
-    oneOf?: OneOfProperty;
-    allOf?: AllOfProperty;
-    if?: IfProperty;
-    then?: ThenProperty;
-    else?: ElseProperty;
-    [k: string]: unknown | undefined;
-  };
-  anyOf?: AnyOfProperty;
-  oneOf?: OneOfProperty;
-  allOf?: AllOfProperty;
-  if?: IfProperty;
-  then?: ThenProperty;
-  else?: ElseProperty;
-  [k: string]: unknown | undefined;
-}
-/**
  * Pattern sub-properties of the current property or definition
  * https://json-schema.org/understanding-json-schema/reference/object.html?highlight=required#pattern-properties
  */
 export interface PatternPropertiesProperty {
+  /**
+   * A pattern sub-property of the current property or definition
+   * https://json-schema.org/understanding-json-schema/reference/object.html?highlight=required#pattern-properties
+   */
   '.'?: Entity;
   [k: string]: unknown | undefined;
 }
@@ -472,17 +542,35 @@ export interface IfProperty {
  * A mapping from sub-property name to conditions of the current property or definition
  * https://json-schema.org/understanding-json-schema/reference/conditionals.html?highlight=condition#if-then-else
  *
- * This interface was referenced by `undefined`'s JSON-Schema definition
+ * This interface was referenced by `IfProperty`'s JSON-Schema definition
  * via the `patternProperty` ".".
  */
 export interface ConditionEntity {
   $comment?: CommentProperty;
   $ref?: RefProperty;
+  /**
+   * @default "string"
+   */
   type?: TypeProperty;
+  /**
+   * @default 0
+   */
   minimum?: MinimumProperty;
+  /**
+   * @default 0
+   */
   maximum?: MaximumProperty;
+  /**
+   * @default 0
+   */
   exclusiveMinimum?: ExclusiveMinimumProperty;
+  /**
+   * @default 0
+   */
   exclusiveMaximum?: ExclusiveMaximumProperty;
+  /**
+   * @default 1
+   */
   multipleOf?: MultipleOfProperty;
   minLength?: MinLengthProperty;
   maxLength?: MaxLengthProperty;
@@ -490,25 +578,32 @@ export interface ConditionEntity {
   format?: FormatProperty;
   enum?: EnumProperty;
   items?: ConditionEntity;
+  /**
+   * @default 1
+   */
   minItems?: MinItemsProperty;
+  /**
+   * @default 1
+   */
   maxItems?: MaxItemsProperty;
+  /**
+   * @default false
+   */
   uniqueItems?: UniqueItemsProperty;
   required?: RequiredProperty;
   properties?: PropertiesProperty;
   patternProperties?: PatternPropertiesProperty;
   additionalProperties?: AdditionalPropertiesProperty;
+  /**
+   * @default 1
+   */
   minProperties?: MinPropertiesProperty;
+  /**
+   * @default 1
+   */
   maxProperties?: MaxPropertiesProperty;
-  /**
-   * A constant of the current property or definition
-   * https://json-schema.org/understanding-json-schema/reference/generic.html?highlight=const#constant-values
-   */
-  const?: boolean | number | null | string;
-  /**
-   * A default of the current property or definition
-   * https://json-schema.org/understanding-json-schema/reference/generic.html?highlight=default#annotations
-   */
-  default?: boolean | number | null | string;
+  const?: ConstProperty;
+  default?: DefaultProperty;
   [k: string]: unknown | undefined;
 }
 /**
@@ -524,7 +619,13 @@ export interface ThenProperty {
     [k: string]: unknown | undefined;
   };
   additionalProperties?: AdditionalPropertiesProperty;
+  /**
+   * @default 1
+   */
   minProperties?: MinPropertiesProperty;
+  /**
+   * @default 1
+   */
   maxProperties?: MaxPropertiesProperty;
   [k: string]: unknown | undefined;
 }
@@ -532,7 +633,7 @@ export interface ThenProperty {
  * A mapping from sub-property name to requirements of the current property or definition
  * https://json-schema.org/understanding-json-schema/reference/conditionals.html?highlight=condition#if-then-else
  *
- * This interface was referenced by `undefined`'s JSON-Schema definition
+ * This interface was referenced by `ElseProperty`'s JSON-Schema definition
  * via the `patternProperty` ".".
  */
 export interface RequirementEntity {
@@ -540,11 +641,29 @@ export interface RequirementEntity {
   $ref?: RefProperty;
   title?: TitleProperty;
   description?: DescriptionProperty;
+  /**
+   * @default "string"
+   */
   type?: TypeProperty;
+  /**
+   * @default 0
+   */
   minimum?: MinimumProperty;
+  /**
+   * @default 0
+   */
   maximum?: MaximumProperty;
+  /**
+   * @default 0
+   */
   exclusiveMinimum?: ExclusiveMinimumProperty;
+  /**
+   * @default 0
+   */
   exclusiveMaximum?: ExclusiveMaximumProperty;
+  /**
+   * @default 1
+   */
   multipleOf?: MultipleOfProperty;
   minLength?: MinLengthProperty;
   maxLength?: MaxLengthProperty;
@@ -552,20 +671,31 @@ export interface RequirementEntity {
   format?: FormatProperty;
   enum?: EnumProperty;
   items?: RequirementEntity;
+  /**
+   * @default 1
+   */
   minItems?: MinItemsProperty;
+  /**
+   * @default 1
+   */
   maxItems?: MaxItemsProperty;
+  /**
+   * @default false
+   */
   uniqueItems?: UniqueItemsProperty;
   required?: RequiredProperty;
   properties?: PropertiesProperty;
   patternProperties?: PatternPropertiesProperty;
   additionalProperties?: AdditionalPropertiesProperty;
-  minProperties?: MinPropertiesProperty;
-  maxProperties?: MaxPropertiesProperty;
   /**
-   * A default of the current property or definition
-   * https://json-schema.org/understanding-json-schema/reference/generic.html?highlight=default#annotations
+   * @default 1
    */
-  default?: boolean | number | null | string;
+  minProperties?: MinPropertiesProperty;
+  /**
+   * @default 1
+   */
+  maxProperties?: MaxPropertiesProperty;
+  default?: DefaultProperty;
   examples?: ExamplesProperty;
   [k: string]: unknown | undefined;
 }
@@ -582,56 +712,13 @@ export interface ElseProperty {
     [k: string]: unknown | undefined;
   };
   additionalProperties?: AdditionalPropertiesProperty;
-  minProperties?: MinPropertiesProperty;
-  maxProperties?: MaxPropertiesProperty;
-  [k: string]: unknown | undefined;
-}
-/**
- * A sub-schema should not match of the current property or definition
- * https://json-schema.org/understanding-json-schema/reference/combining.html?highlight=anyof#not
- */
-export interface NotProperty {
-  $comment?: CommentProperty;
-  $ref?: RefProperty;
-  description?: string;
-  id?: string;
-  type?: TypeProperty;
-  minimum?: MinimumProperty;
-  maximum?: MaximumProperty;
-  exclusiveMinimum?: ExclusiveMinimumProperty;
-  exclusiveMaximum?: ExclusiveMaximumProperty;
-  multipleOf?: MultipleOfProperty;
-  minLength?: MinLengthProperty;
-  maxLength?: MaxLengthProperty;
-  pattern?: PatternProperty;
-  enum?: EnumProperty;
-  items?: ItemsProperty;
-  minItems?: MinItemsProperty;
-  maxItems?: MaxItemsProperty;
-  uniqueItems?: UniqueItemsProperty;
-  required?: RequiredProperty;
-  properties?: PropertiesProperty;
-  patternProperties?: PatternPropertiesProperty;
-  additionalProperties?: AdditionalPropertiesProperty;
-  minProperties?: MinPropertiesProperty;
-  maxProperties?: MaxPropertiesProperty;
   /**
-   * A constant of the current property or definition
-   * https://json-schema.org/understanding-json-schema/reference/generic.html?highlight=const#constant-values
+   * @default 1
    */
-  const?: boolean | number | null | string;
+  minProperties?: MinPropertiesProperty;
   /**
-   * A default of the current property or definition
-   * https://json-schema.org/understanding-json-schema/reference/generic.html?highlight=default#annotations
+   * @default 1
    */
-  default?: boolean | number | null | string;
-  examples?: ExamplesProperty;
-  not?: NotProperty;
-  anyOf?: AnyOfProperty;
-  oneOf?: OneOfProperty;
-  allOf?: AllOfProperty;
-  if?: IfProperty;
-  then?: ThenProperty;
-  else?: ElseProperty;
+  maxProperties?: MaxPropertiesProperty;
   [k: string]: unknown | undefined;
 }

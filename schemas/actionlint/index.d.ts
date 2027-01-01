@@ -5,6 +5,11 @@ export type StringList = string[];
  * Configuration applied to files matched by a paths glob.
  */
 export type PathConfig = {
+  /**
+   * Regular expressions for filtering actionlint errors by error message.
+   *
+   * @default []
+   */
   ignore?: StringList;
 } | null;
 
@@ -18,11 +23,15 @@ export interface ActionlintConfiguration {
   'self-hosted-runner'?: {
     /**
      * Label names added to self-hosted runners. Glob syntax supported by Go's path.Match is available.
+     *
+     * @default []
      */
     labels?: StringList | null;
   } | null;
   /**
    * Configuration variables defined in the repository or organization. Null disables strict checking; an empty array means no variable is allowed.
+   *
+   * @default null
    */
   'config-variables'?: StringList | null;
   /**

@@ -1,6 +1,6 @@
 /* eslint-disable */
 
-export type OpenAPIArazzoDocumentV1X = {
+export interface OpenAPIArazzoDocumentV1X {
   arazzo: string;
   [k: string]: unknown | undefined;
-};
+}

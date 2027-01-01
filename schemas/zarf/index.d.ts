@@ -1,5 +1,5 @@
 /* eslint-disable */
 
-export interface HttpsWwwSchemastoreOrgZarfJson {
+export interface Zarf {
   [k: string]: unknown | undefined;
 }

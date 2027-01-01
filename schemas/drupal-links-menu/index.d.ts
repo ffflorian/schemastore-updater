@@ -1,46 +1,77 @@
 /* eslint-disable */
 
-export type TheStaticTitleForTheMenuLink = string;
-export type TheTranslationContextForTheTitleValue = string;
-export type TheDescription = string;
-export type TheTranslationContextForTheDescriptionValue = string;
-export type TheNameOfTheRouteThisLinksToUnlessItSExternal = string;
-export type ThePluginIDOfTheParentTab = string;
-export type TheNameOfTheMenuForThisLink = string;
-export type TheExternalURLIfThisLinkHasOne = string;
-export type TheWeightOfTheLink = number;
-export type ClassForTaskImplementations = string;
-export type TheNameOfTheModuleProvidingThisLink = string;
-export type ShowTheLinkAsExpanded = boolean | number;
-export type TheStatusOfTheLink = boolean | number;
-export type DeriverClass = string;
-export type CacheTags = string[];
-
 export interface JSONSchemaForDrupalMenuLinksFile {
   [k: string]:
     | {
-        title?: TheStaticTitleForTheMenuLink;
-        title_context?: TheTranslationContextForTheTitleValue;
-        description?: TheDescription;
-        description_context?: TheTranslationContextForTheDescriptionValue;
-        route_name?: TheNameOfTheRouteThisLinksToUnlessItSExternal;
+        /**
+         * The static title for the menu link
+         */
+        title?: string;
+        /**
+         * The translation context for the title value.
+         */
+        title_context?: string;
+        /**
+         * The description
+         */
+        description?: string;
+        /**
+         * The translation context for the description value.
+         */
+        description_context?: string;
+        /**
+         * The name of the route this links to, unless it's external
+         */
+        route_name?: string;
         route_parameters?: ParametersForRouteVariablesWhenGeneratingALink;
-        parent?: ThePluginIDOfTheParentTab;
-        menu_name?: TheNameOfTheMenuForThisLink;
-        url?: TheExternalURLIfThisLinkHasOne;
-        weight?: TheWeightOfTheLink;
+        /**
+         * The plugin ID of the parent tab
+         */
+        parent?: string;
+        /**
+         * The name of the menu for this link
+         *
+         * @default "tools"
+         */
+        menu_name?: string;
+        /**
+         * The external URL if this link has one
+         */
+        url?: string;
+        /**
+         * The weight of the link
+         */
+        weight?: number;
         options?: ArrayOfLinkOptions;
-        class?: ClassForTaskImplementations;
-        form_class?: ClassForTaskImplementations;
-        provider?: TheNameOfTheModuleProvidingThisLink;
+        /**
+         * Class for task implementations
+         */
+        class?: string;
+        /**
+         * Class for task implementations
+         */
+        form_class?: string;
+        /**
+         * The name of the module providing this link
+         */
+        provider?: string;
         metadata?: {
           [k: string]: unknown | undefined;
         };
-        expanded?: ShowTheLinkAsExpanded;
-        enabled?: TheStatusOfTheLink;
-        deriver?: DeriverClass;
+        /**
+         * Show the link as expanded
+         */
+        expanded?: boolean | number;
+        /**
+         * The status of the link
+         */
+        enabled?: boolean | number;
+        /**
+         * Deriver class
+         */
+        deriver?: string;
         position?: string;
-        cache_tags?: CacheTags;
+        cache_tags?: string[];
       }
     | undefined;
 }

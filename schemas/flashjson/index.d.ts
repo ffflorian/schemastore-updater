@@ -5,22 +5,181 @@
  * https://flashjson.mintlify.site/en/syntax/types
  */
 export type FlashjsonTypeName = string;
-export type EndianMode = 'little' | 'big';
-export type TargetArch = '64bit' | '32bit' | 'wasm';
-export type UnicodeNorm = 'off' | 'nfc' | 'nfd' | 'nfkc';
-export type DuplicateKeys = 'deny' | 'overwrite' | 'firstkey';
+export type ProfileName =
+  /**
+   * Basic types only: integers, floats, bool, str, arrays, map, range.
+   */
+  | 'core'
+  /**
+   * Default. Core plus currency, geography, time, colour, identifiers.
+   */
+  | 'full'
+  /**
+   * Security types and directives (`secret`, `tainted`, `encrypted`, `signed`).
+   */
+  | 'sec'
+  /**
+   * Matrix, tensor, bf16, complex, quaternion, dual.
+   */
+  | 'ml';
+export type OverflowMode =
+  /**
+   * Error on overflow (default). `@overflow.reject`
+   */
+  | 'reject'
+  /**
+   * Clamp into range. `@overflow.clamp`
+   */
+  | 'clamp'
+  /**
+   * Promote to a wider type. `@overflow.promote`
+   */
+  | 'promote'
+  /**
+   * Wrap around. `@overflow.wrap`
+   */
+  | 'wrap';
+export type RoundingMode =
+  /**
+   * Round half away from zero. `@rounding.half-up`
+   */
+  | 'half-up'
+  /**
+   * Banker's rounding. `@rounding.half-even`
+   */
+  | 'half-even'
+  /**
+   * Round toward +inf. `@rounding.ceil`
+   */
+  | 'ceil'
+  /**
+   * Round toward -inf. `@rounding.floor`
+   */
+  | 'floor'
+  /**
+   * Reject unrepresentable values (default). `@rounding.reject`
+   */
+  | 'reject';
+export type EndianMode =
+  /**
+   * Little-endian for binary. `@endian.little`
+   */
+  | 'little'
+  /**
+   * Big-endian for binary. `@endian.big`
+   */
+  | 'big';
+export type TargetArch =
+  /**
+   * `@target_arch.64bit`
+   */
+  | '64bit'
+  /**
+   * `@target_arch.32bit`
+   */
+  | '32bit'
+  /**
+   * `@target_arch.wasm`
+   */
+  | 'wasm';
+export type EncodingMode =
+  /**
+   * Default UTF-8. `@encoding.utf8`
+   */
+  | 'utf8'
+  /**
+   * Reject invalid UTF-8. `@encoding.utf8-strict`
+   */
+  | 'utf8-strict'
+  /**
+   * Reject control characters. `@encoding.utf8-printable`
+   */
+  | 'utf8-printable'
+  /**
+   * ASCII only. `@encoding.ascii`
+   */
+  | 'ascii';
+export type UnicodeNorm =
+  /**
+   * `@unicode_norm.off`
+   */
+  | 'off'
+  /**
+   * `@unicode_norm.nfc`
+   */
+  | 'nfc'
+  /**
+   * `@unicode_norm.nfd`
+   */
+  | 'nfd'
+  /**
+   * `@unicode_norm.nfkc`
+   */
+  | 'nfkc';
+export type DuplicateKeys =
+  /**
+   * Error on duplicate keys (default). `@duplicate_keys.deny`
+   */
+  | 'deny'
+  /**
+   * Last wins. `@duplicate_keys.overwrite`
+   */
+  | 'overwrite'
+  /**
+   * First wins. `@duplicate_keys.firstkey`
+   */
+  | 'firstkey';
 /**
  * Positive integer, or the string `off` for unlimited.
  * https://flashjson.mintlify.site/en/syntax/directives
  */
-export type LimitOrOff = number | 'off';
-export type BidiPolicy = 'keys_only' | 'reject_all' | 'allow';
+export type LimitOrOff =
+  | number
+  /**
+   * Disable the limit.
+   */
+  | 'off';
+export type BidiPolicy =
+  /**
+   * Reject bidi controls in keys only (default). `@bidi_policy.keys_only`
+   */
+  | 'keys_only'
+  /**
+   * Reject inside values too. `@bidi_policy.reject_all`
+   */
+  | 'reject_all'
+  /**
+   * Do not reject. `@bidi_policy.allow`
+   */
+  | 'allow';
+export type CompressMode =
+  /**
+   * Try zstd, lz4, and deflate; keep the shortest (default). `@compress.auto`
+   */
+  | 'auto'
+  /**
+   * No compression. `@compress.none`
+   */
+  | 'none'
+  /**
+   * Pin zstd. `@compress.zstd`
+   */
+  | 'zstd'
+  /**
+   * Pin LZ4. `@compress.lz4`
+   */
+  | 'lz4'
+  /**
+   * Pin deflate. `@compress.deflate`
+   */
+  | 'deflate';
 /**
- * `@type.NAME = type` — define a type alias (e.g. `@type.Port = int32 and range<1, 65535>`).
+ * Any JSON value (FlashJson JSON subset).
+ */
+export type JsonValue = unknown;
+/**
+ * Type expression. Constraints chain with `and`, e.g. `int32 and range<0, 120>`.
  * https://flashjson.mintlify.site/en/syntax/types
- *
- * This interface was referenced by `FlashJsonDocument`'s JSON-Schema definition
- * via the `patternProperty` "^@type\.[A-Za-z_][A-Za-z0-9_]*$".
  */
 export type FlashjsonTypeExpression = string;
 
@@ -34,12 +193,16 @@ export interface FlashJsonDocument {
    */
   $schema?: string;
   $id?: string;
+  /**
+   * Type of the document root, corresponding to `value as type` in FlashJson text.
+   * https://flashjson.mintlify.site/en/syntax/types
+   */
   as?: FlashjsonTypeName;
   /**
    * Active type profile. Default is `full`.
    * https://flashjson.mintlify.site/en/syntax/types
    */
-  profile?: 'core' | 'full' | 'sec' | 'ml';
+  profile?: ProfileName;
   /**
    * `@strict` — every value needs a type annotation (`value as type`). Cannot combine with `@no-as-any`.
    * https://flashjson.mintlify.site/en/syntax/directives
@@ -99,7 +262,7 @@ export interface FlashJsonDocument {
    * Active profile (`core` | `full` | `sec` | `ml`).
    * https://flashjson.mintlify.site/en/syntax/directives
    */
-  '@profile'?: 'core' | 'full' | 'sec' | 'ml';
+  '@profile'?: ProfileName;
   /**
    * `@allow_comments` — allow `//` and `/* * /` (off by default).
    * https://flashjson.mintlify.site/en/syntax/directives
@@ -164,7 +327,7 @@ export interface FlashJsonDocument {
    * Out-of-range numeric handling.
    * https://flashjson.mintlify.site/en/syntax/literals
    */
-  '@overflow'?: 'reject' | 'clamp' | 'promote' | 'wrap';
+  '@overflow'?: OverflowMode;
   /**
    * `@overflow.reject` — error (default).
    * https://flashjson.mintlify.site/en/syntax/directives
@@ -189,7 +352,7 @@ export interface FlashJsonDocument {
    * Decimal rounding.
    * https://flashjson.mintlify.site/en/syntax/literals
    */
-  '@rounding'?: 'half-up' | 'half-even' | 'ceil' | 'floor' | 'reject';
+  '@rounding'?: RoundingMode;
   '@endian'?: EndianMode;
   /**
    * `@endian.little`.
@@ -211,7 +374,7 @@ export interface FlashJsonDocument {
    * Text encoding policy.
    * https://flashjson.mintlify.site/en/syntax/directives
    */
-  '@encoding'?: 'utf8' | 'utf8-strict' | 'utf8-printable' | 'ascii';
+  '@encoding'?: EncodingMode;
   /**
    * `@encoding.utf8` (default).
    * https://flashjson.mintlify.site/en/syntax/directives
@@ -283,7 +446,7 @@ export interface FlashJsonDocument {
    * Nesting limit. Default 64. `@max_depth` / `off`.
    * https://flashjson.mintlify.site/en/syntax/directives
    */
-  '@max_depth'?: number | 'off';
+  '@max_depth'?: LimitOrOff;
   /**
    * Document size limit. Default 10MiB. Integer bytes, a unit string (`10MiB`), or `off`.
    * https://flashjson.mintlify.site/en/syntax/directives
@@ -294,16 +457,22 @@ export interface FlashJsonDocument {
   /**
    * Max alias chase depth. Default 4.
    * https://flashjson.mintlify.site/en/syntax/directives
+   *
+   * @default 4
    */
   '@max_anchor_depth'?: number;
   /**
    * Max alias expansions. Default 128.
    * https://flashjson.mintlify.site/en/syntax/directives
+   *
+   * @default 128
    */
   '@max_alias_expansions'?: number;
   /**
    * Cap for `..=` range expansion. Default 65536.
    * https://flashjson.mintlify.site/en/syntax/directives
+   *
+   * @default 65536
    */
   '@max_range_elems'?: number;
   /**
@@ -391,7 +560,7 @@ export interface FlashJsonDocument {
    * `.jsonbin` compression.
    * https://flashjson.mintlify.site/en/syntax/directives
    */
-  '@compress'?: 'auto' | 'none' | 'zstd' | 'lz4' | 'deflate';
+  '@compress'?: CompressMode;
   /**
    * Try all codecs; keep the shortest (default).
    * https://flashjson.mintlify.site/en/syntax/directives
@@ -453,6 +622,11 @@ export interface FlashJsonDocument {
   properties?: {
     [k: string]: TypedField | undefined;
   };
+  /**
+   * `@assert(expr)` inside a container.
+   * https://flashjson.mintlify.site/en/syntax/directives
+   */
+  [k: `@assert(${string})`]: boolean | undefined;
   [k: string]: unknown | undefined;
 }
 /**
@@ -470,9 +644,6 @@ export interface TypedField {
   /**
    * `range<lo, hi>`.
    * https://flashjson.mintlify.site/en/syntax/types
-   *
-   * @minItems 2
-   * @maxItems 2
    */
   range?: [number, number];
   /**
@@ -488,26 +659,16 @@ export interface TypedField {
   /**
    * `enum<A, B, ...>`.
    * https://flashjson.mintlify.site/en/syntax/types
-   *
-   * @minItems 1
    */
   enum?: [unknown, ...unknown[]];
   /**
    * `const<value>`.
    * https://flashjson.mintlify.site/en/syntax/types
    */
-  const?: {
-    [k: string]: unknown | undefined;
-  };
+  const?: unknown;
   /**
    * Document comment (`///` in FlashJson text).
    */
   doc?: string;
-  [k: string]: unknown | undefined;
-}
-/**
- * Any JSON value (FlashJson JSON subset).
- */
-export interface JsonValue {
   [k: string]: unknown | undefined;
 }

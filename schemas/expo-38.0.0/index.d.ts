@@ -54,7 +54,9 @@ export interface JSONSchemaForExpoSDK40AppManifest {
       | {
           [k: string]: unknown | undefined;
         }
-      | ('default' | 'portrait' | 'landscape')
+      | 'default'
+      | 'portrait'
+      | 'landscape'
       | null;
     /**
      * Configuration to force the app to always use the light or dark user-interface appearance, such as "dark mode", or make it automatically adapt to the system preferences. If not provided, defaults to `light`.
@@ -98,7 +100,8 @@ export interface JSONSchemaForExpoSDK40AppManifest {
         | {
             [k: string]: unknown | undefined;
           }
-        | ('default' | 'collapse')
+        | 'default'
+        | 'collapse'
         | null;
       /**
        * If `androidMode` is set to `collapse`, this title is used for the collapsed notification message. For example, `'#{unread_notifications} new interactions'`.
@@ -123,7 +126,8 @@ export interface JSONSchemaForExpoSDK40AppManifest {
         | {
             [k: string]: unknown | undefined;
           }
-        | ('white' | 'blue')
+        | 'white'
+        | 'blue'
         | null;
       /**
        * Similar to `exponentIconColor` but instead indicate if it should be grayscale (`1`) or not (`0`).
@@ -251,7 +255,8 @@ export interface JSONSchemaForExpoSDK40AppManifest {
         | {
             [k: string]: unknown | undefined;
           }
-        | ('ON_ERROR_RECOVERY' | 'ON_LOAD')
+        | 'ON_ERROR_RECOVERY'
+        | 'ON_LOAD'
         | null;
       /**
        * How long (in ms) to allow for fetching OTA updates before falling back to a cached version of the app. Defaults to 30000 (30 sec). Must be between 0 and 300000 (5 minutes).
@@ -413,7 +418,8 @@ export interface JSONSchemaForExpoSDK40AppManifest {
           | {
               [k: string]: unknown | undefined;
             }
-          | ('cover' | 'contain')
+          | 'cover'
+          | 'contain'
           | null;
         /**
          * Local path or remote URL to an image to fill the background of the loading screen. Image size and aspect ratio are up to you. Must be a .png.
@@ -572,8 +578,8 @@ export interface JSONSchemaForExpoSDK40AppManifest {
          */
         googleMobileAdsAutoInit?: boolean;
         /**
-         * @deprecated
          * DEPRECATED: use `googleServicesFile` instead. [Google Sign-In Android SDK](https://developers.google.com/identity/sign-in/android/start-integrating) keys for your standalone app.
+         * @deprecated
          */
         googleSignIn?: {
           /**
@@ -604,7 +610,9 @@ export interface JSONSchemaForExpoSDK40AppManifest {
           | {
               [k: string]: unknown | undefined;
             }
-          | ('cover' | 'contain' | 'native')
+          | 'cover'
+          | 'contain'
+          | 'native'
           | null;
         /**
          * Local path or remote URL to an image to fill the background of the loading screen in "cover" mode. Image size and aspect ratio are up to you. [Learn more]( https://developer.android.com/training/multiscreen/screendensities)
@@ -838,7 +846,8 @@ export interface JSONSchemaForExpoSDK40AppManifest {
           | {
               [k: string]: unknown | undefined;
             }
-          | ('cover' | 'contain')
+          | 'cover'
+          | 'contain'
           | null;
         /**
          * Local path or remote URL to an image to fill the background of the loading screen. Image size and aspect ratio are up to you. Must be a .png.
@@ -917,7 +926,8 @@ export interface JSONSchemaForExpoSDK40AppManifest {
         | {
             [k: string]: unknown | undefined;
           }
-        | ('cover' | 'contain')
+        | 'cover'
+        | 'contain'
         | null;
       /**
        * Local path or remote URL to an image to fill the background of the loading screen. Image size and aspect ratio are up to you. Must be a .png.

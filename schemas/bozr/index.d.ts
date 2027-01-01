@@ -3,7 +3,7 @@
 /**
  * Bozr test suite schema definition
  */
-export type HttpsJsonSchemastoreOrgBozrJson = {
+export type Bozr = {
   /**
    * Short name of the test that will be used in reports.
    */
@@ -116,9 +116,6 @@ export type HttpsJsonSchemastoreOrgBozrJson = {
       bodySchemaFile?: string;
       bodySchema?: string;
       bodySchemaURI?: string;
-      /**
-       * @minItems 1
-       */
       absent?: [unknown, ...unknown[]];
     };
     remember?: {

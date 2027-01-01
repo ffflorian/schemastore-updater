@@ -2,12 +2,28 @@
 
 /**
  * Describe the relation being declared about the target
- *
- * @minItems 1
  */
 export type Relation = [
-  'delegate_permission/common.handle_all_urls' | 'delegate_permission/common.get_login_creds',
-  ...('delegate_permission/common.handle_all_urls' | 'delegate_permission/common.get_login_creds')[]
+  /**
+   * Grants the target permission to handle all URLs that the source can handle
+   */
+  (
+    | 'delegate_permission/common.handle_all_urls'
+    /**
+     * Grants the target permission to retrieve sign-in credentials stored for the source
+     */
+    | 'delegate_permission/common.get_login_creds'
+  ),
+  ...(
+    /**
+     * Grants the target permission to handle all URLs that the source can handle
+     */
+    | 'delegate_permission/common.handle_all_urls'
+    /**
+     * Grants the target permission to retrieve sign-in credentials stored for the source
+     */
+    | 'delegate_permission/common.get_login_creds'
+  )[]
 ];
 /**
  * Google Digital Assetlinks Schema
@@ -38,8 +54,6 @@ export interface AndroidApp {
   package_name: string;
   /**
    * SHA256s from keystore
-   *
-   * @minItems 1
    */
   sha256_cert_fingerprints: [string, ...string[]];
 }

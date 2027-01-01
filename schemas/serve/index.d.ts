@@ -8,26 +8,30 @@ export type GlobList = string[];
 export interface ServeJson {
   /**
    * Serve .html files without the extension, and redirect requests that include it. Use an array of glob patterns to limit this to matching paths.
+   *
+   * @default true
    */
   cleanUrls?: boolean | GlobList;
   /**
    * Show a directory listing when a directory has no index file. Use an array of glob patterns to limit listings to matching paths.
+   *
+   * @default true
    */
   directoryListing?: boolean | GlobList;
   /**
    * Send an ETag header calculated from the file contents instead of a Last-Modified header.
+   *
+   * @default false
    */
   etag?: boolean;
   /**
    * Custom response headers for paths matching a source pattern.
    *
-   * @minItems 1
    * @maxItems 50
    */
   headers?: [
     {
       /**
-       * @minItems 1
        * @maxItems 50
        */
       headers: [
@@ -47,7 +51,6 @@ export interface ServeJson {
     },
     ...{
       /**
-       * @minItems 1
        * @maxItems 50
        */
       headers: [
@@ -84,12 +87,16 @@ export interface ServeJson {
     source: string;
     /**
      * HTTP status code of the redirect. Defaults to 301.
+     *
+     * @default 301
      */
     type?: number;
     [k: string]: unknown | undefined;
   }[];
   /**
    * Serve a lone file in the directory at the root path instead of a directory listing.
+   *
+   * @default false
    */
   renderSingle?: boolean;
   /**
@@ -108,12 +115,17 @@ export interface ServeJson {
   }[];
   /**
    * Resolve symlinks and serve the target file instead of returning a 404.
+   *
+   * @default false
    */
   symlinks?: boolean;
   /**
    * Force (true) or remove (false) a trailing slash on request paths. Unset leaves paths as requested.
    */
   trailingSlash?: boolean;
+  /**
+   * Glob patterns of paths to hide from directory listings.
+   */
   unlisted?: GlobList;
   [k: string]: unknown | undefined;
 }

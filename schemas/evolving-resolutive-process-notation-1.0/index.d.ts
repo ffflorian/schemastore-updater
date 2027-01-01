@@ -131,7 +131,7 @@ export interface ContentObject {
     /**
      * How much this version affects reality versus old ones
      */
-    impactPercent?: number;
+    impactPercent?: Percent;
     /**
      * Who did it
      */

@@ -8,7 +8,64 @@ export type StringOrList = string | string[];
  * A repository of hooks, which can be remote, local, meta, or builtin.
  */
 export type Repo = RemoteRepo | LocalRepo | MetaRepo | BuiltinRepo;
+export type Language =
+  | 'bun'
+  | 'conda'
+  | 'coursier'
+  | 'dart'
+  | 'deno'
+  | 'docker'
+  | 'docker_image'
+  | 'dotnet'
+  | 'fail'
+  | 'golang'
+  | 'haskell'
+  | 'julia'
+  | 'lua'
+  | 'mise'
+  | 'node'
+  | 'perl'
+  | 'php'
+  | 'pygrep'
+  | 'python'
+  | 'r'
+  | 'ruby'
+  | 'rust'
+  | 'script'
+  | 'swift'
+  | 'system';
+export type Priority = number | PriorityAlias;
 export type PriorityAlias = string;
+/**
+ * A file pattern, either a regex or glob pattern(s).
+ */
+export type FilePattern =
+  | string
+  | {
+      glob: string | string[];
+      [k: string]: unknown | undefined;
+    };
+/**
+ * Whether to pass filenames to the hook. `true` passes all matching filenames (default), `false` passes none, and a positive integer limits each invocation to at most that many filenames.
+ */
+export type PassFilenames = boolean | number;
+export type LanguageVersion =
+  | string
+  | {
+      /**
+       * A language-specific version request. Defaults to `default`.
+       */
+      request?: string;
+      /**
+       * Which toolchain sources to prefer or require. Defaults to `managed`.
+       */
+      preference?: ToolchainPreference;
+    };
+export type ToolchainPreference = 'only-managed' | 'managed' | 'system' | 'only-system';
+/**
+ * A predefined shell adapter used to run hook entries as shell source.
+ */
+export type Shell = 'sh' | 'bash' | 'pwsh' | 'powershell' | 'cmd';
 export type Stage =
   | 'manual'
   | 'commit-msg'
@@ -67,31 +124,22 @@ export type HookType =
   | 'pre-push'
   | 'pre-rebase'
   | 'prepare-commit-msg';
-export type LanguageVersion =
-  | string
-  | {
-      /**
-       * A language-specific version request. Defaults to `default`.
-       */
-      request?: string;
-      /**
-       * Which toolchain sources to prefer or require. Defaults to `managed`.
-       */
-      preference?: 'only-managed' | 'managed' | 'system' | 'only-system';
-    };
 export type HideStatus = 'passed' | 'failed' | 'skipped';
 
 /**
  * The configuration file for prek, a git hook manager written in Rust.
  */
 export interface PrekToml {
+  /**
+   * Default settings for `prek update` in this project.
+   */
   update?: UpdateOptions;
   /**
    * Configuration-local aliases for numeric hook priorities.
    */
   priorities?: {
     /**
-     * This interface was referenced by `undefined`'s JSON-Schema definition
+     * This interface was referenced by `PrekToml`'s JSON-Schema definition
      * via the `patternProperty` "^\S+$".
      */
     [k: string]: number | undefined;
@@ -146,21 +194,11 @@ export interface PrekToml {
   /**
    * Global file include pattern.
    */
-  files?:
-    | string
-    | {
-        glob: string | string[];
-        [k: string]: unknown | undefined;
-      };
+  files?: FilePattern;
   /**
    * Global file exclude pattern.
    */
-  exclude?:
-    | string
-    | {
-        glob: string | string[];
-        [k: string]: unknown | undefined;
-      };
+  exclude?: FilePattern;
   /**
    * Set to true to have prek stop running hooks after the first failure.
    * Default is false.
@@ -185,7 +223,7 @@ export interface PrekToml {
   [k: string]: unknown | undefined;
 }
 /**
- * Default settings for `prek update` in this project.
+ * Controls how `prek update` selects eligible releases.
  */
 export interface UpdateOptions {
   cooldown_days?: number;
@@ -235,32 +273,7 @@ export interface RemoteHook {
   /**
    * Override the language. Not documented in the official docs but works.
    */
-  language?:
-    | 'bun'
-    | 'conda'
-    | 'coursier'
-    | 'dart'
-    | 'deno'
-    | 'docker'
-    | 'docker_image'
-    | 'dotnet'
-    | 'fail'
-    | 'golang'
-    | 'haskell'
-    | 'julia'
-    | 'lua'
-    | 'mise'
-    | 'node'
-    | 'perl'
-    | 'php'
-    | 'pygrep'
-    | 'python'
-    | 'r'
-    | 'ruby'
-    | 'rust'
-    | 'script'
-    | 'swift'
-    | 'system';
+  language?: Language;
   /**
    * Priority used by the scheduler to determine ordering and concurrency.
    * Hooks with the same priority can run in parallel.
@@ -268,7 +281,7 @@ export interface RemoteHook {
    * This is only allowed in project config files (e.g. `.pre-commit-config.yaml`).
    * It is not allowed in manifests (e.g. `.pre-commit-hooks.yaml`).
    */
-  priority?: number | PriorityAlias;
+  priority?: Priority;
   /**
    * User-defined hook groups used by `prek run --group` and `--no-group`.
    * Group names cannot be empty, contain whitespace, or start with `@`.
@@ -281,22 +294,12 @@ export interface RemoteHook {
   /**
    * The pattern of files to run on.
    */
-  files?:
-    | string
-    | {
-        glob: string | string[];
-        [k: string]: unknown | undefined;
-      };
+  files?: FilePattern;
   /**
    * Exclude files that were matched by `files`.
    * Default is `$^`, which matches nothing.
    */
-  exclude?:
-    | string
-    | {
-        glob: string | string[];
-        [k: string]: unknown | undefined;
-      };
+  exclude?: FilePattern;
   /**
    * Include deleted paths when selecting staged changes or a commit range.
    * Default is false.
@@ -345,7 +348,7 @@ export interface RemoteHook {
    * Append filenames that would be checked to the hook entry as arguments.
    * Default is true.
    */
-  pass_filenames?: boolean | number;
+  pass_filenames?: PassFilenames;
   /**
    * A description of the hook.
    */
@@ -355,18 +358,7 @@ export interface RemoteHook {
    * Default is `default`.
    * See <https://pre-commit.com/#overriding-language-version>.
    */
-  language_version?:
-    | string
-    | {
-        /**
-         * A language-specific version request. Defaults to `default`.
-         */
-        request?: string;
-        /**
-         * Which toolchain sources to prefer or require. Defaults to `managed`.
-         */
-        preference?: 'only-managed' | 'managed' | 'system' | 'only-system';
-      };
+  language_version?: LanguageVersion;
   /**
    * Write the output of the hook to a file when the hook fails or verbose is enabled.
    */
@@ -374,7 +366,7 @@ export interface RemoteHook {
   /**
    * Run the hook entry through a predefined shell adapter.
    */
-  shell?: 'sh' | 'bash' | 'pwsh' | 'powershell' | 'cmd';
+  shell?: Shell;
   /**
    * This hook will execute using a single process instead of in parallel.
    * Default is false.
@@ -427,37 +419,12 @@ export interface LocalHook {
   /**
    * The language of the hook. Tells prek how to install and run the hook.
    */
-  language:
-    | 'bun'
-    | 'conda'
-    | 'coursier'
-    | 'dart'
-    | 'deno'
-    | 'docker'
-    | 'docker_image'
-    | 'dotnet'
-    | 'fail'
-    | 'golang'
-    | 'haskell'
-    | 'julia'
-    | 'lua'
-    | 'mise'
-    | 'node'
-    | 'perl'
-    | 'php'
-    | 'pygrep'
-    | 'python'
-    | 'r'
-    | 'ruby'
-    | 'rust'
-    | 'script'
-    | 'swift'
-    | 'system';
+  language: Language;
   /**
    * Priority used by the scheduler to determine ordering and concurrency.
    * Hooks with the same priority can run in parallel.
    */
-  priority?: number | PriorityAlias;
+  priority?: Priority;
   /**
    * User-defined hook groups used by `prek run --group` and `--no-group`.
    * Group names cannot be empty, contain whitespace, or start with `@`.
@@ -470,22 +437,12 @@ export interface LocalHook {
   /**
    * The pattern of files to run on.
    */
-  files?:
-    | string
-    | {
-        glob: string | string[];
-        [k: string]: unknown | undefined;
-      };
+  files?: FilePattern;
   /**
    * Exclude files that were matched by `files`.
    * Default is `$^`, which matches nothing.
    */
-  exclude?:
-    | string
-    | {
-        glob: string | string[];
-        [k: string]: unknown | undefined;
-      };
+  exclude?: FilePattern;
   /**
    * Include deleted paths when selecting staged changes or a commit range.
    * Default is false.
@@ -534,7 +491,7 @@ export interface LocalHook {
    * Append filenames that would be checked to the hook entry as arguments.
    * Default is true.
    */
-  pass_filenames?: boolean | number;
+  pass_filenames?: PassFilenames;
   /**
    * A description of the hook.
    */
@@ -544,18 +501,7 @@ export interface LocalHook {
    * Default is `default`.
    * See <https://pre-commit.com/#overriding-language-version>.
    */
-  language_version?:
-    | string
-    | {
-        /**
-         * A language-specific version request. Defaults to `default`.
-         */
-        request?: string;
-        /**
-         * Which toolchain sources to prefer or require. Defaults to `managed`.
-         */
-        preference?: 'only-managed' | 'managed' | 'system' | 'only-system';
-      };
+  language_version?: LanguageVersion;
   /**
    * Write the output of the hook to a file when the hook fails or verbose is enabled.
    */
@@ -563,7 +509,7 @@ export interface LocalHook {
   /**
    * Run the hook entry through a predefined shell adapter.
    */
-  shell?: 'sh' | 'bash' | 'pwsh' | 'powershell' | 'cmd';
+  shell?: Shell;
   /**
    * This hook will execute using a single process instead of in parallel.
    * Default is false.
@@ -619,7 +565,7 @@ export interface MetaHook {
    * This is only allowed in project config files (e.g. `.pre-commit-config.yaml`).
    * It is not allowed in manifests (e.g. `.pre-commit-hooks.yaml`).
    */
-  priority?: number | PriorityAlias;
+  priority?: Priority;
   /**
    * User-defined hook groups used by `prek run --group` and `--no-group`.
    * Group names cannot be empty, contain whitespace, or start with `@`.
@@ -632,22 +578,12 @@ export interface MetaHook {
   /**
    * The pattern of files to run on.
    */
-  files?:
-    | string
-    | {
-        glob: string | string[];
-        [k: string]: unknown | undefined;
-      };
+  files?: FilePattern;
   /**
    * Exclude files that were matched by `files`.
    * Default is `$^`, which matches nothing.
    */
-  exclude?:
-    | string
-    | {
-        glob: string | string[];
-        [k: string]: unknown | undefined;
-      };
+  exclude?: FilePattern;
   /**
    * Include deleted paths when selecting staged changes or a commit range.
    * Default is false.
@@ -696,7 +632,7 @@ export interface MetaHook {
    * Append filenames that would be checked to the hook entry as arguments.
    * Default is true.
    */
-  pass_filenames?: boolean | number;
+  pass_filenames?: PassFilenames;
   /**
    * A description of the hook.
    */
@@ -706,18 +642,7 @@ export interface MetaHook {
    * Default is `default`.
    * See <https://pre-commit.com/#overriding-language-version>.
    */
-  language_version?:
-    | string
-    | {
-        /**
-         * A language-specific version request. Defaults to `default`.
-         */
-        request?: string;
-        /**
-         * Which toolchain sources to prefer or require. Defaults to `managed`.
-         */
-        preference?: 'only-managed' | 'managed' | 'system' | 'only-system';
-      };
+  language_version?: LanguageVersion;
   /**
    * Write the output of the hook to a file when the hook fails or verbose is enabled.
    */
@@ -725,7 +650,7 @@ export interface MetaHook {
   /**
    * Run the hook entry through a predefined shell adapter.
    */
-  shell?: 'sh' | 'bash' | 'pwsh' | 'powershell' | 'cmd';
+  shell?: Shell;
   /**
    * This hook will execute using a single process instead of in parallel.
    * Default is false.
@@ -781,7 +706,7 @@ export interface BuiltinHook {
    * This is only allowed in project config files (e.g. `.pre-commit-config.yaml`).
    * It is not allowed in manifests (e.g. `.pre-commit-hooks.yaml`).
    */
-  priority?: number | PriorityAlias;
+  priority?: Priority;
   /**
    * User-defined hook groups used by `prek run --group` and `--no-group`.
    * Group names cannot be empty, contain whitespace, or start with `@`.
@@ -794,22 +719,12 @@ export interface BuiltinHook {
   /**
    * The pattern of files to run on.
    */
-  files?:
-    | string
-    | {
-        glob: string | string[];
-        [k: string]: unknown | undefined;
-      };
+  files?: FilePattern;
   /**
    * Exclude files that were matched by `files`.
    * Default is `$^`, which matches nothing.
    */
-  exclude?:
-    | string
-    | {
-        glob: string | string[];
-        [k: string]: unknown | undefined;
-      };
+  exclude?: FilePattern;
   /**
    * Include deleted paths when selecting staged changes or a commit range.
    * Default is false.
@@ -858,7 +773,7 @@ export interface BuiltinHook {
    * Append filenames that would be checked to the hook entry as arguments.
    * Default is true.
    */
-  pass_filenames?: boolean | number;
+  pass_filenames?: PassFilenames;
   /**
    * A description of the hook.
    */
@@ -868,18 +783,7 @@ export interface BuiltinHook {
    * Default is `default`.
    * See <https://pre-commit.com/#overriding-language-version>.
    */
-  language_version?:
-    | string
-    | {
-        /**
-         * A language-specific version request. Defaults to `default`.
-         */
-        request?: string;
-        /**
-         * Which toolchain sources to prefer or require. Defaults to `managed`.
-         */
-        preference?: 'only-managed' | 'managed' | 'system' | 'only-system';
-      };
+  language_version?: LanguageVersion;
   /**
    * Write the output of the hook to a file when the hook fails or verbose is enabled.
    */
@@ -887,7 +791,7 @@ export interface BuiltinHook {
   /**
    * Run the hook entry through a predefined shell adapter.
    */
-  shell?: 'sh' | 'bash' | 'pwsh' | 'powershell' | 'cmd';
+  shell?: Shell;
   /**
    * This hook will execute using a single process instead of in parallel.
    * Default is false.

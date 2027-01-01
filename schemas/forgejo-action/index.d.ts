@@ -28,7 +28,8 @@ export type OutputDefinition =
   | {
       description?: String;
       value?: OutputValue;
-      [k: string]: unknown | undefined;
+      '<<'?: unknown;
+      [k: `${string}\${{${string}`]: unknown | undefined;
     }
   | string;
 export type OutputValue = string | number | boolean | null;
@@ -44,7 +45,8 @@ export type ContainerRuns =
       'pre-entrypoint'?: NonEmptyString;
       'pre-if'?: NonEmptyString;
       using: 'docker';
-      [k: string]: unknown | undefined;
+      '<<'?: unknown;
+      [k: `${string}\${{${string}`]: unknown | undefined;
     }
   | string;
 export type ContainerRunsArgs = ContainerRunsContext[] | string;
@@ -63,20 +65,23 @@ export type NodeRuns =
       pre?: NonEmptyString;
       'pre-if'?: NonEmptyString;
       using: 'node24' | 'node20' | 'node16' | 'node12' | 'go' | 'sh';
-      [k: string]: unknown | undefined;
+      '<<'?: unknown;
+      [k: `${string}\${{${string}`]: unknown | undefined;
     }
   | string;
 export type PluginRuns =
   | {
       plugin?: NonEmptyString;
-      [k: string]: unknown | undefined;
+      '<<'?: unknown;
+      [k: `${string}\${{${string}`]: unknown | undefined;
     }
   | string;
 export type CompositeRuns =
   | {
       steps?: CompositeSteps;
       using: 'composite';
-      [k: string]: unknown | undefined;
+      '<<'?: unknown;
+      [k: `${string}\${{${string}`]: unknown | undefined;
     }
   | string;
 export type CompositeSteps = CompositeStep[] | string;
@@ -91,7 +96,8 @@ export type RunStep =
       run: StringStepsContext;
       shell: StringStepsContext;
       'working-directory'?: StringStepsContext;
-      [k: string]: unknown | undefined;
+      '<<'?: unknown;
+      [k: `${string}\${{${string}`]: unknown | undefined;
     }
   | string;
 export type BooleanStepsContext = boolean | string;
@@ -111,7 +117,8 @@ export type UsesStep =
       name?: StringStepsContext;
       uses: NonEmptyString;
       with?: StepWith;
-      [k: string]: unknown | undefined;
+      '<<'?: unknown;
+      [k: `${string}\${{${string}`]: unknown | undefined;
     }
   | string;
 export type StepWith =
@@ -120,7 +127,7 @@ export type StepWith =
     }
   | string;
 
-export interface HttpsWwwSchemastoreOrgForgejoActionJson {
+export interface ForgejoAction {
   author?: string | number | boolean | null;
   description?: String;
   inputs?: Inputs;

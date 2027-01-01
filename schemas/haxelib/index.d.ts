@@ -17,7 +17,7 @@ export type UserName = string;
  */
 export type HaxelibTag = string;
 /**
- * This interface was referenced by `undefined`'s JSON-Schema definition
+ * This interface was referenced by `HaxelibProjectConfiguration`'s JSON-Schema definition
  * via the `patternProperty` "^[A-Za-z0-9_.-]{3,}$".
  */
 export type DependencyVersion = Semver;
@@ -52,8 +52,6 @@ export interface HaxelibProjectConfiguration {
   main?: string;
   /**
    * List of project contributors that are allowed to upload to haxelib
-   *
-   * @minItems 1
    */
   contributors: [UserName, ...UserName[]];
   /**
@@ -64,7 +62,7 @@ export interface HaxelibProjectConfiguration {
    * Project's dependencies
    */
   dependencies?: {
-    [k: string]: DependencyVersion;
+    [k: string]: DependencyVersion | undefined;
   };
   /**
    * Project's documentation resources

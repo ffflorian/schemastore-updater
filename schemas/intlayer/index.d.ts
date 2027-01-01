@@ -3,35 +3,7 @@
 /**
  * Represents content of the dictionary to be processed.
  */
-export type ContentValue =
-  | StringValue
-  | NumberValue
-  | BooleanValue
-  | NullValue
-  | ArrayValue
-  | {
-      [k: string]: unknown | undefined;
-    };
-/**
- * Represents a simple string or a placeholder for a function/promise.
- */
-export type StringValue = string;
-/**
- * Represents a simple numeric value.
- */
-export type NumberValue = number;
-/**
- * Represents a simple boolean value.
- */
-export type BooleanValue = boolean;
-/**
- * Represents a simple null value.
- */
-export type NullValue = null;
-/**
- * Represents an array of content values.
- */
-export type ArrayValue = ContentValue[];
+export type ContentValue = unknown;
 
 /**
  * JSON Schema Intlayer Dictionary
@@ -60,8 +32,11 @@ export interface Dictionary {
   fill?:
     | boolean
     | string
+    /**
+     * Per-locale fill configuration - object with locale codes as keys and boolean or string values
+     */
     | {
-        [k: string]: (boolean | string) | undefined;
+        [k: string]: boolean | string | undefined;
       };
   filled?: true;
   priority?: number;

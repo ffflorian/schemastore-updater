@@ -4,6 +4,9 @@
  * A tag's for a Minecraft data pack config schema
  */
 export interface MinecraftDataPackTag {
+  /**
+   * @default false
+   */
   replace?: boolean;
   /**
    * Values

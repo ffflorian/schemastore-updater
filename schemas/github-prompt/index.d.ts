@@ -3,7 +3,18 @@
 /**
  * YAML prompt files used with GitHub Models (.prompt.yml / .prompt.yaml)
  */
-export type GitHubModelsPromptFile = {
+export type GitHubModelsPromptFile = (
+  | {
+      responseFormat?: 'text' | 'json_object';
+    }
+  | {
+      responseFormat: 'json_schema';
+      /**
+       * JSON schema for the response, written as a JSON string (for example with a YAML block scalar). Used when responseFormat is json_schema.
+       */
+      jsonSchema: string;
+    }
+) & {
   /**
    * Human-readable name of the prompt
    */
@@ -44,8 +55,6 @@ export type GitHubModelsPromptFile = {
   jsonSchema?: string;
   /**
    * Prompt templates with simple {{variable}} placeholders
-   *
-   * @minItems 1
    */
   messages: [
     {

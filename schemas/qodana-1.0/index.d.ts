@@ -1,7 +1,7 @@
 /* eslint-disable */
 
 /**
- * The profile configuration for Qodana analysis
+ * A profile is some template set of checks to run with Qodana analysis
  */
 export type Profile =
   | {
@@ -9,12 +9,88 @@ export type Profile =
        * The profile name (embedded or located in the project)
        */
       name: string;
+      path?: never;
     }
   | {
       /**
        * The path to the profile file relative to the project root
        */
       path: string;
+      name?: never;
+    };
+export type StringOrNumber = string | number;
+/**
+ * Configuration for .NET solutions and projects
+ * @deprecated
+ */
+export type DotNet =
+  | {
+      /**
+       * The name of a .NET solution inside the Qodana project
+       */
+      solution?: string;
+      project?: never;
+    }
+  | {
+      /**
+       * The name of a .NET project inside the Qodana project
+       */
+      project?: string;
+      solution?: never;
+    };
+/**
+ * Configuration for .NET solutions and projects
+ */
+export type Dotnet =
+  | {
+      /**
+       * The name of a .NET solution inside the Qodana project
+       */
+      solution?: string;
+      configuration?: never;
+      frameworks?: never;
+      platform?: never;
+      project?: never;
+    }
+  | {
+      /**
+       * The name of a .NET project inside the Qodana project
+       */
+      project?: string;
+      configuration?: never;
+      frameworks?: never;
+      platform?: never;
+      solution?: never;
+    }
+  | {
+      /**
+       * The name of a configuration to be used for .NET solution or project
+       */
+      configuration?: string;
+      frameworks?: never;
+      platform?: never;
+      project?: never;
+      solution?: never;
+    }
+  | {
+      /**
+       * The name of a platform to be used for .NET solution or project
+       */
+      platform?: string;
+      configuration?: never;
+      frameworks?: never;
+      project?: never;
+      solution?: never;
+    }
+  | {
+      /**
+       * Semicolon-separated list of target framework monikers (TFM) to be analyzed (https://learn.microsoft.com/en-us/dotnet/standard/frameworks)
+       */
+      frameworks?: string;
+      configuration?: never;
+      platform?: never;
+      project?: never;
+      solution?: never;
     };
 
 /**
@@ -24,24 +100,26 @@ export interface Qodana {
   /**
    * The version of the file format
    */
-  version: '1.0';
+  version: '1.0' | 1;
+  /**
+   * The profile configuration for Qodana analysis
+   */
   profile?: Profile;
   /**
-   * @deprecated
    * Deprecated: Use failureConditions#anySeverity
+   * @deprecated
    */
   failThreshold?: number;
+  /**
+   * The run scenario. 'default' by default
+   */
   script?: Script;
   /**
    * The inspections and paths that are excluded from analysis
-   *
-   * @minItems 0
    */
   exclude?: Exclude[];
   /**
    * The inspections and paths that are added to those from the profile
-   *
-   * @minItems 0
    */
   include?: Include[];
   /**
@@ -60,123 +138,88 @@ export interface Qodana {
    * Set JVM properties to be used while running Qodana
    */
   properties?: {
-    [k: string]: string | undefined;
+    [k: string]: string | number | boolean | undefined;
   };
   /**
    * A list of license rules to apply for license checks
-   *
-   * @minItems 0
    */
   licenseRules?: LicenseRule[];
-  /**
-   * @minItems 0
-   */
   dependencyIgnores?: DependencyIgnore[];
-  /**
-   * @minItems 0
-   */
   dependencyOverrides?: DependencyOverride[];
   /**
    * Overrides the licenses attached to the project
-   *
-   * @minItems 0
    */
   projectLicenses?: LicenseOverride[];
-  /**
-   * @minItems 0
-   */
   customDependencies?: CustomDependency[];
   /**
    * A list of plugins to install for Qodana analysis
-   *
-   * @minItems 0
    */
   plugins?: Plugin[];
   /**
-   * @deprecated
    * The configuration for .NET solutions and projects
    */
-  'dot-net'?:
-    | {
-        /**
-         * The name of a .NET solution inside the Qodana project
-         */
-        solution?: string;
-      }
-    | {
-        /**
-         * The name of a .NET project inside the Qodana project
-         */
-        project?: string;
-      };
+  'dot-net'?: DotNet;
   /**
    * The configuration for .NET solutions and projects
    */
-  dotnet?:
-    | {
-        /**
-         * The name of a .NET solution inside the Qodana project
-         */
-        solution?: string;
-      }
-    | {
-        /**
-         * The name of a .NET project inside the Qodana project
-         */
-        project?: string;
-      }
-    | {
-        /**
-         * The name of a configuration to be used for .NET solution or project
-         */
-        configuration?: string;
-      }
-    | {
-        /**
-         * The name of a platform to be used for .NET solution or project
-         */
-        platform?: string;
-      }
-    | {
-        /**
-         * Semicolon-separated list of target framework monikers (TFM) to be analyzed (https://learn.microsoft.com/en-us/dotnet/standard/frameworks)
-         */
-        frameworks?: string;
-      };
+  dotnet?: Dotnet;
+  /**
+   * Configuration for Qodana for C/C++
+   */
   cpp?: Cpp;
   /**
    * The JDK to use for the project
    */
-  projectJDK?: string;
+  projectJDK?: StringOrNumber;
+  /**
+   * The configuration for PHP projects
+   */
   php?: Php;
   /**
    * Disable sanity checks for the project
+   *
+   * @default false
    */
   disableSanityInspections?: boolean;
   /**
    * The network has no access to the internet. Qodana skips the network operations that cannot succeed there
+   *
+   * @default false
    */
   airGapped?: boolean;
   /**
    * The strategy to apply fixes
+   *
+   * @default "none"
    */
   fixesStrategy?: 'none' | 'cleanup' | 'apply';
   /**
    * Whether to run a curated set of promo inspections
+   *
+   * @default false
    */
   runPromoInspections?: boolean;
   /**
    * Whether to include absent issues in the baseline calculation
+   *
+   * @default false
    */
   includeAbsent?: boolean;
   /**
    * Maximum amount of internal errors to collect in the report
+   *
+   * @default 100
    */
   maxRuntimeNotifications?: number;
   /**
    * Whether to fail the run when any internal error was encountered. In that case, the program returns exit code 70
+   *
+   * @default false
    */
   failOnErrorNotification?: boolean;
+  /**
+   * Configures individual failure conditions. Absent properties will not be checked
+   */
   failureConditions?: FailureConditions;
   /**
    * Which dependencies to exclude from the generated SBOM report
@@ -184,8 +227,6 @@ export interface Qodana {
   dependencySbomExclude?: DependencyIgnore[];
   /**
    * Which submodules to include. Omitting this key will include all submodules
-   *
-   * @minItems 0
    */
   modulesToAnalyze?: {
     name?: string;
@@ -193,20 +234,26 @@ export interface Qodana {
   }[];
   /**
    * Whether to include dev dependencies in the analysis
+   *
+   * @default false
    */
   analyzeDevDependencies?: boolean;
   /**
    * Using package-search service for fetching license data for dependencies (only for jvm libraries)
+   *
+   * @default false
    */
   enablePackageSearch?: boolean;
   /**
    * Show license problems like other inspections
+   *
+   * @default false
    */
   raiseLicenseProblems?: boolean;
   [k: string]: unknown | undefined;
 }
 /**
- * The run scenario. 'default' by default
+ * The default running scenario
  */
 export interface Script {
   /**
@@ -230,8 +277,6 @@ export interface Exclude {
   name: string;
   /**
    * The path in which to disable the inspection, relative to the project root. Omitting the paths disables the inspection everywhere
-   *
-   * @minItems 0
    */
   paths?: string[];
 }
@@ -245,8 +290,6 @@ export interface Include {
   name: string;
   /**
    * The path in which to enable the inspection, relative to the project root. Omitting the paths enables the inspection everywhere
-   *
-   * @minItems 0
    */
   paths?: string[];
 }
@@ -256,20 +299,14 @@ export interface Include {
 export interface LicenseRule {
   /**
    * The list of project license SPDX IDs
-   *
-   * @minItems 0
    */
   keys?: string[];
   /**
    * The list of allowed dependency licenses for the project
-   *
-   * @minItems 0
    */
   allowed?: string[];
   /**
    * The list of prohibited dependency licenses for the project
-   *
-   * @minItems 0
    */
   prohibited?: string[];
 }
@@ -293,15 +330,13 @@ export interface DependencyOverride {
   /**
    * The dependency version
    */
-  version: string;
+  version: StringOrNumber;
   /**
    * The dependency homepage
    */
   url?: string;
   /**
    * The dependency licenses
-   *
-   * @minItems 0
    */
   licenses: License[];
 }
@@ -343,15 +378,13 @@ export interface CustomDependency {
   /**
    * The dependency version
    */
-  version: string;
+  version: StringOrNumber;
   /**
    * The dependency homepage
    */
   url?: string;
   /**
    * The dependency licenses
-   *
-   * @minItems 0
    */
   licenses: License[];
 }
@@ -375,19 +408,22 @@ export interface Cpp {
   cmakePreset?: string;
 }
 /**
- * The configuration for PHP projects
+ * Configuration for PHP projects
  */
 export interface Php {
   /**
    * The PHP version to use for the code analysis
    */
-  version?: string;
+  version?: string | number;
 }
-/**
- * Configures individual failure conditions. Absent properties will not be checked
- */
 export interface FailureConditions {
+  /**
+   * @default null
+   */
   severityThresholds?: SeverityThresholds;
+  /**
+   * @default null
+   */
   testCoverageThresholds?: CoverageThresholds;
   [k: string]: unknown | undefined;
 }
@@ -397,26 +433,38 @@ export interface FailureConditions {
 export interface SeverityThresholds {
   /**
    * The run fails if the total amount of results exceeds this number.
+   *
+   * @default null
    */
   any?: number;
   /**
    * The run fails if the amount results with severity CRITICAL exceeds this number.
+   *
+   * @default null
    */
   critical?: number;
   /**
    * The run fails if the amount results with severity HIGH exceeds this number.
+   *
+   * @default null
    */
   high?: number;
   /**
    * The run fails if the amount results with severity MODERATE exceeds this number.
+   *
+   * @default null
    */
   moderate?: number;
   /**
    * The run fails if the amount results with severity LOW exceeds this number.
+   *
+   * @default null
    */
   low?: number;
   /**
    * The run fails if the amount results with severity INFO exceeds this number.
+   *
+   * @default null
    */
   info?: number;
   [k: string]: unknown | undefined;
@@ -427,10 +475,14 @@ export interface SeverityThresholds {
 export interface CoverageThresholds {
   /**
    * The run fails if the percentage of total lines covered is lower than this number.
+   *
+   * @default null
    */
   total?: number;
   /**
    * The run fails if the percentage of fresh lines covered is lower than this number
+   *
+   * @default null
    */
   fresh?: number;
   [k: string]: unknown | undefined;

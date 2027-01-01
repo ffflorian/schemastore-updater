@@ -1,6 +1,9 @@
 /* eslint-disable */
 
 export interface JSONSchemaForBowerrcFiles {
+  /**
+   * @default true
+   */
   analytics?: boolean;
   /**
    * The directory from which bower should run. All relative paths will be calculated according to this setting.
@@ -8,10 +11,14 @@ export interface JSONSchemaForBowerrcFiles {
   cwd?: string;
   /**
    * The directory from which bower should run. All relative paths will be calculated according to this setting.
+   *
+   * @default "bower_components"
    */
   directory?: string;
   /**
    * A file path to the Bower configuration file
+   *
+   * @default "bower.json"
    */
   json?: string;
   /**
@@ -48,6 +55,8 @@ export interface JSONSchemaForBowerrcFiles {
   'user-agent'?: string;
   /**
    * The timeout to be used when making requests in milliseconds.
+   *
+   * @default 60000
    */
   timeout?: number;
   /**
@@ -64,6 +73,8 @@ export interface JSONSchemaForBowerrcFiles {
     | string;
   /**
    * Enable or disable use of colors in the CLI output.
+   *
+   * @default true
    */
   color?: boolean;
   /**

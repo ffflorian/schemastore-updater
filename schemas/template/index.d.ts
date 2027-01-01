@@ -11,10 +11,14 @@ export type Source = Modifier & {
   modifiers?: Modifier[];
   /**
    * The path in the template content (relative to the directory containing the .template.config folder) that should be processed.
+   *
+   * @default "./"
    */
   source?: string;
   /**
    * The path (relative to the directory the user has specified) that content should be written to.
+   *
+   * @default "./"
    */
   target?: string;
   [k: string]: unknown | undefined;
@@ -23,7 +27,7 @@ export type Ice = string[] | string;
 /**
  * Indicates limitations on the valid values a symbol may be assigned. When specified, the symbol value is attempted to be converted to this type. The datatype "choice" is supported only for parameter symbols and requires providing symbols.choices configuration for the symbol.
  */
-export type Datatype = ('choice' | 'bool' | 'float' | 'int' | 'hex' | 'text') | string;
+export type Datatype = 'choice' | 'bool' | 'float' | 'int' | 'hex' | 'text' | (string & {});
 
 export interface JSONSchemaNETTemplateConfigurationTemplateJson {
   /**
@@ -40,6 +44,8 @@ export interface JSONSchemaNETTemplateConfigurationTemplateJson {
   defaultName?: string;
   /**
    * The semantic version range of the Microsoft.TemplateEngine.Orchestrator.RunnableProjects package that this template is usable with. In older versions of the engine, the four octet version string is used but is matched against a constant which was never changed from 1.0.0.0 - either syntax is now accepted, however the four octet string will not be changed from 1.0.0.0.
+   *
+   * @default "[1.0.0.0-*)"
    */
   generatorVersions?: string;
   /**
@@ -60,12 +66,14 @@ export interface JSONSchemaNETTemplateConfigurationTemplateJson {
   name: string;
   /**
    * A filename that will be completely ignored except to indicate that its containing directory should be copied. This allows creation of an empty directory in the created template, by having a corresponding source directory containing just the placeholder file. Completely empty directories are ignored.
+   *
+   * @default "-.-"
    */
   placeholderFilename?: string;
   /**
    * Defines an ordered list of actions to perform after template generation. The post action information is provided to the creation broker, to act on as appropriate.
    */
-  postActions?: ({
+  postActions?: {
     /**
      * A guid uniquely defining the action. The value must correspond to a post-action known by the broker.
      */
@@ -82,6 +90,8 @@ export interface JSONSchemaNETTemplateConfigurationTemplateJson {
     condition?: string;
     /**
      * If this action fails, the value of continueOnError indicates whether to attempt the next action, or stop processing the post actions. Should be set to true when subsequent actions rely on the success of the current action.
+     *
+     * @default false
      */
     continueOnError?: boolean;
     /**
@@ -98,6 +108,8 @@ export interface JSONSchemaNETTemplateConfigurationTemplateJson {
     applyFileRenamesToArgs?: string[];
     /**
      * If set to true, the file renames configured in symbols should be applied to manual instructions.
+     *
+     * @default false
      */
     applyFileRenamesToManualInstructions?: boolean;
     /**
@@ -113,124 +125,11 @@ export interface JSONSchemaNETTemplateConfigurationTemplateJson {
       [k: string]: unknown | undefined;
     }[];
     [k: string]: unknown | undefined;
-  } & (
-    | {
-        [k: string]: unknown | undefined;
-      }
-    | {
-        actionId?: 'AC1156F7-BB77-4DB8-B28F-24EEBCCA1E5C';
-        args?: {
-          /**
-           * The executable to instruct the user to run.
-           */
-          executable?: string;
-          /**
-           * The arguments to instruct the user to run the executable with - if executable is not specified, this value is unused.
-           */
-          args?: string;
-          [k: string]: unknown | undefined;
-        };
-        [k: string]: unknown | undefined;
-      }
-    | {
-        actionId?: '3A7C4B45-1F5D-4A30-959A-51B88E82B5D2';
-        args?: {
-          /**
-           * Whether or not to redirect stdout for the process (prevents output from being displayed if true).
-           */
-          redirectStandardOutput?: boolean;
-          /**
-           * Defines whether or not the stderr should be redirected. If the output is redirected, it prevents it from being displayed.
-           */
-          redirectStandardError?: boolean;
-          /**
-           * The executable to run.
-           */
-          executable: string;
-          /**
-           * The arguments to supply to the executable.
-           */
-          args?: string;
-          [k: string]: unknown | undefined;
-        };
-        [k: string]: unknown | undefined;
-      }
-    | {
-        actionId?: 'B17581D1-C5C9-4489-8F0A-004BE667B814';
-        args?: {
-          /**
-           * The type of reference to add. project = A project to project reference. package = A NuGet package reference. framework - A framework assembly reference.
-           */
-          referenceType: 'project' | 'package' | 'framework';
-          /**
-           * Must be a literal extension for the project file(s) of interest, may be a semicolon delimited list. If unspecified, any project file (*.*proj) is allowed.
-           */
-          projectFileExtensions?: string;
-          /**
-           * The reference to be added (if referenceType=package, this is the package ID; if referenceType=framework, this is the path or assembly name; if referenceType=project, this is the path to the project reference to add).
-           */
-          reference: string;
-          /**
-           * The version of the package reference to add, applicable only if referenceType=package.
-           */
-          version?: string;
-          targetFiles?: string[] | string;
-          [k: string]: unknown | undefined;
-        };
-        [k: string]: unknown | undefined;
-      }
-    | {
-        actionId?: 'cb9a6cf3-4f5c-4860-b9d2-03a574959774';
-        /**
-         * The permissions to set: the key-value pairs, where the key is a permission, and the value is a file or array of files to apply the permission to.
-         */
-        args?: {
-          [k: string]: string[] | string | undefined;
-        };
-        [k: string]: unknown | undefined;
-      }
-    | {
-        actionId?: '210D431B-A78B-4D2F-B762-4ED3E3EA9025';
-        args?: {
-          files?: string[] | string;
-          [k: string]: unknown | undefined;
-        };
-        [k: string]: unknown | undefined;
-      }
-    | {
-        actionId?: 'D396686C-DE0E-4DE6-906D-291CD29FC5DE';
-        args?: {
-          /**
-           * A semicolon delimited list of indexes of the primary outputs that should be added to the solution, if not specified, all primary outputs are used.
-           */
-          primaryOutputIndexes?: string;
-          /**
-           * The destination solution folder path to add the projects to. Can't be used with 'inRoot'. Optional.
-           */
-          solutionFolder?: string;
-          /**
-           * Places the projects in the root of the solution, rather than creating a solution folder. Cannot be used with 'solutionFolder'. Optional. Available since .NET SDK 7.0.200.
-           */
-          inRoot?: boolean;
-          projectFiles?: string[] | string;
-          [k: string]: unknown | undefined;
-        };
-        [k: string]: unknown | undefined;
-      }
-    | {
-        actionId?: '84C0DA21-51C8-4541-9940-6CA19AF04EE6';
-        args?: {
-          /**
-           * A semicolon delimited list of indexes of the primary outputs that should be opened in the editor.
-           */
-          files?: string;
-          [k: string]: unknown | undefined;
-        };
-        [k: string]: unknown | undefined;
-      }
-  ))[];
+  }[];
   /**
    * A value used to determine how preferred this template is among the other templates with the same groupIdentity (higher values are more preferred).
+   *
+   * @default 0
    */
   precedence?: number | string;
   /**
@@ -251,6 +150,8 @@ export interface JSONSchemaNETTemplateConfigurationTemplateJson {
     path: string;
     /**
      * The condition for including the specified path in the primary outputs set.
+     *
+     * @default "true"
      */
     condition?: string;
     [k: string]: unknown | undefined;
@@ -262,6 +163,8 @@ export interface JSONSchemaNETTemplateConfigurationTemplateJson {
   sourceName?: string;
   /**
    * The set of mappings in the template content to user directories.
+   *
+   * @default [{"source":"./","target":"./"}]
    */
   sources?: Source[];
   /**
@@ -269,109 +172,13 @@ export interface JSONSchemaNETTemplateConfigurationTemplateJson {
    */
   forms?: {
     [k: string]:
-      | ((
-          | {
-              [k: string]: unknown | undefined;
-            }
-          | {
-              identifier?: 'lowerCaseInvariant';
-              [k: string]: unknown | undefined;
-            }
-          | {
-              identifier?: 'xmlEncode';
-              [k: string]: unknown | undefined;
-            }
-          | {
-              identifier?: 'safe_name';
-              [k: string]: unknown | undefined;
-            }
-          | {
-              identifier?: 'lower_safe_name';
-              [k: string]: unknown | undefined;
-            }
-          | {
-              identifier?: 'replace';
-              /**
-               * A regular expression whose matches will be replaced with the literal value specified in replacement.
-               */
-              pattern: string;
-              /**
-               * The value to replace the matches of the specified pattern in the source value with.
-               */
-              replacement: string;
-              [k: string]: unknown | undefined;
-            }
-          | {
-              identifier?: 'safe_namespace';
-              [k: string]: unknown | undefined;
-            }
-          | {
-              identifier?: 'lower_safe_namespace';
-              [k: string]: unknown | undefined;
-            }
-          | {
-              identifier?: 'chain';
-              /**
-               * Items: The name of the form to apply to the previous step (or source value if this is the first step).
-               */
-              steps: string[];
-              [k: string]: unknown | undefined;
-            }
-          | {
-              identifier?: 'lowerCase';
-              [k: string]: unknown | undefined;
-            }
-          | {
-              identifier?: 'identity';
-              [k: string]: unknown | undefined;
-            }
-          | {
-              identifier?: 'upperCase';
-              [k: string]: unknown | undefined;
-            }
-          | {
-              identifier?: 'upperCaseInvariant';
-              [k: string]: unknown | undefined;
-            }
-          | {
-              identifier?: 'jsonEncode';
-              [k: string]: unknown | undefined;
-            }
-          | {
-              identifier?: 'firstLowerCase';
-              [k: string]: unknown | undefined;
-            }
-          | {
-              identifier?: 'firstLowerCaseInvariant';
-              [k: string]: unknown | undefined;
-            }
-          | {
-              identifier?: 'firstUpperCase';
-              [k: string]: unknown | undefined;
-            }
-          | {
-              identifier?: 'firstUpperCaseInvariant';
-              [k: string]: unknown | undefined;
-            }
-          | {
-              identifier?: 'titleCase';
-              [k: string]: unknown | undefined;
-            }
-          | {
-              identifier?: 'kebabCase';
-              [k: string]: unknown | undefined;
-            }
-          | {
-              identifier?: 'snakeCase';
-              [k: string]: unknown | undefined;
-            }
-        ) & {
+      | {
           /**
            * The identifier for the value form component that will be used to transform the value.
            */
           identifier?: string;
           [k: string]: unknown | undefined;
-        })
+        }
       | undefined;
   };
   /**
@@ -453,17 +260,39 @@ export interface JSONSchemaNETTemplateConfigurationTemplateJson {
               [k: string]: unknown | undefined;
             }
           | ((
-              | GeneratorCasing
-              | GeneratorCoalesce
-              | GeneratorConstant
-              | GeneratorGuid
-              | GeneratorNow
-              | GeneratorPort
-              | GeneratorRandom
-              | GeneratorRegex
-              | GeneratorRegexMatch
-              | GeneratorSwitch
-              | GeneratorJoin
+              | (GeneratorCasing & {
+                  generator: 'casing';
+                })
+              | (GeneratorCoalesce & {
+                  generator: 'coalesce';
+                })
+              | (GeneratorConstant & {
+                  generator: 'constant';
+                })
+              | (GeneratorGuid & {
+                  generator: 'guid';
+                })
+              | (GeneratorNow & {
+                  generator: 'now';
+                })
+              | (GeneratorPort & {
+                  generator: 'port';
+                })
+              | (GeneratorRandom & {
+                  generator: 'random';
+                })
+              | (GeneratorRegex & {
+                  generator: 'regex';
+                })
+              | (GeneratorRegexMatch & {
+                  generator: 'regexMatch';
+                })
+              | (GeneratorSwitch & {
+                  generator: 'switch';
+                })
+              | (GeneratorJoin & {
+                  generator: 'join';
+                })
             ) & {
               /**
                * Defines the high level configuration of symbol.
@@ -488,6 +317,7 @@ export interface JSONSchemaNETTemplateConfigurationTemplateJson {
                 before?: string;
                 [k: string]: unknown | undefined;
               }[];
+              generator: unknown;
               [k: string]: unknown | undefined;
             })
           | {
@@ -544,10 +374,14 @@ export interface JSONSchemaNETTemplateConfigurationTemplateJson {
               }[];
               /**
                * Indication whether multiple values can be specified for a parameter. Valid only for datatype = choice.
+               *
+               * @default false
                */
               allowMultipleValues?: boolean;
               /**
                * Indication whether implicit symbols for each choice value should be added to parameter collection. This allows condition syntax without using quotes for choice literals. Valid only for datatype = choice.
+               *
+               * @default false
                */
               enableQuotelessLiterals?: boolean;
               /**
@@ -641,24 +475,24 @@ export interface JSONSchemaNETTemplateConfigurationTemplateJson {
                 | string;
               [k: string]: unknown | undefined;
             }
+          /**
+           * Operating system constraint. Allows to restrict the template to be run only on specific operating systems.
+           */
           | {
               type?: 'os';
-              args?: ('Windows' | 'Linux' | 'OSX') | ('Windows' | 'Linux' | 'OSX')[];
+              args?: 'Windows' | 'Linux' | 'OSX' | ('Windows' | 'Linux' | 'OSX')[];
               [k: string]: unknown | undefined;
             }
+          /**
+           * Host constraint. Allows to restrict the template to be run only on specific applications using template engine.
+           */
           | {
               type?: 'host';
               args?: {
                 /**
                  * The identifier of supported host. Commonly used identifiers are: 'dotnetcli'' - .NET SDK, 'vs' - Visual Studio, 'vs-mac' - Visual Studio for Mac, 'ide' - Visual Studio (any platform).
                  */
-                hostname: (
-                  | {
-                      [k: string]: unknown | undefined;
-                    }
-                  | ('dotnetcli' | 'vs' | 'vs-mac' | 'ide')
-                ) &
-                  string;
+                hostname: (string & {}) | 'dotnetcli' | 'vs' | 'vs-mac' | 'ide';
                 /**
                  * The supported version of the host. May be an exact version, float version or version range. Refer to https://docs.microsoft.com/en-us/nuget/concepts/package-versioning for more info.
                  */
@@ -667,16 +501,25 @@ export interface JSONSchemaNETTemplateConfigurationTemplateJson {
               }[];
               [k: string]: unknown | undefined;
             }
+          /**
+           * Installed workload constraint. Allows to restrict the template to be run only on host with specific workloads installed.
+           */
           | {
               type?: 'workload';
               args?: string | string[];
               [k: string]: unknown | undefined;
             }
+          /**
+           * SDK version constraint. Allows to restrict the template to be run only on specific .NET SDK version(s).
+           */
           | {
               type?: 'sdk-version';
               args?: string | string[];
               [k: string]: unknown | undefined;
             }
+          /**
+           * The project context constraint. Allows to restrict the item template to be run only on inside .NET project with certain capabilities.
+           */
           | {
               type?: 'project-capability';
               /**
@@ -693,9 +536,7 @@ export interface JSONSchemaNETTemplateConfigurationTemplateJson {
           /**
            * Constraints arguments.
            */
-          args?: {
-            [k: string]: unknown | undefined;
-          };
+          args?: unknown;
           [k: string]: unknown | undefined;
         })
       | undefined;
@@ -709,14 +550,20 @@ export interface Modifier {
   condition?: string;
   /**
    * The set of globbing patterns indicating the content that was included by sources.include that should not be processed.
+   *
+   * @default ["**\/[Bb]in/**","**\/[Oo]bj/**",".template.config/**\/*","**\/*.filelist","**\/*.user","**\/*.lock.json"]
    */
   exclude?: Ice;
   /**
    * The set of globbing patterns indicating the content to process in the path referred to by the source.
+   *
+   * @default ["**\/*"]
    */
   include?: Ice;
   /**
    * The set of globbing patterns indicating the content that was included by sources.include, that hasn't been excluded by sources.exclude that should be placed in the user's directory without modification.
+   *
+   * @default ["**\/node_modules/**\/*"]
    */
   copyOnly?: Ice;
   /**
@@ -736,6 +583,8 @@ export interface GeneratorCasing {
     source: string;
     /**
      * Whether the case changed to should be lower case, if false, the value is made to be uppercase instead.
+     *
+     * @default true
      */
     toLower?: boolean;
     [k: string]: unknown | undefined;
@@ -751,6 +600,8 @@ export interface GeneratorCoalesce {
     sourceVariableName: string;
     /**
      * The value to consider as being the default - if the value of the symbol referred to by sourceVariableName is equal to this, the value of the symbol referred to in fallbackVariableName is used instead.
+     *
+     * @default ""
      */
     defaultValue?: string;
     /**
@@ -776,8 +627,8 @@ export interface GeneratorGuid {
   generator?: 'guid';
   parameters?: {
     /**
-     * @deprecated
      * This property is not maintained and may be removed in the future. Use defaultFormat instead, or use 'guids' section.
+     * @deprecated
      */
     format?: string;
     /**
@@ -808,14 +659,20 @@ export interface GeneratorPort {
   parameters?: {
     /**
      * The lower bound of acceptable port numbers.
+     *
+     * @default 1024
      */
     low?: number;
     /**
      * The upper bound of acceptable port numbers.
+     *
+     * @default 65535
      */
     high?: number;
     /**
      * The port number to use if no free ports could be found.
+     *
+     * @default 0
      */
     fallback?: number;
     [k: string]: unknown | undefined;
@@ -883,6 +740,8 @@ export interface GeneratorSwitch {
   parameters?: {
     /**
      * The style of evaluator to use.
+     *
+     * @default "C++"
      */
     evaluator?: 'C++' | 'C++2' | 'MSBUILD' | 'VB';
     datatype?: Datatype;
@@ -909,10 +768,14 @@ export interface GeneratorJoin {
   parameters?: {
     /**
      * The value used as the separator between the values to be concatenated, notice that you can use "/" as folder separator also on Windows since File API will convert it into "\".
+     *
+     * @default ""
      */
     separator?: string;
     /**
      * Indication whether null and empty strings should be removed from joining to prevent repetitive separators.
+     *
+     * @default false
      */
     removeEmptyValues?: boolean;
     /**

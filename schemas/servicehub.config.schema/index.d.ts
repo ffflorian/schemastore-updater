@@ -18,7 +18,7 @@ export interface MicrosoftServiceHubConfiguration {
       /**
        * The value of the environment variable to set.
        *
-       * This interface was referenced by `undefined`'s JSON-Schema definition
+       * This interface was referenced by `MicrosoftServiceHubConfiguration`'s JSON-Schema definition
        * via the `patternProperty` "^[A-Za-z0-9_/\.]+$".
        */
       [k: string]: string | undefined;

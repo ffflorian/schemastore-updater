@@ -1,6 +1,34 @@
 /* eslint-disable */
 
-export type Field = {
+export type Field = (
+  | {
+      type:
+        | 'INT64'
+        | 'INTEGER'
+        | 'FLOAT64'
+        | 'FLOAT'
+        | 'NUMERIC'
+        | 'BIGNUMERIC'
+        | 'BOOL'
+        | 'BOOLEAN'
+        | 'STRING'
+        | 'BYTES'
+        | 'DATE'
+        | 'DATETIME'
+        | 'TIME'
+        | 'TIMESTAMP'
+        | 'JSON'
+        | 'GEOGRAPHY';
+    }
+  | {
+      type: 'STRUCT' | 'RECORD';
+      fields: Field[];
+    }
+  | {
+      type: 'RANGE';
+      rangeElementType: FieldRangeElementType;
+    }
+) & {
   name: FieldName;
   type: FieldType;
   mode?: FieldMode;
@@ -34,7 +62,7 @@ export type FieldDescription = string;
 /**
  * BigQuery lets you specify a table's schema when you load data into a table or when you create an empty table. A table schema is a JSON file.
  */
-export type HttpsJsonSchemastoreOrgBigqueryTable = Field[];
+export type BigqueryTable = Field[];
 
 /**
  * The subtype of the RANGE, if the type of this field is RANGE

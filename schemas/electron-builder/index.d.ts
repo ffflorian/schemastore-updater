@@ -20,38 +20,22 @@ export interface ElectronBuilder {
    *
    * For file/module setup, see {@link beforePack}.
    */
-  afterAllArtifactBuild?:
-    | {
-        [k: string]: unknown | undefined;
-      }
-    | (null | string);
+  afterAllArtifactBuild?: unknown;
   /**
    * The function (or path to file or module id) to be run after the prebuilt Electron binary has been extracted to the output directory.
    * Receives an {@link AfterExtractContext}. For file/module setup, see {@link beforePack}.
    */
-  afterExtract?:
-    | {
-        [k: string]: unknown | undefined;
-      }
-    | (null | string);
+  afterExtract?: unknown;
   /**
    * The function (or path to file or module id) to be run after pack but before pack into distributable format and sign.
    * Receives an {@link AfterPackContext}. For file/module setup, see {@link beforePack}.
    */
-  afterPack?:
-    | {
-        [k: string]: unknown | undefined;
-      }
-    | (null | string);
+  afterPack?: unknown;
   /**
    * The function (or path to file or module id) to be run after pack and sign but before pack into distributable format.
    * Receives an {@link AfterPackContext}. For file/module setup, see {@link beforePack}.
    */
-  afterSign?:
-    | {
-        [k: string]: unknown | undefined;
-      }
-    | (null | string);
+  afterSign?: unknown;
   /**
    * Whether production dependencies that cannot be resolved during node-module collection are
    * allowed — i.e. whether the build should continue with a warning instead of failing.
@@ -73,8 +57,10 @@ export interface ElectronBuilder {
    *
    * Missing *optional* dependencies (declared in `optionalDependencies`, e.g. `fsevents` on
    * Linux/Windows, or platform-specific packages) are always allowed and never fail the build.
+   *
+   * @default true
    */
-  allowMissingDependencies?: string[] | (null | boolean);
+  allowMissingDependencies?: string[] | null | boolean;
   /**
    * Alpine Linux APK package options. Produces an `.apk` archive installable via `apk add`.
    */
@@ -82,6 +68,8 @@ export interface ElectronBuilder {
   /**
    * The application id. Used as [CFBundleIdentifier](https://developer.apple.com/library/ios/documentation/General/Reference/InfoPlistKeyReference/Articles/CoreFoundationKeys.html#//apple_ref/doc/uid/20001431-102070) for MacOS and as
    * [Application User Model ID](https://msdn.microsoft.com/en-us/library/windows/desktop/dd378459(v=vs.85).aspx) for Windows (NSIS target only, Squirrel.Windows not supported). It is strongly recommended that an explicit ID is set.
+   *
+   * @default "com.electron.${name}"
    */
   appId?: null | string;
   /**
@@ -97,29 +85,17 @@ export interface ElectronBuilder {
   /**
    * The function (or path to file or module id) to be run after Appx manifest created on disk - not packed into .appx package yet.
    */
-  appxManifestCreated?:
-    | {
-        [k: string]: unknown | undefined;
-      }
-    | (null | string);
+  appxManifestCreated?: unknown;
   /**
    * The function (or path to file or module id) to be run when an individual artifact build completes.
    * Receives an {@link ArtifactCreated}. For file/module setup, see {@link beforePack}.
    */
-  artifactBuildCompleted?:
-    | {
-        [k: string]: unknown | undefined;
-      }
-    | (null | string);
+  artifactBuildCompleted?: unknown;
   /**
    * The function (or path to file or module id) to be run when an individual artifact build starts.
    * Receives an {@link ArtifactBuildStarted}. For file/module setup, see {@link beforePack}.
    */
-  artifactBuildStarted?:
-    | {
-        [k: string]: unknown | undefined;
-      }
-    | (null | string);
+  artifactBuildStarted?: unknown;
   /**
    * The [artifact file name template](https://www.electron.build/configuration#artifact-file-name-template). Defaults to `${productName}-${version}.${ext}` (some target can have other defaults, see corresponding options).
    */
@@ -128,22 +104,20 @@ export interface ElectronBuilder {
    * Whether to package the application's source code into an archive, using [Electron's archive format](http://electron.atom.io/docs/tutorial/application-packaging/).
    *
    * Node modules, that must be unpacked, will be detected automatically, you don't need to explicitly set [asarUnpack](#asarUnpack) - please file an issue if this doesn't work.
+   *
+   * @default true
    */
-  asar?: AsarOptions | (null | boolean);
+  asar?: AsarOptions | null | boolean;
   /**
    * A [glob patterns](https://www.electron.build/file-patterns) relative to the [app directory](#directories), which specifies which files to unpack when creating the [asar](http://electron.atom.io/docs/tutorial/application-packaging/) archive.
    */
-  asarUnpack?: string[] | (null | string);
+  asarUnpack?: string[] | null | string;
   /**
    * The function (or path to file or module id) to be run before dependencies are installed or rebuilt. Works when `npmRebuild` is set to `true`. Resolving to `false` will skip dependencies install or rebuild.
    *
    * If provided and `node_modules` are missing, it will not invoke production dependencies check.
    */
-  beforeBuild?:
-    | {
-        [k: string]: unknown | undefined;
-      }
-    | (null | string);
+  beforeBuild?: unknown;
   /**
    * The function (or path to file or module id) to be run before pack.
    * Receives a {@link BeforePackContext}.
@@ -169,13 +143,11 @@ export interface ElectronBuilder {
    * }
    * ```
    */
-  beforePack?:
-    | {
-        [k: string]: unknown | undefined;
-      }
-    | (null | string);
+  beforePack?: unknown;
   /**
    * Whether to build the application native dependencies from source.
+   *
+   * @default false
    */
   buildDependenciesFromSource?: boolean;
   /**
@@ -190,14 +162,18 @@ export interface ElectronBuilder {
   buildVersion?: null | string;
   /**
    * The compression level. If you want to rapidly test build, `store` can reduce build time significantly. `maximum` doesn't lead to noticeable size difference, but increase build time.
+   *
+   * @default "normal"
    */
-  compression?: ('maximum' | 'normal' | 'store') | null;
+  compression?: 'maximum' | 'normal' | 'store' | null;
   /**
    * [Experimental] Configuration for concurrent builds.
    */
   concurrency?: Concurrency | null;
   /**
    * The human-readable copyright line for the app.
+   *
+   * @default "Copyright © year ${author}"
    */
   copyright?: null | string;
   cscKeyPassword?: null | string;
@@ -215,6 +191,8 @@ export interface ElectronBuilder {
   /**
    * Whether to infer update channel from application version pre-release components. e.g. if version `0.12.1-alpha.1`, channel will be set to `alpha`. Otherwise to `latest`.
    * This does *not* apply to github publishing, which will [never auto-detect the update channel](https://github.com/electron-userland/electron-builder/issues/8589).
+   *
+   * @default true
    */
   detectUpdateChannel?: boolean;
   /**
@@ -223,14 +201,20 @@ export interface ElectronBuilder {
   directories?: MetadataDirectories | null;
   /**
    * Whether to skip ASAR integrity hash computation. Useful for custom electron forks with encrypted ASAR support where the header is not readable by standard tools.
+   *
+   * @default false
    */
   disableAsarIntegrity?: boolean;
   /**
    * Whether to exclude all default ignored files(https://www.electron.build/contents#files) and options. Defaults to `false`.
+   *
+   * @default false
    */
   disableDefaultIgnoredFiles?: null | boolean;
   /**
    * Whether to disable sanity check asar package (useful for custom electron forks that implement their own encrypted integrity validation)
+   *
+   * @default false
    */
   disableSanityCheckAsar?: boolean;
   /**
@@ -241,6 +225,9 @@ export interface ElectronBuilder {
    * Whether to download the alternate FFmpeg library from Electron's release assets and replace the default FFmpeg library prior to signing
    */
   downloadAlternateFFmpeg?: boolean;
+  /**
+   * The branding used by Electron's distributables. This is needed if a fork has modified Electron's BRANDING.json file.
+   */
   electronBranding?: ElectronBrandingOptions;
   /**
    * Whether to use [electron-compile](http://github.com/electron/electron-compile) to compile app. Defaults to `true` if `electron-compile` in the dependencies. And `false` if in the `devDependencies` or doesn't specified.
@@ -252,11 +239,7 @@ export interface ElectronBuilder {
    *
    * Zip files must follow the pattern `electron-v${version}-${platformName}-${arch}.zip`, otherwise it will be assumed to be an unpacked Electron app directory
    */
-  electronDist?:
-    | {
-        [k: string]: unknown | undefined;
-      }
-    | (null | string);
+  electronDist?: unknown;
   /**
    * The [electron-download](https://github.com/electron-userland/electron-download#usage) options. (legacy)
    * Alternatively, you can use [electron/get](https://github.com/electron/get#usage) options.
@@ -268,7 +251,24 @@ export interface ElectronBuilder {
    * Electron cache directory. See the
    * [air-gapped / offline builds guide](https://www.electron.build/tutorials/offline-air-gapped-builds).
    */
-  electronDownload?: ElectronDownloadOptions | ElectronGetOptions | null;
+  electronDownload?:
+    | (ElectronDownloadOptions & {
+        force?: never;
+        mirrorOptions?: never;
+        unsafelyDisableChecksums?: never;
+      })
+    | (ElectronGetOptions & {
+        arch?: never;
+        cache?: never;
+        customDir?: never;
+        customFilename?: never;
+        isVerifyChecksum?: never;
+        mirror?: never;
+        platform?: never;
+        strictSSL?: never;
+        version?: never;
+      })
+    | null;
   /**
    * Options to pass to `@electron/fuses`
    * Ref: https://github.com/electron/fuses
@@ -298,23 +298,21 @@ export interface ElectronBuilder {
    *
    * If `react-scripts` in the app dependencies, `react-cra` will be set automatically. Set to `null` to disable automatic detection.
    */
-  extends?: string[] | (null | string);
+  extends?: string[] | null | string;
   /**
    * The same as [extraResources](#extraresources) but copy into the app's content directory (`Contents` for MacOS, root directory for Linux and Windows).
    */
-  extraFiles?: FileSet | (FileSet | string)[] | (null | string);
+  extraFiles?: FileSet | (FileSet | string)[] | null | string;
   /**
    * Inject properties to `package.json`.
    */
-  extraMetadata?: {
-    [k: string]: unknown | undefined;
-  };
+  extraMetadata?: unknown;
   /**
    * A [glob patterns](https://www.electron.build/file-patterns) relative to the project directory, when specified, copy the file or directory with matching names directly into the app's resources directory (`Contents/Resources` for MacOS, `resources` for Linux and Windows).
    *
    * File patterns (and support for `from` and `to` fields) the same as for [files](#files).
    */
-  extraResources?: FileSet | (FileSet | string)[] | (null | string);
+  extraResources?: FileSet | (FileSet | string)[] | null | string;
   /**
    * The file associations.
    */
@@ -360,7 +358,7 @@ export interface ElectronBuilder {
    *
    * You can use [file macros](https://www.electron.build/file-patterns#file-macros) in the `from` and `to` fields as well. `from` and `to` can be files and you can use this to [rename](https://github.com/electron-userland/electron-builder/issues/1119) a file while packaging.
    */
-  files?: FileSet | (FileSet | string)[] | (null | string);
+  files?: FileSet | (FileSet | string)[] | null | string;
   /**
    * Flatpak options. Flatpak is a sandboxed application distribution format for Linux
    * that runs in a controlled environment and is distributed via [Flathub](https://flathub.org/)
@@ -369,6 +367,8 @@ export interface ElectronBuilder {
   flatpak?: FlatpakOptions | null;
   /**
    * Whether to fail if the application is not signed (to prevent unsigned app if code signing configuration is not correct).
+   *
+   * @default false
    */
   forceCodeSigning?: boolean;
   /**
@@ -381,11 +381,15 @@ export interface ElectronBuilder {
   freebsd?: LinuxTargetSpecificOptions | null;
   /**
    * Please see [Building and Releasing using Channels](https://github.com/electron-userland/electron-builder/issues/1182#issuecomment-324947139).
+   *
+   * @default false
    */
   generateUpdatesFilesForAllChannels?: boolean;
   icon?: null | string;
   /**
    * Whether to include PDB files.
+   *
+   * @default false
    */
   includePdb?: boolean;
   /**
@@ -417,23 +421,23 @@ export interface ElectronBuilder {
   /**
    * The function (or path to file or module id) to be run after MSI project created on disk - not packed into .msi package yet.
    */
-  msiProjectCreated?:
-    | {
-        [k: string]: unknown | undefined;
-      }
-    | (null | string);
+  msiProjectCreated?: unknown;
   /**
    * MSI-wrapped installer options.
    */
   msiWrapped?: MsiWrappedOptions | null;
   /**
    * Use `legacy` app-builder binary for installing native dependencies, or `@electron/rebuild` in `sequential` or `parallel` compilation modes.
+   *
+   * @default "sequential"
    */
-  nativeRebuilder?: ('legacy' | 'parallel' | 'sequential') | null;
+  nativeRebuilder?: 'legacy' | 'parallel' | 'sequential' | null;
   /**
    * Whether to execute `node-gyp rebuild` before starting to package the app.
    *
    * Don't [use](https://github.com/electron-userland/electron-builder/issues/683#issuecomment-241214075) [npm](http://electron.atom.io/docs/tutorial/using-native-node-modules/#using-npm) (neither `.npmrc`) for configuring electron headers. Use `electron-builder node-gyp-rebuild` instead.
+   *
+   * @default false
    */
   nodeGypRebuild?: boolean;
   /**
@@ -444,9 +448,11 @@ export interface ElectronBuilder {
   /**
    * Additional command line arguments to use when installing app native deps.
    */
-  npmArgs?: string[] | (null | string);
+  npmArgs?: string[] | null | string;
   /**
    * Whether to [rebuild](https://docs.npmjs.com/cli/rebuild) native dependencies before starting to package the app.
+   *
+   * @default true
    */
   npmRebuild?: boolean;
   /**
@@ -460,11 +466,7 @@ export interface ElectronBuilder {
   /**
    * The function (or path to file or module id) to be [run on each node module](#onnodemodulefile) file. Returning `true`/`false` will determine whether to force include or to use the default copier logic
    */
-  onNodeModuleFile?:
-    | {
-        [k: string]: unknown | undefined;
-      }
-    | (null | string);
+  onNodeModuleFile?: unknown;
   /**
    * Solaris IPS package options. Produces a `.p5p` archive for the Solaris Image Packaging
    * System (`pkg`).
@@ -506,14 +508,26 @@ export interface ElectronBuilder {
     | SnapStoreOptions
     | BitbucketOptions
     | AllPublishOptions[]
-    | (null | string);
+    | null
+    | string;
+  /**
+   * The release info. Intended for command line usage:
+   *
+   * ```
+   * -c.releaseInfo.releaseNotes="new features"
+   * ```
+   */
   releaseInfo?: ReleaseInfo;
   /**
    * Whether to remove `keywords` field from `package.json` files.
+   *
+   * @default true
    */
   removePackageKeywords?: boolean;
   /**
    * Whether to remove `scripts` field from `package.json` files.
+   *
+   * @default true
    */
   removePackageScripts?: boolean;
   /**
@@ -547,7 +561,7 @@ export interface ElectronBuilder {
    * options (e.g. {@link MacConfiguration.target}, {@link WindowsConfiguration.target},
    * {@link LinuxConfiguration.target}).
    */
-  target?: TargetConfiguration | (TargetConfiguration | string)[] | (null | string);
+  target?: TargetConfiguration | (TargetConfiguration | string)[] | null | string;
   /**
    * Configuration of toolsets utilized by electron-builder
    */
@@ -586,8 +600,10 @@ export interface LinuxTargetSpecificOptions {
    * The compression type passed to fpm. For `deb`, `rpm`, and `pacman` targets prefer the
    * typed per-format interfaces (`DebOptions`, `RpmOptions`, `PacmanOptions`) which narrow
    * this to only the values that fpm actually accepts for that format.
+   *
+   * @default "xz"
    */
-  compression?: ('bzip2' | 'gz' | 'gzip' | 'xz' | 'xzmt' | 'zst' | 'zstd') | null;
+  compression?: 'bzip2' | 'gz' | 'gzip' | 'xz' | 'xzmt' | 'zst' | 'zstd' | null;
   /**
    * Package dependencies.
    * `rpm` defaults to `["gtk3", "libnotify", "nss", "libXScrnSaver", "(libXtst or libXtst6)", "xdg-utils", "at-spi2-core", "(libuuid or libuuid1)"]`
@@ -637,7 +653,8 @@ export interface LinuxTargetSpecificOptions {
     | SnapStoreOptions
     | BitbucketOptions
     | AllPublishOptions[]
-    | (null | string);
+    | null
+    | string;
   /**
    * The [short description](https://www.debian.org/doc/debian-policy/ch-controlfields.html#s-f-Description).
    */
@@ -661,15 +678,11 @@ export interface LinuxDesktopFile {
    * }
    * ```
    */
-  desktopActions?: {
-    [k: string]: unknown | undefined;
-  } | null;
+  desktopActions?: unknown;
   /**
    * `[Desktop Entry]` metadata entries (name to value). Overwrites default values calculated by electron-builder
    */
-  entry?: {
-    [k: string]: unknown | undefined;
-  } | null;
+  entry?: unknown;
 }
 /**
  * [GitHub](https://help.github.com/articles/about-releases/) options.
@@ -680,10 +693,14 @@ export interface LinuxDesktopFile {
 export interface GithubOptions {
   /**
    * The channel.
+   *
+   * @default "latest"
    */
   channel?: null | string;
   /**
    * The host (including the port if need).
+   *
+   * @default "github.com"
    */
   host?: null | string;
   /**
@@ -696,8 +713,10 @@ export interface GithubOptions {
   private?: null | boolean;
   /**
    * The protocol. GitHub Publisher supports only `https`.
+   *
+   * @default "https"
    */
-  protocol?: ('http' | 'https') | null;
+  protocol?: 'http' | 'https' | null;
   /**
    * The provider. Must be `github`.
    */
@@ -707,6 +726,8 @@ export interface GithubOptions {
    *
    * Auto update relies only on the first provider in the list (you can specify several publishers).
    * Thus, probably, there`s no need to upload the metadata files for the other configured providers. But by default will be uploaded.
+   *
+   * @default true
    */
   publishAutoUpdate?: boolean;
   publisherName?: string[] | null;
@@ -714,12 +735,17 @@ export interface GithubOptions {
    * The type of release. By default `draft` release will be created.
    *
    * Also you can set release type using environment variable. If `EP_DRAFT`is set to `true` — `draft`, if `EP_PRE_RELEASE`is set to `true` — `prerelease`.
+   *
+   * @default "draft"
    */
-  releaseType?: ('draft' | 'prerelease' | 'release') | null;
+  releaseType?: 'draft' | 'prerelease' | 'release' | null;
   /**
    * The repository name. [Detected automatically](#github-repository-and-bintray-package).
    */
   repo?: null | string;
+  /**
+   * Any custom request headers
+   */
   requestHeaders?: OutgoingHttpHeaders;
   /**
    * If defined, sets the prefix of the tag name that comes before the semver number.
@@ -729,6 +755,8 @@ export interface GithubOptions {
   tagNamePrefix?: string;
   /**
    * Request timeout in milliseconds. (Default is 2 minutes; O is ignored)
+   *
+   * @default 120000
    */
   timeout?: null | number;
   /**
@@ -738,12 +766,11 @@ export interface GithubOptions {
   updaterCacheDirName?: null | string;
   /**
    * Whether to use `v`-prefixed tag name.
+   *
+   * @default true
    */
   vPrefixedTagName?: boolean;
 }
-/**
- * Any custom request headers
- */
 export interface OutgoingHttpHeaders {
   accept?: string[] | string;
   'accept-charset'?: string[] | string;
@@ -836,10 +863,14 @@ export interface OutgoingHttpHeaders {
 export interface GitlabOptions {
   /**
    * The channel.
+   *
+   * @default "latest"
    */
   channel?: null | string;
   /**
    * The GitLab host (including the port if need).
+   *
+   * @default "gitlab.com"
    */
   host?: null | string;
   /**
@@ -855,12 +886,19 @@ export interface GitlabOptions {
    *
    * Auto update relies only on the first provider in the list (you can specify several publishers).
    * Thus, probably, there`s no need to upload the metadata files for the other configured providers. But by default will be uploaded.
+   *
+   * @default true
    */
   publishAutoUpdate?: boolean;
   publisherName?: string[] | null;
+  /**
+   * Any custom request headers
+   */
   requestHeaders?: OutgoingHttpHeaders;
   /**
    * Request timeout in milliseconds. (Default is 2 minutes; O is ignored)
+   *
+   * @default 120000
    */
   timeout?: null | number;
   /**
@@ -870,10 +908,14 @@ export interface GitlabOptions {
   updaterCacheDirName?: null | string;
   /**
    * Upload target method. Can be "project_upload" for GitLab project uploads or "generic_package" for GitLab generic packages.
+   *
+   * @default "project_upload"
    */
-  uploadTarget?: ('generic_package' | 'project_upload') | null;
+  uploadTarget?: 'generic_package' | 'project_upload' | null;
   /**
    * Whether to use `v`-prefixed tag name.
+   *
+   * @default true
    */
   vPrefixedTagName?: boolean;
 }
@@ -908,20 +950,24 @@ export interface S3Options {
    * The ACL. Set to `null` to not [add](https://github.com/electron-userland/electron-builder/issues/1822).
    *
    * Please see [required permissions for the S3 provider](https://github.com/electron-userland/electron-builder/issues/1618#issuecomment-314679128).
+   *
+   * @default "public-read"
    */
-  acl?: ('private' | 'public-read') | null;
+  acl?: 'private' | 'public-read' | null;
   /**
    * The bucket name.
    */
   bucket: string;
   /**
    * The update channel.
+   *
+   * @default "latest"
    */
   channel?: null | string;
   /**
    * Server-side encryption algorithm to use for the object.
    */
-  encryption?: ('AES256' | 'aws:kms') | null;
+  encryption?: 'AES256' | 'aws:kms' | null;
   /**
    * The endpoint URI to send requests to. The default endpoint is built from the configured region.
    * The endpoint should be a string like `https://{service}.{region}.amazonaws.com`.
@@ -934,6 +980,8 @@ export interface S3Options {
   forcePathStyle?: boolean;
   /**
    * The directory path.
+   *
+   * @default "/"
    */
   path?: null | string;
   /**
@@ -945,6 +993,8 @@ export interface S3Options {
    *
    * Auto update relies only on the first provider in the list (you can specify several publishers).
    * Thus, probably, there`s no need to upload the metadata files for the other configured providers. But by default will be uploaded.
+   *
+   * @default true
    */
   publishAutoUpdate?: boolean;
   publisherName?: string[] | null;
@@ -952,13 +1002,20 @@ export interface S3Options {
    * The region. Is determined and set automatically when publishing.
    */
   region?: null | string;
+  /**
+   * Any custom request headers
+   */
   requestHeaders?: OutgoingHttpHeaders;
   /**
    * The type of storage to use for the object.
+   *
+   * @default "STANDARD"
    */
-  storageClass?: ('REDUCED_REDUNDANCY' | 'STANDARD' | 'STANDARD_IA') | null;
+  storageClass?: 'REDUCED_REDUNDANCY' | 'STANDARD' | 'STANDARD_IA' | null;
   /**
    * Request timeout in milliseconds. (Default is 2 minutes; O is ignored)
+   *
+   * @default 120000
    */
   timeout?: null | number;
   updaterCacheDirName?: null | string;
@@ -970,10 +1027,14 @@ export interface S3Options {
 export interface SpacesOptions {
   /**
    * The ACL. Set to `null` to not [add](https://github.com/electron-userland/electron-builder/issues/1822).
+   *
+   * @default "public-read"
    */
-  acl?: ('private' | 'public-read') | null;
+  acl?: 'private' | 'public-read' | null;
   /**
    * The update channel.
+   *
+   * @default "latest"
    */
   channel?: null | string;
   /**
@@ -982,6 +1043,8 @@ export interface SpacesOptions {
   name: string;
   /**
    * The directory path.
+   *
+   * @default "/"
    */
   path?: null | string;
   /**
@@ -993,6 +1056,8 @@ export interface SpacesOptions {
    *
    * Auto update relies only on the first provider in the list (you can specify several publishers).
    * Thus, probably, there`s no need to upload the metadata files for the other configured providers. But by default will be uploaded.
+   *
+   * @default true
    */
   publishAutoUpdate?: boolean;
   publisherName?: string[] | null;
@@ -1000,9 +1065,14 @@ export interface SpacesOptions {
    * The region (e.g. `nyc3`).
    */
   region: string;
+  /**
+   * Any custom request headers
+   */
   requestHeaders?: OutgoingHttpHeaders;
   /**
    * Request timeout in milliseconds. (Default is 2 minutes; O is ignored)
+   *
+   * @default 120000
    */
   timeout?: null | number;
   updaterCacheDirName?: null | string;
@@ -1014,6 +1084,8 @@ export interface SpacesOptions {
 export interface GenericServerOptions {
   /**
    * The channel.
+   *
+   * @default "latest"
    */
   channel?: null | string;
   /**
@@ -1025,12 +1097,19 @@ export interface GenericServerOptions {
    *
    * Auto update relies only on the first provider in the list (you can specify several publishers).
    * Thus, probably, there`s no need to upload the metadata files for the other configured providers. But by default will be uploaded.
+   *
+   * @default true
    */
   publishAutoUpdate?: boolean;
   publisherName?: string[] | null;
+  /**
+   * Any custom request headers
+   */
   requestHeaders?: OutgoingHttpHeaders;
   /**
    * Request timeout in milliseconds. (Default is 2 minutes; O is ignored)
+   *
+   * @default 120000
    */
   timeout?: null | number;
   updaterCacheDirName?: null | string;
@@ -1053,21 +1132,26 @@ export interface CustomPublishOptions {
    *
    * Auto update relies only on the first provider in the list (you can specify several publishers).
    * Thus, probably, there`s no need to upload the metadata files for the other configured providers. But by default will be uploaded.
+   *
+   * @default true
    */
   publishAutoUpdate?: boolean;
   publisherName?: string[] | null;
+  /**
+   * Any custom request headers
+   */
   requestHeaders?: OutgoingHttpHeaders;
   /**
    * Request timeout in milliseconds. (Default is 2 minutes; O is ignored)
+   *
+   * @default 120000
    */
   timeout?: null | number;
   /**
    * The Provider to provide UpdateInfo regarding available updates.  Required
    * to use custom providers with electron-updater.
    */
-  updateProvider?: {
-    [k: string]: unknown | undefined;
-  };
+  updateProvider?: unknown;
   updaterCacheDirName?: null | string;
   [k: string]: unknown | undefined;
 }
@@ -1083,10 +1167,14 @@ export interface KeygenOptions {
   account: string;
   /**
    * The channel.
+   *
+   * @default "stable"
    */
-  channel?: ('alpha' | 'beta' | 'dev' | 'rc' | 'stable') | null;
+  channel?: 'alpha' | 'beta' | 'dev' | 'rc' | 'stable' | null;
   /**
    * Keygen host for self-hosted instances
+   *
+   * @default "api.keygen.sh"
    */
   host?: string;
   /**
@@ -1106,12 +1194,19 @@ export interface KeygenOptions {
    *
    * Auto update relies only on the first provider in the list (you can specify several publishers).
    * Thus, probably, there`s no need to upload the metadata files for the other configured providers. But by default will be uploaded.
+   *
+   * @default true
    */
   publishAutoUpdate?: boolean;
   publisherName?: string[] | null;
+  /**
+   * Any custom request headers
+   */
   requestHeaders?: OutgoingHttpHeaders;
   /**
    * Request timeout in milliseconds. (Default is 2 minutes; O is ignored)
+   *
+   * @default 120000
    */
   timeout?: null | number;
   updaterCacheDirName?: null | string;
@@ -1122,8 +1217,10 @@ export interface KeygenOptions {
 export interface SnapStoreOptions {
   /**
    * The list of channels the snap would be released.
+   *
+   * @default ["edge"]
    */
-  channels?: string[] | (null | string);
+  channels?: string[] | null | string;
   /**
    * The provider. Must be `snapStore`.
    */
@@ -1133,6 +1230,8 @@ export interface SnapStoreOptions {
    *
    * Auto update relies only on the first provider in the list (you can specify several publishers).
    * Thus, probably, there`s no need to upload the metadata files for the other configured providers. But by default will be uploaded.
+   *
+   * @default true
    */
   publishAutoUpdate?: boolean;
   publisherName?: string[] | null;
@@ -1140,9 +1239,14 @@ export interface SnapStoreOptions {
    * snapcraft repo name
    */
   repo?: string;
+  /**
+   * Any custom request headers
+   */
   requestHeaders?: OutgoingHttpHeaders;
   /**
    * Request timeout in milliseconds. (Default is 2 minutes; O is ignored)
+   *
+   * @default 120000
    */
   timeout?: null | number;
   updaterCacheDirName?: null | string;
@@ -1163,6 +1267,8 @@ export interface SnapStoreOptions {
 export interface BitbucketOptions {
   /**
    * The channel.
+   *
+   * @default "latest"
    */
   channel?: null | string;
   /**
@@ -1178,9 +1284,14 @@ export interface BitbucketOptions {
    *
    * Auto update relies only on the first provider in the list (you can specify several publishers).
    * Thus, probably, there`s no need to upload the metadata files for the other configured providers. But by default will be uploaded.
+   *
+   * @default true
    */
   publishAutoUpdate?: boolean;
   publisherName?: string[] | null;
+  /**
+   * Any custom request headers
+   */
   requestHeaders?: OutgoingHttpHeaders;
   /**
    * Repository slug/name
@@ -1188,6 +1299,8 @@ export interface BitbucketOptions {
   slug: string;
   /**
    * Request timeout in milliseconds. (Default is 2 minutes; O is ignored)
+   *
+   * @default 120000
    */
   timeout?: null | number;
   /**
@@ -1224,7 +1337,7 @@ export interface AppImageOptions {
    * - `"store"` → `"gzip"`
    * - `"normal"` / `"maximum"` / unset → `"zstd"`
    */
-  compression?: ('gzip' | 'xz' | 'zstd') | null;
+  compression?: 'gzip' | 'xz' | 'zstd' | null;
   /**
    * As [description](https://www.electron.build/configuration#description) from application package.json, but allows you to specify different for Linux.
    */
@@ -1256,7 +1369,8 @@ export interface AppImageOptions {
     | SnapStoreOptions
     | BitbucketOptions
     | AllPublishOptions[]
-    | (null | string);
+    | null
+    | string;
   /**
    * The [short description](https://www.debian.org/doc/debian-policy/ch-controlfields.html#s-f-Description).
    */
@@ -1277,6 +1391,8 @@ export interface AppXOptions {
   artifactName?: null | string;
   /**
    * The background color of the app tile. See [Visual Elements](https://msdn.microsoft.com/en-us/library/windows/apps/br211471.aspx).
+   *
+   * @default "#464646"
    */
   backgroundColor?: null | string;
   /**
@@ -1322,6 +1438,9 @@ export interface AppXOptions {
    * Defaults to the application product name.
    */
   displayName?: null | string;
+  /**
+   * @default false
+   */
   electronUpdaterAware?: boolean;
   /**
    * The name. Corresponds to [Identity.Name](https://msdn.microsoft.com/en-us/library/windows/apps/br211441.aspx). Defaults to the [application name](https://www.electron.build/configuration#metadata).
@@ -1332,14 +1451,18 @@ export interface AppXOptions {
    * The first entry (index 0) will be the default language.
    * Defaults to en-US if omitted.
    */
-  languages?: string[] | (null | string);
+  languages?: string[] | null | string;
   makeappxArgs?: string[] | null;
   /**
    * Set the `MaxVersionTested` field in the appx manifest.xml
+   *
+   * @default "arch === Arch.arm64 ? \"10.0.16299.0\" : \"10.0.14316.0\""
    */
   maxVersionTested?: null | string;
   /**
    * Set the MinVersion field in the appx manifest.xml
+   *
+   * @default "arch === Arch.arm64 ? \"10.0.16299.0\" : \"10.0.14316.0\""
    */
   minVersion?: null | string;
   publish?:
@@ -1353,7 +1476,8 @@ export interface AppXOptions {
     | SnapStoreOptions
     | BitbucketOptions
     | AllPublishOptions[]
-    | (null | string);
+    | null
+    | string;
   /**
    * The Windows Store publisher. Not used if AppX is build for testing. See [AppX Package Code Signing](#appx-package-code-signing) below.
    */
@@ -1365,10 +1489,14 @@ export interface AppXOptions {
   publisherDisplayName?: null | string;
   /**
    * Whether to set build number. See https://github.com/electron-userland/electron-builder/issues/3875
+   *
+   * @default false
    */
   setBuildNumber?: boolean;
   /**
    * Whether to overlay the app's name on top of tile images on the Start screen. Defaults to `false`. (https://docs.microsoft.com/en-us/uwp/schemas/appxpackage/uapmanifestschema/element-uap-shownameontiles) in the dependencies.
+   *
+   * @default false
    */
   showNameOnTiles?: boolean;
 }
@@ -1382,12 +1510,16 @@ export interface AsarOptions {
   ordering?: null | string;
   /**
    * Whether to automatically unpack executables files.
+   *
+   * @default true
    */
   smartUnpack?: boolean;
 }
 export interface Concurrency {
   /**
    * The maximum number of concurrent jobs to run.
+   *
+   * @default 1
    */
   jobs: number;
 }
@@ -1416,8 +1548,10 @@ export interface DebOptions {
    * The compression type passed to fpm. For `deb`, `rpm`, and `pacman` targets prefer the
    * typed per-format interfaces (`DebOptions`, `RpmOptions`, `PacmanOptions`) which narrow
    * this to only the values that fpm actually accepts for that format.
+   *
+   * @default "xz"
    */
-  compression?: ('bzip2' | 'gz' | 'xz' | 'zst') | null;
+  compression?: 'bzip2' | 'gz' | 'xz' | 'zst' | null;
   /**
    * Package dependencies.
    * If need to support Debian, `libappindicator1` should be removed, it is [deprecated in Debian](https://bugs.debian.org/cgi-bin/bugreport.cgi?bug=895037).
@@ -1471,9 +1605,12 @@ export interface DebOptions {
     | SnapStoreOptions
     | BitbucketOptions
     | AllPublishOptions[]
-    | (null | string);
+    | null
+    | string;
   /**
    * The [recommended package dependencies](https://www.debian.org/doc/debian-policy/ch-relationships.html#s-binarydeps).
+   *
+   * @default ["libappindicator3-1"]
    */
   recommends?: string[] | null;
   /**
@@ -1491,10 +1628,14 @@ export interface MetadataDirectories {
    * The path to build resources.
    *
    * Please note — build resources are not packed into the app. If you need to use some files, e.g. as tray icon, please include required files explicitly: `"files": ["**\/*", "build/icon.*"]`
+   *
+   * @default "build"
    */
   buildResources?: null | string;
   /**
    * The output directory. [File macros](https://www.electron.build/file-patterns#file-macros) are supported.
+   *
+   * @default "dist"
    */
   output?: null | string;
 }
@@ -1510,6 +1651,8 @@ export interface DmgOptions {
   background?: null | string;
   /**
    * The background color (accepts css colors). Used when no background image is set.
+   *
+   * @default "#ffffff"
    */
   backgroundColor?: null | string;
   /**
@@ -1523,10 +1666,14 @@ export interface DmgOptions {
   /**
    * The filesystem for the DMG volume (e.g. `"APFS"` or `"HFS+"`)
    * This will be changed to APFS in the next major release, so it is recommended to set it explicitly to HFS+ if you want to keep using HFS+ (e.g. for better compatibility with older macOS versions).
+   *
+   * @default "HFS+"
    */
-  filesystem?: ('APFS' | 'HFS+') | null;
+  filesystem?: 'APFS' | 'HFS+' | null;
   /**
    * The disk image format. `ULFO` (lzfse-compressed image (OS X 10.11+ only)).
+   *
+   * @default "UDZO"
    */
   format?: 'UDBZ' | 'UDCO' | 'UDRO' | 'UDRW' | 'UDZO' | 'ULFO';
   /**
@@ -1536,14 +1683,20 @@ export interface DmgOptions {
   icon?: null | string;
   /**
    * The size of all the icons inside the DMG.
+   *
+   * @default 80
    */
   iconSize?: null | number;
   /**
    * The size of all the icon texts inside the DMG.
+   *
+   * @default 12
    */
   iconTextSize?: null | number;
   /**
    * Whether to create internet-enabled disk image (when it is downloaded using a browser it will automatically decompress the image, put the application on the desktop, unmount and remove the disk image file).
+   *
+   * @default false
    */
   internetEnabled?: boolean;
   /**
@@ -1556,7 +1709,7 @@ export interface DmgOptions {
    * (`license_en.txt`, etc. in the build resources directory).
    * Paths are resolved relative to the build resources directory or project root.
    */
-  license?: RecordStringString | (null | string);
+  license?: RecordStringString | null | string;
   publish?:
     | GithubOptions
     | GitlabOptions
@@ -1568,14 +1721,19 @@ export interface DmgOptions {
     | SnapStoreOptions
     | BitbucketOptions
     | AllPublishOptions[]
-    | (null | string);
+    | null
+    | string;
   /**
    * Whether to shrink the DMG filesystem to the minimum size after copying files.
    * Set to `false` to preserve the explicit `size` you specified.
+   *
+   * @default true
    */
   shrink?: boolean;
   /**
    * Whether to sign the DMG or not. Signing is not required and will lead to unwanted errors in combination with notarization requirements.
+   *
+   * @default false
    */
   sign?: boolean;
   /**
@@ -1588,9 +1746,20 @@ export interface DmgOptions {
    * The title of the produced DMG, which will be shown when mounted (volume name).
    *
    * Macro `${productName}`, `${version}` and `${name}` are supported.
+   *
+   * @default "${productName} ${version}"
    */
   title?: null | string;
+  /**
+   * The DMG window position and size. With y co-ordinates running from bottom to top.
+   *
+   * The Finder makes sure that the window will be on the user’s display, so if you want your window at the top left of the display you could use `"x": 0, "y": 100000` as the x, y co-ordinates.
+   * It is not to be possible to position the window relative to the [top left](https://github.com/electron-userland/electron-builder/issues/3990#issuecomment-512960957) or relative to the center of the user’s screen.
+   */
   window?: DmgWindow;
+  /**
+   * @default true
+   */
   writeUpdateInfo?: boolean;
 }
 export interface DmgContent {
@@ -1615,12 +1784,6 @@ export interface DmgContent {
 export interface RecordStringString {
   [k: string]: string | undefined;
 }
-/**
- * The DMG window position and size. With y co-ordinates running from bottom to top.
- *
- * The Finder makes sure that the window will be on the user’s display, so if you want your window at the top left of the display you could use `"x": 0, "y": 100000` as the x, y co-ordinates.
- * It is not to be possible to position the window relative to the [top left](https://github.com/electron-userland/electron-builder/issues/3990#issuecomment-512960957) or relative to the center of the user’s screen.
- */
 export interface DmgWindow {
   /**
    * The height. Defaults to background image height or 380.
@@ -1632,15 +1795,19 @@ export interface DmgWindow {
   width?: number;
   /**
    * The X position relative to left of the screen.
+   *
+   * @default 400
    */
   x?: number;
   /**
    * The Y position relative to bottom of the screen.
+   *
+   * @default 100
    */
   y?: number;
 }
 /**
- * The branding used by Electron's distributables. This is needed if a fork has modified Electron's BRANDING.json file.
+ * Electron distributables branding options.
  */
 export interface ElectronBrandingOptions {
   productName?: string;
@@ -1667,6 +1834,15 @@ export interface ElectronDownloadOptions {
   };
 }
 export interface ElectronGetOptions {
+  /**
+   * Provides checksums for the artifact as strings.
+   * Can be used if you already know the checksums of the Electron artifact
+   * you are downloading and want to skip the checksum file download
+   * without skipping the checksum validation.
+   *
+   * This should be an object whose keys are the file names of the artifacts and
+   * the values are their respective SHA256 checksums.
+   */
   checksums?: RecordStringString;
   /**
    * Whether to download an artifact regardless of whether it's in the cache directory.
@@ -1808,10 +1984,14 @@ export interface FileAssociation {
   name?: null | string;
   /**
    * *macOS-only* The app’s rank with respect to the type. The value can be `Owner`, `Default`, `Alternate`, or `None`. Corresponds to `LSHandlerRank`.
+   *
+   * @default "Default"
    */
   rank?: string;
   /**
    * *macOS-only* The app’s role with respect to the type. The value can be `Editor`, `Viewer`, `Shell`, or `None`. Corresponds to `CFBundleTypeRole`.
+   *
+   * @default "Editor"
    */
   role?: string;
 }
@@ -1910,7 +2090,8 @@ export interface FlatpakOptions {
     | SnapStoreOptions
     | BitbucketOptions
     | AllPublishOptions[]
-    | (null | string);
+    | null
+    | string;
   /**
    * The name of the runtime that the application uses. Defaults to `org.freedesktop.Platform`.
    *
@@ -1948,6 +2129,8 @@ export interface LinuxConfiguration {
   /**
    * The application id. Used as [CFBundleIdentifier](https://developer.apple.com/library/ios/documentation/General/Reference/InfoPlistKeyReference/Articles/CoreFoundationKeys.html#//apple_ref/doc/uid/20001431-102070) for MacOS and as
    * [Application User Model ID](https://msdn.microsoft.com/en-us/library/windows/desktop/dd378459(v=vs.85).aspx) for Windows (NSIS target only, Squirrel.Windows not supported). It is strongly recommended that an explicit ID is set.
+   *
+   * @default "com.electron.${name}"
    */
   appId?: null | string;
   /**
@@ -1958,20 +2141,24 @@ export interface LinuxConfiguration {
    * Whether to package the application's source code into an archive, using [Electron's archive format](http://electron.atom.io/docs/tutorial/application-packaging/).
    *
    * Node modules, that must be unpacked, will be detected automatically, you don't need to explicitly set [asarUnpack](#asarUnpack) - please file an issue if this doesn't work.
+   *
+   * @default true
    */
-  asar?: AsarOptions | (null | boolean);
+  asar?: AsarOptions | null | boolean;
   /**
    * A [glob patterns](https://www.electron.build/file-patterns) relative to the [app directory](#directories), which specifies which files to unpack when creating the [asar](http://electron.atom.io/docs/tutorial/application-packaging/) archive.
    */
-  asarUnpack?: string[] | (null | string);
+  asarUnpack?: string[] | null | string;
   /**
    * The [application category](https://specifications.freedesktop.org/menu-spec/latest/apa.html#main-category-registry).
    */
   category?: null | string;
   /**
    * The compression level. If you want to rapidly test build, `store` can reduce build time significantly. `maximum` doesn't lead to noticeable size difference, but increase build time.
+   *
+   * @default "normal"
    */
-  compression?: ('maximum' | 'normal' | 'store') | null;
+  compression?: 'maximum' | 'normal' | 'store' | null;
   cscKeyPassword?: null | string;
   cscLink?: null | string;
   /**
@@ -1990,10 +2177,14 @@ export interface LinuxConfiguration {
   /**
    * Whether to infer update channel from application version pre-release components. e.g. if version `0.12.1-alpha.1`, channel will be set to `alpha`. Otherwise to `latest`.
    * This does *not* apply to github publishing, which will [never auto-detect the update channel](https://github.com/electron-userland/electron-builder/issues/8589).
+   *
+   * @default true
    */
   detectUpdateChannel?: boolean;
   /**
    * Whether to exclude all default ignored files(https://www.electron.build/contents#files) and options. Defaults to `false`.
+   *
+   * @default false
    */
   disableDefaultIgnoredFiles?: null | boolean;
   /**
@@ -2016,13 +2207,13 @@ export interface LinuxConfiguration {
   /**
    * The same as [extraResources](#extraresources) but copy into the app's content directory (`Contents` for MacOS, root directory for Linux and Windows).
    */
-  extraFiles?: FileSet | (FileSet | string)[] | (null | string);
+  extraFiles?: FileSet | (FileSet | string)[] | null | string;
   /**
    * A [glob patterns](https://www.electron.build/file-patterns) relative to the project directory, when specified, copy the file or directory with matching names directly into the app's resources directory (`Contents/Resources` for MacOS, `resources` for Linux and Windows).
    *
    * File patterns (and support for `from` and `to` fields) the same as for [files](#files).
    */
-  extraResources?: FileSet | (FileSet | string)[] | (null | string);
+  extraResources?: FileSet | (FileSet | string)[] | null | string;
   /**
    * The file associations.
    */
@@ -2068,13 +2259,17 @@ export interface LinuxConfiguration {
    *
    * You can use [file macros](https://www.electron.build/file-patterns#file-macros) in the `from` and `to` fields as well. `from` and `to` can be files and you can use this to [rename](https://github.com/electron-userland/electron-builder/issues/1119) a file while packaging.
    */
-  files?: FileSet | (FileSet | string)[] | (null | string);
+  files?: FileSet | (FileSet | string)[] | null | string;
   /**
    * Whether to fail if app will be not code signed.
+   *
+   * @default false
    */
   forceCodeSigning?: boolean;
   /**
    * Please see [Building and Releasing using Channels](https://github.com/electron-userland/electron-builder/issues/1182#issuecomment-324947139).
+   *
+   * @default false
    */
   generateUpdatesFilesForAllChannels?: boolean;
   /**
@@ -2109,12 +2304,22 @@ export interface LinuxConfiguration {
     | SnapStoreOptions
     | BitbucketOptions
     | AllPublishOptions[]
-    | (null | string);
+    | null
+    | string;
+  /**
+   * The release info. Intended for command line usage:
+   *
+   * ```
+   * -c.releaseInfo.releaseNotes="new features"
+   * ```
+   */
   releaseInfo?: ReleaseInfo;
   /**
    * When `true`, the installed `.desktop` filename is derived from `desktopName` in `package.json`
    * (minus the `.desktop` suffix) so that it matches `StartupWMClass` and Electron's `app_id`.
    * Falls back to `executableName` when `desktopName` is absent.
+   *
+   * @default false
    */
   syncDesktopName?: boolean;
   /**
@@ -2127,8 +2332,10 @@ export interface LinuxConfiguration {
    * electron-builder [docker image](https://www.electron.build/multi-platform-build#docker) can be used to build Linux targets on any platform.
    *
    * Please [do not put an AppImage into another archive](https://github.com/probonopd/AppImageKit/wiki/Creating-AppImages#common-mistake) like a .zip or .tar.gz.
+   *
+   * @default "AppImage"
    */
-  target?: TargetConfiguration | (TargetConfiguration | string)[] | (null | string);
+  target?: TargetConfiguration | (TargetConfiguration | string)[] | null | string;
   /**
    * The vendor. Defaults to [author](https://www.electron.build/configuration#author).
    */
@@ -2146,6 +2353,8 @@ export interface Protocol {
   name: string;
   /**
    * *macOS-only* The app’s role with respect to the type.
+   *
+   * @default "Editor"
    */
   role?: 'Editor' | 'None' | 'Shell' | 'Viewer';
   /**
@@ -2153,13 +2362,6 @@ export interface Protocol {
    */
   schemes: string[];
 }
-/**
- * The release info. Intended for command line usage:
- *
- * ```
- * -c.releaseInfo.releaseNotes="new features"
- * ```
- */
 export interface ReleaseInfo {
   /**
    * The release date.
@@ -2180,15 +2382,13 @@ export interface ReleaseInfo {
   /**
    * Vendor specific information.
    */
-  vendor?: {
-    [k: string]: unknown | undefined;
-  } | null;
+  vendor?: unknown;
 }
 export interface TargetConfiguration {
   /**
    * The arch or list of archs.
    */
-  arch?: ArchType[] | ('arm64' | 'armv7l' | 'ia32' | 'universal' | 'x64');
+  arch?: ArchType[] | 'arm64' | 'armv7l' | 'ia32' | 'universal' | 'x64';
   /**
    * The target name. e.g. `snap`.
    */
@@ -2205,6 +2405,8 @@ export interface MacConfiguration {
   /**
    * The application id. Used as [CFBundleIdentifier](https://developer.apple.com/library/ios/documentation/General/Reference/InfoPlistKeyReference/Articles/CoreFoundationKeys.html#//apple_ref/doc/uid/20001431-102070) for MacOS and as
    * [Application User Model ID](https://msdn.microsoft.com/en-us/library/windows/desktop/dd378459(v=vs.85).aspx) for Windows (NSIS target only, Squirrel.Windows not supported). It is strongly recommended that an explicit ID is set.
+   *
+   * @default "com.electron.${name}"
    */
   appId?: null | string;
   /**
@@ -2215,12 +2417,14 @@ export interface MacConfiguration {
    * Whether to package the application's source code into an archive, using [Electron's archive format](http://electron.atom.io/docs/tutorial/application-packaging/).
    *
    * Node modules, that must be unpacked, will be detected automatically, you don't need to explicitly set [asarUnpack](#asarUnpack) - please file an issue if this doesn't work.
+   *
+   * @default true
    */
-  asar?: AsarOptions | (null | boolean);
+  asar?: AsarOptions | null | boolean;
   /**
    * A [glob patterns](https://www.electron.build/file-patterns) relative to the [app directory](#directories), which specifies which files to unpack when creating the [asar](http://electron.atom.io/docs/tutorial/application-packaging/) archive.
    */
-  asarUnpack?: string[] | (null | string);
+  asarUnpack?: string[] | null | string;
   /**
    * Paths of any extra binaries that need to be signed.
    */
@@ -2243,14 +2447,18 @@ export interface MacConfiguration {
   category?: null | string;
   /**
    * The compression level. If you want to rapidly test build, `store` can reduce build time significantly. `maximum` doesn't lead to noticeable size difference, but increase build time.
+   *
+   * @default "normal"
    */
-  compression?: ('maximum' | 'normal' | 'store') | null;
+  compression?: 'maximum' | 'normal' | 'store' | null;
   cscInstallerKeyPassword?: null | string;
   cscInstallerLink?: null | string;
   cscKeyPassword?: null | string;
   cscLink?: null | string;
   /**
    * Whether a dark mode is supported. If your app does have a dark mode, you can make your app follow the system-wide dark mode setting.
+   *
+   * @default false
    */
   darkModeSupport?: boolean;
   /**
@@ -2261,10 +2469,14 @@ export interface MacConfiguration {
   /**
    * Whether to infer update channel from application version pre-release components. e.g. if version `0.12.1-alpha.1`, channel will be set to `alpha`. Otherwise to `latest`.
    * This does *not* apply to github publishing, which will [never auto-detect the update channel](https://github.com/electron-userland/electron-builder/issues/8589).
+   *
+   * @default true
    */
   detectUpdateChannel?: boolean;
   /**
    * Whether to exclude all default ignored files(https://www.electron.build/contents#files) and options. Defaults to `false`.
+   *
+   * @default false
    */
   disableDefaultIgnoredFiles?: null | boolean;
   /**
@@ -2304,23 +2516,21 @@ export interface MacConfiguration {
   /**
    * The extra entries for `Info.plist`.
    */
-  extendInfo?: {
-    [k: string]: unknown | undefined;
-  };
+  extendInfo?: unknown;
   /**
    * Extra files to put in archive. Not applicable for `tar.*`.
    */
-  extraDistFiles?: string[] | (null | string);
+  extraDistFiles?: string[] | null | string;
   /**
    * The same as [extraResources](#extraresources) but copy into the app's content directory (`Contents` for MacOS, root directory for Linux and Windows).
    */
-  extraFiles?: FileSet | (FileSet | string)[] | (null | string);
+  extraFiles?: FileSet | (FileSet | string)[] | null | string;
   /**
    * A [glob patterns](https://www.electron.build/file-patterns) relative to the project directory, when specified, copy the file or directory with matching names directly into the app's resources directory (`Contents/Resources` for MacOS, `resources` for Linux and Windows).
    *
    * File patterns (and support for `from` and `to` fields) the same as for [files](#files).
    */
-  extraResources?: FileSet | (FileSet | string)[] | (null | string);
+  extraResources?: FileSet | (FileSet | string)[] | null | string;
   /**
    * The file associations.
    */
@@ -2366,17 +2576,23 @@ export interface MacConfiguration {
    *
    * You can use [file macros](https://www.electron.build/file-patterns#file-macros) in the `from` and `to` fields as well. `from` and `to` can be files and you can use this to [rename](https://github.com/electron-userland/electron-builder/issues/1119) a file while packaging.
    */
-  files?: FileSet | (FileSet | string)[] | (null | string);
+  files?: FileSet | (FileSet | string)[] | null | string;
   /**
    * Whether to fail if app will be not code signed.
+   *
+   * @default false
    */
   forceCodeSigning?: boolean;
   /**
    * Whether to let `@electron/osx-sign` validate the signing or not.
+   *
+   * @default false
    */
   gatekeeperAssess?: boolean;
   /**
    * Please see [Building and Releasing using Channels](https://github.com/electron-userland/electron-builder/issues/1182#issuecomment-324947139).
+   *
+   * @default false
    */
   generateUpdatesFilesForAllChannels?: boolean;
   /**
@@ -2387,36 +2603,52 @@ export interface MacConfiguration {
    * set `hardenedRuntime: false` or add the
    * [`com.apple.security.cs.disable-library-validation`](https://developer.apple.com/documentation/BundleResources/Entitlements/com.apple.security.cs.disable-library-validation)
    * entitlement to your entitlements file.
+   *
+   * @default true
    */
   hardenedRuntime?: boolean;
   /**
    * The bundle identifier to use in the application helper's plist.
+   *
+   * @default "${appBundleIdentifier}.helper"
    */
   helperBundleId?: null | string;
   /**
    * The bundle identifier to use in the EH helper's plist.
+   *
+   * @default "${appBundleIdentifier}.helper.EH"
    */
   helperEHBundleId?: null | string;
   /**
    * The bundle identifier to use in the GPU helper's plist.
+   *
+   * @default "${appBundleIdentifier}.helper.GPU"
    */
   helperGPUBundleId?: null | string;
   /**
    * The bundle identifier to use in the NP helper's plist.
+   *
+   * @default "${appBundleIdentifier}.helper.NP"
    */
   helperNPBundleId?: null | string;
   /**
    * The bundle identifier to use in the Plugin helper's plist.
+   *
+   * @default "${appBundleIdentifier}.helper.Plugin"
    */
   helperPluginBundleId?: null | string;
   /**
    * The bundle identifier to use in the Renderer helper's plist.
+   *
+   * @default "${appBundleIdentifier}.helper.Renderer"
    */
   helperRendererBundleId?: null | string;
   /**
    * The path to application icon.
    * Accepts `.icns` (legacy) or `.icon` (Icon Composer asset).
    * If a `.icon` asset is provided, it will be preferred and compiled to an asset catalog.
+   *
+   * @default "build/icon.icns"
    */
   icon?: null | string;
   /**
@@ -2434,6 +2666,8 @@ export interface MacConfiguration {
    * Whether to merge ASAR files for different architectures or not.
    *
    * This option has no effect unless building for "universal" arch.
+   *
+   * @default true
    */
   mergeASARs?: boolean;
   /**
@@ -2454,6 +2688,8 @@ export interface MacConfiguration {
   notarize?: boolean;
   /**
    * Whether to enable entitlements automation from `@electron/osx-sign`.
+   *
+   * @default true
    */
   preAutoEntitlements?: boolean;
   /**
@@ -2478,7 +2714,15 @@ export interface MacConfiguration {
     | SnapStoreOptions
     | BitbucketOptions
     | AllPublishOptions[]
-    | (null | string);
+    | null
+    | string;
+  /**
+   * The release info. Intended for command line usage:
+   *
+   * ```
+   * -c.releaseInfo.releaseNotes="new features"
+   * ```
+   */
   releaseInfo?: ReleaseInfo;
   /**
    * Path of [requirements file](https://developer.apple.com/library/mac/documentation/Security/Conceptual/CodeSigningGuide/RequirementLang/RequirementLang.html) used in signing. Not applicable for MAS.
@@ -2487,15 +2731,11 @@ export interface MacConfiguration {
   /**
    * The custom function (or path to file or module id) to sign an app bundle.
    */
-  sign?:
-    | {
-        [k: string]: unknown | undefined;
-      }
-    | (null | string);
+  sign?: unknown;
   /**
    * Regex or an array of regex's that signal skipping signing a file.
    */
-  signIgnore?: string[] | (null | string);
+  signIgnore?: string[] | null | string;
   /**
    * Minimatch pattern of paths that are allowed to be present in one of the
    * ASAR files, but not in the other.
@@ -2506,32 +2746,20 @@ export interface MacConfiguration {
   singleArchFiles?: null | string;
   /**
    * Whether to let `@electron/osx-sign` verify the contents or not.
+   *
+   * @default true
    */
   strictVerify?: boolean;
   /**
    * The target package type: list of `default`, `dmg`, `mas`, `mas-dev`, `pkg`, `7z`, `zip`, `tar.xz`, `tar.lz`, `tar.gz`, `tar.bz2`, `dir`.
    * Note: Squirrel.Mac auto update mechanism requires both `dmg` and `zip` to be enabled, even when only `dmg` is used. Disabling `zip` will break auto update in `dmg` packages.
+   *
+   * @default "default (dmg and zip for Squirrel.Mac)"
    */
   target?:
     | TargetConfiguration
     | (
         | TargetConfiguration
-        | (
-            | '7z'
-            | 'default'
-            | 'dir'
-            | 'dmg'
-            | 'mas'
-            | 'mas-dev'
-            | 'pkg'
-            | 'tar.bz2'
-            | 'tar.gz'
-            | 'tar.lz'
-            | 'tar.xz'
-            | 'zip'
-          )
-      )[]
-    | (
         | '7z'
         | 'default'
         | 'dir'
@@ -2544,7 +2772,19 @@ export interface MacConfiguration {
         | 'tar.lz'
         | 'tar.xz'
         | 'zip'
-      )
+      )[]
+    | '7z'
+    | 'default'
+    | 'dir'
+    | 'dmg'
+    | 'mas'
+    | 'mas-dev'
+    | 'pkg'
+    | 'tar.bz2'
+    | 'tar.gz'
+    | 'tar.lz'
+    | 'tar.xz'
+    | 'zip'
     | null;
   /**
    * Specify the URL of the timestamp authority server
@@ -2552,8 +2792,10 @@ export interface MacConfiguration {
   timestamp?: null | string;
   /**
    * Whether to sign app for development or for distribution.
+   *
+   * @default "distribution"
    */
-  type?: ('development' | 'distribution') | null;
+  type?: 'development' | 'distribution' | null;
   /**
    * Minimatch pattern of paths that are allowed to be x64 binaries in both
    * ASAR files
@@ -2574,6 +2816,8 @@ export interface MasConfiguration {
   /**
    * The application id. Used as [CFBundleIdentifier](https://developer.apple.com/library/ios/documentation/General/Reference/InfoPlistKeyReference/Articles/CoreFoundationKeys.html#//apple_ref/doc/uid/20001431-102070) for MacOS and as
    * [Application User Model ID](https://msdn.microsoft.com/en-us/library/windows/desktop/dd378459(v=vs.85).aspx) for Windows (NSIS target only, Squirrel.Windows not supported). It is strongly recommended that an explicit ID is set.
+   *
+   * @default "com.electron.${name}"
    */
   appId?: null | string;
   /**
@@ -2584,12 +2828,14 @@ export interface MasConfiguration {
    * Whether to package the application's source code into an archive, using [Electron's archive format](http://electron.atom.io/docs/tutorial/application-packaging/).
    *
    * Node modules, that must be unpacked, will be detected automatically, you don't need to explicitly set [asarUnpack](#asarUnpack) - please file an issue if this doesn't work.
+   *
+   * @default true
    */
-  asar?: AsarOptions | (null | boolean);
+  asar?: AsarOptions | null | boolean;
   /**
    * A [glob patterns](https://www.electron.build/file-patterns) relative to the [app directory](#directories), which specifies which files to unpack when creating the [asar](http://electron.atom.io/docs/tutorial/application-packaging/) archive.
    */
-  asarUnpack?: string[] | (null | string);
+  asarUnpack?: string[] | null | string;
   /**
    * Paths of any extra binaries that need to be signed.
    */
@@ -2612,14 +2858,18 @@ export interface MasConfiguration {
   category?: null | string;
   /**
    * The compression level. If you want to rapidly test build, `store` can reduce build time significantly. `maximum` doesn't lead to noticeable size difference, but increase build time.
+   *
+   * @default "normal"
    */
-  compression?: ('maximum' | 'normal' | 'store') | null;
+  compression?: 'maximum' | 'normal' | 'store' | null;
   cscInstallerKeyPassword?: null | string;
   cscInstallerLink?: null | string;
   cscKeyPassword?: null | string;
   cscLink?: null | string;
   /**
    * Whether a dark mode is supported. If your app does have a dark mode, you can make your app follow the system-wide dark mode setting.
+   *
+   * @default false
    */
   darkModeSupport?: boolean;
   /**
@@ -2630,10 +2880,14 @@ export interface MasConfiguration {
   /**
    * Whether to infer update channel from application version pre-release components. e.g. if version `0.12.1-alpha.1`, channel will be set to `alpha`. Otherwise to `latest`.
    * This does *not* apply to github publishing, which will [never auto-detect the update channel](https://github.com/electron-userland/electron-builder/issues/8589).
+   *
+   * @default true
    */
   detectUpdateChannel?: boolean;
   /**
    * Whether to exclude all default ignored files(https://www.electron.build/contents#files) and options. Defaults to `false`.
+   *
+   * @default false
    */
   disableDefaultIgnoredFiles?: null | boolean;
   /**
@@ -2670,23 +2924,21 @@ export interface MasConfiguration {
   /**
    * The extra entries for `Info.plist`.
    */
-  extendInfo?: {
-    [k: string]: unknown | undefined;
-  };
+  extendInfo?: unknown;
   /**
    * Extra files to put in archive. Not applicable for `tar.*`.
    */
-  extraDistFiles?: string[] | (null | string);
+  extraDistFiles?: string[] | null | string;
   /**
    * The same as [extraResources](#extraresources) but copy into the app's content directory (`Contents` for MacOS, root directory for Linux and Windows).
    */
-  extraFiles?: FileSet | (FileSet | string)[] | (null | string);
+  extraFiles?: FileSet | (FileSet | string)[] | null | string;
   /**
    * A [glob patterns](https://www.electron.build/file-patterns) relative to the project directory, when specified, copy the file or directory with matching names directly into the app's resources directory (`Contents/Resources` for MacOS, `resources` for Linux and Windows).
    *
    * File patterns (and support for `from` and `to` fields) the same as for [files](#files).
    */
-  extraResources?: FileSet | (FileSet | string)[] | (null | string);
+  extraResources?: FileSet | (FileSet | string)[] | null | string;
   /**
    * The file associations.
    */
@@ -2732,17 +2984,23 @@ export interface MasConfiguration {
    *
    * You can use [file macros](https://www.electron.build/file-patterns#file-macros) in the `from` and `to` fields as well. `from` and `to` can be files and you can use this to [rename](https://github.com/electron-userland/electron-builder/issues/1119) a file while packaging.
    */
-  files?: FileSet | (FileSet | string)[] | (null | string);
+  files?: FileSet | (FileSet | string)[] | null | string;
   /**
    * Whether to fail if app will be not code signed.
+   *
+   * @default false
    */
   forceCodeSigning?: boolean;
   /**
    * Whether to let `@electron/osx-sign` validate the signing or not.
+   *
+   * @default false
    */
   gatekeeperAssess?: boolean;
   /**
    * Please see [Building and Releasing using Channels](https://github.com/electron-userland/electron-builder/issues/1182#issuecomment-324947139).
+   *
+   * @default false
    */
   generateUpdatesFilesForAllChannels?: boolean;
   /**
@@ -2753,36 +3011,52 @@ export interface MasConfiguration {
    * set `hardenedRuntime: false` or add the
    * [`com.apple.security.cs.disable-library-validation`](https://developer.apple.com/documentation/BundleResources/Entitlements/com.apple.security.cs.disable-library-validation)
    * entitlement to your entitlements file.
+   *
+   * @default true
    */
   hardenedRuntime?: boolean;
   /**
    * The bundle identifier to use in the application helper's plist.
+   *
+   * @default "${appBundleIdentifier}.helper"
    */
   helperBundleId?: null | string;
   /**
    * The bundle identifier to use in the EH helper's plist.
+   *
+   * @default "${appBundleIdentifier}.helper.EH"
    */
   helperEHBundleId?: null | string;
   /**
    * The bundle identifier to use in the GPU helper's plist.
+   *
+   * @default "${appBundleIdentifier}.helper.GPU"
    */
   helperGPUBundleId?: null | string;
   /**
    * The bundle identifier to use in the NP helper's plist.
+   *
+   * @default "${appBundleIdentifier}.helper.NP"
    */
   helperNPBundleId?: null | string;
   /**
    * The bundle identifier to use in the Plugin helper's plist.
+   *
+   * @default "${appBundleIdentifier}.helper.Plugin"
    */
   helperPluginBundleId?: null | string;
   /**
    * The bundle identifier to use in the Renderer helper's plist.
+   *
+   * @default "${appBundleIdentifier}.helper.Renderer"
    */
   helperRendererBundleId?: null | string;
   /**
    * The path to application icon.
    * Accepts `.icns` (legacy) or `.icon` (Icon Composer asset).
    * If a `.icon` asset is provided, it will be preferred and compiled to an asset catalog.
+   *
+   * @default "build/icon.icns"
    */
   icon?: null | string;
   /**
@@ -2800,6 +3074,8 @@ export interface MasConfiguration {
    * Whether to merge ASAR files for different architectures or not.
    *
    * This option has no effect unless building for "universal" arch.
+   *
+   * @default true
    */
   mergeASARs?: boolean;
   /**
@@ -2820,6 +3096,8 @@ export interface MasConfiguration {
   notarize?: boolean;
   /**
    * Whether to enable entitlements automation from `@electron/osx-sign`.
+   *
+   * @default true
    */
   preAutoEntitlements?: boolean;
   /**
@@ -2844,7 +3122,15 @@ export interface MasConfiguration {
     | SnapStoreOptions
     | BitbucketOptions
     | AllPublishOptions[]
-    | (null | string);
+    | null
+    | string;
+  /**
+   * The release info. Intended for command line usage:
+   *
+   * ```
+   * -c.releaseInfo.releaseNotes="new features"
+   * ```
+   */
   releaseInfo?: ReleaseInfo;
   /**
    * Path of [requirements file](https://developer.apple.com/library/mac/documentation/Security/Conceptual/CodeSigningGuide/RequirementLang/RequirementLang.html) used in signing. Not applicable for MAS.
@@ -2853,15 +3139,11 @@ export interface MasConfiguration {
   /**
    * The custom function (or path to file or module id) to sign an app bundle.
    */
-  sign?:
-    | {
-        [k: string]: unknown | undefined;
-      }
-    | (null | string);
+  sign?: unknown;
   /**
    * Regex or an array of regex's that signal skipping signing a file.
    */
-  signIgnore?: string[] | (null | string);
+  signIgnore?: string[] | null | string;
   /**
    * Minimatch pattern of paths that are allowed to be present in one of the
    * ASAR files, but not in the other.
@@ -2872,32 +3154,20 @@ export interface MasConfiguration {
   singleArchFiles?: null | string;
   /**
    * Whether to let `@electron/osx-sign` verify the contents or not.
+   *
+   * @default true
    */
   strictVerify?: boolean;
   /**
    * The target package type: list of `default`, `dmg`, `mas`, `mas-dev`, `pkg`, `7z`, `zip`, `tar.xz`, `tar.lz`, `tar.gz`, `tar.bz2`, `dir`.
    * Note: Squirrel.Mac auto update mechanism requires both `dmg` and `zip` to be enabled, even when only `dmg` is used. Disabling `zip` will break auto update in `dmg` packages.
+   *
+   * @default "default (dmg and zip for Squirrel.Mac)"
    */
   target?:
     | TargetConfiguration
     | (
         | TargetConfiguration
-        | (
-            | '7z'
-            | 'default'
-            | 'dir'
-            | 'dmg'
-            | 'mas'
-            | 'mas-dev'
-            | 'pkg'
-            | 'tar.bz2'
-            | 'tar.gz'
-            | 'tar.lz'
-            | 'tar.xz'
-            | 'zip'
-          )
-      )[]
-    | (
         | '7z'
         | 'default'
         | 'dir'
@@ -2910,7 +3180,19 @@ export interface MasConfiguration {
         | 'tar.lz'
         | 'tar.xz'
         | 'zip'
-      )
+      )[]
+    | '7z'
+    | 'default'
+    | 'dir'
+    | 'dmg'
+    | 'mas'
+    | 'mas-dev'
+    | 'pkg'
+    | 'tar.bz2'
+    | 'tar.gz'
+    | 'tar.lz'
+    | 'tar.xz'
+    | 'zip'
     | null;
   /**
    * Specify the URL of the timestamp authority server
@@ -2918,8 +3200,10 @@ export interface MasConfiguration {
   timestamp?: null | string;
   /**
    * Whether to sign app for development or for distribution.
+   *
+   * @default "distribution"
    */
-  type?: ('development' | 'distribution') | null;
+  type?: 'development' | 'distribution' | null;
   /**
    * Minimatch pattern of paths that are allowed to be x64 binaries in both
    * ASAR files
@@ -2944,22 +3228,32 @@ export interface MsiOptions {
   artifactName?: null | string;
   /**
    * Whether to create desktop shortcut. Set to `always` if to recreate also on reinstall (even if removed by user).
+   *
+   * @default true
    */
   createDesktopShortcut?: 'always' | false | true;
   /**
    * Whether to create start menu shortcut.
+   *
+   * @default true
    */
   createStartMenuShortcut?: boolean;
   /**
    * Whether to create submenu for start menu shortcut and program files directory. If `true`, company name will be used. Or string value.
+   *
+   * @default false
    */
   menuCategory?: string | boolean;
   /**
    * One-click installation.
+   *
+   * @default true
    */
   oneClick?: boolean;
   /**
    * Whether to install per all users (per-machine).
+   *
+   * @default false
    */
   perMachine?: boolean;
   publish?:
@@ -2973,9 +3267,12 @@ export interface MsiOptions {
     | SnapStoreOptions
     | BitbucketOptions
     | AllPublishOptions[]
-    | (null | string);
+    | null
+    | string;
   /**
    * Whether to run the installed application after finish. For assisted installer corresponding checkbox will be removed.
+   *
+   * @default true
    */
   runAfterFinish?: boolean;
   /**
@@ -2988,6 +3285,8 @@ export interface MsiOptions {
   upgradeCode?: null | string;
   /**
    * If `warningsAsErrors` is `true` (default): treat warnings as errors. If `warningsAsErrors` is `false`: allow warnings.
+   *
+   * @default true
    */
   warningsAsErrors?: boolean;
 }
@@ -3002,23 +3301,33 @@ export interface MsiWrappedOptions {
   artifactName?: null | string;
   /**
    * Whether to create desktop shortcut. Set to `always` if to recreate also on reinstall (even if removed by user).
+   *
+   * @default true
    */
   createDesktopShortcut?: 'always' | false | true;
   /**
    * Whether to create start menu shortcut.
+   *
+   * @default true
    */
   createStartMenuShortcut?: boolean;
   /**
    * Determines if the wrapped installer should be executed with impersonation
+   *
+   * @default false
    */
   impersonate?: boolean;
   /**
    * Whether to create submenu for start menu shortcut and program files directory. If `true`, company name will be used. Or string value.
+   *
+   * @default false
    */
   menuCategory?: string | boolean;
   oneClick?: boolean;
   /**
    * Whether to install per all users (per-machine).
+   *
+   * @default false
    */
   perMachine?: boolean;
   publish?:
@@ -3032,9 +3341,12 @@ export interface MsiWrappedOptions {
     | SnapStoreOptions
     | BitbucketOptions
     | AllPublishOptions[]
-    | (null | string);
+    | null
+    | string;
   /**
    * Whether to run the installed application after finish. For assisted installer corresponding checkbox will be removed.
+   *
+   * @default true
    */
   runAfterFinish?: boolean;
   /**
@@ -3047,6 +3359,8 @@ export interface MsiWrappedOptions {
   upgradeCode?: null | string;
   /**
    * If `warningsAsErrors` is `true` (default): treat warnings as errors. If `warningsAsErrors` is `false`: allow warnings.
+   *
+   * @default true
    */
   warningsAsErrors?: boolean;
   /**
@@ -3057,10 +3371,14 @@ export interface MsiWrappedOptions {
 export interface NsisOptions {
   /**
    * *assisted installer only.* Allow requesting for elevation. If false, user will have to restart installer with elevated permissions.
+   *
+   * @default true
    */
   allowElevation?: boolean;
   /**
    * *assisted installer only.* Whether to allow user to change installation directory.
+   *
+   * @default false
    */
   allowToChangeInstallationDirectory?: boolean;
   /**
@@ -3070,14 +3388,20 @@ export interface NsisOptions {
   /**
    * Disable building an universal installer of the archs specified in the target configuration
    * *Not supported for nsis-web*
+   *
+   * @default true
    */
   buildUniversalInstaller?: boolean;
   /**
    * Whether to create desktop shortcut. Set to `always` if to recreate also on reinstall (even if removed by user).
+   *
+   * @default true
    */
   createDesktopShortcut?: 'always' | false | true;
   /**
    * Whether to create start menu shortcut.
+   *
+   * @default true
    */
   createStartMenuShortcut?: boolean;
   /**
@@ -3090,6 +3414,8 @@ export interface NsisOptions {
   customNsisResources?: CustomNsisResources | null;
   /**
    * *one-click installer only.* Whether to delete app data on uninstall.
+   *
+   * @default false
    */
   deleteAppDataOnUninstall?: boolean;
   /**
@@ -3111,10 +3437,14 @@ export interface NsisOptions {
    *   block boundaries once: the first differential update from an installer built before it re-downloads
    *   close to the whole asar, and updates between installers built with it are proportional again.
    * - anything else (`true`, `"compressed"`, unset) — differential-aware, whole package compressed.
+   *
+   * @default true
    */
   differentialPackage?: 'compressed' | false | 'store-asar' | true;
   /**
    * Whether to display a language selection dialog. Not recommended (by default will be detected using OS language).
+   *
+   * @default false
    */
   displayLanguageSelector?: boolean;
   /**
@@ -3129,6 +3459,8 @@ export interface NsisOptions {
   include?: null | string;
   /**
    * *assisted installer only.* `MUI_HEADERIMAGE`, relative to the [build resources](https://www.electron.build/docs/contents#extraresources) or to the project directory.
+   *
+   * @default "build/installerHeader.bmp"
    */
   installerHeader?: null | string;
   /**
@@ -3144,7 +3476,7 @@ export interface NsisOptions {
   /**
    * The installer languages (e.g. `en_US`, `de_DE`). Change only if you understand what do you do and for what.
    */
-  installerLanguages?: string[] | (null | string);
+  installerLanguages?: string[] | null | string;
   /**
    * *assisted installer only.* `MUI_WELCOMEFINISHPAGE_BITMAP`, relative to the [build resources](https://www.electron.build/docs/contents#extraresources) or to the project directory.
    * Defaults to `build/installerSidebar.bmp` or `${NSISDIR}\\Contrib\\Graphics\\Wizard\\nsis3-metro.bmp`. Image size 164 × 314 pixels.
@@ -3165,6 +3497,8 @@ export interface NsisOptions {
   license?: null | string;
   /**
    * Whether to create submenu for start menu shortcut and program files directory. If `true`, company name will be used. Or string value.
+   *
+   * @default false
    */
   menuCategory?: string | boolean;
   /**
@@ -3173,10 +3507,14 @@ export interface NsisOptions {
   multiLanguageInstaller?: boolean;
   /**
    * Whether to create one-click installer or assisted.
+   *
+   * @default true
    */
   oneClick?: boolean;
   /**
    * Whether to pack the elevate executable (required for electron-updater if per-machine installer used or can be used in the future). Ignored if `perMachine` is set to `true`.
+   *
+   * @default true
    */
   packElevateHelper?: boolean;
   /**
@@ -3187,12 +3525,16 @@ export interface NsisOptions {
    * If `oneClick` is `false` and `perMachine` is `true`: no install mode installer page, always install per-machine.
    *
    * If `oneClick` is `false` and `perMachine` is `false` (default): install mode installer page.
+   *
+   * @default false
    */
   perMachine?: boolean;
   /**
    * The file extension of files that will be not compressed. Applicable only for `extraResources` and `extraFiles` files.
+   *
+   * @default [".avi",".mov",".m4v",".mp4",".m4p",".qt",".mkv",".webm",".vmdk"]
    */
-  preCompressedFileExtensions?: string[] | (null | string);
+  preCompressedFileExtensions?: string[] | null | string;
   publish?:
     | GithubOptions
     | GitlabOptions
@@ -3204,13 +3546,18 @@ export interface NsisOptions {
     | SnapStoreOptions
     | BitbucketOptions
     | AllPublishOptions[]
-    | (null | string);
+    | null
+    | string;
   /**
    * *assisted installer only.* remove the default uninstall welcome page.
+   *
+   * @default false
    */
   removeDefaultUninstallWelcomePage?: boolean;
   /**
    * Whether to run the installed application after finish. For assisted installer corresponding checkbox will be removed.
+   *
+   * @default true
    */
   runAfterFinish?: boolean;
   /**
@@ -3219,6 +3566,8 @@ export interface NsisOptions {
   script?: null | string;
   /**
    * Whether to set per-machine or per-user installation as default selection on the install mode installer page.
+   *
+   * @default false
    */
   selectPerMachineByDefault?: boolean;
   /**
@@ -3227,10 +3576,14 @@ export interface NsisOptions {
   shortcutName?: null | string;
   /**
    * Whether to create [Unicode installer](http://nsis.sourceforge.net/Docs/Chapter1.html#intro-unicode).
+   *
+   * @default true
    */
   unicode?: boolean;
   /**
    * The uninstaller display name in the control panel.
+   *
+   * @default "${productName} ${version}"
    */
   uninstallDisplayName?: null | string;
   /**
@@ -3261,14 +3614,21 @@ export interface NsisOptions {
   uninstallerSidebar?: null | string;
   /**
    * Use zip instead of 7z (LZMA) for the embedded app package. Only applies to portable targets and to installers built with `differentialPackage: false`; ignored (with a warning) when `differentialPackage` is enabled and for `nsis-web`, which always use 7z.
+   *
+   * @default false
    */
   useZip?: boolean;
   /**
    * If `warningsAsErrors` is `true` (default): NSIS will treat warnings as errors. If `warningsAsErrors` is `false`: NSIS will allow warnings.
+   *
+   * @default true
    */
   warningsAsErrors?: boolean;
 }
 export interface CustomNsisBinary {
+  /**
+   * @default "VKMiizYdmNdJOWpRGz4trl4lD++BvYP2irAXpMilheUP0pc93iKlWAoP843Vlraj8YG19CVn0j+dCo/hURz9+Q=="
+   */
   checksum?: null | string;
   /**
    * Whether or not to enable NSIS logging for debugging.
@@ -3282,11 +3642,20 @@ export interface CustomNsisBinary {
    * Note: do not use the `nsis-3.0.4.2` bundle — it is known to be broken (see https://github.com/electron-userland/electron-builder/issues/6334). Use `nsis-3.0.4.1` instead.
    */
   url: null | string;
+  /**
+   * @default "3.0.4.1"
+   */
   version?: null | string;
 }
 export interface CustomNsisResources {
+  /**
+   * @default "Dqd6g+2buwwvoG1Vyf6BHR1b+25QMmPcwZx40atOT57gH27rkjOei1L0JTldxZu4NFoEmW4kJgZ3DlSWVON3+Q=="
+   */
   checksum: string;
   url: string;
+  /**
+   * @default "3.4.1"
+   */
   version: string;
 }
 /**
@@ -3295,10 +3664,14 @@ export interface CustomNsisResources {
 export interface NsisWebOptions {
   /**
    * *assisted installer only.* Allow requesting for elevation. If false, user will have to restart installer with elevated permissions.
+   *
+   * @default true
    */
   allowElevation?: boolean;
   /**
    * *assisted installer only.* Whether to allow user to change installation directory.
+   *
+   * @default false
    */
   allowToChangeInstallationDirectory?: boolean;
   /**
@@ -3316,14 +3689,20 @@ export interface NsisWebOptions {
   artifactName?: null | string;
   /**
    * Override for `NsisOptions.buildUniversalInstaller`. nsis-web requires universal installer
+   *
+   * @default true
    */
   buildUniversalInstaller?: true;
   /**
    * Whether to create desktop shortcut. Set to `always` if to recreate also on reinstall (even if removed by user).
+   *
+   * @default true
    */
   createDesktopShortcut?: 'always' | false | true;
   /**
    * Whether to create start menu shortcut.
+   *
+   * @default true
    */
   createStartMenuShortcut?: boolean;
   /**
@@ -3336,6 +3715,8 @@ export interface NsisWebOptions {
   customNsisResources?: CustomNsisResources | null;
   /**
    * *one-click installer only.* Whether to delete app data on uninstall.
+   *
+   * @default false
    */
   deleteAppDataOnUninstall?: boolean;
   /**
@@ -3357,10 +3738,14 @@ export interface NsisWebOptions {
    *   block boundaries once: the first differential update from an installer built before it re-downloads
    *   close to the whole asar, and updates between installers built with it are proportional again.
    * - anything else (`true`, `"compressed"`, unset) — differential-aware, whole package compressed.
+   *
+   * @default true
    */
   differentialPackage?: 'compressed' | false | 'store-asar' | true;
   /**
    * Whether to display a language selection dialog. Not recommended (by default will be detected using OS language).
+   *
+   * @default false
    */
   displayLanguageSelector?: boolean;
   /**
@@ -3375,6 +3760,8 @@ export interface NsisWebOptions {
   include?: null | string;
   /**
    * *assisted installer only.* `MUI_HEADERIMAGE`, relative to the [build resources](https://www.electron.build/docs/contents#extraresources) or to the project directory.
+   *
+   * @default "build/installerHeader.bmp"
    */
   installerHeader?: null | string;
   /**
@@ -3390,7 +3777,7 @@ export interface NsisWebOptions {
   /**
    * The installer languages (e.g. `en_US`, `de_DE`). Change only if you understand what do you do and for what.
    */
-  installerLanguages?: string[] | (null | string);
+  installerLanguages?: string[] | null | string;
   /**
    * *assisted installer only.* `MUI_WELCOMEFINISHPAGE_BITMAP`, relative to the [build resources](https://www.electron.build/docs/contents#extraresources) or to the project directory.
    * Defaults to `build/installerSidebar.bmp` or `${NSISDIR}\\Contrib\\Graphics\\Wizard\\nsis3-metro.bmp`. Image size 164 × 314 pixels.
@@ -3411,6 +3798,8 @@ export interface NsisWebOptions {
   license?: null | string;
   /**
    * Whether to create submenu for start menu shortcut and program files directory. If `true`, company name will be used. Or string value.
+   *
+   * @default false
    */
   menuCategory?: string | boolean;
   /**
@@ -3419,10 +3808,14 @@ export interface NsisWebOptions {
   multiLanguageInstaller?: boolean;
   /**
    * Whether to create one-click installer or assisted.
+   *
+   * @default true
    */
   oneClick?: boolean;
   /**
    * Whether to pack the elevate executable (required for electron-updater if per-machine installer used or can be used in the future). Ignored if `perMachine` is set to `true`.
+   *
+   * @default true
    */
   packElevateHelper?: boolean;
   /**
@@ -3433,12 +3826,16 @@ export interface NsisWebOptions {
    * If `oneClick` is `false` and `perMachine` is `true`: no install mode installer page, always install per-machine.
    *
    * If `oneClick` is `false` and `perMachine` is `false` (default): install mode installer page.
+   *
+   * @default false
    */
   perMachine?: boolean;
   /**
    * The file extension of files that will be not compressed. Applicable only for `extraResources` and `extraFiles` files.
+   *
+   * @default [".avi",".mov",".m4v",".mp4",".m4p",".qt",".mkv",".webm",".vmdk"]
    */
-  preCompressedFileExtensions?: string[] | (null | string);
+  preCompressedFileExtensions?: string[] | null | string;
   publish?:
     | GithubOptions
     | GitlabOptions
@@ -3450,13 +3847,18 @@ export interface NsisWebOptions {
     | SnapStoreOptions
     | BitbucketOptions
     | AllPublishOptions[]
-    | (null | string);
+    | null
+    | string;
   /**
    * *assisted installer only.* remove the default uninstall welcome page.
+   *
+   * @default false
    */
   removeDefaultUninstallWelcomePage?: boolean;
   /**
    * Whether to run the installed application after finish. For assisted installer corresponding checkbox will be removed.
+   *
+   * @default true
    */
   runAfterFinish?: boolean;
   /**
@@ -3465,6 +3867,8 @@ export interface NsisWebOptions {
   script?: null | string;
   /**
    * Whether to set per-machine or per-user installation as default selection on the install mode installer page.
+   *
+   * @default false
    */
   selectPerMachineByDefault?: boolean;
   /**
@@ -3473,10 +3877,14 @@ export interface NsisWebOptions {
   shortcutName?: null | string;
   /**
    * Whether to create [Unicode installer](http://nsis.sourceforge.net/Docs/Chapter1.html#intro-unicode).
+   *
+   * @default true
    */
   unicode?: boolean;
   /**
    * The uninstaller display name in the control panel.
+   *
+   * @default "${productName} ${version}"
    */
   uninstallDisplayName?: null | string;
   /**
@@ -3507,10 +3915,14 @@ export interface NsisWebOptions {
   uninstallerSidebar?: null | string;
   /**
    * Use zip instead of 7z (LZMA) for the embedded app package. Only applies to portable targets and to installers built with `differentialPackage: false`; ignored (with a warning) when `differentialPackage` is enabled and for `nsis-web`, which always use 7z.
+   *
+   * @default false
    */
   useZip?: boolean;
   /**
    * If `warningsAsErrors` is `true` (default): NSIS will treat warnings as errors. If `warningsAsErrors` is `false`: NSIS will allow warnings.
+   *
+   * @default true
    */
   warningsAsErrors?: boolean;
 }
@@ -3539,8 +3951,10 @@ export interface PacmanOptions {
    * The compression type passed to fpm. For `deb`, `rpm`, and `pacman` targets prefer the
    * typed per-format interfaces (`DebOptions`, `RpmOptions`, `PacmanOptions`) which narrow
    * this to only the values that fpm actually accepts for that format.
+   *
+   * @default "xz"
    */
-  compression?: ('bzip2' | 'gz' | 'xz' | 'zstd') | null;
+  compression?: 'bzip2' | 'gz' | 'xz' | 'zstd' | null;
   /**
    * Package dependencies.
    * `rpm` defaults to `["gtk3", "libnotify", "nss", "libXScrnSaver", "(libXtst or libXtst6)", "xdg-utils", "at-spi2-core", "(libuuid or libuuid1)"]`
@@ -3590,7 +4004,8 @@ export interface PacmanOptions {
     | SnapStoreOptions
     | BitbucketOptions
     | AllPublishOptions[]
-    | (null | string);
+    | null
+    | string;
   /**
    * The [short description](https://www.debian.org/doc/debian-policy/ch-controlfields.html#s-f-Description).
    */
@@ -3605,6 +4020,8 @@ export interface PkgOptions {
    * Whether can be installed at the root of any volume, including non-system volumes. Otherwise, it cannot be installed at the root of a volume.
    *
    * Corresponds to [enable_anywhere](https://developer.apple.com/library/content/documentation/DeveloperTools/Reference/DistributionDefinitionRef/Chapters/Distribution_XML_Ref.html#//apple_ref/doc/uid/TP40005370-CH100-SW70).
+   *
+   * @default true
    */
   allowAnywhere?: null | boolean;
   /**
@@ -3613,12 +4030,16 @@ export interface PkgOptions {
    * If the product cannot be installed in the user’s home directory and be not completely functional from user’s home directory.
    *
    * Corresponds to [enable_currentUserHome](https://developer.apple.com/library/content/documentation/DeveloperTools/Reference/DistributionDefinitionRef/Chapters/Distribution_XML_Ref.html#//apple_ref/doc/uid/TP40005370-CH100-SW70).
+   *
+   * @default true
    */
   allowCurrentUserHome?: null | boolean;
   /**
    * Whether can be installed into the root directory. Should usually be `true` unless the product can be installed only to the user’s home directory.
    *
    * Corresponds to [enable_localSystem](https://developer.apple.com/library/content/documentation/DeveloperTools/Reference/DistributionDefinitionRef/Chapters/Distribution_XML_Ref.html#//apple_ref/doc/uid/TP40005370-CH100-SW70).
+   *
+   * @default true
    */
   allowRootDirectory?: null | boolean;
   /**
@@ -3640,6 +4061,8 @@ export interface PkgOptions {
   extraPkgsDir?: null | string;
   /**
    * Require identical bundle identifiers at install path?
+   *
+   * @default true
    */
   hasStrictIdentifier?: null | boolean;
   /**
@@ -3649,14 +4072,20 @@ export interface PkgOptions {
   /**
    * The install location. [Do not use it](https://stackoverflow.com/questions/12863944/how-do-you-specify-a-default-install-location-to-home-with-pkgbuild) to create per-user package.
    * Mostly never you will need to change this option. `/Applications` would install it as expected into `/Applications` if the local system domain is chosen, or into `$HOME/Applications` if the home installation is chosen.
+   *
+   * @default "/Applications"
    */
   installLocation?: null | string;
   /**
    * Install bundle over previous version if moved by user?
+   *
+   * @default true
    */
   isRelocatable?: null | boolean;
   /**
    * Don't install bundle if newer version on disk?
+   *
+   * @default true
    */
   isVersionChecked?: null | boolean;
   /**
@@ -3684,8 +4113,10 @@ export interface PkgOptions {
    * Another effect of update is that the package bundle will not be installed at all if there is
    * not already a version on disk; this allows a package to deliver an update for an app that
    * the user might have deleted.
+   *
+   * @default "upgrade"
    */
-  overwriteAction?: ('update' | 'upgrade') | null;
+  overwriteAction?: 'update' | 'upgrade' | null;
   /**
    * should be not documented, only to experiment
    */
@@ -3701,11 +4132,14 @@ export interface PkgOptions {
     | SnapStoreOptions
     | BitbucketOptions
     | AllPublishOptions[]
-    | (null | string);
+    | null
+    | string;
   /**
    * The scripts directory, relative to `build` (build resources directory).
    * The scripts can be in any language so long as the files are marked executable and have the appropriate shebang indicating the path to the interpreter.
    * Scripts are required to be executable (`chmod +x file`).
+   *
+   * @default "build/pkg-scripts"
    */
   scripts?: null | string;
   /**
@@ -3720,9 +4154,11 @@ export interface PkgBackgroundOptions {
   /**
    * Alignment of the background image.
    * Options are: center, left, right, top, bottom, topleft, topright, bottomleft, bottomright
+   *
+   * @default "center"
    */
   alignment?:
-    ('bottom' | 'bottomleft' | 'bottomright' | 'center' | 'left' | 'right' | 'top' | 'topleft' | 'topright') | null;
+    'bottom' | 'bottomleft' | 'bottomright' | 'center' | 'left' | 'right' | 'top' | 'topleft' | 'topright' | null;
   /**
    * Path to the image to use as an installer background.
    */
@@ -3730,8 +4166,10 @@ export interface PkgBackgroundOptions {
   /**
    * Scaling of the background image.
    * Options are: tofit, none, proportional
+   *
+   * @default "tofit"
    */
-  scaling?: ('none' | 'proportional' | 'tofit') | null;
+  scaling?: 'none' | 'proportional' | 'tofit' | null;
 }
 /**
  * Portable options.
@@ -3743,6 +4181,8 @@ export interface PortableOptions {
   artifactName?: null | string;
   /**
    * Disable building an universal installer of the archs specified in the target configuration
+   *
+   * @default true
    */
   buildUniversalInstaller?: boolean;
   /**
@@ -3770,9 +4210,12 @@ export interface PortableOptions {
     | SnapStoreOptions
     | BitbucketOptions
     | AllPublishOptions[]
-    | (null | string);
+    | null
+    | string;
   /**
    * The [requested execution level](http://nsis.sourceforge.net/Reference/RequestExecutionLevel) for Windows.
+   *
+   * @default "user"
    */
   requestExecutionLevel?: 'admin' | 'highest' | 'user';
   /**
@@ -3781,6 +4224,8 @@ export interface PortableOptions {
   splashImage?: null | string;
   /**
    * Whether to create [Unicode installer](http://nsis.sourceforge.net/Docs/Chapter1.html#intro-unicode).
+   *
+   * @default true
    */
   unicode?: boolean;
   /**
@@ -3794,10 +4239,14 @@ export interface PortableOptions {
   unpackDirName?: string | boolean;
   /**
    * Use zip instead of 7z (LZMA) for the embedded app package. Only applies to portable targets and to installers built with `differentialPackage: false`; ignored (with a warning) when `differentialPackage` is enabled and for `nsis-web`, which always use 7z.
+   *
+   * @default false
    */
   useZip?: boolean;
   /**
    * If `warningsAsErrors` is `true` (default): NSIS will treat warnings as errors. If `warningsAsErrors` is `false`: NSIS will allow warnings.
+   *
+   * @default true
    */
   warningsAsErrors?: boolean;
 }
@@ -3825,8 +4274,10 @@ export interface RpmOptions {
   /**
    * Passed to fpm via `--rpm-compression`. `"xzmt"` uses multi-threaded xz (fpm's RPM default).
    * `"xz"` is automatically promoted to `"xzmt"`. `"gzip"` and `"bzip2"` pass through as-is.
+   *
+   * @default "xzmt"
    */
-  compression?: ('bzip2' | 'gzip' | 'xz' | 'xzmt') | null;
+  compression?: 'bzip2' | 'gzip' | 'xz' | 'xzmt' | null;
   /**
    * Package dependencies.
    * `rpm` defaults to `["gtk3", "libnotify", "nss", "libXScrnSaver", "(libXtst or libXtst6)", "xdg-utils", "at-spi2-core", "(libuuid or libuuid1)"]`
@@ -3876,7 +4327,8 @@ export interface RpmOptions {
     | SnapStoreOptions
     | BitbucketOptions
     | AllPublishOptions[]
-    | (null | string);
+    | null
+    | string;
   /**
    * The [short description](https://www.debian.org/doc/debian-policy/ch-controlfields.html#s-f-Description).
    */
@@ -3916,9 +4368,11 @@ export interface SnapOptions {
    * [Snapd features](https://snapcraft.io/docs/snapcraft-yaml-reference#assumes) that must
    * be present on the host before the snap can be installed.
    */
-  assumes?: string[] | (null | string);
+  assumes?: string[] | null | string;
   /**
    * Whether the snap should automatically start on login.
+   *
+   * @default false
    */
   autoStart?: boolean;
   /**
@@ -3947,15 +4401,17 @@ export interface SnapOptions {
    * `"store"` → `"lzo"`, `"maximum"` → `"xz"`, `"normal"` → snapcraft default.
    * Explicitly setting this field always overrides the mapped value.
    */
-  compression?: ('lzo' | 'xz') | null;
+  compression?: 'lzo' | 'xz' | null;
   /**
    * The type of [snap confinement](https://snapcraft.io/docs/reference/confinement).
    * - `strict` — recommended; the snap runs in a fully isolated sandbox.
    * - `devmode` — sandbox violations are logged but not enforced; for development only.
    * - `classic` — no confinement; equivalent to a traditionally packaged application.
    *   Requires Snap Store approval before publishing.
+   *
+   * @default "strict"
    */
-  confinement?: ('classic' | 'devmode' | 'strict') | null;
+  confinement?: 'classic' | 'devmode' | 'strict' | null;
   /**
    * As [description](https://www.electron.build/configuration#description) from application package.json, but allows you to specify different for Linux.
    */
@@ -3980,11 +4436,15 @@ export interface SnapOptions {
    * The quality grade of the snap.
    * - `stable` — suitable for all channels, including `stable` and `candidate`.
    * - `devel` — development snapshot; cannot be promoted to `stable` or `candidate`.
+   *
+   * @default "stable"
    */
-  grade?: ('devel' | 'stable') | null;
+  grade?: 'devel' | 'stable' | null;
   /**
    * Directory containing [snap hooks](https://snapcraft.io/docs/snap-hooks), relative to
    * the build resources directory (`build/`).
+   *
+   * @default "build/snap-hooks"
    */
   hooks?: null | string;
   /**
@@ -3992,9 +4452,7 @@ export interface SnapOptions {
    * into the snap's namespace, making libraries or config at `/usr`, `/var`, `/etc`, etc.
    * accessible inside the confined environment.
    */
-  layout?: {
-    [k: string]: unknown | undefined;
-  } | null;
+  layout?: unknown;
   /**
    * The mime types in addition to specified in the file associations. Use it if you don't want to register a new mime type, but reuse existing.
    */
@@ -4029,7 +4487,8 @@ export interface SnapOptions {
     | SnapStoreOptions
     | BitbucketOptions
     | AllPublishOptions[]
-    | (null | string);
+    | null
+    | string;
   /**
    * [Slots](https://snapcraft.io/docs/reference/interfaces) (provided interfaces) to declare
    * for the app.
@@ -4092,12 +4551,7 @@ export interface PlugDescriptor {
  * `null` uses snapd defaults for that interface.
  */
 export interface SlotDescriptor {
-  [k: string]:
-    | {
-        [k: string]: unknown | undefined;
-      }
-    | null
-    | undefined;
+  [k: string]: unknown | undefined;
 }
 /**
  * New-style snap configuration. Use this via the `snapcraft` key in your build config.
@@ -4163,7 +4617,8 @@ export interface SnapcraftOptions {
     | SnapStoreOptions
     | BitbucketOptions
     | AllPublishOptions[]
-    | (null | string);
+    | null
+    | string;
 }
 export interface SnapOptionsLegacy {
   /**
@@ -4195,9 +4650,11 @@ export interface SnapOptionsLegacy {
    * [Snapd features](https://snapcraft.io/docs/snapcraft-yaml-reference#assumes) that must
    * be present on the host before the snap can be installed.
    */
-  assumes?: string[] | (null | string);
+  assumes?: string[] | null | string;
   /**
    * Whether the snap should automatically start on login.
+   *
+   * @default false
    */
   autoStart?: boolean;
   /**
@@ -4218,15 +4675,17 @@ export interface SnapOptionsLegacy {
    * `"store"` → `"lzo"`, `"maximum"` → `"xz"`, `"normal"` → snapcraft default.
    * Explicitly setting this field always overrides the mapped value.
    */
-  compression?: ('lzo' | 'xz') | null;
+  compression?: 'lzo' | 'xz' | null;
   /**
    * The type of [snap confinement](https://snapcraft.io/docs/reference/confinement).
    * - `strict` — recommended; the snap runs in a fully isolated sandbox.
    * - `devmode` — sandbox violations are logged but not enforced; for development only.
    * - `classic` — no confinement; equivalent to a traditionally packaged application.
    *   Requires Snap Store approval before publishing.
+   *
+   * @default "strict"
    */
-  confinement?: ('classic' | 'devmode' | 'strict') | null;
+  confinement?: 'classic' | 'devmode' | 'strict' | null;
   /**
    * As [description](https://www.electron.build/configuration#description) from application package.json, but allows you to specify different for Linux.
    */
@@ -4240,9 +4699,7 @@ export interface SnapOptionsLegacy {
    * Merged with the electron-builder default `{ TMPDIR: "$XDG_RUNTIME_DIR" }`.
    * User-supplied values take precedence.
    */
-  environment?: {
-    [k: string]: unknown | undefined;
-  } | null;
+  environment?: unknown;
   /**
    * The executable parameters. Pass to executableName
    */
@@ -4251,11 +4708,15 @@ export interface SnapOptionsLegacy {
    * The quality grade of the snap.
    * - `stable` — suitable for all channels, including `stable` and `candidate`.
    * - `devel` — development snapshot; cannot be promoted to `stable` or `candidate`.
+   *
+   * @default "stable"
    */
-  grade?: ('devel' | 'stable') | null;
+  grade?: 'devel' | 'stable' | null;
   /**
    * Directory containing [snap hooks](https://snapcraft.io/docs/snap-hooks), relative to
    * the build resources directory (`build/`).
+   *
+   * @default "build/snap-hooks"
    */
   hooks?: null | string;
   /**
@@ -4263,9 +4724,7 @@ export interface SnapOptionsLegacy {
    * into the snap's namespace, making libraries or config at `/usr`, `/var`, `/etc`, etc.
    * accessible inside the confined environment.
    */
-  layout?: {
-    [k: string]: unknown | undefined;
-  } | null;
+  layout?: unknown;
   /**
    * The mime types in addition to specified in the file associations. Use it if you don't want to register a new mime type, but reuse existing.
    */
@@ -4300,7 +4759,8 @@ export interface SnapOptionsLegacy {
     | SnapStoreOptions
     | BitbucketOptions
     | AllPublishOptions[]
-    | (null | string);
+    | null
+    | string;
   /**
    * [Slots](https://snapcraft.io/docs/reference/interfaces) (provided interfaces) to declare
    * for the app.
@@ -4373,9 +4833,11 @@ export interface SnapOptions24 {
    * Features that must be supported by the host snapd before the snap can be installed.
    * See [assumes](https://snapcraft.io/docs/snapcraft-yaml-reference#assumes).
    */
-  assumes?: string[] | (null | string);
+  assumes?: string[] | null | string;
   /**
    * Whether the app should auto-start on login (creates an autostart desktop entry).
+   *
+   * @default false
    */
   autoStart?: boolean;
   /**
@@ -4396,11 +4858,13 @@ export interface SnapOptions24 {
    * `"store"` → `"lzo"`, `"maximum"` → `"xz"`, `"normal"` → snapcraft default.
    * Explicitly setting this field always overrides the mapped value.
    */
-  compression?: ('lzo' | 'xz') | null;
+  compression?: 'lzo' | 'xz' | null;
   /**
    * The type of [confinement](https://snapcraft.io/docs/reference/confinement) supported by the snap.
+   *
+   * @default "strict"
    */
-  confinement?: ('classic' | 'devmode' | 'strict') | null;
+  confinement?: 'classic' | 'devmode' | 'strict' | null;
   /**
    * As [description](https://www.electron.build/configuration#description) from application package.json, but allows you to specify different for Linux.
    */
@@ -4440,20 +4904,22 @@ export interface SnapOptions24 {
    * The quality grade of the snap.
    * `devel` — not publishable to stable/candidate channels.
    * `stable` — suitable for all channels.
+   *
+   * @default "stable"
    */
-  grade?: ('devel' | 'stable') | null;
+  grade?: 'devel' | 'stable' | null;
   /**
    * Directory containing [snap hooks](https://snapcraft.io/docs/snap-hooks), relative to
    * the build resources directory.
+   *
+   * @default "build/snap-hooks"
    */
   hooks?: null | string;
   /**
    * [Snap layouts](https://snapcraft.io/docs/snap-layouts) — bind-mount or symlink host paths
    * into the snap's namespace. User-provided layouts always override the extension defaults.
    */
-  layout?: {
-    [k: string]: unknown | undefined;
-  } | null;
+  layout?: unknown;
   /**
    * The mime types in addition to specified in the file associations. Use it if you don't want to register a new mime type, but reuse existing.
    */
@@ -4481,7 +4947,8 @@ export interface SnapOptions24 {
     | SnapStoreOptions
     | BitbucketOptions
     | AllPublishOptions[]
-    | (null | string);
+    | null
+    | string;
   /**
    * Configuration for a remote build on [Launchpad](https://launchpad.net/).
    * Enables cross-architecture builds in CI without native hardware or nested virtualisation.
@@ -4621,7 +5088,7 @@ export interface SnapOptionsCustom {
    * - Path to an existing `snapcraft.yaml` file, relative to `buildResourcesDir`. electron-builder reads the file and passes it through without modification.
    * - A `SnapcraftYAML` object directly in the configuration. electron-builder uses the object to generate a `snapcraft.yaml` file, which is then passed through without modification.
    */
-  yaml?: SnapcraftYAML | (null | string);
+  yaml?: SnapcraftYAML | null | string;
 }
 /**
  * Latest TypeScript types for snapcraft.yaml
@@ -4637,6 +5104,9 @@ export interface SnapcraftYAML {
    * Selects a part to inherit metadata from
    */
   'adopt-info'?: string;
+  /**
+   * The individual programs and services that the snap runs
+   */
   apps?: RecordStringApp;
   /**
    * The architectures that the snap builds and runs on (core22 and earlier)
@@ -4654,6 +5124,9 @@ export interface SnapcraftYAML {
    * The baseline system that the snap is built in
    */
   'build-base'?: string;
+  /**
+   * Components to build in conjunction with the snap
+   */
   components?: RecordStringComponent;
   /**
    * Specifies the algorithm that compresses the snap
@@ -4672,12 +5145,18 @@ export interface SnapcraftYAML {
    * The snap's donation links
    */
   donation?: string[] | string;
+  /**
+   * The snap's runtime environment variables
+   */
   environment?: RecordStringStringNull;
   /**
    * The epoch associated with this version of the snap
    */
   epoch?: string;
   grade?: 'devel' | 'stable';
+  /**
+   * Configures the snap's hooks
+   */
   hooks?: RecordStringHook;
   /**
    * The path to the snap's icon file
@@ -4687,6 +5166,9 @@ export interface SnapcraftYAML {
    * Links for submitting issues, bugs, and feature requests
    */
   issues?: string[] | string;
+  /**
+   * The file layouts in the execution environment
+   */
   layout?: RecordStringRecordStringString;
   /**
    * The project's license as an SPDX expression
@@ -4695,9 +5177,7 @@ export interface SnapcraftYAML {
   /**
    * The linter configuration settings
    */
-  lint?: {
-    [k: string]: unknown | undefined;
-  };
+  lint?: unknown;
   /**
    * The identifying name of the snap
    */
@@ -4706,14 +5186,29 @@ export interface SnapcraftYAML {
    * The package repositories to use for build and stage packages
    */
   'package-repositories'?: RecordStringUnknown[];
+  /**
+   * The self-contained software pieces needed to create the final artifact
+   */
   parts: RecordStringPart;
+  /**
+   * Attributes to pass to snap's metadata file
+   */
   passthrough?: RecordStringUnknown;
+  /**
+   * The platforms where the snap can be built and run (core24+)
+   */
   platforms?: RecordStringPlatform;
+  /**
+   * Declares the snap's plugs
+   */
   plugs?: RecordStringUnknown;
   /**
    * Primary-key header for snaps signed by third parties
    */
   provenance?: string;
+  /**
+   * Declares the snap's slots
+   */
   slots?: RecordStringUnknown;
   /**
    * Links to the source code
@@ -4723,6 +5218,9 @@ export interface SnapcraftYAML {
    * A short description of the project (max 78 chars)
    */
   summary?: string;
+  /**
+   * The system usernames the snap can use
+   */
   'system-usernames'?: RecordStringUnknown;
   title?: string;
   /**
@@ -4739,9 +5237,6 @@ export interface SnapcraftYAML {
    */
   website?: string[] | string;
 }
-/**
- * The individual programs and services that the snap runs
- */
 export interface RecordStringApp {
   [k: string]: unknown | undefined;
 }
@@ -4755,27 +5250,15 @@ export interface Architecture {
    */
   'build-on': string[] | string;
 }
-/**
- * Components to build in conjunction with the snap
- */
 export interface RecordStringComponent {
   [k: string]: unknown | undefined;
 }
-/**
- * The snap's runtime environment variables
- */
 export interface RecordStringStringNull {
   [k: string]: string | null | undefined;
 }
-/**
- * Configures the snap's hooks
- */
 export interface RecordStringHook {
   [k: string]: unknown | undefined;
 }
-/**
- * The file layouts in the execution environment
- */
 export interface RecordStringRecordStringString {
   [k: string]:
     | {
@@ -4786,15 +5269,9 @@ export interface RecordStringRecordStringString {
 export interface RecordStringUnknown {
   [k: string]: unknown | undefined;
 }
-/**
- * The self-contained software pieces needed to create the final artifact
- */
 export interface RecordStringPart {
   [k: string]: unknown | undefined;
 }
-/**
- * The platforms where the snap can be built and run (core24+)
- */
 export interface RecordStringPlatform {
   [k: string]: unknown | undefined;
 }
@@ -4841,7 +5318,8 @@ export interface SquirrelWindowsOptions {
     | SnapStoreOptions
     | BitbucketOptions
     | AllPublishOptions[]
-    | (null | string);
+    | null
+    | string;
   /**
    * A URL to your existing updates. Or `true` to automatically set to your GitHub repository. If given, these will be downloaded to create delta updates.
    */
@@ -4867,8 +5345,10 @@ export interface ToolsetConfig {
    * Betas:
    * 1.0.2 - Runtime 20251108
    * 1.0.3 - Runtime 20251108 (Resolves GH issue #9598)
+   *
+   * @default "0.0.0"
    */
-  appimage?: ('0.0.0' | '1.0.2' | '1.0.3') | null;
+  appimage?: '0.0.0' | '1.0.2' | '1.0.3' | null;
   /**
    * `nsis` bundle version to use for NSIS installer compilation.
    * Located at https://github.com/electron-userland/electron-builder-binaries/releases?q=nsis&expanded=true
@@ -4876,8 +5356,10 @@ export interface ToolsetConfig {
    *
    * Betas:
    * 1.2.1 - unified bundle (makensis 3.12 + plugins in one archive, entrypoint scripts auto-set NSISDIR)
+   *
+   * @default "0.0.0"
    */
-  nsis?: ('0.0.0' | '1.2.1') | null;
+  nsis?: '0.0.0' | '1.2.1' | null;
   /**
    * `win-codesign` version to use for signing Windows artifacts.
    * Located at https://github.com/electron-userland/electron-builder-binaries/releases?q=win-codesign&expanded=true
@@ -4888,8 +5370,10 @@ export interface ToolsetConfig {
    * Beta:
    * Windows Kits 10.0.26100.0
    * v1.0.0, v1.1.0
+   *
+   * @default "0.0.0"
    */
-  winCodeSign?: ('0.0.0' | '1.0.0' | '1.1.0') | null;
+  winCodeSign?: '0.0.0' | '1.0.0' | '1.1.0' | null;
   /**
    * `wine` bundle version to use for running Windows tools on non-Windows platforms.
    * Located at https://github.com/electron-userland/electron-builder-binaries/releases?q=wine&expanded=true
@@ -4897,13 +5381,17 @@ export interface ToolsetConfig {
    *
    * Beta:
    * 1.0.1 - Wine 11 bundle (unified wine binary, ia32 via WoW64)
+   *
+   * @default "0.0.0"
    */
-  wine?: ('0.0.0' | '1.0.1') | null;
+  wine?: '0.0.0' | '1.0.1' | null;
 }
 export interface WindowsConfiguration {
   /**
    * The application id. Used as [CFBundleIdentifier](https://developer.apple.com/library/ios/documentation/General/Reference/InfoPlistKeyReference/Articles/CoreFoundationKeys.html#//apple_ref/doc/uid/20001431-102070) for MacOS and as
    * [Application User Model ID](https://msdn.microsoft.com/en-us/library/windows/desktop/dd378459(v=vs.85).aspx) for Windows (NSIS target only, Squirrel.Windows not supported). It is strongly recommended that an explicit ID is set.
+   *
+   * @default "com.electron.${name}"
    */
   appId?: null | string;
   /**
@@ -4914,12 +5402,14 @@ export interface WindowsConfiguration {
    * Whether to package the application's source code into an archive, using [Electron's archive format](http://electron.atom.io/docs/tutorial/application-packaging/).
    *
    * Node modules, that must be unpacked, will be detected automatically, you don't need to explicitly set [asarUnpack](#asarUnpack) - please file an issue if this doesn't work.
+   *
+   * @default true
    */
-  asar?: AsarOptions | (null | boolean);
+  asar?: AsarOptions | null | boolean;
   /**
    * A [glob patterns](https://www.electron.build/file-patterns) relative to the [app directory](#directories), which specifies which files to unpack when creating the [asar](http://electron.atom.io/docs/tutorial/application-packaging/) archive.
    */
-  asarUnpack?: string[] | (null | string);
+  asarUnpack?: string[] | null | string;
   /**
    * Options for usage of Azure Trusted Signing service
    * Cannot be used in conjunction with `signtoolOptions`, signing will default to Azure Trusted Signing
@@ -4927,8 +5417,10 @@ export interface WindowsConfiguration {
   azureSignOptions?: WindowsAzureSigningConfiguration | null;
   /**
    * The compression level. If you want to rapidly test build, `store` can reduce build time significantly. `maximum` doesn't lead to noticeable size difference, but increase build time.
+   *
+   * @default "normal"
    */
-  compression?: ('maximum' | 'normal' | 'store') | null;
+  compression?: 'maximum' | 'normal' | 'store' | null;
   cscKeyPassword?: null | string;
   cscLink?: null | string;
   /**
@@ -4939,10 +5431,14 @@ export interface WindowsConfiguration {
   /**
    * Whether to infer update channel from application version pre-release components. e.g. if version `0.12.1-alpha.1`, channel will be set to `alpha`. Otherwise to `latest`.
    * This does *not* apply to github publishing, which will [never auto-detect the update channel](https://github.com/electron-userland/electron-builder/issues/8589).
+   *
+   * @default true
    */
   detectUpdateChannel?: boolean;
   /**
    * Whether to exclude all default ignored files(https://www.electron.build/contents#files) and options. Defaults to `false`.
+   *
+   * @default false
    */
   disableDefaultIgnoredFiles?: null | boolean;
   /**
@@ -4961,13 +5457,13 @@ export interface WindowsConfiguration {
   /**
    * The same as [extraResources](#extraresources) but copy into the app's content directory (`Contents` for MacOS, root directory for Linux and Windows).
    */
-  extraFiles?: FileSet | (FileSet | string)[] | (null | string);
+  extraFiles?: FileSet | (FileSet | string)[] | null | string;
   /**
    * A [glob patterns](https://www.electron.build/file-patterns) relative to the project directory, when specified, copy the file or directory with matching names directly into the app's resources directory (`Contents/Resources` for MacOS, `resources` for Linux and Windows).
    *
    * File patterns (and support for `from` and `to` fields) the same as for [files](#files).
    */
-  extraResources?: FileSet | (FileSet | string)[] | (null | string);
+  extraResources?: FileSet | (FileSet | string)[] | null | string;
   /**
    * The file associations.
    */
@@ -5013,17 +5509,23 @@ export interface WindowsConfiguration {
    *
    * You can use [file macros](https://www.electron.build/file-patterns#file-macros) in the `from` and `to` fields as well. `from` and `to` can be files and you can use this to [rename](https://github.com/electron-userland/electron-builder/issues/1119) a file while packaging.
    */
-  files?: FileSet | (FileSet | string)[] | (null | string);
+  files?: FileSet | (FileSet | string)[] | null | string;
   /**
    * Whether to fail if app will be not code signed.
+   *
+   * @default false
    */
   forceCodeSigning?: boolean;
   /**
    * Please see [Building and Releasing using Channels](https://github.com/electron-userland/electron-builder/issues/1182#issuecomment-324947139).
+   *
+   * @default false
    */
   generateUpdatesFilesForAllChannels?: boolean;
   /**
    * The path to application icon.
+   *
+   * @default "build/icon.ico"
    */
   icon?: null | string;
   /**
@@ -5048,19 +5550,31 @@ export interface WindowsConfiguration {
     | SnapStoreOptions
     | BitbucketOptions
     | AllPublishOptions[]
-    | (null | string);
+    | null
+    | string;
+  /**
+   * The release info. Intended for command line usage:
+   *
+   * ```
+   * -c.releaseInfo.releaseNotes="new features"
+   * ```
+   */
   releaseInfo?: ReleaseInfo;
   /**
    * The [security level](https://msdn.microsoft.com/en-us/library/6ad1fshk.aspx#Anchor_9) at which the application requests to be executed.
    * Cannot be specified per target, allowed only in the `win`.
+   *
+   * @default "asInvoker"
    */
-  requestedExecutionLevel?: ('asInvoker' | 'highestAvailable' | 'requireAdministrator') | null;
+  requestedExecutionLevel?: 'asInvoker' | 'highestAvailable' | 'requireAdministrator' | null;
   /**
    * Whether to sign and add metadata to executable via [`resedit`](https://www.npmjs.com/package/resedit).
    * Metadata includes information about the app name/description/version, publisher, copyright, etc.
    * This property also is responsible for adding the app icon and setting execution level.
    * Set to `false` only if you need to fully disable resedit-based resource editing.
    * To skip only code signing while keeping resource editing, use `signExecutable: false` instead.
+   *
+   * @default true
    */
   signAndEditExecutable?: boolean;
   /**
@@ -5069,11 +5583,15 @@ export interface WindowsConfiguration {
    * (icon, metadata, etc. via [`resedit`](https://www.npmjs.com/package/resedit)).
    * This option is not limited to the main executable edit/sign flow and can also affect
    * signing of Windows installers or other artifacts that use the standard signing path.
+   *
+   * @default true
    */
   signExecutable?: boolean;
   /**
    * Explicit file name/extensions (`str.endsWith`) to also sign. Advanced option.
    * Supports negative patterns, e.g. example that excludes `.appx` files: `["somefilename", ".dll", "!.appx"]`.
+   *
+   * @default null
    */
   signExts?: string[] | null;
   /**
@@ -5086,11 +5604,15 @@ export interface WindowsConfiguration {
    * AppX package can be built only on Windows 10.
    *
    * To use Squirrel.Windows please install `electron-builder-squirrel-windows` dependency.
+   *
+   * @default "nsis"
    */
-  target?: TargetConfiguration | (TargetConfiguration | string)[] | (null | string);
+  target?: TargetConfiguration | (TargetConfiguration | string)[] | null | string;
   /**
    * Whether to verify the signature of an available update before installation.
    * The [publisher name](#publisherName) will be used for the signature verification.
+   *
+   * @default true
    */
   verifyUpdateCodeSignature?: boolean;
 }
@@ -5115,6 +5637,8 @@ export interface WindowsAzureSigningConfiguration {
   endpoint: string;
   /**
    * The File Digest for signing each file. Translates to field: FileDigest
+   *
+   * @default "SHA256"
    */
   fileDigest?: string;
   /**
@@ -5123,10 +5647,14 @@ export interface WindowsAzureSigningConfiguration {
   publisherName: string;
   /**
    * The Timestamp Digest. Translates to field: TimestampDigest
+   *
+   * @default "SHA256"
    */
   timestampDigest?: string;
   /**
    * The Timestamp rfc3161 server. Translates to field: TimestampRfc3161
+   *
+   * @default "http://timestamp.acs.microsoft.com"
    */
   timestampRfc3161?: string;
   [k: string]: null | string | undefined;
@@ -5158,25 +5686,27 @@ export interface WindowsSigntoolConfiguration {
    * [The publisher name](https://github.com/electron-userland/electron-builder/issues/1187#issuecomment-278972073), exactly as in your code signed certificate. Several names can be provided.
    * Defaults to common name from your code signing certificate.
    */
-  publisherName?: string[] | (null | string);
+  publisherName?: string[] | null | string;
   /**
    * The URL of the RFC 3161 time stamp server.
+   *
+   * @default "http://timestamp.digicert.com"
    */
   rfc3161TimeStampServer?: null | string;
   /**
    * The custom function (or path to file or module id) to sign Windows executables
    */
-  sign?:
-    | {
-        [k: string]: unknown | undefined;
-      }
-    | (null | string);
+  sign?: unknown;
   /**
    * Array of signing algorithms used. For AppX `sha256` is always used.
+   *
+   * @default "['sha1', 'sha256']"
    */
   signingHashAlgorithms?: ('sha1' | 'sha256')[] | null;
   /**
    * The URL of the time stamp server.
+   *
+   * @default "http://timestamp.digicert.com"
    */
   timeStampServer?: null | string;
 }

@@ -1,56 +1,87 @@
 /* eslint-disable */
 
-export type TheDrupalRootForThisSite = string;
-export type TheFullyQualifiedDomainNameOfTheRemoteSystemHostingTheDrupalInstance = string;
-/**
- * The value of uri should always be the same as when the site is being accessed from a web browser
- */
-export type SiteURI = string;
-export type TheUsernameToLogInAsWhenUsingSshOrRsync = string;
 export type TheOperatingSystemOfTheRemoteServer = 'Windows' | 'Linux';
-export type AdditionalCommandlineOptionsForTheSshCommandItself = string;
-export type AFlagToForceDrushToAlwaysOrNeverCreateATty = boolean;
-export type PathToTheRemoteDrushCommand = string;
-export type AListOfPathsWhereDrushWillSearchForAliasFiles = string[];
-export type PathToFilesDirectory = string;
-export type TheNameOfTheContainerToRunOn = string;
-export type OptionsForExecCommand = string;
-export type VagrantTransport = null;
 
 export interface JSONSchemaForDrushSiteAliases {
   [k: string]:
     | {
-        root?: TheDrupalRootForThisSite;
-        host?: TheFullyQualifiedDomainNameOfTheRemoteSystemHostingTheDrupalInstance;
-        uri?: SiteURI;
-        user?: TheUsernameToLogInAsWhenUsingSshOrRsync;
+        /**
+         * The Drupal root for this site
+         *
+         * @default "/path/to/drupal/root"
+         */
+        root?: string;
+        /**
+         * The fully-qualified domain name of the remote system hosting the Drupal instance
+         *
+         * @default "my-server.com"
+         */
+        host?: string;
+        /**
+         * Site URI
+         *
+         * The value of uri should always be the same as when the site is being accessed from a web browser
+         *
+         * @default "https://example.com"
+         */
+        uri?: string;
+        /**
+         * The username to log in as when using ssh or rsync
+         */
+        user?: string;
         os?: TheOperatingSystemOfTheRemoteServer;
         ssh?: ContainsSettingsUsedToControlHowSshCommandsAreGeneratedWhenRunningRemoteCommands;
         paths?: AliasesForCommonRsyncTargets;
         command?: ContainsOptionsForSpecificCommands;
         docker?: {
-          service?: TheNameOfTheContainerToRunOn;
+          /**
+           * The name of the container to run on
+           */
+          service?: string;
           exec?: {
-            options?: OptionsForExecCommand;
+            /**
+             * Options for exec command
+             */
+            options?: string;
             [k: string]: unknown | undefined;
           };
           [k: string]: unknown | undefined;
         };
-        vagrant?: VagrantTransport;
+        /**
+         * Vagrant transport
+         */
+        vagrant?: null;
         [k: string]: unknown | undefined;
       }
     | undefined;
 }
 export interface ContainsSettingsUsedToControlHowSshCommandsAreGeneratedWhenRunningRemoteCommands {
-  options?: AdditionalCommandlineOptionsForTheSshCommandItself;
-  tty?: AFlagToForceDrushToAlwaysOrNeverCreateATty;
+  /**
+   * Additional commandline options for the ssh command itself
+   */
+  options?: string;
+  /**
+   * A flag to force Drush to always or never create a tty
+   */
+  tty?: boolean;
   [k: string]: unknown | undefined;
 }
 export interface AliasesForCommonRsyncTargets {
-  'drush-script'?: PathToTheRemoteDrushCommand;
-  'alias-path'?: AListOfPathsWhereDrushWillSearchForAliasFiles;
-  files?: PathToFilesDirectory;
-  [k: string]: string | AListOfPathsWhereDrushWillSearchForAliasFiles | undefined;
+  /**
+   * Path to the remote Drush command
+   *
+   * @default "/path/to/drush"
+   */
+  'drush-script'?: string;
+  /**
+   * A list of paths where Drush will search for alias files
+   */
+  'alias-path'?: string[];
+  /**
+   * Path to 'files' directory
+   */
+  files?: string;
+  [k: string]: string | string[] | undefined;
 }
 export interface ContainsOptionsForSpecificCommands {
   [k: string]:

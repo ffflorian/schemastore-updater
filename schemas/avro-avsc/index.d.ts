@@ -12,15 +12,7 @@ export type AvroSchema = AvroTypes;
  * Allowed Avro types
  */
 export type AvroTypes =
-  | PrimitiveType
-  | PrimitiveTypeWithMetadata
-  | CustomType
-  | Record
-  | Enum
-  | Array
-  | Map
-  | Fixed
-  | Union;
+  PrimitiveType | PrimitiveTypeWithMetadata | (CustomType & {}) | Record | Enum | Array1 | Map1 | Fixed | Union;
 /**
  * Basic type primitives.
  */
@@ -33,8 +25,6 @@ export type Name = string;
 export type Namespace = string;
 /**
  * A Union of types
- *
- * @minItems 1
  */
 export type Union = [AvroSchema, ...AvroSchema[]];
 
@@ -84,7 +74,7 @@ export interface Enum {
 /**
  * An array
  */
-export interface Array {
+export interface Array1 {
   type: 'array';
   name?: Name;
   namespace?: Namespace;
@@ -96,7 +86,7 @@ export interface Array {
 /**
  * A map of values
  */
-export interface Map {
+export interface Map1 {
   type: 'map';
   name?: Name;
   namespace?: Namespace;

@@ -1,16 +1,13 @@
 /* eslint-disable */
 
-/**
- * The URL to the plugin's site
- */
-export type Website = string;
 export type PluginName = string;
+export type DefaultPermission = 'op' | 'not op' | boolean;
 
 export interface JSONSchemaForBukkitPluginYAML {
   /**
    * The unique name of plugin.
    */
-  name: string;
+  name: PluginName;
   /**
    * The plugin's initial class file.
    */
@@ -31,17 +28,24 @@ export interface JSONSchemaForBukkitPluginYAML {
    * The plugin contributors.
    */
   authors?: string[];
-  website?: Website;
+  /**
+   * The URL to the plugin's site
+   */
+  website?: string;
   /**
    * The token to prefix plugin log entries.
    */
   prefix?: string;
   /**
    * Set to true if this plugin uses a database.
+   *
+   * @default false
    */
   database?: boolean;
   /**
    * The phase of server-startup this plugin will load during.
+   *
+   * @default "POSTWORLD"
    */
   load?: 'STARTUP' | 'POSTWORLD';
   /**
@@ -75,8 +79,10 @@ export interface JSONSchemaForBukkitPluginYAML {
   };
   /**
    * Gives the default default state of permissions registered for the plugin.
+   *
+   * @default "op"
    */
-  'default-permission'?: (string | boolean) & (true | false | 'op' | 'not op');
+  'default-permission'?: DefaultPermission;
   /**
    * The concepts that the plugin acknowledges.
    */
@@ -129,17 +135,17 @@ export interface Permission {
   description?: string;
   /**
    * The default state for the permission.
+   *
+   * @default "op"
    */
-  default?: (string | boolean) & (true | false | 'op' | 'not op');
+  default?: DefaultPermission;
   /**
    * Allows other permissions to be set as a relation to the parent permission.
    */
-  children?: (
-    | unknown[]
+  children?:
+    | string[]
     | {
-        [k: string]: unknown | undefined;
-      }
-  ) &
-    string[];
+        [k: string]: boolean | Permission | undefined;
+      };
   [k: string]: unknown | undefined;
 }

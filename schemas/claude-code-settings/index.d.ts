@@ -7,6 +7,9 @@
  */
 export type PermissionRule = string;
 export type HookCommand =
+  /**
+   * Bash command hook
+   */
   | {
       /**
        * Hook type
@@ -49,6 +52,9 @@ export type HookCommand =
        */
       args?: string[];
     }
+  /**
+   * LLM prompt hook. See https://code.claude.com/docs/en/hooks#prompt-based-hooks
+   */
   | {
       /**
        * Hook type
@@ -76,9 +82,14 @@ export type HookCommand =
       statusMessage?: string;
       /**
        * When the prompt returns ok: false, feed the reason back to Claude and continue the turn instead of stopping. Implemented as continue: true on the resulting decision: "block". See https://code.claude.com/docs/en/hooks#prompt-hook-configuration
+       *
+       * @default false
        */
       continueOnBlock?: boolean;
     }
+  /**
+   * Agent hook with multi-turn tool access for verification. See https://code.claude.com/docs/en/hooks#agent-based-hooks
+   */
   | {
       /**
        * Hook type
@@ -105,6 +116,9 @@ export type HookCommand =
        */
       statusMessage?: string;
     }
+  /**
+   * HTTP webhook hook. POST JSON to a URL and receive JSON response. See https://code.claude.com/docs/en/hooks#http-hook-fields
+   */
   | {
       /**
        * Hook type
@@ -141,6 +155,9 @@ export type HookCommand =
        */
       statusMessage?: string;
     }
+  /**
+   * MCP tool hook. Call a tool on an already-connected MCP server. See https://code.claude.com/docs/en/hooks#mcp-tool-hook-fields
+   */
   | {
       /**
        * Hook type
@@ -192,10 +209,14 @@ export interface ClaudeCodeSettings {
   apiKeyHelper?: string;
   /**
    * Enable automatic memory saves that capture useful context to ~/.claude/projects/<project>/memory/ (derived from the git repository, shared across worktrees). Also configurable via CLAUDE_CODE_DISABLE_AUTO_MEMORY environment variable (set to 1 to disable, 0 to enable). See https://code.claude.com/docs/en/memory#storage-location
+   *
+   * @default true
    */
   autoMemoryEnabled?: boolean;
   /**
    * Release channel to follow for updates. Use "stable" for a version that is typically about one week old and skips versions with major regressions, or "latest" (default) for the most recent release. Set DISABLE_AUTOUPDATER=1 to disable background auto-updates, or DISABLE_UPDATES=1 (added in v2.1.118) to block all update paths including manual `claude update`.
+   *
+   * @default "latest"
    */
   autoUpdatesChannel?: 'stable' | 'latest';
   /**
@@ -212,10 +233,14 @@ export interface ClaudeCodeSettings {
   claudeMdExcludes?: string[];
   /**
    * Number of days to retain sessions, orphaned subagent worktrees, tasks, shell snapshots, and backups. Minimum is 1; setting 0 is rejected with a validation error. See https://code.claude.com/docs/en/settings#available-settings
+   *
+   * @default 30
    */
   cleanupPeriodDays?: number;
   /**
    * Environment variables to set for Claude Code sessions. Many environment variables provide settings dimensions not available as dedicated settings.json properties (e.g., thinking tokens, prompt caching, bash timeouts, shell configuration). See https://code.claude.com/docs/en/settings#environment-variables for the full list.
+   *
+   * @default {}
    */
   env?: {
     /**
@@ -1622,23 +1647,33 @@ export interface ClaudeCodeSettings {
     pr?: string;
     /**
      * Whether to append the claude.ai session link as a Claude-Session trailer on commits and a link in pull request descriptions when running from a web or Remote Control session. Defaults to true; set to false to omit the link. See https://code.claude.com/docs/en/settings#attribution-settings
+     *
+     * @default true
      */
     sessionUrl?: boolean;
   };
   /**
    * Include built-in git commit and PR workflow instructions in Claude's system prompt. Also configurable via CLAUDE_CODE_DISABLE_GIT_INSTRUCTIONS environment variable (set to 1 to disable). See https://code.claude.com/docs/en/settings#available-settings
+   *
+   * @default true
    */
   includeGitInstructions?: boolean;
   /**
    * DEPRECATED. Use 'attribution' instead. Whether to include the co-authored-by Claude byline in git commits and pull requests (default: true)
+   *
+   * @default true
    */
   includeCoAuthoredBy?: boolean;
   /**
    * Customize where plan files are stored. Path is relative to project root (default: ~/.claude/plans)
+   *
+   * @default "~/.claude/plans"
    */
   plansDirectory?: string;
   /**
    * Control whether the @ file picker respects .gitignore patterns. When true (default), files matching .gitignore patterns are excluded from suggestions
+   *
+   * @default true
    */
   respectGitignore?: boolean;
   /**
@@ -1713,10 +1748,14 @@ export interface ClaudeCodeSettings {
   effortLevel?: 'low' | 'medium' | 'high' | 'xhigh';
   /**
    * Enable fast mode, which uses Claude Opus 5 by default (since v2.1.219) for faster output at higher per-token cost without downgrading to a smaller model. Requires extra usage enabled. Toggle with the /fast command. Supported on Opus 5 and Opus 4.8; fast mode for Opus 4.7 was deprecated on June 25, 2026 and removed on July 24, 2026. Before v2.1.219 fast mode defaulted to Opus 4.8 (v2.1.154 through v2.1.218) and to Opus 4.7 (v2.1.142 through v2.1.153). See https://code.claude.com/docs/en/fast-mode
+   *
+   * @default false
    */
   fastMode?: boolean;
   /**
    * Require per-session opt-in for fast mode. When true, fast mode does not persist across sessions and users must enable it with /fast each session. Useful for controlling costs. See https://code.claude.com/docs/en/fast-mode
+   *
+   * @default false
    */
   fastModePerSessionOptIn?: boolean;
   /**
@@ -1744,18 +1783,24 @@ export interface ClaudeCodeSettings {
          * Name of the MCP server that users are allowed to configure
          */
         serverName: string;
+        serverCommand?: never;
+        serverUrl?: never;
       }
     | {
         /**
          * Exact command and arguments used to start stdio servers
          */
         serverCommand: string[];
+        serverName?: never;
+        serverUrl?: never;
       }
     | {
         /**
          * URL pattern for remote servers, supports wildcards (e.g., https://*.example.com/*)
          */
         serverUrl: string;
+        serverCommand?: never;
+        serverName?: never;
       }
   )[];
   /**
@@ -1767,18 +1812,24 @@ export interface ClaudeCodeSettings {
          * Name of the MCP server that is explicitly blocked
          */
         serverName: string;
+        serverCommand?: never;
+        serverUrl?: never;
       }
     | {
         /**
          * Exact command and arguments used to start stdio servers
          */
         serverCommand: string[];
+        serverName?: never;
+        serverUrl?: never;
       }
     | {
         /**
          * URL pattern for remote servers, supports wildcards (e.g., https://*.example.com/*)
          */
         serverUrl: string;
+        serverCommand?: never;
+        serverName?: never;
       }
   )[];
   /**
@@ -1985,13 +2036,7 @@ export interface ClaudeCodeSettings {
    * Enabled plugins using plugin-id@marketplace-id format. Example: { "formatter@anthropic-tools": true }. See https://code.claude.com/docs/en/plugins
    */
   enabledPlugins?: {
-    [k: string]:
-      | string[]
-      | boolean
-      | {
-          [k: string]: unknown | undefined;
-        }
-      | undefined;
+    [k: string]: string[] | boolean | undefined;
   };
   /**
    * Additional marketplaces to make available for this repository. Typically used in repository .claude/settings.json to ensure team members have required plugin sources. See https://code.claude.com/docs/en/plugin-marketplaces
@@ -2317,6 +2362,9 @@ export interface ClaudeCodeSettings {
          */
         pathPattern: string;
       }
+    /**
+     * Keeps skills-directory plugins (folders under ~/.claude/skills/ or a project's .claude/skills/ that carry a .claude-plugin/plugin.json) loading while an allowlist is set. Matches no marketplace. See https://code.claude.com/docs/en/plugins/org#keep-skills-directory-plugins-loading
+     */
     | {
         /**
          * Identifies the marketplace source type
@@ -2429,10 +2477,14 @@ export interface ClaudeCodeSettings {
     excludedCommands?: string[];
     /**
      * Automatically allow bash commands without prompting when they run in the sandbox. Only applies to commands that will run sandboxed. See https://code.claude.com/docs/en/sandboxing#sandbox-modes
+     *
+     * @default true
      */
     autoAllowBashIfSandboxed?: boolean;
     /**
      * macOS only. Allow access to the system TLS trust service (com.apple.trustd.agent) in the sandbox. Required for Go-based tools like gh, gcloud, and terraform to verify TLS certificates when using httpProxyPort with a MITM proxy and custom CA. Reduces security by opening a potential data exfiltration path. Default: false. See https://code.claude.com/docs/en/sandboxing
+     *
+     * @default false
      */
     enableWeakerNetworkIsolation?: boolean;
     /**
@@ -2473,6 +2525,8 @@ export interface ClaudeCodeSettings {
       allowManagedReadPathsOnly?: boolean;
       /**
        * Skip filesystem isolation while keeping network isolation: sandboxed commands get unrestricted read and write access to the host filesystem, and network egress stays confined to network.allowedDomains. Only honored from user, managed, or CLI --settings settings (default: false). Requires Claude Code v2.1.216 or later. See https://code.claude.com/docs/en/sandboxing#disable-filesystem-isolation
+       *
+       * @default false
        */
       disabled?: boolean;
     };
@@ -2537,6 +2591,8 @@ export interface ClaudeCodeSettings {
       }[];
       /**
        * Allow mask substitution on plain HTTP requests as well as TLS-terminated HTTPS. On plain HTTP the upstream identity is unverified and the credential travels in cleartext, so leave this off outside trusted test networks. Only honored from user, managed, or CLI --settings settings, not from .claude/settings.json or .claude/settings.local.json (default: false). Requires Claude Code v2.1.199 or later. See https://code.claude.com/docs/en/sandboxing#protect-credentials
+       *
+       * @default false
        */
       allowPlaintextInject?: boolean;
     };
@@ -2555,13 +2611,13 @@ export interface ClaudeCodeSettings {
     mode?: 'append' | 'replace';
     /**
      * Custom verbs used in spinner progress text
-     *
-     * @minItems 1
      */
     verbs: [string, ...string[]];
   };
   /**
    * Show tips in the spinner while Claude is working. Set to false to disable tips (default: true)
+   *
+   * @default true
    */
   spinnerTipsEnabled?: boolean;
   /**
@@ -2570,21 +2626,25 @@ export interface ClaudeCodeSettings {
   spinnerTipsOverride?: {
     /**
      * If true, only show custom tips. If false or absent, custom tips merge with built-in tips
+     *
+     * @default false
      */
     excludeDefault?: boolean;
     /**
      * Custom tip strings to display in the spinner
-     *
-     * @minItems 1
      */
     tips: [string, ...string[]];
   };
   /**
    * Enable the terminal progress bar that shows progress in supported terminals like Windows Terminal and iTerm2 (default: true)
+   *
+   * @default true
    */
   terminalProgressBarEnabled?: boolean;
   /**
    * Show turn duration messages after responses (e.g., "Cooked for 1m 6s"). Set to false to hide these messages (default: true)
+   *
+   * @default true
    */
   showTurnDuration?: boolean;
   /**
@@ -2595,6 +2655,8 @@ export interface ClaudeCodeSettings {
   };
   /**
    * Reduce or disable UI animations (spinners, shimmer, flash effects) for accessibility
+   *
+   * @default false
    */
   prefersReducedMotion?: boolean;
   /**
@@ -2611,6 +2673,8 @@ export interface ClaudeCodeSettings {
   companyAnnouncements?: string[];
   /**
    * How agent team teammates display: "auto" picks split panes in tmux or iTerm2, in-process otherwise; "iterm2" (added in v2.1.186) forces iTerm2 native split panes and requires the it2 CLI (it shows an error with the install command if it2 is missing). The default is "in-process" (it was "auto" before v2.1.179). Agent teams are experimental and disabled by default. Enable them by adding CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS to your settings.json or environment. See https://code.claude.com/docs/en/agent-teams#choose-a-display-mode
+   *
+   * @default "in-process"
    */
   teammateMode?: 'auto' | 'in-process' | 'tmux' | 'iterm2';
   /**
@@ -2623,10 +2687,14 @@ export interface ClaudeCodeSettings {
     sparsePaths?: string[];
     /**
      * Whether to branch worktrees from origin/<default> (fresh) or local HEAD (head). Default: fresh. Set to 'head' to preserve unpushed commits in new worktrees. See https://code.claude.com/docs/en/settings#worktree-settings
+     *
+     * @default "fresh"
      */
     baseRef?: 'fresh' | 'head';
     /**
      * Isolation mode for background sessions. "worktree" blocks Edit/Write in main checkout until EnterWorktree is called; "none" lets background jobs edit the working copy directly without EnterWorktree, for repos where worktrees are impractical. See https://code.claude.com/docs/en/settings#worktree-settings
+     *
+     * @default "worktree"
      */
     bgIsolation?: 'worktree' | 'none';
     /**
@@ -2636,6 +2704,8 @@ export interface ClaudeCodeSettings {
   };
   /**
    * (Admin/managed settings only) Controls how SDK managedSettings (parent tier) merge with inherited settings. 'first-wins': first non-empty value applies (default). 'merge': merge arrays and objects. See https://code.claude.com/docs/en/server-managed-settings
+   *
+   * @default "first-wins"
    */
   parentSettingsBehavior?: 'first-wins' | 'merge';
   /**
@@ -2777,6 +2847,9 @@ export interface ClaudeCodeSettings {
          */
         pathPattern: string;
       }
+    /**
+     * Stops skills-directory plugins (folders under ~/.claude/skills/ or a project's .claude/skills/ that carry a .claude-plugin/plugin.json) from loading. Matches no marketplace. See https://code.claude.com/docs/en/plugins/org#blocklist-with-blockedmarketplaces
+     */
     | {
         /**
          * Block skills-directory plugins
@@ -2814,6 +2887,8 @@ export interface ClaudeCodeSettings {
     hard_deny?: string[];
     /**
      * UNDOCUMENTED. Route all Bash/PowerShell commands through the auto mode classifier instead of only arbitrary-code-execution patterns (added in v2.1.193).
+     *
+     * @default false
      */
     classifyAllShell?: boolean;
   };
@@ -2843,10 +2918,14 @@ export interface ClaudeCodeSettings {
   minimumVersion?: string;
   /**
    * When true, the plan-approval dialog offers a "clear context" option. Defaults to false.
+   *
+   * @default false
    */
   showClearContextOnPlanAccept?: boolean;
   /**
    * Show thinking summaries in the transcript view (Ctrl+O). Thinking summaries are not generated by default in interactive sessions; set to true to restore. See https://code.claude.com/docs/en/settings#available-settings
+   *
+   * @default false
    */
   showThinkingSummaries?: boolean;
   /**
@@ -2896,6 +2975,8 @@ export interface ClaudeCodeSettings {
   advisorModel?: string;
   /**
    * Automatically compact the conversation when context approaches the limit. Also configurable via the DISABLE_AUTO_COMPACT environment variable. See https://code.claude.com/docs/en/settings#available-settings
+   *
+   * @default true
    */
   autoCompactEnabled?: boolean;
   /**
@@ -2904,6 +2985,8 @@ export interface ClaudeCodeSettings {
   disableAgentView?: boolean;
   /**
    * Key binding mode for the input prompt: "normal" or "vim". Appears in /config as Editor mode. See https://code.claude.com/docs/en/terminal-config#edit-prompts-with-vim-keybindings
+   *
+   * @default "normal"
    */
   editorMode?: 'normal' | 'vim';
   /**
@@ -2912,12 +2995,12 @@ export interface ClaudeCodeSettings {
   enforceAvailableModels?: boolean;
   /**
    * Fallback model chain tried in order when the primary model is overloaded, unavailable, or returns a non-retryable server error. Capped at three entries after deduplication; accepts model names or aliases, and "default" expands to the account-type default. Overridden by the --fallback-model CLI flag for the session. See https://code.claude.com/docs/en/model-config#fallback-model-chains
-   *
-   * @maxItems 3
    */
   fallbackModel?: [] | [string] | [string, string] | [string, string, string];
   /**
    * Snapshot edited files so /rewind can restore them. Also configurable via the CLAUDE_CODE_DISABLE_FILE_CHECKPOINTING environment variable (set to 1 to disable). See https://code.claude.com/docs/en/checkpointing
+   *
+   * @default true
    */
   fileCheckpointingEnabled?: boolean;
   /**
@@ -2932,10 +3015,14 @@ export interface ClaudeCodeSettings {
   }[];
   /**
    * Per-skill character cap on the combined description and when_to_use text in the skill listing Claude sees each turn. Text longer than this is truncated. See https://code.claude.com/docs/en/skills#skill-descriptions-are-cut-short
+   *
+   * @default 1536
    */
   skillListingMaxDescChars?: number;
   /**
    * Method for task-complete and permission-prompt notifications. "auto" (default) sends a desktop notification in iTerm2, Ghostty, and Kitty and does nothing in other terminals; "terminal_bell" rings the bell in any terminal; "notifications_disabled" turns them off. See https://code.claude.com/docs/en/terminal-config#get-a-terminal-bell-or-notification
+   *
+   * @default "auto"
    */
   preferredNotifChannel?:
     'auto' | 'terminal_bell' | 'iterm2' | 'iterm2_with_bell' | 'kitty' | 'ghostty' | 'notifications_disabled';
@@ -2953,10 +3040,14 @@ export interface ClaudeCodeSettings {
   requiredMinimumVersion?: string;
   /**
    * Whether Claude responds after an input-box ! shell command runs (v2.1.186+). Set to false to add the command output to context without a response. See https://code.claude.com/docs/en/interactive-mode#shell-mode-with--prefix
+   *
+   * @default true
    */
   respondToBashCommands?: boolean;
   /**
    * Fraction of the model context window reserved for the skill listing sent to Claude (default 0.01 = 1%). When the listing exceeds this, descriptions are shortened to fit. Also configurable via the SLASH_COMMAND_TOOL_CHAR_BUDGET environment variable (fixed character count). See https://code.claude.com/docs/en/skills#skill-descriptions-are-cut-short
+   *
+   * @default 0.01
    */
   skillListingBudgetFraction?: number;
   /**
@@ -2994,8 +3085,11 @@ export interface ClaudeCodeSettings {
   sshHostAllowlist?: string[];
   /**
    * Color theme for the interface: auto, dark, light, the daltonized variants (deuteranopia-friendly), the ansi variants (16-color terminals), or a custom theme reference such as custom:<slug> or custom:<plugin-name>:<slug>. See https://code.claude.com/docs/en/terminal-config#match-the-color-theme
+   *
+   * @default "dark"
    */
-  theme?: ('auto' | 'dark' | 'light' | 'dark-daltonized' | 'light-daltonized' | 'dark-ansi' | 'light-ansi') | string;
+  theme?:
+    'auto' | 'dark' | 'light' | 'dark-daltonized' | 'light-daltonized' | 'dark-ansi' | 'light-ansi' | (string & {});
   /**
    * Voice dictation settings: enabled turns dictation on, mode selects "hold" or "tap", and autoSubmit sends the prompt on key release in hold mode. Written automatically when you run /voice. Requires a Claude.ai account. See https://code.claude.com/docs/en/voice-dictation
    */
@@ -3023,10 +3117,14 @@ export interface ClaudeCodeSettings {
   disableBundledSkills?: boolean;
   /**
    * Show a one-line session recap when you return to the terminal after a few minutes away. Set to false (or turn off Session recap in /config) to disable. See https://code.claude.com/docs/en/settings#available-settings
+   *
+   * @default true
    */
   awaySummaryEnabled?: boolean;
   /**
    * In fullscreen rendering, follow new output to the bottom of the conversation. Appears in /config as Auto-scroll. Permission prompts still scroll into view when this is off. See https://code.claude.com/docs/en/fullscreen
+   *
+   * @default true
    */
   autoScrollEnabled?: boolean;
   /**
@@ -3035,6 +3133,8 @@ export interface ClaudeCodeSettings {
   allowAllClaudeAiMcps?: boolean;
   /**
    * When Remote Control is connected, allow Claude to send proactive push notifications to your phone, for example when a long task finishes. Requires Claude Code v2.1.119 or later. See https://code.claude.com/docs/en/remote-control#mobile-push-notifications
+   *
+   * @default false
    */
   agentPushNotifEnabled?: boolean;
   /**
@@ -3063,6 +3163,8 @@ export interface ClaudeCodeSettings {
   disableRemoteControl?: boolean;
   /**
    * Disable dynamic workflows and bundled workflow commands. Also configurable via the CLAUDE_CODE_DISABLE_WORKFLOWS environment variable. See https://code.claude.com/docs/en/settings#available-settings
+   *
+   * @default false
    */
   disableWorkflows?: boolean;
   /**
@@ -3088,6 +3190,8 @@ export interface ClaudeCodeSettings {
   }[];
   /**
    * When Remote Control is connected, send a push notification to your phone when a permission prompt or question is waiting for input. Requires Claude Code v2.1.119 or later. See https://code.claude.com/docs/en/settings#available-settings
+   *
+   * @default false
    */
   inputNeededNotifEnabled?: boolean;
   /**
@@ -3117,14 +3221,20 @@ export interface ClaudeCodeSettings {
   syntaxHighlightingDisabled?: boolean;
   /**
    * Show full tool output instead of truncated summaries. The --verbose flag overrides this for a single session. Requires Claude Code v2.1.119 or later. See https://code.claude.com/docs/en/settings#available-settings
+   *
+   * @default false
    */
   verbose?: boolean;
   /**
    * Whether including the keyword "ultracode" in a prompt triggers a dynamic workflow. Requires Claude Code v2.1.157 or later. See https://code.claude.com/docs/en/settings#available-settings
+   *
+   * @default true
    */
   workflowKeywordTriggerEnabled?: boolean;
   /**
    * Idle time before an unanswered AskUserQuestion dialog auto-continues with whatever options you had already selected. Accepts "60s", "5m", "10m", or "never" (default: "never", which waits until you answer). Appears in /config as Question auto-continue timeout, which writes this key to user settings. Not read from project or local settings. Requires Claude Code v2.1.200 or later. See https://code.claude.com/docs/en/settings#available-settings
+   *
+   * @default "never"
    */
   askUserQuestionTimeout?: '60s' | '5m' | '10m' | 'never';
   /**
@@ -3133,6 +3243,8 @@ export interface ClaudeCodeSettings {
   teammateDefaultModel?: string | null;
   /**
    * Sets the agent count Claude aims for in the dynamic workflows it writes. Claude Code sends the value to Claude as advice, not an enforced cap. Accepts "unrestricted" (default, which sends no guideline), "small", "medium", or "large". Appears in /config as Dynamic workflow size, and can be set with /config workflowSizeGuideline=small. Requires Claude Code v2.1.202 or later. On v2.1.203 or later the guideline's agent count also replaces the default threshold for the Large workflow warning. See https://code.claude.com/docs/en/workflows#set-a-size-guideline
+   *
+   * @default "unrestricted"
    */
   workflowSizeGuideline?: 'unrestricted' | 'small' | 'medium' | 'large';
   /**
@@ -3141,26 +3253,38 @@ export interface ClaudeCodeSettings {
   enableArtifact?: boolean;
   /**
    * Show a model-generated explanation of the command when you press Ctrl+E on a Bash or PowerShell permission prompt (default: true). Set to false to turn the shortcut off. See https://code.claude.com/docs/en/permissions#permission-system
+   *
+   * @default true
    */
   permissionExplainerEnabled?: boolean;
   /**
    * Where to display file diffs when an IDE is connected: "auto" (default) opens diffs in the IDE's diff viewer, "terminal" keeps them in the terminal. Appears in /config as Diff tool only when Claude Code is connected to a VS Code or JetBrains IDE. See https://code.claude.com/docs/en/settings#global-config-settings
+   *
+   * @default "auto"
    */
   diffTool?: 'auto' | 'terminal';
   /**
    * Prepend Claude's previous response as #-commented context when you open the external editor with Ctrl+G (default: false). Appears in /config as Show last response in external editor. See https://code.claude.com/docs/en/settings#global-config-settings
+   *
+   * @default false
    */
   externalEditorContext?: boolean;
   /**
    * Automatically connect to a running IDE when Claude Code starts from an external terminal (default: false). Appears in /config as Auto-connect to IDE (external terminal) when running outside a VS Code or JetBrains terminal. Also configurable via the CLAUDE_CODE_AUTO_CONNECT_IDE environment variable, which overrides this when set. See https://code.claude.com/docs/en/settings#global-config-settings
+   *
+   * @default false
    */
   autoConnectIde?: boolean;
   /**
    * Automatically install the Claude Code IDE extension when running from a VS Code terminal (default: true). Appears in /config as Auto-install IDE extension when running inside a VS Code or JetBrains terminal. You can also set the CLAUDE_CODE_IDE_SKIP_AUTO_INSTALL environment variable to 1. See https://code.claude.com/docs/en/settings#global-config-settings
+   *
+   * @default true
    */
   autoInstallIdeExtension?: boolean;
   /**
    * Show emoji suggestions when you type : plus a shortcode in the prompt input, and replace a completed shortcode such as :heart: with its emoji (default: true). Set to false to disable both. Requires Claude Code v2.1.217 or later. See https://code.claude.com/docs/en/interactive-mode#emoji-shortcodes
+   *
+   * @default true
    */
   emojiCompletionEnabled?: boolean;
   /**

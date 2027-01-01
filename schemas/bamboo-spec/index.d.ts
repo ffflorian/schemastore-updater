@@ -1,10 +1,6 @@
 /* eslint-disable */
 
 /**
- * Identifies which Bamboo server the spec applies to. Can be a regular expression pattern.
- */
-export type ServerName = string;
-/**
  * These permissions apply to all environments defined in this deployment project
  */
 export type DefaultEnvironmentPermissions = Permission[];
@@ -20,9 +16,15 @@ export type Docker =
   | string
   | {
       image: string;
+      /**
+       * @default {}
+       */
       volumes?: {
         [k: string]: unknown | undefined;
       };
+      /**
+       * @default false
+       */
       'use-default-volumes'?: boolean;
       'docker-run-arguments'?: string[];
       [k: string]: unknown | undefined;
@@ -32,10 +34,10 @@ export type Docker =
  */
 export type EnvironmentPermissions = {
   /**
-   * This interface was referenced by `undefined`'s JSON-Schema definition
+   * This interface was referenced by `EnvironmentPermissions`'s JSON-Schema definition
    * via the `patternProperty` "[a-zA-Z0-9\s+_-]".
    */
-  [k: string]: Permission[];
+  [k: string]: Permission[] | undefined;
 }[];
 export type Events =
   | 'plan-failed'
@@ -52,7 +54,29 @@ export type Events =
   | 'job-queue-timeout'
   | 'job-queued-without-capable-agents';
 export type PlanPermissions = Permission[];
-export type Triggers = (Polling | Cron | Remote | Tag | string)[];
+export type Triggers = (
+  | (Polling & {
+      cron?: never;
+      remote?: never;
+      tag?: never;
+    })
+  | (Cron & {
+      polling?: never;
+      remote?: never;
+      tag?: never;
+    })
+  | (Remote & {
+      cron?: never;
+      polling?: never;
+      tag?: never;
+    })
+  | (Tag & {
+      cron?: never;
+      polling?: never;
+      remote?: never;
+    })
+  | string
+)[];
 /**
  * Branch management configuration for the plan.
  */
@@ -141,16 +165,39 @@ export type TaskItem =
        * UNDOCUMENTED. Other task types supported by Bamboo Specs.
        */
       [k: string]:
-        | (
-            | string
-            | {
-                [k: string]: unknown | undefined;
-              }
-            | unknown[]
-            | number
-            | boolean
-            | null
-          )
+        | string
+        | {
+            [k: string]: unknown | undefined;
+          }
+        | unknown[]
+        | number
+        | boolean
+        | null
+        | Task
+        | Maven
+        | {
+            file?: string;
+            scope?: string;
+            namespace?: string;
+            /**
+             * UNDOCUMENTED. Task execution conditions.
+             */
+            conditions?: {
+              [k: string]: unknown | undefined;
+            }[];
+          }
+        | AnyTask
+        | VCSBranch
+        | VCSTag
+        | VCSCommit
+        | TestParser
+        | {
+            type: TestParser;
+            'ignore-time'?: boolean;
+            'test-results'?: string[];
+            [k: string]: unknown | undefined;
+          }
+        | Checkout
         | undefined;
     }
   | Script
@@ -166,9 +213,15 @@ export type Script =
 
 /**
  * Full spec reference: https://docs.atlassian.com/bamboo-specs-docs/12.1.2/specs.html
+ *
+ * This interface was referenced by `BambooCISpecification`'s JSON-Schema definition
+ * via the `patternProperty` "[a-zA-Z0-9\s+_-]".
  */
 export interface BambooCISpecification {
-  'server-name'?: ServerName;
+  /**
+   * Identifies which Bamboo server the spec applies to. Can be a regular expression pattern.
+   */
+  'server-name'?: string;
   'default-environment-permissions'?: DefaultEnvironmentPermissions;
   deployment?: Deployment;
   'deployment-permissions'?: DeploymentPermissions;
@@ -206,43 +259,45 @@ export interface BambooCISpecification {
     | string
     | {
         /**
-         * This interface was referenced by `undefined`'s JSON-Schema definition
+         * This interface was referenced by `BambooCISpecification`'s JSON-Schema definition
          * via the `patternProperty` "[a-zA-Z0-9_]".
          */
-        [k: string]: {
-          scope?: 'project' | 'global';
-          type?: string;
-          slug?: string;
-          url?: string;
-          branch?: string;
-          viewer?: string;
-          'ssh-key'?: string;
-          'ssh-key-passphrase'?: string;
-          username?: string;
-          password?: string;
-          'shared-credentials'?:
-            | string
-            | {
-                name?: string;
-                scope?: 'project' | 'global';
+        [k: string]:
+          | {
+              scope?: 'project' | 'global';
+              type?: string;
+              slug?: string;
+              url?: string;
+              branch?: string;
+              viewer?: string;
+              'ssh-key'?: string;
+              'ssh-key-passphrase'?: string;
+              username?: string;
+              password?: string;
+              'shared-credentials'?:
+                | string
+                | {
+                    name?: string;
+                    scope?: 'project' | 'global';
+                    [k: string]: unknown | undefined;
+                  };
+              lfs?: boolean;
+              'use-shallow-clones'?: boolean;
+              submodules?: boolean;
+              'change-detection'?: {
+                'quiet-period'?: {
+                  'quiet-period-seconds'?: number;
+                  'max-retries'?: number;
+                  [k: string]: unknown | undefined;
+                };
+                'exclude-changeset-pattern'?: string;
+                'file-filter-type'?: string;
+                'file-filter-pattern'?: string;
                 [k: string]: unknown | undefined;
               };
-          lfs?: boolean;
-          'use-shallow-clones'?: boolean;
-          submodules?: boolean;
-          'change-detection'?: {
-            'quiet-period'?: {
-              'quiet-period-seconds'?: number;
-              'max-retries'?: number;
               [k: string]: unknown | undefined;
-            };
-            'exclude-changeset-pattern'?: string;
-            'file-filter-type'?: string;
-            'file-filter-pattern'?: string;
-            [k: string]: unknown | undefined;
-          };
-          [k: string]: unknown | undefined;
-        };
+            }
+          | undefined;
       }
   )[];
   /**
@@ -250,26 +305,121 @@ export interface BambooCISpecification {
    */
   stages?: {
     /**
-     * This interface was referenced by `undefined`'s JSON-Schema definition
+     * This interface was referenced by `BambooCISpecification`'s JSON-Schema definition
      * via the `patternProperty` "[a-zA-Z0-9\s+_-]".
      */
-    [k: string]: string[] | Stage;
+    [k: string]: string[] | Stage | undefined;
   }[];
   triggers?: Triggers;
   variables?: KeyValue;
+  /**
+   * @default 2
+   */
   version?: number;
   /**
    * Overrides for specific branches in the plan
    */
   'branch-overrides'?: {
-    [k: string]: BambooCISpecification;
+    [k: string]: BambooCISpecification | undefined;
   }[];
   other?: {
     [k: string]: unknown | undefined;
   };
   branches?: Branches;
   dependencies?: Dependencies;
-  [k: string]: Job | undefined;
+  [k: string]:
+    | Job
+    | string
+    | DefaultEnvironmentPermissions
+    | Deployment
+    | DeploymentPermissions
+    | Docker
+    | EnvironmentPermissions
+    | string[]
+    | {
+        recipients?: (
+          | string
+          | {
+              users?: string[];
+              emails?: string[];
+              [k: string]: unknown | undefined;
+            }
+        )[];
+        events?: (
+          | Events
+          | {
+              [k: string]: unknown | undefined;
+            }
+        )[];
+        [k: string]: unknown | undefined;
+      }[]
+    | Plan
+    | PlanPermissions
+    | ReleaseNaming
+    | (
+        | string
+        | {
+            /**
+             * This interface was referenced by `BambooCISpecification`'s JSON-Schema definition
+             * via the `patternProperty` "[a-zA-Z0-9_]".
+             */
+            [k: string]:
+              | {
+                  scope?: 'project' | 'global';
+                  type?: string;
+                  slug?: string;
+                  url?: string;
+                  branch?: string;
+                  viewer?: string;
+                  'ssh-key'?: string;
+                  'ssh-key-passphrase'?: string;
+                  username?: string;
+                  password?: string;
+                  'shared-credentials'?:
+                    | string
+                    | {
+                        name?: string;
+                        scope?: 'project' | 'global';
+                        [k: string]: unknown | undefined;
+                      };
+                  lfs?: boolean;
+                  'use-shallow-clones'?: boolean;
+                  submodules?: boolean;
+                  'change-detection'?: {
+                    'quiet-period'?: {
+                      'quiet-period-seconds'?: number;
+                      'max-retries'?: number;
+                      [k: string]: unknown | undefined;
+                    };
+                    'exclude-changeset-pattern'?: string;
+                    'file-filter-type'?: string;
+                    'file-filter-pattern'?: string;
+                    [k: string]: unknown | undefined;
+                  };
+                  [k: string]: unknown | undefined;
+                }
+              | undefined;
+          }
+      )[]
+    | {
+        /**
+         * This interface was referenced by `BambooCISpecification`'s JSON-Schema definition
+         * via the `patternProperty` "[a-zA-Z0-9\s+_-]".
+         */
+        [k: string]: string[] | Stage | undefined;
+      }[]
+    | Triggers
+    | KeyValue
+    | number
+    | {
+        [k: string]: BambooCISpecification | undefined;
+      }[]
+    | {
+        [k: string]: unknown | undefined;
+      }
+    | Branches
+    | Dependencies
+    | undefined;
 }
 /**
  * Plan permissions allow a user to control access to the functions of the build plan.
@@ -278,6 +428,9 @@ export interface Permission {
   groups?: string | string[];
   permissions?:
     | ('view' | 'edit' | 'build' | 'admin' | 'clone' | 'deploy')[]
+    /**
+     * Plan permissions allow a user to control access to the functions of the build plan
+     */
     | ('view' | 'edit' | 'build' | 'admin' | 'clone' | 'deploy');
   roles?: string[];
   users?: string[];
@@ -340,14 +493,15 @@ export interface Polling {
         description?: string;
         conditions?: {
           /**
-           * This interface was referenced by `undefined`'s JSON-Schema definition
+           * This interface was referenced by `Polling`'s JSON-Schema definition
            * via the `patternProperty` "[a-zA-Z0-9\s+_-]+".
            */
           [k: string]:
             | string[]
             | {
                 [k: string]: boolean | undefined;
-              };
+              }
+            | undefined;
         }[];
       };
 }
@@ -391,6 +545,9 @@ export interface Tag {
      * Only run Build if other Plans are currently passing.
      */
     conditions?: {
+      /**
+       * Items: Plan Keys
+       */
       'green-plan'?: string[];
       [k: string]: unknown | undefined;
     }[];
@@ -405,7 +562,7 @@ export interface KeyValue {
    * This interface was referenced by `KeyValue`'s JSON-Schema definition
    * via the `patternProperty` "[a-zA-Z0-9_]".
    */
-  [k: string]: string | number | boolean;
+  [k: string]: string | number | boolean | undefined;
 }
 /**
  * A job is a single build unit within a plan and is made up of one or more tasks.
@@ -422,10 +579,10 @@ export interface Job {
     | string
     | {
         /**
-         * This interface was referenced by `undefined`'s JSON-Schema definition
+         * This interface was referenced by `Job`'s JSON-Schema definition
          * via the `patternProperty` ".".
          */
-        [k: string]: string;
+        [k: string]: string | undefined;
       }
   )[];
   tasks?: TaskItem[];
@@ -466,16 +623,16 @@ export interface Task {
         'test-results'?: string[];
         [k: string]: unknown | undefined;
       };
-  /**
-   * @minItems 1
-   */
   scripts?: [Script, ...Script[]];
   [k: string]: unknown | undefined;
 }
 export interface Checkout {
   repository?: string;
   path?: string;
-  'force-clean-build'?: boolean & string;
+  /**
+   * @default false
+   */
+  'force-clean-build'?: string;
   [k: string]: unknown | undefined;
 }
 export interface Maven {
@@ -535,6 +692,8 @@ export interface Artifact {
   required?: boolean;
   /**
    * You can share an artifact among other jobs or plans.
+   *
+   * @default false
    */
   shared?: boolean;
   [k: string]: unknown | undefined;

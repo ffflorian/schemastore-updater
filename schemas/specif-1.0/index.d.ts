@@ -33,42 +33,12 @@ export type DataTypeBooleanOrDateTime = 'xs:boolean' | 'xs:dateTime';
 export type Revision = string;
 /**
  * For change and configuration management; the first revision has 0 entries, a simple modification has 1 entry and the result of a merge has 2 entries.
- *
- * @maxItems 2
  */
 export type Replaces = [] | [Revision] | [Revision, Revision];
-/**
- * The corresponding definition in https://www.w3.org/TR/xmlschema-2/ applies.
- */
-export type DataTypeInteger = 'xs:integer';
-/**
- * Optional use by dataTypes 'xs:integer' and 'xs:double'.
- */
-export type MinimumValueOfANumber = number;
-/**
- * Optional use by dataTypes 'xs:integer' and 'xs:double'.
- */
-export type MaximumValueOfANumber = number;
-/**
- * The corresponding definition in https://www.w3.org/TR/xmlschema-2/ applies.
- */
-export type DataTypeDouble = 'xs:double';
-/**
- * Optional use by dataType 'xs:double', indicates the number of decimals.
- */
-export type NumberOfFractionDigitsOfADecimalNumber = number;
 /**
  * The corresponding definition in https://www.w3.org/TR/xmlschema-2/ resp. https://www.w3.org/TR/xhtml1/ applies.
  */
 export type DataTypeStringOrFormattedText = 'xs:string' | 'xhtml';
-/**
- * Optional use by dataTypes 'xs:string' and 'xhtml'.
- */
-export type MaximumStringLength = number;
-/**
- * The corresponding definition in https://www.w3.org/TR/xmlschema-2/ applies.
- */
-export type DataTypeEnumeration = 'xs:enumeration';
 /**
  * Mandatory use by dataType 'xs:enumeration'. If 'multiple' is true 0..n options may be selected, otherwise exactly one must be selected.
  */
@@ -77,6 +47,19 @@ export type EnumeratedValues = {
   value: Value;
   [k: string]: unknown | undefined;
 }[];
+/**
+ * A unique key for a particular revision of an identifiable item, e.g. of a resource.
+ */
+export type Key =
+  | Id
+  /**
+   * A key consisting of a globally unique identifier and a revision. No or an undefined revision means the latest revision of the identified item.
+   */
+  | {
+      id: Id;
+      revision?: Revision;
+      [k: string]: unknown | undefined;
+    };
 /**
  * A symbol for display as a prefix to titles; applicable to all instances of the class. Is usually a XML-encoded UTF-8 symbol, can be an URL or dataURL.
  */
@@ -88,153 +71,79 @@ export type Instantiation = ('auto' | 'user')[];
 /**
  * A collection of id's of eligible resource and statement classes; if 'subjectClasses' is missing, all resource or statement classes are eligible.
  *
- * @minItems 1
+ * Items: Must be a member of resourceClasses or statementClasses.
  */
-export type ResourceAndStatementClassesEligibleAsSubject = [
-  (
-    | string
-    | {
-        id: Id;
-        revision?: Revision;
-        [k: string]: unknown | undefined;
-      }
-  ),
-  ...(
-    | string
-    | {
-        id: Id;
-        revision?: Revision;
-        [k: string]: unknown | undefined;
-      }
-  )[]
-];
+export type ResourceAndStatementClassesEligibleAsSubject = [Key, ...Key[]];
 /**
  * A collection of id's of eligible resource and statement classes; if 'objectClasses' is missing, all resource or statement classes are eligible.
  *
- * @minItems 1
+ * Items: Must be a member of resourceClasses or statementClasses.
  */
-export type ResourceAndStatementClassesEligibleAsObject = [
-  (
-    | string
-    | {
-        id: Id;
-        revision?: Revision;
-        [k: string]: unknown | undefined;
-      }
-  ),
-  ...(
-    | string
-    | {
-        id: Id;
-        revision?: Revision;
-        [k: string]: unknown | undefined;
-      }
-  )[]
-];
+export type ResourceAndStatementClassesEligibleAsObject = [Key, ...Key[]];
 /**
  * A list of properties of a resource or statement.
  */
 export type Properties = {
   id?: Id;
   /**
-   * A property value according to the property class.
+   * The property's label; if missing, the title of the property's class is applied.
    */
-  title?:
-    | string
-    | {
-        /**
-         * A string containing some text.
-         */
-        text: string;
-        /**
-         * An IETF language tag such as 'en', 'en-US, 'fr' or 'de'.
-         */
-        language: string;
-      }[];
+  title?: Value;
   description?: Value;
   /**
    * Must be a member of propertyClasses. In addition, it must be listed in the propertyClasses of the parent's class.
    */
-  class:
-    | string
-    | {
-        id: Id;
-        revision?: Revision;
-        [k: string]: unknown | undefined;
-      };
+  class: Key;
   /**
-   * A property value according to the property class.
+   * If the value is unknown, omit the whole property. By default, the class' value applies.
    */
-  value:
-    | string
-    | {
-        /**
-         * A string containing some text.
-         */
-        text: string;
-        /**
-         * An IETF language tag such as 'en', 'en-US, 'fr' or 'de'.
-         */
-        language: string;
-      }[];
+  value: Value;
   revision?: Revision;
   replaces?: Replaces;
   /**
-   * An ISO-8601 dateTime string. For reduced accuracy, any number of values may be dropped, but only from right to left.
+   * Without change information, the parent's change information applies.
    */
-  changedAt?: string;
+  changedAt?: DateTime;
   changedBy?: string;
   [k: string]: unknown | undefined;
 }[];
 /**
  * The list of consolidated items which can be used in case a consolidated item shall be updated.
+ *
+ * Items: A list of pointers to resources resp statements which have been merged to this one.
  */
 export type AlternativeIds = (
-  | string
+  | Id
   | {
       /**
-       * A globally unique identifier.
+       * A string with a valid identifier of a model-element
        */
-      id: string;
+      id: Id;
       revision?: Revision;
       /**
-       * A globally unique identifier.
+       * A string with a valid project identifier
        */
-      project?: string;
+      project?: Id;
       [k: string]: unknown | undefined;
     }
 )[];
 /**
- * A list of hierarchies with pointers to resources; may be nested to build a tree, i.e. a hierarchy of pointers.
+ * A list of pointers to resources; may be nested to build a tree, i.e. a hierarchy of pointers.
  */
 export type Nodes = {
   id: Id;
   /**
    * The node's label; if missing, the title of the referenced resource is applied.
    */
-  title?:
-    | string
-    | {
-        /**
-         * A string containing some text.
-         */
-        text: string;
-        /**
-         * An IETF language tag such as 'en', 'en-US, 'fr' or 'de'.
-         */
-        language: string;
-      }[];
+  title?: Value;
   description?: Value;
   /**
    * The pointer to the resource to be displayed at this position.
    */
-  resource:
-    | string
-    | {
-        id: Id;
-        revision?: Revision;
-        [k: string]: unknown | undefined;
-      };
+  resource: Key;
+  /**
+   * The next hierarchy level.
+   */
   nodes?: Nodes;
   revision?: Revision;
   replaces?: Replaces;
@@ -303,25 +212,60 @@ export interface JSONSchemaForSpecIFV10 {
         changedBy?: string;
       }
     | {
-        type: DataTypeInteger;
+        /**
+         * Data-type 'Integer'
+         *
+         * The corresponding definition in https://www.w3.org/TR/xmlschema-2/ applies.
+         */
+        type: 'xs:integer';
         id: Id;
         title: Value;
         description?: Value;
-        minInclusive?: MinimumValueOfANumber;
-        maxInclusive?: MaximumValueOfANumber;
+        /**
+         * Minimum Value of a Number
+         *
+         * Optional use by dataTypes 'xs:integer' and 'xs:double'.
+         */
+        minInclusive?: number;
+        /**
+         * Maximum Value of a Number
+         *
+         * Optional use by dataTypes 'xs:integer' and 'xs:double'.
+         */
+        maxInclusive?: number;
         revision?: Revision;
         replaces?: Replaces;
         changedAt: DateTime;
         changedBy?: string;
       }
     | {
-        type: DataTypeDouble;
+        /**
+         * Data-type 'Double'
+         *
+         * The corresponding definition in https://www.w3.org/TR/xmlschema-2/ applies.
+         */
+        type: 'xs:double';
         id: Id;
         title: Value;
         description?: Value;
-        fractionDigits?: NumberOfFractionDigitsOfADecimalNumber;
-        minInclusive?: MinimumValueOfANumber;
-        maxInclusive?: MaximumValueOfANumber;
+        /**
+         * Number of fraction digits of a Decimal Number
+         *
+         * Optional use by dataType 'xs:double', indicates the number of decimals.
+         */
+        fractionDigits?: number;
+        /**
+         * Minimum Value of a Number
+         *
+         * Optional use by dataTypes 'xs:integer' and 'xs:double'.
+         */
+        minInclusive?: number;
+        /**
+         * Maximum Value of a Number
+         *
+         * Optional use by dataTypes 'xs:integer' and 'xs:double'.
+         */
+        maxInclusive?: number;
         revision?: Revision;
         replaces?: Replaces;
         changedAt: DateTime;
@@ -332,14 +276,24 @@ export interface JSONSchemaForSpecIFV10 {
         id: Id;
         title: Value;
         description?: Value;
-        maxLength?: MaximumStringLength;
+        /**
+         * Maximum String Length
+         *
+         * Optional use by dataTypes 'xs:string' and 'xhtml'.
+         */
+        maxLength?: number;
         revision?: Revision;
         replaces?: Replaces;
         changedAt: DateTime;
         changedBy?: string;
       }
     | {
-        type: DataTypeEnumeration;
+        /**
+         * Data-type 'Enumeration'
+         *
+         * The corresponding definition in https://www.w3.org/TR/xmlschema-2/ applies.
+         */
+        type: 'xs:enumeration';
         id: Id;
         title: Value;
         description?: Value;
@@ -364,32 +318,15 @@ export interface JSONSchemaForSpecIFV10 {
     /**
      * Must be a member of dataTypes.
      */
-    dataType:
-      | string
-      | {
-          id: Id;
-          revision?: Revision;
-          [k: string]: unknown | undefined;
-        };
+    dataType: Key;
     /**
      * Optional use by a propertyClass with dataType 'xs:enumeration'. Indicates whether multiple values can be chosen. If omitted, the 'multiple' property of the dataType applies; by default the value is 'false'.
      */
     multiple?: boolean;
     /**
-     * A property value according to the property class.
+     * An optional default value in case the instantiated resource's or statement's property is missing.
      */
-    value?:
-      | string
-      | {
-          /**
-           * A string containing some text.
-           */
-          text: string;
-          /**
-           * An IETF language tag such as 'en', 'en-US, 'fr' or 'de'.
-           */
-          language: string;
-        }[];
+    value?: Value;
     revision?: Revision;
     replaces?: Replaces;
     changedAt: DateTime;
@@ -406,29 +343,16 @@ export interface JSONSchemaForSpecIFV10 {
     /**
      * Must be a member of resourceClasses.
      */
-    extends?:
-      | string
-      | {
-          id: Id;
-          revision?: Revision;
-          [k: string]: unknown | undefined;
-        };
+    extends?: Key;
     icon?: Icon;
     isHeading?: boolean;
     instantiation?: Instantiation;
     /**
      * A collection of keys of eligible property classes
      *
-     * @minItems 0
+     * Items: Must be a member of propertyClasses.
      */
-    propertyClasses?: (
-      | string
-      | {
-          id: Id;
-          revision?: Revision;
-          [k: string]: unknown | undefined;
-        }
-    )[];
+    propertyClasses?: Key[];
     revision?: Revision;
     replaces?: Replaces;
     changedAt: DateTime;
@@ -445,13 +369,7 @@ export interface JSONSchemaForSpecIFV10 {
     /**
      * Must be a member of statementClasses.
      */
-    extends?:
-      | string
-      | {
-          id: Id;
-          revision?: Revision;
-          [k: string]: unknown | undefined;
-        };
+    extends?: Key;
     icon?: Icon;
     instantiation?: Instantiation;
     /**
@@ -461,16 +379,9 @@ export interface JSONSchemaForSpecIFV10 {
     /**
      * A collection of keys of eligible property classes
      *
-     * @minItems 0
+     * Items: Must be a member of propertyClasses.
      */
-    propertyClasses?: (
-      | string
-      | {
-          id: Id;
-          revision?: Revision;
-          [k: string]: unknown | undefined;
-        }
-    )[];
+    propertyClasses?: Key[];
     subjectClasses?: ResourceAndStatementClassesEligibleAsSubject;
     objectClasses?: ResourceAndStatementClassesEligibleAsObject;
     revision?: Revision;
@@ -489,13 +400,7 @@ export interface JSONSchemaForSpecIFV10 {
     /**
      * Must be a member of resourceClasses.
      */
-    class:
-      | string
-      | {
-          id: Id;
-          revision?: Revision;
-          [k: string]: unknown | undefined;
-        };
+    class: Key;
     /**
      * An IETF language tag such as 'en', 'en-US, 'fr' or 'de' showing the used language of simple property values. Is superseded by a property's language value.
      */
@@ -514,51 +419,22 @@ export interface JSONSchemaForSpecIFV10 {
   statements: {
     id: Id;
     /**
-     * A property value according to the property class.
+     * The statement's appelation; if missing, the statementClass' title applies.
      */
-    title?:
-      | string
-      | {
-          /**
-           * A string containing some text.
-           */
-          text: string;
-          /**
-           * An IETF language tag such as 'en', 'en-US, 'fr' or 'de'.
-           */
-          language: string;
-        }[];
+    title?: Value;
     description?: Value;
     /**
      * Must be a member of statementClasses.
      */
-    class:
-      | string
-      | {
-          id: Id;
-          revision?: Revision;
-          [k: string]: unknown | undefined;
-        };
+    class: Key;
     /**
      * Must be a member of resources or statements.
      */
-    subject:
-      | string
-      | {
-          id: Id;
-          revision?: Revision;
-          [k: string]: unknown | undefined;
-        };
+    subject: Key;
     /**
      * Must be a member of resources or statements.
      */
-    object:
-      | string
-      | {
-          id: Id;
-          revision?: Revision;
-          [k: string]: unknown | undefined;
-        };
+    object: Key;
     /**
      * An IETF language tag such as 'en', 'en-US, 'fr' or 'de' showing the used language of simple property values. Is superseded by a property's language value.
      */
@@ -571,6 +447,9 @@ export interface JSONSchemaForSpecIFV10 {
     changedBy?: string;
     [k: string]: unknown | undefined;
   }[];
+  /**
+   * A list of hierarchies with pointers to resources; may be nested to build a tree, i.e. a hierarchy of pointers.
+   */
   hierarchies: Nodes;
   /**
    * A list of files being referenced by a resource's or statement's property of dataType XHTML using an <object> tag. A file should have a media type as defined by IANA (see below).
@@ -578,20 +457,9 @@ export interface JSONSchemaForSpecIFV10 {
   files?: {
     id: Id;
     /**
-     * A property value according to the property class.
+     * In case of a file, the title is the absolute or relative URL.
      */
-    title:
-      | string
-      | {
-          /**
-           * A string containing some text.
-           */
-          text: string;
-          /**
-           * An IETF language tag such as 'en', 'en-US, 'fr' or 'de'.
-           */
-          language: string;
-        }[];
+    title: Value;
     description?: Value;
     /**
      * The file's media type (formerly MIME-type) according to https://www.iana.org/assignments/media-types/media-types.xhtml.

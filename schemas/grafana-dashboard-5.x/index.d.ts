@@ -78,9 +78,7 @@ export interface GrafanaDashboard5X {
     /**
      * time range for dashboard, i.e. last 6 hours, last 7 days, etc
      */
-    time?: {
-      [k: string]: unknown | undefined;
-    };
+    time?: unknown;
     /**
      * timepicker metadata
      */
@@ -171,15 +169,11 @@ export interface GrafanaDashboard5X {
     /**
      * annotations metadata
      */
-    annotations?: {
-      [k: string]: unknown | undefined;
-    };
+    annotations?: unknown;
     /**
      * auto-refresh interval
      */
-    refresh?: {
-      [k: string]: unknown | undefined;
-    };
+    refresh?: unknown;
     /**
      * version of the JSON schema (integer), incremented each time a Grafana update brings changes to said schema
      */

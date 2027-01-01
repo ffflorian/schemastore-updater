@@ -1,6 +1,34 @@
 /* eslint-disable */
 
-export type JSONSchemaForAzureFunctionsHostJsonFiles = Version1 | Version2;
+export type JSONSchemaForAzureFunctionsHostJsonFiles =
+  | (Version1 & {
+      concurrency?: never;
+      configurationProfile?: never;
+      customHandler?: never;
+      extensionBundle?: never;
+      extensions?: never;
+      fileWatchingEnabled?: never;
+      languageWorker?: never;
+      logging?: never;
+      managedDependency?: never;
+      retry?: never;
+      sendCanceledInvocationsToWorker?: never;
+      telemetryMode?: never;
+      version?: never;
+      watchFiles?: never;
+    })
+  | (Version2 & {
+      applicationInsights?: never;
+      documentDB?: never;
+      durableTask?: never;
+      eventHub?: never;
+      http?: never;
+      id?: never;
+      logger?: never;
+      queues?: never;
+      serviceBus?: never;
+      tracing?: never;
+    });
 /**
  * The list of functions the host should load.
  */
@@ -26,10 +54,14 @@ export interface Version1 {
     sampling?: {
       /**
        * If true, client-side adaptive sampling is enabled.
+       *
+       * @default true
        */
       isEnabled?: boolean;
       /**
        * The target rate that the adaptive algorithm aims for on each instance
+       *
+       * @default 5
        */
       maxTelemetryItemsPerSecond?: number;
       [k: string]: unknown | undefined;
@@ -48,6 +80,8 @@ export interface Version1 {
   logger?: {
     /**
      * The default level for logging. If a category level is not specified, this value is used.
+     *
+     * @default "Information"
      */
     defaultLevel?: 'Critical' | 'Debug' | 'Error' | 'Information' | 'None' | 'Trace' | 'Warning';
     /**
@@ -66,10 +100,14 @@ export interface Version1 {
   tracing?: {
     /**
      * The tracing level used for console logging.
+     *
+     * @default "verbose"
      */
     consoleLevel?: 'off' | 'error' | 'warning' | 'info' | 'verbose';
     /**
      * Value determining what level of file logging is enabled.
+     *
+     * @default "debugOnly"
      */
     fileLoggingMode?: 'never' | 'always' | 'debugOnly';
   };
@@ -81,6 +119,8 @@ export interface Version1 {
   serviceBus?: {
     /**
      * The maximum number of concurrent calls to the callback the message pump should initiate.
+     *
+     * @default 16
      */
     maxConcurrentCalls?: number;
     /**
@@ -89,10 +129,14 @@ export interface Version1 {
     prefetchCount?: number;
     /**
      * The maximum duration within which the Service Bus message lock will be renewed automatically.
+     *
+     * @default "00:05:00"
      */
     autoRenewTimeout?: string;
     /**
      * Specifies whether messages should be automatically completed after successful processing.
+     *
+     * @default true
      */
     autoComplete?: boolean;
   };
@@ -110,6 +154,8 @@ export interface Version1 {
     prefetchCount?: number;
     /**
      * The number of batches to process before creating an EventHub cursor checkpoint
+     *
+     * @default 1
      */
     batchCheckpointFrequency?: number;
   };
@@ -122,10 +168,14 @@ export interface Version1 {
 export interface Aggregator {
   /**
    * The maximum batch size for aggregations. If this value is reached before the 'flushTimeout', all values will be flushed.
+   *
+   * @default 1000
    */
   batchSize?: number;
   /**
    * The aggregation duration. The aggregator will flush periodically based on this value.
+   *
+   * @default "00:00:30"
    */
   flushTimeout?: string;
 }
@@ -135,22 +185,32 @@ export interface Aggregator {
 export interface HealthMonitor {
   /**
    * Specifies whether the feature is enabled.
+   *
+   * @default true
    */
   enabled?: boolean;
   /**
    * The time interval between the periodic background health checks
+   *
+   * @default "00:00:10"
    */
   healthCheckInterval?: string;
   /**
    * A sliding time window used in conjunction with the healthCheckThreshold setting.
+   *
+   * @default "00:02:00"
    */
   healthCheckWindow?: string;
   /**
    * Maximum number of times the health check can fail before a host recycle is initiated.
+   *
+   * @default 6
    */
   healthCheckThreshold?: number;
   /**
    * The threshold at which a performance counter will be considered unhealthy.
+   *
+   * @default 0.8
    */
   counterThreshold?: number;
 }
@@ -160,18 +220,26 @@ export interface HealthMonitor {
 export interface Singleton {
   /**
    * The period that function level locks are taken for (they will auto renew).
+   *
+   * @default "00:00:15"
    */
   lockPeriod?: string;
   /**
    * The period that listener locks are taken for.
+   *
+   * @default "00:01:00"
    */
   listenerLockPeriod?: string;
   /**
    * The time interval used for listener lock recovery if a listener lock couldn't be acquired on startup.
+   *
+   * @default "00:01:00"
    */
   listenerLockRecoveryPollingInterval?: string;
   /**
    * The maximum amount of time the runtime will try to acquire a lock.
+   *
+   * @default "00:01:00"
    */
   lockAcquisitionTimeout?: string;
   /**
@@ -185,18 +253,26 @@ export interface Singleton {
 export interface HttpExtension {
   /**
    * Defines the default route prefix that applies to all routes. Use an empty string to remove the prefix.
+   *
+   * @default "api"
    */
   routePrefix?: string;
   /**
    * Defines the the maximum number of http functions that will execute in parallel.
+   *
+   * @default -1
    */
   maxConcurrentRequests?: number;
   /**
    * Defines the maximum number of outstanding requests that will be held at any given time.
+   *
+   * @default -1
    */
   maxOutstandingRequests?: number;
   /**
    * Indicates whether dynamic host counter checks should be enabled.
+   *
+   * @default false
    */
   dynamicThrottlesEnabled?: boolean;
   /**
@@ -237,14 +313,20 @@ export interface HttpExtension {
 export interface QueuesExtension {
   /**
    * The maximum interval in milliseconds between queue polls.
+   *
+   * @default 1000
    */
   maxPollingInterval?: number;
   /**
    * The number of queue messages to retrieve and process in parallel (per job function).
+   *
+   * @default 16
    */
   batchSize?: number;
   /**
    * The number of times to try processing a message before moving it to the poison queue
+   *
+   * @default 5
    */
   maxDequeueCount?: number;
   /**
@@ -253,6 +335,8 @@ export interface QueuesExtension {
   newBatchThreshold?: number;
   /**
    * The visibility timeout that will be applied to messages that fail processing.
+   *
+   * @default "00:00:00"
    */
   visibilityTimeout?: string;
 }
@@ -262,6 +346,8 @@ export interface QueuesExtension {
 export interface DurableTaskExtension {
   /**
    * Alternate task hub names can be used to isolate multiple Durable Functions applications from each other, even if they're using the same storage backend.
+   *
+   * @default "DurableFunctionsHub"
    */
   hubName?: string;
   storageProvider?: {
@@ -272,22 +358,32 @@ export interface DurableTaskExtension {
     connectionStringName?: string;
     /**
      * The number of messages to pull from the control queue at a time.
+     *
+     * @default 32
      */
     controlQueueBatchSize?: number;
     /**
      * The number of control queue messages that can be buffered in memory at a time, at which point the dispatcher will wait before dequeuing any additional messages.
+     *
+     * @default 256
      */
     controlQueueBufferThreshold?: number;
     /**
      * The visibility timeout of dequeued control queue messages.
+     *
+     * @default "00:05:00"
      */
     controlQueueVisibilityTimeout?: string;
     /**
      * The maximum control and work-item queue polling interval in the hh:mm:ss format. Higher values can result in higher message processing latencies. Lower values can result in higher storage costs because of increased storage transactions.
+     *
+     * @default "00:00:30"
      */
     maxQueuePollingInterval?: string;
     /**
      * The partition count for the control queue. May be a positive integer between 1 and 16.
+     *
+     * @default 4
      */
     partitionCount?: number;
     /**
@@ -300,30 +396,54 @@ export interface DurableTaskExtension {
     trackingStoreNamePrefix?: string;
     /**
      * When set to false, uses a partition management algorithm that reduces the possibility of duplicate function execution when scaling out.
+     *
+     * @default false
      */
     useLegacyPartitionManagement?: boolean;
     /**
      * The visibility timeout of dequeued work item queue messages.
+     *
+     * @default "00:05:00"
      */
     workItemQueueVisibilityTimeout?: string;
   };
   tracing?: {
     /**
      * A value indicating whether to trace the inputs and outputs of function calls. The default behavior when tracing function execution events is to include the number of bytes in the serialized inputs and outputs for function calls. This behavior provides minimal information about what the inputs and outputs look like without bloating the logs or inadvertently exposing sensitive information. Setting this property to true causes the default function logging to log the entire contents of function inputs and outputs.
+     *
+     * @default false
      */
     traceInputsAndOutputs?: boolean;
     /**
      * A value indicating whether to write orchestration replay events to Application Insights.
+     *
+     * @default false
      */
     traceReplayEvents?: boolean;
     /**
      * Distributed tracing tracks requests and shows how different services interact with each other and correlates orchestrations, entities, and activities together.
+     *
+     * @default false
      */
     distributedTracingEnabled?: boolean;
     /**
      * Distributed tracing version
+     *
+     * @default "V2"
      */
-    version?: 'None' | 'V1' | 'V2';
+    version?:
+      /**
+       * Distributed Tracing is disabled.
+       */
+      | 'None'
+      /**
+       * Original implementation of Distributed Tracing in Durable Functions that can be configured to use HttpCorrelationProtocol or W3CTraceContext
+       */
+      | 'V1'
+      /**
+       * OpenTelemetry compatible version of Distributed Tracing in Durable Functions.
+       */
+      | 'V2';
   };
   notifications?: {
     eventGrid?: {
@@ -337,10 +457,14 @@ export interface DurableTaskExtension {
       keySettingName?: string;
       /**
        * The number of times to retry if publishing to the Event Grid Topic fails.
+       *
+       * @default 0
        */
       publishRetryCount?: number;
       /**
        * The Event Grid publishes retry interval in the hh:mm:ss format.
+       *
+       * @default "00:05:00"
        */
       publishRetryInterval?: string;
       /**
@@ -351,26 +475,39 @@ export interface DurableTaskExtension {
   };
   /**
    * The maximum number of activity functions that can be processed concurrently on a single host instance.
+   *
+   * @default 10
    */
   maxConcurrentActivityFunctions?: number;
   /**
    * The maximum number of orchestrator functions that can be processed concurrently on a single host instance.
+   *
+   * @default 10
    */
   maxConcurrentOrchestratorFunctions?: number;
   extendedSessionsEnabled?: boolean;
   extendedSessionIdleTimeoutInSeconds?: number;
   /**
    * When set to true, apps will require acquiring an app-level blob lease before processing task hub messages.
+   *
+   * @default true
    */
   useAppLease?: boolean;
   /**
    * Enable gracefully shutting down to reduce the chance of host shutdowns failing in-process function executions.
+   *
+   * @default false
    */
   useGracefulShutdown?: boolean;
   /**
    * The maximum number of entity operations that are processed as a batch. If set to 1, batching is disabled, and each operation message is processed by a separate function invocation.
+   *
+   * @default 50
    */
   maxEntityOperationBatchSize?: number;
+  /**
+   * @default false
+   */
   useTablePartitionManagement?: boolean;
   /**
    * The version assigned to new orchestration instances that are started without an explicit version. versionMatchStrategy compares orchestration versions against this value.
@@ -380,13 +517,39 @@ export interface DurableTaskExtension {
   /**
    * Determines which orchestrations the app processes, based on how their version compares with defaultVersion.
    * https://learn.microsoft.com/azure/azure-functions/durable/durable-functions-orchestration-versioning
+   *
+   * @default "CurrentOrOlder"
    */
-  versionMatchStrategy?: 'None' | 'Strict' | 'CurrentOrOlder' | string;
+  versionMatchStrategy?:
+    /**
+     * The version is not checked. Orchestrations of any version are processed.
+     */
+    | 'None'
+    /**
+     * Only orchestrations whose version equals defaultVersion are processed.
+     */
+    | 'Strict'
+    /**
+     * Only orchestrations whose version is equal to or older than defaultVersion are processed.
+     */
+    | 'CurrentOrOlder'
+    | (string & {});
   /**
    * Determines what happens to an orchestration whose version does not satisfy versionMatchStrategy.
    * https://learn.microsoft.com/azure/azure-functions/durable/durable-functions-orchestration-versioning
+   *
+   * @default "Reject"
    */
-  versionFailureStrategy?: 'Reject' | 'Fail' | string;
+  versionFailureStrategy?:
+    /**
+     * The orchestration is not processed and keeps its current state, so that a compatible worker can process it later.
+     */
+    | 'Reject'
+    /**
+     * The orchestration is failed.
+     */
+    | 'Fail'
+    | (string & {});
 }
 /**
  * Configuration settings for Azure Cosmos DB bindings and triggers.
@@ -394,10 +557,14 @@ export interface DurableTaskExtension {
 export interface CosmosDBExtension {
   /**
    * ConnectionMode to be used on the DocumentClients.
+   *
+   * @default "Gateway"
    */
   connectionMode?: 'Gateway' | 'Direct';
   /**
    * Protocol to be used on the DocumentClients.
+   *
+   * @default "Https"
    */
   protocol?: 'Https' | 'Tcp';
 }
@@ -408,10 +575,14 @@ export interface Version2 {
   extensionBundle?: {
     /**
      * The id of the extension bundle
+     *
+     * @default "Microsoft.Azure.Functions.ExtensionBundle"
      */
     id?: string;
     /**
      * The version of the extension bundle.
+     *
+     * @default "[4.*, 5.0.0)"
      */
     version?: string;
   };
@@ -438,6 +609,8 @@ export interface Version2 {
     logLevel?: {
       /**
        * The default level for logging. If a category level is not specified, this value is used.
+       *
+       * @default "Information"
        */
       default?: 'Critical' | 'Debug' | 'Error' | 'Information' | 'None' | 'Trace' | 'Warning';
       [k: string]: 'Critical' | 'Debug' | 'Error' | 'Information' | 'None' | 'Trace' | 'Warning' | undefined;
@@ -452,183 +625,269 @@ export interface Version2 {
       samplingSettings?: {
         /**
          * If true, client-side adaptive sampling is enabled.
+         *
+         * @default true
          */
         isEnabled?: boolean;
         /**
          * The target rate that the adaptive algorithm aims for on each instance
+         *
+         * @default 20
          */
         maxTelemetryItemsPerSecond?: number;
         /**
          * The interval at which the current rate of telemetry is reevaluated.
+         *
+         * @default "01:00:00"
          */
         evaluationInterval?: string;
         /**
          * The initial sampling percentage applied at the start of the sampling process to dynamically vary the percentage.
+         *
+         * @default 100
          */
         initialSamplingPercentage?: number;
         /**
          * When the sampling percentage value changes, this property determines how soon afterwards Application Insights is allowed to raise sampling percentage again to capture more data.
+         *
+         * @default "00:00:01"
          */
         samplingPercentageIncreaseTimeout?: string;
         /**
          * When the sampling percentage value changes, this property determines how soon afterwards Application Insights is allowed to lower sampling percentage again to capture less data.
+         *
+         * @default "00:00:01"
          */
         samplingPercentageDecreaseTimeout?: string;
         /**
          * As sampling percentage varies, this property determines the minimum allowed sampling percentage.
+         *
+         * @default 0.1
          */
         minSamplingPercentage?: number;
         /**
          * As sampling percentage varies, this property determines the maximum allowed sampling percentage.
+         *
+         * @default 100
          */
         maxSamplingPercentage?: number;
         /**
          * In the calculation of the moving average, the weight assigned to the most recent value. Use a value equal to or less than 1. Smaller values make the algorithm less reactive to sudden changes.
+         *
+         * @default 1
          */
         movingAverageRatio?: number;
         /**
          * A semi-colon delimited list of types excluded from sampling. Recognized: Dependency, Event, Exception, PageView, Request, Trace.
+         *
+         * @default "Request"
          */
         excludedTypes?: string;
         /**
          * A semi-colon delimited list of types that you want to be sampled. Recognized: Dependency, Event, Exception, PageView, Request, and Trace.
+         *
+         * @default "Request"
          */
         includedTypes?: string;
         [k: string]: unknown | undefined;
       };
       /**
        * Enables live metrics collection.
+       *
+       * @default true
        */
       enableLiveMetrics?: boolean;
       /**
        * Enables live metrics filters.
+       *
+       * @default true
        */
       enableLiveMetricsFilters?: boolean;
       /**
        * Enables dependency tracking
+       *
+       * @default true
        */
       enableDependencyTracking?: boolean;
       dependencyTrackingOptions?: {
         /**
          * Collect the full text of SQL queries.
+         *
+         * @default false
          */
         enableSqlCommandTextInstrumentation?: boolean;
       };
       /**
        * Enables Kudu performance counters collection.
+       *
+       * @default true
        */
       enablePerformanceCountersCollection?: boolean;
       /**
        * Enables optimization that bypasses custom dimensions in Metrics telemetry.
+       *
+       * @default false
        */
       enableMetricsCustomDimensionOptimization?: boolean;
       httpAutoCollectionOptions?: {
         /**
          * Enables or disables extended HTTP request information for HTTP triggers.
+         *
+         * @default true
          */
         enableHttpTriggerExtendedInfoCollection?: boolean;
         /**
          * Enables or disables support of W3C distributed tracing protocol (and turns on legacy correlation schema). Enabled by default if enableHttpTriggerExtendedInfoCollection is true. If enableHttpTriggerExtendedInfoCollection is false, this flag applies to outgoing requests only, not incoming requests
+         *
+         * @default true
          */
         enableW3CDistributedTracing?: boolean;
         /**
          * Enables or disables injection of multi-component correlation headers into responses. Enabling injection allows Application Insights to construct an Application Map to when several instrumentation keys are used.
+         *
+         * @default true
          */
         enableResponseHeaderInjection?: boolean;
       };
       snapshotConfiguration?: {
         /**
          * The endpoint used to connect to the Application Insights Snapshot Debugger service.
+         *
+         * @default null
          */
         agentEndpoint?: string | null;
         /**
          * The weight given to the current process memory size when checking if there's enough memory to take a snapshot.
+         *
+         * @default 0.5
          */
         captureSnapshotMemoryWeight?: number;
         /**
          * The limit on the number of failed requests to request snapshots before the telemetry processor is disabled.
+         *
+         * @default 3
          */
         failedRequestLimit?: number;
         /**
          * Enables or disables tracking of exceptions that aren't tracked by Application Insights telemetry.
+         *
+         * @default true
          */
         handleUntrackedExceptions?: boolean;
         /**
          * Enables or disables snapshot collection.
+         *
+         * @default true
          */
         isEnabled?: boolean;
         /**
          * Enables or disables snapshot collection is enabled in developer mode.
+         *
+         * @default false
          */
         isEnabledInDeveloperMode?: boolean;
         /**
          * Enables or disables snapshot creation even if the Application Insights Profiler is collecting a detailed profiling session.
+         *
+         * @default true
          */
         isEnabledWhenProfiling?: boolean;
         /**
          * Enables or disables filtering of exceptions.
+         *
+         * @default false
          */
         isExceptionSnappointsEnabled?: boolean;
         /**
          * Determines whether to run the SnapshotUploader process at below normal priority.
+         *
+         * @default true
          */
         isLowPrioritySnapshotUploader?: boolean;
         /**
          * The maximum number of problems that we can track at any time.
+         *
+         * @default 50
          */
         maximumCollectionPlanSize?: number;
         /**
          * The maximum number of snapshots collected for a single problem.
+         *
+         * @default 3
          */
         maximumSnapshotsRequired?: number;
         /**
          * How often to reset the problem counters in a range from one minute to seven days.
+         *
+         * @default "24:00:00"
          */
         problemCounterResetInterval?: string;
         /**
          * Determines whether to send anonymous usage and error telemetry to Microsoft. This telemetry may be used if you contact Microsoft to help troubleshoot problems with the Snapshot Debugger
+         *
+         * @default true
          */
         provideAnonymousTelemetry?: boolean;
         /**
          * How often we reconnect to the Snapshot Debugger endpoint. Allowable range is one minute to one day.
+         *
+         * @default "00:15:00"
          */
         reconnectInterval?: string;
         /**
          * Specifies the folder to use for shadow copying binaries. If not set, the folders specified by the following environment variables are tried in order: Fabric_Folder_App_Temp, LOCALAPPDATA, APPDATA, TEMP.
+         *
+         * @default null
          */
         shadowCopyFolder?: string | null;
         /**
          * If true, only one instance of SnapshotUploader will collect and upload snapshots for multiple apps that share the InstrumentationKey. If set to false, the SnapshotUploader will be unique for each (ProcessName, InstrumentationKey) tuple.
+         *
+         * @default true
          */
         shareUploaderProcess?: boolean;
         /**
          * Determines whether or not to process snapshots in a low IO priority thread.
+         *
+         * @default true
          */
         snapshotInLowPriorityThread?: boolean;
         /**
          * The maximum number of snapshots allowed in one day (24 hours). This limit is also enforced on the Application Insights service side.
+         *
+         * @default 30
          */
         snapshotsPerDayLimit?: number;
         /**
          * The maximum number of snapshots allowed in 10 minutes. Although there is no upper bound on this value, exercise caution increasing it on production workloads because it could impact the performance of your application.
+         *
+         * @default 1
          */
         snapshotsPerTenMinutesLimit?: number;
         /**
          * Specifies the folder to write minidumps and uploader log files. If not set, then %TEMP%\Dumps is used.
+         *
+         * @default null
          */
         tempFolder?: string | null;
         /**
          * How many times Application Insights needs to see an exception before it asks for snapshots.
+         *
+         * @default 1
          */
         thresholdForSnapshotting?: number;
         /**
          * Overrides the proxy server used in the Snapshot Uploader process. You may need to use this setting if your application connects to the internet via a proxy server. The Snapshot Collector runs within your application's process and will use the same proxy settings.
+         *
+         * @default null
          */
         uploaderProxy?: string | null;
       };
     };
     /**
      * Value determining what level of file logging is enabled.
+     *
+     * @default "debugOnly"
      */
     fileLoggingMode?: 'never' | 'always' | 'debugOnly';
     [k: string]: unknown | undefined;
@@ -639,6 +898,8 @@ export interface Version2 {
   managedDependency?: {
     /**
      * If true, the requirements.psd1 file is processed
+     *
+     * @default true
      */
     enabled?: boolean;
   };
@@ -648,6 +909,8 @@ export interface Version2 {
   retry?: {
     /**
      * Retry strategy to use for retrying function executions
+     *
+     * @default "exponentialBackoff"
      */
     strategy?: 'exponentialBackoff' | 'fixedDelay';
     /**
@@ -692,10 +955,14 @@ export interface Version2 {
     };
     /**
      * Forward HttpTrigger request to the custom handler
+     *
+     * @default false
      */
     enableForwardingHttpRequest?: boolean;
     /**
      * Proxy HttpTrigger request to the custom handler
+     *
+     * @default false
      */
     enableProxyingHttpRequest?: boolean;
     /**
@@ -704,6 +971,8 @@ export interface Version2 {
     http?: {
       /**
        * The default authorization level for HTTP-triggered functions
+       *
+       * @default "anonymous"
        */
       defaultAuthorizationLevel?: 'anonymous' | 'function' | 'admin';
     };
@@ -714,6 +983,8 @@ export interface Version2 {
   };
   /**
    * Whether the host watches the files of the app for changes. If not, 'watchDirectories' and 'watchFiles' have no effect.
+   *
+   * @default true
    */
   fileWatchingEnabled?: boolean;
   singleton?: Singleton;
@@ -737,6 +1008,8 @@ export interface Version2 {
     };
     /**
      * Configuration settings for 'serviceBus' triggers.
+     *
+     * @default null
      */
     serviceBus?:
       | {
@@ -750,46 +1023,79 @@ export interface Version2 {
           messageHandlerOptions?: {
             /**
              * The maximum number of concurrent calls to the callback the message pump should initiate.
+             *
+             * @default 32
              */
             maxConcurrentCalls?: number;
             /**
              * The maximum duration within which the Service Bus message lock will be renewed automatically.
+             *
+             * @default "00:05:00"
              */
             maxAutoRenewDuration?: string;
             /**
              * Value determining whether messages will be completed automatically, or whether the function will take responsibility message completion.
+             *
+             * @default true
              */
             autoComplete?: boolean;
           };
           sessionHandlerOptions?: {
             /**
              * The maximum duration within which the Service Bus message lock will be renewed automatically.
+             *
+             * @default "00:55:00"
              */
             maxAutoRenewDuration?: string;
             /**
              * Value determining whether messages will be completed automatically, or whether the function will take responsibility message completion.
+             *
+             * @default false
              */
             autoComplete?: boolean;
             /**
              * The maximum number of sessions that can be handled concurrently per scaled instance.
+             *
+             * @default 16
              */
             maxConcurrentSessions?: number;
+            /**
+             * @default "00:00:30"
+             */
             messageWaitTimeout?: string;
           };
           batchOptions?: {
             /**
              * The maximum number of messages sent to the function when triggered.
+             *
+             * @default 1000
              */
             maxMessageCount?: number;
             /**
              * A time span value expressed in hh:mm:ss.
+             *
+             * @default "00:01:00"
              */
             operationTimeout?: string;
             /**
              * Whether the trigger should automatically call complete after processing, or if the function code will manually call complete.
+             *
+             * @default true
              */
             autoComplete?: boolean;
           };
+          autoCompleteMessages?: never;
+          clientRetryOptions?: never;
+          enableCrossEntityTransactions?: never;
+          maxAutoLockRenewalDuration?: never;
+          maxBatchWaitTime?: never;
+          maxConcurrentCalls?: never;
+          maxConcurrentSessions?: never;
+          maxMessageBatchSize?: never;
+          minMessageBatchSize?: never;
+          sessionIdleTimeout?: never;
+          transportType?: never;
+          webProxy?: never;
         }
       | {
           /**
@@ -798,32 +1104,46 @@ export interface Version2 {
           clientRetryOptions?: {
             /**
              * The approach to use for calculating retry delays. The default exponential mode retries attempts with a delay based on a back-off strategy where each attempt increases the wait duration before retrying. The Fixed mode retries attempts at fixed intervals with each delay having a consistent duration.
+             *
+             * @default "exponential"
              */
             mode?: 'exponential' | 'fixed';
             /**
              * The maximum duration to wait for an operation per attempt.
+             *
+             * @default "00:01:00"
              */
             tryTimeout?: string;
             /**
              * The delay or back-off factor to apply between retry attempts.
+             *
+             * @default "00:00:00.80"
              */
             delay?: string;
             /**
              * The maximum delay to allow between retry attempts.
+             *
+             * @default "00:00:01"
              */
             maxDelay?: string;
             /**
              * The maximum number of retry attempts before considering the associated operation to have failed.
+             *
+             * @default 3
              */
             maxRetries?: number;
             [k: string]: unknown | undefined;
           };
           /**
            * Gets or sets the number of messages that the message receiver can simultaneously request.
+           *
+           * @default 0
            */
           prefetchCount?: number;
           /**
            * The protocol and transport that is used for communicating with Service Bus.
+           *
+           * @default "amqpTcp"
            */
           transportType?: 'amqpTcp' | 'amqpWebSockets';
           /**
@@ -832,30 +1152,44 @@ export interface Version2 {
           webProxy?: string;
           /**
            * Determines whether or not to automatically complete messages after successful execution of the function and should be used in place of the autoComplete configuration setting.
+           *
+           * @default true
            */
           autoCompleteMessages?: boolean;
           /**
            * The maximum duration within which the message lock will be renewed automatically. This setting only applies for functions that receive a single message at a time.
+           *
+           * @default "00:05:00"
            */
           maxAutoLockRenewalDuration?: string;
           /**
            * The maximum number of concurrent calls to the callback that should be initiated per scaled instance. By default, the Functions runtime processes multiple messages concurrently. This setting is used only when the isSessionsEnabled property or attribute on the trigger is set to false. This setting only applies for functions that receive a single message at a time.
+           *
+           * @default 16
            */
           maxConcurrentCalls?: number;
           /**
            * The maximum number of sessions that can be handled concurrently per scaled instance. This setting is used only when the isSessionsEnabled property or attribute on the trigger is set to true. This setting only applies for functions that receive a single message at a time.
+           *
+           * @default 8
            */
           maxConcurrentSessions?: number;
           /**
            * The maximum number of messages that will be passed to each function call. This setting only applies for functions that receive a batch of messages.
+           *
+           * @default 1000
            */
           maxMessageBatchSize?: number;
           /**
            * The minimum number of messages desired in a batch. This setting only applies when the function is receiving multiple messages and must be less than maxMessageBatchSize. Using this setting requires Microsoft.Azure.WebJobs.Extensions.ServiceBus 5.10.0 or later.
+           *
+           * @default 1
            */
           minMessageBatchSize?: number;
           /**
            * The maximum interval that the trigger should wait to fill a batch before invoking the function. The wait time is only considered when minMessageBatchSize is larger than 1 and is ignored otherwise. If less than minMessageBatchSize messages were available before the wait time elapses, the function is invoked with a partial batch. The longest allowed wait time is 50% of the entity message lock duration, meaning the maximum allowed is 2 minutes and 30 seconds. Otherwise, you may get lock exceptions. NOTE: This interval is not a strict guarantee for the exact timing on which the function is invoked. There is a small margin of error due to timer precision.
+           *
+           * @default "00:00:30"
            */
           maxBatchWaitTime?: string;
           /**
@@ -864,8 +1198,13 @@ export interface Version2 {
           sessionIdleTimeout?: string;
           /**
            * Whether or not to enable transactions that span multiple entities on a Service Bus namespace.
+           *
+           * @default false
            */
           enableCrossEntityTransactions?: boolean;
+          batchOptions?: never;
+          messageHandlerOptions?: never;
+          sessionHandlerOptions?: never;
         };
     /**
      * Configuration settings for 'eventHub' triggers.
@@ -878,26 +1217,38 @@ export interface Version2 {
           targetUnprocessedEventThreshold?: number;
           /**
            * The maximum number of events that will be included in a batch for a single invocation.
+           *
+           * @default 10
            */
           maxEventBatchSize?: number;
           /**
            * The minimum number of events desired in a batch. The minimum applies only when the function is receiving multiple events and must be less than maxEventBatchSize.
+           *
+           * @default 1
            */
           minEventBatchSize?: number;
           /**
            * The maximum interval that the trigger should wait to fill a batch before invoking the function.
+           *
+           * @default "00:01:00"
            */
           maxWaitTime?: string;
           /**
            * The number of batches to process before creating a checkpoint for the Event Hub.
+           *
+           * @default 1
            */
           batchCheckpointFrequency?: number;
           /**
            * The number of events that will be eagerly requested from Event Hubs and held in a local cache to allow reads to avoid waiting on a network operation.
+           *
+           * @default 300
            */
           prefetchCount?: number;
           /**
            * The protocol and transport that is used for communicating with Event Hubs.
+           *
+           * @default "amqpTcp"
            */
           transportType?: 'amqpTcp' | 'amqpWebSockets';
           /**
@@ -911,6 +1262,8 @@ export interface Version2 {
           initialOffsetOptions?: {
             /**
              * The location in the event stream to start processing when a checkpoint does not exist in storage. Applies to all partitions.
+             *
+             * @default "fromStart"
              */
             type?: 'fromStart' | 'fromEnd' | 'fromEnqueuedTime';
             /**
@@ -921,29 +1274,43 @@ export interface Version2 {
           clientRetryOptions?: {
             /**
              * The approach to use for calculating retry delays. Exponential mode will retry attempts with a delay based on a back-off strategy where each attempt will increase the duration that it waits before retrying.
+             *
+             * @default "exponential"
              */
             mode?: 'exponential' | 'fixed';
             /**
              * The maximum duration to wait for an Event Hubs operation to complete, per attempt.
+             *
+             * @default "00:01:00"
              */
             tryTimeout?: string;
             /**
              * The maximum duration to wait for an Event Hubs operation to complete, per attempt.
+             *
+             * @default "00:00:00.80"
              */
             delay?: string;
             /**
              * The maximum delay to allow between retry attempts.
+             *
+             * @default "00:00:01"
              */
             maxDelay?: string;
             /**
              * The maximum number of retry attempts before considering the associated operation to have failed.
+             *
+             * @default 3
              */
             maxRetries?: number;
           };
+          eventProcessorOptions?: never;
+          maxBatchSize?: never;
         }
       | {
           /**
            * The number of batches to process before creating an EventHub cursor checkpoint.
+           *
+           * @default 1
            */
           batchCheckpointFrequency?: number;
           /**
@@ -962,23 +1329,51 @@ export interface Version2 {
           initialOffsetOptions?: {
             /**
              * The location in the event stream from which to start processing when a checkpoint doesn't exist in storage.
+             *
+             * @default "fromStart"
              */
             type?: 'fromStart' | 'fromEnd' | 'fromEnqueuedTime';
           };
+          clientRetryOptions?: never;
+          customEndpointAddress?: never;
+          maxBatchSize?: never;
+          maxEventBatchSize?: never;
+          maxWaitTime?: never;
+          minEventBatchSize?: never;
+          prefetchCount?: never;
+          targetUnprocessedEventThreshold?: never;
+          transportType?: never;
+          webProxy?: never;
         }
       | {
           /**
            * The maximum event count received per receive loop.
+           *
+           * @default 64
            */
           maxBatchSize?: number;
           /**
            * The default prefetch that will be used by the underlying EventProcessorHost.
+           *
+           * @default 255
            */
           prefetchCount?: number;
           /**
            * The number of event batches to process before creating an EventHub cursor checkpoint.
+           *
+           * @default 1
            */
           batchCheckpointFrequency?: number;
+          clientRetryOptions?: never;
+          customEndpointAddress?: never;
+          eventProcessorOptions?: never;
+          initialOffsetOptions?: never;
+          maxEventBatchSize?: never;
+          maxWaitTime?: never;
+          minEventBatchSize?: never;
+          targetUnprocessedEventThreshold?: never;
+          transportType?: never;
+          webProxy?: never;
         };
     durableTask?: DurableTaskExtension;
     cosmosDB?: CosmosDBExtensionV2;
@@ -989,6 +1384,8 @@ export interface Version2 {
       maxDegreeOfParallelism?: number;
       /**
        * The number of times to try processing a message before moving it to the poison queue.
+       *
+       * @default 5
        */
       poisonBlobThreshold?: number;
     };
@@ -1001,18 +1398,26 @@ export interface Version2 {
     kafka?: {
       /**
        * The maximum number of messages that the trigger collects in an internal batch before it dispatches them.
+       *
+       * @default 64
        */
       maxBatchSize?: number;
       /**
        * The maximum time that the trigger waits before it dispatches a batch that isn't full.
+       *
+       * @default 1
        */
       SubscriberIntervalInSeconds?: number;
       /**
        * The capacity of the message channel. Once it is reached, the subscriber pauses until the function catches up.
+       *
+       * @default 1
        */
       ExecutorChannelCapacity?: number;
       /**
        * The retry interval of the subscriber when the message channel is full.
+       *
+       * @default 50
        */
       ChannelFullRetryIntervalInMs?: number;
       [k: string]: unknown | undefined;
@@ -1024,6 +1429,8 @@ export interface Version2 {
     rabbitMQ?: {
       /**
        * The number of messages that the receiver can request at the same time and keep in its cache.
+       *
+       * @default 30
        */
       prefetchCount?: number;
       /**
@@ -1036,6 +1443,8 @@ export interface Version2 {
       connectionString?: string;
       /**
        * The port to use. Ignored if there is a connection string. With 0, the RabbitMQ client uses its default port 5672.
+       *
+       * @default 0
        */
       port?: number;
       [k: string]: unknown | undefined;
@@ -1047,15 +1456,21 @@ export interface Version2 {
   concurrency?: {
     /**
      * Enables or disables dynamic concurrency for function apps.
+     *
+     * @default true
      */
     dynamicConcurrencyEnabled?: boolean;
     /**
      * Enables or disables the learned concurrency values persisting in storage.
+     *
+     * @default true
      */
     snapshotPersistenceEnabled?: boolean;
   };
   /**
    * Where the language worker supports 'Cancellation', send canceled invocations to the worker. If not set, defaults to true.
+   *
+   * @default true
    */
   sendCanceledInvocationsToWorker?: boolean;
   /**
@@ -1073,18 +1488,26 @@ export interface Version2 {
 export interface QueuesExtensionV2 {
   /**
    * The maximum interval between queue polls. Minimum is 00:00:00.100 (100 ms).
+   *
+   * @default "00:00:02"
    */
   maxPollingInterval?: string;
   /**
    * The time interval between retries when processing of a message fails.
+   *
+   * @default "00:00:00"
    */
   visibilityTimeout?: string;
   /**
    * The number of queue messages that the Functions runtime retrieves simultaneously and processes in parallel. When the number being processed gets down to the `newBatchThreshold`, the runtime gets another batch and starts processing those messages. So the maximum number of concurrent messages being processed per function is `batchSize` plus `newBatchThreshold`. This limit applies separately to each queue-triggered function.
+   *
+   * @default 16
    */
   batchSize?: number;
   /**
    * The number of times to try processing a message before moving it to the poison queue
+   *
+   * @default 5
    */
   maxDequeueCount?: number;
   /**
@@ -1102,10 +1525,14 @@ export interface QueuesExtensionV2 {
 export interface CosmosDBExtensionV2 {
   /**
    * ConnectionMode to be used on the DocumentClients.
+   *
+   * @default "Gateway"
    */
   connectionMode?: 'Gateway' | 'Direct';
   /**
    * Protocol to be used on the DocumentClients.
+   *
+   * @default "Https"
    */
   protocol?: 'Https' | 'Tcp';
   leaseOptions?: {
@@ -1137,6 +1564,8 @@ export interface McpExtension {
   serverVersion?: string;
   /**
    * Determines if client state is encrypted. Defaults to true. Setting to false may be useful for debugging and test scenarios but isn't recommended for production.
+   *
+   * @default true
    */
   encryptClientState?: boolean;
   /**
@@ -1145,6 +1574,8 @@ export interface McpExtension {
   messageOptions?: {
     /**
      * If set to false, the message endpoint is provided as a relative URI during initial connections over the SSE transport. If set to true, the message endpoint is returned as an absolute URI. Using a relative URI isn't recommended unless you have a specific reason to do so.
+     *
+     * @default false
      */
     useAbsoluteUriForEndpoint?: boolean;
   };
@@ -1154,6 +1585,8 @@ export interface McpExtension {
   system?: {
     /**
      * Defines the authorization level required for the webhook endpoint. Defaults to "System". Allowed values are "System" and "Anonymous". When you set the value to "Anonymous", an access key is no longer required for requests.
+     *
+     * @default "System"
      */
     webhookAuthorizationLevel?: 'System' | 'Anonymous';
   };
@@ -1168,27 +1601,39 @@ export interface ConnectorExtension {
   system?: {
     /**
      * Defines the authorization level for the webhook endpoint. Defaults to "System". Use "Anonymous" only when alternative authentication (for example, Easy Auth) is configured, as requests will not require an access key.
+     *
+     * @default "System"
      */
     webhookAuthorizationLevel?: 'System' | 'Anonymous';
   };
   /**
    * Target number of pending events per instance for target-based scaling.
+   *
+   * @default 16
    */
   defaultTargetPendingEventThreshold?: number;
   /**
    * Maximum number of events that an instance processes at the same time. Doesn't apply to batches.
+   *
+   * @default 16
    */
   defaultMaxConcurrentCalls?: number;
   /**
    * Maximum number of events per invocation. More than 1 requires batching.
+   *
+   * @default 1
    */
   defaultMaxBatchSize?: number;
   /**
    * Maximum delay between two polls when there are no events. At least one second.
+   *
+   * @default "00:00:30"
    */
   maxPollingInterval?: string;
   /**
    * Maximum number of bytes to download for a linked event output.
+   *
+   * @default 104857600
    */
   maxLinkedOutputSizeInBytes?: number;
 }

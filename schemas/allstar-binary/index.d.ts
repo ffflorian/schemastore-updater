@@ -1,6 +1,13 @@
 /* eslint-disable */
 
-export type AllstarBinaryArtifactsPolicyConfiguration = OrgConfig | RepoConfig;
+export type AllstarBinaryArtifactsPolicyConfiguration =
+  | (OrgConfig & {
+      ignorePaths?: never;
+    })
+  | (RepoConfig & {
+      baseConfig?: never;
+      ignoreFiles?: never;
+    });
 /**
  * OptOutStrategy : set to true to change from opt-in to opt-out.
  */
@@ -42,6 +49,8 @@ export interface OrgConfig {
   optConfig?: OrgOptConfig;
   /**
    * Which action to take. Default log; other options include issue.
+   *
+   * @default "log"
    */
   action?: string;
   /**

@@ -43,10 +43,14 @@ export interface JSONSchemaForChutzpahTestRunnerSettingsFiles {
   TestHarnessDirectory?: string;
   /**
    * This property determines what directory a rooted reference path refers to.
+   *
+   * @default "DriveRoot"
    */
   RootReferencePathMode?: 'DriveRoot' | 'SettingsFileDirectory';
   /**
    * The timeout in milliseconds for how long to wait to instrument each file for code coverage. Defaults to 5000ms.
+   *
+   * @default 5000
    */
   CodeCoverageTimeout?: number;
   /**
@@ -136,10 +140,14 @@ export interface ReferenceSettings {
   Excludes?: string[];
   /**
    * This determines if the reference should be injected into the test harness. When referencing files like .d.ts or files that you plan to load using require.js you should set this to false. Defaults to true.
+   *
+   * @default true
    */
   IncludeInTestHarness?: boolean;
   /**
    * Indicated that this references should be placed directly after the test framework files in the test harness. This ensures that this file is injected into the test harness before almost all other files. Defaults to false.
+   *
+   * @default false
    */
   IsTestFrameworkFile?: boolean;
   TemplateOptions?: TemplateOptions;
@@ -148,6 +156,8 @@ export interface ReferenceSettings {
 export interface TemplateOptions {
   /**
    * The way the template is injected into the HTML page.
+   *
+   * @default "Raw"
    */
   Mode?: 'Raw' | 'Script';
   /**
@@ -191,6 +201,8 @@ export interface EngineOptions {
 export interface ServerSettings {
   /**
    * Determines if the web server mode is enabled.
+   *
+   * @default false
    */
   Enabled?: boolean;
   /**
@@ -236,30 +248,44 @@ export interface CompileSettings {
   WorkingDirectory?: string;
   /**
    * The path to an executable which Chutzpah executes to perform the batch compilation. Chutzpah will try to resolve the path relative to the settings directory. But if can't find the file there you must give it a full path.
+   *
+   * @default null
    */
   Executable?: string | null;
   /**
    * The arguments to pass to the command.
+   *
+   * @default null
    */
   Arguments?: string | null;
   /**
    * How long to wait for compile to finish in milliseconds?
+   *
+   * @default 30000
    */
   Timeout?: number;
   /**
    * Skips the execution if all files Chutzpah knows about are older than all of the output files. This is defaulted to true but if you hit issues since it is possible Chutzpah might not know about all the files your compilation is using then you can turn this off. Ideally you should tell Chutzpah about these files using the references and tests settings since this setting helps Chutzpah not need to even invoke the executable if it figures out it's not needed.
+   *
+   * @default true
    */
   SkipIfUnchanged?: boolean;
   /**
    * Determines how this compile setting is used. By default it is in Executable mode where it will require you provide an executable which Chutzpah will run if it sees it finds missing .js for input file. If you set this to External then Chutzpah will ignore the Executable, Arguments settings and assume you have some external process which is compiling. In this case Chutzpah will use the SourceDirectory and OutDirectory options to try to find your .js files for the input files. If it can't find them it will trace an error but still attempt to proceed.
+   *
+   * @default "External"
    */
   Mode?: 'Executable' | 'External';
   /**
    * Configures whether .map files should be loaded (if available) to convert under-test JS line numbers to those of their original source files.
+   *
+   * @default false
    */
   UseSourceMaps?: boolean;
   /**
    * Should Chutzpah ignore files it expects to find compiled. If set to true Chutzpah will log an error otherwise it will throw
+   *
+   * @default false
    */
   IgnoreMissingFiles?: boolean;
   [k: string]: unknown | undefined;
@@ -275,6 +301,8 @@ export interface CompilePathMap {
   OutputPath?: string;
   /**
    * The type (file or folder) that the output path refers to. If not specified Chutzpah will try to take a best guess by assuming it is a file if it has a .js extension
+   *
+   * @default "Folder"
    */
   OutputPathType?: 'File' | 'Folder';
   [k: string]: unknown | undefined;

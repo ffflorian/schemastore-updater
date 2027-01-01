@@ -46,6 +46,8 @@ export interface Consumes {
   type: string;
   /**
    * Whether finding an matching link is optional
+   *
+   * @default false
    */
   optional?: boolean;
   [k: string]: unknown | undefined;
@@ -85,15 +87,11 @@ export interface Properties {
         /**
          * Example value to be displayed in the [release index](https://bosh.io/releases/).
          */
-        example?: {
-          [k: string]: unknown | undefined;
-        };
+        example?: unknown;
         /**
          * The default value for the property.
          */
-        default?: {
-          [k: string]: unknown | undefined;
-        };
+        default?: unknown;
         [k: string]: unknown | undefined;
       }
     | undefined;

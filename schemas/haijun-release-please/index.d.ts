@@ -21,20 +21,18 @@ export interface HaijunReleasePleaseConfig {
            * The release type for this package.
            */
           'release-type'?:
-            | (
-                | 'node'
-                | 'python'
-                | 'rust'
-                | 'go'
-                | 'java'
-                | 'helm'
-                | 'typescript'
-                | 'elixir'
-                | 'ruby'
-                | 'godart'
-                | 'maven'
-                | 'monorepo'
-              )
+            | 'node'
+            | 'python'
+            | 'rust'
+            | 'go'
+            | 'java'
+            | 'helm'
+            | 'typescript'
+            | 'elixir'
+            | 'ruby'
+            | 'godart'
+            | 'maven'
+            | 'monorepo'
             | null;
           /**
            * Whether to bump minor version before major version.
@@ -98,7 +96,7 @@ export interface HaijunReleasePleaseConfig {
           /**
            * The type of prerelease (alpha, beta, rc).
            */
-          'prerelease-type'?: ('alpha' | 'beta' | 'rc') | null;
+          'prerelease-type'?: 'alpha' | 'beta' | 'rc' | null;
           /**
            * Pattern for the pull request title.
            */
@@ -182,20 +180,18 @@ export interface HaijunReleasePleaseConfig {
    * Default release type for all packages.
    */
   'release-type'?:
-    | (
-        | 'node'
-        | 'python'
-        | 'rust'
-        | 'go'
-        | 'java'
-        | 'helm'
-        | 'typescript'
-        | 'elixir'
-        | 'ruby'
-        | 'godart'
-        | 'maven'
-        | 'monorepo'
-      )
+    | 'node'
+    | 'python'
+    | 'rust'
+    | 'go'
+    | 'java'
+    | 'helm'
+    | 'typescript'
+    | 'elixir'
+    | 'ruby'
+    | 'godart'
+    | 'maven'
+    | 'monorepo'
     | null;
   /**
    * Whether to create separate pull requests for each package.

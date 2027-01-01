@@ -18,6 +18,8 @@ export interface HaijunTracksDiscoveryIndex {
     name: string;
     /**
      * Distribution type for the track. 'track-md' = TRACK.md fetched on demand (analogous to 'track-md'), 'archive' = packaged archive (ZIP/TAR) download.
+     *
+     * @default "track-md"
      */
     type?: 'track-md' | 'archive';
     /**
@@ -42,8 +44,6 @@ export interface HaijunTracksDiscoveryIndex {
     license?: string;
     /**
      * Tags for track categorization and discovery (Haijun-specific extension)
-     *
-     * @maxItems 10
      */
     tags?:
       | []
@@ -133,6 +133,8 @@ export interface HaijunTracksDiscoveryIndex {
     registry?: string;
     /**
      * Discovery index format version (mirrors 0.2.0 from agentskills.io)
+     *
+     * @default "0.2.0"
      */
     version?: string;
     [k: string]: unknown | undefined;

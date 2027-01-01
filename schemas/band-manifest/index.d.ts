@@ -75,6 +75,8 @@ export interface JSONSchemaForMicrosoftBandManifests {
   };
   /**
    * Specifies the desired data refresh interval, in minutes. Refresh intervals shorter than 15 will not be honored. If not provided, it defaults to 30.
+   *
+   * @default 30
    */
   refreshIntervalMinutes?: number;
   /**
@@ -85,7 +87,7 @@ export interface JSONSchemaForMicrosoftBandManifests {
    * All PNG icons used by the tile within its pages must be provided here.
    */
   icons?: {
-    [k: string]: Icon;
+    [k: string]: Icon | undefined;
   };
   /**
    * Each tile consists of one or more pages, as described by the objects in this array. Each page object specifies the layout and content of the page.
@@ -104,6 +106,8 @@ export interface Resource {
   url: string;
   /**
    * Specifies the kind of web resource being accessed. Permitted values are 'Simple' and 'Feed'.
+   *
+   * @default "Simple"
    */
   style: string;
   /**
@@ -128,14 +132,10 @@ export interface Page {
   condition?: Condition;
   /**
    * Similar to textBindings, but used to select one of the web tile icons in icons list for each icon in the page. If there are no icon elements on the page, this member may be omitted.
-   *
-   * @minItems 1
    */
   iconBindings?: [IconBinding, ...IconBinding[]];
   /**
    * An array of objects corresponding to each page element that contains string content. Each binding object provides the numeric id of the page element based on the predefined layout selected, and the string value that it should contain.
-   *
-   * @minItems 1
    */
   textBindings?: [TextBinding, ...TextBinding[]];
   [k: string]: unknown | undefined;

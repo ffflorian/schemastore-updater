@@ -3,24 +3,57 @@
 export interface MBOATSFrameworkProperties {
   /**
    * 5-7 letter capitalized abbreviated word representing the application
+   *
+   * @default "MBOAPPL"
    */
   appId: string;
   /**
    * Application Name
+   *
+   * @default "MBO Application"
    */
   appName: string;
+  /**
+   * @default 60000
+   */
   pageLoadTimeout?: number;
+  /**
+   * @default 8
+   */
   elementFindTimeout?: number;
+  /**
+   * @default false
+   */
   soundfx?: boolean;
+  /**
+   * @default false
+   */
   headless?: boolean;
+  /**
+   * @default 1
+   */
   invocationCount?: number;
   /**
    * The mode of test execution.
+   *
+   * @default "local"
    */
   mode?: 'local' | 'remote';
+  /**
+   * @default "feature"
+   */
   runnerParallelism?: 'feature' | 'scenario';
+  /**
+   * @default 1
+   */
   threadCount?: number;
+  /**
+   * @default "chrome"
+   */
   clients?: 'chrome' | 'firefox' | 'edge';
+  /**
+   * @default "stacked"
+   */
   clientParallelism?: 'stacked' | 'interleaved';
   video?: Video;
   networkLogs?: NetworkLogs;

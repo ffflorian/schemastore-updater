@@ -6,8 +6,6 @@
 export interface Jsontron01 {
   /**
    * Array of rules. Each rule selects context nodes with a jq expression and runs asserts.
-   *
-   * @minItems 1
    */
   rules?: [
     {
@@ -15,9 +13,6 @@ export interface Jsontron01 {
        * jq expression evaluated against the current instance; each result is a context node.
        */
       context: string;
-      /**
-       * @minItems 1
-       */
       asserts: [
         {
           /**
@@ -46,9 +41,6 @@ export interface Jsontron01 {
        * jq expression evaluated against the current instance; each result is a context node.
        */
       context: string;
-      /**
-       * @minItems 1
-       */
       asserts: [
         {
           /**

@@ -137,18 +137,26 @@ export interface BufPluginYaml {
         java?: {
           /**
            * Encoding of source files.
+           *
+           * @default "UTF-8"
            */
           encoding?: string;
           /**
            * Target Java release.
+           *
+           * @default 8
            */
           release?: number;
           /**
            * Source bytecode level.
+           *
+           * @default 8
            */
           source?: number;
           /**
            * Target bytecode level.
+           *
+           * @default 8
            */
           target?: number;
         };
@@ -162,10 +170,14 @@ export interface BufPluginYaml {
           api_version?: string;
           /**
            * JVM bytecode target version
+           *
+           * @default "1.8"
            */
           jvm_target?: string;
           /**
            * Kotlin version source compatibility.
+           *
+           * @default "8"
            */
           language_version?: string;
           /**
@@ -320,7 +332,9 @@ export interface BufPluginYaml {
     /**
      * Generated SDK configuration for a CMake plugin.
      */
-    cmake?: {};
+    cmake?: {
+      [k: string]: never | undefined;
+    };
   };
   [k: string]: unknown | undefined;
 }

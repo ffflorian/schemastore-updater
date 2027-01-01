@@ -7,6 +7,8 @@ export interface JSONSchemaForVisualStudioLiveShareConfigFiles {
   excludeFiles?: string[];
   /**
    * Indicates how .gitignore files should be treated with respects to excluding/hiding files from guests.
+   *
+   * @default "hide"
    */
   gitignore?: 'none' | 'hide' | 'exclude';
   /**

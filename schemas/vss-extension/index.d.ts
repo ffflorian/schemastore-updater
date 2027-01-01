@@ -1,23 +1,10 @@
 /* eslint-disable */
 
 /**
- * This should be 1.
- */
-export type ANumberCorrespondingToTheVersionOfTheManifestFormat = 1;
-/**
  * This is a string that must be unique among extensions from the same publisher.
  */
 export type TheExtensionSIdentifier = IdPattern;
 export type IdPattern = string;
-/**
- * Should be in the format major.minor.patch, for example 0.1.2 or 1.0.0. You can also add a fourth number for the following format: 0.1.2.3
- */
-export type AStringSpecifyingTheVersionOfAnExtension = string;
-export type AShortHumanReadableNameOfTheExtensionLimitedTo200Characters = string;
-/**
- * This identifier must match the identifier the extension is published under.
- */
-export type TheIdentifierOfThePublisher = string;
 /**
  * At least one category must be provided and there is no limit to how many categories you may include.
  */
@@ -34,14 +21,14 @@ export type InstallationTargetsHttpsDocsMicrosoftComEnUsAzureDevopsExtendDevelop
   | 'Microsoft.TeamFoundation.Server.Integration'
   | 'Microsoft.VisualStudio.Services.Cloud'
   | 'Microsoft.VisualStudio.Services.Cloud.Integration';
-/**
- * Some installation target identifiers, like and , support an optional version range. This further clarifies the supported releases the extension or integration is supported on.Microsoft.TeamFoundation.ServerMicrosoft.TeamFoundation.Server.Integration
- */
-export type InstallationTargetVersionsHttpsDocsMicrosoftComEnUsAzureDevopsExtendDevelopManifestViewAzureDevopsInstallationTargets =
-  string;
 export type TheProductsAndServicesSupportedByYourIntegrationOrExtension = {
   id: InstallationTargetsHttpsDocsMicrosoftComEnUsAzureDevopsExtendDevelopManifestViewAzureDevopsInstallationTargets;
-  version?: InstallationTargetVersionsHttpsDocsMicrosoftComEnUsAzureDevopsExtendDevelopManifestViewAzureDevopsInstallationTargets;
+  /**
+   * Installation target versions: https://docs.microsoft.com/en-us/azure/devops/extend/develop/manifest?view=azure-devops#installation-targets
+   *
+   * Some installation target identifiers, like and , support an optional version range. This further clarifies the supported releases the extension or integration is supported on.Microsoft.TeamFoundation.ServerMicrosoft.TeamFoundation.Server.Integration
+   */
+  version?: string;
   [k: string]: unknown | undefined;
 }[];
 /**
@@ -151,19 +138,6 @@ export type DemandPattern = string;
 export type CapabilitiesRequiredByYourExtension =
   ValidValuesHttpsDocsMicrosoftComEnUsAzureDevopsExtendDevelopManifestViewAzureDevopsDemands[];
 /**
- * (Optional) base URL for all relative URLs specified by the extension's contributions.
- */
-export type ThisPropertyShouldBeLeftEmptyIfYourExtensionSContentsArePackagedWithYourExtension = string;
-export type AFewSentencesDescribingTheExtension = string;
-/**
- * The value must be the path to the icon file in the extension
- */
-export type X128PixelsOfTypeBMPGIFEXIFJPGPNGAndTIFF = string;
-/**
- * The path of each item is the path to the file in the extension.
- */
-export type EachImageShouldBe1366X768Pixels = string;
-/**
  * Array of images that could not be included in your **content*.
  */
 export type ScreenshotsAreMoreValuableWhenFeaturedInYourContentAndShouldBeUsedThereToHelpMakeAQualityMarketDetailsPageForYourExtensionUseScreenshotsForLessImportantImagesNotFeaturedInYourContent =
@@ -172,7 +146,6 @@ export type ScreenshotsAreMoreValuableWhenFeaturedInYourContentAndShouldBeUsedTh
  * GitHub Flavored Markdown file which describes the details of the Extension
  */
 export type ExtensionDetailsGitHubFlavoredMarkdownFile = ContentDefinition;
-export type ValidFilePathInTheExtension = string;
 /**
  * GitHub Flavored Markdown file which describes the license information of the Extension
  */
@@ -202,8 +175,6 @@ export type PrivacyPolicyGitHubFlavoredMarkdownFile = LinkDefinition;
  */
 export type SupportInformationGitHubFlavoredMarkdownFile = LinkDefinition;
 export type TypeOfTheRepository = 'git' | 'mercurial' | 'svn' | 'cvs';
-export type AbsoluteURIOfTheRepository = string;
-export type DescriptionOfTheBadgeToBeDisplayedOnHover = string;
 /**
  * Array of links to external metadata badges like TravisCI, Appveyor etc from the approved badges sites.
  */
@@ -220,6 +191,8 @@ export type TheFilesSectionIsWhereYouReferenceAnyFilesYouWishToIncludeInYourExte
     path: string;
     /**
      * Set to true if you want your file to be URL-addressable
+     *
+     * @default false
      */
     addressable?: boolean;
     /**
@@ -228,21 +201,6 @@ export type TheFilesSectionIsWhereYouReferenceAnyFilesYouWishToIncludeInYourExte
     packagePath?: string;
     [k: string]: unknown | undefined;
   }[];
-/**
- * A reference ID (string) for the contribution. Each contribution's ID must be unique within an extension.
- */
-export type ReferencingContributionsAndTypesHttpsDocsMicrosoftComEnUsAzureDevopsExtendDevelopManifestViewAzureDevopsContributionIds =
-  string;
-/**
- * Contribution IDs that the contribution is targeting.
- */
-export type TargetingContributionsHttpsDocsMicrosoftComEnUsAzureDevopsExtendDevelopManifestViewAzureDevopsTargetingContributions1 =
-  string;
-/**
- * An array of contribution IDs that the contribution is targeting (contributing to).
- */
-export type TargetingContributionsHttpsDocsMicrosoftComEnUsAzureDevopsExtendDevelopManifestViewAzureDevopsTargetingContributions =
-  TargetingContributionsHttpsDocsMicrosoftComEnUsAzureDevopsExtendDevelopManifestViewAzureDevopsTargetingContributions1[];
 /**
  * Valid Values: https://docs.microsoft.com/en-us/azure/devops/extend/develop/public-project?view=azure-devops#contribution-visibility
  */
@@ -257,36 +215,65 @@ export type AnArrayOfContributionsToTheSystem = ContributionDefinition[];
 export type AnArrayOfContributionTypesDefinedByTheExtension = ContributionTypeDefinition[];
 
 export interface JSONSchemaForAzureDevOpsExtensions {
-  manifestVersion: ANumberCorrespondingToTheVersionOfTheManifestFormat;
+  /**
+   * A number corresponding to the version of the manifest format.
+   *
+   * This should be 1.
+   *
+   * @default 1
+   */
+  manifestVersion: 1;
   id: TheExtensionSIdentifier;
-  version: AStringSpecifyingTheVersionOfAnExtension;
-  name: AShortHumanReadableNameOfTheExtensionLimitedTo200Characters;
-  publisher: TheIdentifierOfThePublisher;
+  /**
+   * A string specifying the version of an extension.
+   *
+   * Should be in the format major.minor.patch, for example 0.1.2 or 1.0.0. You can also add a fourth number for the following format: 0.1.2.3
+   */
+  version: string;
+  /**
+   * A short, human-readable name of the extension. Limited to 200 characters.
+   */
+  name: string;
+  /**
+   * The identifier of the publisher.
+   *
+   * This identifier must match the identifier the extension is published under.
+   */
+  publisher: string;
   categories: ArrayOfStringsRepresentingTheCategoriesYourExtensionBelongsTo;
   targets: TheProductsAndServicesSupportedByYourIntegrationOrExtension;
   scopes?: AuthorizationScopesRequiredByYourExtension;
   demands?: CapabilitiesRequiredByYourExtension;
-  baseUri?: ThisPropertyShouldBeLeftEmptyIfYourExtensionSContentsArePackagedWithYourExtension;
-  description?: AFewSentencesDescribingTheExtension;
+  /**
+   * This property should be left empty if your extension's contents are packaged with your extension.
+   *
+   * (Optional) base URL for all relative URLs specified by the extension's contributions.
+   */
+  baseUri?: string;
+  /**
+   * A few sentences describing the extension.
+   */
+  description?: string;
   /**
    * Dictionary of icons representing the extension.
    */
   icons?: {
-    default: X128PixelsOfTypeBMPGIFEXIFJPGPNGAndTIFF;
+    /**
+     * (128x128 pixels) of type BMP, GIF, EXIF, JPG, PNG and TIFF.
+     *
+     * The value must be the path to the icon file in the extension
+     */
+    default: string;
     [k: string]: unknown | undefined;
   };
   /**
    * Array of string tags to help users find your extension.
-   *
-   * @minItems 1
    *
    * Items: A tag to help users find your extension.
    */
   tags?: [string, ...string[]];
   /**
    * Array of string tags to classify your extension within the Visual Studio Marketplace
-   *
-   * @minItems 1
    *
    * Items: A string tag to classify your extension within the Visual Studio Marketplace
    */
@@ -324,6 +311,8 @@ export interface JSONSchemaForAzureDevOpsExtensions {
   };
   /**
    * Set to true to make this extension public in the Visual Studio Market Place
+   *
+   * @default false
    */
   public?: boolean;
   files?: TheFilesSectionIsWhereYouReferenceAnyFilesYouWishToIncludeInYourExtensionYouCanAddBothFoldersAndIndividualFiles;
@@ -335,7 +324,12 @@ export interface JSONSchemaForAzureDevOpsExtensions {
  * Each image should be 1366x768 pixels.
  */
 export interface AnImageThatCouldNotBeIncludedInYourContent {
-  path: EachImageShouldBe1366X768Pixels;
+  /**
+   * Each image should be 1366x768 pixels.
+   *
+   * The path of each item is the path to the file in the extension.
+   */
+  path: string;
   [k: string]: unknown | undefined;
 }
 export interface DictionaryOfContentFilesThatDescribeYourExtensionToUsers {
@@ -345,7 +339,10 @@ export interface DictionaryOfContentFilesThatDescribeYourExtensionToUsers {
   [k: string]: unknown | undefined;
 }
 export interface ContentDefinition {
-  path: ValidFilePathInTheExtension;
+  /**
+   * Valid file path in the extension
+   */
+  path: string;
   [k: string]: unknown | undefined;
 }
 export interface DictionaryOfLinksThatHelpUsersLearnMoreAboutYourExtensionGetSupportAndMove {
@@ -365,7 +362,10 @@ export interface LinkDefinition {
 }
 export interface TheSourceCodeRepositoryForTheExtension {
   type: TypeOfTheRepository;
-  uri: AbsoluteURIOfTheRepository;
+  /**
+   * Absolute URI of the repository
+   */
+  uri: string;
   [k: string]: unknown | undefined;
 }
 export interface BadgeInformation {
@@ -377,14 +377,22 @@ export interface BadgeInformation {
    * The absolute URL of the badge image to be displayed.
    */
   uri: string;
-  description?: DescriptionOfTheBadgeToBeDisplayedOnHover;
+  /**
+   * Description of the badge, to be displayed on hover.
+   */
+  description?: string;
   [k: string]: unknown | undefined;
 }
 /**
  * A contribution that is part of this extension
  */
 export interface ContributionDefinition {
-  id: ReferencingContributionsAndTypesHttpsDocsMicrosoftComEnUsAzureDevopsExtendDevelopManifestViewAzureDevopsContributionIds;
+  /**
+   * Referencing contributions and types => https://docs.microsoft.com/en-us/azure/devops/extend/develop/manifest?view=azure-devops#contributionIds
+   *
+   * A reference ID (string) for the contribution. Each contribution's ID must be unique within an extension.
+   */
+  id: string;
   /**
    * The ID of the contributionType of this contribution.
    */
@@ -393,7 +401,16 @@ export interface ContributionDefinition {
    * (Optional) A string describing what the contribution is providing.
    */
   description?: string;
-  targets: TargetingContributionsHttpsDocsMicrosoftComEnUsAzureDevopsExtendDevelopManifestViewAzureDevopsTargetingContributions;
+  /**
+   * Targeting Contributions: https://docs.microsoft.com/en-us/azure/devops/extend/develop/manifest?view=azure-devops#targeting-contributions
+   *
+   * An array of contribution IDs that the contribution is targeting (contributing to).
+   *
+   * Items: Targeting Contributions: https://docs.microsoft.com/en-us/azure/devops/extend/develop/manifest?view=azure-devops#targeting-contributions
+   *
+   * Contribution IDs that the contribution is targeting.
+   */
+  targets: string[];
   restrictedTo?: ContributionVisibilityByDefaultContributionsAreOnlyVisibleToOrganizationMembersToGiveNonMemberUsersVisibilityToAContributionSetTheRestrictedToAttributeOnThatContributionTheValueIsAStringArrayThatListsWhichTypesOfUsersShouldHaveVisibilityToTheContribution;
   properties?: ForMoreInformationSeeTheContributionModelOverviewHttpsDocsMicrosoftComEnUsAzureDevopsExtendDevelopContributionsOverviewViewAzureDevops;
   [k: string]: unknown | undefined;
@@ -408,7 +425,12 @@ export interface ForMoreInformationSeeTheContributionModelOverviewHttpsDocsMicro
  * A contribution Type that is part of this extension
  */
 export interface ContributionTypeDefinition {
-  id: ReferencingContributionsAndTypesHttpsDocsMicrosoftComEnUsAzureDevopsExtendDevelopManifestViewAzureDevopsContributionIds;
+  /**
+   * Referencing contributions and types => https://docs.microsoft.com/en-us/azure/devops/extend/develop/manifest?view=azure-devops#contributionIds
+   *
+   * A reference ID (string) for the contribution type. Each contribution type's ID must be unique within an extension.
+   */
+  id: string;
   /**
    * The friendly name of the contribution type.
    */
@@ -429,6 +451,8 @@ export interface ContributionTypeDefinition {
     type: 'string' | 'uri' | 'guid' | 'boolean' | 'integer' | 'double' | 'dateTime' | 'array' | 'object';
     /**
      * (Optional) A boolean value which if true indicates that the property is required for all contributions of this type.
+     *
+     * @default false
      */
     required?: boolean;
     /**

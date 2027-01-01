@@ -1,16 +1,32 @@
 /* eslint-disable */
 
+export type ImageStyleDef = StyleItemDef & {
+  type?: 'Image';
+  filter?: string;
+  aspectRatio?: string;
+};
+export type LocalizedTextDef =
+  | string
+  | {
+      text: string;
+      i18n?: string;
+    };
+
 /**
  * YAML descriptor for Enonic XP Styles.
  * https://developer.enonic.com/docs/cms/stable/richtext/styles
  */
-export interface HttpsJsonSchemastoreOrgEnonicXpStyle800Json {
+export interface EnonicXpStyle800 {
   kind: 'Style';
   styles?: ImageStyleDef[];
 }
-export interface ImageStyleDef {
-  type: 'Image';
-  filter?: string;
-  aspectRatio?: string;
+export interface StyleItemDef {
+  name: string;
+  type: string;
+  label?: LocalizedTextDef;
+  editor?: EditorDef;
   [k: string]: unknown | undefined;
+}
+export interface EditorDef {
+  css?: string;
 }

@@ -2,7 +2,7 @@
 
 export type ImgUrl = string;
 export type Custom = string;
-export type Builtins =
+export type BuiltinActionsEnum =
   | '$render'
   | '$reload'
   | '$snapshot'
@@ -84,7 +84,10 @@ export interface $Jason {
          */
         name?: string;
         placeholder?: unknown;
-        action?: Action1;
+        /**
+         * Action to trigger if defined
+         */
+        action?: Action;
         style?: {
           /**
            * background color
@@ -95,7 +98,7 @@ export interface $Jason {
         [k: string]: unknown | undefined;
       };
       menu?: unknown;
-      style?: Style | undefined;
+      style?: Style;
       [k: string]: unknown | undefined;
     };
     sections?: unknown;
@@ -109,7 +112,7 @@ export interface $Jason {
       /**
        * setting the border color for section items
        */
-      border?: None | BorderColor;
+      border?: None | (BorderColor & {});
       [k: string]: unknown | undefined;
     };
     [k: string]: unknown | undefined;
@@ -124,7 +127,7 @@ export interface Style {
   [k: string]: unknown | undefined;
 }
 export interface Action {
-  type: Custom | Builtins;
+  type: (Custom & {}) | BuiltinActionsEnum;
   options?: {
     [k: string]: unknown | undefined;
   };
@@ -157,29 +160,5 @@ export interface TitleWithImage {
 export interface TitleWithLabel {
   type: 'label';
   text: string;
-  [k: string]: unknown | undefined;
-}
-/**
- * Action to trigger if defined
- */
-export interface Action1 {
-  type: Custom | Builtins;
-  options?: {
-    [k: string]: unknown | undefined;
-  };
-  success?: {
-    type?: string;
-    options?: {
-      [k: string]: unknown | undefined;
-    };
-    [k: string]: unknown | undefined;
-  };
-  error?: {
-    type?: string;
-    options?: {
-      [k: string]: unknown | undefined;
-    };
-    [k: string]: unknown | undefined;
-  };
   [k: string]: unknown | undefined;
 }

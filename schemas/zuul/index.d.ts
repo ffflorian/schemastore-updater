@@ -1,95 +1,103 @@
 /* eslint-disable */
 
-export type Abstract = boolean;
-export type AllowedProjects = string;
-export type AnsibleVersion = number | ('2.7' | '2.8' | '2.9' | '2.10' | '2.11');
-export type Attempts = number;
-export type Branches = string;
-export type Description = string;
+export type AnsibleVersion = number | '2.7' | '2.8' | '2.9' | '2.10' | '2.11';
 export type Files = string[] | JobDependencyModel[];
-export type Name = string;
-export type Soft = boolean;
-export type FailureUrl = string;
-export type Files1 = string | string[];
-export type Final = boolean;
-export type IrrelevantFiles = string | string[];
-export type OverrideCheckout = string;
-export type Parent = string;
-export type PostRun = string | string[];
-export type PostTimeout = number;
-export type PreRun = string | string[];
-export type Provides = string[];
 export type RequiredProjects = (string | RequiredProjectModel)[];
-export type Requires = string[];
-export type Zuul = string;
 export type Roles = ZuulRoleModel[];
-export type Run = string | string[];
 export type Secrets = JobSecretModel | (JobSecretModel | string)[];
-export type PassToParent = boolean;
-export type Secret = string;
-export type SemaphoreS = string | JobSemaphoreModel | (JobSemaphoreModel | unknown[]);
-export type ResourcesFirst = boolean;
-export type SuccessUrl = string;
-export type Tags = string | string[];
-export type Timeout = number;
-export type Voting = boolean;
+export type SemaphoreS = string | JobSemaphoreModel | unknown[];
 export type WorkspaceScheme = 'flat' | 'golang' | 'unique';
-export type Name6 = string | string[];
-export type Label = string;
 export type Nodes = NodesetNodeModel[];
-export type Nodes1 = string[];
 export type Groups = NodesetGroupModel[];
 export type Alternatives = (string | NodesetModel)[];
-export type FailFast = boolean;
-export type Jobs = unknown[];
-export type Queue = string;
-export type DefaultBranch = string;
 export type MergeMode =
   'merge' | 'merge-resolve' | 'merge-recursive' | 'merge-ort' | 'cherry-pick' | 'squash-merge' | 'rebase';
-export type Templates = string[];
-export type ZuulConfigSchema = (JobEntry | NodesetEntry | ProjectEntry | ProjectTemplateEntry | SecretEntry)[];
+export type ZuulConfigSchema = (
+  | (JobEntry & {
+      nodeset?: never;
+      project?: never;
+      'project-template'?: never;
+      secret?: never;
+    })
+  | (NodesetEntry & {
+      job?: never;
+      project?: never;
+      'project-template'?: never;
+      secret?: never;
+    })
+  | (ProjectEntry & {
+      job?: never;
+      nodeset?: never;
+      'project-template'?: never;
+      secret?: never;
+    })
+  | (ProjectTemplateEntry & {
+      job?: never;
+      nodeset?: never;
+      project?: never;
+      secret?: never;
+    })
+  | (SecretEntry & {
+      job?: never;
+      nodeset?: never;
+      project?: never;
+      'project-template'?: never;
+    })
+)[];
 
 export interface JobEntry {
   job: JobModel;
 }
 export interface JobModel {
-  abstract?: Abstract;
-  'allowed-projects'?: AllowedProjects;
+  /**
+   * @default false
+   */
+  abstract?: boolean;
+  'allowed-projects'?: string;
   'ansible-version'?: AnsibleVersion;
-  attempts?: Attempts;
-  branches?: Branches;
-  description?: Description;
+  attempts?: number;
+  branches?: string;
+  description?: string;
   dependencies?: Files;
-  'failure-url'?: FailureUrl;
-  files?: Files1;
-  final?: Final;
+  'failure-url'?: string;
+  files?: string | string[];
+  /**
+   * @default false
+   */
+  final?: boolean;
   'group-vars'?: GroupVars;
   'host-vars'?: HostVars;
-  'irrelevant-files'?: IrrelevantFiles;
-  name: Name;
-  nodeset?: Nodeset;
-  'override-checkout'?: OverrideCheckout;
-  parent?: Parent;
-  'post-run'?: PostRun;
-  'post-timeout'?: PostTimeout;
-  'pre-run'?: PreRun;
-  provides?: Provides;
+  'irrelevant-files'?: string | string[];
+  name: string;
+  nodeset?: unknown;
+  'override-checkout'?: string;
+  parent?: string;
+  'post-run'?: string | string[];
+  'post-timeout'?: number;
+  'pre-run'?: string | string[];
+  provides?: string[];
   'required-projects'?: RequiredProjects;
-  requires?: Requires;
+  requires?: string[];
   roles?: Roles;
-  run?: Run;
+  run?: string | string[];
   secrets?: Secrets;
   semaphores?: SemaphoreS;
-  'success-url'?: SuccessUrl;
-  tags?: Tags;
-  timeout?: Timeout;
+  'success-url'?: string;
+  tags?: string | string[];
+  timeout?: number;
   vars?: Vars;
-  voting?: Voting;
+  /**
+   * @default true
+   */
+  voting?: boolean;
   'workspace-scheme'?: WorkspaceScheme;
 }
 export interface JobDependencyModel {
-  name: Name;
-  soft?: Soft;
+  name: string;
+  /**
+   * @default false
+   */
+  soft?: boolean;
 }
 export interface GroupVars {
   [k: string]:
@@ -105,25 +113,28 @@ export interface HostVars {
       }
     | undefined;
 }
-export interface Nodeset {
-  [k: string]: unknown | undefined;
-}
 export interface RequiredProjectModel {
-  name: Name;
-  'override-checkout'?: OverrideCheckout;
+  name: string;
+  'override-checkout'?: string;
   [k: string]: unknown | undefined;
 }
 export interface ZuulRoleModel {
-  zuul: Zuul;
+  zuul: string;
 }
 export interface JobSecretModel {
-  name: Name;
-  'pass-to-parent'?: PassToParent;
-  secret: Secret;
+  name: string;
+  /**
+   * @default false
+   */
+  'pass-to-parent'?: boolean;
+  secret: string;
 }
 export interface JobSemaphoreModel {
-  name: Name;
-  'resources-first'?: ResourcesFirst;
+  name: string;
+  /**
+   * @default false
+   */
+  'resources-first'?: boolean;
 }
 export interface Vars {
   [k: string]: unknown | undefined;
@@ -132,68 +143,68 @@ export interface NodesetEntry {
   nodeset: NodesetModel;
 }
 export interface NodesetModel {
-  name: Name;
+  name: string;
   nodes?: Nodes;
   groups?: Groups;
   alternatives?: Alternatives;
 }
 export interface NodesetNodeModel {
-  name: Name6;
-  label: Label;
+  name: string | string[];
+  label: string;
 }
 export interface NodesetGroupModel {
-  name: Name;
-  nodes: Nodes1;
+  name: string;
+  nodes: string[];
 }
 export interface ProjectEntry {
   project: ProjectModel;
 }
 export interface ProjectModel {
   check?: PipelineModel;
-  'default-branch'?: DefaultBranch;
-  description?: Description;
+  'default-branch'?: string;
+  description?: string;
   gate?: PipelineModel;
   'merge-mode'?: MergeMode;
-  name?: Name;
+  name?: string;
   'periodic-weekly'?: PipelineModel;
   post?: PipelineModel;
   promote?: PipelineModel;
-  queue?: Queue;
+  queue?: string;
   release?: PipelineModel;
-  templates?: Templates;
+  templates?: string[];
   'third-party-check'?: PipelineModel;
   vars?: Vars;
-  [k: string]: PipelineModel | DefaultBranch | MergeMode | Templates | Vars | undefined;
+  [k: string]: PipelineModel | string | MergeMode | string[] | Vars | undefined;
 }
 export interface PipelineModel {
-  'fail-fast'?: FailFast;
-  jobs?: Jobs;
-  queue?: Queue;
+  'fail-fast'?: boolean;
+  jobs?: unknown[];
+  queue?: string;
 }
 export interface ProjectTemplateEntry {
   'project-template': ProjectTemplateModel;
 }
 export interface ProjectTemplateModel {
   check?: PipelineModel;
-  'default-branch'?: DefaultBranch;
-  description?: Description;
+  'default-branch'?: string;
+  description?: string;
   gate?: PipelineModel;
-  name: Name;
+  name: string;
   'periodic-weekly'?: PipelineModel;
   post?: PipelineModel;
   promote?: PipelineModel;
-  queue?: Queue;
+  queue?: string;
   release?: PipelineModel;
   'third-party-check'?: PipelineModel;
   vars?: Vars;
-  [k: string]: PipelineModel | DefaultBranch | Vars | undefined;
+  [k: string]: PipelineModel | string | Vars | undefined;
 }
 export interface SecretEntry {
   secret: SecretModel;
 }
 export interface SecretModel {
   data: Data;
-  name: Name;
+  name: string;
 }
 export interface Data {
   [k: string]: unknown | undefined;

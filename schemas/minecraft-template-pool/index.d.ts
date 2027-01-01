@@ -1,98 +1,108 @@
 /* eslint-disable */
 
-/**
- * The namespaced ID of the pool.
- */
-export type Name = string;
-/**
- * Can set to another template pool, which generates when the original pool cannot generate at the end of all layers.
- */
-export type Fallback = string;
-/**
- * How likely this element is to be chosen when using this pool.
- */
-export type Weight = number;
-export type ElementType =
+export type MinecraftDataPackTemplatePoolElementsElementType =
   | 'minecraft:empty_pool_element'
   | 'minecraft:feature_pool_element'
   | 'minecraft:list_pool_element'
   | 'minecraft:legacy_single_pool_element'
   | 'minecraft:single_pool_element';
-/**
- * The namespaced id of the feature.
- */
-export type Feature = string;
-/**
- * The namespaced id of the structure to place.
- */
-export type Location = string;
 export type Projection = 'rigid' | 'terrain_matching';
 /**
  * The namespaced ID of a processor if this is a string.
  */
-export type Processors =
+export type MinecraftDataPackTemplatePoolElementsElementProcessors =
   | string
   | {
-      processors?: Processors1;
+      processors?: MinecraftDataPackTemplatePoolElementsElementProcessors1;
       [k: string]: unknown | undefined;
     };
 /**
- * The namespaced id of the processor to use.
- */
-export type ProcessorType = string;
-/**
  * A list of processors to use.
  */
-export type Processors1 = Processor[];
-export type ElementType1 =
+export type MinecraftDataPackTemplatePoolElementsElementProcessors1 = Processor[];
+export type ElementElementsElementType =
   | 'minecraft:empty_pool_element'
   | 'minecraft:list_pool_element'
   | 'minecraft:legacy_single_pool_element'
   | 'minecraft:single_pool_element';
 /**
- * A list of structures to choose from.
+ * The namespaced ID of a processor if this is a string.
  */
-export type Elements1 = Element2[];
+export type ElementElementsElementProcessors =
+  | string
+  | {
+      processors?: ElementElementsElementProcessors1;
+      [k: string]: unknown | undefined;
+    };
+/**
+ * A list of processors to use.
+ */
+export type ElementElementsElementProcessors1 = Processor[];
 /**
  * A list of structures to choose from.
  */
-export type Elements = Element[];
+export type ElementElements = ElementElementsElement[];
+/**
+ * A list of structures to choose from.
+ */
+export type MinecraftDataPackTemplatePoolElements = ElementsElementsElement[];
 
 /**
  * Configuration file defining a template pool for a data pack for Minecraft.
  */
 export interface MinecraftDataPackTemplatePool {
-  name?: Name;
-  fallback?: Fallback;
-  elements?: Elements;
+  /**
+   * The namespaced ID of the pool.
+   */
+  name?: string;
+  /**
+   * Can set to another template pool, which generates when the original pool cannot generate at the end of all layers.
+   */
+  fallback?: string;
+  elements?: MinecraftDataPackTemplatePoolElements;
   [k: string]: unknown | undefined;
 }
-export interface Element {
-  weight?: Weight;
-  element?: Element1;
+export interface ElementsElementsElement {
+  /**
+   * How likely this element is to be chosen when using this pool.
+   */
+  weight?: number;
+  element?: ElementElement;
   [k: string]: unknown | undefined;
 }
 /**
  * The properties of this element.
  */
-export interface Element1 {
-  element_type?: ElementType;
-  feature?: Feature;
-  location?: Location;
+export interface ElementElement {
+  element_type?: MinecraftDataPackTemplatePoolElementsElementType;
+  /**
+   * The namespaced id of the feature.
+   */
+  feature?: string;
+  /**
+   * The namespaced id of the structure to place.
+   */
+  location?: string;
   projection?: Projection;
-  processors?: Processors;
-  elements?: Elements1;
+  processors?: MinecraftDataPackTemplatePoolElementsElementProcessors;
+  elements?: ElementElements;
   [k: string]: unknown | undefined;
 }
 export interface Processor {
-  processor_type?: ProcessorType;
+  /**
+   * The namespaced id of the processor to use.
+   */
+  processor_type?: string;
   [k: string]: unknown | undefined;
 }
-export interface Element2 {
+export interface ElementElementsElement {
   weight?: unknown;
-  location?: Location;
+  /**
+   * The namespaced id of the structure to place.
+   */
+  location?: string;
   projection?: Projection;
-  element_type?: ElementType1;
-  processors?: Processors;
+  element_type?: ElementElementsElementType;
+  processors?: ElementElementsElementProcessors;
   [k: string]: unknown | undefined;
 }

@@ -14,6 +14,8 @@ export interface PlagiarizeMeConfiguration {
     url: string;
     /**
      * The default branch that downstream projects should checkout when plagiarizing this project
+     *
+     * @default "master"
      */
     checkout?: string;
   };
@@ -44,7 +46,13 @@ export interface PlagiarizeMeConfiguration {
      */
     parallel?: boolean;
     when?:
+      /**
+       * Condition type
+       */
       | 'always'
+      /**
+       * Run this command only if configured file does not exist in target project
+       */
       | {
           /**
            * Condition type
@@ -55,6 +63,9 @@ export interface PlagiarizeMeConfiguration {
             [k: string]: unknown | undefined;
           };
         }
+      /**
+       * Always run this command
+       */
       | {
           /**
            * Condition type
@@ -163,10 +174,16 @@ export interface PlagiarizeMeConfiguration {
         };
       }[];
       commit: {
+        /**
+         * @default false
+         */
         create?: boolean;
         message: string;
       };
       branch: string;
+      /**
+       * @default false
+       */
       push?: boolean;
       /**
        * A list of removes to push to (if `push: true`)
@@ -183,6 +200,9 @@ export interface PlagiarizeMeConfiguration {
           };
           remote: string;
           targetBranch: string;
+          /**
+           * @default false
+           */
           removeSourceBranch?: boolean;
           [k: string]: unknown | undefined;
         }[];

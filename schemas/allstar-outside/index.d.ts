@@ -1,6 +1,11 @@
 /* eslint-disable */
 
-export type AllstarOutsideCollaboratorsPolicyConfiguration = OrgConfig | RepoConfig;
+export type AllstarOutsideCollaboratorsPolicyConfiguration =
+  | OrgConfig
+  | (RepoConfig & {
+      baseConfig?: never;
+      exemptions?: never;
+    });
 /**
  * OptOutStrategy : set to true to change from opt-in to opt-out.
  */
@@ -42,14 +47,20 @@ export interface OrgConfig {
   optConfig?: OrgOptConfig;
   /**
    * Which action to take. Default log; other options include issue.
+   *
+   * @default "log"
    */
   action?: string;
   /**
    * Whether outside collaborators are allowed to have push access.
+   *
+   * @default true
    */
   pushAllowed?: boolean;
   /**
    * Whether outside collaborators are allowed to have admin access.
+   *
+   * @default false
    */
   adminAllowed?: boolean;
   /**

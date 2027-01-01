@@ -1,122 +1,100 @@
 /* eslint-disable */
 
-export type NameOfTheProject = string;
-export type NameOfTheUserTheProjectIsHostedBy = string;
 export type TypeOfRepository = 'github' | 'gitlab';
-/**
- * Change it if you use a self-hosted repository.
- * Default: https://github.com if repoType is github, and https://gitlab.com if repoType is gitlab
- */
-export type PointsToTheRepositoryHostname = string;
-export type ArrayOfFilesToUpdate = string[];
-export type SizeInPxOfTheUserSAvatar = number;
-export type AutoCommitBadgeWhenAddingContributors = boolean;
-export type YourOwnLodashTemplateToGenerateTheCommitMessage = string;
 export type CommitConvention = 'angular' | 'atom' | 'ember' | 'eslint' | 'jshint' | 'gitmoji' | 'none';
-export type MaximumNumberOfColumnsForTheContributorsTable = number;
-export type TrueSortAlphabeticallyFalseDisplayInOrderOfAddition = boolean;
-export type YourOwnLodashTemplateToGenerateTheBadge = string;
-export type YourOwnLodashTemplateToGenerateTheContributor = string;
-export type YourOwnLodashTemplateToGenerateTheTableAroundTheContributors = string;
-export type SymbolToUseForTheContributionType = string;
-export type DescriptionOfTheContributionType = string;
-export type LinkToUseForTheContributionType = string;
-export type AddsAFooterWithLinkToUsage = boolean;
-export type MakesTheCIIgnoreTheCommit = boolean;
-export type GithubUsernameOfTheContributor = string;
-export type NameOfTheContributor = string;
-export type URLOfTheContributorSAvatar = string;
-export type URLOfTheContributorSProfilePageOrWebsite = string;
-/**
- * @minItems 1
- */
 export type ArrayOfContributionsMadeByTheContributor = [
   (
-    | (
-        | 'a11y'
-        | 'audio'
-        | 'blog'
-        | 'bug'
-        | 'business'
-        | 'code'
-        | 'content'
-        | 'data'
-        | 'design'
-        | 'doc'
-        | 'eventOrganizing'
-        | 'example'
-        | 'financial'
-        | 'fundingFinding'
-        | 'ideas'
-        | 'infra'
-        | 'maintenance'
-        | 'mentoring'
-        | 'platform'
-        | 'plugin'
-        | 'projectManagement'
-        | 'promotion'
-        | 'question'
-        | 'research'
-        | 'review'
-        | 'security'
-        | 'talk'
-        | 'test'
-        | 'tool'
-        | 'translation'
-        | 'tutorial'
-        | 'userTesting'
-        | 'video'
-      )
-    | string
+    | 'a11y'
+    | 'audio'
+    | 'blog'
+    | 'bug'
+    | 'business'
+    | 'code'
+    | 'content'
+    | 'data'
+    | 'design'
+    | 'doc'
+    | 'eventOrganizing'
+    | 'example'
+    | 'financial'
+    | 'fundingFinding'
+    | 'ideas'
+    | 'infra'
+    | 'maintenance'
+    | 'mentoring'
+    | 'platform'
+    | 'plugin'
+    | 'projectManagement'
+    | 'promotion'
+    | 'question'
+    | 'research'
+    | 'review'
+    | 'security'
+    | 'talk'
+    | 'test'
+    | 'tool'
+    | 'translation'
+    | 'tutorial'
+    | 'userTesting'
+    | 'video'
+    | (string & {})
     | ContributionTypeWithALinkToASpecificPage
   ),
   ...(
-    | (
-        | 'a11y'
-        | 'audio'
-        | 'blog'
-        | 'bug'
-        | 'business'
-        | 'code'
-        | 'content'
-        | 'data'
-        | 'design'
-        | 'doc'
-        | 'eventOrganizing'
-        | 'example'
-        | 'financial'
-        | 'fundingFinding'
-        | 'ideas'
-        | 'infra'
-        | 'maintenance'
-        | 'mentoring'
-        | 'platform'
-        | 'plugin'
-        | 'projectManagement'
-        | 'promotion'
-        | 'question'
-        | 'research'
-        | 'review'
-        | 'security'
-        | 'talk'
-        | 'test'
-        | 'tool'
-        | 'translation'
-        | 'tutorial'
-        | 'userTesting'
-        | 'video'
-      )
-    | string
+    | 'a11y'
+    | 'audio'
+    | 'blog'
+    | 'bug'
+    | 'business'
+    | 'code'
+    | 'content'
+    | 'data'
+    | 'design'
+    | 'doc'
+    | 'eventOrganizing'
+    | 'example'
+    | 'financial'
+    | 'fundingFinding'
+    | 'ideas'
+    | 'infra'
+    | 'maintenance'
+    | 'mentoring'
+    | 'platform'
+    | 'plugin'
+    | 'projectManagement'
+    | 'promotion'
+    | 'question'
+    | 'research'
+    | 'review'
+    | 'security'
+    | 'talk'
+    | 'test'
+    | 'tool'
+    | 'translation'
+    | 'tutorial'
+    | 'userTesting'
+    | 'video'
+    | (string & {})
     | ContributionTypeWithALinkToASpecificPage
   )[]
 ];
-export type ContributionType = string;
-export type URLOfTheContribution = string;
 export type ListOfContributorsForThisProject = {
-  login: GithubUsernameOfTheContributor;
-  name: NameOfTheContributor;
-  avatar_url: URLOfTheContributorSAvatar;
-  profile: URLOfTheContributorSProfilePageOrWebsite;
+  /**
+   * Github username of the contributor
+   */
+  login: string;
+  /**
+   * Name of the contributor
+   */
+  name: string;
+  /**
+   * URL of the contributor's avatar
+   */
+  avatar_url: string;
+  /**
+   * URL of the contributor's profile page or website
+   */
+  profile: string;
   contributions: ArrayOfContributionsMadeByTheContributor;
 }[];
 
@@ -125,41 +103,123 @@ export type ListOfContributorsForThisProject = {
  * https://allcontributors.org/docs/en/bot/configuration
  */
 export interface AllContributorsConfigurationFile {
-  projectName: NameOfTheProject;
-  projectOwner: NameOfTheUserTheProjectIsHostedBy;
+  /**
+   * Name of the project
+   */
+  projectName: string;
+  /**
+   * Name of the user the project is hosted by
+   */
+  projectOwner: string;
+  /**
+   * @default "github"
+   */
   repoType?: TypeOfRepository;
-  repoHost?: PointsToTheRepositoryHostname;
-  files?: ArrayOfFilesToUpdate;
-  imageSize?: SizeInPxOfTheUserSAvatar;
-  commit?: AutoCommitBadgeWhenAddingContributors;
-  commitTemplate?: YourOwnLodashTemplateToGenerateTheCommitMessage;
+  /**
+   * Points to the repository hostname
+   *
+   * Change it if you use a self-hosted repository.
+   * Default: https://github.com if repoType is github, and https://gitlab.com if repoType is gitlab
+   */
+  repoHost?: string;
+  /**
+   * Array of files to update
+   *
+   * @default ["README.md"]
+   */
+  files?: string[];
+  /**
+   * Size (in px) of the user's avatar
+   *
+   * @default 100
+   */
+  imageSize?: number;
+  /**
+   * Auto-commit badge when adding contributors
+   *
+   * @default false
+   */
+  commit?: boolean;
+  /**
+   * Your own lodash template to generate the commit message
+   */
+  commitTemplate?: string;
+  /**
+   * @default "angular"
+   */
   commitConvention?: CommitConvention;
   /**
    * UNDOCUMENTED: Sets Conventional Commits commit type to be used by the all contributors bot. See https://www.conventionalcommits.org.
+   *
+   * @default "docs"
    */
   commitType?: string;
-  contributorsPerLine?: MaximumNumberOfColumnsForTheContributorsTable;
-  contributorsSortAlphabetically?: TrueSortAlphabeticallyFalseDisplayInOrderOfAddition;
-  badgeTemplate?: YourOwnLodashTemplateToGenerateTheBadge;
-  contributorTemplate?: YourOwnLodashTemplateToGenerateTheContributor;
-  wrapperTemplate?: YourOwnLodashTemplateToGenerateTheTableAroundTheContributors;
+  /**
+   * Maximum number of columns for the contributors table
+   *
+   * @default 7
+   */
+  contributorsPerLine?: number;
+  /**
+   * true: Sort alphabetically. false: Display in order of addition.
+   *
+   * @default false
+   */
+  contributorsSortAlphabetically?: boolean;
+  /**
+   * Your own lodash template to generate the badge
+   */
+  badgeTemplate?: string;
+  /**
+   * Your own lodash template to generate the contributor
+   */
+  contributorTemplate?: string;
+  /**
+   * Your own lodash template to generate the table around the contributors
+   */
+  wrapperTemplate?: string;
   types?: CustomSymbolsOrLinkTemplatesForContributionTypesCanOverrideTheDocumentedTypes;
-  linkToUsage?: AddsAFooterWithLinkToUsage;
-  skipCi?: MakesTheCIIgnoreTheCommit;
+  /**
+   * Adds a footer with link to usage
+   *
+   * @default true
+   */
+  linkToUsage?: boolean;
+  /**
+   * Makes the CI ignore the commit
+   *
+   * @default true
+   */
+  skipCi?: boolean;
   contributors?: ListOfContributorsForThisProject;
 }
 export interface CustomSymbolsOrLinkTemplatesForContributionTypesCanOverrideTheDocumentedTypes {
   [k: string]:
     | {
-        symbol?: SymbolToUseForTheContributionType;
-        description?: DescriptionOfTheContributionType;
-        link?: LinkToUseForTheContributionType;
+        /**
+         * Symbol to use for the contribution type
+         */
+        symbol?: string;
+        /**
+         * Description of the contribution type
+         */
+        description?: string;
+        /**
+         * Link to use for the contribution type
+         */
+        link?: string;
         [k: string]: unknown | undefined;
       }
     | undefined;
 }
 export interface ContributionTypeWithALinkToASpecificPage {
-  type: ContributionType;
-  url: URLOfTheContribution;
+  /**
+   * Contribution type
+   */
+  type: string;
+  /**
+   * URL of the contribution
+   */
+  url: string;
   [k: string]: unknown | undefined;
 }

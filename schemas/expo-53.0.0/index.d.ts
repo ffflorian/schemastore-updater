@@ -59,6 +59,8 @@ export interface JSONSchemaForExpoSDK53AppManifest {
     orientation?: 'default' | 'portrait' | 'landscape';
     /**
      * Configuration to force the app to always use the light or dark user-interface appearance, such as "dark mode", or make it automatically adapt to the system preferences. If not provided, defaults to `light`. Requires `expo-system-ui` be installed in your project to work on Android.
+     *
+     * @default "light"
      */
     userInterfaceStyle?: 'light' | 'dark' | 'automatic';
     /**
@@ -148,6 +150,8 @@ export interface JSONSchemaForExpoSDK53AppManifest {
     developmentClient?: {
       /**
        * If true, the app will launch in a development client with no additional dialogs or progress indicators, just like in a standalone app.
+       *
+       * @default false
        */
       silentLaunch?: boolean;
     };
@@ -233,7 +237,6 @@ export interface JSONSchemaForExpoSDK53AppManifest {
         | undefined;
     };
     /**
-     * @deprecated
      * @deprecated Follow [the guide to select and exclude assets](https://docs.expo.dev/eas-update/asset-selection/) for EAS Update instead. An array of file glob strings which point to assets that will be bundled within your standalone app binary. Read more in the [Offline Support guide](https://docs.expo.dev/guides/offline-support/)
      */
     assetBundlePatterns?: string[];
@@ -272,12 +275,13 @@ export interface JSONSchemaForExpoSDK53AppManifest {
       [k: string]: unknown | undefined;
     };
     /**
-     * @deprecated
      * @deprecated This field will be removed in a future release. When it is removed, you can continue using JavaScriptCore instead of Hermes by following the instructions in [@react-native-community/javascriptcore](https://github.com/react-native-community/javascriptcore). Specifies the JavaScript engine for Android apps. Defaults to `hermes`. Valid values: `hermes`, `jsc`.
      */
     jsEngine?: 'hermes' | 'jsc';
     /**
      * A Boolean value that indicates whether the app should use the new architecture. Defaults to true.
+     *
+     * @default true
      */
     newArchEnabled?: boolean;
     /**
@@ -319,6 +323,9 @@ export interface JSONSchemaForExpoSDK53AppManifest {
        */
       icon?:
         | string
+        /**
+         * Configuration that is specific to the iOS platform icons.
+         */
         | {
             /**
              * The light icon. It will appear when neither dark nor tinted icons are used, or if they are not provided.
@@ -368,6 +375,8 @@ export interface JSONSchemaForExpoSDK53AppManifest {
         googleMobileAdsAppId?: string;
         /**
          * A boolean indicating whether to initialize Google App Measurement and begin sending user-level event data to Google immediately when the app starts. The default in Expo (Go and in standalone apps) is `false`. [Sets the opposite of the given value to the following key in `Info.plist`.](https://developers.google.com/admob/ios/eu-consent#delay_app_measurement_optional)
+         *
+         * @default false
          */
         googleMobileAdsAutoInit?: boolean;
       };
@@ -389,6 +398,8 @@ export interface JSONSchemaForExpoSDK53AppManifest {
       requireFullScreen?: boolean;
       /**
        * Configuration to force the app to always use the light or dark user-interface appearance, such as "dark mode", or make it automatically adapt to the system preferences. If not provided, defaults to `light`.
+       *
+       * @default "light"
        */
       userInterfaceStyle?: 'light' | 'dark' | 'automatic';
       /**
@@ -448,14 +459,20 @@ export interface JSONSchemaForExpoSDK53AppManifest {
       usesIcloudStorage?: boolean;
       /**
        * A boolean indicating if the app uses Apple Sign-In. See `AppleAuthentication` docs for details.
+       *
+       * @default false
        */
       usesAppleSignIn?: boolean;
       /**
        *  A boolean indicating if the app uses Push Notifications Broadcast option for Push Notifications capability. If true, EAS CLI will use the value during capability syncing. If EAS CLI is not used, this configuration will not have any effect unless another tool is used to operate on it, so enable the capability manually on the Apple Developer Portal in that case.
+       *
+       * @default false
        */
       usesBroadcastPushNotifications?: boolean;
       /**
        * A Boolean value that indicates whether the app may access the notes stored in contacts. You must [receive permission from Apple](https://developer.apple.com/documentation/bundleresources/entitlements/com_apple_developer_contacts_notes) before you can submit your app for review with this capability.
+       *
+       * @default false
        */
       accessesContactNotes?: boolean;
       /**
@@ -503,7 +520,6 @@ export interface JSONSchemaForExpoSDK53AppManifest {
         [k: string]: unknown | undefined;
       };
       /**
-       * @deprecated
        * @deprecated This field will be removed in a future release. When it is removed, you can continue using JavaScriptCore instead of Hermes by following the instructions in [@react-native-community/javascriptcore](https://github.com/react-native-community/javascriptcore). Specifies the JavaScript engine for iOS apps. Not supported in Expo Go. Defaults to `hermes`. Valid values: `hermes`, `jsc`.
        */
       jsEngine?: 'hermes' | 'jsc';
@@ -550,6 +566,8 @@ export interface JSONSchemaForExpoSDK53AppManifest {
       backgroundColor?: string;
       /**
        * Configuration to force the app to always use the light or dark user-interface appearance, such as "dark mode", or make it automatically adapt to the system preferences. If not provided, defaults to `light`. Requires `expo-system-ui` be installed in your project to work on Android.
+       *
+       * @default "light"
        */
       userInterfaceStyle?: 'light' | 'dark' | 'automatic';
       /**
@@ -625,6 +643,8 @@ export interface JSONSchemaForExpoSDK53AppManifest {
         googleMobileAdsAppId?: string;
         /**
          * A boolean indicating whether to initialize Google App Measurement and begin sending user-level event data to Google immediately when the app starts. The default in Expo (Client and in standalone apps) is `false`. [Sets the opposite of the given value to the following key in `Info.plist`](https://developers.google.com/admob/ios/eu-consent#delay_app_measurement_optional)
+         *
+         * @default false
          */
         googleMobileAdsAutoInit?: boolean;
       };
@@ -798,14 +818,17 @@ export interface JSONSchemaForExpoSDK53AppManifest {
       }[];
       /**
        * Allows your user's app data to be automatically backed up to their Google Drive. If this is set to false, no backup or restore of the application will ever be performed (this is useful if your app deals with sensitive information). Defaults to the Android default, which is `true`.
+       *
+       * @default true
        */
       allowBackup?: boolean;
       /**
        * Determines how the software keyboard will impact the layout of your application. This maps to the `android:windowSoftInputMode` property. Defaults to `resize`. Valid values: `resize`, `pan`.
+       *
+       * @default "resize"
        */
       softwareKeyboardLayoutMode?: 'resize' | 'pan';
       /**
-       * @deprecated
        * @deprecated This field will be removed in a future release. When it is removed, you can continue using JavaScriptCore instead of Hermes by following the instructions in [@react-native-community/javascriptcore](https://github.com/react-native-community/javascriptcore). Specifies the JavaScript engine for Android apps. Defaults to `hermes`. Valid values: `hermes`, `jsc`.
        */
       jsEngine?: 'hermes' | 'jsc';
@@ -827,6 +850,8 @@ export interface JSONSchemaForExpoSDK53AppManifest {
       version?: string;
       /**
        * Enable your app to run in [edge-to-edge](https://developer.android.com/develop/ui/views/layout/edge-to-edge) mode. Default to false.
+       *
+       * @default false
        */
       edgeToEdgeEnabled?: boolean;
     };
@@ -852,6 +877,8 @@ export interface JSONSchemaForExpoSDK53AppManifest {
       shortName?: string;
       /**
        * Specifies the primary language for the values in the name and short_name members. This value is a string containing a single language tag.
+       *
+       * @default "en"
        */
       lang?: string;
       /**
@@ -896,10 +923,14 @@ export interface JSONSchemaForExpoSDK53AppManifest {
       backgroundColor?: string;
       /**
        * If content is set to default, the status bar appears normal. If set to black, the status bar has a black background. If set to black-translucent, the status bar is black and translucent. If set to default or black, the web content is displayed below the status bar. If set to black-translucent, the web content is displayed on the entire screen, partially obscured by the status bar.
+       *
+       * @default "black-translucent"
        */
       barStyle?: 'default' | 'black' | 'black-translucent';
       /**
        * Hints for the user agent to indicate to the user that the specified native applications (defined in expo.ios and expo.android) are recommended over the website.
+       *
+       * @default true
        */
       preferRelatedApplications?: boolean;
       /**
@@ -945,6 +976,8 @@ export interface JSONSchemaForExpoSDK53AppManifest {
       };
       /**
        * Sets the bundler to use for the web platform. Only supported in the local CLI `npx expo`. Defaults to `webpack` if the `@expo/webpack-config` package is installed, if not, it defaults to `metro`.
+       *
+       * @default "metro"
        */
       bundler?: 'webpack' | 'metro';
       [k: string]: unknown | undefined;
@@ -955,6 +988,8 @@ export interface JSONSchemaForExpoSDK53AppManifest {
     experiments?: {
       /**
        * Export a website relative to a subpath of a domain. The path will be prepended as-is to links to all bundled resources. Prefix the path with a `/` (recommended) to load all resources relative to the server root. If the path **does not** start with a `/` then resources will be loaded relative to the code that requests them, this could lead to unexpected behavior. Example '/subpath'. Defaults to '' (empty string).
+       *
+       * @default ""
        */
       baseUrl?: string;
       /**
@@ -970,38 +1005,53 @@ export interface JSONSchemaForExpoSDK53AppManifest {
           };
       /**
        * If true, indicates that this project does not support tablets or handsets, and only supports Apple TV and Android TV
+       *
+       * @default false
        */
       supportsTVOnly?: boolean;
       /**
        * Enable tsconfig/jsconfig `compilerOptions.paths` and `compilerOptions.baseUrl` support for import aliases in Metro.
+       *
+       * @default true
        */
       tsconfigPaths?: boolean;
       /**
        * Enable support for statically typed links in Expo Router. This feature requires TypeScript be set up in your Expo Router v2 project.
+       *
+       * @default false
        */
       typedRoutes?: boolean;
       /**
        * Enables Turbo Modules, which are a type of native modules that use a different way of communicating between JS and platform code. When installing a Turbo Module you will need to enable this experimental option (the library still needs to be a part of Expo SDK already, like react-native-reanimated v2). Turbo Modules do not support remote debugging and enabling this option will disable remote debugging.
+       *
+       * @default false
        */
       turboModules?: boolean;
       /**
        * Experimentally use a vendored canary build of React for testing upcoming features.
+       *
+       * @default false
        */
       reactCanary?: boolean;
       /**
        * Experimentally enable React Compiler.
+       *
+       * @default false
        */
       reactCompiler?: boolean;
       /**
        * Experimentally enable React Server Components by default in Expo Router and concurrent routing for transitions.
+       *
+       * @default false
        */
       reactServerComponentRoutes?: boolean;
       /**
        * Experimentally enable React Server Functions support in Expo CLI and Expo Router.
+       *
+       * @default false
        */
       reactServerFunctions?: boolean;
       /**
-       * @deprecated
        * @deprecated Experimentally enable downloading cached builds from remote.
        */
       remoteBuildCache?: {

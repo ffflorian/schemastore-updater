@@ -25,9 +25,7 @@ export interface SourcehutBuildManifest {
   /**
    * A list of scripts to execute in the build environment
    */
-  tasks?: {
-    [k: string]: unknown | undefined;
-  };
+  tasks?: unknown;
   /**
    * A list of triggers to execute post-build, which can be used to send emails or do other post-build tasks
    */

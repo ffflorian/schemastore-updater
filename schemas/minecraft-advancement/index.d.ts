@@ -1,27 +1,21 @@
 /* eslint-disable */
 
-/**
- * A title for the current advancement
- * https://minecraft.wiki/w/Advancement/JSON_format#Legend
- */
-export type Title = (
+export type JsonTextComponent =
   | string
   | boolean
   | number
   | unknown[]
   | {
-      [k: string]: unknown | undefined;
-    }
-) & {
-  /**
-   * A list of additional raw JSON text components to be displayed after this one.
-   */
-  extra?: JsonTextComponent[];
-  /**
-   * The color to render the content in.
-   */
-  color?: (
-    | (
+      /**
+       * A list of additional raw JSON text components to be displayed after this one.
+       *
+       * Items: A child text component. Child text components inherit all formatting and interactivity from the parent component, unless they explicitly override them.
+       */
+      extra?: JsonTextComponent[];
+      /**
+       * The color to render the content in.
+       */
+      color?:
         | 'black'
         | 'dark_blue'
         | 'dark_green'
@@ -39,233 +33,55 @@ export type Title = (
         | 'yellow'
         | 'white'
         | 'reset'
-      )
-    | {
-        [k: string]: unknown | undefined;
-      }
-  ) &
-    string;
-  /**
-   * The resource location of the font for this component in the resource pack within assets/<namespace>/font.
-   */
-  font?: string;
-  /**
-   * Whether to render the content in bold.
-   */
-  bold?: boolean;
-  /**
-   * Whether to render the content in italics. Note that text that is italicized by default, such as custom item names, can be unitalicized by setting this to false.
-   */
-  italic?: boolean;
-  /**
-   * Whether to underline the content.
-   */
-  underlined?: boolean;
-  /**
-   * Whether to strikethrough the content.
-   */
-  strikethrough?: boolean;
-  /**
-   * Whether to render the content obfuscated.
-   */
-  obfuscated?: boolean;
-  /**
-   * When the text is shift-clicked by a player, this string is inserted in their chat input. It does not overwrite any existing text the player was writing. This only works in chat messages.
-   */
-  insertion?: string;
-  clickEvent?: ClickEvent;
-  hoverEvent?: HoverEvent;
-  /**
-   * A string containing plain text to display directly. Can also be a number or boolean that is displayed directly.
-   */
-  text?: string | boolean | number;
-  /**
-   * A translation identifier, corresponding to the identifiers found in loaded language files. Displayed as the corresponding text in the player's selected language. If no corresponding translation can be found, the identifier itself is used as the translated text.
-   */
-  translate?: string;
-  /**
-   * A list of raw JSON text components to be inserted into slots in the translation text.
-   */
-  with?: JsonTextComponent[];
-  [k: string]: unknown | undefined;
-};
-/**
- * A child text component. Child text components inherit all formatting and interactivity from the parent component, unless they explicitly override them.
- */
-export type JsonTextComponent = (
-  | string
-  | boolean
-  | number
-  | unknown[]
-  | {
+        | (string & {});
+      /**
+       * The resource location of the font for this component in the resource pack within assets/<namespace>/font.
+       *
+       * @default "minecraft:default"
+       */
+      font?: string;
+      /**
+       * Whether to render the content in bold.
+       */
+      bold?: boolean;
+      /**
+       * Whether to render the content in italics. Note that text that is italicized by default, such as custom item names, can be unitalicized by setting this to false.
+       */
+      italic?: boolean;
+      /**
+       * Whether to underline the content.
+       */
+      underlined?: boolean;
+      /**
+       * Whether to strikethrough the content.
+       */
+      strikethrough?: boolean;
+      /**
+       * Whether to render the content obfuscated.
+       */
+      obfuscated?: boolean;
+      /**
+       * When the text is shift-clicked by a player, this string is inserted in their chat input. It does not overwrite any existing text the player was writing. This only works in chat messages.
+       */
+      insertion?: string;
+      clickEvent?: ClickEvent;
+      hoverEvent?: HoverEvent;
+      /**
+       * A string containing plain text to display directly. Can also be a number or boolean that is displayed directly.
+       */
+      text?: string | boolean | number;
+      /**
+       * A translation identifier, corresponding to the identifiers found in loaded language files. Displayed as the corresponding text in the player's selected language. If no corresponding translation can be found, the identifier itself is used as the translated text.
+       */
+      translate?: string;
+      /**
+       * A list of raw JSON text components to be inserted into slots in the translation text.
+       *
+       * Items: A raw JSON text component. If no component is provided for a slot, the slot is displayed as no text.
+       */
+      with?: JsonTextComponent[];
       [k: string]: unknown | undefined;
-    }
-) & {
-  /**
-   * A list of additional raw JSON text components to be displayed after this one.
-   */
-  extra?: JsonTextComponent[];
-  /**
-   * The color to render the content in.
-   */
-  color?: (
-    | (
-        | 'black'
-        | 'dark_blue'
-        | 'dark_green'
-        | 'dark_aqua'
-        | 'dark_red'
-        | 'dark_purple'
-        | 'gold'
-        | 'gray'
-        | 'dark_gray'
-        | 'blue'
-        | 'green'
-        | 'aqua'
-        | 'red'
-        | 'light_purple'
-        | 'yellow'
-        | 'white'
-        | 'reset'
-      )
-    | {
-        [k: string]: unknown | undefined;
-      }
-  ) &
-    string;
-  /**
-   * The resource location of the font for this component in the resource pack within assets/<namespace>/font.
-   */
-  font?: string;
-  /**
-   * Whether to render the content in bold.
-   */
-  bold?: boolean;
-  /**
-   * Whether to render the content in italics. Note that text that is italicized by default, such as custom item names, can be unitalicized by setting this to false.
-   */
-  italic?: boolean;
-  /**
-   * Whether to underline the content.
-   */
-  underlined?: boolean;
-  /**
-   * Whether to strikethrough the content.
-   */
-  strikethrough?: boolean;
-  /**
-   * Whether to render the content obfuscated.
-   */
-  obfuscated?: boolean;
-  /**
-   * When the text is shift-clicked by a player, this string is inserted in their chat input. It does not overwrite any existing text the player was writing. This only works in chat messages.
-   */
-  insertion?: string;
-  clickEvent?: ClickEvent;
-  hoverEvent?: HoverEvent;
-  /**
-   * A string containing plain text to display directly. Can also be a number or boolean that is displayed directly.
-   */
-  text?: string | boolean | number;
-  /**
-   * A translation identifier, corresponding to the identifiers found in loaded language files. Displayed as the corresponding text in the player's selected language. If no corresponding translation can be found, the identifier itself is used as the translated text.
-   */
-  translate?: string;
-  /**
-   * A list of raw JSON text components to be inserted into slots in the translation text.
-   */
-  with?: JsonTextComponent[];
-  [k: string]: unknown | undefined;
-};
-/**
- * A description for the current advancement
- * https://minecraft.wiki/w/Advancement/JSON_format#Legend
- */
-export type Description = (
-  | string
-  | boolean
-  | number
-  | unknown[]
-  | {
-      [k: string]: unknown | undefined;
-    }
-) & {
-  /**
-   * A list of additional raw JSON text components to be displayed after this one.
-   */
-  extra?: JsonTextComponent[];
-  /**
-   * The color to render the content in.
-   */
-  color?: (
-    | (
-        | 'black'
-        | 'dark_blue'
-        | 'dark_green'
-        | 'dark_aqua'
-        | 'dark_red'
-        | 'dark_purple'
-        | 'gold'
-        | 'gray'
-        | 'dark_gray'
-        | 'blue'
-        | 'green'
-        | 'aqua'
-        | 'red'
-        | 'light_purple'
-        | 'yellow'
-        | 'white'
-        | 'reset'
-      )
-    | {
-        [k: string]: unknown | undefined;
-      }
-  ) &
-    string;
-  /**
-   * The resource location of the font for this component in the resource pack within assets/<namespace>/font.
-   */
-  font?: string;
-  /**
-   * Whether to render the content in bold.
-   */
-  bold?: boolean;
-  /**
-   * Whether to render the content in italics. Note that text that is italicized by default, such as custom item names, can be unitalicized by setting this to false.
-   */
-  italic?: boolean;
-  /**
-   * Whether to underline the content.
-   */
-  underlined?: boolean;
-  /**
-   * Whether to strikethrough the content.
-   */
-  strikethrough?: boolean;
-  /**
-   * Whether to render the content obfuscated.
-   */
-  obfuscated?: boolean;
-  /**
-   * When the text is shift-clicked by a player, this string is inserted in their chat input. It does not overwrite any existing text the player was writing. This only works in chat messages.
-   */
-  insertion?: string;
-  clickEvent?: ClickEvent;
-  hoverEvent?: HoverEvent;
-  /**
-   * A string containing plain text to display directly. Can also be a number or boolean that is displayed directly.
-   */
-  text?: string | boolean | number;
-  /**
-   * A translation identifier, corresponding to the identifiers found in loaded language files. Displayed as the corresponding text in the player's selected language. If no corresponding translation can be found, the identifier itself is used as the translated text.
-   */
-  translate?: string;
-  /**
-   * A list of raw JSON text components to be inserted into slots in the translation text.
-   */
-  with?: JsonTextComponent[];
-  [k: string]: unknown | undefined;
-};
+    };
 /**
  * Check properties of the player for the current advancement
  * https://minecraft.wiki/w/Advancement/JSON_format#Criteria
@@ -302,10 +118,16 @@ export interface DataPackAdvancement {
  */
 export interface Display {
   icon?: Icon;
-  title?: Title;
+  /**
+   * A title for the current advancement
+   * https://minecraft.wiki/w/Advancement/JSON_format#Legend
+   */
+  title?: JsonTextComponent;
   /**
    * A frame type for the icon for the current advancement
    * https://minecraft.wiki/w/Advancement/JSON_format#Legend
+   *
+   * @default "task"
    */
   frame?: 'challenge' | 'goal' | 'task';
   /**
@@ -313,20 +135,30 @@ export interface Display {
    * https://minecraft.wiki/w/Advancement/JSON_format#Legend
    */
   background?: string;
-  description?: Description;
+  /**
+   * A description for the current advancement
+   * https://minecraft.wiki/w/Advancement/JSON_format#Legend
+   */
+  description?: JsonTextComponent;
   /**
    * Whether or not to show the toast pop up after completing the current advancement
    * https://minecraft.wiki/w/Advancement/JSON_format#Legend
+   *
+   * @default true
    */
   show_toast?: boolean;
   /**
    * Whether or not to announce in the chat when the current advancement has been completed
    * https://minecraft.wiki/w/Advancement/JSON_format#Legend
+   *
+   * @default true
    */
   annouce_to_chat?: boolean;
   /**
    * Whether or not to hide this advancement and all its children from the advancement screen until the current advancement have been completed
    * https://minecraft.wiki/w/Advancement/JSON_format#Legend
+   *
+   * @default false
    */
   hidden?: boolean;
   [k: string]: unknown | undefined;

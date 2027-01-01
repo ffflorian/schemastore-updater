@@ -6,6 +6,8 @@
 export interface JSONSchemaForTreefmtConfigurationFiles {
   /**
    * Do not exit with error if a configured formatter is missing
+   *
+   * @default false
    */
   'allow-missing-formatter'?: boolean;
   /**
@@ -50,7 +52,7 @@ export interface JSONSchemaForTreefmtConfigurationFiles {
   walk?: 'auto' | 'git' | 'jujutsu' | 'filesystem';
   formatter?: {
     /**
-     * This interface was referenced by `undefined`'s JSON-Schema definition
+     * This interface was referenced by `JSONSchemaForTreefmtConfigurationFiles`'s JSON-Schema definition
      * via the `patternProperty` "^[a-zA-Z0-9_-]+$".
      */
     [k: string]:
@@ -63,7 +65,13 @@ export interface JSONSchemaForTreefmtConfigurationFiles {
           'stdin-options'?: string[];
           includes?: string[];
           excludes?: string[];
+          /**
+           * @default 0
+           */
           priority?: number;
+          /**
+           * @default false
+           */
           'no-positional-arg-support'?: boolean;
         }
       | undefined;

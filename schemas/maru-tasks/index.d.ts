@@ -1,6 +1,6 @@
 /* eslint-disable */
 
-export interface HttpsWwwSchemastoreOrgMaruTasksJson {
+export interface MaruTasks {
   /**
    * List of local task files to include
    */
@@ -15,11 +15,7 @@ export interface HttpsWwwSchemastoreOrgMaruTasksJson {
    * The list of tasks that can be run
    */
   tasks: Task[];
-  /**
-   * This interface was referenced by `HttpsWwwSchemastoreOrgMaruTasksJson`'s JSON-Schema definition
-   * via the `patternProperty` "^x-".
-   */
-  [k: string]: unknown | undefined;
+  [k: `x-${string}`]: unknown | undefined;
 }
 export interface InteractiveVariable {
   /**
@@ -42,11 +38,7 @@ export interface InteractiveVariable {
    * Whether to prompt the user for input for this variable
    */
   prompt?: boolean;
-  /**
-   * This interface was referenced by `InteractiveVariable`'s JSON-Schema definition
-   * via the `patternProperty` "^x-".
-   */
-  [k: string]: unknown | undefined;
+  [k: `x-${string}`]: unknown | undefined;
 }
 export interface Task {
   /**
@@ -71,11 +63,7 @@ export interface Task {
    * Path to file containing environment variables
    */
   envPath?: string;
-  /**
-   * This interface was referenced by `Task`'s JSON-Schema definition
-   * via the `patternProperty` "^x-".
-   */
-  [k: string]: unknown | undefined;
+  [k: `x-${string}`]: unknown | undefined;
 }
 export interface Action {
   /**
@@ -86,6 +74,9 @@ export interface Action {
    * The command to run. Must specify either cmd or wait for the action to do anything.
    */
   cmd?: string;
+  /**
+   * Wait for a condition to be met before continuing. Must specify either cmd or wait for the action.
+   */
   wait?: ActionWait;
   /**
    * Additional environment variables to set for the command
@@ -107,6 +98,9 @@ export interface Action {
    * The working directory to run the command in (default is CWD)
    */
   dir?: string;
+  /**
+   * (cmd only) Indicates a preference for a shell for the provided cmd to be executed in on supported operating systems
+   */
   shell?: ShellPreference;
   /**
    * (onDeploy/cmd only) An array of variables to update with the output of the command. These variables will be available to all remaining actions and components in the package.
@@ -126,27 +120,19 @@ export interface Action {
    * Conditional to determine if the action should run
    */
   if?: string;
-  /**
-   * This interface was referenced by `Action`'s JSON-Schema definition
-   * via the `patternProperty` "^x-".
-   */
-  [k: string]: unknown | undefined;
+  [k: `x-${string}`]: unknown | undefined;
 }
-/**
- * Wait for a condition to be met before continuing. Must specify either cmd or wait for the action.
- */
 export interface ActionWait {
-  cluster?: ActionWaitCluster;
-  network?: ActionWaitNetwork;
   /**
-   * This interface was referenced by `ActionWait`'s JSON-Schema definition
-   * via the `patternProperty` "^x-".
+   * Wait for a condition to be met in the cluster before continuing. Only one of cluster or network can be specified.
    */
-  [k: string]: unknown | undefined;
+  cluster?: ActionWaitCluster;
+  /**
+   * Wait for a condition to be met on the network before continuing. Only one of cluster or network can be specified.
+   */
+  network?: ActionWaitNetwork;
+  [k: `x-${string}`]: unknown | undefined;
 }
-/**
- * Wait for a condition to be met in the cluster before continuing. Only one of cluster or network can be specified.
- */
 export interface ActionWaitCluster {
   /**
    * The kind of resource to wait for
@@ -164,15 +150,8 @@ export interface ActionWaitCluster {
    * The condition or jsonpath state to wait for; defaults to exist
    */
   condition?: string;
-  /**
-   * This interface was referenced by `ActionWaitCluster`'s JSON-Schema definition
-   * via the `patternProperty` "^x-".
-   */
-  [k: string]: unknown | undefined;
+  [k: `x-${string}`]: unknown | undefined;
 }
-/**
- * Wait for a condition to be met on the network before continuing. Only one of cluster or network can be specified.
- */
 export interface ActionWaitNetwork {
   /**
    * The protocol to wait for
@@ -186,15 +165,8 @@ export interface ActionWaitNetwork {
    * The HTTP status code to wait for if using http or https
    */
   code?: number;
-  /**
-   * This interface was referenced by `ActionWaitNetwork`'s JSON-Schema definition
-   * via the `patternProperty` "^x-".
-   */
-  [k: string]: unknown | undefined;
+  [k: `x-${string}`]: unknown | undefined;
 }
-/**
- * (cmd only) Indicates a preference for a shell for the provided cmd to be executed in on supported operating systems
- */
 export interface ShellPreference {
   /**
    * (default 'powershell') Indicates a preference for the shell to use on Windows systems (note that choosing 'cmd' will turn off migrations like touch -> New-Item)
@@ -208,11 +180,7 @@ export interface ShellPreference {
    * (default 'sh') Indicates a preference for the shell to use on macOS systems
    */
   darwin?: string;
-  /**
-   * This interface was referenced by `ShellPreference`'s JSON-Schema definition
-   * via the `patternProperty` "^x-".
-   */
-  [k: string]: unknown | undefined;
+  [k: `x-${string}`]: unknown | undefined;
 }
 export interface Variable {
   /**
@@ -223,11 +191,7 @@ export interface Variable {
    * An optional regex pattern that a variable value must match before a package deployment can continue.
    */
   pattern?: string;
-  /**
-   * This interface was referenced by `Variable`'s JSON-Schema definition
-   * via the `patternProperty` "^x-".
-   */
-  [k: string]: unknown | undefined;
+  [k: `x-${string}`]: unknown | undefined;
 }
 export interface InputParameter {
   /**
@@ -240,6 +204,8 @@ export interface InputParameter {
   deprecatedMessage?: string;
   /**
    * Whether the parameter is required
+   *
+   * @default true
    */
   required?: boolean;
   /**
@@ -250,9 +216,5 @@ export interface InputParameter {
    * An optional regex pattern that the input value must match
    */
   pattern?: string;
-  /**
-   * This interface was referenced by `InputParameter`'s JSON-Schema definition
-   * via the `patternProperty` "^x-".
-   */
-  [k: string]: unknown | undefined;
+  [k: `x-${string}`]: unknown | undefined;
 }

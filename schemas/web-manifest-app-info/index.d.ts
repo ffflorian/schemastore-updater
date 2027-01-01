@@ -23,7 +23,7 @@ export interface ManifestImageResource {
   /**
    * The sizes member is a string consisting of an unordered set of unique space-separated tokens which are ASCII case-insensitive that represents the dimensions of an image for visual media.
    */
-  sizes?: string | 'any';
+  sizes?: (string & {}) | 'any';
   /**
    * The src member of an image is a URL from which a user agent can fetch the icon's data.
    */
@@ -32,6 +32,9 @@ export interface ManifestImageResource {
    * The type member of an image is a hint as to the media type of the image.
    */
   type?: string;
+  /**
+   * @default "any"
+   */
   purpose?:
     | 'monochrome'
     | 'maskable'

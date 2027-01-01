@@ -3,7 +3,20 @@
 /**
  * This is a schema for responses in the JSON API format. For more, see http://jsonapi.org
  */
-export type JSONAPISchema = Success | Failure | Info;
+export type JSONAPISchema =
+  | (Success & {
+      errors?: never;
+    })
+  | (Failure & {
+      data?: never;
+      included?: never;
+      links?: never;
+    })
+  | (Info & {
+      data?: never;
+      errors?: never;
+      included?: never;
+    });
 /**
  * The document's "primary data" is a representation of the resource or collection of resources targeted by a request.
  */
@@ -76,7 +89,8 @@ export interface Attributes {
     | {
         [k: string]: unknown | undefined;
       }
-    | string;
+    | string
+    | undefined;
 }
 /**
  * Members of the relationships object ("relationships") represent references from the resource object in which it's defined to other resource objects.
@@ -92,16 +106,14 @@ export interface Relationships {
          * Member, whose value represents "resource linkage".
          */
         data: RelationshipToOne | RelationshipToMany;
-        [k: string]: unknown | undefined;
       }
     | {
         meta: Meta;
-        [k: string]: unknown | undefined;
       }
     | {
         links: Links;
-        [k: string]: unknown | undefined;
-      };
+      }
+    | undefined;
 }
 /**
  * The "type" and "id" to non-empty members.

@@ -1,6 +1,6 @@
 /* eslint-disable */
 
-export interface HttpsJsonSchemastoreOrgSqlc20Json {
+export interface Sqlc20 {
   version: '2' | 2;
   project?: {
     id?: string;
@@ -12,9 +12,6 @@ export interface HttpsJsonSchemastoreOrgSqlc20Json {
     hostname?: string;
     [k: string]: unknown | undefined;
   };
-  /**
-   * @minItems 1
-   */
   sql?: [
     {
       /**
@@ -65,6 +62,8 @@ export interface HttpsJsonSchemastoreOrgSqlc20Json {
       database?: {
         /**
          * If true, connect to a managed database. Defaults to false.
+         *
+         * @default false
          */
         managed?: boolean;
         /**
@@ -79,12 +78,16 @@ export interface HttpsJsonSchemastoreOrgSqlc20Json {
       analyzer?: {
         /**
          * If false, do not use the configured database for query analysis. "only" uses the database alone. Defaults to true.
+         *
+         * @default true
          */
         database?: boolean | 'only';
         [k: string]: unknown | undefined;
       };
       /**
        * If true, return an error if a called SQL function does not exist. Defaults to false.
+       *
+       * @default false
        */
       strict_function_checks?: boolean;
       strict_order_by?: boolean;
@@ -99,10 +102,14 @@ export interface HttpsJsonSchemastoreOrgSqlc20Json {
           out?: string;
           /**
            * Indent string to use in the JSON document. Defaults to two spaces.
+           *
+           * @default "  "
            */
           indent?: string;
           /**
            * Filename for the generated JSON document. Defaults to codegen_request.json.
+           *
+           * @default "codegen_request.json"
            */
           filename?: string;
           [k: string]: unknown | undefined;
@@ -110,30 +117,44 @@ export interface HttpsJsonSchemastoreOrgSqlc20Json {
         go?: {
           /**
            * If true, output a Querier interface in the generated package. Defaults to false.
+           *
+           * @default false
            */
           emit_interface?: boolean;
           /**
            * If true, add JSON tags to generated structs. Defaults to false.
+           *
+           * @default false
            */
           emit_json_tags?: boolean;
           /**
            * If true, “Id” in json tags will be uppercase. If false, will be camelcase. Defaults to false
+           *
+           * @default false
            */
           json_tags_id_uppercase?: boolean;
           /**
            * If true, add DB tags to generated structs. Defaults to false.
+           *
+           * @default false
            */
           emit_db_tags?: boolean;
           /**
            * If true, include support for prepared queries. Defaults to false.
+           *
+           * @default false
            */
           emit_prepared_queries?: boolean;
           /**
            * If true, struct names will mirror table names. Otherwise, sqlc attempts to singularize plural table names. Defaults to false.
+           *
+           * @default false
            */
           emit_exact_table_names?: boolean;
           /**
            * If true, slices returned by :many queries will be empty instead of nil. Defaults to false.
+           *
+           * @default false
            */
           emit_empty_slices?: boolean;
           /**
@@ -142,14 +163,20 @@ export interface HttpsJsonSchemastoreOrgSqlc20Json {
           emit_exported_queries?: boolean;
           /**
            * If true, query results are returned as pointers to structs. Queries returning multiple results are returned as slices of pointers. Defaults to false.
+           *
+           * @default false
            */
           emit_result_struct_pointers?: boolean;
           /**
            * If true, parameters are passed as pointers to structs. Defaults to false.
+           *
+           * @default false
            */
           emit_params_struct_pointers?: boolean;
           /**
            * If true, generated methods will accept a DBTX argument instead of storing a DBTX on the *Queries struct. Defaults to false.
+           *
+           * @default false
            */
           emit_methods_with_db_argument?: boolean;
           emit_pointers_for_null_types?: boolean;
@@ -159,6 +186,8 @@ export interface HttpsJsonSchemastoreOrgSqlc20Json {
           emit_pointers_for_null_enum_types?: boolean;
           /**
            * If true, emits the SQL statement as a code-block comment above the generated function, appending to any existing comments. Defaults to false.
+           *
+           * @default false
            */
           emit_sql_as_comment?: boolean;
           /**
@@ -167,6 +196,8 @@ export interface HttpsJsonSchemastoreOrgSqlc20Json {
           build_tags?: string;
           /**
            * An array of initialisms to upper-case. For example, app_id becomes AppID. Defaults to ["id"].
+           *
+           * @default ["id"]
            */
           initialisms?: string[];
           /**
@@ -179,6 +210,8 @@ export interface HttpsJsonSchemastoreOrgSqlc20Json {
           emit_all_enum_values?: boolean;
           /**
            * camel for camelCase, pascal for PascalCase, snake for snake_case or none to use the column name in the DB. Defaults to none.
+           *
+           * @default "none"
            */
           json_tags_case_style?: string;
           /**
@@ -234,6 +267,8 @@ export interface HttpsJsonSchemastoreOrgSqlc20Json {
             engine?: 'postgresql' | 'mysql' | 'sqlite' | 'clickhouse' | 'duckdb' | 'googlesql' | 'mssql';
             /**
              * If true, use this type when a column is nullable. Defaults to false.
+             *
+             * @default false
              */
             nullable?: boolean;
             unsigned?: boolean;
@@ -247,10 +282,6 @@ export interface HttpsJsonSchemastoreOrgSqlc20Json {
            * https://docs.sqlc.dev/en/stable/reference/config.html#renaming-fields
            */
           rename?: {
-            /**
-             * This interface was referenced by `undefined`'s JSON-Schema definition
-             * via the `patternProperty` ".*".
-             */
             [k: string]: string | undefined;
           };
           /**
@@ -260,14 +291,20 @@ export interface HttpsJsonSchemastoreOrgSqlc20Json {
           sql_driver?: string;
           /**
            * Customize the name of the batch file. Defaults to batch.go.
+           *
+           * @default "batch.go"
            */
           output_batch_file_name?: string;
           /**
            * Customize the name of the db file. Defaults to db.go.
+           *
+           * @default "db.go"
            */
           output_db_file_name?: string;
           /**
            * Customize the name of the models file. Defaults to models.go.
+           *
+           * @default "models.go"
            */
           output_models_file_name?: string;
           /**
@@ -284,14 +321,20 @@ export interface HttpsJsonSchemastoreOrgSqlc20Json {
           output_models_package?: string;
           /**
            * If false, don't write a models file, and use the one another sql block writes to output_models_import. Defaults to true.
+           *
+           * @default true
            */
           output_models_emit?: boolean;
           /**
            * Customize the name of the querier file. Defaults to querier.go.
+           *
+           * @default "querier.go"
            */
           output_querier_file_name?: string;
           /**
            * Customize the name of the copyfrom file. Defaults to copyfrom.go.
+           *
+           * @default "copyfrom.go"
            */
           output_copyfrom_file_name?: string;
           /**
@@ -301,10 +344,14 @@ export interface HttpsJsonSchemastoreOrgSqlc20Json {
           inflection_exclude_table_names?: string[];
           /**
            * The number of positional arguments that will be generated for Go functions. To always emit a parameter struct, set this to 0. Defaults to 1.
+           *
+           * @default 1
            */
           query_parameter_limit?: number;
           /**
            * If true, sqlc won’t generate table and enum structs that aren’t used in queries for a given package. Defaults to false.
+           *
+           * @default false
            */
           omit_unused_structs?: boolean;
           [k: string]: unknown | undefined;
@@ -362,6 +409,8 @@ export interface HttpsJsonSchemastoreOrgSqlc20Json {
       database?: {
         /**
          * If true, connect to a managed database. Defaults to false.
+         *
+         * @default false
          */
         managed?: boolean;
         /**
@@ -376,12 +425,16 @@ export interface HttpsJsonSchemastoreOrgSqlc20Json {
       analyzer?: {
         /**
          * If false, do not use the configured database for query analysis. "only" uses the database alone. Defaults to true.
+         *
+         * @default true
          */
         database?: boolean | 'only';
         [k: string]: unknown | undefined;
       };
       /**
        * If true, return an error if a called SQL function does not exist. Defaults to false.
+       *
+       * @default false
        */
       strict_function_checks?: boolean;
       strict_order_by?: boolean;
@@ -396,10 +449,14 @@ export interface HttpsJsonSchemastoreOrgSqlc20Json {
           out?: string;
           /**
            * Indent string to use in the JSON document. Defaults to two spaces.
+           *
+           * @default "  "
            */
           indent?: string;
           /**
            * Filename for the generated JSON document. Defaults to codegen_request.json.
+           *
+           * @default "codegen_request.json"
            */
           filename?: string;
           [k: string]: unknown | undefined;
@@ -407,30 +464,44 @@ export interface HttpsJsonSchemastoreOrgSqlc20Json {
         go?: {
           /**
            * If true, output a Querier interface in the generated package. Defaults to false.
+           *
+           * @default false
            */
           emit_interface?: boolean;
           /**
            * If true, add JSON tags to generated structs. Defaults to false.
+           *
+           * @default false
            */
           emit_json_tags?: boolean;
           /**
            * If true, “Id” in json tags will be uppercase. If false, will be camelcase. Defaults to false
+           *
+           * @default false
            */
           json_tags_id_uppercase?: boolean;
           /**
            * If true, add DB tags to generated structs. Defaults to false.
+           *
+           * @default false
            */
           emit_db_tags?: boolean;
           /**
            * If true, include support for prepared queries. Defaults to false.
+           *
+           * @default false
            */
           emit_prepared_queries?: boolean;
           /**
            * If true, struct names will mirror table names. Otherwise, sqlc attempts to singularize plural table names. Defaults to false.
+           *
+           * @default false
            */
           emit_exact_table_names?: boolean;
           /**
            * If true, slices returned by :many queries will be empty instead of nil. Defaults to false.
+           *
+           * @default false
            */
           emit_empty_slices?: boolean;
           /**
@@ -439,14 +510,20 @@ export interface HttpsJsonSchemastoreOrgSqlc20Json {
           emit_exported_queries?: boolean;
           /**
            * If true, query results are returned as pointers to structs. Queries returning multiple results are returned as slices of pointers. Defaults to false.
+           *
+           * @default false
            */
           emit_result_struct_pointers?: boolean;
           /**
            * If true, parameters are passed as pointers to structs. Defaults to false.
+           *
+           * @default false
            */
           emit_params_struct_pointers?: boolean;
           /**
            * If true, generated methods will accept a DBTX argument instead of storing a DBTX on the *Queries struct. Defaults to false.
+           *
+           * @default false
            */
           emit_methods_with_db_argument?: boolean;
           emit_pointers_for_null_types?: boolean;
@@ -456,6 +533,8 @@ export interface HttpsJsonSchemastoreOrgSqlc20Json {
           emit_pointers_for_null_enum_types?: boolean;
           /**
            * If true, emits the SQL statement as a code-block comment above the generated function, appending to any existing comments. Defaults to false.
+           *
+           * @default false
            */
           emit_sql_as_comment?: boolean;
           /**
@@ -464,6 +543,8 @@ export interface HttpsJsonSchemastoreOrgSqlc20Json {
           build_tags?: string;
           /**
            * An array of initialisms to upper-case. For example, app_id becomes AppID. Defaults to ["id"].
+           *
+           * @default ["id"]
            */
           initialisms?: string[];
           /**
@@ -476,6 +557,8 @@ export interface HttpsJsonSchemastoreOrgSqlc20Json {
           emit_all_enum_values?: boolean;
           /**
            * camel for camelCase, pascal for PascalCase, snake for snake_case or none to use the column name in the DB. Defaults to none.
+           *
+           * @default "none"
            */
           json_tags_case_style?: string;
           /**
@@ -531,6 +614,8 @@ export interface HttpsJsonSchemastoreOrgSqlc20Json {
             engine?: 'postgresql' | 'mysql' | 'sqlite' | 'clickhouse' | 'duckdb' | 'googlesql' | 'mssql';
             /**
              * If true, use this type when a column is nullable. Defaults to false.
+             *
+             * @default false
              */
             nullable?: boolean;
             unsigned?: boolean;
@@ -544,10 +629,6 @@ export interface HttpsJsonSchemastoreOrgSqlc20Json {
            * https://docs.sqlc.dev/en/stable/reference/config.html#renaming-fields
            */
           rename?: {
-            /**
-             * This interface was referenced by `undefined`'s JSON-Schema definition
-             * via the `patternProperty` ".*".
-             */
             [k: string]: string | undefined;
           };
           /**
@@ -557,14 +638,20 @@ export interface HttpsJsonSchemastoreOrgSqlc20Json {
           sql_driver?: string;
           /**
            * Customize the name of the batch file. Defaults to batch.go.
+           *
+           * @default "batch.go"
            */
           output_batch_file_name?: string;
           /**
            * Customize the name of the db file. Defaults to db.go.
+           *
+           * @default "db.go"
            */
           output_db_file_name?: string;
           /**
            * Customize the name of the models file. Defaults to models.go.
+           *
+           * @default "models.go"
            */
           output_models_file_name?: string;
           /**
@@ -581,14 +668,20 @@ export interface HttpsJsonSchemastoreOrgSqlc20Json {
           output_models_package?: string;
           /**
            * If false, don't write a models file, and use the one another sql block writes to output_models_import. Defaults to true.
+           *
+           * @default true
            */
           output_models_emit?: boolean;
           /**
            * Customize the name of the querier file. Defaults to querier.go.
+           *
+           * @default "querier.go"
            */
           output_querier_file_name?: string;
           /**
            * Customize the name of the copyfrom file. Defaults to copyfrom.go.
+           *
+           * @default "copyfrom.go"
            */
           output_copyfrom_file_name?: string;
           /**
@@ -598,10 +691,14 @@ export interface HttpsJsonSchemastoreOrgSqlc20Json {
           inflection_exclude_table_names?: string[];
           /**
            * The number of positional arguments that will be generated for Go functions. To always emit a parameter struct, set this to 0. Defaults to 1.
+           *
+           * @default 1
            */
           query_parameter_limit?: number;
           /**
            * If true, sqlc won’t generate table and enum structs that aren’t used in queries for a given package. Defaults to false.
+           *
+           * @default false
            */
           omit_unused_structs?: boolean;
           [k: string]: unknown | undefined;
@@ -638,10 +735,6 @@ export interface HttpsJsonSchemastoreOrgSqlc20Json {
         [k: string]: unknown | undefined;
       }[];
       rename?: {
-        /**
-         * This interface was referenced by `undefined`'s JSON-Schema definition
-         * via the `patternProperty` ".*".
-         */
         [k: string]: string | undefined;
       };
       [k: string]: unknown | undefined;

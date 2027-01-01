@@ -14,6 +14,8 @@ export interface VaultConfiguration {
   api_addr?: string;
   /**
    * Specifies the size of the read cache used by the physical storage subsystem. The value is in number of entries, so the total cache size depends on the size of stored entries.
+   *
+   * @default "131072"
    */
   cache_size?: string;
   /**
@@ -26,10 +28,14 @@ export interface VaultConfiguration {
   cluster_name?: string;
   /**
    * Specifies the default lease duration for tokens and secrets. This is specified using a label suffix like '30s' or '1h'.
+   *
+   * @default "768h"
    */
   default_lease_ttl?: string;
   /**
    * Specifies the default maximum request duration allowed before Vault cancels the request.
+   *
+   * @default "90s"
    */
   default_max_request_duration?: string;
   /**
@@ -38,10 +44,14 @@ export interface VaultConfiguration {
   detect_deadlocks?: string;
   /**
    * Disables all caches within Vault, including the read cache used by the physical storage subsystem.
+   *
+   * @default false
    */
   disable_cache?: boolean;
   /**
    * Specifies whether clustering features such as request forwarding are enabled.
+   *
+   * @default false
    */
   disable_clustering?: boolean;
   /**
@@ -51,15 +61,41 @@ export interface VaultConfiguration {
   ha_storage?: StorageBackend;
   /**
    * Enables the sys/internal/inspect endpoint which allows users with a root token or sudo privileges to inspect certain subsystems inside Vault.
+   *
+   * @default false
    */
   introspection_endpoint?: boolean;
   listener: (TcpListener | UnixSocketListener)[];
   /**
    * Specifies the log verbosity level
+   *
+   * @default "info"
    */
-  log_level?: 'trace' | 'debug' | 'info' | 'warn' | 'error';
+  log_level?:
+    /**
+     * Show trace-level logs.
+     */
+    | 'trace'
+    /**
+     * Show debug-level logs.
+     */
+    | 'debug'
+    /**
+     * Show info-level logs.
+     */
+    | 'info'
+    /**
+     * Show warning-level logs.
+     */
+    | 'warn'
+    /**
+     * Show error-level logs.
+     */
+    | 'error';
   /**
    * Specifies the maximum possible lease duration for tokens and secrets.
+   *
+   * @default "768h"
    */
   max_lease_ttl?: string;
   /**
@@ -72,6 +108,8 @@ export interface VaultConfiguration {
   plugin_directory?: string;
   /**
    * Enables the sys/raw endpoint which allows the decryption/encryption of raw data into and out of the security barrier.
+   *
+   * @default false
    */
   raw_storage_endpoint?: boolean;
   seal?: (AwsKmsSeal | AzureKeyVaultSeal | GcpCkmsSeal | Pkcs11Seal)[];
@@ -79,10 +117,14 @@ export interface VaultConfiguration {
   telemetry?: {
     /**
      * Specifies the retention time for Prometheus metrics.
+     *
+     * @default "0"
      */
     prometheus_retention_time?: string;
     /**
      * If true, the hostname will not be prefixed to metrics.
+     *
+     * @default false
      */
     disable_hostname?: boolean;
     /**
@@ -93,6 +135,8 @@ export interface VaultConfiguration {
   };
   /**
    * Enables the built-in web UI.
+   *
+   * @default false
    */
   ui?: boolean;
   /**
@@ -101,46 +145,68 @@ export interface VaultConfiguration {
   administrative_namespace_path?: string;
   /**
    * Allow prefixes on audit log entries for file sinks.
+   *
+   * @default false
    */
   allow_audit_log_prefixing?: boolean;
   /**
    * Return "permission denied" when templated policy paths include slashes. Can also be set with VAULT_DENY_SLASH_IN_TEMPLATED_PATHS.
+   *
+   * @default false
    */
   deny_slash_in_templated_paths?: boolean;
   /**
    * Suppress the goroutine pprof dump that Vault writes during a normal shutdown. Can be changed on a running process with SIGHUP.
+   *
+   * @default false
    */
   disable_goroutine_trace_dump?: boolean;
   /**
    * Disable performance standbys on this node (Vault Enterprise). Keep this setting the same on all nodes in the cluster.
+   *
+   * @default false
    */
   disable_performance_standby?: boolean;
   /**
    * Disable seal wrapping for any value except the root key (Vault Enterprise).
+   *
+   * @default false
    */
   disable_sealwrap?: boolean;
   /**
    * Generate a Go trace while core.postUnseal runs, for debugging. See post_unseal_trace_directory.
+   *
+   * @default false
    */
   enable_post_unseal_trace?: boolean;
   /**
    * Add an X-Vault-Hostname header with the host name of the serving node to all HTTP responses.
+   *
+   * @default false
    */
   enable_response_header_hostname?: boolean;
   /**
    * Add an X-Vault-Raft-Node-ID header with the Raft node ID of the serving node to all HTTP responses.
+   *
+   * @default false
    */
   enable_response_header_raft_node_id?: boolean;
   /**
    * Authenticated endpoint family names that Vault treats as unauthenticated, for backward compatibility. Can be changed with SIGHUP.
+   *
+   * @default []
    */
   enable_unauthenticated_access?: string[];
   /**
    * Experiments to enable for this node. Do not use in production. Can also be set with VAULT_EXPERIMENTS.
+   *
+   * @default []
    */
   experiments?: string[];
   /**
    * Skip lease counting by role if no role-based quotas are enabled.
+   *
+   * @default false
    */
   imprecise_lease_role_tracking?: boolean;
   /**
@@ -173,6 +239,8 @@ export interface VaultConfiguration {
   plugin_file_permissions?: string;
   /**
    * UID of the plugin directories and binaries when they are owned by a user other than the one running Vault. Only used when VAULT_ENABLE_FILE_PERMISSIONS_CHECK is set.
+   *
+   * @default 0
    */
   plugin_file_uid?: number;
   /**
@@ -238,22 +306,32 @@ export interface RaftStorageBackend {
     node_id?: string;
     /**
      * An integer multiplier used by servers to scale key Raft timing parameters. 1 = 1-2s delay, 3 = 3-6s delay. Default is 5. Max 10.
+     *
+     * @default 5
      */
     performance_multiplier?: number;
     /**
      * This controls how many log entries are left in the log store on disk after a snapshot is made. Default is 10000.
+     *
+     * @default 10000
      */
     trailing_logs?: number;
     /**
      * This controls the minimum number of Raft commit entries between snapshots that are saved to disk. Default is 8192.
+     *
+     * @default 8192
      */
     snapshot_threshold?: number;
     /**
      * The snapshot interval controls how often Raft checks whether a snapshot operation is required. Default is '120s'
+     *
+     * @default "120s"
      */
     snapshot_interval?: string;
     /**
      * This configures the maximum number of bytes for a Raft entry. Default is 1048576.
+     *
+     * @default 1048576
      */
     max_entry_size?: number;
     [k: string]: unknown | undefined;
@@ -264,34 +342,66 @@ export interface ConsulStorageBackend {
   consul: {
     /**
      * Specifies the address of the Consul agent to communicate with. Default is '127.0.0.1:8500'
+     *
+     * @default "127.0.0.1:8500"
      */
     address?: string;
     /**
      * Specifies the path in Consul's key-value store where Vault data will be stored. Default is 'vault/'
+     *
+     * @default "vault/"
      */
     path?: string;
     /**
      * Specifies the check interval used to send health check information back to Consul. Default is '5s'
+     *
+     * @default "5s"
      */
     check_timeout?: string;
     /**
      * Specifies the Consul consistency mode
+     *
+     * @default "default"
      */
-    consistency_mode?: 'default' | 'strong';
+    consistency_mode?:
+      /**
+       * Use Consul's default consistency mode.
+       */
+      | 'default'
+      /**
+       * Use Consul's strong consistency mode.
+       */
+      | 'strong';
     /**
      * Specifies whether Vault should register itself with Consul. Default is false
+     *
+     * @default false
      */
     disable_registration?: boolean;
     /**
      * Specifies the maximum number of concurrent requests to Consul. Default is '128'
+     *
+     * @default "128"
      */
     max_parallel?: string;
     /**
      * Specifies the scheme to use when communicating with Consul
+     *
+     * @default "http"
      */
-    scheme?: 'http' | 'https';
+    scheme?:
+      /**
+       * Use the HTTP scheme.
+       */
+      | 'http'
+      /**
+       * Use the HTTPS scheme.
+       */
+      | 'https';
     /**
      * Specifies the name of the service to register in Consul. Default is 'vault'
+     *
+     * @default "vault"
      */
     service?: string;
     /**
@@ -308,10 +418,14 @@ export interface ConsulStorageBackend {
     token?: string;
     /**
      * Specifies the minimum allowed session TTL. Default is '15s'
+     *
+     * @default "15s"
      */
     session_ttl?: string;
     /**
      * Specifies the wait time before a lock acquisition is made. Default is '15s'
+     *
+     * @default "15s"
      */
     lock_wait_time?: string;
     /**
@@ -328,10 +442,30 @@ export interface ConsulStorageBackend {
     tls_key_file?: string;
     /**
      * Specifies the minimum TLS version to use
+     *
+     * @default "tls12"
      */
-    tls_min_version?: 'tls10' | 'tls11' | 'tls12' | 'tls13';
+    tls_min_version?:
+      /**
+       * Use TLS 1.0.
+       */
+      | 'tls10'
+      /**
+       * Use TLS 1.1.
+       */
+      | 'tls11'
+      /**
+       * Use TLS 1.2.
+       */
+      | 'tls12'
+      /**
+       * Use TLS 1.3.
+       */
+      | 'tls13';
     /**
      * Disable verification of TLS certificates. Default is false.
+     *
+     * @default false
      */
     tls_skip_verify?: boolean;
     [k: string]: unknown | undefined;
@@ -350,6 +484,8 @@ export interface S3StorageBackend {
     endpoint?: string;
     /**
      * Specifies the AWS region. Default is 'us-east-1'.
+     *
+     * @default "us-east-1"
      */
     region?: string;
     /**
@@ -366,14 +502,20 @@ export interface S3StorageBackend {
     session_token?: string;
     /**
      * Specifies the maximum number of concurrent requests to S3. Default is '128'
+     *
+     * @default "128"
      */
     max_parallel?: string;
     /**
      * Specifies whether to use host bucket style domains with the configured endpoint. Default is false.
+     *
+     * @default false
      */
     s3_force_path_style?: boolean;
     /**
      * Specifies if SSL should be used for the endpoint connection. Default is false.
+     *
+     * @default false
      */
     disable_ssl?: boolean;
     /**
@@ -392,22 +534,32 @@ export interface TcpListener {
   tcp: {
     /**
      * Specifies the address to bind to for listening. Can be a go-sockaddr template.
+     *
+     * @default "127.0.0.1:8200"
      */
     address: string;
     /**
      * Specifies the address to bind to for cluster server-to-server requests. Defaults to one port higher than address.
+     *
+     * @default "127.0.0.1:8201"
      */
     cluster_address?: string;
     /**
      * Maximum request duration before Vault cancels the request.
+     *
+     * @default "90s"
      */
     max_request_duration?: string;
     /**
      * Maximum allowed request size in bytes.
+     *
+     * @default 33554432
      */
     max_request_size?: number;
     /**
      * Specifies if TLS will be disabled.
+     *
+     * @default false
      */
     tls_disable?: boolean;
     /**
@@ -420,12 +572,48 @@ export interface TcpListener {
     tls_key_file?: string;
     /**
      * Minimum supported version of TLS
+     *
+     * @default "tls12"
      */
-    tls_min_version?: 'tls10' | 'tls11' | 'tls12' | 'tls13';
+    tls_min_version?:
+      /**
+       * Use TLS 1.0.
+       */
+      | 'tls10'
+      /**
+       * Use TLS 1.1.
+       */
+      | 'tls11'
+      /**
+       * Use TLS 1.2.
+       */
+      | 'tls12'
+      /**
+       * Use TLS 1.3.
+       */
+      | 'tls13';
     /**
      * Maximum supported version of TLS
+     *
+     * @default "tls13"
      */
-    tls_max_version?: 'tls10' | 'tls11' | 'tls12' | 'tls13';
+    tls_max_version?:
+      /**
+       * Use TLS 1.0.
+       */
+      | 'tls10'
+      /**
+       * Use TLS 1.1.
+       */
+      | 'tls11'
+      /**
+       * Use TLS 1.2.
+       */
+      | 'tls12'
+      /**
+       * Use TLS 1.3.
+       */
+      | 'tls13';
     /**
      * PEM-encoded Certificate Authority file for client authentication.
      */
@@ -433,6 +621,8 @@ export interface TcpListener {
     telemetry?: {
       /**
        * Allows unauthenticated access to the /v1/sys/metrics endpoint.
+       *
+       * @default false
        */
       unauthenticated_metrics_access?: boolean;
       [k: string]: unknown | undefined;
@@ -445,6 +635,8 @@ export interface UnixSocketListener {
   unix: {
     /**
      * Specifies the path to bind the Unix socket.
+     *
+     * @default "/run/vault.sock"
      */
     address: string;
     /**

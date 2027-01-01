@@ -36,20 +36,22 @@ export interface ConfigurationForTheEdgeAgentModule {
     };
     modules: {
       /**
-       * This interface was referenced by `undefined`'s JSON-Schema definition
+       * This interface was referenced by `ConfigurationForTheEdgeAgentModule`'s JSON-Schema definition
        * via the `patternProperty` "^[a-zA-Z0-9_-]+$".
        */
-      [k: string]: {
-        version?: string;
-        type: 'docker';
-        status: 'running' | 'stopped';
-        restartPolicy: 'never' | 'on-failure' | 'on-unhealthy' | 'always';
-        env?: Env;
-        settings: ModuleSettings;
-        imagePullPolicy?: 'never' | 'on-create';
-        startupOrder?: number;
-        [k: string]: unknown | undefined;
-      };
+      [k: string]:
+        | {
+            version?: string;
+            type: 'docker';
+            status: 'running' | 'stopped';
+            restartPolicy: 'never' | 'on-failure' | 'on-unhealthy' | 'always';
+            env?: Env;
+            settings: ModuleSettings;
+            imagePullPolicy?: 'never' | 'on-create';
+            startupOrder?: number;
+            [k: string]: unknown | undefined;
+          }
+        | undefined;
     };
     [k: string]: unknown | undefined;
   };
@@ -62,29 +64,33 @@ export interface Runtime {
     loggingOptions?: string;
     registryCredentials?: {
       /**
-       * This interface was referenced by `undefined`'s JSON-Schema definition
+       * This interface was referenced by `Runtime`'s JSON-Schema definition
        * via the `patternProperty` "^[^\.\$# ]+$".
        */
-      [k: string]: {
-        username: string;
-        password: string;
-        address: string;
-      };
+      [k: string]:
+        | {
+            username: string;
+            password: string;
+            address: string;
+          }
+        | undefined;
     };
   };
 }
 export interface ModuleSettings {
   image: string;
-  [k: string]: CreateOptions;
+  [k: string]: CreateOptions | string | undefined;
 }
 export interface Env {
   /**
    * This interface was referenced by `Env`'s JSON-Schema definition
    * via the `patternProperty` "^[^\+#$\s\.]+$".
    */
-  [k: string]: {
-    value: number | string | boolean;
-  };
+  [k: string]:
+    | {
+        value: number | string | boolean;
+      }
+    | undefined;
 }
 export interface TheEdgehubSchema {
   type: 'docker';
@@ -101,7 +107,7 @@ export interface ConfigurationForTheEdgeHubModule {
     schemaVersion: string;
     routes: {
       /**
-       * This interface was referenced by `undefined`'s JSON-Schema definition
+       * This interface was referenced by `ConfigurationForTheEdgeHubModule`'s JSON-Schema definition
        * via the `patternProperty` "^[^\.\$# ]+$".
        */
       [k: string]:
@@ -110,7 +116,8 @@ export interface ConfigurationForTheEdgeHubModule {
             priority?: number;
             timeToLiveSecs?: number;
           }
-        | string;
+        | string
+        | undefined;
     };
     storeAndForwardConfiguration?: {
       timeToLiveSecs: number;

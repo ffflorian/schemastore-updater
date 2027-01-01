@@ -1,6 +1,10 @@
 /* eslint-disable */
 
-export type AllstarBranchProtectionPolicyConfiguration = OrgConfig | RepoConfig;
+export type AllstarBranchProtectionPolicyConfiguration =
+  | OrgConfig
+  | (RepoConfig & {
+      baseConfig?: never;
+    });
 /**
  * OptOutStrategy : set to true to change from opt-in to opt-out.
  */
@@ -42,10 +46,14 @@ export interface OrgConfig {
   optConfig?: OrgOptConfig;
   /**
    * Which action to take. Default log; other options include issue.
+   *
+   * @default "log"
    */
   action?: string;
   /**
    * Enforce policy on default branch.
+   *
+   * @default true
    */
   enforceDefault?: boolean;
   /**
@@ -56,26 +64,38 @@ export interface OrgConfig {
   };
   /**
    * Enforce approval on pull requests. When false, approvalCount is always zero.
+   *
+   * @default true
    */
   requireApproval?: boolean;
   /**
    * Enforce code owner reviews on pull requests. If true, requireApproval must also be true.
+   *
+   * @default false
    */
   requireCodeOwnerReviews?: boolean;
   /**
    * Number of required pull request approvals.
+   *
+   * @default 1
    */
   approvalCount?: number;
   /**
    * Require approvals to be dismissed when a pull request is updated.
+   *
+   * @default true
    */
   dismissStale?: boolean;
   /**
    * Block force pushes.
+   *
+   * @default true
    */
   blockForce?: boolean;
   /**
    * Require that branches are up to date before merging. Used only if requireStatusChecks is set.
+   *
+   * @default true
    */
   requireUpToDateBranch?: boolean;
   /**
@@ -84,10 +104,14 @@ export interface OrgConfig {
   requireStatusChecks?: StatusCheck[];
   /**
    * Apply branch protection rules to administrators as well.
+   *
+   * @default false
    */
   enforceOnAdmins?: boolean;
   /**
    * Require signed commits on protected branches.
+   *
+   * @default false
    */
   requireSignedCommits?: boolean;
   baseConfig?: BaseConfig;

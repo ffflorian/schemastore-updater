@@ -113,6 +113,8 @@ export interface ReplacementOptions {
   /**
    * Whether to enable debug mode for the current carver
    * https://minecraft.wiki/w/Custom_carver#JSON_format
+   *
+   * @default false
    */
   debug_mode?: boolean;
   air_state?: AirReplacementOptions;

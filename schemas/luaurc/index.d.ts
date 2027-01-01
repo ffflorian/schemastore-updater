@@ -1,16 +1,16 @@
 /* eslint-disable */
 
-export interface HttpsJsonSchemastoreOrgLuaurcJson {
+export interface Luaurc {
   languageMode?: 'strict' | 'nonstrict' | 'nocheck';
   lintErrors?: boolean;
   typeErrors?: boolean;
   globals?: string[];
   aliases?: {
     /**
-     * This interface was referenced by `undefined`'s JSON-Schema definition
+     * This interface was referenced by `Luaurc`'s JSON-Schema definition
      * via the `patternProperty` "^(?!\.{1,2}$)(?!.*\/)[a-zA-Z0-9\-\._]+$".
      */
-    [k: string]: string;
+    [k: string]: string | undefined;
   };
   lint?: {
     '*'?: boolean;

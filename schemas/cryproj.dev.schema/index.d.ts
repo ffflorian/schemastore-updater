@@ -2466,40 +2466,10 @@ export type VariableName =
   | 'v_vehicle_quality'
   | 'watchdog';
 /**
- * The default value of the CVar
- */
-export type ValueOfTheCVar = string;
-/**
- * This indicates where the assets are stored
- */
-export type AssetsFolder = string;
-/**
- * This indicates where the code is stored
- */
-export type CodeFolder = string;
-export type LibSName = string;
-export type LibSNameToImportForAllTheSupportedPlatforms = string;
-export type LibSNameToImportForTheWinX64Platform = string;
-export type LibSNameToImportForTheWinX86Platform = string;
-/**
- * This indicates the project name
- */
-export type ProjectName = string;
-export type ProjectGUID = string;
-/**
- * This indicates which engine version will be used
- */
-export type EngineVersion = 'engine-dev';
-/**
- * Required plugin's name
- */
-export type PluginName = string;
-/**
  * EPluginType::Native if it's a C++ plugin, EPluginType::Managed if it's a C# one
  */
 export type PluginType = 'EPluginType::Native' | 'EPluginType::Managed';
 export type ThisPluginWillBeUsedOnlyByThesePlatforms = 'pc' | 'ps4' | 'xboxone' | 'linux';
-export type ProjectVersion = number;
 /**
  * Console command name
  */
@@ -2693,26 +2663,62 @@ export type CommandName =
   | 'voice_mute'
   | 'wait_frames'
   | 'wait_seconds';
-/**
- * Arguments that has to be passed to the command. Leave empty if it has not parameters
- */
-export type ValueOfTheCommand = string;
 
 export interface CryProjSchema {
   console_variables?: {
+    /**
+     * @default "sys_target_platforms"
+     */
     name: VariableName;
-    value: ValueOfTheCVar;
+    /**
+     * Value of the CVar
+     *
+     * The default value of the CVar
+     *
+     * @default "pc,ps4,xboxone,linux"
+     */
+    value: string;
     [k: string]: unknown | undefined;
   }[];
   content: {
-    assets?: AssetsFolder[];
-    code: CodeFolder[];
+    /**
+     * Items: Assets folder
+     *
+     * This indicates where the assets are stored
+     */
+    assets?: string[];
+    /**
+     * Items: Code folder
+     *
+     * This indicates where the code is stored
+     */
+    code: string[];
     libs?: {
-      name?: LibSName;
+      /**
+       * Lib's name
+       *
+       * @default ""
+       */
+      name?: string;
       shared?: {
-        any?: LibSNameToImportForAllTheSupportedPlatforms;
-        win_x64?: LibSNameToImportForTheWinX64Platform;
-        win_x86?: LibSNameToImportForTheWinX86Platform;
+        /**
+         * Lib's name to import for all the supported platforms
+         *
+         * @default ""
+         */
+        any?: string;
+        /**
+         * Lib's name to import for the win_x64 platform
+         *
+         * @default ""
+         */
+        win_x64?: string;
+        /**
+         * Lib's name to import for the win_x86 platform
+         *
+         * @default ""
+         */
+        win_x86?: string;
         [k: string]: unknown | undefined;
       };
       [k: string]: unknown | undefined;
@@ -2720,25 +2726,70 @@ export interface CryProjSchema {
     [k: string]: unknown | undefined;
   };
   info: {
-    name: ProjectName;
-    guid?: ProjectGUID;
+    /**
+     * Project name
+     *
+     * This indicates the project name
+     *
+     * @default ""
+     */
+    name: string;
+    /**
+     * Project GUID
+     *
+     * @default ""
+     */
+    guid?: string;
     [k: string]: unknown | undefined;
   };
   require: {
-    engine: EngineVersion;
+    /**
+     * Engine version
+     *
+     * This indicates which engine version will be used
+     *
+     * @default ""
+     */
+    engine: 'engine-dev';
     plugins?: {
-      path: PluginName;
+      /**
+       * Plugin name
+       *
+       * Required plugin's name
+       */
+      path: string;
+      /**
+       * @default ""
+       */
       type: PluginType;
       platforms?: ThisPluginWillBeUsedOnlyByThesePlatforms[];
       [k: string]: unknown | undefined;
     }[];
     [k: string]: unknown | undefined;
   };
+  /**
+   * @default ""
+   */
   type?: string;
-  version: ProjectVersion;
+  /**
+   * Project version
+   *
+   * @default 1
+   */
+  version: number;
   console_commands?: {
+    /**
+     * @default ""
+     */
     name: CommandName;
-    value: ValueOfTheCommand;
+    /**
+     * Value of the command
+     *
+     * Arguments that has to be passed to the command. Leave empty if it has not parameters
+     *
+     * @default ""
+     */
+    value: string;
     [k: string]: unknown | undefined;
   }[];
   [k: string]: unknown | undefined;

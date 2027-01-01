@@ -65,6 +65,8 @@ export interface AddOnVersionCheckerFile {
      * Include pre-releases in the latest release search
      */
     'ALLOW_PRE_RELEASE '?: boolean;
+    USERNAME: unknown;
+    REPOSITORY: unknown;
     [k: string]: unknown | undefined;
   };
   /**
@@ -74,99 +76,19 @@ export interface AddOnVersionCheckerFile {
   /**
    * The version of the add-on
    */
-  VERSION:
-    | string
-    | {
-        /**
-         * Change major version when you make incompatible API changes
-         */
-        MAJOR: number;
-        /**
-         * Change minor version when you add functionality in a backwards-compatible manner
-         */
-        MINOR?: number;
-        /**
-         * Change patch version when you make backwards-compatible bug fixes
-         */
-        PATCH?: number;
-        /**
-         * Build informaion
-         */
-        BUILD?: number;
-        [k: string]: unknown | undefined;
-      };
+  VERSION: Version;
   /**
    * Version of KSP that the add-on was made to support
    */
-  KSP_VERSION?:
-    | string
-    | {
-        /**
-         * Change major version when you make incompatible API changes
-         */
-        MAJOR: number;
-        /**
-         * Change minor version when you add functionality in a backwards-compatible manner
-         */
-        MINOR?: number;
-        /**
-         * Change patch version when you make backwards-compatible bug fixes
-         */
-        PATCH?: number;
-        /**
-         * Build informaion
-         */
-        BUILD?: number;
-        [k: string]: unknown | undefined;
-      };
+  KSP_VERSION?: Version;
   /**
    * Minimum version of KSP that the add-on supports
    */
-  KSP_VERSION_MIN?:
-    | string
-    | {
-        /**
-         * Change major version when you make incompatible API changes
-         */
-        MAJOR: number;
-        /**
-         * Change minor version when you add functionality in a backwards-compatible manner
-         */
-        MINOR?: number;
-        /**
-         * Change patch version when you make backwards-compatible bug fixes
-         */
-        PATCH?: number;
-        /**
-         * Build informaion
-         */
-        BUILD?: number;
-        [k: string]: unknown | undefined;
-      };
+  KSP_VERSION_MIN?: Version;
   /**
    * Maximum version of KSP that the add-on supports
    */
-  KSP_VERSION_MAX?:
-    | string
-    | {
-        /**
-         * Change major version when you make incompatible API changes
-         */
-        MAJOR: number;
-        /**
-         * Change minor version when you add functionality in a backwards-compatible manner
-         */
-        MINOR?: number;
-        /**
-         * Change patch version when you make backwards-compatible bug fixes
-         */
-        PATCH?: number;
-        /**
-         * Build informaion
-         */
-        BUILD?: number;
-        [k: string]: unknown | undefined;
-      };
+  KSP_VERSION_MAX?: Version;
   /**
    * If true, don't trust KSP-AVC's idea of which game versions are compatible with which other game versions, based on user configuration
    */
@@ -194,8 +116,14 @@ export interface AddOnVersionCheckerFile {
   /**
    * Stanza to define file location to check, used by MADLAD
    */
-  'INSTALL_LOC|INSTALL_LOC*'?: {
-    [k: string]: unknown | undefined;
-  };
+  'INSTALL_LOC|INSTALL_LOC*'?: InstallLoc;
+  [k: string]: unknown | undefined;
+}
+/**
+ * definition of the install_loc fields
+ */
+export interface InstallLoc {
+  PATH: unknown;
+  DIRECTORY: unknown;
   [k: string]: unknown | undefined;
 }

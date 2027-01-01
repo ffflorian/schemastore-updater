@@ -3,15 +3,19 @@
 export type ProjectRuntimeInfo =
   | Name
   | {
-      name?: Name;
+      name?: string;
       options?: Options;
     };
 export type Name = string;
-export type SimpleConfigType = 'string' | 'integer' | 'boolean' | 'array';
+export type SimpleConfigType = 'string' | 'integer' | 'boolean' | 'array' | 'object';
 /**
  * ProjectTemplate is a Pulumi project template manifest.
  */
 export type ProjectTemplate = {
+  /**
+   * Optional user-friendly name of the template.
+   */
+  displayName?: string | null;
   /**
    * Description of the template.
    */
@@ -25,6 +29,12 @@ export type ProjectTemplate = {
    */
   important?: boolean | null;
   /**
+   * Metadata is a map of key/value pairs to associate with the template.
+   */
+  metadata?: {
+    [k: string]: string | undefined;
+  } | null;
+  /**
    * Config to apply to each stack in the project.
    */
   config?: {
@@ -37,9 +47,7 @@ export type ProjectTemplate = {
           /**
            * Default value of the config.
            */
-          default?: {
-            [k: string]: unknown | undefined;
-          };
+          default?: unknown;
           /**
            * Boolean indicating if the configuration is labeled as a secret.
            */
@@ -74,7 +82,7 @@ export interface PulumiProject {
    * License is the optional license governing this project's usage.
    */
   license?: string | null;
-  runtime: ProjectRuntimeInfo;
+  runtime?: ProjectRuntimeInfo;
   /**
    * Path to the Pulumi program. The default is the working directory.
    */
@@ -82,13 +90,12 @@ export interface PulumiProject {
   /**
    * A map of configuration keys to their types. Using config directory location relative to the location of Pulumi.yaml is a deprecated use of this key. Use stackConfigDir instead.
    */
-  config?: {
-    /**
-     * If true this configuration value should be encrypted.
-     */
-    secret?: boolean;
-    [k: string]: string | number | boolean | unknown[] | ConfigTypeDeclaration | undefined;
-  } | null;
+  config?:
+    | {
+        [k: string]: string | number | boolean | unknown[] | ConfigTypeDeclaration | undefined;
+      }
+    | string
+    | null;
   /**
    * Config directory location relative to the location of Pulumi.yaml.
    */
@@ -112,6 +119,12 @@ export interface PulumiProject {
     refresh?: 'always';
   } | null;
   template?: ProjectTemplate;
+  /**
+   * Package dependencies for this Pulumi project.
+   */
+  packages?: {
+    [k: string]: string | PackageSpec | undefined;
+  };
   /**
    * Override for the plugin selection. Intended for use in developing pulumi plugins.
    */
@@ -147,6 +160,34 @@ export interface ConfigItemsType {
   type: SimpleConfigType | ConfigItemsType;
   items?: ConfigItemsType;
   [k: string]: unknown | undefined;
+}
+export interface PackageSpec {
+  /**
+   * Source of the package, which can be a URL scheme like 'github://', 'git://', a file path './local/path', or a name like 'terraform-provider'
+   */
+  source: string;
+  /**
+   * Version of the package to use
+   */
+  version?: string;
+  /**
+   * Additional parameters for parameterized providers
+   */
+  parameters?: string[];
+  /**
+   * The server from which to download the provider plugin from
+   */
+  pluginDownloadURL?: string;
+  /**
+   * Base64-encoded SHA-256 digests of the provider archives, keyed by OS and architecture (for example, linux-amd64).
+   */
+  checksums?: {
+    [k: string]: string | undefined;
+  };
+  /**
+   * For an extension package, the parameters that extend the base provider
+   */
+  extensions?: string[];
 }
 export interface PluginOptions {
   /**

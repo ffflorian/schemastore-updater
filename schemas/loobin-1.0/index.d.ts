@@ -1,27 +1,5 @@
 /* eslint-disable */
 
-/**
- * Name of the LOOBin
- */
-export type Name = string;
-/**
- * Author of the LOOBin
- */
-export type Author = string;
-/**
- * A short description of the LOOBin.This will display in the LOOBin card list and the LOOBins website search results.
- */
-export type ShortDescription = string;
-/**
- * A full description of the LOOBin.This will display on the LOOBin's single page.
- */
-export type FullDescription = string;
-/**
- * Date the LOOBin was created
- */
-export type Created = string;
-export type Description = string;
-export type Code = string;
 export type Tactics = (
   | 'Reconnaissance'
   | 'Resource Development'
@@ -38,16 +16,10 @@ export type Tactics = (
   | 'Command and Control'
   | 'Impact'
 )[];
-export type Tags = string[];
 /**
  * A list of example use cases for the LOOBin
  */
 export type ExampleUseCases = ExampleUseCase[];
-/**
- * A list of paths to the LOOBin
- */
-export type Paths = string[];
-export type Url = string;
 /**
  * A list of detections for the LOOBin
  */
@@ -55,51 +27,68 @@ export type Detections = Detection[];
 /**
  * A list of useful resources for the LOOBin
  */
-export type Resource = Resource1[];
-/**
- * Acknowledgements for the LOOBin
- */
-export type Acknowledgements = string[];
+export type ResourcesResource = Resource[];
 
 /**
  * LOOBin base class
  */
 export interface LOOBin {
-  name: Name;
-  author: Author;
-  short_description: ShortDescription;
-  full_description: FullDescription;
-  created: Created;
+  /**
+   * Name of the LOOBin
+   */
+  name: string;
+  /**
+   * Author of the LOOBin
+   */
+  author: string;
+  /**
+   * A short description of the LOOBin.This will display in the LOOBin card list and the LOOBins website search results.
+   */
+  short_description: string;
+  /**
+   * A full description of the LOOBin.This will display on the LOOBin's single page.
+   */
+  full_description: string;
+  /**
+   * Date the LOOBin was created
+   */
+  created: string;
   example_use_cases: ExampleUseCases;
-  paths: Paths;
+  /**
+   * A list of paths to the LOOBin
+   */
+  paths: string[];
   detections: Detections;
-  resources?: Resource;
-  acknowledgements?: Acknowledgements;
+  resources?: ResourcesResource;
+  /**
+   * Acknowledgements for the LOOBin
+   */
+  acknowledgements?: string[];
 }
 /**
  * Use case base class
  */
 export interface ExampleUseCase {
-  name: Name;
-  description: Description;
-  code?: Code;
+  name: string;
+  description: string;
+  code?: string;
   tactics?: Tactics;
-  tags?: Tags;
+  tags?: string[];
   [k: string]: unknown | undefined;
 }
 /**
  * Detection base class
  */
 export interface Detection {
-  name: Name;
-  url: Url;
+  name: string;
+  url: string;
   [k: string]: unknown | undefined;
 }
 /**
  * External reference base class
  */
-export interface Resource1 {
-  name: Name;
-  url: Url;
+export interface Resource {
+  name: string;
+  url: string;
   [k: string]: unknown | undefined;
 }

@@ -26,8 +26,6 @@ export interface YapJson {
   output: string;
   /**
    * Ordered list of sub-projects (each containing a PKGBUILD) to build.
-   *
-   * @minItems 1
    */
   projects: [
     {
@@ -37,6 +35,8 @@ export interface YapJson {
       name: string;
       /**
        * If true, the built package is installed immediately after building, before subsequent projects build (useful for intra-collection build dependencies).
+       *
+       * @default false
        */
       install?: boolean;
       /**
@@ -51,6 +51,8 @@ export interface YapJson {
       name: string;
       /**
        * If true, the built package is installed immediately after building, before subsequent projects build (useful for intra-collection build dependencies).
+       *
+       * @default false
        */
       install?: boolean;
       /**
@@ -73,6 +75,8 @@ export interface YapJson {
   signing?: {
     /**
      * Whether signing is active for this build.
+     *
+     * @default false
      */
     Enabled?: boolean;
     /**
@@ -122,6 +126,8 @@ export interface YapJson {
     format?: string;
     /**
      * Enable GPG signature verification for this repository.
+     *
+     * @default false
      */
     gpgCheck?: boolean;
   }[];
@@ -139,14 +145,20 @@ export interface YapJson {
   debugDir?: string;
   /**
    * Build independent projects in parallel. Default is sequential (file order).
+   *
+   * @default false
    */
   parallel?: boolean;
   /**
    * Generate Software Bill of Materials for each artifact.
+   *
+   * @default false
    */
   sbom?: boolean;
   /**
    * SBOM format(s) to emit when sbom is enabled.
+   *
+   * @default "both"
    */
   sbomFormat?: 'cyclonedx' | 'spdx' | 'both';
 }

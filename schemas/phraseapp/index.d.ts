@@ -27,7 +27,13 @@ export interface JSONSchemaForPhraseAppConfigurationFiles {
      */
     defaults?: {
       'keys/list'?: {
+        /**
+         * @default "updated_at"
+         */
         sort?: string;
+        /**
+         * @default "desc"
+         */
         order?: string;
         [k: string]: unknown | undefined;
       };
@@ -41,18 +47,21 @@ export interface JSONSchemaForPhraseAppConfigurationFiles {
      * Access Token for authorization. Can be created in the user profile
      */
     access_token?: string;
+    /**
+     * @default "yml"
+     */
     file_format?: FileFormat;
     project_id?: ProjectId;
     push?: {
       /**
        * Source files that will be uploaded on push
-       *
-       * @minItems 1
        */
       sources?: [
         {
           /**
            * Translation file which will be uploaded
+           *
+           * @default "<locale_name>.yml"
            */
           file?: string;
           /**
@@ -63,6 +72,9 @@ export interface JSONSchemaForPhraseAppConfigurationFiles {
              * Branch name
              */
             branch?: string;
+            /**
+             * @default "yml"
+             */
             file_format?: FileFormat;
             locale_id?: LocaleId;
             /**
@@ -71,24 +83,37 @@ export interface JSONSchemaForPhraseAppConfigurationFiles {
             tags?: string;
             /**
              * Indicates whether existing translations should be updated with the file content
+             *
+             * @default false
              */
             update_translations?: boolean;
             /**
              * Existing key descriptions will be updated with the file content. Empty descriptions overwrite existing descriptions
+             *
+             * @default false
              */
             update_descriptions?: boolean;
             /**
              * Indicates whether the file contains Emoji symbols that should be converted
+             *
+             * @default false
              */
             convert_emoji?: boolean;
             /**
              * Indicates whether the upload should not create upload tags
+             *
+             * @default false
              */
             skip_upload_tags?: boolean;
             /**
              * Indicates whether the upload should unverify updated translations
+             *
+             * @default false
              */
             skip_unverification?: boolean;
+            /**
+             * @default "UTF-8"
+             */
             file_encoding?: Encoding;
             /**
              * Additional options available for specific formats. See our format guide for complete list
@@ -96,6 +121,8 @@ export interface JSONSchemaForPhraseAppConfigurationFiles {
             format_options?: {
               /**
                * Column separator character
+               *
+               * @default ";"
                */
               column_separator?: string;
               [k: string]: unknown | undefined;
@@ -107,6 +134,8 @@ export interface JSONSchemaForPhraseAppConfigurationFiles {
         ...{
           /**
            * Translation file which will be uploaded
+           *
+           * @default "<locale_name>.yml"
            */
           file?: string;
           /**
@@ -117,6 +146,9 @@ export interface JSONSchemaForPhraseAppConfigurationFiles {
              * Branch name
              */
             branch?: string;
+            /**
+             * @default "yml"
+             */
             file_format?: FileFormat;
             locale_id?: LocaleId;
             /**
@@ -125,24 +157,37 @@ export interface JSONSchemaForPhraseAppConfigurationFiles {
             tags?: string;
             /**
              * Indicates whether existing translations should be updated with the file content
+             *
+             * @default false
              */
             update_translations?: boolean;
             /**
              * Existing key descriptions will be updated with the file content. Empty descriptions overwrite existing descriptions
+             *
+             * @default false
              */
             update_descriptions?: boolean;
             /**
              * Indicates whether the file contains Emoji symbols that should be converted
+             *
+             * @default false
              */
             convert_emoji?: boolean;
             /**
              * Indicates whether the upload should not create upload tags
+             *
+             * @default false
              */
             skip_upload_tags?: boolean;
             /**
              * Indicates whether the upload should unverify updated translations
+             *
+             * @default false
              */
             skip_unverification?: boolean;
+            /**
+             * @default "UTF-8"
+             */
             file_encoding?: Encoding;
             /**
              * Additional options available for specific formats. See our format guide for complete list
@@ -150,6 +195,8 @@ export interface JSONSchemaForPhraseAppConfigurationFiles {
             format_options?: {
               /**
                * Column separator character
+               *
+               * @default ";"
                */
               column_separator?: string;
               [k: string]: unknown | undefined;
@@ -164,13 +211,13 @@ export interface JSONSchemaForPhraseAppConfigurationFiles {
     pull?: {
       /**
        * List of files that will be downloaded on pull
-       *
-       * @minItems 1
        */
       targets?: [
         {
           /**
            * Translation file which will be downloaded
+           *
+           * @default "<locale_name>.yml"
            */
           file?: string;
           project_id?: ProjectId;
@@ -182,27 +229,43 @@ export interface JSONSchemaForPhraseAppConfigurationFiles {
              * Branch name
              */
             branch?: string;
+            /**
+             * @default "yml"
+             */
             file_format?: FileFormat;
             /**
              * Limit result to keys tagged with the given tag (identified by its name)
+             *
+             * @default ""
              */
             tag?: string;
             locale_id?: LocaleId;
             /**
              * Indicates whether keys without translations should be included in the output as well
+             *
+             * @default false
              */
             include_empty_translations?: boolean;
             /**
              * Indicates whether [NOTRANSLATE] tags should be kept
+             *
+             * @default false
              */
             keep_notranslate_tags?: boolean;
             /**
              * Indicates whether Emoji symbols should be converted to actual Emojis
+             *
+             * @default false
              */
             convert_emoji?: boolean;
+            /**
+             * @default "UTF-8"
+             */
             encoding?: Encoding;
             /**
              * Indicates whether the locale file should skip all unverified translations
+             *
+             * @default false
              */
             skip_unverified_translations?: boolean;
             /**
@@ -216,6 +279,8 @@ export interface JSONSchemaForPhraseAppConfigurationFiles {
         ...{
           /**
            * Translation file which will be downloaded
+           *
+           * @default "<locale_name>.yml"
            */
           file?: string;
           project_id?: ProjectId;
@@ -227,27 +292,43 @@ export interface JSONSchemaForPhraseAppConfigurationFiles {
              * Branch name
              */
             branch?: string;
+            /**
+             * @default "yml"
+             */
             file_format?: FileFormat;
             /**
              * Limit result to keys tagged with the given tag (identified by its name)
+             *
+             * @default ""
              */
             tag?: string;
             locale_id?: LocaleId;
             /**
              * Indicates whether keys without translations should be included in the output as well
+             *
+             * @default false
              */
             include_empty_translations?: boolean;
             /**
              * Indicates whether [NOTRANSLATE] tags should be kept
+             *
+             * @default false
              */
             keep_notranslate_tags?: boolean;
             /**
              * Indicates whether Emoji symbols should be converted to actual Emojis
+             *
+             * @default false
              */
             convert_emoji?: boolean;
+            /**
+             * @default "UTF-8"
+             */
             encoding?: Encoding;
             /**
              * Indicates whether the locale file should skip all unverified translations
+             *
+             * @default false
              */
             skip_unverified_translations?: boolean;
             /**

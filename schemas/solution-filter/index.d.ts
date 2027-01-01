@@ -4,15 +4,15 @@ export interface JSONSchemaForMSBuildSolutionFilters {
   /**
    * Solution filter description
    */
-  solution?: {
+  solution: {
     /**
      * Path to filtered solution. Should be relative to current .slnf
      */
-    path?: string;
+    path: string;
     /**
-     * List of projects that will be included in filitered solution. Paths should be relative to solution rather than to .slnf
+     * Projects included in the filtered solution. Project paths are relative to the solution file.
      */
-    projects?: string[];
+    projects: string[];
     [k: string]: unknown | undefined;
   };
   [k: string]: unknown | undefined;

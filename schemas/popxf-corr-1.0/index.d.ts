@@ -1,11 +1,8 @@
 /* eslint-disable */
 
-/**
- * @minItems 1
- */
 export type ObservableNames = [string, ...string[]];
 
-export interface HttpsJsonSchemastoreOrgPopxfCorr10Json {
+export interface PopxfCorr10 {
   $schema: 'https://json.schemastore.org/popxf-corr-1.0.json';
   [k: string]:
     | {
@@ -13,21 +10,20 @@ export interface HttpsJsonSchemastoreOrgPopxfCorr10Json {
         col_names: ObservableNames;
         correlations: {
           [k: string]:
-            | (
-                | [[number, ...number[]], ...[number, ...number[]][]]
-                | [
-                    [
-                      [[number, ...number[]], ...[number, ...number[]][]],
-                      ...[[number, ...number[]], ...[number, ...number[]][]][]
-                    ],
-                    ...[
-                      [[number, ...number[]], ...[number, ...number[]][]],
-                      ...[[number, ...number[]], ...[number, ...number[]][]][]
-                    ][]
-                  ]
-              )
+            | [[number, ...number[]], ...[number, ...number[]][]]
+            | [
+                [
+                  [[number, ...number[]], ...[number, ...number[]][]],
+                  ...[[number, ...number[]], ...[number, ...number[]][]][]
+                ],
+                ...[
+                  [[number, ...number[]], ...[number, ...number[]][]],
+                  ...[[number, ...number[]], ...[number, ...number[]][]][]
+                ][]
+              ]
             | undefined;
         };
       }
+    | 'https://json.schemastore.org/popxf-corr-1.0.json'
     | undefined;
 }

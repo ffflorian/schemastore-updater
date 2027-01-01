@@ -3,7 +3,7 @@
 /**
  * A configuration file for Queryfirst (https://queryfirst.net), named qfconfig.json
  */
-export interface HttpsJsonSchemastoreOrgQfconfigJson {
+export interface Qfconfig {
   defaultConnection?: string;
   provider?: 'Microsoft.Data.SqlClient' | 'MySql.Data.MySqlClient' | 'Npgsql' | 'System.Data.SqlClient';
   generators?: Generator[];

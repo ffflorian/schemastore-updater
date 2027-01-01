@@ -1,6 +1,6 @@
 /* eslint-disable */
 
-export type HttpsJsonSchemastoreOrgCatalogInfoJson =
+export type CatalogInfo =
   | (Entity & {
       apiVersion?: 'backstage.io/v1alpha1' | 'backstage.io/v1beta1';
       kind?: 'API';
@@ -24,29 +24,25 @@ export type HttpsJsonSchemastoreOrgCatalogInfoJson =
         /**
          * The definition of the API, based on the format defined by the type.
          */
-        definition: (
+        definition:
           | string
           | {
+              /**
+               * Interprets the contents of the referenced file as JSON and embeds the parsed structure.
+               */
+              $json?: string;
+              /**
+               * Interprets the contents of the referenced file as plain text and embeds it as a string.
+               */
+              $text?: string;
+              /**
+               * Interprets the contents of the referenced file as YAML and embeds the parsed structure.
+               */
+              $yaml?: string;
               [k: string]: unknown | undefined;
-            }
-        ) & {
-          /**
-           * Interprets the contents of the referenced file as JSON and embeds the parsed structure.
-           */
-          $json?: string;
-          /**
-           * Interprets the contents of the referenced file as plain text and embeds it as a string.
-           */
-          $text?: string;
-          /**
-           * Interprets the contents of the referenced file as YAML and embeds the parsed structure.
-           */
-          $yaml?: string;
-          [k: string]: unknown | undefined;
-        };
+            };
         [k: string]: unknown | undefined;
       };
-      [k: string]: unknown | undefined;
     })
   | (Entity & {
       apiVersion?: 'backstage.io/v1alpha1' | 'backstage.io/v1beta1';
@@ -86,7 +82,6 @@ export type HttpsJsonSchemastoreOrgCatalogInfoJson =
         dependsOn?: string[];
         [k: string]: unknown | undefined;
       };
-      [k: string]: unknown | undefined;
     })
   | (Entity & {
       apiVersion?: 'backstage.io/v1alpha1' | 'backstage.io/v1beta1';
@@ -98,7 +93,6 @@ export type HttpsJsonSchemastoreOrgCatalogInfoJson =
         owner: string;
         [k: string]: unknown | undefined;
       };
-      [k: string]: unknown | undefined;
     })
   | (Entity & {
       apiVersion?: 'backstage.io/v1alpha1' | 'backstage.io/v1beta1';
@@ -140,7 +134,6 @@ export type HttpsJsonSchemastoreOrgCatalogInfoJson =
         members?: string[];
         [k: string]: unknown | undefined;
       };
-      [k: string]: unknown | undefined;
     })
   | (Entity & {
       apiVersion?: 'backstage.io/v1alpha1' | 'backstage.io/v1beta1';
@@ -160,7 +153,6 @@ export type HttpsJsonSchemastoreOrgCatalogInfoJson =
         targets?: string[];
         [k: string]: unknown | undefined;
       };
-      [k: string]: unknown | undefined;
     })
   | (Entity & {
       apiVersion?: 'backstage.io/v1alpha1' | 'backstage.io/v1beta1';
@@ -184,7 +176,6 @@ export type HttpsJsonSchemastoreOrgCatalogInfoJson =
         system?: string;
         [k: string]: unknown | undefined;
       };
-      [k: string]: unknown | undefined;
     })
   | (Entity & {
       apiVersion?: 'backstage.io/v1alpha1' | 'backstage.io/v1beta1';
@@ -200,7 +191,6 @@ export type HttpsJsonSchemastoreOrgCatalogInfoJson =
         domain?: string;
         [k: string]: unknown | undefined;
       };
-      [k: string]: unknown | undefined;
     })
   | (Entity & {
       apiVersion?: 'backstage.io/v1beta2';
@@ -211,6 +201,9 @@ export type HttpsJsonSchemastoreOrgCatalogInfoJson =
          */
         type: string;
         parameters?:
+          /**
+           * The JSONSchema describing the inputs for the template.
+           */
           | {
               [k: string]: unknown | undefined;
             }
@@ -302,7 +295,6 @@ export type HttpsJsonSchemastoreOrgCatalogInfoJson =
         owner?: string;
         [k: string]: unknown | undefined;
       };
-      [k: string]: unknown | undefined;
     })
   | (Entity & {
       apiVersion?: 'scaffolder.backstage.io/v1beta3';
@@ -317,6 +309,9 @@ export type HttpsJsonSchemastoreOrgCatalogInfoJson =
          */
         owner?: string;
         parameters?:
+          /**
+           * The JSONSchema describing the inputs for the template.
+           */
           | {
               /**
                * Object used for authorizing the parameter
@@ -508,7 +503,6 @@ export type HttpsJsonSchemastoreOrgCatalogInfoJson =
         };
         [k: string]: unknown | undefined;
       };
-      [k: string]: unknown | undefined;
     })
   | (Entity & {
       apiVersion?: 'backstage.io/v1alpha1' | 'backstage.io/v1beta1';
@@ -538,10 +532,9 @@ export type HttpsJsonSchemastoreOrgCatalogInfoJson =
         memberOf: string[];
         [k: string]: unknown | undefined;
       };
-      [k: string]: unknown | undefined;
     });
 /**
- * The status level / severity of the status item.
+ * A status level / severity.
  */
 export type StatusLevel = 'info' | 'warning' | 'error';
 
@@ -579,6 +572,8 @@ export interface Entity {
     name: string;
     /**
      * The namespace that the entity belongs to.
+     *
+     * @default "default"
      */
     namespace?: string;
     /**
@@ -676,16 +671,22 @@ export interface Status {
  */
 export interface StatusItem {
   type: string;
+  /**
+   * The status level / severity of the status item.
+   */
   level: StatusLevel;
   /**
    * A brief message describing the status, intended for human consumption.
    */
   message: string;
+  /**
+   * An optional serialized error object related to the status.
+   */
   error?: Error;
   [k: string]: unknown | undefined;
 }
 /**
- * An optional serialized error object related to the status.
+ * A serialized error object.
  */
 export interface Error {
   /**

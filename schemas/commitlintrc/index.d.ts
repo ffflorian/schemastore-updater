@@ -1,17 +1,8 @@
 /* eslint-disable */
 
-export type Rule =
-  | [0 | 1 | 2]
-  | [0 | 1 | 2, 'always' | 'never']
-  | [
-      0 | 1 | 2,
-      'always' | 'never',
-      {
-        [k: string]: unknown | undefined;
-      }
-    ];
+export type Rule = [0 | 1 | 2] | [0 | 1 | 2, 'always' | 'never'] | [0 | 1 | 2, 'always' | 'never', unknown];
 
-export interface HttpsJsonSchemastoreOrgCommitlintrcJson {
+export interface Commitlintrc {
   $schema?: string;
   /**
    * Resolvable ids to commitlint configurations to extend

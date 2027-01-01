@@ -10,22 +10,22 @@ export interface FlitConfigurationInPyprojectToml {
   sdist?: Sdist;
   'external-data'?: ExternalData;
   /**
-   * @deprecated
    * Old-style metadata table, removed in flit_core 4. Use the standard `[project]` table instead.
+   * @deprecated
    */
   metadata?: {
     [k: string]: unknown | undefined;
   };
   /**
-   * @deprecated
    * Old-style scripts table, removed in flit_core 4. Use `[project.scripts]` instead.
+   * @deprecated
    */
   scripts?: {
     [k: string]: unknown | undefined;
   };
   /**
-   * @deprecated
    * Old-style entry points table, removed in flit_core 4. Use `[project.entry-points]` instead.
+   * @deprecated
    */
   entrypoints?: {
     [k: string]: unknown | undefined;
@@ -36,14 +36,7 @@ export interface FlitConfigurationInPyprojectToml {
    * This interface was referenced by `FlitConfigurationInPyprojectToml`'s JSON-Schema definition
    * via the `patternProperty` "^[xX]-".
    */
-  [k: string]:
-    | {
-        [k: string]: unknown | undefined;
-      }
-    | Module
-    | Sdist
-    | ExternalData
-    | undefined;
+  [k: `${string}-${string}`]: unknown | undefined;
 }
 /**
  * Settings for the importable module or package

@@ -8,6 +8,9 @@ export type PluginSource =
   | GithubSource
   | UrlSource
   | GitSubdirSource
+  /**
+   * Another kind of source, which Tikner does not install
+   */
   | {
       source: string;
       [k: string]: unknown | undefined;
@@ -53,6 +56,10 @@ export type GitSubdirSource = Pinning & {
   path: string;
   [k: string]: unknown | undefined;
 };
+/**
+ * A path relative to the plugin's directory, or a list of them
+ */
+export type PathOrPaths = string | string[];
 
 /**
  * Marketplace manifest (.tikner-plugin/marketplace.json) listing Tikner Code plugins, installed with `tikner plugin install <owner>/<repo> <plugin>`
@@ -74,6 +81,9 @@ export interface TiknerCodePluginMarketplace {
    * What the marketplace offers
    */
   description?: string;
+  /**
+   * Who maintains the marketplace
+   */
   owner: Person;
   /**
    * The marketplace's details
@@ -99,9 +109,6 @@ export interface TiknerCodePluginMarketplace {
   plugins: Plugin[];
   [k: string]: unknown | undefined;
 }
-/**
- * Who maintains the marketplace
- */
 export interface Person {
   /**
    * Name of the person or organization
@@ -158,20 +165,22 @@ export interface Plugin {
   tags?: string[];
   /**
    * false: this entry describes the plugin, which then needs no plugin.json of its own
+   *
+   * @default true
    */
   strict?: boolean;
   /**
    * Skill directories (each with a SKILL.md), installed in .tikner/skills/
    */
-  skills?: string | string[];
+  skills?: PathOrPaths;
   /**
    * Command files (Markdown), sent with /<plugin>:<name>
    */
-  commands?: string | string[];
+  commands?: PathOrPaths;
   /**
    * Agent files (Markdown), named <plugin>:<name>
    */
-  agents?: string | string[];
+  agents?: PathOrPaths;
   /**
    * MCP servers: a path to a .mcp.json file, or the servers themselves
    */
@@ -183,9 +192,7 @@ export interface Plugin {
   /**
    * Hooks. Tikner does not run them: they are left out at install
    */
-  hooks?: {
-    [k: string]: unknown | undefined;
-  };
+  hooks?: unknown;
   [k: string]: unknown | undefined;
 }
 export interface Pinning {

@@ -1,8 +1,55 @@
 /* eslint-disable */
 
-export type SelfHostedRunner = string;
+export type ResourceClass =
+  | 'small'
+  | 'medium'
+  | 'medium+'
+  | 'large'
+  | 'xlarge'
+  | '2xlarge'
+  | '2xlarge+'
+  | 'small.gen2'
+  | 'medium.gen2'
+  | 'medium+.gen2'
+  | 'large.gen2'
+  | 'xlarge.gen2'
+  | '2xlarge.gen2'
+  | '2xlarge+.gen2'
+  | 'medium.gen3'
+  | 'large.gen3'
+  | 'xlarge.gen3'
+  | '2xlarge.gen3'
+  | '2xlarge+.gen3'
+  | 'arm.medium'
+  | 'arm.large'
+  | 'arm.xlarge'
+  | 'arm.2xlarge'
+  | 'arm.medium.gen2'
+  | 'arm.large.gen2'
+  | 'arm.xlarge.gen2'
+  | 'arm.2xlarge.gen2'
+  | 'gpu.nvidia.small.gen2'
+  | 'gpu.nvidia.small.multi'
+  | 'gpu.nvidia.medium'
+  | 'gpu.nvidia.medium.multi'
+  | 'gpu.nvidia.large'
+  | 'windows.medium'
+  | 'windows.large'
+  | 'windows.xlarge'
+  | 'windows.2xlarge'
+  | 'windows.medium.gen2'
+  | 'windows.large.gen2'
+  | 'windows.xlarge.gen2'
+  | 'windows.2xlarge.gen2'
+  | 'windows.2xlarge+.gen2'
+  | 'windows.gpu.nvidia.medium'
+  | 'm4pro.medium'
+  | 'm4pro.large'
+  | (AnyOtherResourceClassASelfHostedRunnerOrAParameter & {});
+export type AnyOtherResourceClassASelfHostedRunnerOrAParameter = string;
 export type Environment =
-  | (string | null)
+  | string
+  | null
   | Environment[]
   | {
       [k: string]: string | boolean | number | null | undefined;
@@ -12,24 +59,174 @@ export type Step =
   | {
       run?:
         | string
-        | {
+        | ((
+            | {
+                auto_rerun_delay: {} | null;
+                max_auto_reruns: {} | null;
+              }
+            | {
+                auto_rerun_delay?: never;
+              }
+          ) & {
             command: string;
             name?: string;
             shell?: string;
-            environment?:
-              | (string | null)
-              | Environment[]
-              | {
-                  [k: string]: string | boolean | number | null | undefined;
-                };
+            environment?: Environment;
+            /**
+             * @default false
+             */
             background?: boolean;
             working_directory?: string;
-            no_output_timeout?: string;
+            /**
+             * @default "10m"
+             */
+            no_output_timeout?: string | number | Expression;
             when?: StepWhen;
-            max_auto_reruns?: number;
-            auto_rerun_delay?: string;
-            [k: string]: unknown | undefined;
-          };
+            max_auto_reruns?: number | Expression;
+            auto_rerun_delay?: Expression;
+            teardown?: {
+              run?:
+                | string
+                | ((
+                    | {
+                        auto_rerun_delay: {} | null;
+                        max_auto_reruns: {} | null;
+                      }
+                    | {
+                        auto_rerun_delay?: never;
+                      }
+                  ) & {
+                    command: string;
+                    name?: string;
+                    when?: StepWhen;
+                    background?: false;
+                    max_auto_reruns?: number | Expression;
+                    auto_rerun_delay?: Expression;
+                    teardown?: never;
+                    [k: string]: unknown | undefined;
+                  });
+              save_cache?: {
+                paths: StringOrList;
+                key: string;
+                name?: string;
+                when?: StepWhen;
+              };
+              persist_to_workspace?: (
+                | {
+                    paths: StringOrList;
+                    path?: never;
+                  }
+                | {
+                    path: string;
+                    paths?: never;
+                  }
+              ) & {
+                root: string;
+                paths?: StringOrList;
+                path?: string;
+                name?: string;
+                when?: StepWhen;
+              };
+              store_artifacts?: {
+                path: string;
+                destination?: string;
+                name?: string;
+                when?: StepWhen;
+              };
+              store_test_results?: {
+                path: string;
+                name?: string;
+                when?: StepWhen;
+              };
+            }[];
+            pwd?: string;
+            path?: string;
+          });
+      deploy?:
+        | string
+        | ((
+            | {
+                auto_rerun_delay: {} | null;
+                max_auto_reruns: {} | null;
+              }
+            | {
+                auto_rerun_delay?: never;
+              }
+          ) & {
+            command: string;
+            name?: string;
+            shell?: string;
+            environment?: Environment;
+            /**
+             * @default false
+             */
+            background?: boolean;
+            working_directory?: string;
+            /**
+             * @default "10m"
+             */
+            no_output_timeout?: string | number | Expression;
+            when?: StepWhen;
+            max_auto_reruns?: number | Expression;
+            auto_rerun_delay?: Expression;
+            teardown?: {
+              run?:
+                | string
+                | ((
+                    | {
+                        auto_rerun_delay: {} | null;
+                        max_auto_reruns: {} | null;
+                      }
+                    | {
+                        auto_rerun_delay?: never;
+                      }
+                  ) & {
+                    command: string;
+                    name?: string;
+                    when?: StepWhen;
+                    background?: false;
+                    max_auto_reruns?: number | Expression;
+                    auto_rerun_delay?: Expression;
+                    teardown?: never;
+                    [k: string]: unknown | undefined;
+                  });
+              save_cache?: {
+                paths: StringOrList;
+                key: string;
+                name?: string;
+                when?: StepWhen;
+              };
+              persist_to_workspace?: (
+                | {
+                    paths: StringOrList;
+                    path?: never;
+                  }
+                | {
+                    path: string;
+                    paths?: never;
+                  }
+              ) & {
+                root: string;
+                paths?: StringOrList;
+                path?: string;
+                name?: string;
+                when?: StepWhen;
+              };
+              store_artifacts?: {
+                path: string;
+                destination?: string;
+                name?: string;
+                when?: StepWhen;
+              };
+              store_test_results?: {
+                path: string;
+                name?: string;
+                when?: StepWhen;
+              };
+            }[];
+            pwd?: string;
+            path?: string;
+          });
       checkout?:
         | 'checkout'
         | {
@@ -41,26 +238,20 @@ export type Step =
       setup_remote_docker?:
         | 'setup_remote_docker'
         | {
+            /**
+             * @default false
+             */
             docker_layer_caching?: boolean;
-            version?:
-              | (
-                  | '20.10.24'
-                  | '20.10.23'
-                  | '20.10.18'
-                  | '20.10.17'
-                  | '20.10.14'
-                  | '20.10.12'
-                  | '20.10.11'
-                  | '20.10.7'
-                  | '20.10.6'
-                  | '20.10.2'
-                  | '19.03.13'
-                )
-              | string;
+            /**
+             * @default false
+             */
+            prefer_same_region?: boolean;
+            version?: 'default' | (string & {});
             when?: StepWhen;
+            resource_class?: string;
           };
       save_cache?: {
-        paths: string[];
+        paths: StringOrList;
         key: string;
         name?: string;
         when?: StepWhen;
@@ -70,11 +261,13 @@ export type Step =
             key: string;
             name?: string;
             when?: StepWhen;
+            keys?: never;
           }
         | {
-            keys: string[];
+            keys: StringOrList;
             name?: string;
             when?: StepWhen;
+            key?: never;
           };
       store_artifacts?: {
         path: string;
@@ -87,9 +280,19 @@ export type Step =
         name?: string;
         when?: StepWhen;
       };
-      persist_to_workspace?: {
+      persist_to_workspace?: (
+        | {
+            paths: StringOrList;
+            path?: never;
+          }
+        | {
+            path: string;
+            paths?: never;
+          }
+      ) & {
         root: string;
-        paths: string[];
+        paths?: StringOrList;
+        path?: string;
         name?: string;
         when?: StepWhen;
       };
@@ -101,32 +304,190 @@ export type Step =
       add_ssh_keys?:
         | 'add_ssh_keys'
         | {
-            fingerprints?: string[];
+            fingerprints?: StringOrList;
             when?: StepWhen;
           };
+      install_signing_bundle?: {
+        [k: string]: unknown | undefined;
+      } | null;
+      with_tool_cache?: {
+        tool: 'gradle' | 'bazel' | 'turborepo' | 'xcode';
+        steps: [Step, ...Step[]];
+      };
       [k: string]:
         | {
             [k: string]: unknown | undefined;
           }
         | string
-        | {
+        | ((
+            | {
+                auto_rerun_delay: {} | null;
+                max_auto_reruns: {} | null;
+              }
+            | {
+                auto_rerun_delay?: never;
+              }
+          ) & {
             command: string;
             name?: string;
             shell?: string;
-            environment?:
-              | (string | null)
-              | Environment[]
-              | {
-                  [k: string]: string | boolean | number | null | undefined;
-                };
+            environment?: Environment;
+            /**
+             * @default false
+             */
             background?: boolean;
             working_directory?: string;
-            no_output_timeout?: string;
+            /**
+             * @default "10m"
+             */
+            no_output_timeout?: string | number | Expression;
             when?: StepWhen;
-            max_auto_reruns?: number;
-            auto_rerun_delay?: string;
-            [k: string]: unknown | undefined;
-          }
+            max_auto_reruns?: number | Expression;
+            auto_rerun_delay?: Expression;
+            teardown?: {
+              run?:
+                | string
+                | ((
+                    | {
+                        auto_rerun_delay: {} | null;
+                        max_auto_reruns: {} | null;
+                      }
+                    | {
+                        auto_rerun_delay?: never;
+                      }
+                  ) & {
+                    command: string;
+                    name?: string;
+                    when?: StepWhen;
+                    background?: false;
+                    max_auto_reruns?: number | Expression;
+                    auto_rerun_delay?: Expression;
+                    teardown?: never;
+                    [k: string]: unknown | undefined;
+                  });
+              save_cache?: {
+                paths: StringOrList;
+                key: string;
+                name?: string;
+                when?: StepWhen;
+              };
+              persist_to_workspace?: (
+                | {
+                    paths: StringOrList;
+                    path?: never;
+                  }
+                | {
+                    path: string;
+                    paths?: never;
+                  }
+              ) & {
+                root: string;
+                paths?: StringOrList;
+                path?: string;
+                name?: string;
+                when?: StepWhen;
+              };
+              store_artifacts?: {
+                path: string;
+                destination?: string;
+                name?: string;
+                when?: StepWhen;
+              };
+              store_test_results?: {
+                path: string;
+                name?: string;
+                when?: StepWhen;
+              };
+            }[];
+            pwd?: string;
+            path?: string;
+          })
+        | (
+            | string
+            | ((
+                | {
+                    auto_rerun_delay: {} | null;
+                    max_auto_reruns: {} | null;
+                  }
+                | {
+                    auto_rerun_delay?: never;
+                  }
+              ) & {
+                command: string;
+                name?: string;
+                shell?: string;
+                environment?: Environment;
+                /**
+                 * @default false
+                 */
+                background?: boolean;
+                working_directory?: string;
+                /**
+                 * @default "10m"
+                 */
+                no_output_timeout?: string | number | Expression;
+                when?: StepWhen;
+                max_auto_reruns?: number | Expression;
+                auto_rerun_delay?: Expression;
+                teardown?: {
+                  run?:
+                    | string
+                    | ((
+                        | {
+                            auto_rerun_delay: {} | null;
+                            max_auto_reruns: {} | null;
+                          }
+                        | {
+                            auto_rerun_delay?: never;
+                          }
+                      ) & {
+                        command: string;
+                        name?: string;
+                        when?: StepWhen;
+                        background?: false;
+                        max_auto_reruns?: number | Expression;
+                        auto_rerun_delay?: Expression;
+                        teardown?: never;
+                        [k: string]: unknown | undefined;
+                      });
+                  save_cache?: {
+                    paths: StringOrList;
+                    key: string;
+                    name?: string;
+                    when?: StepWhen;
+                  };
+                  persist_to_workspace?: (
+                    | {
+                        paths: StringOrList;
+                        path?: never;
+                      }
+                    | {
+                        path: string;
+                        paths?: never;
+                      }
+                  ) & {
+                    root: string;
+                    paths?: StringOrList;
+                    path?: string;
+                    name?: string;
+                    when?: StepWhen;
+                  };
+                  store_artifacts?: {
+                    path: string;
+                    destination?: string;
+                    name?: string;
+                    when?: StepWhen;
+                  };
+                  store_test_results?: {
+                    path: string;
+                    name?: string;
+                    when?: StepWhen;
+                  };
+                }[];
+                pwd?: string;
+                path?: string;
+              })
+          )
         | 'checkout'
         | {
             path?: string;
@@ -136,26 +497,20 @@ export type Step =
           }
         | 'setup_remote_docker'
         | {
+            /**
+             * @default false
+             */
             docker_layer_caching?: boolean;
-            version?:
-              | (
-                  | '20.10.24'
-                  | '20.10.23'
-                  | '20.10.18'
-                  | '20.10.17'
-                  | '20.10.14'
-                  | '20.10.12'
-                  | '20.10.11'
-                  | '20.10.7'
-                  | '20.10.6'
-                  | '20.10.2'
-                  | '19.03.13'
-                )
-              | string;
+            /**
+             * @default false
+             */
+            prefer_same_region?: boolean;
+            version?: 'default' | (string & {});
             when?: StepWhen;
+            resource_class?: string;
           }
         | {
-            paths: string[];
+            paths: StringOrList;
             key: string;
             name?: string;
             when?: StepWhen;
@@ -164,11 +519,13 @@ export type Step =
             key: string;
             name?: string;
             when?: StepWhen;
+            keys?: never;
           }
         | {
-            keys: string[];
+            keys: StringOrList;
             name?: string;
             when?: StepWhen;
+            key?: never;
           }
         | {
             path: string;
@@ -181,12 +538,22 @@ export type Step =
             name?: string;
             when?: StepWhen;
           }
-        | {
+        | ((
+            | {
+                paths: StringOrList;
+                path?: never;
+              }
+            | {
+                path: string;
+                paths?: never;
+              }
+          ) & {
             root: string;
-            paths: string[];
+            paths?: StringOrList;
+            path?: string;
             name?: string;
             when?: StepWhen;
-          }
+          })
         | {
             at: string;
             name?: string;
@@ -194,85 +561,53 @@ export type Step =
           }
         | 'add_ssh_keys'
         | {
-            fingerprints?: string[];
+            fingerprints?: StringOrList;
             when?: StepWhen;
+          }
+        | null
+        | {
+            tool: 'gradle' | 'bazel' | 'turborepo' | 'xcode';
+            steps: [Step, ...Step[]];
           }
         | undefined;
     }
   | {
       when?: {
-        condition:
-          | (string | boolean | number)
-          | {
-              /**
-               * @minItems 1
-               */
-              and?: [Logic, ...Logic[]];
-              /**
-               * @minItems 1
-               */
-              or?: [Logic, ...Logic[]];
-              not?: Logic;
-              /**
-               * @minItems 1
-               */
-              equal?: [Logic, ...Logic[]];
-              matches?: {
-                pattern: string;
-                value: string;
-              };
-            }
-          | {
-              [k: string]: unknown | undefined;
-            };
-        steps: Step[] | Step;
+        condition: Logic;
+        steps: Step;
         [k: string]: unknown | undefined;
       };
       unless?: {
-        condition:
-          | (string | boolean | number)
-          | {
-              /**
-               * @minItems 1
-               */
-              and?: [Logic, ...Logic[]];
-              /**
-               * @minItems 1
-               */
-              or?: [Logic, ...Logic[]];
-              not?: Logic;
-              /**
-               * @minItems 1
-               */
-              equal?: [Logic, ...Logic[]];
-              matches?: {
-                pattern: string;
-                value: string;
-              };
-            }
-          | {
-              [k: string]: unknown | undefined;
-            };
-        steps: Step[] | Step;
+        condition: Logic;
+        steps: Step;
         [k: string]: unknown | undefined;
       };
-    };
+      add_ssh_keys?: never;
+      attach_workspace?: never;
+      checkout?: never;
+      deploy?: never;
+      install_signing_bundle?: never;
+      persist_to_workspace?: never;
+      restore_cache?: never;
+      run?: never;
+      save_cache?: never;
+      setup_remote_docker?: never;
+      store_artifacts?: never;
+      store_test_results?: never;
+      with_tool_cache?: never;
+    }
+  | Step[];
+export type Expression = string;
 export type StepWhen = 'always' | 'on_success' | 'on_fail';
+export type StringOrList = string | string[];
 export type Logic =
-  | (string | boolean | number)
+  | string
+  | boolean
+  | number
   | {
-      /**
-       * @minItems 1
-       */
       and?: [Logic, ...Logic[]];
-      /**
-       * @minItems 1
-       */
       or?: [Logic, ...Logic[]];
       not?: Logic;
-      /**
-       * @minItems 1
-       */
       equal?: [Logic, ...Logic[]];
       matches?: {
         pattern: string;
@@ -287,11 +622,12 @@ export type WorkflowJobInvocation =
   | {
       [k: string]:
         | {
+            name?: string;
             requires?: (
               | string
               | {
                   /**
-                   * This interface was referenced by `undefined`'s JSON-Schema definition
+                   * This interface was referenced by `WorkflowJobInvocation`'s JSON-Schema definition
                    * via the `patternProperty` "^[A-Za-z][A-Za-z\s\d_-]*$".
                    */
                   [k: string]:
@@ -318,17 +654,28 @@ export type WorkflowJobInvocation =
                     only?: string | string[];
                     ignore?: string | string[];
                   };
-                  [k: string]: unknown | undefined;
                 }
               | string;
             context?: string | string[];
             type?: string;
-            'pre-steps'?: {
-              [k: string]: unknown | undefined;
-            };
-            'post-steps'?: {
-              [k: string]: unknown | undefined;
-            };
+            'pre-steps'?: (
+              | Step
+              /**
+               * The compiler doesn't check these steps' shape, and compiles a step given no arguments.
+               */
+              | {
+                  [k: string]: null | undefined;
+                }
+            )[];
+            'post-steps'?: (
+              | Step
+              /**
+               * The compiler doesn't check these steps' shape, and compiles a step given no arguments.
+               */
+              | {
+                  [k: string]: null | undefined;
+                }
+            )[];
             matrix?: {
               parameters: {
                 [k: string]: unknown | undefined;
@@ -347,10 +694,41 @@ export type WorkflowJobInvocation =
     };
 export type JobInvocation =
   | string
-  | {
+  | ((
+      | {
+          type?: 'build' | 'approval' | 'no-op';
+          [k: string]: unknown | undefined;
+        }
+      | {
+          type: 'release';
+          plan_name: string;
+          validation?: {
+            enabled?: unknown;
+            /**
+             * @default "20m"
+             */
+            evaluation_time?: string;
+            auto_rollback_on_failure?: unknown;
+            webhooks?: {
+              name?: unknown;
+              provider?: 'datadog' | 'prometheus' | 'grafana' | 'alertmanager' | 'custom' | (string & {});
+              data_points?: unknown;
+              fail_when?: unknown;
+              max_failures?: unknown;
+              [k: string]: unknown | undefined;
+            }[];
+            [k: string]: unknown | undefined;
+          };
+          [k: string]: unknown | undefined;
+        }
+      | {
+          type: 'lock' | 'unlock';
+          key: Expression;
+          parameters?: JobParameters;
+        }
+    ) & {
       type?: 'build' | 'release' | 'lock' | 'unlock' | 'approval' | 'no-op';
-      [k: string]: unknown | undefined;
-    };
+    });
 export type Orbs = {
   [k: string]:
     | string
@@ -372,9 +750,6 @@ export type Orbs = {
                       }
                     | undefined;
                 };
-                /**
-                 * @minItems 1
-                 */
                 steps: [Step, ...Step[]];
               }
             | string
@@ -387,12 +762,10 @@ export type Orbs = {
                 macos?: {
                   xcode: string | number;
                   resource_class?: string;
-                  shell?: string;
+                  shell?: string | string[];
+                  code_signing?: string[];
                 };
-                resource_class?: string;
-                /**
-                 * @minItems 1
-                 */
+                resource_class?: ResourceClass;
                 docker?: [
                   {
                     image: string;
@@ -401,7 +774,8 @@ export type Orbs = {
                     command?: string | string[];
                     user?: string;
                     environment?:
-                      | (string | null)
+                      | string
+                      | null
                       | Environment[]
                       | {
                           [k: string]: string | boolean | number | null | undefined;
@@ -410,14 +784,26 @@ export type Orbs = {
                       | {
                           aws_access_key_id: string;
                           aws_secret_access_key: string;
+                          oidc_role_arn?: never;
                         }
                       | {
                           oidc_role_arn: string;
+                          aws_access_key_id?: never;
+                          aws_secret_access_key?: never;
                         };
+                    gcp_auth?: {
+                      oidc_service_account: string;
+                      workload_identity_pool: string;
+                      workload_identity_provider: string;
+                    };
                     auth?: {
                       username: string;
                       password: string;
                     };
+                    /**
+                     * @default false
+                     */
+                    prefer_same_region?: boolean;
                   },
                   ...{
                     image: string;
@@ -426,7 +812,8 @@ export type Orbs = {
                     command?: string | string[];
                     user?: string;
                     environment?:
-                      | (string | null)
+                      | string
+                      | null
                       | Environment[]
                       | {
                           [k: string]: string | boolean | number | null | undefined;
@@ -435,28 +822,44 @@ export type Orbs = {
                       | {
                           aws_access_key_id: string;
                           aws_secret_access_key: string;
+                          oidc_role_arn?: never;
                         }
                       | {
                           oidc_role_arn: string;
+                          aws_access_key_id?: never;
+                          aws_secret_access_key?: never;
                         };
+                    gcp_auth?: {
+                      oidc_service_account: string;
+                      workload_identity_pool: string;
+                      workload_identity_provider: string;
+                    };
                     auth?: {
                       username: string;
                       password: string;
                     };
+                    /**
+                     * @default false
+                     */
+                    prefer_same_region?: boolean;
                   }[]
                 ];
                 working_directory?: string;
                 machine?:
-                  | (string | boolean | number)
+                  | string
+                  | boolean
+                  | number
                   | {
                       enabled?: string | boolean | number;
                       image?: string;
-                      docker_layer_caching?: string | boolean | number;
+                      docker_layer_caching?: boolean;
                       resource_class?: string;
-                      shell?: string;
+                      shell?: string | string[];
+                      code_signing?: string[];
                     };
                 environment?:
-                  | (string | null)
+                  | string
+                  | null
                   | Environment[]
                   | {
                       [k: string]: string | boolean | number | null | undefined;
@@ -490,38 +893,10 @@ export interface CircleCIConfig {
           macos?: {
             xcode: string | number;
             resource_class?: string;
-            shell?: string;
+            shell?: string | string[];
+            code_signing?: string[];
           };
-          resource_class?:
-            | (
-                | 'small'
-                | 'medium'
-                | 'medium+'
-                | 'large'
-                | 'xlarge'
-                | '2xlarge'
-                | '2xlarge+'
-                | 'arm.medium'
-                | 'arm.large'
-                | 'arm.xlarge'
-                | 'arm.2xlarge'
-                | 'gpu.nvidia.small'
-                | 'gpu.nvidia.medium'
-                | 'windows.gpu.nvidia.medium'
-                | 'm4pro.medium'
-                | 'm4pro.large'
-                | 'small.gen2'
-                | 'medium.gen2'
-                | 'medium+.gen2'
-                | 'large.gen2'
-                | 'xlarge.gen2'
-                | '2xlarge.gen2'
-                | '2xlarge+.gen2'
-              )
-            | SelfHostedRunner;
-          /**
-           * @minItems 1
-           */
+          resource_class?: ResourceClass;
           docker?: [
             {
               image: string;
@@ -530,7 +905,8 @@ export interface CircleCIConfig {
               command?: string | string[];
               user?: string;
               environment?:
-                | (string | null)
+                | string
+                | null
                 | Environment[]
                 | {
                     [k: string]: string | boolean | number | null | undefined;
@@ -539,14 +915,26 @@ export interface CircleCIConfig {
                 | {
                     aws_access_key_id: string;
                     aws_secret_access_key: string;
+                    oidc_role_arn?: never;
                   }
                 | {
                     oidc_role_arn: string;
+                    aws_access_key_id?: never;
+                    aws_secret_access_key?: never;
                   };
+              gcp_auth?: {
+                oidc_service_account: string;
+                workload_identity_pool: string;
+                workload_identity_provider: string;
+              };
               auth?: {
                 username: string;
                 password: string;
               };
+              /**
+               * @default false
+               */
+              prefer_same_region?: boolean;
             },
             ...{
               image: string;
@@ -555,7 +943,8 @@ export interface CircleCIConfig {
               command?: string | string[];
               user?: string;
               environment?:
-                | (string | null)
+                | string
+                | null
                 | Environment[]
                 | {
                     [k: string]: string | boolean | number | null | undefined;
@@ -564,28 +953,44 @@ export interface CircleCIConfig {
                 | {
                     aws_access_key_id: string;
                     aws_secret_access_key: string;
+                    oidc_role_arn?: never;
                   }
                 | {
                     oidc_role_arn: string;
+                    aws_access_key_id?: never;
+                    aws_secret_access_key?: never;
                   };
+              gcp_auth?: {
+                oidc_service_account: string;
+                workload_identity_pool: string;
+                workload_identity_provider: string;
+              };
               auth?: {
                 username: string;
                 password: string;
               };
+              /**
+               * @default false
+               */
+              prefer_same_region?: boolean;
             }[]
           ];
           working_directory?: string;
           machine?:
-            | (string | boolean | number)
+            | string
+            | boolean
+            | number
             | {
                 enabled?: string | boolean | number;
                 image?: string;
-                docker_layer_caching?: string | boolean | number;
+                docker_layer_caching?: boolean;
                 resource_class?: string;
-                shell?: string;
+                shell?: string | string[];
+                code_signing?: string[];
               };
           environment?:
-            | (string | null)
+            | string
+            | null
             | Environment[]
             | {
                 [k: string]: string | boolean | number | null | undefined;
@@ -606,11 +1011,14 @@ export interface CircleCIConfig {
       | undefined;
   } | null;
   experimental?: {
-    notify: {
+    notify?: {
       branches: {
         only?: string | string[];
         ignore?: string | string[];
       };
+    };
+    observability?: {
+      [k: string]: unknown | undefined;
     };
   };
   workflows?: {
@@ -629,58 +1037,9 @@ export interface CircleCIConfig {
               [k: string]: unknown | undefined;
             };
           }[];
-          max_auto_reruns?: number;
-          when?:
-            | (string | boolean | number)
-            | {
-                /**
-                 * @minItems 1
-                 */
-                and?: [Logic, ...Logic[]];
-                /**
-                 * @minItems 1
-                 */
-                or?: [Logic, ...Logic[]];
-                not?: Logic;
-                /**
-                 * @minItems 1
-                 */
-                equal?: [Logic, ...Logic[]];
-                matches?: {
-                  pattern: string;
-                  value: string;
-                };
-              }
-            | {
-                [k: string]: unknown | undefined;
-              };
-          unless?:
-            | (string | boolean | number)
-            | {
-                /**
-                 * @minItems 1
-                 */
-                and?: [Logic, ...Logic[]];
-                /**
-                 * @minItems 1
-                 */
-                or?: [Logic, ...Logic[]];
-                not?: Logic;
-                /**
-                 * @minItems 1
-                 */
-                equal?: [Logic, ...Logic[]];
-                matches?: {
-                  pattern: string;
-                  value: string;
-                };
-              }
-            | {
-                [k: string]: unknown | undefined;
-              };
-          /**
-           * @minItems 1
-           */
+          max_auto_reruns?: number | Expression;
+          when?: Logic;
+          unless?: Logic;
           jobs: [WorkflowJobInvocation, ...WorkflowJobInvocation[]];
           [k: string]: unknown | undefined;
         }
@@ -694,10 +1053,8 @@ export interface CircleCIConfig {
   'job-groups'?: {
     [k: string]:
       | {
-          /**
-           * @minItems 1
-           */
           jobs: [WorkflowJobInvocation, ...WorkflowJobInvocation[]];
+          [k: string]: unknown | undefined;
         }
       | undefined;
   };
@@ -716,9 +1073,6 @@ export interface CircleCIConfig {
                 }
               | undefined;
           };
-          /**
-           * @minItems 1
-           */
           steps: [Step, ...Step[]];
         }
       | string
@@ -743,6 +1097,10 @@ export interface CircleCIConfig {
     [k: string]: unknown | undefined;
   };
   version: '2.1' | 2.1;
+  setup?: boolean;
+  functions?: {
+    [k: string]: unknown | undefined;
+  };
   parameters?: {
     [k: string]:
       | {
@@ -754,4 +1112,14 @@ export interface CircleCIConfig {
       | undefined;
   } | null;
   [k: string]: unknown | undefined;
+}
+export interface JobParameters {
+  [k: string]:
+    | {
+        type: 'boolean' | 'string' | 'steps' | 'enum' | 'executor' | 'integer' | 'env_var_name';
+        default?: string | boolean | number | Step[];
+        description?: string;
+        enum?: [string, ...string[]];
+      }
+    | undefined;
 }

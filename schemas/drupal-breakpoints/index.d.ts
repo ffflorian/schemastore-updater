@@ -1,19 +1,28 @@
 /* eslint-disable */
 
-export type AHumanReadableLabelForTheBreakpoint = string;
-export type MediaQueryTextProper = string;
-export type PositionalWeightOrderForTheBreakpoint = number;
-export type SupportedPixelResolutionMultipliers = string[];
-export type BreakpointGroup = string;
-
 export interface JSONSchemaForDrupalBreakpointsFile {
   [k: string]:
     | {
-        label?: AHumanReadableLabelForTheBreakpoint;
-        mediaQuery?: MediaQueryTextProper;
-        weight?: PositionalWeightOrderForTheBreakpoint;
-        multipliers?: SupportedPixelResolutionMultipliers;
-        group?: BreakpointGroup;
+        /**
+         * A human readable label for the breakpoint
+         */
+        label?: string;
+        /**
+         * Media query text proper
+         */
+        mediaQuery?: string;
+        /**
+         * Positional weight (order) for the breakpoint
+         */
+        weight?: number;
+        /**
+         * Supported pixel resolution multipliers
+         */
+        multipliers?: string[];
+        /**
+         * Breakpoint group
+         */
+        group?: string;
       }
     | undefined;
 }

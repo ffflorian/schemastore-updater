@@ -1,21 +1,9 @@
 /* eslint-disable */
 
 /**
- * A machine-friendly project name.
- */
-export type NameOfTheProject = string;
-/**
- * An optional project description.
- */
-export type DescriptionOfTheProject = string;
-/**
  * The type of project.
  */
 export type TypeOfProject = 'static' | 'server';
-/**
- * AWS credentials profile name, these are stored in ~/.aws/credentials.
- */
-export type AWSProfile = string;
 /**
  * AWS region.
  */
@@ -35,22 +23,6 @@ export type AWSRegion =
   | 'eu-west-2'
   | 'eu-west-3'
   | 'sa-east-1';
-/**
- * Enable S3 acceleration for faster uploads via the CloudFront CDN.
- */
-export type EnablesS3Acceleration = boolean;
-/**
- * Active warming mitigates cold starts when enabled.
- */
-export type EnablesActiveWarming = boolean;
-/**
- * Active warming sends requests to your application at this interval.
- */
-export type ActiveWarmingRate = string;
-/**
- * Number of concurrent containers to warm.
- */
-export type ActiveWarmingContainerCount = number;
 /**
  * Lambda memory size.
  */
@@ -102,229 +74,236 @@ export type Memory =
   | 2944
   | 3008;
 /**
- * Domain hostname for the stage.
- */
-export type DomainName = string;
-/**
- * Hook command(s) to run.
- */
-export type BuildHook = string;
-/**
- * Hook command(s) to run.
- */
-export type CleanHook = string;
-/**
- * Hook command(s) to run.
- */
-export type PrebuildHook = string;
-/**
- * Hook command(s) to run.
- */
-export type PostbuildHook = string;
-/**
- * Hook command(s) to run.
- */
-export type PredeployHook = string;
-/**
- * Hook command(s) to run.
- */
-export type PostdeployHook = string;
-/**
- * Path to directory from which assets are served.
- */
-export type DirectoryPath = string;
-/**
- * Optional URL path prefix.
- */
-export type URLPrefix = string;
-/**
- * Command run to start your application.
- */
-export type Command = string;
-/**
- * Timeout in seconds per request.
- */
-export type RequestTimeout = number;
-/**
- * Timeout in seconds Up will wait for your app to boot and listen on `PORT`.
- */
-export type ListenTimeout = number;
-/**
- * Timeout in seconds Up will wait after sending a SIGINT to your server, before sending a SIGKILL.
- */
-export type ShutdownTimeout = number;
-/**
- * Minimum time in milliseconds before retrying.
- */
-export type MinimumDelay = number;
-/**
- * Maximum time in milliseconds before retrying.
- */
-export type MaxDelay = number;
-/**
- * Factor applied to each attempt.
- */
-export type Factor = number;
-/**
- * Attempts made before failing.
- */
-export type RetryAttempts = number;
-/**
- * Apply jitter.
- */
-export type Jitter = boolean;
-/**
- * Disable default error pages.
- */
-export type DisableErrorPages = boolean;
-/**
- * Support email for contact link.
- */
-export type SupportEmail = string;
-/**
- * Theme color.
- */
-export type Color = string;
-/**
- * Enable Cross-Origin Resource Sharing.
- */
-export type EnableCORS = boolean;
-/**
- * A list of origins a cross-domain request can be executed from. Use `*` to allow any origin, or a wildcard such as `http://*.domain.com`.
- */
-export type AllowedOrigins = string;
-/**
- * A list of methods the client is allowed to use with cross-domain requests.
- */
-export type AllowedMethods = string;
-/**
- * A list of headers the client is allowed to use with cross-domain requests. If the special `*` value is present in the list, all headers will be allowed.
- */
-export type AllowedHeaders = string;
-/**
- * A list of headers which are safe to expose to the API of a CORS response.
- */
-export type ExposedHeaders = string;
-/**
- * A number indicating how long (in seconds) the results of a preflight request can be cached.
- */
-export type MaxAge = number;
-/**
- * A boolean indicating whether the request can include user credentials such as cookies, HTTP authentication or client side SSL certificates. Defaults to true.
- */
-export type AllowCredentials = boolean;
-/**
- * Name of the action for reference from alert definitions.
- */
-export type ActionName = string;
-/**
- * Type of action to perform.
- */
-export type ActionType = string;
-/**
- * Email addresses when using the email action.
- */
-export type EmailAddresses = string;
-/**
- * Phone numbers when using the sms action.
- */
-export type PhoneNumbers = string;
-/**
- * Name of the metric.
- */
-export type MetricName = string;
-/**
  * Name of statistic to perform.
  */
 export type StatisticsName = 'min' | 'max' | 'avg' | 'sum' | 'count';
 /**
- * Threshold which is compared to the operator.
- */
-export type ValueThreshold = number;
-/**
- * Period is the alert query time-span.
- */
-export type Period = number | string;
-/**
- * Number of periods to evaluate over.
- */
-export type EvaluationPeriods = number;
-/**
  * Operator is the comparison operator.
  */
 export type Operator = '>' | '<' | '>=' | '<=';
-/**
- * Metric namespace.
- */
-export type Namespace = string;
-/**
- * Informative alert description, displayed in the email, sms, or slack.
- */
-export type Description = string;
-/**
- * Disable the alert.
- */
-export type Disable = boolean;
 
 export interface JSONSchemaForApexUpConfigurationFiles {
-  name: NameOfTheProject;
-  description?: DescriptionOfTheProject;
+  /**
+   * Name of the project.
+   *
+   * A machine-friendly project name.
+   */
+  name: string;
+  /**
+   * Description of the project.
+   *
+   * An optional project description.
+   */
+  description?: string;
+  /**
+   * @default "server"
+   */
   type?: TypeOfProject;
-  profile?: AWSProfile;
+  /**
+   * AWS profile.
+   *
+   * AWS credentials profile name, these are stored in ~/.aws/credentials.
+   */
+  profile?: string;
   /**
    * List of target AWS regions for deployment.
-   *
-   * @minItems 1
    */
   regions?: [AWSRegion, ...AWSRegion[]];
   lambda?: {
-    accelerate?: EnablesS3Acceleration;
-    warm?: EnablesActiveWarming;
-    warm_rate?: ActiveWarmingRate;
-    warm_count?: ActiveWarmingContainerCount;
+    /**
+     * Enables S3 acceleration.
+     *
+     * Enable S3 acceleration for faster uploads via the CloudFront CDN.
+     *
+     * @default false
+     */
+    accelerate?: boolean;
+    /**
+     * Enables active warming.
+     *
+     * Active warming mitigates cold starts when enabled.
+     *
+     * @default false
+     */
+    warm?: boolean;
+    /**
+     * Active warming rate.
+     *
+     * Active warming sends requests to your application at this interval.
+     *
+     * @default "15m"
+     */
+    warm_rate?: string;
+    /**
+     * Active warming container count.
+     *
+     * Number of concurrent containers to warm.
+     *
+     * @default 15
+     */
+    warm_count?: number;
+    /**
+     * @default 512
+     */
     memory?: Memory;
     [k: string]: unknown | undefined;
   };
   stages?: {
     production?: {
-      domain?: DomainName;
+      /**
+       * Domain name.
+       *
+       * Domain hostname for the stage.
+       *
+       * @default ""
+       */
+      domain?: string;
       [k: string]: unknown | undefined;
     };
     staging?: {
-      domain?: DomainName;
+      /**
+       * Domain name.
+       *
+       * Domain hostname for the stage.
+       *
+       * @default ""
+       */
+      domain?: string;
       [k: string]: unknown | undefined;
     };
     development?: {
-      domain?: DomainName;
+      /**
+       * Domain name.
+       *
+       * Domain hostname for the stage.
+       *
+       * @default ""
+       */
+      domain?: string;
       [k: string]: unknown | undefined;
     };
     [k: string]: unknown | undefined;
   };
   hooks?: {
-    build?: BuildHook;
-    clean?: CleanHook;
-    prebuild?: PrebuildHook;
-    postbuild?: PostbuildHook;
-    predeploy?: PredeployHook;
-    postdeploy?: PostdeployHook;
+    /**
+     * Build hook.
+     *
+     * Hook command(s) to run.
+     */
+    build?: string;
+    /**
+     * Clean hook.
+     *
+     * Hook command(s) to run.
+     */
+    clean?: string;
+    /**
+     * Prebuild hook.
+     *
+     * Hook command(s) to run.
+     */
+    prebuild?: string;
+    /**
+     * Postbuild hook.
+     *
+     * Hook command(s) to run.
+     */
+    postbuild?: string;
+    /**
+     * Predeploy hook.
+     *
+     * Hook command(s) to run.
+     */
+    predeploy?: string;
+    /**
+     * Postdeploy hook.
+     *
+     * Hook command(s) to run.
+     */
+    postdeploy?: string;
     [k: string]: unknown | undefined;
   };
   static?: {
-    dir?: DirectoryPath;
-    prefix?: URLPrefix;
+    /**
+     * Directory path.
+     *
+     * Path to directory from which assets are served.
+     *
+     * @default "."
+     */
+    dir?: string;
+    /**
+     * URL prefix.
+     *
+     * Optional URL path prefix.
+     */
+    prefix?: string;
     [k: string]: unknown | undefined;
   };
   proxy?: {
-    command?: Command;
-    timeout?: RequestTimeout;
-    listen_timeout?: ListenTimeout;
-    shutdown_timeout?: ShutdownTimeout;
+    /**
+     * Command run to start your application.
+     *
+     * @default "./server"
+     */
+    command?: string;
+    /**
+     * Request timeout.
+     *
+     * Timeout in seconds per request.
+     *
+     * @default 15
+     */
+    timeout?: number;
+    /**
+     * Timeout in seconds Up will wait for your app to boot and listen on `PORT`.
+     *
+     * @default 15
+     */
+    listen_timeout?: number;
+    /**
+     * Timeout in seconds Up will wait after sending a SIGINT to your server, before sending a SIGKILL.
+     *
+     * @default 15
+     */
+    shutdown_timeout?: number;
     backoff?: {
-      min?: MinimumDelay;
-      max?: MaxDelay;
-      factor?: Factor;
-      attempts?: RetryAttempts;
-      jitter?: Jitter;
+      /**
+       * Minimum delay.
+       *
+       * Minimum time in milliseconds before retrying.
+       *
+       * @default 500
+       */
+      min?: number;
+      /**
+       * Max delay.
+       *
+       * Maximum time in milliseconds before retrying.
+       *
+       * @default 1500
+       */
+      max?: number;
+      /**
+       * Factor applied to each attempt.
+       *
+       * @default 1.5
+       */
+      factor?: number;
+      /**
+       * Retry attempts.
+       *
+       * Attempts made before failing.
+       *
+       * @default 5
+       */
+      attempts?: number;
+      /**
+       * Apply jitter.
+       *
+       * @default false
+       */
+      jitter?: boolean;
       [k: string]: unknown | undefined;
     };
     [k: string]: unknown | undefined;
@@ -339,23 +318,82 @@ export interface JSONSchemaForApexUpConfigurationFiles {
     [k: string]: unknown | undefined;
   };
   error_pages?: {
-    disable?: DisableErrorPages;
-    dir?: DirectoryPath;
+    /**
+     * Disable error pages.
+     *
+     * Disable default error pages.
+     *
+     * @default false
+     */
+    disable?: boolean;
+    /**
+     * Directory path.
+     *
+     * Path to directory from which error pages are served.
+     *
+     * @default "."
+     */
+    dir?: string;
     variables?: {
-      support_email?: SupportEmail;
-      color?: Color;
+      /**
+       * Support email for contact link.
+       */
+      support_email?: string;
+      /**
+       * Theme color.
+       */
+      color?: string;
       [k: string]: unknown | undefined;
     };
     [k: string]: unknown | undefined;
   };
   cors?: {
-    enable?: EnableCORS;
-    allowed_origins?: AllowedOrigins[];
-    allowed_methods?: AllowedMethods[];
-    allowed_headers?: AllowedHeaders[];
-    exposed_headers?: ExposedHeaders[];
-    max_age?: MaxAge;
-    allowed_credentials?: AllowCredentials;
+    /**
+     * Enable CORS.
+     *
+     * Enable Cross-Origin Resource Sharing.
+     *
+     * @default false
+     */
+    enable?: boolean;
+    /**
+     * Items: Allowed Origins.
+     *
+     * A list of origins a cross-domain request can be executed from. Use `*` to allow any origin, or a wildcard such as `http://*.domain.com`.
+     */
+    allowed_origins?: string[];
+    /**
+     * Items: Allowed Methods.
+     *
+     * A list of methods the client is allowed to use with cross-domain requests.
+     */
+    allowed_methods?: string[];
+    /**
+     * Items: Allowed Headers.
+     *
+     * A list of headers the client is allowed to use with cross-domain requests. If the special `*` value is present in the list, all headers will be allowed.
+     */
+    allowed_headers?: string[];
+    /**
+     * Items: Exposed Headers.
+     *
+     * A list of headers which are safe to expose to the API of a CORS response.
+     */
+    exposed_headers?: string[];
+    /**
+     * A number indicating how long (in seconds) the results of a preflight request can be cached.
+     *
+     * @default 0
+     */
+    max_age?: number;
+    /**
+     * Allow Credentials.
+     *
+     * A boolean indicating whether the request can include user credentials such as cookies, HTTP authentication or client side SSL certificates. Defaults to true.
+     *
+     * @default true
+     */
+    allowed_credentials?: boolean;
     [k: string]: unknown | undefined;
   };
   inject?: {
@@ -365,23 +403,82 @@ export interface JSONSchemaForApexUpConfigurationFiles {
     [k: string]: unknown | undefined;
   };
   actions?: {
-    name: ActionName;
-    type: ActionType;
-    emails?: EmailAddresses[];
-    numbers?: PhoneNumbers[];
+    /**
+     * Action Name.
+     *
+     * Name of the action for reference from alert definitions.
+     */
+    name: string;
+    /**
+     * Action Type.
+     *
+     * Type of action to perform.
+     */
+    type: string;
+    /**
+     * Items: Email addresses.
+     *
+     * Email addresses when using the email action.
+     */
+    emails?: string[];
+    /**
+     * Items: Phone numbers.
+     *
+     * Phone numbers when using the sms action.
+     */
+    numbers?: string[];
     [k: string]: unknown | undefined;
   }[];
   alerts?: {
-    metric: MetricName;
+    /**
+     * Metric name.
+     *
+     * Name of the metric.
+     */
+    metric: string;
     statistic: StatisticsName;
-    threshold: ValueThreshold;
-    action: ActionName;
-    period?: Period;
-    evaluation_periods?: EvaluationPeriods;
+    /**
+     * Value Threshold.
+     *
+     * Threshold which is compared to the operator.
+     *
+     * @default 0
+     */
+    threshold: number;
+    /**
+     * Action Name.
+     *
+     * Name of the action to perform.
+     */
+    action: string;
+    /**
+     * Period is the alert query time-span.
+     */
+    period?: number | string;
+    /**
+     * Number of periods to evaluate over.
+     *
+     * @default 1
+     */
+    evaluation_periods?: number;
+    /**
+     * @default ">"
+     */
     operator?: Operator;
-    namespace?: Namespace;
-    description?: Description;
-    disable?: Disable;
+    /**
+     * Metric namespace.
+     */
+    namespace?: string;
+    /**
+     * Informative alert description, displayed in the email, sms, or slack.
+     */
+    description?: string;
+    /**
+     * Disable the alert.
+     *
+     * @default false
+     */
+    disable?: boolean;
     [k: string]: unknown | undefined;
   }[];
   [k: string]: unknown | undefined;

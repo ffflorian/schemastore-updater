@@ -3,7 +3,7 @@
 /**
  * Schema for image sprite generation files
  */
-export interface HttpsJsonSchemastoreOrgSpriteJson {
+export interface Sprite {
   /**
    * Define custom CSS declarations to inject into the generated stylesheet.
    */
@@ -11,10 +11,12 @@ export interface HttpsJsonSchemastoreOrgSpriteJson {
     /**
      * A custom CSS declaration (property: value).
      */
-    [k: string]: (string | number) | undefined;
+    [k: string]: string | number | undefined;
   };
   /**
    * The image resolution of the generated image sprite
+   *
+   * @default 96
    */
   dpi?: number;
   /**
@@ -28,26 +30,38 @@ export interface HttpsJsonSchemastoreOrgSpriteJson {
   };
   /**
    * Optimizes the generated image either lossy or lossless. Requires the "Image Optimizer" extension for Visual Studio
+   *
+   * @default "lossless"
    */
   optimize?: 'lossless' | 'lossy' | 'none';
   /**
    * The orientation of the individual images inside the generated sprite.
+   *
+   * @default "vertical"
    */
   orientation?: 'horizontal' | 'vertical';
   /**
    * Output format of the generated image sprite.
+   *
+   * @default "png"
    */
   output?: 'png' | 'jpg' | 'gif';
   /**
    * The padding around each individual image in the sprite. The value is in pixels.
+   *
+   * @default 10
    */
   padding?: number;
   /**
    * Add any path root in front of the generated. Example: "/images/"
+   *
+   * @default ""
    */
   pathprefix?: string;
   /**
    * Define stylesheets (css, less, sass) to be generated as part of the sprite generation process.
+   *
+   * @default "none"
    */
   stylesheet?: 'none' | 'css' | 'less' | 'scss' | 'styl';
   [k: string]: unknown | undefined;

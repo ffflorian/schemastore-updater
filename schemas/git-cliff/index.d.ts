@@ -1,8 +1,7 @@
 /* eslint-disable */
 
-/**
- * Glob patterns for paths whose commits should be included.
- */
+export type OptionalString = string | null;
+export type OptionalBoolean = boolean | null;
 export type StringArray = string[];
 
 /**
@@ -27,9 +26,11 @@ export interface Changelog {
   /**
    * Header template rendered at the beginning of the changelog.
    */
-  header?: string | null;
+  header?: OptionalString;
   /**
    * Marker written after a header that uses template variables, so that `--prepend` can remove the previously rendered header. Set to an empty string to disable the marker.
+   *
+   * @default "<!-- git-cliff: end of header -->"
    */
   header_marker?: string;
   /**
@@ -39,7 +40,7 @@ export interface Changelog {
   /**
    * Footer template rendered at the end of the changelog.
    */
-  footer?: string | null;
+  footer?: OptionalString;
   /**
    * Whether to remove leading and trailing whitespace from the changelog body.
    */
@@ -50,6 +51,8 @@ export interface Changelog {
   render_always?: boolean;
   /**
    * Whether to pass the rendered changelog through a Markdown formatter. Only takes effect when the output is Markdown (stdout or a `.md` file).
+   *
+   * @default false
    */
   format?: boolean;
   /**
@@ -59,7 +62,7 @@ export interface Changelog {
   /**
    * Output file path for the changelog.
    */
-  output?: string | null;
+  output?: OptionalString;
   [k: string]: unknown | undefined;
 }
 export interface TextProcessor {
@@ -70,11 +73,11 @@ export interface TextProcessor {
   /**
    * Replacement text.
    */
-  replace?: string | null;
+  replace?: OptionalString;
   /**
    * Command used to transform the matched text.
    */
-  replace_command?: string | null;
+  replace_command?: OptionalString;
   [k: string]: unknown | undefined;
 }
 /**
@@ -129,19 +132,19 @@ export interface Git {
   /**
    * Rust regex pattern for selecting release tags.
    */
-  tag_pattern?: string | null;
+  tag_pattern?: OptionalString;
   /**
    * Rust regex pattern for tags to skip.
    */
-  skip_tags?: string | null;
+  skip_tags?: OptionalString;
   /**
    * Rust regex pattern for tags to ignore.
    */
-  ignore_tags?: string | null;
+  ignore_tags?: OptionalString;
   /**
    * Rust regex pattern for tags to count.
    */
-  count_tags?: string | null;
+  count_tags?: OptionalString;
   /**
    * Maximum number of tags used for generating the changelog. `0` means no limit.
    */
@@ -169,8 +172,14 @@ export interface Git {
   /**
    * Whether to read and process submodule commits.
    */
-  recurse_submodules?: boolean | null;
+  recurse_submodules?: OptionalBoolean;
+  /**
+   * Glob patterns for paths whose commits should be included.
+   */
   include_paths?: StringArray;
+  /**
+   * Glob patterns for paths whose commits should be excluded.
+   */
   exclude_paths?: StringArray;
   [k: string]: unknown | undefined;
 }
@@ -178,43 +187,43 @@ export interface CommitParser {
   /**
    * Commit SHA to match.
    */
-  sha?: string | null;
+  sha?: OptionalString;
   /**
    * Rust regex pattern matched against the commit message.
    */
-  message?: string | null;
+  message?: OptionalString;
   /**
    * Rust regex pattern matched against the commit body.
    */
-  body?: string | null;
+  body?: OptionalString;
   /**
    * Rust regex pattern matched against the commit footer.
    */
-  footer?: string | null;
+  footer?: OptionalString;
   /**
    * Changelog group assigned to matching commits.
    */
-  group?: string | null;
+  group?: OptionalString;
   /**
    * Default scope assigned when a matching commit has no scope.
    */
-  default_scope?: string | null;
+  default_scope?: OptionalString;
   /**
    * Scope assigned to matching commits.
    */
-  scope?: string | null;
+  scope?: OptionalString;
   /**
    * Whether to skip matching commits.
    */
-  skip?: boolean | null;
+  skip?: OptionalBoolean;
   /**
    * Commit context field to match.
    */
-  field?: string | null;
+  field?: OptionalString;
   /**
    * Rust regex pattern matched against the configured field.
    */
-  pattern?: string | null;
+  pattern?: OptionalString;
   [k: string]: unknown | undefined;
 }
 export interface LinkParser {
@@ -229,7 +238,7 @@ export interface LinkParser {
   /**
    * Optional text template for generated links.
    */
-  text?: string | null;
+  text?: OptionalString;
   [k: string]: unknown | undefined;
 }
 /**
@@ -259,19 +268,21 @@ export interface Remote {
   /**
    * Access token for the remote.
    */
-  token?: string | null;
+  token?: OptionalString;
   /**
    * API URL for the remote.
    */
-  api_url?: string | null;
+  api_url?: OptionalString;
   /**
    * HTTP request timeout for remote metadata fetches, as a human-readable duration such as `60s`.
+   *
+   * @default "30s"
    */
   http_timeout?: string;
   /**
    * Whether to use the platform native certificate store.
    */
-  native_tls?: boolean | null;
+  native_tls?: OptionalBoolean;
   [k: string]: unknown | undefined;
 }
 /**
@@ -281,30 +292,30 @@ export interface Bump {
   /**
    * Whether feature commits always trigger a minor version bump.
    */
-  features_always_bump_minor?: boolean | null;
+  features_always_bump_minor?: OptionalBoolean;
   /**
    * Whether breaking changes always trigger a major version bump.
    */
-  breaking_always_bump_major?: boolean | null;
+  breaking_always_bump_major?: OptionalBoolean;
   /**
    * Initial version used when no tags are found.
    */
-  initial_tag?: string | null;
+  initial_tag?: OptionalString;
   /**
    * Rust regex pattern for custom commit types that trigger major increments.
    */
-  custom_major_increment_regex?: string | null;
+  custom_major_increment_regex?: OptionalString;
   /**
    * Rust regex pattern for custom commit types that trigger minor increments.
    */
-  custom_minor_increment_regex?: string | null;
+  custom_minor_increment_regex?: OptionalString;
   /**
    * Rust regex pattern for commit types that do not increment the version.
    */
-  no_increment_regex?: string | null;
+  no_increment_regex?: OptionalString;
   /**
    * Forced version bump type.
    */
-  bump_type?: ('major' | 'minor' | 'patch') | null;
+  bump_type?: 'major' | 'minor' | 'patch' | null;
   [k: string]: unknown | undefined;
 }

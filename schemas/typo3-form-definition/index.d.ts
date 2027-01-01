@@ -14,6 +14,8 @@ export interface TYPO3FormDefinition {
     resource: string;
     /**
      * Treats resource as a pattern like "*.yaml".
+     *
+     * @default false
      */
     glob?: boolean;
   }[];
@@ -31,6 +33,8 @@ export interface TYPO3FormDefinition {
   label?: string;
   /**
    * Prototype the form is based on.
+   *
+   * @default "standard"
    */
   prototypeName?: string;
   /**
@@ -79,17 +83,15 @@ export interface Finisher {
    * Finisher, as defined in the prototype.
    */
   identifier:
-    | (
-        | 'Closure'
-        | 'Confirmation'
-        | 'DeleteUploads'
-        | 'EmailToReceiver'
-        | 'EmailToSender'
-        | 'FlashMessage'
-        | 'Redirect'
-        | 'SaveToDatabase'
-      )
-    | string;
+    | 'Closure'
+    | 'Confirmation'
+    | 'DeleteUploads'
+    | 'EmailToReceiver'
+    | 'EmailToSender'
+    | 'FlashMessage'
+    | 'Redirect'
+    | 'SaveToDatabase'
+    | (string & {});
   /**
    * Options of the finisher.
    */
@@ -106,35 +108,33 @@ export interface Renderable {
    * Type of the element.
    */
   type:
-    | (
-        | 'AdvancedPassword'
-        | 'Checkbox'
-        | 'ContentElement'
-        | 'CountrySelect'
-        | 'Date'
-        | 'Email'
-        | 'Fieldset'
-        | 'FileUpload'
-        | 'GridColumn'
-        | 'GridRow'
-        | 'Hidden'
-        | 'Honeypot'
-        | 'ImageUpload'
-        | 'MultiCheckbox'
-        | 'MultiSelect'
-        | 'Number'
-        | 'Page'
-        | 'Password'
-        | 'RadioButton'
-        | 'SingleSelect'
-        | 'StaticText'
-        | 'SummaryPage'
-        | 'Telephone'
-        | 'Text'
-        | 'Textarea'
-        | 'Url'
-      )
-    | string;
+    | 'AdvancedPassword'
+    | 'Checkbox'
+    | 'ContentElement'
+    | 'CountrySelect'
+    | 'Date'
+    | 'Email'
+    | 'Fieldset'
+    | 'FileUpload'
+    | 'GridColumn'
+    | 'GridRow'
+    | 'Hidden'
+    | 'Honeypot'
+    | 'ImageUpload'
+    | 'MultiCheckbox'
+    | 'MultiSelect'
+    | 'Number'
+    | 'Page'
+    | 'Password'
+    | 'RadioButton'
+    | 'SingleSelect'
+    | 'StaticText'
+    | 'SummaryPage'
+    | 'Telephone'
+    | 'Text'
+    | 'Textarea'
+    | 'Url'
+    | (string & {});
   /**
    * Label of the element.
    */
@@ -142,9 +142,7 @@ export interface Renderable {
   /**
    * Initial value of the element.
    */
-  defaultValue?: {
-    [k: string]: unknown | undefined;
-  };
+  defaultValue?: unknown;
   /**
    * Properties of the element, for example options of a select.
    */
@@ -193,23 +191,21 @@ export interface Validator {
    * Validator, as defined in the prototype.
    */
   identifier:
-    | (
-        | 'Alphanumeric'
-        | 'Count'
-        | 'DateRange'
-        | 'DateTime'
-        | 'EmailAddress'
-        | 'FileSize'
-        | 'Float'
-        | 'Integer'
-        | 'NotEmpty'
-        | 'Number'
-        | 'NumberRange'
-        | 'RegularExpression'
-        | 'StringLength'
-        | 'Text'
-      )
-    | string;
+    | 'Alphanumeric'
+    | 'Count'
+    | 'DateRange'
+    | 'DateTime'
+    | 'EmailAddress'
+    | 'FileSize'
+    | 'Float'
+    | 'Integer'
+    | 'NotEmpty'
+    | 'Number'
+    | 'NumberRange'
+    | 'RegularExpression'
+    | 'StringLength'
+    | 'Text'
+    | (string & {});
   /**
    * Options of the validator.
    */

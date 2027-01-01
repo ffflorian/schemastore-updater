@@ -113,22 +113,32 @@ export interface FreightAIGovernanceAssessmentProfile {
   gate_flags?: {
     /**
      * Whether an AI model or agent has direct write access to live production TMS SQL tables
+     *
+     * @default false
      */
     direct_llm_write_to_live_tms_sql?: boolean;
     /**
      * Whether unmasked driver or shipper PII is sent into external model prompts
+     *
+     * @default false
      */
     pii_unmasked_in_prompts?: boolean;
     /**
      * Whether the AI vendor contract permits training foundation models on carrier freight data
+     *
+     * @default false
      */
     vendor_trains_on_carrier_data?: boolean;
     /**
      * Whether TMS billing and settlement subledgers remain unreconciled against the general ledger
+     *
+     * @default false
      */
     unreconciled_gl_subledger?: boolean;
     /**
      * Whether AI agents execute billing posts or live dispatch commits without human approval gates
+     *
+     * @default false
      */
     autonomous_billing_or_dispatch_writes?: boolean;
     [k: string]: unknown | undefined;

@@ -3,15 +3,60 @@
 /**
  * Controls when encryption is required for a managed file.
  */
-export type EncryptionMode = 'InRepo' | 'Always';
+export type EncryptionMode =
+  /**
+   * File must be encrypted when stored in the repository.
+   */
+  | 'InRepo'
+  /**
+   * File must always be encrypted, including at rest on disk.
+   */
+  | 'Always';
 /**
  * File format used to interpret and re-serialize a `Patch`-strategy target.
  */
-export type PatchFormat = 'Ini' | 'Json' | 'Yaml' | 'Toml';
+export type PatchFormat =
+  /**
+   * INI sections/keys, edited line-by-line to preserve comments and layout.
+   */
+  | 'Ini'
+  /**
+   * JSON, re-serialized on write (no comments to preserve).
+   */
+  | 'Json'
+  /**
+   * YAML; comments are NOT preserved across a merge (see docs for the caveat).
+   */
+  | 'Yaml'
+  /**
+   * TOML, edited in place to preserve comments and layout.
+   */
+  | 'Toml';
 /**
  * File deployment strategy.
  */
-export type FileStrategy = 'Symlink' | 'Copy' | 'Template' | 'Hardlink' | 'Patch';
+export type FileStrategy =
+  /**
+   * Create a symbolic link from target to source (default).
+   */
+  | 'Symlink'
+  /**
+   * Copy source content to target.
+   */
+  | 'Copy'
+  /**
+   * Render a Tera template and write the output (auto-selected for .tera files).
+   */
+  | 'Template'
+  /**
+   * Create a hard link from target to source.
+   */
+  | 'Hardlink'
+  /**
+   * Merge structured keys/values into the target, or pipe it through a
+   * script, leaving everything else untouched. Requires a `patch:` block.
+   */
+  | 'Patch';
 
 /**
  * ConfigSource manifest published by teams for multi-source config management (cfgd-source.yaml)
@@ -25,15 +70,23 @@ export interface CfgdConfigSource {
    * Document kind. Always `ConfigSource` for this file.
    */
   kind: string;
+  /**
+   * Identifying metadata for this source.
+   */
   metadata: ConfigSourceMetadata;
+  /**
+   * What the source publishes and its policy tiers.
+   */
   spec: ConfigSourceSpec;
 }
 /**
- * Identifying metadata for this source.
+ * `metadata`: identifying information for a config source.
  */
 export interface ConfigSourceMetadata {
   /**
    * A one-line human summary of what this source provides.
+   *
+   * @default null
    */
   description?: string | null;
   /**
@@ -47,76 +100,86 @@ export interface ConfigSourceMetadata {
   name: string;
   /**
    * The source manifest's own version, shown to subscribers.
+   *
+   * @default null
    */
   version?: string | null;
 }
 /**
- * What the source publishes and its policy tiers.
+ * `spec`: the body of a config source manifest.
  */
 export interface ConfigSourceSpec {
+  /**
+   * Policy tiers (required/recommended/optional/locked) and constraints
+   * this source enforces on subscribers.
+   */
   policy?: ConfigSourcePolicy;
+  /**
+   * Profiles and modules this source publishes.
+   *
+   * @default {"modules":[],"platformProfiles":{},"profileDetails":[],"profiles":[]}
+   */
   provides?: ConfigSourceProvides;
 }
 /**
- * Policy tiers (required/recommended/optional/locked) and constraints
- * this source enforces on subscribers.
+ * `spec.policy`: the four acceptance tiers a config source offers items
+ * under, plus the constraints it enforces on every subscriber.
+ *
+ * ```yaml
+ * policy:
+ *   required:
+ *     packages:
+ *       apt: [git]
+ *   recommended:
+ *     modules: [nvim]
+ *   optional:
+ *     modules: [tmux]
+ *   locked:
+ *     env:
+ *       - name: COMPANY_PROXY
+ *         value: http://proxy.internal:3128
+ *   constraints:
+ *     noScripts: true
+ * ```
  */
 export interface ConfigSourcePolicy {
+  /**
+   * Restrictions this source imposes on how subscribers may compose it.
+   */
   constraints?: SourceConstraints;
+  /**
+   * Items every subscriber receives and cannot override locally.
+   */
   locked?: PolicyItems;
+  /**
+   * Items a subscriber must explicitly name in `subscription.optIn` to receive.
+   */
   optional?: PolicyItems;
+  /**
+   * Items a subscriber receives when `subscription.acceptRecommended` is set.
+   */
   recommended?: PolicyItems;
   /**
    * Items every subscriber receives unconditionally.
    */
-  required?: {
-    /**
-     * Shell aliases offered at this tier.
-     */
-    aliases?: ShellAlias[];
-    /**
-     * Environment variables offered at this tier.
-     */
-    env?: EnvVar[];
-    /**
-     * Files offered at this tier.
-     */
-    files?: ManagedFileSpec[];
-    /**
-     * Module names offered at this tier.
-     */
-    modules?: string[];
-    /**
-     * Packages offered at this tier.
-     */
-    packages?: PackagesSpec | null;
-    /**
-     * Profile names this tier recommends composing in.
-     */
-    profiles?: string[];
-    /**
-     * Secrets offered at this tier.
-     */
-    secrets?: SecretSpec[];
-    /**
-     * System configurator settings offered at this tier.
-     */
-    system?: {
-      [k: string]: unknown | undefined;
-    };
-  };
+  required?: PolicyItems;
 }
 /**
- * Restrictions this source imposes on how subscribers may compose it.
+ * `spec.policy.constraints`: restrictions a config source imposes on every
+ * subscriber, independent of which tier delivered an item.
  */
 export interface SourceConstraints {
   /**
    * Allow this source to deliver `system:` configurator settings. Default: `false`.
+   *
+   * @default false
    */
   allowSystemChanges?: boolean;
   /**
    * Glob patterns restricting which file targets this source may deploy to.
    * Empty means no restriction.
+   *
+   * @default []
    */
   allowedTargetPaths?: string[];
   /**
@@ -127,11 +190,15 @@ export interface SourceConstraints {
    * Reject lifecycle scripts (profile-layer and module `run:` bodies) this
    * source delivers, unless a subscriber opts in via
    * `subscription.allowScripts`. Default: `true`.
+   *
+   * @default true
    */
   noScripts?: boolean;
   /**
    * Reject `${secret:…}` references this source's delivered content
    * resolves. Default: `true`.
+   *
+   * @default true
    */
   noSecretsRead?: boolean;
   /**
@@ -139,6 +206,8 @@ export interface SourceConstraints {
    * GPG or SSH signature. ORed with the subscriber's
    * `subscription.requireSignedCommits`, so either side asking is enough.
    * Subscribers can bypass both with `spec.security.allowUnsigned`.
+   *
+   * @default false
    */
   requireSignedCommits?: boolean;
 }
@@ -156,43 +225,62 @@ export interface EncryptionConstraint {
   mode?: EncryptionMode | null;
   /**
    * Glob patterns or explicit paths that must be encrypted.
+   *
+   * @default []
    */
   requiredTargets?: string[];
 }
 /**
- * Items every subscriber receives and cannot override locally.
+ * The content a config source offers under one policy tier
+ * (`required`/`recommended`/`optional`/`locked`).
  */
 export interface PolicyItems {
   /**
    * Shell aliases offered at this tier.
+   *
+   * @default []
    */
   aliases?: ShellAlias[];
   /**
    * Environment variables offered at this tier.
+   *
+   * @default []
    */
   env?: EnvVar[];
   /**
    * Files offered at this tier.
+   *
+   * @default []
    */
   files?: ManagedFileSpec[];
   /**
    * Module names offered at this tier.
+   *
+   * @default []
    */
   modules?: string[];
   /**
    * Packages offered at this tier.
+   *
+   * @default null
    */
   packages?: PackagesSpec | null;
   /**
    * Profile names this tier recommends composing in.
+   *
+   * @default []
    */
   profiles?: string[];
   /**
    * Secrets offered at this tier.
+   *
+   * @default []
    */
   secrets?: SecretSpec[];
   /**
    * System configurator settings offered at this tier.
+   *
+   * @default {}
    */
   system?: {
     [k: string]: unknown | undefined;
@@ -282,6 +370,8 @@ export interface ManagedFileSpec {
   /**
    * Path to the source file. Not required when `strategy` is `Patch`;
    * required otherwise.
+   *
+   * @default ""
    */
   source?: string;
   /**
@@ -304,9 +394,11 @@ export interface EncryptionSpec {
    */
   backend: string;
   /**
-   * Controls when encryption is required for a managed file.
+   * When encryption must be enforced. Defaults to `InRepo`.
+   *
+   * @default "InRepo"
    */
-  mode?: 'InRepo' | 'Always';
+  mode?: EncryptionMode;
 }
 /**
  * Configuration for the `Patch` file strategy: a structured merge (`ensure`)
@@ -319,9 +411,7 @@ export interface PatchSpec {
    * untouched. Values are literal (no template rendering). Mutually
    * exclusive with `script`.
    */
-  ensure?: {
-    [k: string]: unknown | undefined;
-  };
+  ensure?: unknown;
   /**
    * File format to parse the target as. Inferred from the target's
    * extension when omitted.
@@ -355,79 +445,117 @@ export interface PatchSpec {
 export interface PackagesSpec {
   /**
    * APK packages (Alpine).
+   *
+   * @default []
    */
   apk?: string[] | PackageListSpec | null;
   /**
    * APT packages (Debian/Ubuntu).
+   *
+   * @default null
    */
   apt?: string[] | AptSpec | null;
   /**
    * Homebrew packages (macOS/Linux).
+   *
+   * @default null
    */
   brew?: string[] | BrewSpec | null;
   /**
    * Cargo packages (`cargo install`).
+   *
+   * @default null
    */
   cargo?: string[] | CargoSpec | null;
   /**
    * Chocolatey packages (Windows).
+   *
+   * @default []
    */
   chocolatey?: string[] | PackageListSpec | null;
   /**
    * User-defined package managers not built into cfgd, each with its own
    * check/install/uninstall commands.
+   *
+   * @default []
    */
   custom?: CustomManagerSpec[];
   /**
    * DNF packages (Fedora/RHEL).
+   *
+   * @default []
    */
   dnf?: string[] | PackageListSpec | null;
   /**
    * Flatpak packages (Linux).
+   *
+   * @default null
    */
   flatpak?: string[] | FlatpakSpec | null;
   /**
    * Go packages (`go install`).
+   *
+   * @default []
    */
   go?: string[] | PackageListSpec | null;
   /**
    * Nix packages (`nix-env` / `nix profile`).
+   *
+   * @default []
    */
   nix?: string[] | PackageListSpec | null;
   /**
    * npm global packages.
+   *
+   * @default null
    */
   npm?: string[] | NpmSpec | null;
   /**
    * Pacman packages (Arch).
+   *
+   * @default []
    */
   pacman?: string[] | PackageListSpec | null;
   /**
    * pipx-installed Python applications.
+   *
+   * @default []
    */
   pipx?: string[] | PackageListSpec | null;
   /**
    * pkg packages (FreeBSD).
+   *
+   * @default []
    */
   pkg?: string[] | PackageListSpec | null;
   /**
    * Scoop packages (Windows).
+   *
+   * @default []
    */
   scoop?: string[] | PackageListSpec | null;
   /**
    * Snap packages (Linux).
+   *
+   * @default null
    */
   snap?: string[] | SnapSpec | null;
   /**
    * Winget packages (Windows).
+   *
+   * @default []
    */
   winget?: string[] | PackageListSpec | null;
   /**
    * Yum packages (legacy RHEL/CentOS).
+   *
+   * @default []
    */
   yum?: string[] | PackageListSpec | null;
   /**
    * Zypper packages (openSUSE).
+   *
+   * @default []
    */
   zypper?: string[] | PackageListSpec | null;
 }
@@ -438,6 +566,8 @@ export interface PackagesSpec {
 export interface PackageListSpec {
   /**
    * Package names.
+   *
+   * @default []
    */
   packages?: string[];
 }
@@ -448,10 +578,14 @@ export interface PackageListSpec {
 export interface AptSpec {
   /**
    * Path to a package-list file to install from, one name per line.
+   *
+   * @default null
    */
   file?: string | null;
   /**
    * APT package names to install.
+   *
+   * @default []
    */
   packages?: string[];
 }
@@ -462,19 +596,27 @@ export interface AptSpec {
 export interface BrewSpec {
   /**
    * Homebrew casks (GUI applications) to install.
+   *
+   * @default []
    */
   casks?: string[];
   /**
    * Path to a Brewfile to apply instead of (or alongside) `taps`,
    * `formulae` and `casks`.
+   *
+   * @default null
    */
   file?: string | null;
   /**
    * Homebrew formulae (CLI packages) to install.
+   *
+   * @default []
    */
   formulae?: string[];
   /**
    * Third-party taps to add before installing formulae/casks.
+   *
+   * @default []
    */
   taps?: string[];
 }
@@ -489,6 +631,8 @@ export interface CargoSpec {
   file?: string | null;
   /**
    * Crate names to install (`cargo install`).
+   *
+   * @default []
    */
   packages?: string[];
 }
@@ -525,6 +669,8 @@ export interface CustomManagerSpec {
   name: string;
   /**
    * Package names to install with this manager.
+   *
+   * @default []
    */
   packages?: string[];
   /**
@@ -533,6 +679,8 @@ export interface CustomManagerSpec {
   uninstall: string;
   /**
    * Command to refresh the manager's own package index/cache before installs.
+   *
+   * @default null
    */
   update?: string | null;
 }
@@ -543,11 +691,15 @@ export interface CustomManagerSpec {
 export interface FlatpakSpec {
   /**
    * Flatpak application ids to install.
+   *
+   * @default []
    */
   packages?: string[];
   /**
    * Remote to install from (e.g. `flathub`). Falls back to Flatpak's
    * configured default remote when omitted.
+   *
+   * @default null
    */
   remote?: string | null;
 }
@@ -558,10 +710,14 @@ export interface FlatpakSpec {
 export interface NpmSpec {
   /**
    * Path to a `package.json` to install dependencies from.
+   *
+   * @default null
    */
   file?: string | null;
   /**
    * Package names to install globally (`npm install -g`).
+   *
+   * @default []
    */
   global?: string[];
 }
@@ -572,10 +728,14 @@ export interface NpmSpec {
 export interface SnapSpec {
   /**
    * Snap names installed with `--classic` confinement.
+   *
+   * @default []
    */
   classic?: string[];
   /**
    * Snap names installed with default (strict) confinement.
+   *
+   * @default []
    */
   packages?: string[];
 }
@@ -626,16 +786,20 @@ export interface SecretSpec {
   template?: string | null;
 }
 /**
- * Profiles and modules this source publishes.
+ * `spec.provides`: what a config source makes available to subscribers.
  */
 export interface ConfigSourceProvides {
   /**
    * Names of modules this source publishes.
+   *
+   * @default []
    */
   modules?: string[];
   /**
    * Maps a platform/distro tag (`macos`, `debian`, …) to the profile name
    * to use on that platform.
+   *
+   * @default {}
    */
   platformProfiles?: {
     [k: string]: string | undefined;
@@ -643,11 +807,15 @@ export interface ConfigSourceProvides {
   /**
    * Published profiles with descriptions, paths, and inheritance — richer
    * than the flat `profiles` list.
+   *
+   * @default []
    */
   profileDetails?: ConfigSourceProfileEntry[];
   /**
    * Flat list of published profile names. Superseded by `profileDetails`
    * when that list is non-empty.
+   *
+   * @default []
    */
   profiles?: string[];
 }
@@ -658,10 +826,14 @@ export interface ConfigSourceProvides {
 export interface ConfigSourceProfileEntry {
   /**
    * A one-line human summary of the profile.
+   *
+   * @default null
    */
   description?: string | null;
   /**
    * Names of other published profiles this one inherits from.
+   *
+   * @default []
    */
   inherits?: string[];
   /**
@@ -672,6 +844,8 @@ export interface ConfigSourceProfileEntry {
   /**
    * Path to the profile's manifest within the source repository, if not at
    * the conventional location.
+   *
+   * @default null
    */
   path?: string | null;
 }

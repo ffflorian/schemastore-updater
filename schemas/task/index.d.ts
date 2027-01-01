@@ -1,6 +1,6 @@
 /* eslint-disable */
 
-export interface HttpsJsonSchemastoreOrgTaskJson {
+export interface Task {
   /**
    * The arguments passed to the command. Can be omitted.
    */
@@ -14,10 +14,22 @@ export interface HttpsJsonSchemastoreOrgTaskJson {
    * Specifies whether a global command is a background task.
    */
   isBackground?: boolean;
+  /**
+   * Linux specific task configuration
+   */
   linux?: BaseTaskConfiguration;
-  options?: CommandOptions1;
-  osx?: BaseTaskConfiguration1;
-  presentation?: PresentationOptions2;
+  /**
+   * The command options used when the command is executed. Can be omitted.
+   */
+  options?: CommandOptions;
+  /**
+   * macOS specific task configuration
+   */
+  osx?: BaseTaskConfiguration;
+  /**
+   * The presentation options.
+   */
+  presentation?: PresentationOptions;
   /**
    * The problem matcher to be used if a global command is executed (e.g. no tasks
    * are defined). A tasks.json file can either contain a global problemMatcher
@@ -38,12 +50,12 @@ export interface HttpsJsonSchemastoreOrgTaskJson {
    * The configuration's version number
    */
   version?: '2.0.0';
-  windows?: BaseTaskConfiguration2;
+  /**
+   * Windows specific task configuration
+   */
+  windows?: BaseTaskConfiguration;
   [k: string]: unknown | undefined;
 }
-/**
- * Linux specific task configuration
- */
 export interface BaseTaskConfiguration {
   /**
    * The arguments passed to the command. Can be omitted.
@@ -58,7 +70,13 @@ export interface BaseTaskConfiguration {
    * Specifies whether a global command is a background task.
    */
   isBackground?: boolean;
+  /**
+   * The command options used when the command is executed. Can be omitted.
+   */
   options?: CommandOptions;
+  /**
+   * The presentation options.
+   */
   presentation?: PresentationOptions;
   /**
    * The problem matcher to be used if a global command is executed (e.g. no tasks
@@ -79,7 +97,7 @@ export interface BaseTaskConfiguration {
   [k: string]: unknown | undefined;
 }
 /**
- * The command options used when the command is executed. Can be omitted.
+ * Options to be passed to the external program or shell
  */
 export interface CommandOptions {
   /**
@@ -111,9 +129,6 @@ export interface CommandOptions {
   };
   [k: string]: unknown | undefined;
 }
-/**
- * The presentation options.
- */
 export interface PresentationOptions {
   /**
    * Controls whether the terminal is cleared before this task is run.
@@ -159,6 +174,10 @@ export interface PresentationOptions {
  * in build output.
  */
 export interface ProblemMatcher {
+  /**
+   * Additional information used to detect when a background task (like a watching task in Gulp)
+   * is active.
+   */
   background?: BackgroundMatcher;
   /**
    * The name of a base problem matcher to use. If specified the
@@ -211,8 +230,7 @@ export interface ProblemMatcher {
   [k: string]: unknown | undefined;
 }
 /**
- * Additional information used to detect when a background task (like a watching task in Gulp)
- * is active.
+ * A description to track the start and end of a background task.
  */
 export interface BackgroundMatcher {
   /**
@@ -224,11 +242,25 @@ export interface BackgroundMatcher {
   /**
    * If matched in the output the start of a background task is signaled.
    */
-  beginsPattern?: string;
+  beginsPattern?: string | WatchingPattern;
   /**
    * If matched in the output the end of a background task is signaled.
    */
-  endsPattern?: string;
+  endsPattern?: string | WatchingPattern;
+  [k: string]: unknown | undefined;
+}
+/**
+ * A pattern to detect the start or the end of a background task.
+ */
+export interface WatchingPattern {
+  /**
+   * The match group index of the filename. Can be omitted.
+   */
+  file?: number;
+  /**
+   * The regular expression to detect the start or the end of a background task.
+   */
+  regexp?: string;
   [k: string]: unknown | undefined;
 }
 export interface ProblemPattern {
@@ -308,23 +340,28 @@ export interface TaskDescription {
    * Additional arguments passed to the command. Should be used if type
    * is "process".
    */
-  args?: string[];
+  args?: (string | QuotedString)[];
   /**
    * The command to execute. If the type is "shell" it should be the full
    * command line including any additional arguments passed to the command.
    */
-  command?: string;
+  command?: string | string[] | QuotedString;
   /**
    * Defines the group to which this task belongs. Also supports to mark
    * a task as the default task in a group.
    */
   group?:
     | {
-        isDefault?: boolean;
-        kind?: 'build' | 'test';
+        /**
+         * Whether this task is the default task in the group, or a glob to match the files for which it is.
+         */
+        isDefault?: boolean | string;
+        kind?: 'build' | 'test' | 'none';
         [k: string]: unknown | undefined;
       }
-    | ('build' | 'test');
+    | 'build'
+    | 'test'
+    | 'none';
   /**
    * Whether the executed command is kept alive and runs in the background.
    */
@@ -333,65 +370,43 @@ export interface TaskDescription {
    * The task's name
    */
   label?: string;
-  presentation?: PresentationOptions1;
+  /**
+   * The presentation options.
+   */
+  presentation?: PresentationOptions;
   /**
    * The problem matcher(s) to use to capture problems in the tasks
    * output.
    */
   problemMatcher?: ProblemMatcher | (ProblemMatcher | string)[] | string;
+  /**
+   * Defines when and how a task is run.
+   */
   runOptions?: RunOptions;
   /**
-   * The type of a custom task. Tasks of type "shell" are executed
-   * inside a shell (e.g. bash, cmd, powershell, ...)
+   * The type of the task. Tasks of type "shell" are executed
+   * inside a shell (e.g. bash, cmd, powershell, ...). Extensions can provide
+   * more types, for example "npm", "typescript" or "cargo".
    */
-  type?: 'process' | 'shell' | 'npm';
+  type?: 'process' | 'shell' | 'npm' | (string & {});
   [k: string]: unknown | undefined;
 }
 /**
- * The presentation options.
+ * A string with control over how it is quoted for the shell.
  */
-export interface PresentationOptions1 {
+export interface QuotedString {
   /**
-   * Controls whether the terminal is cleared before this task is run.
-   * Defaults to `false`.
+   * How the value should be quoted.
    */
-  clear?: boolean;
+  quoting: 'escape' | 'strong' | 'weak';
   /**
-   * Controls whether the command associated with the task is echoed
-   * in the user interface. Defaults to `true`.
+   * The actual value.
    */
-  echo?: boolean;
-  /**
-   * Controls whether the panel showing the task output is taking focus.
-   * Defaults to `false`.
-   */
-  focus?: boolean;
-  /**
-   * Controls whether the task is executed in a specific terminal
-   * group using split panes. Tasks in the same group (specified by a string value)
-   * will use split terminals to present instead of a new terminal panel.
-   */
-  group?: string;
-  /**
-   * Controls if the task panel is used for this task only (dedicated),
-   * shared between tasks (shared) or if a new panel is created on
-   * every task execution (new). Defaults to `shared`.
-   */
-  panel?: 'dedicated' | 'new' | 'shared';
-  /**
-   * Controls whether the task output is reveal in the user interface.
-   * Defaults to `always`.
-   */
-  reveal?: 'always' | 'never' | 'silent';
-  /**
-   * Controls whether to show the `Terminal will be reused by tasks,
-   * press any key to close it` message.
-   */
-  showReuseMessage?: boolean;
+  value: string | string[];
   [k: string]: unknown | undefined;
 }
 /**
- * Defines when and how a task is run.
+ * A description to when and how run a task.
  */
 export interface RunOptions {
   /**
@@ -410,155 +425,5 @@ export interface RunOptions {
    *   "folderOpen": The task will be run when the containing folder is opened.
    */
   runOn?: string;
-  [k: string]: unknown | undefined;
-}
-/**
- * The command options used when the command is executed. Can be omitted.
- */
-export interface CommandOptions1 {
-  /**
-   * The current working directory of the executed program or shell.
-   * If omitted the current workspace's root is used.
-   */
-  cwd?: string;
-  /**
-   * The environment of the executed program or shell. If omitted
-   * the parent process' environment is used.
-   */
-  env?: {
-    [k: string]: string | undefined;
-  };
-  /**
-   * Configuration of the shell when task type is `shell`
-   */
-  shell?: {
-    /**
-     * The arguments to be passed to the shell executable to run in command mode
-     * (e.g ['-c'] for bash or ['/S', '/C'] for cmd.exe).
-     */
-    args?: string[];
-    /**
-     * The shell to use.
-     */
-    executable?: string;
-    [k: string]: unknown | undefined;
-  };
-  [k: string]: unknown | undefined;
-}
-/**
- * macOS specific task configuration
- */
-export interface BaseTaskConfiguration1 {
-  /**
-   * The arguments passed to the command. Can be omitted.
-   */
-  args?: string[];
-  /**
-   * The command to be executed. Can be an external program or a shell
-   * command.
-   */
-  command?: string;
-  /**
-   * Specifies whether a global command is a background task.
-   */
-  isBackground?: boolean;
-  options?: CommandOptions;
-  presentation?: PresentationOptions;
-  /**
-   * The problem matcher to be used if a global command is executed (e.g. no tasks
-   * are defined). A tasks.json file can either contain a global problemMatcher
-   * property or a tasks property but not both.
-   */
-  problemMatcher?: ProblemMatcher | (ProblemMatcher | string)[] | string;
-  /**
-   * The configuration of the available tasks. A tasks.json file can either
-   * contain a global problemMatcher property or a tasks property but not both.
-   */
-  tasks?: TaskDescription[];
-  /**
-   * The type of a custom task. Tasks of type "shell" are executed
-   * inside a shell (e.g. bash, cmd, powershell, ...)
-   */
-  type?: 'process' | 'shell' | 'npm';
-  [k: string]: unknown | undefined;
-}
-/**
- * The presentation options.
- */
-export interface PresentationOptions2 {
-  /**
-   * Controls whether the terminal is cleared before this task is run.
-   * Defaults to `false`.
-   */
-  clear?: boolean;
-  /**
-   * Controls whether the command associated with the task is echoed
-   * in the user interface. Defaults to `true`.
-   */
-  echo?: boolean;
-  /**
-   * Controls whether the panel showing the task output is taking focus.
-   * Defaults to `false`.
-   */
-  focus?: boolean;
-  /**
-   * Controls whether the task is executed in a specific terminal
-   * group using split panes. Tasks in the same group (specified by a string value)
-   * will use split terminals to present instead of a new terminal panel.
-   */
-  group?: string;
-  /**
-   * Controls if the task panel is used for this task only (dedicated),
-   * shared between tasks (shared) or if a new panel is created on
-   * every task execution (new). Defaults to `shared`.
-   */
-  panel?: 'dedicated' | 'new' | 'shared';
-  /**
-   * Controls whether the task output is reveal in the user interface.
-   * Defaults to `always`.
-   */
-  reveal?: 'always' | 'never' | 'silent';
-  /**
-   * Controls whether to show the `Terminal will be reused by tasks,
-   * press any key to close it` message.
-   */
-  showReuseMessage?: boolean;
-  [k: string]: unknown | undefined;
-}
-/**
- * Windows specific task configuration
- */
-export interface BaseTaskConfiguration2 {
-  /**
-   * The arguments passed to the command. Can be omitted.
-   */
-  args?: string[];
-  /**
-   * The command to be executed. Can be an external program or a shell
-   * command.
-   */
-  command?: string;
-  /**
-   * Specifies whether a global command is a background task.
-   */
-  isBackground?: boolean;
-  options?: CommandOptions;
-  presentation?: PresentationOptions;
-  /**
-   * The problem matcher to be used if a global command is executed (e.g. no tasks
-   * are defined). A tasks.json file can either contain a global problemMatcher
-   * property or a tasks property but not both.
-   */
-  problemMatcher?: ProblemMatcher | (ProblemMatcher | string)[] | string;
-  /**
-   * The configuration of the available tasks. A tasks.json file can either
-   * contain a global problemMatcher property or a tasks property but not both.
-   */
-  tasks?: TaskDescription[];
-  /**
-   * The type of a custom task. Tasks of type "shell" are executed
-   * inside a shell (e.g. bash, cmd, powershell, ...)
-   */
-  type?: 'process' | 'shell' | 'npm';
   [k: string]: unknown | undefined;
 }

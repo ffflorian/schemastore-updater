@@ -7,13 +7,16 @@ export type Generate = (
        */
       path: string;
       /**
-       * The template to use for the file. This includes string.Template style placeholders for all the metadata. If empty, a template-path must be set.
+       * The template string to use for the file.
        */
       template: string;
       /**
-       * The place to put the generated file. The "build" directory is useful for CMake files, and the "install" directory is useful for Python files, usually. You can also write directly to the "source" directory, will overwrite existing files & remember to gitignore the file.
+       * The place to put the generated file.
+       *
+       * @default "install"
        */
       location?: 'install' | 'build' | 'source';
+      'template-path'?: never;
     }
   | {
       /**
@@ -25,9 +28,12 @@ export type Generate = (
        */
       'template-path': string;
       /**
-       * The place to put the generated file. The "build" directory is useful for CMake files, and the "install" directory is useful for Python files, usually. You can also write directly to the "source" directory, will overwrite existing files & remember to gitignore the file.
+       * The place to put the generated file.
+       *
+       * @default "install"
        */
       location?: 'install' | 'build' | 'source';
+      template?: never;
     }
 )[];
 export type Inherit = 'none' | 'append' | 'prepend';
@@ -35,7 +41,7 @@ export type Inherit = 'none' | 'append' | 'prepend';
 /**
  * Scikit-build-core's settings.
  */
-export interface HttpsJsonSchemastoreOrgScikitBuildJson {
+export interface ScikitBuild {
   cmake?: Cmake;
   ninja?: Ninja;
   logging?: Logging;
@@ -47,13 +53,20 @@ export interface HttpsJsonSchemastoreOrgScikitBuildJson {
   install?: Install;
   generate?: Generate;
   messages?: Messages;
-  metadata?: Metadata;
+  search?: Search;
+  metadata?: ScikitBuildMetadata;
+  env?: Env;
+  'format-keys'?: FormatKeys;
   /**
-   * Strictly check all config options. If False, warnings will be printed for unknown options. If True, an error will be raised.
+   * Strictly check all config options.
+   *
+   * @default true
    */
   'strict-config'?: boolean;
   /**
    * Enable early previews of features not finalized yet.
+   *
+   * @default false
    */
   experimental?: boolean;
   /**
@@ -61,43 +74,194 @@ export interface HttpsJsonSchemastoreOrgScikitBuildJson {
    */
   'minimum-version'?: string;
   /**
-   * The build directory. Defaults to a temporary directory, but can be set.
+   * The CMake build directory. Defaults to a unique temporary directory.
+   *
+   * @default ""
    */
   'build-dir'?: string;
   /**
-   * Immediately fail the build. This is only useful in overrides.
+   * Declare package-specific config-settings, settable via `-C name=value` or a bound environment variable.
    */
-  fail?: boolean;
+  'config-setting'?: {
+    /**
+     * This interface was referenced by `ScikitBuild`'s JSON-Schema definition
+     * via the `patternProperty` "^[A-Za-z0-9_-]+(\.[A-Za-z0-9_-]+)+$".
+     */
+    [k: string]:
+      | {
+          /**
+           * A description of the setting.
+           *
+           * @default ""
+           */
+          help?: string;
+          /**
+           * The type of the setting.
+           *
+           * @default "str"
+           */
+          type?: 'str' | 'bool';
+          /**
+           * The value used when the setting is not passed; must match the type.
+           */
+          default?: string | boolean;
+          /**
+           * An environment variable also read for this setting; it takes precedence over `-C`.
+           */
+          env?: string;
+        }
+      | undefined;
+  };
   /**
    * A list of overrides to apply to the settings, based on the `if` selector.
    */
   overrides?: {
-    if:
-      | IfOverrides
-      | {
-          any: IfOverrides;
-        };
+    if: {
+      /**
+       * The version of scikit-build-version. Takes a specifier set.
+       */
+      'scikit-build-version'?: string;
+      /**
+       * The two-digit Python version. Takes a specifier set.
+       */
+      'python-version'?: string;
+      /**
+       * The value of `sys.implementation.name`. Takes a regex
+       */
+      'implementation-name'?: string;
+      /**
+       * Derived from `sys.implementation.version`, following PEP 508. Takes a specifier set.
+       */
+      'implementation-version'?: string;
+      /**
+       * The value of `sys.platform`. Takes a regex.
+       */
+      'platform-system'?: string;
+      /**
+       * The value of `platform.machine()`. Takes a regex.
+       */
+      'platform-machine'?: string;
+      /**
+       * The value of `platform.node()`. Takes a regex.
+       */
+      'platform-node'?: string;
+      /**
+       * The state of the build, one of `sdist`, `wheel`, `editable`, `metadata_wheel`, and `metadata_editable`. Takes a regex.
+       */
+      state?: string;
+      /**
+       * Whether the build is from an sdist.
+       */
+      'from-sdist'?: boolean;
+      /**
+       * Matches if the build fails. A build will be retried if there is at least one matching override with this set to true.
+       */
+      failed?: boolean;
+      /**
+       * The version of CMake found on the system. Takes a specifier set.
+       */
+      'system-cmake'?: string;
+      /**
+       * Whether a cmake wheel is known to be provided for this system.
+       */
+      'cmake-wheel'?: boolean;
+      /**
+       * A sorted string of the abi flags. Takes a regex.
+       */
+      'abi-flags'?: string;
+      /**
+       * A table of environment variables mapped to either string regexs, or booleans. Valid 'truthy' environment variables are case insensitive `true`, `on`, `yes`, `y`, `t`, or a number more than 0.
+       */
+      env?: {
+        [k: string]: string | boolean | undefined;
+      };
+      /**
+       * A table of declared config-settings (tool.scikit-build.config-setting) mapped to either string regexs, or booleans. Matches the resolved value (env var, `-C`, or default).
+       */
+      'config-setting'?: {
+        [k: string]: string | boolean | undefined;
+      };
+      any?: IfOverrides;
+      not?: IfOverrides;
+    };
     inherit?: {
       cmake?: {
+        /**
+         * @default "none"
+         */
         args?: Inherit;
+        /**
+         * @default "none"
+         */
         define?: Inherit;
+        /**
+         * @default "none"
+         */
+        'build-type'?: Inherit;
+        /**
+         * @default "none"
+         */
         targets?: Inherit;
       };
       sdist?: {
+        /**
+         * @default "none"
+         */
         include?: Inherit;
+        /**
+         * @default "none"
+         */
         exclude?: Inherit;
+        /**
+         * @default "none"
+         */
+        'force-include'?: Inherit;
       };
       wheel?: {
+        /**
+         * @default "none"
+         */
         packages?: Inherit;
+        /**
+         * @default "none"
+         */
         'license-files'?: Inherit;
+        /**
+         * @default "none"
+         */
         exclude?: Inherit;
+        /**
+         * @default "none"
+         */
+        tags?: Inherit;
+        /**
+         * @default "none"
+         */
+        'force-include'?: Inherit;
       };
       build?: {
+        /**
+         * @default "none"
+         */
         'tool-args'?: Inherit;
+        /**
+         * @default "none"
+         */
         targets?: Inherit;
+        /**
+         * @default "none"
+         */
+        requires?: Inherit;
       };
       install?: {
+        /**
+         * @default "none"
+         */
         components?: Inherit;
+        /**
+         * @default "none"
+         */
+        targets?: Inherit;
       };
     };
     cmake?: Cmake;
@@ -111,13 +275,20 @@ export interface HttpsJsonSchemastoreOrgScikitBuildJson {
     install?: Install;
     generate?: Generate;
     messages?: Messages;
-    metadata?: Metadata;
+    search?: Search;
+    metadata?: ScikitBuildMetadata;
+    env?: Env;
+    'format-keys'?: FormatKeys;
     /**
-     * Strictly check all config options. If False, warnings will be printed for unknown options. If True, an error will be raised.
+     * Strictly check all config options.
+     *
+     * @default true
      */
     'strict-config'?: boolean;
     /**
      * Enable early previews of features not finalized yet.
+     *
+     * @default false
      */
     experimental?: boolean;
     /**
@@ -125,27 +296,33 @@ export interface HttpsJsonSchemastoreOrgScikitBuildJson {
      */
     'minimum-version'?: string;
     /**
-     * The build directory. Defaults to a temporary directory, but can be set.
+     * The CMake build directory. Defaults to a unique temporary directory.
+     *
+     * @default ""
      */
     'build-dir'?: string;
     /**
-     * Immediately fail the build. This is only useful in overrides.
+     * Experimental wheel variant label to build, from ``[variant.variants]``.
+     */
+    'variant-label'?: string;
+    /**
+     * Immediately fail the build. This cannot be set in the static ``[tool.scikit-build]`` table; use it in an override, config-settings, or an environment variable.
      */
     fail?: boolean;
   }[];
 }
 export interface Cmake {
   /**
-   * @deprecated
    * DEPRECATED in 0.8; use version instead.
+   * @deprecated
    */
   'minimum-version'?: string;
   /**
-   * The versions of CMake to allow. If CMake is not present on the system or does not pass this specifier, it will be downloaded via PyPI if possible. An empty string will disable this check. The default on 0.10+ is "CMakeLists.txt", which will read it from the project's CMakeLists.txt file, or ">=3.15" if unreadable or <0.10.
+   * The versions of CMake to allow as a python-compatible specifier.
    */
   version?: string;
   /**
-   * A list of args to pass to CMake when configuring the project. Setting this in config or envvar will override toml. See also ``cmake.define``.
+   * A list of args to pass to CMake when configuring the project.
    */
   args?: string[];
   /**
@@ -153,53 +330,91 @@ export interface Cmake {
    */
   define?: {
     /**
-     * This interface was referenced by `undefined`'s JSON-Schema definition
+     * This interface was referenced by `Cmake`'s JSON-Schema definition
      * via the `patternProperty` ".+".
      */
     [k: string]:
-      | (string | boolean)
+      | string
+      | boolean
+      | string[]
       | {
           env: string;
-          default?: string | boolean;
-        };
+          default?: string | boolean | string[];
+          'config-setting'?: never;
+        }
+      | {
+          /**
+           * The declared config-setting name whose resolved value this define takes; the define is dropped when unset.
+           */
+          'config-setting': string;
+          default?: never;
+          env?: never;
+        }
+      | undefined;
   };
   /**
-   * @deprecated
    * DEPRECATED in 0.10, use build.verbose instead.
+   * @deprecated
    */
   verbose?: boolean;
   /**
-   * The build type to use when building the project. Valid options are: "Debug", "Release", "RelWithDebInfo", "MinSizeRel", "", etc.
+   * The build type to use when building the project.
+   *
+   * @default "Release"
    */
-  'build-type'?: string;
+  'build-type'?: string | string[];
   /**
-   * The source directory to use when building the project. Currently only affects the native builder (not the setuptools plugin).
+   * The source directory to use when building the project.
+   *
+   * @default "."
    */
   'source-dir'?: string;
   /**
-   * @deprecated
    * DEPRECATED in 0.10; use build.targets instead.
+   * @deprecated
    */
   targets?: string[];
+  /**
+   * The CMAKE_TOOLCHAIN_FILE / --toolchain used for cross-compilation.
+   */
+  'toolchain-file'?: string;
+  /**
+   * Discard any cached CMake configuration and configure from scratch, like ``cmake --fresh``.
+   *
+   * @default false
+   */
+  fresh?: boolean;
+  /**
+   * Do not pass the current environment's python hints such as ``Python_EXECUTABLE``.
+   *
+   * @default true
+   */
+  'python-hints'?: boolean;
 }
 export interface Ninja {
   /**
-   * @deprecated
    * DEPRECATED in 0.8; use version instead.
+   * @deprecated
    */
   'minimum-version'?: string;
   /**
-   * The versions of Ninja to allow. If Ninja is not present on the system or does not pass this specifier, it will be downloaded via PyPI if possible. An empty string will disable this check.
+   * The versions of Ninja to allow.
+   *
+   * @default ">=1.5"
    */
   version?: string;
   /**
-   * If Ninja is not present on the system or is older than required, it will be downloaded via PyPI if this is false.
+   * Use Make as a fallback if a suitable Ninja executable is not found.
+   *
+   * @default true
    */
   'make-fallback'?: boolean;
 }
 export interface Logging {
   /**
-   * The logging level to display, "DEBUG", "INFO", "WARNING", and "ERROR" are possible options.
+   * The logging level to display.
+   *
+   * @default "WARNING"
    */
   level?: 'NOTSET' | 'DEBUG' | 'INFO' | 'WARNING' | 'ERROR' | 'CRITICAL';
 }
@@ -213,37 +428,65 @@ export interface Sdist {
    */
   exclude?: string[];
   /**
-   * If set to True, try to build a reproducible distribution (Unix and Python 3.9+ recommended).  ``SOURCE_DATE_EPOCH`` will be used for timestamps, or a fixed value if not set.
+   * Method to use to compute the files to include and exclude.
+   */
+  'inclusion-mode'?: 'classic' | 'default' | 'manual' | 'explicit';
+  /**
+   * Try to build a reproducible distribution.
+   *
+   * @default true
    */
   reproducible?: boolean;
   /**
    * If set to True, CMake will be run before building the SDist.
+   *
+   * @default false
    */
   cmake?: boolean;
+  /**
+   * Force-include files into the SDist.
+   */
+  'force-include'?: {
+    /**
+     * This interface was referenced by `Sdist`'s JSON-Schema definition
+     * via the `patternProperty` ".+".
+     */
+    [k: string]: string | undefined;
+  };
+  /**
+   * Which symlinks to resolve in the SDist, storing the target's contents instead.
+   */
+  'resolve-symlinks'?: 'all' | 'external' | 'none' | 'classic' | 'error';
 }
 export interface Wheel {
   /**
-   * A list of packages to auto-copy into the wheel. If this is not set, it will default to the first of ``src/<package>``, ``python/<package>``, or ``<package>`` if they exist.  The prefix(s) will be stripped from the package name inside the wheel. If a dict, provides a mapping of package name to source directory.
+   * A list of packages to auto-copy into the wheel.
    */
   packages?:
     | string[]
     | {
         /**
-         * This interface was referenced by `undefined`'s JSON-Schema definition
+         * This interface was referenced by `Wheel`'s JSON-Schema definition
          * via the `patternProperty` ".+".
          */
-        [k: string]: string;
+        [k: string]: string | undefined;
       };
   /**
-   * The Python tags. The default (empty string) will use the default Python version. You can also set this to "cp37" to enable the CPython 3.7+ Stable ABI / Limited API (only on CPython and if the version is sufficient, otherwise this has no effect). Or you can set it to "py3" or "py2.py3" to ignore Python ABI compatibility. The ABI tag is inferred from this tag.
+   * The Python version tag used in the wheel file.
+   *
+   * @default ""
    */
   'py-api'?: string;
   /**
-   * Fill out extra tags that are not required. This adds "x86_64" and "arm64" to the list of platforms when "universal2" is used, which helps older Pip's (before 21.0.1) find the correct wheel.
+   * Fill out extra tags that are not required.
+   *
+   * @default false
    */
   'expand-macos-universal-tags'?: boolean;
   /**
-   * The install directory for the wheel. This is relative to the platlib root. You might set this to the package name. The original dir is still at SKBUILD_PLATLIB_DIR (also SKBUILD_DATA_DIR, etc. are available). EXPERIMENTAL: An absolute path will be one level higher than the platlib root, giving access to "/platlib", "/data", "/headers", and "/scripts".
+   * The CMake install prefix relative to the platlib wheel path.
+   *
+   * @default ""
    */
   'install-dir'?: string;
   /**
@@ -251,41 +494,77 @@ export interface Wheel {
    */
   'license-files'?: string[];
   /**
-   * If set to True (the default), CMake will be run before building the wheel.
+   * Run CMake as part of building the wheel.
+   *
+   * @default true
    */
   cmake?: boolean;
   /**
-   * Target the platlib or the purelib. If not set, the default is to target the platlib if wheel.cmake is true, and the purelib otherwise.
+   * Target the platlib or the purelib.
    */
   platlib?: boolean;
   /**
-   * A set of patterns to exclude from the wheel. This is additive to the SDist exclude patterns. This applies to the final paths in the wheel, and can exclude files from CMake output as well.  Editable installs may not respect this exclusion.
+   * A set of patterns to exclude from the wheel.
    */
   exclude?: string[];
   /**
    * The build tag to use for the wheel. If empty, no build tag is used.
+   *
+   * @default ""
    */
   'build-tag'?: string;
+  /**
+   * Wheel tags to manually force, {interpreter}-{abi}-{platform} format.
+   */
+  tags?: string[];
+  /**
+   * Force-include files into the wheel.
+   */
+  'force-include'?: {
+    /**
+     * This interface was referenced by `Wheel`'s JSON-Schema definition
+     * via the `patternProperty` ".+".
+     */
+    [k: string]: string | undefined;
+  };
+  /**
+   * Try to build a reproducible wheel.
+   *
+   * @default false
+   */
+  reproducible?: boolean;
 }
 export interface Backport {
   /**
-   * If CMake is less than this value, backport a copy of FindPython. Set to 0 disable this, or the empty string.
+   * If CMake is less than this value, backport a copy of FindPython.
+   *
+   * @default "3.26.1"
    */
   'find-python'?: string;
 }
 export interface Editable {
   /**
-   * Select the editable mode to use. Can be "redirect" (default) or "inplace".
+   * Select the editable mode to use.
+   *
+   * @default "redirect"
    */
   mode?: 'redirect' | 'inplace';
   /**
    * Turn on verbose output for the editable mode rebuilds.
+   *
+   * @default true
    */
   verbose?: boolean;
   /**
-   * Rebuild the project when the package is imported. The build-directory must be set.
+   * Rebuild the project when the package is imported.
    */
   rebuild?: boolean;
+  /**
+   * Install editables into this persistent tree instead of the wheel.
+   *
+   * @default ""
+   */
+  'rebuild-dir'?: string;
 }
 export interface Build {
   /**
@@ -293,58 +572,122 @@ export interface Build {
    */
   'tool-args'?: string[];
   /**
-   * The build targets to use when building the project. Empty builds the default target.
+   * The build targets to use when building the project.
    */
   targets?: string[];
   /**
    * Verbose printout when building.
+   *
+   * @default false
    */
   verbose?: boolean;
+  /**
+   * Additional ``build-system.requires``.
+   */
+  requires?: string[];
 }
 export interface Install {
   /**
-   * The components to install. If empty, all default components are installed.
+   * The components to install.
    */
   components?: string[];
   /**
-   * Whether to strip the binaries. True for scikit-build-core 0.5+.
+   * Build targets to run during the install step via ``cmake --build --target``.
+   */
+  targets?: string[];
+  /**
+   * Whether to strip the binaries.
    */
   strip?: boolean;
 }
 export interface Messages {
   /**
    * A message to print after a build failure.
+   *
+   * @default ""
    */
   'after-failure'?: string;
   /**
    * A message to print after a successful build.
+   *
+   * @default ""
    */
   'after-success'?: string;
+}
+export interface Search {
+  /**
+   * Add the python build environment site_packages folder to the CMake prefix paths.
+   *
+   * @default true
+   */
+  'site-packages'?: boolean;
 }
 /**
  * List dynamic metadata fields and hook locations in this table.
  */
-export interface Metadata {
-  version?: Metadata1;
-  description?: Metadata1;
-  license?: Metadata1;
-  readme?: Metadata1;
-  'requires-python'?: Metadata1;
-  dependencies?: Metadata1;
-  'optional-dependencies'?: Metadata1;
-  entrypoints?: Metadata1;
-  authors?: Metadata1;
-  maintainers?: Metadata1;
-  urls?: Metadata1;
-  classifiers?: Metadata1;
-  keywords?: Metadata1;
-  scripts?: Metadata1;
-  'gui-scripts'?: Metadata1;
+export interface ScikitBuildMetadata {
+  version?: Metadata;
+  description?: Metadata;
+  license?: Metadata;
+  readme?: Metadata;
+  'requires-python'?: Metadata;
+  dependencies?: Metadata;
+  'optional-dependencies'?: Metadata;
+  entrypoints?: Metadata;
+  authors?: Metadata;
+  maintainers?: Metadata;
+  urls?: Metadata;
+  classifiers?: Metadata;
+  keywords?: Metadata;
+  scripts?: Metadata;
+  'gui-scripts'?: Metadata;
 }
-export interface Metadata1 {
+export interface Metadata {
   provider?: string;
   'provider-path'?: string;
   [k: string]: unknown | undefined;
+}
+/**
+ * A table of environment variables to set for the CMake subprocesses.
+ */
+export interface Env {
+  /**
+   * This interface was referenced by `Env`'s JSON-Schema definition
+   * via the `patternProperty` ".+".
+   */
+  [k: string]:
+    | string
+    | {
+        env?: string;
+        default?: string;
+        /**
+         * @default false
+         */
+        force?: boolean;
+      }
+    | undefined;
+}
+/**
+ * A table of extra variables for the formatted fields.
+ */
+export interface FormatKeys {
+  /**
+   * This interface was referenced by `FormatKeys`'s JSON-Schema definition
+   * via the `patternProperty` ".+".
+   */
+  [k: string]:
+    | string
+    | {
+        /**
+         * The declared config-setting name whose resolved value this key takes.
+         */
+        'config-setting': string;
+        /**
+         * The value used when the config-setting has no value.
+         */
+        default?: string;
+      }
+    | undefined;
 }
 export interface IfOverrides {
   /**
@@ -403,10 +746,12 @@ export interface IfOverrides {
    * A table of environment variables mapped to either string regexs, or booleans. Valid 'truthy' environment variables are case insensitive `true`, `on`, `yes`, `y`, `t`, or a number more than 0.
    */
   env?: {
-    /**
-     * This interface was referenced by `undefined`'s JSON-Schema definition
-     * via the `patternProperty` ".*".
-     */
-    [k: string]: string | boolean;
+    [k: string]: string | boolean | undefined;
+  };
+  /**
+   * A table of declared config-settings (tool.scikit-build.config-setting) mapped to either string regexs, or booleans. Matches the resolved value (env var, `-C`, or default).
+   */
+  'config-setting'?: {
+    [k: string]: string | boolean | undefined;
   };
 }

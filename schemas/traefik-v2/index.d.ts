@@ -80,7 +80,9 @@ export interface AcmeEAB {
 export interface AcmeHTTPChallenge {
   entryPoint?: string;
 }
-export interface AcmeTLSChallenge {}
+export interface AcmeTLSChallenge {
+  [k: string]: never | undefined;
+}
 export interface StaticEntryPoint {
   address?: string;
   allowACMEByPass?: boolean;
@@ -101,6 +103,8 @@ export interface StaticHTTPConfig {
   /**
    * Defines how request headers whose names alias other header names are handled.
    * https://doc.traefik.io/traefik/v2.11/routing/entrypoints/#aliasheadersstrategy
+   *
+   * @default "keep"
    */
   aliasHeadersStrategy?: 'keep' | 'delete' | 'reject';
   encodedCharacters?: StaticEncodedCharacters;
@@ -108,11 +112,15 @@ export interface StaticHTTPConfig {
   /**
    * Maximum size of the request headers in bytes, including the request line.
    * https://doc.traefik.io/traefik/v2.11/routing/entrypoints/#maxheaderbytes
+   *
+   * @default 1048576
    */
   maxHeaderBytes?: number;
   /**
    * Maximum number of request header values. It has no effect on HTTP/3 requests.
    * https://doc.traefik.io/traefik/v2.11/routing/entrypoints/#maxheadervaluecount
+   *
+   * @default 500
    */
   maxHeaderValueCount?: number;
   middlewares?: string[] | null;
@@ -120,13 +128,16 @@ export interface StaticHTTPConfig {
   /**
    * Defines whether to sanitize the request path (removal of /./, /../ and multiple slash sequences).
    * https://doc.traefik.io/traefik/v2.11/routing/entrypoints/#sanitizepath
+   *
+   * @default true
    */
   sanitizePath?: boolean;
   tls?: StaticTLSConfig;
   /**
-   * @deprecated
    * DEPRECATED. Defines how request headers with underscores are handled. Use aliasHeadersStrategy instead.
    * https://doc.traefik.io/traefik/v2.11/migration/v2/#underscoreheadersstrategy
+   * @deprecated
+   * @default "keep"
    */
   underscoreHeadersStrategy?: 'keep' | 'delete' | 'reject';
 }
@@ -402,6 +413,8 @@ export interface HttpProvider {
   /**
    * Maximum size of the response body in bytes. -1 means no limit.
    * https://doc.traefik.io/traefik/v2.11/providers/http/#maxresponsebodysize
+   *
+   * @default -1
    */
   maxResponseBodySize?: number;
   pollInterval?: string;

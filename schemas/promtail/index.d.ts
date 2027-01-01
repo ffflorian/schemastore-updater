@@ -1,22 +1,47 @@
 /* eslint-disable */
 
 export type Promtail = {
+  /**
+   * Configures global settings which impact all targets.
+   */
   global?: Global;
+  /**
+   * Configures the server for Promtail.
+   */
   server?: Server;
   /**
    * Describes how Promtail connects to multiple instances of Grafana Loki, sending logs to each. If one of the remote Loki servers fails to respond or responds with any error which is retryable, this will impact sending logs to any other configured remote Loki servers, because sending is done on a single thread. It is generally recommended to run multiple Promtail clients in parallel if you want to send to multiple remote Loki instances.
    */
   clients?: Client[];
+  /**
+   * Describes how to save read file offsets to disk.
+   */
   positions?: Positions;
   /**
    * Describes how Promtail can scrape logs from a series of targets using a specified discovery method. Promtail uses the same scrape_configs as Prometheus.
    */
   scrape_configs?: ScrapeConfig[];
+  /**
+   * Configures global limits for this instance of Promtail.
+   */
   limits_config?: LimitsConfig;
+  /**
+   * Configures how tailed targets will be watched.
+   */
   target_config?: TargetConfig;
+  /**
+   * Configures additional Promtail configurations.
+   */
   options?: Options;
+  /**
+   * Configures tracing support.
+   */
   tracing?: Tracing;
 } | null;
+/**
+ * A duration matching the regular expression [0-9]+(ms|[smhdwy]).
+ */
+export type Duration = string;
 export type PipelineStage =
   | DockerStage
   | CriStage
@@ -31,35 +56,26 @@ export type PipelineStage =
   | TenantStage
   | ReplaceStage;
 export type Metric = CounterMetric | GaugeMetric | HistogramMetric;
-/**
- * Describes how to transform logs from targets.
- */
 export type PipelineStages = PipelineStage[];
 
-/**
- * Configures global settings which impact all targets.
- */
 export interface Global {
+  /**
+   * Configure how log files from disk are polled for changes.
+   */
   file_watch_config?: FileWatchConfig;
   [k: string]: unknown | undefined;
 }
-/**
- * Configure how log files from disk are polled for changes.
- */
 export interface FileWatchConfig {
   /**
    * Minimum frequency to poll for files. Any time file changes are detected, the poll frequency gets reset to this duration. Default: 250ms.
    */
-  min_poll_frequency?: string;
+  min_poll_frequency?: Duration;
   /**
    * Maximum frequency to poll for files. Any time no file changes are detected, the poll frequency doubles in value up to this value. Default: 250ms.
    */
-  max_poll_frequency?: string;
+  max_poll_frequency?: Duration;
   [k: string]: unknown | undefined;
 }
-/**
- * Configures the server for Promtail.
- */
 export interface Server {
   /**
    * Disable the HTTP and gRPC server. Default: false.
@@ -92,19 +108,19 @@ export interface Server {
   /**
    * Timeout for graceful shutdowns. Default: 30s.
    */
-  graceful_shutdown_timeout?: string;
+  graceful_shutdown_timeout?: Duration;
   /**
    * Read timeout for the HTTP server. Default: 30s.
    */
-  http_server_read_timeout?: string;
+  http_server_read_timeout?: Duration;
   /**
    * Write timeout for the HTTP server. Default: 30s.
    */
-  http_server_write_timeout?: string;
+  http_server_write_timeout?: Duration;
   /**
    * Idle timeout for the HTTP server. Default: 120s.
    */
-  http_server_idle_timeout?: string;
+  http_server_idle_timeout?: Duration;
   /**
    * Maximum gRPC message size that can be received. Default: 4194304.
    */
@@ -153,12 +169,18 @@ export interface Client {
   /**
    * Maximum amount of time to wait before sending a batch, even if that batch isn't full. Default: 1s.
    */
-  batchwait?: string;
+  batchwait?: Duration;
   /**
    * Maximum batch size (in bytes) of logs to accumulate before sending the batch to Loki. Default: 1048576.
    */
   batchsize?: number;
+  /**
+   * If using basic auth, configures the username and password sent.
+   */
   basic_auth?: BasicAuth;
+  /**
+   * Optional OAuth 2.0 configuration. Cannot be used at the same time as basic_auth or authorization.
+   */
   oauth2?: Oauth2;
   /**
    * Bearer token to send to the server.
@@ -172,7 +194,13 @@ export interface Client {
    * HTTP proxy server to use to connect to the server.
    */
   proxy_url?: string;
+  /**
+   * If connecting to a TLS server, configures how the TLS authentication handshake will operate.
+   */
   tls_config?: TlsConfig;
+  /**
+   * Configures how to retry requests to Loki when a request fails.
+   */
   backoff_config?: BackoffConfig;
   /**
    * Disables retries of batches that Loki responds to with a 429 status code (TooManyRequests). This reduces impacts on batches from other tenants. Default: false.
@@ -187,12 +215,9 @@ export interface Client {
   /**
    * Maximum time to wait for a server to respond to a request. Default: 10s.
    */
-  timeout?: string;
+  timeout?: Duration;
   [k: string]: unknown | undefined;
 }
-/**
- * If using basic auth, configures the username and password sent.
- */
 export interface BasicAuth {
   /**
    * The username to use for basic auth.
@@ -208,9 +233,6 @@ export interface BasicAuth {
   password_file?: string;
   [k: string]: unknown | undefined;
 }
-/**
- * Optional OAuth 2.0 configuration. Cannot be used at the same time as basic_auth or authorization.
- */
 export interface Oauth2 {
   /**
    * Client id for OAuth 2.0.
@@ -240,9 +262,6 @@ export interface Oauth2 {
   };
   [k: string]: unknown | undefined;
 }
-/**
- * If connecting to a TLS server, configures how the TLS authentication handshake will operate.
- */
 export interface TlsConfig {
   /**
    * The CA file to use to verify the server.
@@ -266,27 +285,21 @@ export interface TlsConfig {
   insecure_skip_verify?: boolean;
   [k: string]: unknown | undefined;
 }
-/**
- * Configures how to retry requests to Loki when a request fails.
- */
 export interface BackoffConfig {
   /**
    * Initial backoff time between retries. Default: 500ms.
    */
-  min_period?: string;
+  min_period?: Duration;
   /**
    * Maximum backoff time between retries. Default: 5m.
    */
-  max_period?: string;
+  max_period?: Duration;
   /**
    * Maximum number of retries to do. Default: 10.
    */
   max_retries?: number;
   [k: string]: unknown | undefined;
 }
-/**
- * Describes how to save read file offsets to disk.
- */
 export interface Positions {
   /**
    * Location of the positions file. Default: "/var/log/positions.yaml".
@@ -295,7 +308,7 @@ export interface Positions {
   /**
    * How often to update the positions file. Default: 10s.
    */
-  sync_period?: string;
+  sync_period?: Duration;
   /**
    * Whether to ignore and later overwrite positions files that are corrupted. Default: false.
    */
@@ -307,21 +320,57 @@ export interface ScrapeConfig {
    * Name to identify this scrape config in the Promtail UI.
    */
   job_name?: string;
+  /**
+   * Describes how to transform logs from targets.
+   */
   pipeline_stages?: PipelineStages;
+  /**
+   * Defines decompression behavior for the given scrape target.
+   */
   decompression?: Decompression;
+  /**
+   * Describes how to scrape logs from the journal.
+   */
   journal?: Journal;
   /**
    * Describes from which encoding a scraped file should be converted. Accepts an IANA encoding name.
    */
   encoding?: string;
+  /**
+   * Describes how to receive logs from syslog.
+   */
   syslog?: Syslog;
+  /**
+   * Describes how to receive logs via the Loki push API, e.g. from other Promtails or the Docker Logging Driver.
+   */
   loki_push_api?: LokiPushApi;
+  /**
+   * Describes how to scrape logs from the Windows event logs.
+   */
   windows_events?: WindowsEvents;
+  /**
+   * Configuration describing how to pull/receive Google Cloud Platform (GCP) logs.
+   */
   gcplog?: Gcplog;
+  /**
+   * Configuration describing how to get Azure Event Hubs messages.
+   */
   azure_event_hubs?: AzureEventHubs;
+  /**
+   * Describes how to fetch logs from Kafka via a consumer group.
+   */
   kafka?: Kafka;
+  /**
+   * Describes how to receive logs from a GELF client.
+   */
   gelf?: Gelf;
+  /**
+   * Configuration describing how to pull logs from Cloudflare.
+   */
   cloudflare?: Cloudflare;
+  /**
+   * Configuration describing how to pull logs from a Heroku LogPlex drain.
+   */
   heroku_drain?: HerokuDrain;
   /**
    * Describes how to relabel targets to determine if they should be processed.
@@ -417,6 +466,9 @@ export interface MatchStage {
      * Names the pipeline. When defined, creates an additional label in the pipeline_duration_seconds histogram, where the value is concatenated with job_name using an underscore.
      */
     pipeline_name?: string;
+    /**
+     * Nested set of pipeline stages executed only if the selector matches the labels of the log entries.
+     */
     stages?: PipelineStages;
   };
 }
@@ -571,9 +623,6 @@ export interface ReplaceStage {
     replace?: string;
   };
 }
-/**
- * Defines decompression behavior for the given scrape target.
- */
 export interface Decompression {
   /**
    * Whether decompression should be tried or not. Default: false.
@@ -582,16 +631,13 @@ export interface Decompression {
   /**
    * Initial delay to wait before starting the decompression. Especially useful in scenarios where compressed files are found before the compression is finished. Default: 0s.
    */
-  initial_delay?: string;
+  initial_delay?: Duration;
   /**
    * Compression format. Supported formats are: 'gz', 'bz2' and 'z'. Default: "".
    */
   format?: string;
   [k: string]: unknown | undefined;
 }
-/**
- * Describes how to scrape logs from the journal.
- */
 export interface Journal {
   /**
    * When true, log messages from the journal are passed through the pipeline as a JSON message with all of the journal entries' original fields. When false, the log message is the text content of the MESSAGE field from the journal entry. Default: false.
@@ -600,7 +646,7 @@ export interface Journal {
   /**
    * The oldest relative time from process start that will be read and sent to Loki. Default: 7h.
    */
-  max_age?: string;
+  max_age?: Duration;
   /**
    * Label map to add to every log coming out of the journal.
    */
@@ -648,19 +694,19 @@ export interface RelabelConfig {
   action?: 'replace' | 'keep' | 'drop' | 'hashmod' | 'labelmap' | 'labeldrop' | 'labelkeep';
   [k: string]: unknown | undefined;
 }
-/**
- * Describes how to receive logs from syslog.
- */
 export interface Syslog {
   /**
    * TCP address to listen on. Has the format of "host:port".
    */
   listen_address?: string;
+  /**
+   * Configure the receiver to use TLS.
+   */
   tls_config?: TlsConfig;
   /**
    * The idle timeout for tcp syslog connections. Default: 120 seconds.
    */
-  idle_timeout?: string;
+  idle_timeout?: Duration;
   /**
    * Whether to convert syslog structured data to labels. A structured data entry of [example@99999 test="yes"] would become the label `__syslog_message_sd_example_99999_test` with the value "yes".
    */
@@ -691,10 +737,10 @@ export interface Syslog {
   use_rfc5424_message?: boolean;
   [k: string]: unknown | undefined;
 }
-/**
- * Describes how to receive logs via the Loki push API, e.g. from other Promtails or the Docker Logging Driver.
- */
 export interface LokiPushApi {
+  /**
+   * The push server configuration options.
+   */
   server?: Server;
   /**
    * Label map to add to every log line sent to the push API.
@@ -708,9 +754,6 @@ export interface LokiPushApi {
   use_incoming_timestamp?: boolean;
   [k: string]: unknown | undefined;
 }
-/**
- * Describes how to scrape logs from the Windows event logs.
- */
 export interface WindowsEvents {
   /**
    * LCID (Locale ID) for event rendering. 1033 forces English language, 0 uses the default Windows locale. Default: 0.
@@ -731,7 +774,7 @@ export interface WindowsEvents {
   /**
    * The interval at which Promtail looks for new events. Default: 3s.
    */
-  poll_interval?: string;
+  poll_interval?: Duration;
   /**
    * Allows excluding the XML event data. Default: false.
    */
@@ -756,9 +799,6 @@ export interface WindowsEvents {
   use_incoming_timestamp?: boolean;
   [k: string]: unknown | undefined;
 }
-/**
- * Configuration describing how to pull/receive Google Cloud Platform (GCP) logs.
- */
 export interface Gcplog {
   /**
    * Type of subscription used to fetch logs from GCP. Can be either `pull` (default) or `push`. Default: "pull".
@@ -772,6 +812,9 @@ export interface Gcplog {
    * If the subscription_type is pull, the GCP PubSub subscription from where Promtail will pull logs.
    */
   subscription?: string;
+  /**
+   * If the subscription_type is push, the server configuration options.
+   */
   server?: Server;
   /**
    * Whether Promtail should pass on the timestamp from the incoming GCP Log message. When false, or if no timestamp is present in the GCP Log message, Promtail will assign the current timestamp to the log when it was processed. Default: false.
@@ -784,7 +827,7 @@ export interface Gcplog {
   /**
    * If the subscription_type is push, configures an HTTP handler timeout. If processing the incoming GCP Logs request takes longer than the configured duration, the server will abort and respond with a 503 HTTP status code. Default: 0 (no timeout).
    */
-  push_timeout?: string;
+  push_timeout?: Duration;
   /**
    * Label map to add to every log message.
    */
@@ -793,9 +836,6 @@ export interface Gcplog {
   };
   [k: string]: unknown | undefined;
 }
-/**
- * Configuration describing how to get Azure Event Hubs messages.
- */
 export interface AzureEventHubs {
   /**
    * Event Hubs namespace host name. Typically looks like <your-namespace>.servicebus.windows.net:9093.
@@ -829,9 +869,6 @@ export interface AzureEventHubs {
   };
   [k: string]: unknown | undefined;
 }
-/**
- * Describes how to fetch logs from Kafka via a consumer group.
- */
 export interface Kafka {
   /**
    * The list of brokers to connect to Kafka.
@@ -858,6 +895,9 @@ export interface Kafka {
      * Authentication type. Supported values: none, ssl, sasl. Default: "none".
      */
     type?: 'none' | 'ssl' | 'sasl';
+    /**
+     * TLS configuration for authentication and encryption. It is used only when authentication type is ssl.
+     */
     tls_config?: TlsConfig;
     sasl_config?: {
       /**
@@ -902,9 +942,6 @@ export interface Kafka {
   use_incoming_timestamp?: boolean;
   [k: string]: unknown | undefined;
 }
-/**
- * Describes how to receive logs from a GELF client.
- */
 export interface Gelf {
   /**
    * UDP address to listen on. Has the format of "host:port". Default: 0.0.0.0:12201.
@@ -922,9 +959,6 @@ export interface Gelf {
   use_incoming_timestamp?: boolean;
   [k: string]: unknown | undefined;
 }
-/**
- * Configuration describing how to pull logs from Cloudflare.
- */
 export interface Cloudflare {
   /**
    * The Cloudflare API token to use.
@@ -937,7 +971,7 @@ export interface Cloudflare {
   /**
    * The time range to pull logs for. Default: 1m.
    */
-  pull_range?: string;
+  pull_range?: Duration;
   /**
    * The quantity of workers that will pull logs. Default: 3.
    */
@@ -958,10 +992,10 @@ export interface Cloudflare {
   };
   [k: string]: unknown | undefined;
 }
-/**
- * Configuration describing how to pull logs from a Heroku LogPlex drain.
- */
 export interface HerokuDrain {
+  /**
+   * The Heroku drain server configuration options.
+   */
   server?: Server;
   /**
    * Label map to add to every log message.
@@ -996,7 +1030,7 @@ export interface FileSdConfig {
   /**
    * Refresh interval to re-read the files. Default: 5m.
    */
-  refresh_interval?: string;
+  refresh_interval?: Duration;
   [k: string]: unknown | undefined;
 }
 export interface KubernetesSdConfig {
@@ -1008,6 +1042,9 @@ export interface KubernetesSdConfig {
    * The Kubernetes role of entities that should be discovered.
    */
   role: 'endpoints' | 'service' | 'pod' | 'node' | 'ingress';
+  /**
+   * Optional HTTP basic authentication information. Note that `basic_auth`, `bearer_token` and `bearer_token_file` options are mutually exclusive.
+   */
   basic_auth?: BasicAuth;
   /**
    * Optional bearer token authentication information.
@@ -1021,6 +1058,9 @@ export interface KubernetesSdConfig {
    * Optional proxy URL.
    */
   proxy_url?: string;
+  /**
+   * Optional TLS configuration.
+   */
   tls_config?: TlsConfig;
   namespaces?: {
     /**
@@ -1072,6 +1112,9 @@ export interface ConsulSdConfig {
    * The password for Consul basic authentication.
    */
   password?: string;
+  /**
+   * Optional TLS configuration.
+   */
   tls_config?: TlsConfig;
   /**
    * A list of services for which targets are retrieved. If omitted, all services are scraped.
@@ -1098,7 +1141,7 @@ export interface ConsulSdConfig {
   /**
    * The time after which the provided names are refreshed. On large setups it might be a good idea to increase this value because the catalog changes all the time. Default: 30s.
    */
-  refresh_interval?: string;
+  refresh_interval?: Duration;
   [k: string]: unknown | undefined;
 }
 export interface ConsulagentSdConfig {
@@ -1126,6 +1169,9 @@ export interface ConsulagentSdConfig {
    * The password for Consul basic authentication.
    */
   password?: string;
+  /**
+   * Optional TLS configuration.
+   */
   tls_config?: TlsConfig;
   /**
    * A list of services for which targets are retrieved. If omitted, all services are scraped.
@@ -1156,6 +1202,9 @@ export interface DockerSdConfig {
    * Optional proxy URL.
    */
   proxy_url?: string;
+  /**
+   * Optional TLS configuration.
+   */
   tls_config?: TlsConfig;
   /**
    * The port to scrape metrics from, when `role` is nodes, and for discovered tasks and services that don't have published ports. Default: 80.
@@ -1186,19 +1235,25 @@ export interface DockerSdConfig {
   /**
    * The time after which the containers are refreshed. Default: 60s.
    */
-  refresh_interval?: string;
+  refresh_interval?: Duration;
+  /**
+   * Optional HTTP basic authentication information.
+   */
   basic_auth?: BasicAuth;
+  /**
+   * Optional `Authorization` header configuration. Note that `basic_auth` and `authorization` options are mutually exclusive.
+   */
   authorization?: Authorization;
-  oauth2?: Oauth21;
+  /**
+   * Optional OAuth 2.0 configuration. Cannot be used at the same time as basic_auth or authorization.
+   */
+  oauth2?: Oauth2;
   /**
    * Configure whether HTTP requests follow HTTP 3xx redirects. Default: true.
    */
   follow_redirects?: boolean;
   [k: string]: unknown | undefined;
 }
-/**
- * Optional `Authorization` header configuration. Note that `basic_auth` and `authorization` options are mutually exclusive.
- */
 export interface Authorization {
   /**
    * Sets the authentication type. Default: Bearer.
@@ -1214,41 +1269,6 @@ export interface Authorization {
   credentials_file?: string;
   [k: string]: unknown | undefined;
 }
-/**
- * Optional OAuth 2.0 configuration. Cannot be used at the same time as basic_auth or authorization.
- */
-export interface Oauth21 {
-  /**
-   * Client id for OAuth 2.0.
-   */
-  client_id?: string;
-  /**
-   * Client secret for OAuth 2.0. Mutually exclusive with `client_secret_file`.
-   */
-  client_secret?: string;
-  /**
-   * Read the client secret from a file. Mutually exclusive with `client_secret`.
-   */
-  client_secret_file?: string;
-  /**
-   * Optional scopes for the token request.
-   */
-  scopes?: string[];
-  /**
-   * The URL to fetch the token from.
-   */
-  token_url?: string;
-  /**
-   * Optional parameters to append to the token URL.
-   */
-  endpoint_params?: {
-    [k: string]: string | undefined;
-  };
-  [k: string]: unknown | undefined;
-}
-/**
- * Configures global limits for this instance of Promtail.
- */
 export interface LimitsConfig {
   /**
    * When true, enforces rate limiting on this instance of Promtail. Default: false.
@@ -1280,14 +1300,11 @@ export interface LimitsConfig {
   max_line_size_truncate?: boolean;
   [k: string]: unknown | undefined;
 }
-/**
- * Configures how tailed targets will be watched.
- */
 export interface TargetConfig {
   /**
    * Period to resync directories being watched and files being tailed to discover new ones or stop watching removed ones. Default: "10s".
    */
-  sync_period?: string;
+  sync_period?: Duration;
   [k: string]: unknown | undefined;
 }
 /**
@@ -1296,9 +1313,6 @@ export interface TargetConfig {
 export interface Options {
   [k: string]: unknown | undefined;
 }
-/**
- * Configures tracing support.
- */
 export interface Tracing {
   /**
    * When true, configures tracing for Jaeger. Currently, limited to configuration per environment variables only. Default: false.

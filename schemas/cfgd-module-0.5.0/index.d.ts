@@ -1,9 +1,37 @@
 /* eslint-disable */
 
 /**
+ * Controls when encryption is required for a managed file.
+ */
+export type EncryptionMode =
+  /**
+   * File must be encrypted when stored in the repository.
+   */
+  | 'InRepo'
+  /**
+   * File must always be encrypted, including at rest on disk.
+   */
+  | 'Always';
+/**
  * File deployment strategy.
  */
-export type FileStrategy = 'Symlink' | 'Copy' | 'Template' | 'Hardlink';
+export type FileStrategy =
+  /**
+   * Create a symbolic link from target to source (default).
+   */
+  | 'Symlink'
+  /**
+   * Copy source content to target.
+   */
+  | 'Copy'
+  /**
+   * Render a Tera template and write the output (auto-selected for .tera files).
+   */
+  | 'Template'
+  /**
+   * Create a hard link from target to source.
+   */
+  | 'Hardlink';
 export type ScriptEntry =
   | string
   | {
@@ -38,7 +66,7 @@ export type ScriptEntry =
       /**
        * Interpreter to use for inline commands. Ignored (and rejected) on file scripts.
        */
-      shell?: ('sh' | 'bash' | 'zsh' | 'pwsh' | 'cmd') | 'auto';
+      shell?: ScriptShell;
       timeout?: string | null;
       /**
        * Run the script only if this command exits NON-zero. A zero exit
@@ -59,6 +87,19 @@ export type ScriptEntry =
       workdir?: string | null;
       [k: string]: unknown | undefined;
     };
+/**
+ * Interpreter for inline lifecycle scripts.
+ */
+export type ScriptShell =
+  | 'sh'
+  | 'bash'
+  | 'zsh'
+  | 'pwsh'
+  | 'cmd'
+  /**
+   * Platform default: `sh` on Unix, `cmd.exe` on Windows.
+   */
+  | 'auto';
 
 /**
  * Schema for cfgd Module documents (kind: Module)
@@ -137,8 +178,10 @@ export interface EncryptionSpec {
   backend: string;
   /**
    * When encryption must be enforced. Defaults to `InRepo`.
+   *
+   * @default "InRepo"
    */
-  mode?: 'InRepo' | 'Always';
+  mode?: EncryptionMode;
 }
 export interface ModulePackageEntry {
   aliases?: {
@@ -153,6 +196,9 @@ export interface ModulePackageEntry {
   creates?: string | null;
   deny?: string[];
   minVersion?: string | null;
+  /**
+   * @default ""
+   */
   name?: string;
   /**
    * Run the install script only if this command exits zero. A non-zero exit
@@ -172,10 +218,28 @@ export interface ModulePackageEntry {
   unless?: string | null;
 }
 export interface ScriptSpec {
+  /**
+   * @default []
+   */
   onChange?: ScriptEntry[];
+  /**
+   * @default []
+   */
   onDrift?: ScriptEntry[];
+  /**
+   * @default []
+   */
   postApply?: ScriptEntry[];
+  /**
+   * @default []
+   */
   postReconcile?: ScriptEntry[];
+  /**
+   * @default []
+   */
   preApply?: ScriptEntry[];
+  /**
+   * @default []
+   */
   preReconcile?: ScriptEntry[];
 }

@@ -40,13 +40,7 @@ export interface ZeroPressThemeManifestRuntimeV07 {
   /**
    * License identifier for the theme. Use an SPDX id from the allowlist or a LicenseRef-* identifier for commercial, marketplace, proprietary, or otherwise non-SPDX terms.
    */
-  license: (
-    | ('MIT' | 'Apache-2.0' | 'BSD-3-Clause' | 'GPL-3.0-only' | 'GPL-3.0-or-later')
-    | {
-        [k: string]: unknown | undefined;
-      }
-  ) &
-    string;
+  license: 'MIT' | 'Apache-2.0' | 'BSD-3-Clause' | 'GPL-3.0-only' | 'GPL-3.0-or-later' | (string & {});
   /**
    * Target ZeroPress theme runtime version.
    */

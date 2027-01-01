@@ -1,6 +1,15 @@
 /* eslint-disable */
 
-export type CommandObject = CommandObject1 & {
+export type CommandObject = (
+  | {
+      command: unknown;
+      [k: string]: unknown | undefined;
+    }
+  | {
+      arguments: unknown;
+      [k: string]: unknown | undefined;
+    }
+) & {
   /**
    * The working directory of the compilation. All paths specified in the command or file fields must be either absolute or relative to this directory.
    */
@@ -23,15 +32,6 @@ export type CommandObject = CommandObject1 & {
   output?: string;
   [k: string]: unknown | undefined;
 };
-export type CommandObject1 =
-  | {
-      command: unknown;
-      [k: string]: unknown | undefined;
-    }
-  | {
-      arguments: unknown;
-      [k: string]: unknown | undefined;
-    };
 /**
  * Describes a format for specifying how to replay single compilations independently of the build system
  */

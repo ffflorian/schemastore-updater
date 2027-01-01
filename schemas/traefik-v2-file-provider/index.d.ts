@@ -6,15 +6,27 @@
 export type HttpService =
   | {
       loadBalancer?: HttpLoadBalancerService;
+      failover?: never;
+      mirroring?: never;
+      weighted?: never;
     }
   | {
       weighted?: HttpWeightedService;
+      failover?: never;
+      loadBalancer?: never;
+      mirroring?: never;
     }
   | {
       mirroring?: HttpMirroringService;
+      failover?: never;
+      loadBalancer?: never;
+      weighted?: never;
     }
   | {
       failover?: HttpFailoverService;
+      loadBalancer?: never;
+      mirroring?: never;
+      weighted?: never;
     };
 export type HttpMiddleware =
   | {
@@ -92,22 +104,26 @@ export type HttpMiddleware =
 export type TcpService =
   | {
       loadBalancer?: TcpLoadBalancerService;
+      weighted?: never;
     }
   | {
       weighted?: TcpWeightedService;
+      loadBalancer?: never;
     };
 export type UdpService =
   | {
       loadBalancer?: UdpLoadBalancerService;
+      weighted?: never;
     }
   | {
       weighted?: UdpWeightedService;
+      loadBalancer?: never;
     };
 
 /**
  * Traefik v2 Dynamic Configuration File Provider
  */
-export interface HttpsJsonSchemastoreOrgTraefikV2FileProviderJson {
+export interface TraefikV2FileProvider {
   http?: {
     routers?: {
       [k: string]: HttpRouter | undefined;
@@ -171,7 +187,7 @@ export interface HttpsJsonSchemastoreOrgTraefikV2FileProviderJson {
      */
     options?: {
       /**
-       * This interface was referenced by `undefined`'s JSON-Schema definition
+       * This interface was referenced by `TraefikV2FileProvider`'s JSON-Schema definition
        * via the `patternProperty` "[a-zA-Z0-9-_]+".
        */
       [k: string]:
@@ -222,7 +238,7 @@ export interface HttpsJsonSchemastoreOrgTraefikV2FileProviderJson {
      */
     stores?: {
       /**
-       * This interface was referenced by `undefined`'s JSON-Schema definition
+       * This interface was referenced by `TraefikV2FileProvider`'s JSON-Schema definition
        * via the `patternProperty` "[a-zA-Z0-9-_]+".
        */
       [k: string]:
@@ -276,6 +292,8 @@ export interface HttpRouter {
   rule: string;
   /**
    * To avoid path overlap, routes are sorted, by default, in descending order using rules length. The priority is directly equal to the length of the rule, and so the longest length has the highest priority. A value of 0 for the priority is ignored: priority = 0 means that the default rules length sorting is used.
+   *
+   * @default 0
    */
   priority?: number;
   /**
@@ -323,8 +341,6 @@ export interface HttpRouter {
 export interface HttpLoadBalancerService {
   /**
    * Servers declare a single instance of your program.
-   *
-   * @minItems 1
    */
   servers: [
     {
@@ -351,10 +367,18 @@ export interface HttpLoadBalancerService {
        * The default cookie name is an abbreviation of a sha1 (ex: _1d52e).
        */
       name?: string;
+      /**
+       * @default false
+       */
       secure?: boolean;
+      /**
+       * @default false
+       */
       httpOnly?: boolean;
       /**
        * Can be none, lax, strict or empty.
+       *
+       * @default ""
        */
       sameSite?: string;
       [k: string]: unknown | undefined;
@@ -401,12 +425,16 @@ export interface HttpLoadBalancerService {
     };
     /**
      * Defines whether redirects should be followed during the health check calls (default: true).
+     *
+     * @default true
      */
     followRedirects?: boolean;
     [k: string]: unknown | undefined;
   };
   /**
    * The passHostHeader allows to forward client Host header to server. By default, passHostHeader is true.
+   *
+   * @default true
    */
   passHostHeader?: boolean;
   /**
@@ -441,10 +469,18 @@ export interface HttpWeightedService {
        * The default cookie name is an abbreviation of a sha1 (ex: _1d52e).
        */
       name?: string;
+      /**
+       * @default false
+       */
       secure?: boolean;
+      /**
+       * @default false
+       */
       httpOnly?: boolean;
       /**
        * Can be none, lax, strict or empty.
+       *
+       * @default ""
        */
       sameSite?: string;
       [k: string]: unknown | undefined;
@@ -462,6 +498,8 @@ export interface HttpMirroringService {
   service?: string;
   /**
    * maxBodySize is the maximum size allowed for the body of the request. If the body is larger, the request is not mirrored. Default value is -1, which means unlimited size.
+   *
+   * @default -1
    */
   maxBodySize?: number;
   mirrors?: {
@@ -505,6 +543,8 @@ export interface BasicAuthMiddleware {
   usersFile?: string;
   /**
    * You can customize the realm for the authentication with the realm option. The default value is traefik.
+   *
+   * @default "traefik"
    */
   realm?: string;
   /**
@@ -513,6 +553,8 @@ export interface BasicAuthMiddleware {
   headerField?: string;
   /**
    * Set the removeHeader option to true to remove the authorization header before forwarding the request to your service. (Default value is false.)
+   *
+   * @default false
    */
   removeHeader?: boolean;
   [k: string]: unknown | undefined;
@@ -554,9 +596,6 @@ export interface BufferingMiddleware {
  * The Chain middleware enables you to define reusable combinations of other pieces of middleware. It makes reusing the same groups easier.
  */
 export interface ChainMiddleware {
-  /**
-   * @minItems 1
-   */
   middlewares?: [string, ...string[]];
 }
 /**
@@ -609,6 +648,8 @@ export interface CompressMiddleware {
 export interface ContentTypeMiddleware {
   /**
    * autoDetect specifies whether to let the Content-Type header, if it has not been set by the backend, be automatically set to a value derived from the contents of the response.
+   *
+   * @default false
    */
   autoDetect?: boolean;
 }
@@ -628,6 +669,8 @@ export interface DigestAuthMiddleware {
   usersFile?: string;
   /**
    * You can customize the realm for the authentication with the realm option. The default value is traefik.
+   *
+   * @default "traefik"
    */
   realm?: string;
   /**
@@ -636,6 +679,8 @@ export interface DigestAuthMiddleware {
   headerField?: string;
   /**
    * Set the removeHeader option to true to remove the authorization header before forwarding the request to your service. (Default value is false.)
+   *
+   * @default false
    */
   removeHeader?: boolean;
 }
@@ -673,7 +718,17 @@ export interface ForwardAuthMiddleware {
   /**
    * The tls option is the TLS configuration from Traefik to the authentication server.
    */
-  tls?: {
+  tls?: (
+    | {
+        caOptional?: never;
+      }
+    | {
+        /**
+         * Certificate Authority used for the secured connection to the authentication server.
+         */
+        ca: string;
+      }
+  ) & {
     /**
      * Certificate Authority used for the secured connection to the authentication server.
      */
@@ -1045,6 +1100,8 @@ export interface RateLimitMiddleware {
    * burst is the maximum number of requests allowed to go through in the same arbitrarily small period of time.
    *
    * It defaults to 1.
+   *
+   * @default 1
    */
   burst?: number;
   sourceCriterion?: SourceCriterion;
@@ -1163,6 +1220,8 @@ export interface TcpRouter {
   service: string;
   /**
    * To avoid path overlap, routes are sorted, by default, in descending order using rules length. The priority is directly equal to the length of the rule, and so the longest length has the highest priority. A value of 0 for the priority is ignored: priority = 0 means that the default rules length sorting is used.
+   *
+   * @default 0
    */
   priority?: number;
   /**
@@ -1173,6 +1232,8 @@ export interface TcpRouter {
   tls?: {
     /**
      * A TLS router will terminate the TLS connection by default. However, the passthrough option can be specified to set whether the requests should be forwarded "as is", keeping all data encrypted.
+     *
+     * @default false
      */
     passthrough?: boolean;
     /**
@@ -1203,8 +1264,6 @@ export interface TcpRouter {
 export interface TcpLoadBalancerService {
   /**
    * Servers declare a single instance of your program.
-   *
-   * @minItems 1
    */
   servers: [
     {
@@ -1230,6 +1289,8 @@ export interface TcpLoadBalancerService {
    * To that end, as soon as the proxy enters this termination sequence, it sets a deadline on fully terminating the connections on both sides.
    *
    * The termination delay controls that deadline. It is a duration in milliseconds, defaulting to 100. A negative value means an infinite deadline (i.e. the connection is never fully terminated by the proxy itself).
+   *
+   * @default 100
    */
   terminationDelay?: number;
   proxyProtocol?: {
@@ -1238,9 +1299,6 @@ export interface TcpLoadBalancerService {
   };
 }
 export interface TcpWeightedService {
-  /**
-   * @minItems 1
-   */
   services: [
     {
       name: string;
@@ -1268,8 +1326,6 @@ export interface UdpRouter {
 export interface UdpLoadBalancerService {
   /**
    * The servers field defines all the servers that are part of this load-balancing group, i.e. each address (IP:Port) on which an instance of the service's program is deployed.
-   *
-   * @minItems 1
    */
   servers: [
     {
@@ -1283,9 +1339,6 @@ export interface UdpLoadBalancerService {
   ];
 }
 export interface UdpWeightedService {
-  /**
-   * @minItems 1
-   */
   services: [
     {
       name: string;

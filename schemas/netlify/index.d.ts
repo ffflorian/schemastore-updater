@@ -41,14 +41,20 @@ export type CollectionItems = {
   slug?: string;
   /**
    * for folder collections only; allows users to create new items in the collection
+   *
+   * @default false
    */
   create?: boolean;
   /**
    * hides a collection in the CMS UI; defaults to false. Useful when using the relation widget to hide referenced collections.
+   *
+   * @default false
    */
   hide?: boolean;
   /**
    * prevents users from deleting items in a collection; defaults to true
+   *
+   * @default true
    */
   delete?: boolean;
   /**
@@ -67,9 +73,7 @@ export type CollectionItems = {
     /**
      * The desired field value.
      */
-    value: {
-      [k: string]: unknown | undefined;
-    };
+    value: unknown;
     [k: string]: unknown | undefined;
   };
   /**
@@ -93,6 +97,8 @@ export type CollectionItems = {
   /**
    * For publish_mode: editorial_workflow only; false hides UI publishing controls for a collection; defaults to true.
    * https://decapcms.org/docs/configuration-options/#collections
+   *
+   * @default true
    */
   publish?: boolean;
   /**
@@ -103,6 +109,8 @@ export type CollectionItems = {
   /**
    * What happens when a generated slug resolves to an existing entry: append an incrementing number (suffix, the default) or stop the save with an error (reject).
    * https://decapcms.org/docs/configuration-options/#slug_collision
+   *
+   * @default "suffix"
    */
   slug_collision?: 'suffix' | 'reject';
   /**
@@ -120,6 +128,10 @@ export type CollectionItems = {
    * https://decapcms.org/docs/configuration-options/#preview_path_preserve_slashes
    */
   preview_path_preserve_slashes?: boolean;
+  /**
+   * Options for the editor view of the collection.
+   * https://decapcms.org/docs/configuration-options/#editor
+   */
   editor?: EditorOptions;
   /**
    * A template for the entries in the collection list view, for example "{{title}} - {{year}}". Overrides the default of the title field and identifier_field.
@@ -189,6 +201,8 @@ export type CollectionItems = {
     summary?: string;
     /**
      * If set to false, entries do not need to be in subfolders; defaults to true.
+     *
+     * @default true
      */
     subfolders?: boolean;
     [k: string]: unknown | undefined;
@@ -207,6 +221,8 @@ export type CollectionItems = {
       index_file?: string;
       /**
        * Set to false to allow saving an entry with an empty path; defaults to true.
+       *
+       * @default true
        */
       required?: boolean;
       [k: string]: unknown | undefined;
@@ -229,7 +245,18 @@ export type CollectionItems = {
    */
   public_folder?: string;
   [k: string]: unknown | undefined;
-} & CollectionItems1;
+} & (
+  | {
+      files: unknown;
+      folder?: never;
+      [k: string]: unknown | undefined;
+    }
+  | {
+      folder: unknown;
+      files?: never;
+      [k: string]: unknown | undefined;
+    }
+);
 export type Widget =
   | {
       /**
@@ -263,11 +290,11 @@ export type Fields = {
   /**
    * specify a default value for a field; available for most widget types. Please note that field default value only works for folder collection type.
    */
-  default?: {
-    [k: string]: unknown | undefined;
-  };
+  default?: unknown;
   /**
    * Specify as false to make a field optional; defaults to true.
+   *
+   * @default true
    */
   required?: boolean;
   /**
@@ -295,6 +322,7 @@ export type Fields = {
   visualEditing?: boolean;
   [k: string]: unknown | undefined;
 }[];
+export type I18NStructure = 'multiple_folders' | 'multiple_files' | 'single_file';
 /**
  * A list of locales to show in the editor UI.
  */
@@ -329,15 +357,6 @@ export type Files = {
   preview_path_date_field?: string;
   [k: string]: unknown | undefined;
 }[];
-export type CollectionItems1 =
-  | {
-      files: unknown;
-      [k: string]: unknown | undefined;
-    }
-  | {
-      folder: unknown;
-      [k: string]: unknown | undefined;
-    };
 
 /**
  * Config file for Netlify CMS
@@ -386,6 +405,8 @@ export interface NetlifyConfigSchema {
     preview_context?: string;
     /**
      * Adds a Signed-off-by trailer to the commits written by the CMS; defaults to false.
+     *
+     * @default false
      */
     signoff_commits?: boolean;
     /**
@@ -415,7 +436,20 @@ export interface NetlifyConfigSchema {
   /**
    * Set this property to connect Netlify to a local Git repo instead of a live one
    */
-  local_backend?: boolean;
+  local_backend?:
+    | boolean
+    | {
+        /**
+         * URL of the local proxy server.
+         * https://decapcms.org/docs/working-with-a-local-git-repository/
+         */
+        url?: string;
+        /**
+         * Hostnames or IP addresses where the CMS can use the local backend.
+         * https://decapcms.org/docs/working-with-a-local-git-repository/
+         */
+        allowed_hosts?: string[];
+      };
   /**
    * Set to editorial_workflow to enable the Editorial Workflow; simple (or an empty string) commits entries directly to the branch.
    * https://decapcms.org/docs/configuration-options/#publish-mode
@@ -453,6 +487,9 @@ export interface NetlifyConfigSchema {
    * https://decapcms.org/docs/configuration-options/#custom-logo
    */
   logo_url?: string;
+  /**
+   * @default "en"
+   */
   locale?: string;
   /**
    * Set to false to disable deploy preview links.
@@ -480,6 +517,8 @@ export interface NetlifyConfigSchema {
      *
      * unicode (default): Sanitize filenames (slugs) according to RFC3987 and the WHATWG URL spec. This spec allows non-ASCII (or non-Latin) characters to exist in URLs.
      * ascii: Sanitize filenames (slugs) according to RFC3986. The only allowed characters are (0-9, a-z, A-Z, _, -, ~).
+     *
+     * @default "unicode"
      */
     encoding?: 'unicode' | 'ascii';
     /**
@@ -496,6 +535,10 @@ export interface NetlifyConfigSchema {
    * The collections setting is the heart of your Netlify CMS configuration, as it determines how content types and editor fields in the UI generate files and content in your repository. Each collection you configure displays in the left sidebar of the Content page of the editor UI, in the order they are entered into your Netlify CMS config.yml file.
    */
   collections: CollectionItems[];
+  /**
+   * Options for the editor view; the preview and notes values set the default for all collections.
+   * https://decapcms.org/docs/configuration-options/#editor
+   */
   editor?: EditorOptions;
   /**
    * This setting allows the customization of the collection list view. Similar to the slug field, a string with templates can be used to include values of different fields, e.g. {{title}}. This option over-rides the default of title field and identifier_field
@@ -537,6 +580,8 @@ export interface NetlifyConfigSchema {
   /**
    * Set to false to disable the search, which requires loading all entries of all collections and can exhaust rate limits on large repositories; defaults to true.
    * https://decapcms.org/docs/configuration-options/#search
+   *
+   * @default true
    */
   search?: boolean;
   /**
@@ -556,7 +601,7 @@ export interface NetlifyConfigSchema {
     /**
      * How translated entries are persisted: <folder>/<locale>/<slug>.<extension> (multiple_folders), <folder>/<slug>.<locale>.<extension> (multiple_files) or a single file (single_file).
      */
-    structure: 'multiple_folders' | 'multiple_files' | 'single_file';
+    structure: I18NStructure;
     locales: Locales;
     /**
      * The locale used for field validation and as a baseline for the entry. Defaults to the first item in locales.
@@ -611,15 +656,21 @@ export interface MediaProcessing {
 export interface EditorOptions {
   /**
    * Set to false to disable the preview pane; defaults to true.
+   *
+   * @default true
    */
   preview?: boolean;
   /**
    * Set to true to enable the notes pane; defaults to false.
    * https://decapcms.org/docs/notes/
+   *
+   * @default false
    */
   notes?: boolean;
   /**
    * Lets editors click on content in the preview pane to jump to the field that holds it. Only works when set on a collection; defaults to false.
+   *
+   * @default false
    */
   visualEditing?: boolean;
   [k: string]: unknown | undefined;
@@ -628,7 +679,7 @@ export interface I18NConfig {
   /**
    * How translated entries are persisted: <folder>/<locale>/<slug>.<extension> (multiple_folders), <folder>/<slug>.<locale>.<extension> (multiple_files) or a single file (single_file).
    */
-  structure?: 'multiple_folders' | 'multiple_files' | 'single_file';
+  structure?: I18NStructure;
   locales?: Locales;
   /**
    * The locale used for field validation and as a baseline for the entry. Defaults to the first item in locales.

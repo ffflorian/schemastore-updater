@@ -11,17 +11,28 @@ export type JSONSchemaForWebpackSBootstrapLoaderConfigurationFile = CoreProperti
           production?: ExtractStyling;
           [k: string]: unknown | undefined;
         };
+        extractStyles?: never;
         [k: string]: unknown | undefined;
       }
     | {
         /**
          * Enables/disables extraction of styles to a standalone CSS file using extract-text-webpack-plugin
+         *
+         * @default false
          */
         extractStyles?: boolean;
+        env?: never;
         [k: string]: unknown | undefined;
       }
   ) & {
-    [k: string]: unknown | undefined;
+    /**
+     * The major version of Bootstrap being used
+     */
+    bootstrapVersion: 3 | 4;
+    /**
+     * An array of Webpack loader names. Order matters, and sass-loader is required.
+     */
+    styleLoaders: [string, ...string[]];
   };
 
 export interface CoreProperties {
@@ -35,6 +46,8 @@ export interface CoreProperties {
   bootstrapCustomizations?: string;
   /**
    * The major version of Bootstrap being used
+   *
+   * @default 3
    */
   bootstrapVersion?: 3 | 4;
   /**
@@ -56,7 +69,7 @@ export interface CoreProperties {
   /**
    * An array of Webpack loader names. Order matters, and sass-loader is required.
    *
-   * @minItems 1
+   * @default ["style","css","sass"]
    */
   styleLoaders?: [string, ...string[]];
   /**
@@ -69,10 +82,14 @@ export interface CoreProperties {
       };
   /**
    * Set to true if using a custom icon font and you need to specify its path in your Sass files
+   *
+   * @default false
    */
   useCustomIconFontPath?: boolean;
   /**
    * Enables/disables the flexbox model available in Bootstrap 4
+   *
+   * @default true
    */
   useFlexbox?: boolean;
   [k: string]: unknown | undefined;
@@ -80,6 +97,8 @@ export interface CoreProperties {
 export interface ExtractStyling {
   /**
    * Enables/disables extraction of styles to a standalone CSS file using extract-text-webpack-plugin
+   *
+   * @default false
    */
   extractStyles?: boolean;
   [k: string]: unknown | undefined;

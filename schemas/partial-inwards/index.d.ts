@@ -1,31 +1,30 @@
 /* eslint-disable */
 
-export type LayerEntry = {
-  [k: string]: unknown | undefined;
-};
-export type LayerEntry1 = string;
+/**
+ * A layer entry: a module prefix such as shop.domain, or, with a *, a selector whose segments are identifiers, * (one segment) or ** (one or more), starting with a package name, such as shop.*.domain. Inwards also checks non-ASCII identifiers exactly.
+ */
+export type LayerEntry = string;
 /**
  * A dotted Python name such as shop.orders, with no wildcards.
  */
 export type DottedName = string;
 export type LibraryList = DottedName[];
 /**
+ * The name of a [tool.inwards.templates.<name>] table.
+ */
+export type TemplateName = string;
+/**
  * Two or more independent sibling layers: they share a place in the order and may not import each other.
- *
- * @minItems 2
  */
 export type SiblingLayers = [
   Layer & {
     template?: never;
-    [k: string]: unknown | undefined;
   },
   Layer & {
     template?: never;
-    [k: string]: unknown | undefined;
   },
   ...(Layer & {
     template?: never;
-    [k: string]: unknown | undefined;
   })[]
 ];
 /**
@@ -36,9 +35,6 @@ export type Selector = string;
  * A member pattern: a name or fnmatch glob (*, ?, [seq], [!seq]), optionally ending in .py or /. Inwards also rejects a reversed range such as [z-a].
  */
 export type MemberPattern = string;
-/**
- * Project advice added to the fix steps of an INW007 finding for this shape.
- */
 export type Hints = string[];
 /**
  * A rule code this Inwards knows.
@@ -74,20 +70,12 @@ export type RuleCode =
   | 'FAPI009';
 /**
  * Module prefixes or selectors, as in layers[].modules: the rule reports only in the modules they match.
- *
- * @minItems 1
- *
- * Items: A layer entry: a module prefix such as shop.domain, or, with a *, a selector whose segments are identifiers, * (one segment) or ** (one or more), starting with a package name, such as shop.*.domain. Inwards also checks non-ASCII identifiers exactly.
  */
-export type Modules = [LayerEntry & LayerEntry1, ...(LayerEntry & LayerEntry1)[]];
+export type Modules = [LayerEntry, ...LayerEntry[]];
 /**
  * The composition root: the modules, as prefixes or selectors, that may import the role and build its classes, such as app.di and app.main. Unset means only the role itself may.
- *
- * @minItems 1
- *
- * Items: A layer entry: a module prefix such as shop.domain, or, with a *, a selector whose segments are identifiers, * (one segment) or ** (one or more), starting with a package name, such as shop.*.domain. Inwards also checks non-ASCII identifiers exactly.
  */
-export type AllowedIn = [LayerEntry & LayerEntry1, ...(LayerEntry & LayerEntry1)[]];
+export type AllowedIn = [LayerEntry, ...LayerEntry[]];
 /**
  * A public entry: a dotted module prefix such as shop.billing.api, or, with a leading =, that module alone without what lies under it, such as =shop.billing.
  */
@@ -96,15 +84,15 @@ export type PublicEntry = string;
 /**
  * Configuration of Inwards, the architecture linter for Python, in pyproject.toml. The schema checks structure, types, enums and syntax; the parser also checks relations between entries (unique names, context ownership) and required-version.
  */
-export interface HttpsJsonSchemastoreOrgPartialInwardsJson {
+export interface PartialInwards {
   /**
    * Directory, relative to pyproject.toml, that module names are computed from.
+   *
+   * @default "."
    */
   root?: string;
   /**
    * The layers, innermost first. A module may import its own layer and any layer listed before it. A nested array holds independent siblings, which may not import each other.
-   *
-   * @minItems 1
    */
   layers: [Layer | SiblingLayers, ...(Layer | SiblingLayers)[]];
   /**
@@ -117,6 +105,8 @@ export interface HttpsJsonSchemastoreOrgPartialInwardsJson {
   ignore?: string[];
   /**
    * Modules a build step writes, which INW010 treats as existing: dotted names whose segments may use * and ?. A list, even an empty one, replaces the default.
+   *
+   * @default ["*_pb2","*_pb2_grpc","_version"]
    */
   generated?: string[];
   /**
@@ -125,18 +115,26 @@ export interface HttpsJsonSchemastoreOrgPartialInwardsJson {
   'namespace-packages'?: DottedName[];
   /**
    * How many attempts at the same violation before the hooks stop blocking and tell the agent to ask the user.
+   *
+   * @default 3
    */
   'escalate-after'?: number;
   /**
    * Write the opt-in run log .inwards/runs.jsonl.
+   *
+   * @default false
    */
   'run-log'?: boolean;
   /**
    * What the Claude Code Stop gate checks: "changed" (the files the session changed) or "project" (the whole project against its baseline).
+   *
+   * @default "changed"
    */
   'stop-gate'?: 'changed' | 'project';
   /**
    * Which import cycles INW004 reports: between modules, between bounded contexts, both, or none ([]).
+   *
+   * @default ["contexts"]
    */
   cycles?: ('modules' | 'contexts')[];
   /**
@@ -154,6 +152,8 @@ export interface HttpsJsonSchemastoreOrgPartialInwardsJson {
   rules?: Rules;
   /**
    * Whether the Claude Code hooks honour an inline suppression the agent added: "deny" treats it as absent, "allow" honours it.
+   *
+   * @default "deny"
    */
   'agent-suppressions'?: 'deny' | 'allow';
   /**
@@ -174,10 +174,8 @@ export interface Layer {
   name: string;
   /**
    * Module prefixes and selectors that belong to the layer: shop.domain owns shop.domain.order, shop.*.domain owns shop.orders.domain.order.
-   *
-   * Items: A layer entry: a module prefix such as shop.domain, or, with a *, a selector whose segments are identifiers, * (one segment) or ** (one or more), starting with a package name, such as shop.*.domain. Inwards also checks non-ASCII identifiers exactly.
    */
-  modules: (LayerEntry & LayerEntry1)[];
+  modules: LayerEntry[];
   /**
    * Libraries the layer may import; when set, any other third-party library is denied (INW005).
    */
@@ -193,13 +191,11 @@ export interface Layer {
   /**
    * A template whose roles expand into one layer each, inside this entry's modules. The entry itself is no layer.
    */
-  template?: string;
+  template?: TemplateName;
 }
 export interface Shape {
   /**
    * Package selectors this shape applies to.
-   *
-   * @minItems 1
    */
   packages: [Selector, ...Selector[]];
   /**
@@ -216,13 +212,18 @@ export interface Shape {
   forbid?: MemberPattern[];
   /**
    * How an extra member is reported: "error" or "warning".
+   *
+   * @default "error"
    */
   extra?: 'error' | 'warning';
+  /**
+   * Project advice added to the fix steps of an INW007 finding for this shape.
+   */
   hints?: Hints;
   /**
    * A template that supplies allow, require, forbid, extra and hints; keys this entry sets win.
    */
-  template?: string;
+  template?: TemplateName;
 }
 export interface Name {
   /**
@@ -231,8 +232,6 @@ export interface Name {
   pattern: MemberPattern;
   /**
    * Package selectors where members matching the pattern may appear.
-   *
-   * @minItems 1
    */
   'only-in': [Selector, ...Selector[]];
 }
@@ -242,8 +241,6 @@ export interface Name {
 export interface Rules {
   /**
    * Only these rules report, opt-in rules included. Must list at least one code.
-   *
-   * @minItems 1
    */
   select?: [RuleCode, ...RuleCode[]];
   /**
@@ -258,7 +255,34 @@ export interface Rules {
    * Per-rule severity, such as { INW006 = "warning" }. INW000 can't be listed.
    */
   severity?: {
-    [k: string]: 'error' | 'warning' | undefined;
+    INW000?: 'error' | 'warning';
+    INW001?: 'error' | 'warning';
+    INW002?: 'error' | 'warning';
+    INW003?: 'error' | 'warning';
+    INW004?: 'error' | 'warning';
+    INW005?: 'error' | 'warning';
+    INW006?: 'error' | 'warning';
+    INW007?: 'error' | 'warning';
+    INW008?: 'error' | 'warning';
+    INW009?: 'error' | 'warning';
+    INW010?: 'error' | 'warning';
+    INW011?: 'error' | 'warning';
+    INW012?: 'error' | 'warning';
+    INW013?: 'error' | 'warning';
+    INW014?: 'error' | 'warning';
+    INW015?: 'error' | 'warning';
+    INW016?: 'error' | 'warning';
+    INW017?: 'error' | 'warning';
+    INW018?: 'error' | 'warning';
+    INW019?: 'error' | 'warning';
+    FAPI001?: 'error' | 'warning';
+    FAPI002?: 'error' | 'warning';
+    FAPI003?: 'error' | 'warning';
+    FAPI005?: 'error' | 'warning';
+    FAPI006?: 'error' | 'warning';
+    FAPI007?: 'error' | 'warning';
+    FAPI008?: 'error' | 'warning';
+    FAPI009?: 'error' | 'warning';
   };
   'layer-dependency'?: RuleOptions;
   'context-independence'?: RuleOptions;
@@ -305,16 +329,10 @@ export interface PureDomainOptions {
   deny?: {
     /**
      * Module prefixes or selectors, as in layers[].modules, that may not import this entry's libraries.
-     *
-     * @minItems 1
-     *
-     * Items: A layer entry: a module prefix such as shop.domain, or, with a *, a selector whose segments are identifiers, * (one segment) or ** (one or more), starting with a package name, such as shop.*.domain. Inwards also checks non-ASCII identifiers exactly.
      */
-    modules: [LayerEntry & LayerEntry1, ...(LayerEntry & LayerEntry1)[]];
+    modules: [LayerEntry, ...LayerEntry[]];
     /**
      * Import names such as django or http.client; each covers its submodules, stdlib included.
-     *
-     * @minItems 1
      */
     libraries: [DottedName, ...DottedName[]];
   }[];
@@ -326,26 +344,38 @@ export interface ThinEndpointOptions {
   modules?: Modules;
   /**
    * Whether the rule also reports in test modules: test_*.py, *_test.py, conftest.py, and modules with a tests or test segment. Off by default, so the rule skips them.
+   *
+   * @default false
    */
   'check-tests'?: boolean;
   /**
    * The most statements an endpoint's body may hold, nested ones included; guards that raise an HTTP error and the docstring don't count. false turns the check off.
+   *
+   * @default 10
    */
   'max-statements'?: number | false;
   /**
    * The most if/elif, case and except branches an endpoint may hold, guards left out. false turns the check off.
+   *
+   * @default 2
    */
   'max-branches'?: number | false;
   /**
    * How deep compound statements may nest in an endpoint. false turns the check off.
+   *
+   * @default 2
    */
   'max-nesting'?: number | false;
   /**
    * Whether an endpoint may hold for and while loops.
+   *
+   * @default false
    */
   'allow-loops'?: boolean;
   /**
    * Whether comprehensions and generator expressions are allowed; false counts them as loops.
+   *
+   * @default true
    */
   'allow-comprehensions'?: boolean;
   /**
@@ -362,16 +392,18 @@ export interface ThinEndpointOptions {
   'deny-receiver-types'?: string[];
   /**
    * Parameter names whose method calls count as database work whatever their type, for untyped code, such as db or session.
+   *
+   * @default []
    */
   'deny-receiver-params'?: string[];
   /**
    * Layer names, module prefixes or selectors the endpoint must call into at least once, such as application or shop.*.service.
-   *
-   * @minItems 1
    */
   'delegate-to'?: [string, ...string[]];
   /**
    * Decorators that mark an endpoint besides the frameworks' own, by qualified name with * and ? wildcards, such as app.http.endpoint.
+   *
+   * @default []
    */
   decorators?: string[];
   /**
@@ -380,6 +412,8 @@ export interface ThinEndpointOptions {
   frameworks?: ('fastapi' | 'flask' | 'litestar' | 'django')[];
   /**
    * In-house view base classes, by qualified name with * and ? wildcards: methods named after HTTP verbs or ViewSet actions on their subclasses are endpoints.
+   *
+   * @default []
    */
   'base-classes'?: string[];
 }
@@ -390,22 +424,26 @@ export interface AsyncBlockingOptions {
   modules?: Modules;
   /**
    * Whether the rule also reports in test modules: test_*.py, *_test.py, conftest.py, and modules with a tests or test segment. Off by default, so the rule skips them.
+   *
+   * @default false
    */
   'check-tests'?: boolean;
   /**
    * Calls that block when called inside async def, added to INW013's built-in list (sqlite3.connect, psycopg2.connect and the other DB-API drivers), by qualified name with * and ? wildcards.
+   *
+   * @default []
    */
   'extend-blocking-calls'?: string[];
   /**
    * Types or factories whose every method blocks, added to INW013's built-in list (the sync SQLAlchemy Session and Engine, redis.Redis, boto3 clients, DB-API connections), by qualified name with * and ? wildcards. A parameter annotated with one, or a name bound from a call to one, is a blocking receiver.
+   *
+   * @default []
    */
   'extend-blocking-types'?: string[];
   /**
    * Module prefixes or selectors, as in layers[].modules, of the first-party modules INW013 follows one hop into from an async def to find a sync helper that blocks; packages above them are read too, for re-exports. Unset follows every first-party module; [] keeps the check to the checked module.
-   *
-   * Items: A layer entry: a module prefix such as shop.domain, or, with a *, a selector whose segments are identifiers, * (one segment) or ** (one or more), starting with a package name, such as shop.*.domain. Inwards also checks non-ASCII identifiers exactly.
    */
-  'follow-modules'?: (LayerEntry & LayerEntry1)[];
+  'follow-modules'?: LayerEntry[];
 }
 /**
  * INW014 ports-abstract's options, [tool.inwards.rules.ports-abstract]. They don't turn the rule on: extend-select or select does. Without modules, the rule checks the modules with a ports segment.
@@ -414,6 +452,8 @@ export interface PortsAbstractOptions {
   modules?: Modules;
   /**
    * Whether the rule also reports in test modules: test_*.py, *_test.py, conftest.py, and modules with a tests or test segment. Off by default, so the rule skips them.
+   *
+   * @default false
    */
   'check-tests'?: boolean;
   /**
@@ -422,6 +462,8 @@ export interface PortsAbstractOptions {
   'allow-bases'?: string[];
   /**
    * Bases added to allow-bases (or to its default), by qualified name with * and ? wildcards.
+   *
+   * @default []
    */
   'extend-allow-bases'?: string[];
   /**
@@ -436,16 +478,14 @@ export interface ConstructOnlyInOptions {
   modules?: Modules;
   /**
    * Whether the rule also reports in test modules: test_*.py, *_test.py, conftest.py, and modules with a tests or test segment. Off by default, so the rule skips them.
+   *
+   * @default false
    */
   'check-tests'?: boolean;
   /**
    * The guarded modules, such as the outbound adapters, as module prefixes or selectors as in layers[].modules. Only the role itself and allowed-in may import them at runtime or build their classes.
-   *
-   * @minItems 1
-   *
-   * Items: A layer entry: a module prefix such as shop.domain, or, with a *, a selector whose segments are identifiers, * (one segment) or ** (one or more), starting with a package name, such as shop.*.domain. Inwards also checks non-ASCII identifiers exactly.
    */
-  role: [LayerEntry & LayerEntry1, ...(LayerEntry & LayerEntry1)[]];
+  role: [LayerEntry, ...LayerEntry[]];
   'allowed-in'?: AllowedIn;
 }
 /**
@@ -455,26 +495,38 @@ export interface OrmNamingOptions {
   modules?: Modules;
   /**
    * Whether the rule also reports in test modules: test_*.py, *_test.py, conftest.py, and modules with a tests or test segment. Off by default, so the rule skips them.
+   *
+   * @default false
    */
   'check-tests'?: boolean;
   /**
    * How table names are checked: lower_case_snake and singular ("snake_singular"), lower_case_snake only ("snake"), or not at all (false).
+   *
+   * @default "snake_singular"
    */
   'table-name'?: 'snake' | 'snake_singular' | false;
   /**
    * The suffix every datetime column name ends with, or false to turn the check off.
+   *
+   * @default "_at"
    */
   'datetime-suffix'?: string | false;
   /**
    * The suffix every date column name ends with, or false to turn the check off.
+   *
+   * @default "_date"
    */
   'date-suffix'?: string | false;
   /**
    * Table names INW016 accepts as written, such as a mass noun the singular heuristic reads as a plural ("news" is built in).
+   *
+   * @default []
    */
   'allow-tables'?: string[];
   /**
    * In a whole-project run, report a project with SQLAlchemy or SQLModel tables and no MetaData(naming_convention=...).
+   *
+   * @default true
    */
   'require-naming-convention'?: boolean;
 }
@@ -484,38 +536,48 @@ export interface OrmNamingOptions {
 export interface EndpointMetadataOptions {
   /**
    * Module prefixes or selectors, as in layers[].modules: the rule reports only in the modules they match.
-   *
-   * @minItems 1
-   *
-   * Items: A layer entry: a module prefix such as shop.domain, or, with a *, a selector whose segments are identifiers, * (one segment) or ** (one or more), starting with a package name, such as shop.*.domain. Inwards also checks non-ASCII identifiers exactly.
    */
-  modules?: [LayerEntry & LayerEntry1, ...(LayerEntry & LayerEntry1)[]];
+  modules?: [LayerEntry, ...LayerEntry[]];
   /**
    * Whether the rule also reports in test modules: test_*.py, *_test.py, conftest.py, and modules with a tests or test segment. Off by default, so the rule skips them.
+   *
+   * @default false
    */
   'check-tests'?: boolean;
   /**
    * Require summary= or a docstring ("summary-or-docstring"), summary= itself ("summary"), or nothing (false).
+   *
+   * @default "summary-or-docstring"
    */
   'require-summary'?: 'summary-or-docstring' | 'summary' | false;
   /**
    * Require response_model= or a return annotation FastAPI can use; a status_code=204 route is exempt.
+   *
+   * @default true
    */
   'require-response-model'?: boolean;
   /**
    * HTTP methods whose path operations must set status_code= explicitly.
+   *
+   * @default ["post","delete"]
    */
   'require-status-code'?: ('get' | 'post' | 'put' | 'delete' | 'patch' | 'options' | 'head' | 'trace')[];
   /**
    * Keys every entry in responses= must have.
+   *
+   * @default ["description"]
    */
   'require-response-fields'?: ('description' | 'model' | 'content')[];
   /**
    * Require tags= on the path operation, or on a router or include_router above it.
+   *
+   * @default false
    */
   'require-tags'?: boolean;
   /**
    * Require an explicit operation_id=.
+   *
+   * @default false
    */
   'require-operation-id'?: boolean;
 }
@@ -525,34 +587,42 @@ export interface EndpointMetadataOptions {
 export interface UndocumentedErrorResponseOptions {
   /**
    * Module prefixes or selectors, as in layers[].modules: the rule reports only in the modules they match.
-   *
-   * @minItems 1
-   *
-   * Items: A layer entry: a module prefix such as shop.domain, or, with a *, a selector whose segments are identifiers, * (one segment) or ** (one or more), starting with a package name, such as shop.*.domain. Inwards also checks non-ASCII identifiers exactly.
    */
-  modules?: [LayerEntry & LayerEntry1, ...(LayerEntry & LayerEntry1)[]];
+  modules?: [LayerEntry, ...LayerEntry[]];
   /**
    * Whether the rule also reports in test modules: test_*.py, *_test.py, conftest.py, and modules with a tests or test segment. Off by default, so the rule skips them.
+   *
+   * @default false
    */
   'check-tests'?: boolean;
   /**
    * Which error codes must be declared: 4xx only, or 4xx and 5xx.
+   *
+   * @default "4xx"
    */
   codes?: '4xx' | '4xx-5xx';
   /**
    * How many calls deep FAPI002 follows helpers and dependencies; 0 reads the endpoint's own body only.
+   *
+   * @default 2
    */
   'max-depth'?: number;
   /**
    * Report codes raised with HTTPException in the endpoint's own body; false leaves them to Ruff FAST004.
+   *
+   * @default true
    */
   'report-direct-raises'?: boolean;
   /**
    * Count a code that only comes from a custom exception with a registered handler as documented.
+   *
+   * @default false
    */
   'handled-counts-as-documented'?: boolean;
   /**
    * "ignore": a 422 counts as documented when the operation takes parameters, since FastAPI documents it; "report": it must be declared.
+   *
+   * @default "ignore"
    */
   'explicit-422'?: 'ignore' | 'report';
 }
@@ -563,28 +633,28 @@ export interface RouterWiringOptions {
   modules?: Modules;
   /**
    * Whether the rule also reports in test modules: test_*.py, *_test.py, conftest.py, and modules with a tests or test segment. Off by default, so the rule skips them.
+   *
+   * @default false
    */
   'check-tests'?: boolean;
   /**
    * The apps unmounted routers are measured from, as module:name, where name is the app's variable or the top-level function that builds it. Default: every FastAPI() in the project.
-   *
-   * @minItems 1
    */
   entrypoints?: [string, ...string[]];
   /**
    * Routers that may stay unmounted, as module prefixes or selectors of their qualified name, such as app.experimental.*.
-   *
-   * @minItems 1
-   *
-   * Items: A layer entry: a module prefix such as shop.domain, or, with a *, a selector whose segments are identifiers, * (one segment) or ** (one or more), starting with a package name, such as shop.*.domain. Inwards also checks non-ASCII identifiers exactly.
    */
-  'allow-unmounted'?: [LayerEntry & LayerEntry1, ...(LayerEntry & LayerEntry1)[]];
+  'allow-unmounted'?: [LayerEntry, ...LayerEntry[]];
   /**
    * What an include_router call Inwards can't resolve does to unmounted routers: warn turns them into warnings, silent drops them.
+   *
+   * @default "warn"
    */
   'unresolved-includes'?: 'warn' | 'silent';
   /**
    * Whether to report an include_router call that runs above the included router's own routes in the same file.
+   *
+   * @default true
    */
   'check-order'?: boolean;
 }
@@ -594,14 +664,12 @@ export interface RouterWiringOptions {
 export interface ContentRuleOptions {
   /**
    * Module prefixes or selectors, as in layers[].modules: the rule reports only in the modules they match.
-   *
-   * @minItems 1
-   *
-   * Items: A layer entry: a module prefix such as shop.domain, or, with a *, a selector whose segments are identifiers, * (one segment) or ** (one or more), starting with a package name, such as shop.*.domain. Inwards also checks non-ASCII identifiers exactly.
    */
-  modules?: [LayerEntry & LayerEntry1, ...(LayerEntry & LayerEntry1)[]];
+  modules?: [LayerEntry, ...LayerEntry[]];
   /**
    * Whether the rule also reports in test modules: test_*.py, *_test.py, conftest.py, and modules with a tests or test segment. Off by default, so the rule skips them.
+   *
+   * @default false
    */
   'check-tests'?: boolean;
 }
@@ -612,28 +680,28 @@ export interface Context {
   name: string;
   /**
    * Literal module prefixes the context owns, with their descendants. The longest matching prefix decides a module's one owning context.
-   *
-   * @minItems 1
    */
   modules: [DottedName, ...DottedName[]];
   /**
    * Prefixes of this context's own modules that contexts depending on it may import. Absolute names, not relative to the context. Write =name to open that module alone, not what lies under it (a package facade).
+   *
+   * @default []
    */
   public?: PublicEntry[];
   /**
    * Contexts this one may import from directly: not transitive, not reverse.
+   *
+   * @default []
    */
   'depends-on'?: string[];
   /**
    * A template whose public modules, under each of this context's prefixes, join its public list.
    */
-  template?: string;
+  template?: TemplateName;
 }
 export interface Template {
   /**
    * Role modules, innermost first, relative to the layer entry's modules; "a | b" makes independent siblings.
-   *
-   * @minItems 1
    */
   roles?: [string, ...string[]];
   /**
@@ -656,11 +724,17 @@ export interface Template {
    * How an extra member is reported: "error" or "warning".
    */
   extra?: 'error' | 'warning';
+  /**
+   * Project advice added to the INW007 fix steps.
+   */
   hints?: Hints;
+  /**
+   * Opt-in rules each role turns on in its modules, such as { router = { async-blocking = true } }. Expands into [tool.inwards.rules].
+   */
   rules?: TemplateRules;
 }
 /**
- * Opt-in rules each role turns on in its modules, such as { router = { async-blocking = true } }. Expands into [tool.inwards.rules].
+ * Opt-in rules each role of the template turns on in the role's modules, by role: { router = { async-blocking = true } }.
  */
 export interface TemplateRules {
   /**
@@ -670,92 +744,107 @@ export interface TemplateRules {
     | {
         'thin-endpoint'?:
           | true
-          | ('error' | 'warning')
+          | 'error'
+          | 'warning'
           | (ThinEndpointOptions & {
               [k: string]: unknown | undefined;
             });
         'async-blocking'?:
           | true
-          | ('error' | 'warning')
+          | 'error'
+          | 'warning'
           | (AsyncBlockingOptions & {
               [k: string]: unknown | undefined;
             });
         'ports-abstract'?:
           | true
-          | ('error' | 'warning')
+          | 'error'
+          | 'warning'
           | (PortsAbstractOptions & {
               [k: string]: unknown | undefined;
             });
-        'construct-only-in'?: true | ('error' | 'warning') | TemplateConstructOnlyIn;
+        'construct-only-in'?: true | 'error' | 'warning' | TemplateConstructOnlyIn;
         'orm-naming'?:
           | true
-          | ('error' | 'warning')
+          | 'error'
+          | 'warning'
           | (OrmNamingOptions & {
               [k: string]: unknown | undefined;
             });
         'endpoint-metadata'?:
           | true
-          | ('error' | 'warning')
+          | 'error'
+          | 'warning'
           | (EndpointMetadataOptions & {
               [k: string]: unknown | undefined;
             });
         'undocumented-error-response'?:
           | true
-          | ('error' | 'warning')
+          | 'error'
+          | 'warning'
           | (UndocumentedErrorResponseOptions & {
               [k: string]: unknown | undefined;
             });
         'router-wiring'?:
           | true
-          | ('error' | 'warning')
+          | 'error'
+          | 'warning'
           | (RouterWiringOptions & {
               [k: string]: unknown | undefined;
             });
         'route-shadowing'?:
           | true
-          | ('error' | 'warning')
+          | 'error'
+          | 'warning'
           | (ContentRuleOptions & {
               [k: string]: unknown | undefined;
             });
         'lifespan-events'?:
           | true
-          | ('error' | 'warning')
+          | 'error'
+          | 'warning'
           | (ContentRuleOptions & {
               [k: string]: unknown | undefined;
             });
         'yield-dependency-swallows'?:
           | true
-          | ('error' | 'warning')
+          | 'error'
+          | 'warning'
           | (ContentRuleOptions & {
               [k: string]: unknown | undefined;
             });
         'duplicate-operation-id'?:
           | true
-          | ('error' | 'warning')
+          | 'error'
+          | 'warning'
           | (ContentRuleOptions & {
               [k: string]: unknown | undefined;
             });
         'diagram-unknown-name'?:
           | true
-          | ('error' | 'warning')
+          | 'error'
+          | 'warning'
           | (RuleOptions & {
               [k: string]: unknown | undefined;
             });
         'diagram-forbidden-edge'?:
           | true
-          | ('error' | 'warning')
+          | 'error'
+          | 'warning'
           | (RuleOptions & {
               [k: string]: unknown | undefined;
             });
         'diagram-missing-dependency'?:
           | true
-          | ('error' | 'warning')
+          | 'error'
+          | 'warning'
           | (RuleOptions & {
               [k: string]: unknown | undefined;
             });
         'depends-called'?:
           | true
-          | ('error' | 'warning')
+          | 'error'
+          | 'warning'
           | (ContentRuleOptions & {
               [k: string]: unknown | undefined;
             });
@@ -768,6 +857,8 @@ export interface TemplateRules {
 export interface TemplateConstructOnlyIn {
   /**
    * Whether the rule also reports in test modules: test_*.py, *_test.py, conftest.py, and modules with a tests or test segment. Off by default, so the rule skips them.
+   *
+   * @default false
    */
   'check-tests'?: boolean;
   'allowed-in'?: AllowedIn;

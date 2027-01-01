@@ -7,9 +7,15 @@ export type WasmGraphConfigConnectionOperator =
 export interface AzureIoTOperationsWasmGraphConfig {
   connections: WasmGraphConfigConnection[];
   metadata: WasmGraphMetadata;
+  /**
+   * @default []
+   */
   moduleConfigurations?: ModuleConfiguration[];
   moduleRequirements: ModuleVersions;
   operations: WasmGraphConfigModule[];
+  /**
+   * @default []
+   */
   schemas?: SchemaConfiguration[];
 }
 export interface WasmGraphConfigConnection {
@@ -42,6 +48,9 @@ export interface ConfigParameters {
   default?: string | null;
   description?: string | null;
   name: string;
+  /**
+   * @default false
+   */
   required?: boolean;
   [k: string]: unknown | undefined;
 }

@@ -1,6 +1,6 @@
 /* eslint-disable */
 
-export type OpenAPIOverlayDocumentV1X = {
+export interface OpenAPIOverlayDocumentV1X {
   overlay: string;
   [k: string]: unknown | undefined;
-};
+}

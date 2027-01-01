@@ -65,6 +65,9 @@ export type ComplexColumnType =
 export type EnumValues = string[] | NumValue[];
 export type TableConstraint =
   | {
+      /**
+       * @default false
+       */
       auto_increment?: boolean;
       columns: string[];
       type: 'primary_key';
@@ -126,6 +129,9 @@ export interface ForeignKeyDef {
   [k: string]: unknown | undefined;
 }
 export interface PrimaryKeyDef {
+  /**
+   * @default false
+   */
   auto_increment?: boolean;
   [k: string]: unknown | undefined;
 }

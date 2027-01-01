@@ -2,40 +2,8 @@
 
 /**
  * For themes that have multiple authors
- *
- * @minItems 2
  */
 export type ThemeAuthors = [AuthorData, AuthorData, ...AuthorData[]];
-export type AuthorWebsite = string;
-export type AuthorName = string;
-/**
- * This info is used by Hugo theme store: https://themes.gohugo.io
- */
-export type ThemeDescription = string;
-export type ThemeFeatures = string[];
-/**
- * This info is used by Hugo theme store: https://themes.gohugo.io
- */
-export type WebsiteOfTheTheme = string;
-/**
- * Reference: https://choosealicense.com
- */
-export type ThemeLicense = string;
-export type LinkToThemeSLicense = string;
-/**
- * Since the version **0.54.0**, Hugo started using full semver. Therefore, it is required to be `X.Y.Z` format. For instance: `0.54` is incorrect, `0.54.0` is correct.
- */
-export type MinimumHugoVersion = string;
-/**
- * This info is used by Hugo theme store: https://themes.gohugo.io
- */
-export type ThemeName = string;
-export type NameOfOriginalAuthor = string;
-export type HisHerWebsite = string;
-/**
- * This info is used by Hugo theme store: https://themes.gohugo.io
- */
-export type ThemeTags = string[];
 
 /**
  * This file contains metadata about the theme and its creator or creators. Hugo only recognizes theme.toml file, any other files are not accepted. Learn more at https://github.com/gohugoio/hugoThemes#themetoml
@@ -46,33 +14,91 @@ export interface HugoThemeConfigFileSchema {
    */
   $schema?: null;
   authors?: ThemeAuthors;
-  author?: ThemeAuthor;
-  description?: ThemeDescription;
-  features?: ThemeFeatures;
-  homepage?: WebsiteOfTheTheme;
-  license?: ThemeLicense;
-  licenselink?: LinkToThemeSLicense;
-  min_version: MinimumHugoVersion;
-  name: ThemeName;
+  /**
+   * For themes that have single author
+   *
+   * @default {"name":""}
+   */
+  author?: AuthorData;
+  /**
+   * theme description
+   *
+   * This info is used by Hugo theme store: https://themes.gohugo.io
+   */
+  description?: string;
+  /**
+   * theme features
+   */
+  features?: string[];
+  /**
+   * website of the theme
+   *
+   * This info is used by Hugo theme store: https://themes.gohugo.io
+   *
+   * @default "https://"
+   */
+  homepage?: string;
+  /**
+   * Theme License
+   *
+   * Reference: https://choosealicense.com
+   */
+  license?: string;
+  /**
+   * Link to theme's license
+   *
+   * @default "https://"
+   */
+  licenselink?: string;
+  /**
+   * Minimum Hugo Version
+   *
+   * Since the version **0.54.0**, Hugo started using full semver. Therefore, it is required to be `X.Y.Z` format. For instance: `0.54` is incorrect, `0.54.0` is correct.
+   */
+  min_version: string;
+  /**
+   * Theme Name
+   *
+   * This info is used by Hugo theme store: https://themes.gohugo.io
+   */
+  name: string;
+  /**
+   * @default {"author":"","repo":"https://"}
+   */
   original?: OriginalTheme;
-  tags?: ThemeTags;
+  /**
+   * theme tags
+   *
+   * This info is used by Hugo theme store: https://themes.gohugo.io
+   */
+  tags?: string[];
 }
 export interface AuthorData {
-  homepage?: AuthorWebsite;
-  name: AuthorName;
-}
-/**
- * For themes that have single author
- */
-export interface ThemeAuthor {
-  homepage?: AuthorWebsite;
-  name: AuthorName;
+  /**
+   * author website
+   */
+  homepage?: string;
+  /**
+   * author name
+   */
+  name: string;
 }
 /**
  * For themes that port an existing theme
  */
 export interface OriginalTheme {
-  author: NameOfOriginalAuthor;
-  homepage?: HisHerWebsite;
-  repo: AuthorWebsite;
+  /**
+   * name of original author
+   */
+  author: string;
+  /**
+   * his/her website
+   */
+  homepage?: string;
+  /**
+   * author website
+   *
+   * Link to source code of original theme
+   */
+  repo: string;
 }

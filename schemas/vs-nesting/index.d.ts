@@ -6,6 +6,8 @@ export type FileName = string;
 export interface JSONSchemaForVisualStudioSFileNestingFeature {
   /**
    * Determines if this is the root nesting config file and no further inheritance is required.
+   *
+   * @default false
    */
   root?: boolean;
   /**
@@ -118,7 +120,12 @@ export interface ExtExt {
    * This interface was referenced by `ExtExt`'s JSON-Schema definition
    * via the `patternProperty` "^(\.[^/\\]+|\*)$".
    */
-  [k: string]: FileExtension[] | undefined;
+  '*'?: FileExtension[];
+  /**
+   * This interface was referenced by `ExtExt`'s JSON-Schema definition
+   * via the `patternProperty` "^(\.[^/\\]+|\*)$".
+   */
+  [k: `.${string}`]: FileExtension[] | undefined;
 }
 export interface FileFile {
   /**

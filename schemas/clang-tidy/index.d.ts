@@ -1,6 +1,6 @@
 /* eslint-disable */
 
-export interface HttpsJsonSchemastoreOrgClangTidyJson {
+export interface ClangTidy {
   CheckOptions?:
     | {
         [k: string]: unknown | undefined;
@@ -19,7 +19,7 @@ export interface HttpsJsonSchemastoreOrgClangTidyJson {
   CustomChecks?: {
     Name: string;
     Query: string;
-    Diags?: {
+    Diagnostic: {
       BindName: string;
       Message: string;
       Level?: string;
@@ -43,7 +43,7 @@ export interface HttpsJsonSchemastoreOrgClangTidyJson {
    * Style for formatting code around applied fixes.
    */
   FormatStyle?:
-    ('none' | 'file' | 'llvm' | 'google' | 'webkit' | 'mozilla' | 'chromium' | 'microsoft' | 'gnu') | string;
+    'none' | 'file' | 'llvm' | 'google' | 'webkit' | 'mozilla' | 'chromium' | 'microsoft' | 'gnu' | (string & {});
   /**
    * File extensions to consider to determine if a given diagnostic is located in a header file.
    */

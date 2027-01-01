@@ -1,6 +1,13 @@
 /* eslint-disable */
 
-export type FConsumer = FConsumer1 & {
+export type FConsumer = (
+  | {
+      username: string;
+    }
+  | {
+      id: string;
+    }
+) & {
   acls?: ACLGroup[];
   basicauth_credentials?: BasicAuth[];
   created_at?: number;
@@ -16,25 +23,19 @@ export type FConsumer = FConsumer1 & {
   tags?: string[];
   username?: string;
 };
-export type FConsumer1 =
+export type FRoute = (
   | {
-      username: string;
-      [k: string]: unknown | undefined;
+      name: string;
     }
   | {
       id: string;
-      [k: string]: unknown | undefined;
-    };
-export type FRoute = FRoute1 & {
+    }
+) & {
   created_at?: number;
   destinations?: CIDRPort[];
   expression?: string;
   headers?: {
-    /**
-     * This interface was referenced by `undefined`'s JSON-Schema definition
-     * via the `patternProperty` ".*".
-     */
-    [k: string]: string[];
+    [k: string]: string[] | undefined;
   };
   hosts?: string[];
   https_redirect_status_code?: number;
@@ -57,16 +58,14 @@ export type FRoute = FRoute1 & {
   tags?: string[];
   updated_at?: number;
 };
-export type FRoute1 =
+export type FService = (
   | {
       name: string;
-      [k: string]: unknown | undefined;
     }
   | {
       id: string;
-      [k: string]: unknown | undefined;
-    };
-export type FService = FService1 & {
+    }
+) & {
   ca_certificates?: string[];
   client_certificate?: string;
   connect_timeout?: number;
@@ -89,28 +88,17 @@ export type FService = FService1 & {
   url?: string;
   write_timeout?: number;
 };
-export type FService1 =
-  | {
-      name: string;
-      [k: string]: unknown | undefined;
-    }
-  | {
-      id: string;
-      [k: string]: unknown | undefined;
-    };
 
-export interface HttpsJsonSchemastoreOrgKongJsonSchemaJson {
+export interface KongJsonSchema {
   _format_version?: string;
   _info?: Info;
   _konnect?: Konnect;
   _plugin_configs?: {
-    /**
-     * This interface was referenced by `undefined`'s JSON-Schema definition
-     * via the `patternProperty` ".*".
-     */
-    [k: string]: {
-      [k: string]: unknown | undefined;
-    };
+    [k: string]:
+      | {
+          [k: string]: unknown | undefined;
+        }
+      | undefined;
   };
   _transform?: boolean;
   _workspace?: string;
@@ -141,11 +129,7 @@ export interface Route {
   destinations?: CIDRPort[];
   expression?: string;
   headers?: {
-    /**
-     * This interface was referenced by `undefined`'s JSON-Schema definition
-     * via the `patternProperty` ".*".
-     */
-    [k: string]: string[];
+    [k: string]: string[] | undefined;
   };
   hosts?: string[];
   https_redirect_status_code?: number;
@@ -402,18 +386,10 @@ export interface FPlugin {
 }
 export interface PluginOrdering {
   after?: {
-    /**
-     * This interface was referenced by `undefined`'s JSON-Schema definition
-     * via the `patternProperty` ".*".
-     */
-    [k: string]: string[];
+    [k: string]: string[] | undefined;
   };
   before?: {
-    /**
-     * This interface was referenced by `undefined`'s JSON-Schema definition
-     * via the `patternProperty` ".*".
-     */
-    [k: string]: string[];
+    [k: string]: string[] | undefined;
   };
 }
 export interface FRBACRole {

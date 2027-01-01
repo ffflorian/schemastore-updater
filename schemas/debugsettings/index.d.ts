@@ -1,12 +1,55 @@
 /* eslint-disable */
 
-export type Profile = Profile1 & {
+export type Profile = Content &
+  (
+    | ({
+        /**
+         * An absolute path to the to the executable.
+         *
+         * @default ""
+         */
+        executablePath?: string;
+        commandName?: never;
+        [k: string]: unknown | undefined;
+      } & {
+        /**
+         * The name of the debug profile
+         */
+        name: string;
+      })
+    | ({
+        /**
+         * The name of the command to call.
+         *
+         * @default ""
+         */
+        commandName?: string;
+        executablePath?: never;
+        [k: string]: unknown | undefined;
+      } & {
+        /**
+         * The name of the debug profile
+         */
+        name: string;
+      })
+  );
+
+export interface JSONSchemaForTheASPNETDebugSettingsJsonFiles {
+  /**
+   * A list of debug profiles
+   */
+  profiles?: Profile[];
+  [k: string]: unknown | undefined;
+}
+export interface Content {
   /**
    * The name of the debug profile
    */
-  name: string;
+  name?: string;
   /**
    * The arguments to pass to the command.
+   *
+   * @default ""
    */
   commandLineArgs?: string;
   /**
@@ -15,6 +58,8 @@ export type Profile = Profile1 & {
   workingDirectory?: string;
   /**
    * Set to true if the browser should be launched.
+   *
+   * @default false
    */
   launchBrowser?: boolean;
   /**
@@ -31,28 +76,5 @@ export type Profile = Profile1 & {
    * Sets the version of the SDK.
    */
   sdkVersion?: string;
-  [k: string]: unknown | undefined;
-};
-export type Profile1 =
-  | {
-      /**
-       * An absolute path to the to the executable.
-       */
-      executablePath?: string;
-      [k: string]: unknown | undefined;
-    }
-  | {
-      /**
-       * The name of the command to call.
-       */
-      commandName?: string;
-      [k: string]: unknown | undefined;
-    };
-
-export interface JSONSchemaForTheASPNETDebugSettingsJsonFiles {
-  /**
-   * A list of debug profiles
-   */
-  profiles?: Profile[];
   [k: string]: unknown | undefined;
 }

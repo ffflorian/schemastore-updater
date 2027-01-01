@@ -1,6 +1,13 @@
 /* eslint-disable */
 
-export interface HttpsJsonSchemastoreOrgTsForceConfigJson {
+export interface TsForceConfig {
+  /**
+   * Authentication Method.  Choose one of three:
+   * - You can either username/password oAuth configuration
+   * - sfdx configuration (`username` only)
+   * - `accessToken` & `instanceUrl`
+   * See readme for examples.
+   */
   auth?: AuthConfig;
   /**
    * Make picklist fields strongly typed to generated enums. `generatePicklists` must also be `true`
@@ -25,13 +32,6 @@ export interface HttpsJsonSchemastoreOrgTsForceConfigJson {
   sObjects?: (SObjectConfig | string)[];
   [k: string]: unknown | undefined;
 }
-/**
- * Authentication Method.  Choose one of three:
- * - You can either username/password oAuth configuration
- * - sfdx configuration (`username` only)
- * - `accessToken` & `instanceUrl`
- * See readme for examples.
- */
 export interface AuthConfig {
   accessToken?: string;
   clientId?: string;

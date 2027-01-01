@@ -5,11 +5,14 @@
  */
 export type ContainerReferenceModel =
   | string
+  /**
+   * The container ID with optional configuration.
+   */
   | {
       [k: string]: ContainerReferenceConfigModel | undefined;
     };
 
-export interface HttpsJsonSchemastoreOrgBitriseStepJson {
+export interface BitriseStep {
   /**
    * The human-readable title of the Step.
    */
@@ -38,6 +41,9 @@ export interface HttpsJsonSchemastoreOrgBitriseStepJson {
    * The date and time when the Step was published to the Step Library. This is auto-generated and should not be set manually.
    */
   published_at?: string;
+  /**
+   * The source code repository and commit information of the Step.
+   */
   source?: StepSourceModel;
   /**
    * URLs of assets associated with the Step, such as icon images. This is auto-generated and only set in the spec.json file in the Step Library.
@@ -70,7 +76,13 @@ export interface HttpsJsonSchemastoreOrgBitriseStepJson {
    * The dependencies required by the Step.
    */
   dependencies?: DependencyModel[];
+  /**
+   * The toolkit used by the Step.
+   */
   toolkit?: StepToolkitModel;
+  /**
+   * The dependencies required by the Step.
+   */
   deps?: DepsModel;
   /**
    * If this property is true, the Step requires admin user privileges to run.
@@ -105,11 +117,7 @@ export interface HttpsJsonSchemastoreOrgBitriseStepJson {
   /**
    * The execution container for this Step. The Step runs inside the specified Docker container.
    */
-  execution_container?:
-    | string
-    | {
-        [k: string]: ContainerReferenceConfigModel | undefined;
-      };
+  execution_container?: ContainerReferenceModel;
   /**
    * Service containers to run alongside this Step as background services.
    */
@@ -137,9 +145,6 @@ export interface HttpsJsonSchemastoreOrgBitriseStepJson {
     [k: string]: ExecutableModel | undefined;
   };
 }
-/**
- * The source code repository and commit information of the Step.
- */
 export interface StepSourceModel {
   /**
    * The Git repository URL of the Step's source code.
@@ -160,51 +165,48 @@ export interface DependencyModel {
    */
   name?: string;
 }
-/**
- * The toolkit used by the Step.
- */
 export interface StepToolkitModel {
+  /**
+   * The Bash toolkit configuration for the Step.
+   */
   bash?: BashStepToolkitModel;
+  /**
+   * The Go toolkit configuration for the Step.
+   */
   go?: GoStepToolkitModel;
 }
-/**
- * The Bash toolkit configuration for the Step.
- */
 export interface BashStepToolkitModel {
   /**
    * The path to the bash script file that serves as the entry point for the Step.
    */
   entry_file?: string;
 }
-/**
- * The Go toolkit configuration for the Step.
- */
 export interface GoStepToolkitModel {
   /**
    * The name of the Go package that serves as the entry point for the Step.
    */
   package_name: string;
 }
-/**
- * The dependencies required by the Step.
- */
 export interface DepsModel {
   /**
    * List of Homebrew dependencies required by the Step.
+   *
+   * Items: A Homebrew dependency required by the Step.
    */
   brew?: BrewDepModel[];
   /**
    * List of apt-get dependencies required by the Step.
+   *
+   * Items: An apt-get dependency required by the Step.
    */
   apt_get?: AptGetDepModel[];
   /**
    * List of dependencies that are only checked for existence.
+   *
+   * Items: A dependency that is only checked for existence.
    */
   check_only?: CheckOnlyDepModel[];
 }
-/**
- * A Homebrew dependency required by the Step.
- */
 export interface BrewDepModel {
   /**
    * The name of the package to be installed via Homebrew.
@@ -215,9 +217,6 @@ export interface BrewDepModel {
    */
   bin_name?: string;
 }
-/**
- * An apt-get dependency required by the Step.
- */
 export interface AptGetDepModel {
   /**
    * The name of the package to be installed via apt-get.
@@ -228,9 +227,6 @@ export interface AptGetDepModel {
    */
   bin_name?: string;
 }
-/**
- * A dependency that is only checked for existence.
- */
 export interface CheckOnlyDepModel {
   /**
    * The name of the binary or tool to check for. If it is not present on the system, the Step will fail before running.

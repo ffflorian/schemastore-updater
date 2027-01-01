@@ -1,26 +1,7 @@
 /* eslint-disable */
 
 /**
- * Entity who is creating or directly responsible for the update. It can be a company name.
- */
-export type UpdateProvider = string;
-/**
- * Identifier for a class of update. It can be a device class or model name.
- */
-export type UpdateName = string;
-/**
- * Two to four part dot separated numerical version numbers. Each part must be a number between 0 and 2147483647 and leading zeroes will be dropped.
- */
-export type UpdateVersion = string;
-/**
- * Optional update description.
- */
-export type UpdateDescription = string;
-/**
  * List of device property sets this update is compatible with.
- *
- * @minItems 1
- * @maxItems 10
  */
 export type UpdateCompatibility =
   | [UpdateCompatibilityInfo]
@@ -84,80 +65,61 @@ export type UpdateCompatibility =
       UpdateCompatibilityInfo,
       UpdateCompatibilityInfo
     ];
-/**
- * @minItems 1
- * @maxItems 10
- */
 export type InstallationSteps =
-  | [InlineInstallationStep | ReferenceInstallationStep]
-  | [InlineInstallationStep | ReferenceInstallationStep, InlineInstallationStep | ReferenceInstallationStep]
+  | [InstallationStepsItem]
+  | [InstallationStepsItem, InstallationStepsItem]
+  | [InstallationStepsItem, InstallationStepsItem, InstallationStepsItem]
+  | [InstallationStepsItem, InstallationStepsItem, InstallationStepsItem, InstallationStepsItem]
+  | [InstallationStepsItem, InstallationStepsItem, InstallationStepsItem, InstallationStepsItem, InstallationStepsItem]
   | [
-      InlineInstallationStep | ReferenceInstallationStep,
-      InlineInstallationStep | ReferenceInstallationStep,
-      InlineInstallationStep | ReferenceInstallationStep
+      InstallationStepsItem,
+      InstallationStepsItem,
+      InstallationStepsItem,
+      InstallationStepsItem,
+      InstallationStepsItem,
+      InstallationStepsItem
     ]
   | [
-      InlineInstallationStep | ReferenceInstallationStep,
-      InlineInstallationStep | ReferenceInstallationStep,
-      InlineInstallationStep | ReferenceInstallationStep,
-      InlineInstallationStep | ReferenceInstallationStep
+      InstallationStepsItem,
+      InstallationStepsItem,
+      InstallationStepsItem,
+      InstallationStepsItem,
+      InstallationStepsItem,
+      InstallationStepsItem,
+      InstallationStepsItem
     ]
   | [
-      InlineInstallationStep | ReferenceInstallationStep,
-      InlineInstallationStep | ReferenceInstallationStep,
-      InlineInstallationStep | ReferenceInstallationStep,
-      InlineInstallationStep | ReferenceInstallationStep,
-      InlineInstallationStep | ReferenceInstallationStep
+      InstallationStepsItem,
+      InstallationStepsItem,
+      InstallationStepsItem,
+      InstallationStepsItem,
+      InstallationStepsItem,
+      InstallationStepsItem,
+      InstallationStepsItem,
+      InstallationStepsItem
     ]
   | [
-      InlineInstallationStep | ReferenceInstallationStep,
-      InlineInstallationStep | ReferenceInstallationStep,
-      InlineInstallationStep | ReferenceInstallationStep,
-      InlineInstallationStep | ReferenceInstallationStep,
-      InlineInstallationStep | ReferenceInstallationStep,
-      InlineInstallationStep | ReferenceInstallationStep
+      InstallationStepsItem,
+      InstallationStepsItem,
+      InstallationStepsItem,
+      InstallationStepsItem,
+      InstallationStepsItem,
+      InstallationStepsItem,
+      InstallationStepsItem,
+      InstallationStepsItem,
+      InstallationStepsItem
     ]
   | [
-      InlineInstallationStep | ReferenceInstallationStep,
-      InlineInstallationStep | ReferenceInstallationStep,
-      InlineInstallationStep | ReferenceInstallationStep,
-      InlineInstallationStep | ReferenceInstallationStep,
-      InlineInstallationStep | ReferenceInstallationStep,
-      InlineInstallationStep | ReferenceInstallationStep,
-      InlineInstallationStep | ReferenceInstallationStep
-    ]
-  | [
-      InlineInstallationStep | ReferenceInstallationStep,
-      InlineInstallationStep | ReferenceInstallationStep,
-      InlineInstallationStep | ReferenceInstallationStep,
-      InlineInstallationStep | ReferenceInstallationStep,
-      InlineInstallationStep | ReferenceInstallationStep,
-      InlineInstallationStep | ReferenceInstallationStep,
-      InlineInstallationStep | ReferenceInstallationStep,
-      InlineInstallationStep | ReferenceInstallationStep
-    ]
-  | [
-      InlineInstallationStep | ReferenceInstallationStep,
-      InlineInstallationStep | ReferenceInstallationStep,
-      InlineInstallationStep | ReferenceInstallationStep,
-      InlineInstallationStep | ReferenceInstallationStep,
-      InlineInstallationStep | ReferenceInstallationStep,
-      InlineInstallationStep | ReferenceInstallationStep,
-      InlineInstallationStep | ReferenceInstallationStep,
-      InlineInstallationStep | ReferenceInstallationStep,
-      InlineInstallationStep | ReferenceInstallationStep
-    ]
-  | [
-      InlineInstallationStep | ReferenceInstallationStep,
-      InlineInstallationStep | ReferenceInstallationStep,
-      InlineInstallationStep | ReferenceInstallationStep,
-      InlineInstallationStep | ReferenceInstallationStep,
-      InlineInstallationStep | ReferenceInstallationStep,
-      InlineInstallationStep | ReferenceInstallationStep,
-      InlineInstallationStep | ReferenceInstallationStep,
-      InlineInstallationStep | ReferenceInstallationStep,
-      InlineInstallationStep | ReferenceInstallationStep,
-      InlineInstallationStep | ReferenceInstallationStep
+      InstallationStepsItem,
+      InstallationStepsItem,
+      InstallationStepsItem,
+      InstallationStepsItem,
+      InstallationStepsItem,
+      InstallationStepsItem,
+      InstallationStepsItem,
+      InstallationStepsItem,
+      InstallationStepsItem,
+      InstallationStepsItem
     ];
 /**
  * Instruction step type that performs code execution.
@@ -173,9 +135,6 @@ export type StepDescription = string;
 export type StepHandler = string;
 /**
  * Names of update files that agent will pass to handler.
- *
- * @minItems 1
- * @maxItems 10
  */
 export type StepUpdateFiles =
   | [UpdateFileName]
@@ -228,9 +187,6 @@ export type UpdateFileName = string;
 export type ReferenceStepType = 'reference';
 /**
  * List of update payload files. Sum of all file sizes may not exceed 2 GB. May be empty or null if all instruction steps are reference steps.
- *
- * @minItems 0
- * @maxItems 10
  */
 export type UpdateFiles =
   | []
@@ -255,22 +211,6 @@ export type UpdateFiles =
       UpdateFile,
       UpdateFile
     ];
-/**
- * File size in number of bytes.
- */
-export type FileSize = number;
-/**
- * Base64-encoded file hash value using SHA-256 algorithm.
- */
-export type SHA256HashValue = string;
-/**
- * Import manifest schema version. Must be 4.0.
- */
-export type ImportManifestSchemaVersion = '4.0';
-/**
- * Date & time import manifest was created in ISO 8601 format.
- */
-export type CreatedDateTime = string;
 
 /**
  * Schema for import manifest used for importing an update to Device Update for IoT Hub.
@@ -281,27 +221,60 @@ export interface JSONSchemaForAzureDeviceUpdateForIoTHubImportManifestVersion40 
    */
   $schema?: string;
   updateId: UpdateIdentity;
-  description?: UpdateDescription;
+  /**
+   * Update description
+   *
+   * Optional update description.
+   */
+  description?: string;
   compatibility: UpdateCompatibility;
   instructions: InstallationInstructions;
   files?: UpdateFiles;
-  manifestVersion: ImportManifestSchemaVersion;
-  createdDateTime: CreatedDateTime;
+  /**
+   * Import manifest schema version
+   *
+   * Import manifest schema version. Must be 4.0.
+   */
+  manifestVersion: '4.0';
+  /**
+   * Date & time import manifest was created in ISO 8601 format.
+   */
+  createdDateTime: string;
   [k: string]: unknown | undefined;
 }
 /**
  * Unique update identifier.
  */
 export interface UpdateIdentity {
-  provider: UpdateProvider;
-  name: UpdateName;
-  version: UpdateVersion;
+  /**
+   * Update provider
+   *
+   * Entity who is creating or directly responsible for the update. It can be a company name.
+   */
+  provider: string;
+  /**
+   * Update name
+   *
+   * Identifier for a class of update. It can be a device class or model name.
+   */
+  name: string;
+  /**
+   * Update version
+   *
+   * Two to four part dot separated numerical version numbers. Each part must be a number between 0 and 2147483647 and leading zeroes will be dropped.
+   */
+  version: string;
 }
 /**
  * Properties of a device this update is compatible with.
  */
 export interface UpdateCompatibilityInfo {
-  [k: string]: string | undefined;
+  [k: string]:
+    | string
+    | {
+        [k: string]: unknown | undefined;
+      }
+    | undefined;
 }
 /**
  * Update installation instructions.
@@ -338,13 +311,38 @@ export interface ReferenceInstallationStep {
  */
 export interface UpdateFile {
   filename: UpdateFileName;
-  sizeInBytes: FileSize;
+  /**
+   * File size
+   *
+   * File size in number of bytes.
+   */
+  sizeInBytes: number;
   hashes: FileHashes;
 }
 /**
  * Base64-encoded file hashes with algorithm name as key. At least SHA-256 algorithm must be specified, and additional algorithm may be specified if supported by agent.
  */
 export interface FileHashes {
-  sha256: SHA256HashValue;
-  [k: string]: string | undefined;
+  /**
+   * SHA-256 hash value
+   *
+   * Base64-encoded file hash value using SHA-256 algorithm.
+   */
+  sha256: string;
+  [k: string]:
+    | string
+    | {
+        [k: string]: unknown | undefined;
+      }
+    | undefined;
 }
+
+export type InstallationStepsItem =
+  | (InlineInstallationStep & {
+      updateId?: never;
+    })
+  | (ReferenceInstallationStep & {
+      files?: never;
+      handler?: never;
+      handlerProperties?: never;
+    });

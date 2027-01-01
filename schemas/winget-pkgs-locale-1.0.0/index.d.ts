@@ -1,6 +1,10 @@
 /* eslint-disable */
 
 /**
+ * Optional Url type
+ */
+export type Url = string | null;
+/**
  * Package moniker or tag
  */
 export type Tag = string | null;
@@ -8,7 +12,7 @@ export type Tag = string | null;
 /**
  * A representation of a multiple-file manifest representing app metadata in other locale in the OWC. v1.0.0
  */
-export interface HttpsAkaMsWingetManifestLocale100SchemaJson {
+export interface WingetPkgsLocale100 {
   /**
    * The package unique identifier
    */
@@ -28,15 +32,15 @@ export interface HttpsAkaMsWingetManifestLocale100SchemaJson {
   /**
    * The publisher home page
    */
-  PublisherUrl?: string | null;
+  PublisherUrl?: Url;
   /**
    * The publisher support page
    */
-  PublisherSupportUrl?: string | null;
+  PublisherSupportUrl?: Url;
   /**
    * The publisher privacy page or the package privacy page
    */
-  PrivacyUrl?: string | null;
+  PrivacyUrl?: Url;
   /**
    * The package author
    */
@@ -48,7 +52,7 @@ export interface HttpsAkaMsWingetManifestLocale100SchemaJson {
   /**
    * The package home page
    */
-  PackageUrl?: string | null;
+  PackageUrl?: Url;
   /**
    * The package license
    */
@@ -56,7 +60,7 @@ export interface HttpsAkaMsWingetManifestLocale100SchemaJson {
   /**
    * The license page
    */
-  LicenseUrl?: string | null;
+  LicenseUrl?: Url;
   /**
    * The package copyright
    */
@@ -64,7 +68,7 @@ export interface HttpsAkaMsWingetManifestLocale100SchemaJson {
   /**
    * The package copyright page
    */
-  CopyrightUrl?: string | null;
+  CopyrightUrl?: Url;
   /**
    * The short package description
    */
@@ -76,35 +80,41 @@ export interface HttpsAkaMsWingetManifestLocale100SchemaJson {
   /**
    * The most common package term
    */
-  Moniker?: string | null;
+  Moniker?: Tag;
   /**
    * List of additional package search terms
    */
   Tags?:
-    | []
-    | [Tag]
-    | [Tag, Tag]
-    | [Tag, Tag, Tag]
-    | [Tag, Tag, Tag, Tag]
-    | [Tag, Tag, Tag, Tag, Tag]
-    | [Tag, Tag, Tag, Tag, Tag, Tag]
-    | [Tag, Tag, Tag, Tag, Tag, Tag, Tag]
-    | [Tag, Tag, Tag, Tag, Tag, Tag, Tag, Tag]
-    | [Tag, Tag, Tag, Tag, Tag, Tag, Tag, Tag, Tag]
-    | [Tag, Tag, Tag, Tag, Tag, Tag, Tag, Tag, Tag, Tag]
-    | [Tag, Tag, Tag, Tag, Tag, Tag, Tag, Tag, Tag, Tag, Tag]
-    | [Tag, Tag, Tag, Tag, Tag, Tag, Tag, Tag, Tag, Tag, Tag, Tag]
-    | [Tag, Tag, Tag, Tag, Tag, Tag, Tag, Tag, Tag, Tag, Tag, Tag, Tag]
-    | [Tag, Tag, Tag, Tag, Tag, Tag, Tag, Tag, Tag, Tag, Tag, Tag, Tag, Tag]
-    | [Tag, Tag, Tag, Tag, Tag, Tag, Tag, Tag, Tag, Tag, Tag, Tag, Tag, Tag, Tag]
-    | [Tag, Tag, Tag, Tag, Tag, Tag, Tag, Tag, Tag, Tag, Tag, Tag, Tag, Tag, Tag, Tag]
+    | (
+        | []
+        | [Tag]
+        | [Tag, Tag]
+        | [Tag, Tag, Tag]
+        | [Tag, Tag, Tag, Tag]
+        | [Tag, Tag, Tag, Tag, Tag]
+        | [Tag, Tag, Tag, Tag, Tag, Tag]
+        | [Tag, Tag, Tag, Tag, Tag, Tag, Tag]
+        | [Tag, Tag, Tag, Tag, Tag, Tag, Tag, Tag]
+        | [Tag, Tag, Tag, Tag, Tag, Tag, Tag, Tag, Tag]
+        | [Tag, Tag, Tag, Tag, Tag, Tag, Tag, Tag, Tag, Tag]
+        | [Tag, Tag, Tag, Tag, Tag, Tag, Tag, Tag, Tag, Tag, Tag]
+        | [Tag, Tag, Tag, Tag, Tag, Tag, Tag, Tag, Tag, Tag, Tag, Tag]
+        | [Tag, Tag, Tag, Tag, Tag, Tag, Tag, Tag, Tag, Tag, Tag, Tag, Tag]
+        | [Tag, Tag, Tag, Tag, Tag, Tag, Tag, Tag, Tag, Tag, Tag, Tag, Tag, Tag]
+        | [Tag, Tag, Tag, Tag, Tag, Tag, Tag, Tag, Tag, Tag, Tag, Tag, Tag, Tag, Tag]
+        | [Tag, Tag, Tag, Tag, Tag, Tag, Tag, Tag, Tag, Tag, Tag, Tag, Tag, Tag, Tag, Tag]
+      )
     | null;
   /**
    * The manifest type
+   *
+   * @default "locale"
    */
   ManifestType: 'locale';
   /**
    * The manifest syntax version
+   *
+   * @default "1.0.0"
    */
   ManifestVersion: string;
   [k: string]: unknown | undefined;

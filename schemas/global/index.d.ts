@@ -57,6 +57,8 @@ export interface JSONSchemaForTheNETGlobalConfigurationFile {
     /**
      * The test runner that the 'dotnet test' command uses to discover and run tests. Available since .NET 10 SDK.
      * https://learn.microsoft.com/dotnet/core/tools/global-json#runner
+     *
+     * @default "VSTest"
      */
     runner?: 'Microsoft.Testing.Platform' | 'VSTest';
     [k: string]: unknown | undefined;

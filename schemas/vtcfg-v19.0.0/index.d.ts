@@ -1,69 +1,26 @@
 /* eslint-disable */
 
 /**
- * Version of the YAML file format, e.g. 19.0.0.
- */
-export type Version = string;
-/**
- * Type of the VT System Module, e.g. 1004.
- */
-export type ModuleType = number;
-/**
- * User defined channel name.
- */
-export type Name = string;
-/**
- * User defined comment.
- */
-export type Comment = string;
-/**
- * A flag indicating if the start state is actually applied.
- */
-export type StartStateEnabled = boolean;
-/**
- * Transmission cycle time of the measurement value (e.g. 10ms).
- */
-export type CycleTime = string;
-/**
- * Integration time of this value (e.g. 10ms).
- */
-export type IntegrationTime = string;
-/**
  * A list of active measurement values.
  */
-export type ActiveValues = ModuleChannelActiveValue[];
+export type ModuleChannelActiveValues = ModuleChannelActiveValue[];
 /**
  * Value to set the start value to.
  */
 export type Value = number | string;
-/**
- * A list of start values.
- */
 export type StartValues = StartValue[];
 /**
  * A list of activated measurement values.
  */
-export type ActiveValues1 = ChannelActiveValue[];
+export type VTSystemChannelActiveValues = ChannelActiveValue[];
 /**
  * Describes a single channel.
  */
 export type Channel = VTSystemChannel[];
 /**
- * The value that shall be constrained.
- */
-export type Value1 = string;
-/**
- * The channel number this constraint belongs to (1 ... n).
- */
-export type Channel1 = number;
-/**
  * The operation that is to be constrained.
  */
 export type Operation = 'open' | 'close' | 'configured';
-/**
- * The system variable that is to be evaluated.
- */
-export type SystemVariable = string;
 /**
  * The operator that is used for comparison.
  */
@@ -79,10 +36,6 @@ export type Operator =
   | 'forbidden'
   | 'configured';
 /**
- * The operand that is used for comparison.
- */
-export type Operand = number;
-/**
  * List of constraint conditions.
  */
 export type Conditions = Condition[];
@@ -91,41 +44,9 @@ export type Conditions = Condition[];
  */
 export type Constraints = Constraint[];
 /**
- * User defined text to show in the label.
- */
-export type Text = string | number;
-/**
  * Specifies the labels shown in the VT System Control Window (only for CANoe DE).
  */
 export type GUILabels = GUILabel[];
-/**
- * Unique module identifier.
- */
-export type MDID = string;
-/**
- * Unique module identifier.
- */
-export type VDID = string;
-/**
- * Interface version of the module's firmware.
- */
-export type Interface = number;
-/**
- * Identifiers the vendor of this VT System module.
- */
-export type VendorID = number;
-/**
- * VT2710: Supply voltage.
- */
-export type SupplyVoltage = number;
-/**
- * VT2710: Supply voltage for LVDS.
- */
-export type SupplyVoltageForLVDS = number;
-/**
- * VT2710: Enables the LVDS supply voltage.
- */
-export type LVDSSupplyVoltageEnabled = boolean;
 /**
  * VT2710: Sets the usage mode for LVDS connector 1.
  */
@@ -138,10 +59,6 @@ export type LVDSConnectorUsage2 = 'fpga' | 'canoe';
  * Defines the supply mode for this VT2710 connector.
  */
 export type SupplyMode = 'internal' | 'external';
-/**
- * A flag indicating if the internal voltage is also sent to the external voltage pins.
- */
-export type InternalToExternal = boolean;
 /**
  * Direction of a DIO pin.
  */
@@ -174,20 +91,15 @@ export type PiggyType = 'none' | 'psi5-sent' | 'eth-100-base-t1' | 'eth-1000-bas
  * List of VT System Modules.
  */
 export type Modules = VTSystemModule[];
-/**
- * Flag to invert the rendering order of racks in the GUI.
- */
-export type FlipRackOrder = boolean;
-/**
- * Internal configuration string.
- */
-export type SerializedConfig = string;
 
 /**
  * VT System Configuration.
  */
 export interface VTSystemConfiguration {
-  version: Version;
+  /**
+   * Version of the YAML file format, e.g. 19.0.0.
+   */
+  version: string;
   modules?: Modules;
   'vts-control-window'?: VTSystemControlWindow;
 }
@@ -195,66 +107,138 @@ export interface VTSystemConfiguration {
  * Describes a VT System module.
  */
 export interface VTSystemModule {
-  type: ModuleType;
+  /**
+   * ModuleType
+   *
+   * Type of the VT System Module, e.g. 1004.
+   */
+  type: number;
   'module-channel': ModuleChannel;
   channels?: Channel;
   constraints?: Constraints;
   'gui-labels'?: GUILabels;
-  mdid?: MDID;
-  vdid?: VDID;
-  interface?: Interface;
-  'vendor-id'?: VendorID;
+  /**
+   * Unique module identifier.
+   */
+  mdid?: string;
+  /**
+   * Unique module identifier.
+   */
+  vdid?: string;
+  /**
+   * Interface version of the module's firmware.
+   *
+   * @default 0
+   */
+  interface?: number;
+  /**
+   * Identifiers the vendor of this VT System module.
+   *
+   * @default 5
+   */
+  'vendor-id'?: number;
   'module-specific-settings'?: ModuleSpecificSettings;
 }
 /**
  * Describes the module channel of a VT System Module.
  */
 export interface ModuleChannel {
-  name: Name;
-  comment?: Comment;
-  'start-state-enabled'?: StartStateEnabled;
-  'active-values'?: ActiveValues;
+  /**
+   * User defined channel name.
+   */
+  name: string;
+  /**
+   * User defined comment.
+   */
+  comment?: string;
+  /**
+   * A flag indicating if the start state is actually applied.
+   */
+  'start-state-enabled'?: boolean;
+  'active-values'?: ModuleChannelActiveValues;
+  /**
+   * A list of start values.
+   */
   'start-values'?: StartValues;
 }
 /**
  * Describes a active measurement value on a module channel.
  */
 export interface ModuleChannelActiveValue {
-  name: Name;
-  'cycle-time'?: CycleTime;
-  'integration-time'?: IntegrationTime;
+  /**
+   * Name of the measurement value to activate.
+   */
+  name: string;
+  /**
+   * Transmission cycle time of the measurement value (e.g. 10ms).
+   */
+  'cycle-time'?: string;
+  /**
+   * Integration time of this value (e.g. 10ms).
+   */
+  'integration-time'?: string;
 }
 /**
  * Describes a start value setting.
  */
 export interface StartValue {
-  name: Name;
+  /**
+   * Name of the start value.
+   */
+  name: string;
   value: Value;
 }
 /**
  * Describes a channel of a VT System module.
  */
 export interface VTSystemChannel {
-  name: Name;
-  'active-values'?: ActiveValues1;
+  /**
+   * User defined channel name.
+   */
+  name: string;
+  'active-values'?: VTSystemChannelActiveValues;
+  /**
+   * A list of start value settings.
+   */
   'start-values'?: StartValues;
-  comment?: Comment;
-  'start-state-enabled'?: StartStateEnabled;
+  /**
+   * User defined comment for this channel.
+   */
+  comment?: string;
+  /**
+   * A flag indicating if the start state settings are actually applied.
+   */
+  'start-state-enabled'?: boolean;
 }
 /**
  * Active measurement value on a channel.
  */
 export interface ChannelActiveValue {
-  name: Name;
-  'cycle-time'?: CycleTime;
-  'integration-time'?: IntegrationTime;
+  /**
+   * Name of the value.
+   */
+  name: string;
+  /**
+   * Transmission cycle time for this value (e.g. 10ms).
+   */
+  'cycle-time'?: string;
+  /**
+   * Integration time of this value (e.g. 10ms).
+   */
+  'integration-time'?: string;
 }
 /**
  * Describes a constraint.
  */
 export interface Constraint {
-  value: Value1;
-  channel: Channel1;
+  /**
+   * The value that shall be constrained.
+   */
+  value: string;
+  /**
+   * The channel number this constraint belongs to (1 ... n).
+   */
+  channel: number;
   conditions: Conditions;
 }
 /**
@@ -262,24 +246,51 @@ export interface Constraint {
  */
 export interface Condition {
   operation?: Operation;
-  sysvar?: SystemVariable;
+  /**
+   * System Variable
+   *
+   * The system variable that is to be evaluated.
+   */
+  sysvar?: string;
   operator: Operator;
-  operand?: Operand;
+  /**
+   * The operand that is used for comparison.
+   */
+  operand?: number;
 }
 /**
  * Describes a label in the VT System Control Window (only CANoe DE).
  */
 export interface GUILabel {
-  name: Name;
-  text: Text;
+  /**
+   * Name of the label (must match any of the predefined label names).
+   */
+  name: string;
+  /**
+   * User defined text to show in the label.
+   */
+  text: string | number;
 }
 /**
  * Additional settings, which are required for certain modules only.
  */
 export interface ModuleSpecificSettings {
-  'supply-voltage'?: SupplyVoltage;
-  'supply-voltage-lvds'?: SupplyVoltageForLVDS;
-  'supply-voltage-lvds-enabled'?: LVDSSupplyVoltageEnabled;
+  /**
+   * VT2710: Supply voltage.
+   */
+  'supply-voltage'?: number;
+  /**
+   * Supply Voltage For LVDS
+   *
+   * VT2710: Supply voltage for LVDS.
+   */
+  'supply-voltage-lvds'?: number;
+  /**
+   * LVDS Supply Voltage Enabled
+   *
+   * VT2710: Enables the LVDS supply voltage.
+   */
+  'supply-voltage-lvds-enabled'?: boolean;
   'lvds-connector-usage-1'?: LVDSConnectorUsage1;
   'lvds-connector-usage-2'?: LVDSConnectorUsage2;
   connectors?: Connectors;
@@ -291,7 +302,12 @@ export interface ModuleSpecificSettings {
  */
 export interface Connector {
   'supply-mode': SupplyMode;
-  'int-to-ext': InternalToExternal;
+  /**
+   * Internal To External
+   *
+   * A flag indicating if the internal voltage is also sent to the external voltage pins.
+   */
+  'int-to-ext': boolean;
   pins: Pins;
 }
 /**
@@ -306,6 +322,12 @@ export interface Pin {
  * Section with internal settings for the VT System Control Window (only CANoe DE).
  */
 export interface VTSystemControlWindow {
-  'flip-rack-order': FlipRackOrder;
-  'serialized-config': SerializedConfig;
+  /**
+   * Flag to invert the rendering order of racks in the GUI.
+   */
+  'flip-rack-order': boolean;
+  /**
+   * Internal configuration string.
+   */
+  'serialized-config': string;
 }

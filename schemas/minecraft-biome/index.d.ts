@@ -4,7 +4,30 @@
  * A particle type for the current biome
  * https://minecraft.wiki/w/Custom_biome
  */
-export type ParticleOptions1 = {
+export type OptionsParticleOptions = (
+  | {
+      /**
+       * A particle type for the current biome
+       * https://minecraft.wiki/w/Custom_biome
+       */
+      type: string;
+      [k: string]: unknown | undefined;
+    }
+  | {
+      type?: never;
+      Count?: never;
+      arrival_in_ticks?: never;
+      color?: never;
+      delay?: never;
+      destination?: never;
+      fromColor?: never;
+      id?: never;
+      roll?: never;
+      scale?: never;
+      tag?: never;
+      toColor?: never;
+    }
+) & {
   /**
    * A particle type for the current biome
    * https://minecraft.wiki/w/Custom_biome
@@ -24,16 +47,9 @@ export type ParticleOptions1 = {
      * Particle properties for the current biome
      * https://minecraft.wiki/w/Custom_biome
      */
-    [k: string]:
-      | {
-          [k: string]: unknown | undefined;
-        }
-      | string
-      | undefined;
+    [k: string]: unknown | undefined;
   };
-  [k: string]: unknown | undefined;
 };
-export type TickChance = number;
 /**
  * Spawner options for the current biome
  * https://minecraft.wiki/w/Custom_biome
@@ -84,6 +100,8 @@ export interface MinecraftDataPackBiome {
   /**
    * A temperature modifier for the current biome
    * https://minecraft.wiki/w/Custom_biome
+   *
+   * @default "none"
    */
   temperature_modifier?: 'none' | 'frozen';
   /**
@@ -167,9 +185,11 @@ export interface EffectOptions {
   /**
    * A grass color modifier
    * https://minecraft.wiki/w/Custom_biome
+   *
+   * @default "none"
    */
   grass_color_modifier?: 'none' | 'dark_forest' | 'swamp';
-  particle?: ParticleOptions;
+  particle?: EffectOptionsParticleOptions;
   /**
    * Sound event to use for ambient sound
    * https://minecraft.wiki/w/Custom_biome
@@ -183,13 +203,13 @@ export interface EffectOptions {
  * Particle options for the current biome
  * https://minecraft.wiki/w/Custom_biome
  */
-export interface ParticleOptions {
+export interface EffectOptionsParticleOptions {
   /**
    * A particle spawning frequency for the current biome
    * https://minecraft.wiki/w/Custom_biome
    */
   probability?: number;
-  options?: ParticleOptions1;
+  options?: OptionsParticleOptions;
 }
 /**
  * Settings for mood sound
@@ -220,7 +240,7 @@ export interface AdditionsSound {
    * https://minecraft.wiki/w/Custom_biome
    */
   sound?: string;
-  tick_chance?: TickChance;
+  tick_chance?: number;
   [k: string]: unknown | undefined;
 }
 /**

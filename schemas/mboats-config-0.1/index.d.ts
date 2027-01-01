@@ -6,15 +6,45 @@ export interface Properties {
   [k: string]: unknown | undefined;
 }
 export interface MBOATSProperties {
+  /**
+   * @default 60
+   */
   pageLoadTimeout?: number;
+  /**
+   * @default 8
+   */
   elementFindTimeout?: number;
+  /**
+   * @default false
+   */
   soundfx?: boolean;
+  /**
+   * @default false
+   */
   headless?: boolean;
+  /**
+   * @default 1
+   */
   invocationCount?: number;
+  /**
+   * @default "local"
+   */
   mode?: 'local' | 'remote';
+  /**
+   * @default "feature"
+   */
   runnerParallelism?: 'feature' | 'scenario';
+  /**
+   * @default 1
+   */
   threadCount?: number;
+  /**
+   * @default "chrome"
+   */
   clients?: 'chrome' | 'firefox' | 'edge';
+  /**
+   * @default "stacked"
+   */
   clientParallelism?: 'stacked' | 'interleaved';
   video?: Video;
   networkLogs?: NetworkLogs;
@@ -78,7 +108,13 @@ export interface ThreadbareConfiguration {
   server: null;
 }
 export interface ApplicationProperties {
+  /**
+   * @default "MBOAPPL"
+   */
   appId: string;
+  /**
+   * @default "MBO Application"
+   */
   appName: string;
   [k: string]: unknown | undefined;
 }

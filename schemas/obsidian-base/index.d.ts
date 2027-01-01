@@ -2,6 +2,9 @@
 
 export type Filter =
   | string
+  /**
+   * A group of filter expressions or nested groups under one logical operator.
+   */
   | {
       and?: FilterList;
       or?: FilterList;

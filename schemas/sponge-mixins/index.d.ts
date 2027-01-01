@@ -5,7 +5,7 @@
  */
 export type MixinClass = string;
 
-export interface HttpsJsonSchemastoreOrgSpongeMixinsJson {
+export interface SpongeMixins {
   /**
    * The name of a parent configuration that options get inherited from
    */
@@ -28,10 +28,14 @@ export interface HttpsJsonSchemastoreOrgSpongeMixinsJson {
   required?: boolean;
   /**
    * The priority of this configuration. Will be inherited if smaller than 0
+   *
+   * @default -1
    */
   priority?: number;
   /**
    * Default mixin priority for this configuration. Will be inherited if smaller than 0
+   *
+   * @default -1
    */
   mixinPriority?: number;
   /**
@@ -60,6 +64,8 @@ export interface HttpsJsonSchemastoreOrgSpongeMixinsJson {
   refmap?: string;
   /**
    * Increases log detail level from DEBUG to INFO
+   *
+   * @default false
    */
   verbose?: boolean;
   /**
@@ -76,10 +82,14 @@ export interface HttpsJsonSchemastoreOrgSpongeMixinsJson {
 export interface InjectorOptions {
   /**
    * Sets the default minimum of injections that must be successfully applied per injector
+   *
+   * @default 0
    */
   defaultRequire?: number;
   /**
    * Sets the default injector group
+   *
+   * @default "default"
    */
   defaultGroup?: string;
   /**
@@ -88,6 +98,8 @@ export interface InjectorOptions {
   injectionPoints?: string[];
   /**
    * Sets the maximum allowed number of opcodes that can be shifted in @At annotations. This is hard capped at 5
+   *
+   * @default 5
    */
   maxShiftBy?: number;
   [k: string]: unknown | undefined;
@@ -102,6 +114,8 @@ export interface OverwriteOptions {
   conformVisibility?: boolean;
   /**
    * Sets whether overwriting methods must explicitly be declared through @Overwrite annotations
+   *
+   * @default true
    */
   requireAnnotations?: boolean;
   [k: string]: unknown | undefined;

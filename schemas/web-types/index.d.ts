@@ -4,15 +4,30 @@ export type RequiredContext =
   | {
       kind: string;
       name: string;
+      allOf?: never;
+      anyOf?: never;
+      not?: never;
     }
   | {
       anyOf: RequiredContext[];
+      allOf?: never;
+      kind?: never;
+      name?: never;
+      not?: never;
     }
   | {
       allOf: RequiredContext[];
+      anyOf?: never;
+      kind?: never;
+      name?: never;
+      not?: never;
     }
   | {
       not: RequiredContext;
+      allOf?: never;
+      anyOf?: never;
+      kind?: never;
+      name?: never;
     };
 /**
  * Language in which JavaScript objects types are specified.
@@ -29,6 +44,9 @@ export type Pattern =
   | string
   | {
       regex?: string;
+      /**
+       * @default true
+       */
       'case-sensitive'?: boolean;
       [k: string]: unknown | undefined;
     };
@@ -39,20 +57,11 @@ export type CustomEnablementRules = string[];
 /**
  * This interface was referenced by `NameConversionRulesSingle`'s JSON-Schema definition
  * via the `patternProperty` "^/[^/\n\r]+/[^/\n\r]+$".
- *
- * This interface was referenced by `NameConversionRulesSingle1`'s JSON-Schema definition
- * via the `patternProperty` "^/[^/\n\r]+/[^/\n\r]+$".
  */
 export type NameConverter =
   'as-is' | 'PascalCase' | 'camelCase' | 'lowercase' | 'UPPERCASE' | 'kebab-case' | 'snake_case';
 /**
  * This interface was referenced by `NameConversionRulesMultiple`'s JSON-Schema definition
- * via the `patternProperty` "^/[^/\n\r]+/[^/\n\r]+$".
- *
- * This interface was referenced by `NameConversionRulesMultiple1`'s JSON-Schema definition
- * via the `patternProperty` "^/[^/\n\r]+/[^/\n\r]+$".
- *
- * This interface was referenced by `NameConversionRulesMultiple2`'s JSON-Schema definition
  * via the `patternProperty` "^/[^/\n\r]+/[^/\n\r]+$".
  */
 export type NameConverters = NameConverter[];
@@ -61,13 +70,17 @@ export type NameConverters = NameConverter[];
  */
 export type Icon = string;
 /**
- * Deprecated, use top-level js-types-syntax property.
+ * Contains contributions to HTML namespace. It's property names represent symbol kinds, its property values contain list of contributions of particular kind. There are 2 predefined kinds, which integrate directly with IDE - HTML elements and HTML attributes. There are also 2 deprecated kinds: tags (which is equivalent to 'elements') and 'events' (which was moved to JS namespace)
  */
-export type DeprecatedTypesSyntax = JsTypesSyntax;
-/**
- * Deprecated, use top-level property.
- */
-export type DeprecatedDescriptionMarkup = DescriptionMarkup;
+export type Html = HtmlContributionsHost & {
+  'types-syntax'?: DeprecatedTypesSyntax;
+  'description-markup'?: DeprecatedDescriptionMarkup;
+  /**
+   * Deprecated, use `elements` property.
+   */
+  tags?: HtmlElement[];
+  [k: string]: unknown | undefined;
+};
 export type HtmlElement = BaseContribution & HtmlContributionsHost;
 export type Name = string;
 /**
@@ -91,6 +104,8 @@ export type Source =
        * Offset in the file under which the source symbol, like class name, is located.
        */
       offset: number;
+      module?: never;
+      symbol?: never;
     }
   | {
       /**
@@ -101,6 +116,8 @@ export type Source =
        * Name of the exported symbol.
        */
       symbol: string;
+      file?: never;
+      offset?: never;
     };
 /**
  * Version since this symbol is available.
@@ -153,19 +170,34 @@ export type NamePattern =
       template?: NamePatternTemplate;
       or?: NamePatternTemplate;
       delegate?: Reference;
+      /**
+       * @default false
+       */
       deprecated?: Deprecated;
       priority?: Priority;
       proximity?: Proximity;
       items?: ListReference;
+      'case-sensitive'?: never;
+      regex?: never;
     }
   | {
       regex: string;
+      /**
+       * @default true
+       */
       'case-sensitive'?: boolean;
+      delegate?: never;
+      deprecated?: never;
+      items?: never;
+      or?: never;
+      priority?: never;
+      proximity?: never;
+      repeat?: never;
+      required?: never;
+      template?: never;
+      unique?: never;
     };
 export type Required = boolean;
-/**
- * @minItems 1
- */
 export type NamePatternTemplate = [
   string | NamePatternTemplate | NamePattern,
   ...(string | NamePatternTemplate | NamePattern)[]
@@ -174,31 +206,6 @@ export type NamePatternTemplate = [
  * A reference to an element in Web-Types model.
  */
 export type ListReference = Reference | Reference[];
-/**
- * This interface was referenced by `Html1`'s JSON-Schema definition
- * via the `patternProperty` "^(?!pattern|elements|attributes|events)$".
- *
- * This interface was referenced by `Html`'s JSON-Schema definition
- * via the `patternProperty` "^(?!pattern|elements|attributes|events)$".
- */
-export type GenericHtmlContributions = GenericHtmlContributionOrProperty | GenericHtmlContributionOrProperty[];
-export type GenericHtmlContributionOrProperty = GenericHtmlContribution | string | number | boolean;
-export type GenericHtmlContribution = GenericContribution & HtmlContributionsHost;
-export type Default = string;
-export type HtmlValueType = string | TypeReference | Type[];
-export type Type = TypeReference | string;
-export type HtmlAttribute = BaseContribution &
-  HtmlContributionsHost & {
-    value?: HtmlAttributeValue;
-    default?: string;
-    required?: Required;
-    'vue-argument'?: DeprecatedHtmlAttributeVueArgument;
-    /**
-     * Deprecated vue-specific property - contribute Vue directives to /contributions/html/vue-directives
-     */
-    'vue-modifiers'?: DeprecatedHtmlAttributeVueModifier[];
-    [k: string]: unknown | undefined;
-  };
 export type CssProperty = BaseContribution &
   CssContributionsHost & {
     values?: string[];
@@ -222,18 +229,38 @@ export type CssPseudoClass = BaseContribution &
   };
 export type CssGenericItem = BaseContribution & CssContributionsHost;
 /**
- * This interface was referenced by `CssContributionsHost`'s JSON-Schema definition
- * via the `patternProperty` "^(?!pattern|properties|pseudo-elements|pseudo-classes|functions|classes|parts)$".
- *
  * This interface was referenced by `Css`'s JSON-Schema definition
  * via the `patternProperty` "^(?!pattern|properties|pseudo-elements|pseudo-classes|functions|classes|parts)$".
  *
- * This interface was referenced by `Css1`'s JSON-Schema definition
+ * This interface was referenced by `CssContributionsHost`'s JSON-Schema definition
  * via the `patternProperty` "^(?!pattern|properties|pseudo-elements|pseudo-classes|functions|classes|parts)$".
  */
 export type GenericCssContributions = GenericCssContributionOrProperty | GenericCssContributionOrProperty[];
 export type GenericCssContributionOrProperty = string | number | boolean | GenericCssContribution;
 export type GenericCssContribution = GenericContribution & CssContributionsHost;
+/**
+ * A generic contribution. All contributions are of this type, except for HTML attributes and elements, as well as predefined CSS contribution kinds.
+ */
+export type GenericContribution = TypedContribution & {
+  default?: Default;
+  required?: Required;
+  'attribute-value'?: HtmlAttributeValue;
+  [k: string]: unknown | undefined;
+};
+/**
+ * The base for any contribution, which can possibly have a JS type.
+ */
+export type TypedContribution = BaseContribution & {
+  type?: TypeList;
+  [k: string]: unknown | undefined;
+};
+/**
+ * Specify type according to selected language for type syntax. The type can be specified by a string expression, an object with list of imports and an expression, or an array of possible types.
+ */
+export type TypeList = Type | Type[];
+export type Type = TypeReference | string;
+export type Default = string;
+export type HtmlValueType = string | TypeReference | Type[];
 export type GenericJsContribution = GenericContribution & JsContributionsHost;
 export type JsProperty = GenericContribution &
   JsContributionsHost & {
@@ -252,18 +279,14 @@ export type JsSymbol = TypedContribution &
     [k: string]: unknown | undefined;
   };
 /**
- * Specify type according to selected language for type syntax. The type can be specified by a string expression, an object with list of imports and an expression, or an array of possible types.
- */
-export type TypeList = Type | Type[];
-/**
+ * This interface was referenced by `JsGlobal`'s JSON-Schema definition
+ * via the `patternProperty` "^(?!pattern|events|symbols)$".
+ *
  * This interface was referenced by `JsContributionsHost`'s JSON-Schema definition
  * via the `patternProperty` "^(?!pattern|events|properties|symbols)$".
  *
  * This interface was referenced by `Js`'s JSON-Schema definition
  * via the `patternProperty` "^(?!pattern|events|properties|symbols)$".
- *
- * This interface was referenced by `JsGlobal`'s JSON-Schema definition
- * via the `patternProperty` "^(?!pattern|events|symbols)$".
  */
 export type GenericJsContributions = GenericJsContributionOrProperty | GenericJsContributionOrProperty[];
 export type GenericJsContributionOrProperty = string | number | boolean | GenericJsContribution;
@@ -272,6 +295,33 @@ export type GenericJsContributionOrProperty = string | number | boolean | Generi
  * "exclusive-contributions": ["/html/attributes"].
  */
 export type ExclusiveContributions = string[];
+export type HtmlAttribute = BaseContribution &
+  HtmlContributionsHost & {
+    value?: HtmlAttributeValue;
+    default?: string;
+    required?: Required;
+    'vue-argument'?: DeprecatedHtmlAttributeVueArgument;
+    /**
+     * Deprecated vue-specific property - contribute Vue directives to /contributions/html/vue-directives
+     */
+    'vue-modifiers'?: DeprecatedHtmlAttributeVueModifier[];
+    [k: string]: unknown | undefined;
+  };
+export type GenericHtmlContribution = GenericContribution & HtmlContributionsHost;
+/**
+ * This interface was referenced by `HtmlContributionsHost`'s JSON-Schema definition
+ * via the `patternProperty` "^(?!pattern|elements|attributes|events)$".
+ */
+export type GenericHtmlContributions = GenericHtmlContributionOrProperty | GenericHtmlContributionOrProperty[];
+export type GenericHtmlContributionOrProperty = GenericHtmlContribution | string | number | boolean;
+/**
+ * Deprecated, use top-level js-types-syntax property.
+ */
+export type DeprecatedTypesSyntax = JsTypesSyntax;
+/**
+ * Deprecated, use top-level property.
+ */
+export type DeprecatedDescriptionMarkup = DescriptionMarkup;
 
 export interface JSONSchemaForWebTypes {
   $schema?: string;
@@ -282,37 +332,11 @@ export interface JSONSchemaForWebTypes {
   /**
    * Since 2024.2. Specify contexts, which are required to enable contributions from this file.
    */
-  'required-context'?:
-    | {
-        kind: string;
-        name: string;
-      }
-    | {
-        anyOf: RequiredContext[];
-      }
-    | {
-        allOf: RequiredContext[];
-      }
-    | {
-        not: RequiredContext;
-      };
+  'required-context'?: RequiredContext;
   /**
    * Deprecated since 2024.2 because of ambiguous meaning - use "required-context" instead.
    */
-  context?:
-    | {
-        kind: string;
-        name: string;
-      }
-    | {
-        anyOf: RequiredContext[];
-      }
-    | {
-        allOf: RequiredContext[];
-      }
-    | {
-        not: RequiredContext;
-      };
+  context?: RequiredContext;
   /**
    * Name of the library.
    */
@@ -322,6 +346,9 @@ export interface JSONSchemaForWebTypes {
    */
   version: string;
   'js-types-syntax'?: JsTypesSyntax;
+  /**
+   * @default "none"
+   */
   'description-markup'?: DescriptionMarkup;
   'framework-config'?: FrameworkConfig;
   'contexts-config'?: ContextsConfig;
@@ -331,7 +358,7 @@ export interface JSONSchemaForWebTypes {
    */
   contributions?: {
     html?: Html;
-    css?: Css1;
+    css?: Css;
     js?: JsGlobal;
   };
 }
@@ -341,9 +368,18 @@ export interface JSONSchemaForWebTypes {
 export interface FrameworkConfig {
   'enable-when'?: EnablementRules;
   'disable-when'?: DisablementRules;
+  /**
+   * In many frameworks symbols can have multiple versions of a name. Specify canonical name conversion rule for names of particular symbol kinds against which comparisons will be made. Format of the 'canonical-names' property names is '{namespace}/{symbol kind}'. By default symbol names in HTML namespace are converted to lower-case, and in CSS and JS namespaces are left as-is. In case of name patterns, rules are applied to each part of the pattern separately, so even if the symbol with pattern is in HTML namespace, references to JS events will be case-sensitive.
+   */
   'canonical-names'?: NameConversionRulesSingle;
+  /**
+   * Provide an array of name conversions, in which particular symbol kinds should be matched against canonical names of symbols. By default symbol names are converted using canonical-names rule.
+   */
   'match-names'?: NameConversionRulesMultiple;
-  'name-variants'?: NameConversionRulesMultiple1;
+  /**
+   * Provide an array of name conversions, in which particular symbol kinds should be proposed in auto completion. Format of the 'name-variants' property names is '{namespace}/{symbol kind}'. All symbol kinds are by default provided as-is.
+   */
+  'name-variants'?: NameConversionRulesMultiple;
 }
 /**
  * Specify rules for enabling web framework support. Only one framework can be enabled in a particular file. If you need your contributions to be enabled in all files, regardless of the context, do not specify the framework.
@@ -388,22 +424,10 @@ export interface DisablementRules {
    */
   'file-name-patterns'?: Pattern[];
 }
-/**
- * In many frameworks symbols can have multiple versions of a name. Specify canonical name conversion rule for names of particular symbol kinds against which comparisons will be made. Format of the 'canonical-names' property names is '{namespace}/{symbol kind}'. By default symbol names in HTML namespace are converted to lower-case, and in CSS and JS namespaces are left as-is. In case of name patterns, rules are applied to each part of the pattern separately, so even if the symbol with pattern is in HTML namespace, references to JS events will be case-sensitive.
- */
 export interface NameConversionRulesSingle {
   [k: string]: NameConverter | undefined;
 }
-/**
- * Provide an array of name conversions, in which particular symbol kinds should be matched against canonical names of symbols. By default symbol names are converted using canonical-names rule.
- */
 export interface NameConversionRulesMultiple {
-  [k: string]: NameConverters | undefined;
-}
-/**
- * Provide an array of name conversions, in which particular symbol kinds should be proposed in auto completion. Format of the 'name-variants' property names is '{namespace}/{symbol kind}'. All symbol kinds are by default provided as-is.
- */
-export interface NameConversionRulesMultiple1 {
   [k: string]: NameConverters | undefined;
 }
 /**
@@ -417,52 +441,9 @@ export interface ContextKindConfig {
    * Context kind. Only a single context of the particular kind will be enabled. An example of context kind is framework, which has dedicated support in Web Types.
    */
   kind?: string;
-  'enable-when'?: EnablementRules1;
-  'disable-when'?: DisablementRules1;
-  [k: string]: ContextConfig | string | EnablementRules1 | DisablementRules1 | undefined;
-}
-/**
- * Specify rules for enabling web framework support. Only one framework can be enabled in a particular file. If you need your contributions to be enabled in all files, regardless of the context, do not specify the framework.
- */
-export interface EnablementRules1 {
-  /**
-   * Node.js package names, which enable framework support within the folder containing the package.json.
-   */
-  'node-packages'?: string[];
-  /**
-   * Since 2024.2. Ruby gem names, which enable framework support within the particular Ruby module.
-   */
-  'ruby-gems'?: string[];
-  /**
-   * Extensions of files, which should have the framework support enabled. Use this to support custom file extensions like '.vue' or '.svelte'. Never specify generic extensions like '.html', '.js' or '.ts'. If you need your contributions to be present in every file don't specify the framework at all
-   */
-  'file-extensions'?: string[];
-  /**
-   * RegExp patterns to match file names, which should have the framework support enabled. Use carefully as broken pattern may even freeze IDE.
-   */
-  'file-name-patterns'?: Pattern[];
-  /**
-   * Global JavaScript libraries names enabled within the IDE, which enable framework support in the whole project
-   */
-  'ide-libraries'?: string[];
-  /**
-   * List of tool executables (without extension), which presence should be checked in the project. In case of Node projects, such tools will be searched in node_modules/.bin/
-   */
-  'project-tool-executables'?: string[];
-  [k: string]: CustomEnablementRules | string[] | Pattern[] | undefined;
-}
-/**
- * Specify rules for disabling web framework support. These rules take precedence over enable-when rules. They allow to turn off framework support in case of some conflicts between frameworks priority.
- */
-export interface DisablementRules1 {
-  /**
-   * Extensions of files, which should have the framework support disabled
-   */
-  'file-extensions'?: string[];
-  /**
-   * RegExp patterns to match file names, which should have the framework support disabled
-   */
-  'file-name-patterns'?: Pattern[];
+  'enable-when'?: EnablementRules;
+  'disable-when'?: DisablementRules;
+  [k: string]: ContextConfig | string | EnablementRules | DisablementRules | undefined;
 }
 /**
  * Since 2024.2. Provide rules for setting a particular name for particular context kind. This allows to contribute additional Web Types for example if a particular library is present in the project.
@@ -470,141 +451,6 @@ export interface DisablementRules1 {
 export interface ContextConfig {
   'enable-when'?: EnablementRules;
   'disable-when'?: DisablementRules;
-}
-/**
- * Contains contributions to HTML namespace. It's property names represent symbol kinds, its property values contain list of contributions of particular kind. There are 2 predefined kinds, which integrate directly with IDE - HTML elements and HTML attributes. There are also 2 deprecated kinds: tags (which is equivalent to 'elements') and 'events' (which was moved to JS namespace)
- */
-export interface Html {
-  'types-syntax'?: DeprecatedTypesSyntax;
-  'description-markup'?: DeprecatedDescriptionMarkup;
-  /**
-   * Deprecated, use `elements` property.
-   */
-  tags?: HtmlElement[];
-  [k: string]:
-    GenericHtmlContributions | DeprecatedTypesSyntax | DeprecatedDescriptionMarkup | HtmlElement[] | undefined;
-}
-/**
- * The base for any contributions.
- */
-export interface BaseContribution {
-  name?: Name;
-  description?: Description;
-  'description-sections'?: DescriptionSections;
-  /**
-   * Since 2024.2. Specify contexts, which are required to enable this contribution.
-   */
-  'required-context'?:
-    | {
-        kind: string;
-        name: string;
-      }
-    | {
-        anyOf: RequiredContext[];
-      }
-    | {
-        allOf: RequiredContext[];
-      }
-    | {
-        not: RequiredContext;
-      };
-  'doc-url'?: DocUrl;
-  icon?: Icon;
-  source?: Source;
-  since?: Since;
-  deprecated?: Deprecated;
-  'deprecated-since'?: DeprecatedSince;
-  obsolete?: Obsolete;
-  'obsolete-since'?: ObsoleteSince;
-  experimental?: Experimental;
-  priority?: Priority;
-  proximity?: Proximity;
-  virtual?: Virtual;
-  abstract?: Abstract;
-  extension?: Extension;
-  extends?: Reference;
-  pattern?: NamePatternRoot;
-  html?: Html1;
-  css?: Css;
-  js?: Js;
-  'exclusive-contributions'?: ExclusiveContributions;
-  [k: string]: unknown | undefined;
-}
-/**
- * Custom sections to be shown below description in the documentation popup.
- */
-export interface DescriptionSections {
-  [k: string]: string | undefined;
-}
-export interface ReferenceWithProps {
-  path: string;
-  includeVirtual?: boolean;
-  includeAbstract?: boolean;
-  filter?: string;
-  'name-conversion'?: ReferenceNameConversion;
-  [k: string]: unknown | undefined;
-}
-/**
- * Override global name conversion rules for matching symbols under the path.
- */
-export interface ReferenceNameConversion {
-  /**
-   * Override global canonical name conversion rule against which comparisons are made for the referenced symbols. When only rule name is specified, it applies to the symbols of the same kind as the last segment of the referenced path. Otherwise format of the property names is '{namespace}/{symbol kind}'. Supported by JetBrains IDEs since 2022.1.
-   */
-  'canonical-names'?: NameConverter | NameConversionRulesSingle1;
-  /**
-   * Override global rules, by which referenced symbols should be matched against their canonical names. When only rule names are specified, they applies to the symbols of the same kind as the last segment of the referenced path. Otherwise format of the property names is '{namespace}/{symbol kind}'. Supported by JetBrains IDEs since 2022.1.
-   */
-  'match-names'?: NameConverters | NameConversionRulesMultiple2;
-  /**
-   * Override global rules, by which referenced symbol names should be proposed in auto completion. When only rule names are specified, they applies to the symbols of the same kind as the last segment of the referenced path. Otherwise format of the property names is '{namespace}/{symbol kind}'. Supported by JetBrains IDEs since 2022.1.
-   */
-  'name-variants'?: NameConverters | NameConversionRulesMultiple2;
-  [k: string]: unknown | undefined;
-}
-export interface NameConversionRulesSingle1 {
-  [k: string]: NameConverter | undefined;
-}
-export interface NameConversionRulesMultiple2 {
-  [k: string]: NameConverters | undefined;
-}
-/**
- * Contains contributions to HTML namespace. It's property names represent symbol kinds, its property values contain list of contributions of particular kind. There are 2 predefined kinds, which integrate directly with IDE - HTML elements and HTML attributes. There are also 2 deprecated kinds: tags (which is equivalent to 'elements') and 'events' (which was moved to JS namespace)
- */
-export interface Html1 {
-  'types-syntax'?: DeprecatedTypesSyntax;
-  'description-markup'?: DeprecatedDescriptionMarkup;
-  /**
-   * Deprecated, use `elements` property.
-   */
-  tags?: HtmlElement[];
-  [k: string]:
-    GenericHtmlContributions | DeprecatedTypesSyntax | DeprecatedDescriptionMarkup | HtmlElement[] | undefined;
-}
-/**
- * A generic contribution. All contributions are of this type, except for HTML attributes and elements, as well as predefined CSS contribution kinds.
- */
-export interface GenericContribution {
-  default?: Default;
-  required?: Required;
-  'attribute-value'?: HtmlAttributeValue;
-  [k: string]: unknown | undefined;
-}
-export interface HtmlAttributeValue {
-  kind?: 'no-value' | 'plain' | 'expression';
-  type?: HtmlValueType;
-  required?: boolean;
-  default?: string;
-}
-export interface TypeReference {
-  /**
-   * Name of module, which exports the type. May be omitted, in which case it's assumed to be the name of the library.
-   */
-  module?: string;
-  /**
-   * Name of the symbol to import
-   */
-  name: string;
 }
 export interface HtmlContributionsHost {
   /**
@@ -622,22 +468,84 @@ export interface HtmlContributionsHost {
   [k: string]: GenericHtmlContributions | HtmlElement[] | HtmlAttribute[] | GenericHtmlContribution[] | undefined;
 }
 /**
- * Deprecated vue-specific property - contribute Vue directives to /contributions/html/vue-directives
+ * The base for any contributions.
  */
-export interface DeprecatedHtmlAttributeVueArgument {
-  pattern?: NamePatternRoot;
+export interface BaseContribution {
+  name?: Name;
   description?: Description;
-  'doc-url'?: DocUrl;
+  'description-sections'?: DescriptionSections;
   /**
-   * Whether directive requires an argument
+   * Since 2024.2. Specify contexts, which are required to enable this contribution.
    */
-  required?: boolean;
-}
-export interface DeprecatedHtmlAttributeVueModifier {
-  name: Name;
-  pattern?: NamePatternRoot;
-  description?: Description;
+  'required-context'?: RequiredContext;
   'doc-url'?: DocUrl;
+  icon?: Icon;
+  source?: Source;
+  since?: Since;
+  /**
+   * @default false
+   */
+  deprecated?: Deprecated;
+  'deprecated-since'?: DeprecatedSince;
+  /**
+   * @default false
+   */
+  obsolete?: Obsolete;
+  'obsolete-since'?: ObsoleteSince;
+  /**
+   * @default false
+   */
+  experimental?: Experimental;
+  priority?: Priority;
+  proximity?: Proximity;
+  virtual?: Virtual;
+  abstract?: Abstract;
+  extension?: Extension;
+  extends?: Reference;
+  pattern?: NamePatternRoot;
+  html?: Html;
+  css?: Css;
+  js?: Js;
+  'exclusive-contributions'?: ExclusiveContributions;
+  [k: string]: unknown | undefined;
+}
+/**
+ * Custom sections to be shown below description in the documentation popup.
+ */
+export interface DescriptionSections {
+  [k: string]: string | undefined;
+}
+export interface ReferenceWithProps {
+  path: string;
+  /**
+   * @default true
+   */
+  includeVirtual?: boolean;
+  includeAbstract?: boolean;
+  filter?: string;
+  /**
+   * Override global name conversion rules for matching symbols under the path.
+   */
+  'name-conversion'?: ReferenceNameConversion;
+  [k: string]: unknown | undefined;
+}
+/**
+ * Override global name conversion rules for matching symbols under the path.
+ */
+export interface ReferenceNameConversion {
+  /**
+   * Override global canonical name conversion rule against which comparisons are made for the referenced symbols. When only rule name is specified, it applies to the symbols of the same kind as the last segment of the referenced path. Otherwise format of the property names is '{namespace}/{symbol kind}'. Supported by JetBrains IDEs since 2022.1.
+   */
+  'canonical-names'?: NameConverter | NameConversionRulesSingle;
+  /**
+   * Override global rules, by which referenced symbols should be matched against their canonical names. When only rule names are specified, they applies to the symbols of the same kind as the last segment of the referenced path. Otherwise format of the property names is '{namespace}/{symbol kind}'. Supported by JetBrains IDEs since 2022.1.
+   */
+  'match-names'?: NameConverters | NameConversionRulesMultiple;
+  /**
+   * Override global rules, by which referenced symbol names should be proposed in auto completion. When only rule names are specified, they applies to the symbols of the same kind as the last segment of the referenced path. Otherwise format of the property names is '{namespace}/{symbol kind}'. Supported by JetBrains IDEs since 2022.1.
+   */
+  'name-variants'?: NameConverters | NameConversionRulesMultiple;
+  [k: string]: unknown | undefined;
 }
 /**
  * Contains contributions to CSS namespace. It's property names represent symbol kinds, its property values contain list of contributions of particular kind. There are predefined kinds, which integrate directly with IDE - properties, classes, functions, pseudo-elements, pseudo-classes and parts.
@@ -698,6 +606,22 @@ export interface CssContributionsHost {
   [k: string]:
     GenericCssContributions | CssProperty[] | CssPseudoElement[] | CssPseudoClass[] | CssGenericItem[] | undefined;
 }
+export interface TypeReference {
+  /**
+   * Name of module, which exports the type. May be omitted, in which case it's assumed to be the name of the library.
+   */
+  module?: string;
+  /**
+   * Name of the symbol to import
+   */
+  name: string;
+}
+export interface HtmlAttributeValue {
+  kind?: 'no-value' | 'plain' | 'expression';
+  type?: HtmlValueType;
+  required?: boolean;
+  default?: string;
+}
 /**
  * Contains contributions to JS namespace. It's property names represent symbol kinds, its property values contain list of contributions of particular kind. There are 2 predefined kinds, which integrate directly with IDE - properties and events.
  */
@@ -732,42 +656,24 @@ export interface JsContributionsHost {
   [k: string]: GenericJsContributions | GenericJsContribution[] | JsProperty[] | JsSymbol[] | undefined;
 }
 /**
- * The base for any contribution, which can possibly have a JS type.
+ * Deprecated vue-specific property - contribute Vue directives to /contributions/html/vue-directives
  */
-export interface TypedContribution {
-  type?: TypeList;
-  [k: string]: unknown | undefined;
+export interface DeprecatedHtmlAttributeVueArgument {
+  pattern?: NamePatternRoot;
+  description?: Description;
+  'doc-url'?: DocUrl;
+  /**
+   * Whether directive requires an argument
+   *
+   * @default false
+   */
+  required?: boolean;
 }
-/**
- * Contains contributions to CSS namespace. It's property names represent symbol kinds, its property values contain list of contributions of particular kind. There are predefined kinds, which integrate directly with IDE - properties, classes, functions, pseudo-elements, pseudo-classes and parts.
- */
-export interface Css1 {
-  /**
-   * CSS properties
-   */
-  properties?: CssProperty[];
-  /**
-   * CSS pseudo-elements
-   */
-  'pseudo-elements'?: CssPseudoElement[];
-  /**
-   * CSS pseudo-classes
-   */
-  'pseudo-classes'?: CssPseudoClass[];
-  /**
-   * CSS functions
-   */
-  functions?: CssGenericItem[];
-  /**
-   * CSS classes
-   */
-  classes?: CssGenericItem[];
-  /**
-   * CSS parts
-   */
-  parts?: CssGenericItem[];
-  [k: string]:
-    GenericCssContributions | CssProperty[] | CssPseudoElement[] | CssPseudoClass[] | CssGenericItem[] | undefined;
+export interface DeprecatedHtmlAttributeVueModifier {
+  name: Name;
+  pattern?: NamePatternRoot;
+  description?: Description;
+  'doc-url'?: DocUrl;
 }
 /**
  * Contains contributions to JS namespace. It's property names represent symbol kinds, its property values contain list of contributions of particular kind. There are 2 predefined kinds, which integrate directly with IDE - properties and events, but only events can be contributed globally.

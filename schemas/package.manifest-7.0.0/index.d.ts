@@ -2,8 +2,6 @@
 
 /**
  * This is the collection of prevalue fields
- *
- * @minItems 1
  */
 export type Fields = [
   {
@@ -65,20 +63,14 @@ export interface ASchemaForUmbracoSPackageManifestFiles {
   css?: string[];
   /**
    * Returns an array of editor objects, each object specifies an editor to make available to data types as an editor component. These editors are primarily property editors for content, media and members, but can also be made available as a macro parameter editor.
-   *
-   * @minItems 1
    */
   propertyEditors?: [Editors & PreValues, ...(Editors & PreValues)[]];
   /**
    * Returns an array of editor objects, each object specifies an editor to make available to macro parameters as an editor component. These editors work solely as parameter editors, and will not show up on the property editors list.
-   *
-   * @minItems 1
    */
   parameterEditors?: [Editors, ...Editors[]];
   /**
    * Returns an array of grid editor objects, each object specifies a grid editor to make available in the Grid Layout property editor.
-   *
-   * @minItems 1
    */
   gridEditors?: [GridEditor, ...GridEditor[]];
   [k: string]: unknown | undefined;
@@ -97,6 +89,8 @@ export interface Editors {
   editor: Editor;
   /**
    * Enables the property editor as a macro parameter editor can be true/false
+   *
+   * @default false
    */
   isParameterEditor?: boolean;
   /**
@@ -137,6 +131,8 @@ export interface Editor {
   };
   /**
    * If set to true this makes the property editor read only
+   *
+   * @default false
    */
   isReadOnly?: boolean;
 }

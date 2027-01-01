@@ -3,6 +3,8 @@
 export type JSONSchemaForBabel6ConfigurationFiles = Options & {
   /**
    * This is an object of keys that represent different environments. For example, you may have: `{ env: { production: { /* specific options * / } } }` which will use those options when the environment variable BABEL_ENV is set to "production". If BABEL_ENV isn't set then NODE_ENV will be used, if it's not set then it defaults to "development"
+   *
+   * @default {}
    */
   env?: {
     [k: string]: Options | undefined;
@@ -59,6 +61,8 @@ export interface Options {
   };
   /**
    * Include the AST in the returned object
+   *
+   * @default true
    */
   ast?: boolean;
   /**
@@ -91,14 +95,20 @@ export interface Options {
   browserslistEnv?: string;
   /**
    * Enable code generation
+   *
+   * @default true
    */
   code?: boolean;
   /**
    * Output comments in generated output.
+   *
+   * @default true
    */
   comments?: boolean;
   /**
    * Do not include superfluous whitespace characters and line terminators. When set to "auto" compact is set to true on input sizes of >500KB.
+   *
+   * @default "auto"
    */
   compact?: 'auto' | boolean;
   /**
@@ -112,6 +122,8 @@ export interface Options {
   extends?: string;
   /**
    * Filename for use in errors etc.
+   *
+   * @default "unknown"
    */
   filename?: string;
   /**
@@ -140,6 +152,8 @@ export interface Options {
   include?: string | string[];
   /**
    * If true, attempt to load an input sourcemap from the file itself. If an object is provided, it will be treated as the source map object itself.
+   *
+   * @default true
    */
   inputSourceMap?:
     | boolean
@@ -148,6 +162,8 @@ export interface Options {
       };
   /**
    * Keep extensions in module ids
+   *
+   * @default false
    */
   keepModuleIdExtensions?: boolean;
   /**
@@ -161,6 +177,8 @@ export interface Options {
   moduleId?: string;
   /**
    * If truthy, insert an explicit id for modules. By default, all modules are anonymous. (Not available for common modules)
+   *
+   * @default false
    */
   moduleIds?: boolean;
   /**
@@ -198,6 +216,8 @@ export interface Options {
   presets?: PluginItem[];
   /**
    * Retain line numbers. This will lead to wacky code but is handy for scenarios where you can't use source maps. NOTE: This will obviously not retain the columns.
+   *
+   * @default false
    */
   retainLines?: boolean;
   /**
@@ -206,8 +226,10 @@ export interface Options {
   sourceFileName?: string;
   /**
    * If truthy, adds a map property to returned output. If set to "inline", a comment with a sourceMappingURL directive is added to the bottom of the returned code. If set to "both" then a map property is returned as well as a source map comment appended.
+   *
+   * @default false
    */
-  sourceMaps?: ('both' | 'inline') | boolean;
+  sourceMaps?: 'both' | 'inline' | boolean;
   /**
    * Set file on returned source map. (defaults to "filenameRelative")
    */
@@ -220,7 +242,7 @@ export interface Options {
    * Whether files are parsed as scripts, ES modules or CommonJS, or detected from their import/export statements
    * https://babeljs.io/docs/options#sourcetype
    */
-  sourceType?: ('module' | 'script' | 'commonjs' | 'unambiguous') | string;
+  sourceType?: 'module' | 'script' | 'commonjs' | 'unambiguous' | (string & {});
   /**
    * The environments you support, as a browserslist query, a list of queries, or an object of minimum versions
    * https://babeljs.io/docs/options#targets

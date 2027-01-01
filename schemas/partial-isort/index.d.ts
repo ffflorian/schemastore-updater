@@ -2,14 +2,26 @@
 
 /**
  * A list, or a string separated by commas or newlines.
- *
- * This interface was referenced by `Isort`'s JSON-Schema definition
- * via the `patternProperty` "^known_".
  */
 export type StringList = string | string[];
 export type Boolean =
   | boolean
-  | ('true' | 'false' | 'True' | 'False' | 'yes' | 'no' | 'y' | 'n' | 't' | 'f' | 'on' | 'off' | '1' | '0' | 1 | 0);
+  | 'true'
+  | 'false'
+  | 'True'
+  | 'False'
+  | 'yes'
+  | 'no'
+  | 'y'
+  | 'n'
+  | 't'
+  | 'f'
+  | 'on'
+  | 'off'
+  | '1'
+  | '0'
+  | 1
+  | 0;
 export type Integer = number | string;
 
 /**
@@ -32,32 +44,30 @@ export interface Isort {
   extra_standard_library?: StringList;
   multi_line_output?:
     | number
-    | (
-        | 'GRID'
-        | 'VERTICAL'
-        | 'HANGING_INDENT'
-        | 'VERTICAL_HANGING_INDENT'
-        | 'VERTICAL_GRID'
-        | 'VERTICAL_GRID_GROUPED'
-        | 'VERTICAL_GRID_GROUPED_NO_COMMA'
-        | 'NOQA'
-        | 'VERTICAL_HANGING_INDENT_BRACKET'
-        | 'VERTICAL_PREFIX_FROM_MODULE_IMPORT'
-        | 'HANGING_INDENT_WITH_PARENTHESES'
-        | 'BACKSLASH_GRID'
-        | '0'
-        | '1'
-        | '2'
-        | '3'
-        | '4'
-        | '5'
-        | '6'
-        | '7'
-        | '8'
-        | '9'
-        | '10'
-        | '11'
-      );
+    | 'GRID'
+    | 'VERTICAL'
+    | 'HANGING_INDENT'
+    | 'VERTICAL_HANGING_INDENT'
+    | 'VERTICAL_GRID'
+    | 'VERTICAL_GRID_GROUPED'
+    | 'VERTICAL_GRID_GROUPED_NO_COMMA'
+    | 'NOQA'
+    | 'VERTICAL_HANGING_INDENT_BRACKET'
+    | 'VERTICAL_PREFIX_FROM_MODULE_IMPORT'
+    | 'HANGING_INDENT_WITH_PARENTHESES'
+    | 'BACKSLASH_GRID'
+    | '0'
+    | '1'
+    | '2'
+    | '3'
+    | '4'
+    | '5'
+    | '6'
+    | '7'
+    | '8'
+    | '9'
+    | '10'
+    | '11';
   forced_separate?: StringList;
   indent?: string | number;
   comment_prefix?: string;
@@ -135,40 +145,6 @@ export interface Isort {
   sort_order?: string;
   sort_reexports?: Boolean;
   split_on_trailing_comma?: Boolean;
-  /**
-   * This interface was referenced by `Isort`'s JSON-Schema definition
-   * via the `patternProperty` "^import_(heading|footer)_".
-   */
-  [k: string]:
-    | StringList
-    | string
-    | number
-    | Boolean
-    | Integer
-    | 'GRID'
-    | 'VERTICAL'
-    | 'HANGING_INDENT'
-    | 'VERTICAL_HANGING_INDENT'
-    | 'VERTICAL_GRID'
-    | 'VERTICAL_GRID_GROUPED'
-    | 'VERTICAL_GRID_GROUPED_NO_COMMA'
-    | 'NOQA'
-    | 'VERTICAL_HANGING_INDENT_BRACKET'
-    | 'VERTICAL_PREFIX_FROM_MODULE_IMPORT'
-    | 'HANGING_INDENT_WITH_PARENTHESES'
-    | 'BACKSLASH_GRID'
-    | '0'
-    | '1'
-    | '2'
-    | '3'
-    | '4'
-    | '5'
-    | '6'
-    | '7'
-    | '8'
-    | '9'
-    | '10'
-    | '11'
-    | boolean
-    | undefined;
+  [k: `known_${string}`]: StringList | undefined;
+  [k: `import_heading_${string}` | `import_footer_${string}`]: string | undefined;
 }

@@ -20,46 +20,8 @@
  * Providers should run each job at least once per configured cadence and may support only a subset of these values.
  */
 export type Every = 'minute' | 'hour' | 'day' | 'week' | 'month';
-/**
- * Python callable to run, in the format:
- * ```
- * importable.module:some_callable
- * ```
- *
- * For example, for a scheduled job like:
- *
- * ```python
- * def clean_files():
- *     ...
- * ```
- *
- * in a file at `app/jobs.py`, the config could look like:
- *
- * ```toml
- * [tool.scheduled.clean-files]
- * every = "day"
- * entrypoint = "app.jobs:clean_files"
- * ```
- *
- * This is equivalent to:
- *
- * ```python
- * from importable.module import some_callable
- *
- * some_callable()
- * ```
- *
- * So, `app.jobs:clean_files` is equivalent to:
- *
- * ```python
- * from app.jobs import clean_files
- *
- * clean_files()
- * ```
- */
-export type Entrypoint = string;
 
-export interface HttpsJsonSchemastoreOrgPartialScheduledJson {
+export interface PartialScheduled {
   [k: string]: ScheduledJob | undefined;
 }
 /**
@@ -73,5 +35,42 @@ export interface HttpsJsonSchemastoreOrgPartialScheduledJson {
  */
 export interface ScheduledJob {
   every: Every;
-  entrypoint: Entrypoint;
+  /**
+   * Python callable to run, in the format:
+   * ```
+   * importable.module:some_callable
+   * ```
+   *
+   * For example, for a scheduled job like:
+   *
+   * ```python
+   * def clean_files():
+   *     ...
+   * ```
+   *
+   * in a file at `app/jobs.py`, the config could look like:
+   *
+   * ```toml
+   * [tool.scheduled.clean-files]
+   * every = "day"
+   * entrypoint = "app.jobs:clean_files"
+   * ```
+   *
+   * This is equivalent to:
+   *
+   * ```python
+   * from importable.module import some_callable
+   *
+   * some_callable()
+   * ```
+   *
+   * So, `app.jobs:clean_files` is equivalent to:
+   *
+   * ```python
+   * from app.jobs import clean_files
+   *
+   * clean_files()
+   * ```
+   */
+  entrypoint: string;
 }

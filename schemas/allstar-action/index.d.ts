@@ -9,6 +9,8 @@ export type BaseConfig = string;
 export interface OrgConfig {
   /**
    * Which action to take. Default log; other options include issue.
+   *
+   * @default "log"
    */
   action?: string;
   /**
@@ -68,6 +70,8 @@ export interface Rule {
     name?: string;
     /**
      * Semver condition or commit ref. Default empty targets any version.
+     *
+     * @default ""
      */
     version?: string;
   }[];

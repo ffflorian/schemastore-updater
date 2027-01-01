@@ -15,16 +15,15 @@ export type MikroTikMCPConfiguration =
        */
       serviceProbes?: {
         scheduled?: {
-          /**
-           * @maxItems 5
-           */
           [k: string]:
-            | []
-            | [string]
-            | [string, string]
-            | [string, string, string]
-            | [string, string, string, string]
-            | [string, string, string, string, string]
+            | (
+                | []
+                | [string]
+                | [string, string]
+                | [string, string, string]
+                | [string, string, string, string]
+                | [string, string, string, string, string]
+              )
             | undefined;
         };
         targets?: {
@@ -32,10 +31,15 @@ export type MikroTikMCPConfiguration =
             | {
                 kind: 'dns' | 'tcp' | 'tls' | 'https';
                 host: string;
+                /**
+                 * @default 443
+                 */
                 port?: number;
+                /**
+                 * @default "/health"
+                 */
                 path?: string;
                 /**
-                 * @minItems 1
                  * @maxItems 32
                  */
                 addresses: [string, ...string[]];
@@ -43,6 +47,9 @@ export type MikroTikMCPConfiguration =
               }
             | undefined;
         };
+        /**
+         * @default 5000
+         */
         timeoutMs?: number;
         [k: string]: unknown | undefined;
       };
@@ -54,26 +61,70 @@ export type MikroTikMCPConfiguration =
       };
       /**
        * Name of the router used when a tool call does not specify a device.
+       *
+       * @default "default"
        */
       defaultDevice?: string;
       /**
        * MCP transport, listening address and client access settings.
        */
       mcp?: {
+        /**
+         * @default "stdio"
+         */
         transport?: 'stdio' | 'sse' | 'streamable-http';
+        /**
+         * @default "0.0.0.0"
+         */
         host?: string;
+        /**
+         * @default 8000
+         */
         port?: number;
+        /**
+         * @default ""
+         */
         allowedHosts?: string;
+        /**
+         * @default ""
+         */
         allowedOrigins?: string;
+        /**
+         * @default ""
+         */
         corsOrigins?: string;
+        /**
+         * @default 86400000
+         */
         sessionIdleTimeout?: number;
+        /**
+         * @default 0
+         */
         toolPageSize?: number;
+        /**
+         * @default "auto"
+         */
         toolSurface?: 'auto' | 'full' | 'core';
+        /**
+         * @default true
+         */
         semanticSearch?: boolean;
+        /**
+         * @default ""
+         */
         coreTools?: string;
+        /**
+         * @default false
+         */
         appViews?: boolean;
+        /**
+         * @default "annotate"
+         */
         capabilityGating?: 'off' | 'annotate' | 'filter';
         auth?: {
+          /**
+           * @default false
+           */
           enabled?: boolean;
           issuer?: string;
           audience?: string;
@@ -81,9 +132,21 @@ export type MikroTikMCPConfiguration =
           hs256Secret?: string;
           authorizationServer?: string;
           resourceUrl?: string;
+          /**
+           * @default "roles"
+           */
           roleClaim?: string;
+          /**
+           * @default "viewer"
+           */
           defaultRole?: 'viewer' | 'vpn-operator' | 'firewall-admin' | 'operator' | 'admin';
+          /**
+           * @default 0
+           */
           rateLimitMax?: number;
+          /**
+           * @default 60000
+           */
           rateLimitWindowMs?: number;
           [k: string]: unknown | undefined;
         };
@@ -96,7 +159,13 @@ export type MikroTikMCPConfiguration =
         region?: string;
         endpoint?: string;
         bucket?: string;
+        /**
+         * @default ""
+         */
         prefix?: string;
+        /**
+         * @default 3600
+         */
         presignExpiresIn?: number;
         [k: string]: unknown | undefined;
       };
@@ -104,21 +173,54 @@ export type MikroTikMCPConfiguration =
        * Optional local observability dashboard and storage settings.
        */
       dashboard?: {
+        /**
+         * @default false
+         */
         enabled?: boolean;
+        /**
+         * @default "0.0.0.0"
+         */
         host?: string;
+        /**
+         * @default 9090
+         */
         port?: number;
         dbPath?: string;
+        /**
+         * @default 100000
+         */
         maxEvents?: number;
+        /**
+         * @default true
+         */
         captureBody?: boolean;
+        /**
+         * @default false
+         */
         redactInput?: boolean;
+        /**
+         * @default 16384
+         */
         maxBodyBytes?: number;
         token?: string;
+        /**
+         * @default 200
+         */
         feedLimit?: number;
+        /**
+         * @default true
+         */
         terminal?: boolean;
+        /**
+         * @default true
+         */
         files?: boolean;
         [k: string]: unknown | undefined;
       };
       alerts?: {
+        /**
+         * @default true
+         */
         enabled?: boolean;
         rules?: unknown[];
         channels?: {
@@ -163,9 +265,18 @@ export type MikroTikMCPConfiguration =
           };
           [k: string]: unknown | undefined;
         };
+        /**
+         * @default 5000
+         */
         maxHistory?: number;
         digest?: {
+          /**
+           * @default false
+           */
           enabled?: boolean;
+          /**
+           * @default 8
+           */
           hour?: number;
           channels?: ('slack' | 'discord' | 'ntfy' | 'telegram' | 'email' | 'webhook' | 'mcp')[];
           [k: string]: unknown | undefined;
@@ -175,19 +286,46 @@ export type MikroTikMCPConfiguration =
       audit?: {
         syslog?: {
           host: string;
+          /**
+           * @default 514
+           */
           port?: number;
+          /**
+           * @default "udp"
+           */
           protocol?: 'udp' | 'tcp';
+          /**
+           * @default 13
+           */
           facility?: number;
+          /**
+           * @default "mikrotik-mcp"
+           */
           appName?: string;
+          /**
+           * @default false
+           */
           includeInput?: boolean;
+          /**
+           * @default false
+           */
           writesOnly?: boolean;
           [k: string]: unknown | undefined;
         };
         [k: string]: unknown | undefined;
       };
       approvals?: {
+        /**
+         * @default false
+         */
         enabled?: boolean;
+        /**
+         * @default "DESTRUCTIVE"
+         */
         minRisk?: 'WRITE' | 'DESTRUCTIVE' | 'DANGEROUS';
+        /**
+         * @default 30
+         */
         ttlMinutes?: number;
         notify?: ('slack' | 'discord' | 'ntfy' | 'telegram' | 'email' | 'webhook' | 'mcp')[];
         [k: string]: unknown | undefined;
@@ -208,8 +346,17 @@ export type MikroTikMCPConfiguration =
           device?: string;
           profile?: string;
           uptimeLimit?: string;
+          /**
+           * @default "sold"
+           */
           batch?: string;
+          /**
+           * @default "g"
+           */
           codePrefix?: string;
+          /**
+           * @default 30
+           */
           maxPerMinute?: number;
           [k: string]: unknown | undefined;
         };
@@ -217,49 +364,127 @@ export type MikroTikMCPConfiguration =
       };
       gitMirror?: {
         dir: string;
+        /**
+         * @default true
+         */
         commit?: boolean;
+        /**
+         * @default false
+         */
         push?: boolean;
+        /**
+         * @default false
+         */
         sortSections?: boolean;
         author?: string;
         [k: string]: unknown | undefined;
       };
       flows?: {
+        /**
+         * @default false
+         */
         enabled?: boolean;
+        /**
+         * @default 2055
+         */
         port?: number;
         db?: string;
+        /**
+         * @default 24
+         */
         retentionHours?: number;
+        /**
+         * @default 30
+         */
         rollupDays?: number;
+        /**
+         * @default 2000000
+         */
         maxRows?: number;
         [k: string]: unknown | undefined;
       };
       policy?: {
         paths?: string[];
+        /**
+         * @default true
+         */
         includeStarterPack?: boolean;
         [k: string]: unknown | undefined;
       };
       schedules?: {
+        /**
+         * @default false
+         */
         enabled?: boolean;
         jobs?: unknown[];
+        /**
+         * @default 4
+         */
         concurrency?: number;
+        /**
+         * @default 600000
+         */
         timeoutMs?: number;
+        /**
+         * @default 3000
+         */
         jitterMs?: number;
+        /**
+         * @default 30
+         */
         tickSeconds?: number;
+        /**
+         * @default 90
+         */
         retainDays?: number;
         [k: string]: unknown | undefined;
       };
       attacks?: {
+        /**
+         * @default false
+         */
         enabled?: boolean;
+        /**
+         * @default "detect"
+         */
         mode?: 'detect' | 'respond';
+        /**
+         * @default 120
+         */
         pollSeconds?: number;
+        /**
+         * @default 10
+         */
         windowMinutes?: number;
+        /**
+         * @default 4
+         */
         concurrency?: number;
+        /**
+         * @default "high"
+         */
         minConfidence?: 'medium' | 'high' | 'confirmed';
+        /**
+         * @default "1h"
+         */
         blockTimeout?: string;
+        /**
+         * @default 6
+         */
         maxBlocksPerHour?: number;
         neverBlock?: string[];
         autoRespondTo?: string[];
+        /**
+         * @default 7
+         */
         learningDays?: number;
+        /**
+         * @default true
+         */
         readScanList?: boolean;
+        /**
+         * @default 90
+         */
         retainDays?: number;
         [k: string]: unknown | undefined;
       };
@@ -267,17 +492,34 @@ export type MikroTikMCPConfiguration =
        * SSH connection pool settings.
        */
       ssh?: {
+        /**
+         * @default true
+         */
         keepAlive?: boolean;
+        /**
+         * @default 10000
+         */
         keepAliveInterval?: number;
+        /**
+         * @default 30000
+         */
         idleTimeout?: number;
         [k: string]: unknown | undefined;
       };
       /**
        * Expose only read-only tools when enabled.
+       *
+       * @default false
        */
       readOnly?: boolean;
+      /**
+       * @default true
+       */
       verifyWrites?: boolean;
       access?: {
+        /**
+         * @default false
+         */
         enabled?: boolean;
         maxRisk?: 'READ' | 'WRITE' | 'WRITE_IDEMPOTENT' | 'DESTRUCTIVE' | 'DANGEROUS';
         devices?: string[];
@@ -302,72 +544,155 @@ export type MikroTikMCPConfiguration =
        */
       memory?: {
         engine?: {
+          /**
+           * @default "bge"
+           */
           profile?: 'mini' | 'mpnet' | 'bge' | 'english' | 'ollama' | 'openai';
+          /**
+           * @default "bge"
+           */
           toolProfile?: 'mini' | 'mpnet' | 'bge' | 'english' | 'ollama' | 'openai';
+          /**
+           * @default false
+           */
           allowCloudMemory?: boolean;
+          /**
+           * @default false
+           */
           allowCloudTools?: boolean;
+          /**
+           * @default "hybrid"
+           */
           mode?: 'lexical' | 'hybrid';
+          /**
+           * @default true
+           */
           rerank?: boolean;
+          /**
+           * @default 16
+           */
           rerankLimit?: number;
+          /**
+           * @default 2
+           */
           workerLimit?: number;
+          /**
+           * @default 0
+           */
           ramMB?: number;
+          /**
+           * @default 10000
+           */
           activityLimit?: number;
+          /**
+           * @default 100
+           */
           candidates?: number;
+          /**
+           * @default 30000
+           */
           timeoutMs?: number;
+          /**
+           * @default 0.35
+           */
           minimumSimilarity?: number;
+          /**
+           * @default 0.85
+           */
           duplicateThreshold?: number;
+          /**
+           * @default 300
+           */
           idleSeconds?: number;
+          /**
+           * @default 8
+           */
           batchSize?: number;
+          /**
+           * @default 3072
+           */
           diskMB?: number;
+          /**
+           * @default true
+           */
           downloads?: boolean;
+          /**
+           * @default true
+           */
           autoRecord?: boolean;
+          /**
+           * @default false
+           */
           autoArchive?: boolean;
+          /**
+           * @default 180
+           */
           retentionDays?: number;
+          /**
+           * @default true
+           */
           lessons?: boolean;
+          /**
+           * @default false
+           */
           images?: boolean;
+          /**
+           * @default 1
+           */
           graphDepth?: number;
         };
+        /**
+         * @default true
+         */
         enabled?: boolean;
         dbPath?: string;
         [k: string]: unknown | undefined;
       };
       feedback?: {
+        /**
+         * @default true
+         */
         enabled?: boolean;
         dbPath?: string;
         [k: string]: unknown | undefined;
       };
       backupDir?: string;
+      /**
+       * @default false
+       */
       disableUpdateCheck?: boolean;
+      /**
+       * @default "error"
+       */
       logLevel?: 'error' | 'warn' | 'info' | 'debug';
       [k: string]: unknown | undefined;
     }
   | {
+      devices?: never;
       [k: string]: Device | undefined;
     };
 
 export interface Device {
-  host?: string;
   /**
-   * @maxItems 7
+   * @default "127.0.0.1"
    */
+  host?: string;
   fallbackHosts?:
     | []
-    | [string | string]
-    | [string | string, string | string]
-    | [string | string, string | string, string | string]
-    | [string | string, string | string, string | string, string | string]
-    | [string | string, string | string, string | string, string | string, string | string]
-    | [string | string, string | string, string | string, string | string, string | string, string | string]
-    | [
-        string | string,
-        string | string,
-        string | string,
-        string | string,
-        string | string,
-        string | string,
-        string | string
-      ];
+    | [string]
+    | [string, string]
+    | [string, string, string]
+    | [string, string, string, string]
+    | [string, string, string, string, string]
+    | [string, string, string, string, string, string]
+    | [string, string, string, string, string, string, string];
+  /**
+   * @default "admin"
+   */
   username?: string;
+  /**
+   * @default ""
+   */
   password?: string;
   bandwidthAuth?: {
     username: string;
@@ -386,7 +711,13 @@ export interface Device {
   whatsapp?: {
     containerName: string;
     publicHost: string;
+    /**
+     * @default 443
+     */
     chatPort?: number;
+    /**
+     * @default 587
+     */
     mediaPort?: number;
     /**
      * Dedicated router policy directory mounted read-only at /run/whatsapp-access. Only explicitly allowed User Manager accounts may log into the managed HTTPS portal.
@@ -394,6 +725,8 @@ export interface Device {
     accessDirectory?: string;
     /**
      * Public HTTPS access portal port when this device uses managed WhatsApp access.
+     *
+     * @default 8443
      */
     portalPort?: number;
     /**
@@ -423,6 +756,9 @@ export interface Device {
      */
     caFile?: string;
   };
+  /**
+   * @default 22
+   */
   port?: number;
   keyFilename?: string;
   privateKey?: string;
@@ -443,11 +779,20 @@ export interface Device {
    * Pin the SSH server host key by its SHA-256 fingerprint.
    */
   hostKeySha256?: string;
+  /**
+   * @default 10000
+   */
   timeoutMs?: number;
   jumpVia?: string;
   jumpHost?: {
     host: string;
+    /**
+     * @default 22
+     */
     port?: number;
+    /**
+     * @default "admin"
+     */
     username?: string;
     password?: string;
     keyFilename?: string;

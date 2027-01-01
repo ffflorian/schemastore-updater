@@ -1,14 +1,13 @@
 /* eslint-disable */
 
-/**
- * This interface was referenced by `undefined`'s JSON-Schema definition
- * via the `patternProperty` "^[a-zA-Z_][a-zA-Z0-9_]*$".
- */
-export type JsoneValue = JSONETemplates | JsoneValue[] | null | boolean | number | string;
-export type JsoneArray = JsoneValue[];
-export type JsoneObjectArray = JSONETemplates[];
-
-export interface JSONETemplates {
+export type JSONETemplates = (
+  | {
+      $let?: never;
+    }
+  | {
+      in: JSONETemplates;
+    }
+) & {
   $else?: JsoneValue;
   $eval?: string;
   $flatten?: JsoneArray;
@@ -39,4 +38,11 @@ export interface JSONETemplates {
     | JsoneObjectArray
     | number[]
     | undefined;
-}
+};
+/**
+ * This interface was referenced by `JSONETemplates`'s JSON-Schema definition
+ * via the `patternProperty` "^[a-zA-Z_][a-zA-Z0-9_]*$".
+ */
+export type JsoneValue = JSONETemplates | JsoneValue[] | null | boolean | number | string;
+export type JsoneArray = JsoneValue[];
+export type JsoneObjectArray = JSONETemplates[];

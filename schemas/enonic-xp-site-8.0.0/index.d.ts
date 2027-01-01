@@ -8,16 +8,20 @@ export type ControllerMapping = {
   invertPattern?: boolean;
   match?: string;
   order?: number;
-} & ControllerMapping1;
-export type ControllerMapping1 = {
-  [k: string]: unknown | undefined;
-};
+} & (
+  | {
+      controller?: never;
+    }
+  | {
+      filter?: never;
+    }
+);
 
 /**
  * YAML descriptor for Enonic XP Sites.
  * https://developer.enonic.com/docs/code/stable/sites
  */
-export interface HttpsJsonSchemastoreOrgEnonicXpSite800Json {
+export interface EnonicXpSite800 {
   kind: 'Site';
   processors?: Processor[];
   mappings?: ControllerMapping[];
@@ -29,9 +33,5 @@ export interface Processor {
   order?: number;
 }
 export interface GenericValueDef {
-  [k: string]:
-    | {
-        [k: string]: unknown | undefined;
-      }
-    | undefined;
+  [k: string]: unknown | undefined;
 }

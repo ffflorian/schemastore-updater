@@ -1,12 +1,13 @@
 /* eslint-disable */
 
-export interface JSONSchemaForTheGruntCleanTask {
+export interface JSONSchemaForTheGruntCopyTask {
   options?: Options;
   [k: string]:
     | ((FileFormat | Dynamic) & {
         options?: Options;
         [k: string]: unknown | undefined;
       })
+    | Options
     | undefined;
 }
 /**
@@ -14,26 +15,34 @@ export interface JSONSchemaForTheGruntCleanTask {
  */
 export interface Options {
   /**
-   * This option is passed to grunt.file.copy as an advanced way to control which file contents are processed.
+   * Skip processing files that match a glob or list of globs. Set to true to skip processing all files.
+   * https://gruntjs.com/api/grunt.file#grunt.file.copy
    */
-  noProcess?: string;
+  noProcess?: boolean | string | string[];
   /**
    * The file encoding to copy files with.
    */
   encoding?: string;
   /**
-   * Whether to copy or set the existing file permissions. Set to true to copy the existing file permissions. Or set to the mode, i.e.: 0644, that copied files will be set to.
+   * Set to true to preserve the source permissions, or specify a numeric mode or an octal string such as '0644'.
+   * https://github.com/gruntjs/grunt-contrib-copy#mode
+   *
+   * @default false
    */
-  mode?: boolean | number;
+  mode?: boolean | number | string;
+  /**
+   * Preserve timestamps when copying files without changing their names or contents.
+   * https://github.com/gruntjs/grunt-contrib-copy#timestamp
+   *
+   * @default false
+   */
+  timestamp?: boolean;
   [k: string]: unknown | undefined;
 }
 export interface FileFormat {
   files?:
     | {
-        /**
-         * @minItems 1
-         */
-        [k: string]: ([string, ...string[]] | string) | undefined;
+        [k: string]: [string, ...string[]] | string | undefined;
       }
     | Dynamic[];
   [k: string]: unknown | undefined;
@@ -41,6 +50,8 @@ export interface FileFormat {
 export interface Dynamic {
   /**
    * Must be set to true to use properties other than 'src' and 'dest'
+   *
+   * @default false
    */
   expand?: boolean;
   /**
@@ -57,6 +68,8 @@ export interface Dynamic {
   ext?: string;
   /**
    * Used to indicate where the period indicating the extension is located.
+   *
+   * @default "first"
    */
   extDot?: 'first' | 'last';
   /**
@@ -65,14 +78,20 @@ export interface Dynamic {
   filter?: 'isFile' | 'isDirectory' | 'isBlockDevice' | 'isCharacterDevice' | 'isSymbolicLink' | 'isFIFO' | 'isSocket';
   /**
    * Remove all path parts from generated 'dest' paths
+   *
+   * @default false
    */
   flatten?: boolean;
   /**
    * If set, patterns without slashes will be matched against the basename of the path if it contains slashes. For example, 'a?b' would match the path '/xyz/123/acb', but not '/xyz/acb/123'.
+   *
+   * @default false
    */
   matchBase?: boolean;
   /**
    * If set to 'true' then the operation will include non-matching patterns. Combined with grunt's '--verbose' flag, this option can help debug file path issues.
+   *
+   * @default false
    */
   nonull?: boolean;
   /**
@@ -81,8 +100,6 @@ export interface Dynamic {
   rename?: string;
   /**
    * Pattern(s) to match, relative to the 'cwd'.
-   *
-   * @minItems 1
    */
   src: [string, ...string[]];
   [k: string]: unknown | undefined;

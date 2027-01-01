@@ -44,20 +44,38 @@ export type Command =
        * Run a PowerShell command
        */
       ps?: string;
+      cmd?: never;
+      pwsh?: never;
+      sh?: never;
     }
   | {
       /**
        * Run a PowerShell Core command
        */
       pwsh?: string;
+      cmd?: never;
+      ps?: never;
+      sh?: never;
     }
+  /**
+   * Run a batch command
+   */
   | {
       cmd?: string;
+      ps?: never;
+      pwsh?: never;
+      sh?: never;
     }
+  /**
+   * Run a Bash command
+   */
   | {
       sh?: string;
+      cmd?: never;
+      ps?: never;
+      pwsh?: never;
     };
-export type PossiblySecretString = (string | number | SecretString) | undefined;
+export type PossiblySecretString = string | number | SecretString;
 export type Platform = 'x86' | 'x64' | 'ARM' | 'ARM64' | 'Win32' | 'Any CPU';
 export type Configuration = string;
 
@@ -75,8 +93,14 @@ export interface Job {
    * Start builds on tags only (GitHub and BitBucket)
    */
   skip_non_tags?: boolean;
+  /**
+   * Skipping commits with particular message or from specific user
+   */
   skip_commits?: CommitFilter;
-  only_commits?: CommitFilter1;
+  /**
+   * Including commits with particular message or from specific user
+   */
+  only_commits?: CommitFilter;
   /**
    * Do not build feature branch with open Pull Requests
    */
@@ -97,6 +121,8 @@ export interface Job {
   clone_folder?: string;
   /**
    * Fetch repository as zip archive
+   *
+   * @default false
    */
   shallow_clone?: boolean;
   /**
@@ -107,7 +133,7 @@ export interface Job {
   /**
    * Environment variables
    */
-  environment?: EnvironmentOptions | EnvironmentVariableHash1;
+  environment?: EnvironmentOptions | EnvironmentVariableHash;
   matrix?: MatrixOptions;
   /**
    * Build cache to preserve files/folders between builds
@@ -145,7 +171,7 @@ export interface Job {
    * Scripts that run after cloning repository
    */
   install?: Command[];
-  assembly_info?: AssemblyOptions;
+  assembly_info?: AssemblyInfoAssemblyOptions;
   nuget?: NuGetOptions;
   /**
    * Build platform, i.e. x86, x64, Any CPU. This setting is optional
@@ -155,7 +181,11 @@ export interface Job {
    * Build Configuration, i.e. Debug, Release, etc.
    */
   configuration?: Configuration | Configuration[];
-  build?: false | BuildOptions;
+  build?:
+    /**
+     * To disable automatic builds
+     */
+    ('off' | false) | BuildOptions;
   /**
    * Scripts to run before build
    */
@@ -176,7 +206,11 @@ export interface Job {
    * Scripts to run before tests
    */
   before_test?: Command[];
-  test?: false | TestOptions;
+  test?:
+    /**
+     * To disable automatic tests
+     */
+    ('off' | false) | TestOptions;
   /**
    * To run your custom scripts instead of automatic tests
    */
@@ -190,7 +224,11 @@ export interface Job {
    * Scripts to run before deployment
    */
   before_deploy?: Command[];
-  deploy?: 'off' | DeploymentOptions[];
+  deploy?:
+    /**
+     * To disable deployment
+     */
+    ('off' | false) | DeploymentOptions | DeploymentOptions[];
   /**
    * To run your custom scripts instead of provider deployments
    */
@@ -226,27 +264,7 @@ export interface BranchOptions {
    */
   except?: string[];
 }
-/**
- * Skipping commits with particular message or from specific user
- */
 export interface CommitFilter {
-  /**
-   * Regex for matching commit message
-   */
-  message?: string;
-  /**
-   * Commit author's username, name, email or regexp matching one of these.
-   */
-  author?: string;
-  /**
-   * Only specific files (glob patterns)
-   */
-  files?: string[];
-}
-/**
- * Including commits with particular message or from specific user
- */
-export interface CommitFilter1 {
   /**
    * Regex for matching commit message
    */
@@ -267,27 +285,19 @@ export interface Notification {
  * Setting up etc\hosts file
  */
 export interface HostOptions {
-  [k: string]:
-    | (
-        | {
-            [k: string]: unknown | undefined;
-          }
-        | (undefined & string)
-        | undefined
-      )
-    | undefined;
+  [k: string]: string | undefined;
 }
 export interface EnvironmentOptions {
+  /**
+   * variables defined here are no different than those defined at top level of 'environment' node
+   */
   global?: EnvironmentVariableHash;
   /**
    * an array of environment variables, each member of which is one dimension in the build matrix calculation
    */
-  matrix?: EnvironmentVariableHash1[];
+  matrix?: EnvironmentVariableHash[];
   [k: string]: unknown | undefined;
 }
-/**
- * variables defined here are no different than those defined at top level of 'environment' node
- */
 export interface EnvironmentVariableHash {
   [k: string]: PossiblySecretString | undefined;
 }
@@ -296,9 +306,6 @@ export interface SecretString {
    * This should have been encrypted by the same user account to which the project belongs
    */
   secure?: string;
-}
-export interface EnvironmentVariableHash1 {
-  [k: string]: PossiblySecretString | undefined;
 }
 export interface MatrixOptions {
   /**
@@ -324,11 +331,15 @@ export interface JobScalars {
    * Build Configuration, i.e. Debug, Release, etc.
    */
   configuration?: Configuration | Configuration[];
+  /**
+   * Value of the environment variable with this name
+   */
+  [k: string]: string | number | Image | Platform | Platform[] | Configuration[] | undefined;
 }
 /**
  * Enable patching of AssemblyInfo.* files
  */
-export interface AssemblyOptions {
+export interface AssemblyInfoAssemblyOptions {
   patch?: boolean;
   file?: string;
   assembly_version?: string;
@@ -409,10 +420,10 @@ export interface BuildOptions {
  * To run tests again only selected assemblies and/or categories
  */
 export interface TestOptions {
-  assemblies?: AssemblyOptions1;
+  assemblies?: AssembliesAssemblyOptions;
   categories?: CategoryOptions | (string | string[])[];
 }
-export interface AssemblyOptions1 {
+export interface AssembliesAssemblyOptions {
   only?: string[];
   except?: string[];
 }
@@ -431,6 +442,7 @@ export interface ArtifactOptions {
     | 'AzureCloudServiceConfig'
     | 'SsdtPackage'
     | 'Zip'
+    | 'zip'
     | 'File';
 }
 export interface DeploymentOptions {

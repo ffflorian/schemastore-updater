@@ -1,23 +1,44 @@
 /* eslint-disable */
 
 /**
+ * Credential-free absolute HTTP(S) URL or safe single-slash root-relative media URL with a non-root path. Bare and dot-relative paths are rejected.
+ */
+export type MediaUrl = (AbsoluteWebUrl | string) & string;
+/**
  * Credential-free absolute HTTP(S) URL. Query strings and fragments are allowed; unsafe characters, malformed percent encoding, and dot path segments are rejected by runtime validation.
  */
 export type AbsoluteWebUrl = string;
 /**
  * Source file or theme template used for the site root.
  */
-export type FrontPage = {
+export type FrontPage = (
+  | {
+      type: 'theme_index';
+      file?: never;
+      layout?: never;
+    }
+  | {
+      type: 'markdown';
+      layout?: never;
+    }
+  | {
+      type: 'html';
+    }
+) & {
   /**
    * Front page source mode. theme_index uses theme/index.html. markdown and html read a source file.
+   *
+   * @default "theme_index"
    */
   type: 'theme_index' | 'markdown' | 'html';
   /**
    * Optional source-root relative file path. Defaults to index.md for markdown and .zeropress/index.html for html.
    */
-  file?: string;
+  file?: SourceFilePath;
   /**
    * Only applies to html front pages. true renders the file as page body content through the ZeroPress layout; false treats it as a full standalone HTML document.
+   *
+   * @default true
    */
   layout?: boolean;
 };
@@ -58,13 +79,7 @@ export interface Site {
   /**
    * Canonical HTTP(S) site URL at the origin root. Paths, queries, fragments, and subdirectory hosting are not supported. Use an empty string or omit this field when the deployment URL is not known.
    */
-  url?: (
-    | ''
-    | {
-        [k: string]: unknown | undefined;
-      }
-  ) &
-    string;
+  url?: '' | (string & {});
   logo?: SiteLogo;
   /**
    * Site locale used for generated preview-data language metadata, such as html lang and feed language.
@@ -72,10 +87,14 @@ export interface Site {
   locale?: string;
   /**
    * Whether generated HTML should expose the ZeroPress generator meta tag. Set false for white-label sites.
+   *
+   * @default true
    */
   expose_generator?: boolean;
   /**
    * Whether native ZeroPress search should be enabled when the selected theme supports search UI. Set false to omit native search artifacts and hide theme search UI.
+   *
+   * @default true
    */
   search?: boolean;
   robots?: SiteRobots;
@@ -89,7 +108,7 @@ export interface SiteLogo {
   /**
    * Logo URL copied into preview-data. Use a safe single-slash root-relative media path or a credential-free HTTP(S) URL with a path. Bare and dot-relative paths are not supported.
    */
-  src: (AbsoluteWebUrl | string) & string;
+  src: MediaUrl;
   /**
    * Optional logo alternative text. Themes may fall back to site.title when omitted.
    */
@@ -98,6 +117,8 @@ export interface SiteLogo {
 export interface SiteRobots {
   /**
    * Fallback robots.txt indexing policy. Missing site.robots means true; false disallows all agents unless the source directory provides robots.txt.
+   *
+   * @default true
    */
   allow_indexing: boolean;
 }
@@ -123,10 +144,14 @@ export interface PreviewMeta {
 export interface Markdown {
   /**
    * Optional page update timestamp enrichment. none does not generate updated_at_iso values; git reads the latest commit date for each Markdown file.
+   *
+   * @default "none"
    */
   updated_at?: 'none' | 'git';
   /**
    * Controls how source-relative Markdown links are rewritten. clean uses generated clean URLs; html uses explicit HTML file URLs.
+   *
+   * @default "clean"
    */
   link_output?: 'clean' | 'html';
 }
@@ -134,12 +159,15 @@ export interface Markdown {
  * Trusted HTML source files materialized as raw preview-data custom_html strings. Each file must be nonblank and no longer than 65,536 Unicode code points.
  */
 export interface CustomHtml {
+  /**
+   * HTML file injected before </head> by ZeroPress build.
+   */
   head_end?: CustomHtmlSlot;
+  /**
+   * HTML file injected before </body> by ZeroPress build.
+   */
   body_end?: CustomHtmlSlot;
 }
-/**
- * HTML file injected before </head> by ZeroPress build.
- */
 export interface CustomHtmlSlot {
   /**
    * Prebuild-only HTML file inside .zeropress/. Its raw content is preserved after nonblank and 65,536-code-point validation.
@@ -168,8 +196,14 @@ export interface Menu {
 export interface MenuItem {
   title: string;
   url: MenuUrl;
+  /**
+   * @default "_self"
+   */
   target?: '_self' | '_blank';
   meta?: PreviewMeta;
+  /**
+   * @default []
+   */
   children?: MenuItem[];
 }
 /**

@@ -5,6 +5,14 @@
  */
 export type Description = string;
 /**
+ * Name of the endpoint
+ */
+export type Name = string;
+/**
+ * Name of the network. Optional; Defaults to the endpoint name
+ */
+export type Network = string;
+/**
  * Names of trace sinks to use
  */
 export type UseTraceSinks = unknown[];
@@ -44,6 +52,10 @@ export type FlexrayTxBufferConfigurations = {
  */
 export type FlexrayControllers = FlexrayController[];
 /**
+ * Name of the communication channel between DataPublisher and DataSubscribers
+ */
+export type Topic = string;
+/**
  * Override the matching labels assigned to the controller
  */
 export type Labels = MatchingLabel[];
@@ -51,6 +63,10 @@ export type Labels = MatchingLabel[];
  * Override the history length (must be `0` or `1`)
  */
 export type History = number;
+/**
+ * Name of the RPC function called by RpcClients on RpcServers
+ */
+export type RpcFunctionName = string;
 /**
  * Name of a logging topic used to filter log messages
  */
@@ -82,19 +98,28 @@ export type LoggingTopic =
 /**
  * JSON schema for SIL Kit Participant configuration files
  */
-export interface HttpsJsonSchemastoreOrgSilKitParticipantConfigurationJson {
+export interface SilKitParticipantConfiguration {
   /**
    * The schema file
+   *
+   * @default ""
    */
   $schema?: string;
   /**
    * Version of the schema used to validate this document
+   *
+   * @default 0
    */
   SchemaVersion?: 1 | '1';
   /**
    * Legacy lowercase alias for SchemaVersion, kept for backwards compatibility. Prefer 'SchemaVersion'
+   *
+   * @default 0
    */
   schemaVersion?: 1 | '1';
+  /**
+   * @default ""
+   */
   Description?: Description;
   /**
    * Name of the participant
@@ -104,14 +129,8 @@ export interface HttpsJsonSchemastoreOrgSilKitParticipantConfigurationJson {
    * Reconfigures the CanControllers of the participant
    */
   CanControllers?: {
-    /**
-     * Name of the endpoint
-     */
-    Name: string;
-    /**
-     * Name of the network. Optional; Defaults to the endpoint name
-     */
-    Network?: string;
+    Name: Name;
+    Network?: Network;
     UseTraceSinks?: UseTraceSinks;
     Replay?: Replay;
   }[];
@@ -119,14 +138,8 @@ export interface HttpsJsonSchemastoreOrgSilKitParticipantConfigurationJson {
    * Reconfigures the LinControllers of the participant
    */
   LinControllers?: {
-    /**
-     * Name of the endpoint
-     */
-    Name: string;
-    /**
-     * Name of the network. Optional; Defaults to the endpoint name
-     */
-    Network?: string;
+    Name: Name;
+    Network?: Network;
     UseTraceSinks?: UseTraceSinks;
     Replay?: Replay;
   }[];
@@ -135,14 +148,8 @@ export interface HttpsJsonSchemastoreOrgSilKitParticipantConfigurationJson {
    * Reconfigures the EthernetControllers of the participant
    */
   EthernetControllers?: {
-    /**
-     * Name of the endpoint
-     */
-    Name: string;
-    /**
-     * Name of the network. Optional; Defaults to the endpoint name
-     */
-    Network?: string;
+    Name: Name;
+    Network?: Network;
     UseTraceSinks?: UseTraceSinks;
     Replay?: Replay;
   }[];
@@ -150,14 +157,8 @@ export interface HttpsJsonSchemastoreOrgSilKitParticipantConfigurationJson {
    * Reconfigures the DataPublishers of the participant
    */
   DataPublishers?: {
-    /**
-     * Name of the endpoint
-     */
-    Name: string;
-    /**
-     * Name of the communication channel between DataPublisher and DataSubscribers
-     */
-    Topic?: string;
+    Name: Name;
+    Topic?: Topic;
     Labels?: Labels;
     History?: History;
     UseTraceSinks?: UseTraceSinks;
@@ -167,14 +168,8 @@ export interface HttpsJsonSchemastoreOrgSilKitParticipantConfigurationJson {
    * Reconfigures the DataSubscribers of the participant
    */
   DataSubscribers?: {
-    /**
-     * Name of the endpoint
-     */
-    Name: string;
-    /**
-     * Name of the communication channel between DataPublisher and DataSubscribers
-     */
-    Topic?: string;
+    Name: Name;
+    Topic?: Topic;
     Labels?: Labels;
     UseTraceSinks?: UseTraceSinks;
     Replay?: Replay;
@@ -183,14 +178,8 @@ export interface HttpsJsonSchemastoreOrgSilKitParticipantConfigurationJson {
    * Reconfigures the RpcClients of the participant
    */
   RpcClients?: {
-    /**
-     * Name of the endpoint
-     */
-    Name: string;
-    /**
-     * Name of the RPC function called by RpcClients on RpcServers
-     */
-    FunctionName?: string;
+    Name: Name;
+    FunctionName?: RpcFunctionName;
     Labels?: Labels;
     UseTraceSinks?: UseTraceSinks;
     Replay?: Replay;
@@ -199,14 +188,8 @@ export interface HttpsJsonSchemastoreOrgSilKitParticipantConfigurationJson {
    * Reconfigures the RpcServers of the participant
    */
   RpcServers?: {
-    /**
-     * Name of the endpoint
-     */
-    Name: string;
-    /**
-     * Name of the RPC function called by RpcClients on RpcServers
-     */
-    FunctionName?: string;
+    Name: Name;
+    FunctionName?: RpcFunctionName;
     Labels?: Labels;
     UseTraceSinks?: UseTraceSinks;
     Replay?: Replay;
@@ -263,13 +246,22 @@ export interface HttpsJsonSchemastoreOrgSilKitParticipantConfigurationJson {
    * Optional configuration for the extension loading mechanism
    */
   Extensions?: {
+    /**
+     * Items: A filesystem path to additionally search for extensions
+     */
     SearchPathHints?: string[];
   };
   /**
    * Optional configuration to include other participant configurations files
    */
   Includes?: {
+    /**
+     * Items: A filesystem path to additionally search for files to be included
+     */
     SearchPathHints?: string[];
+    /**
+     * Items: Participant configuration files to be included
+     */
     Files?: string[];
     [k: string]: unknown | undefined;
   };
@@ -277,12 +269,27 @@ export interface HttpsJsonSchemastoreOrgSilKitParticipantConfigurationJson {
    * Optional configuration of the SIL Kit middleware
    */
   Middleware?: {
+    /**
+     * @default "silkit://localhost:8500"
+     */
     RegistryUri?: string;
+    /**
+     * @default 1
+     */
     ConnectAttempts?: number;
+    /**
+     * @default true
+     */
     TcpNoDelay?: boolean;
+    /**
+     * @default false
+     */
     TcpQuickAck?: boolean;
     TcpSendBufferSize?: number;
     TcpReceiveBufferSize?: number;
+    /**
+     * @default true
+     */
     EnableDomainSockets?: boolean;
     /**
      * Explicit list of endpoints this participant will accept connections on
@@ -290,11 +297,18 @@ export interface HttpsJsonSchemastoreOrgSilKitParticipantConfigurationJson {
     AcceptorUris?: string[];
     /**
      * Enables communication with other participants using the registry as a proxy
+     *
+     * @default true
      */
     RegistryAsFallbackProxy?: boolean;
+    /**
+     * @default 5
+     */
     ConnectTimeoutSeconds?: number;
     /**
      * By default, requesting connection of other participants, and honoring these requests by other participants is enabled
+     *
+     * @default true
      */
     ExperimentalRemoteParticipantConnection?: boolean;
   };
@@ -308,10 +322,14 @@ export interface HttpsJsonSchemastoreOrgSilKitParticipantConfigurationJson {
     TimeSynchronization?: {
       /**
        * The animation factor describes how fast the simulation is allowed to run, relative to the local wall clock. For example, if the value is 0.1, SIL Kit will try to run the simulation 10 times faster than the wall clock. The default value 0.0 runs the simulation as fast as possible, i.e., the current behavior.
+       *
+       * @default 0
        */
       AnimationFactor?: number;
       /**
        * Decide for simulations with time synchronization, if a message aggregation is performed. In case of the Auto mode, the message aggregation is enabled for simulations using the synchronous simulation step handler.
+       *
+       * @default "Off"
        */
       EnableMessageAggregation?: 'Off' | 'On' | 'Auto';
     };
@@ -357,14 +375,8 @@ export interface Replay {
   [k: string]: unknown | undefined;
 }
 export interface FlexrayController {
-  /**
-   * Name of the endpoint
-   */
-  Name: string;
-  /**
-   * Name of the network. Optional; Defaults to the endpoint name
-   */
-  Network?: string;
+  Name: Name;
+  Network?: Network;
   UseTraceSinks?: UseTraceSinks;
   Replay?: Replay;
   ClusterParameters?: FlexrayClusterParameters;
@@ -578,12 +590,20 @@ export interface MatchingLabel {
 export interface Logging {
   /**
    * Enables receiving of remote log messages from other participants
+   *
+   * @default false
    */
   LogFromRemotes?: boolean;
   FlushLevel?: 'Critical' | 'Error' | 'Warn' | 'Info' | 'Debug' | 'Trace' | 'Off';
   Sinks: {
     Type: 'Remote' | 'File' | 'Stdout';
+    /**
+     * @default "Simple"
+     */
     Format?: 'Simple' | 'Json';
+    /**
+     * @default "Info"
+     */
     Level?: 'Critical' | 'Error' | 'Warn' | 'Info' | 'Debug' | 'Trace' | 'Off';
     /**
      * Log name; Results in the following filename: <LogName>_%y-%m-%dT%h-%m-%s.txt
@@ -618,6 +638,8 @@ export interface Metrics {
   CollectFromRemote?: boolean;
   /**
    * Interval in seconds at which metrics are updated
+   *
+   * @default 1
    */
   UpdateInterval?: number;
 }

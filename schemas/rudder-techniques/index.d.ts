@@ -1,38 +1,6 @@
 /* eslint-disable */
 
-export type TechniqueFormat = number;
-/**
- * Technique, must match the '^[a-zA-Z0-9_]+$' pattern
- */
-export type Id = string;
-/**
- * Human readable technique name
- */
-export type Name = string;
-/**
- * Single line description of what the technique does
- */
-export type Description = string;
-/**
- * Technique documentation in Markdown format
- */
-export type Documentation = string;
-/**
- * UUID identifying the parameter
- */
-export type TechniqueParameterId = string;
-/**
- * Technique parameter description
- */
-export type TechniqueParameterDescription = string;
-/**
- * Technique parameter documentation, nor in Markdown format
- */
-export type TechniqueParameterDocumentation = string;
-/**
- * Technique parameter name, must match the '^[a-zA-Z0-9_]+$' pattern
- */
-export type TechniqueParameterName = string;
+export type Uuid = string;
 /**
  * Technique parameter type, only 'multiline-string' is currently supported for techniques visible in the technique editor
  */
@@ -56,11 +24,6 @@ export type TechniqueParameterType =
   | 'permissions'
   | 'shared-file'
   | 'password';
-/**
- * Default value of the parameter
- */
-export type TechniqueParameterDefaultValue = string | boolean | number;
-export type TechniqueParameterAllowEmptyConstraint = boolean;
 export type TechniqueParameterPasswordHashesConstraint = (
   | null
   | 'pre-hashed'
@@ -77,8 +40,6 @@ export type TechniqueParameterPasswordHashesConstraint = (
   | 'sha256-crypt-aix'
   | 'sha512-crypt-aix'
 )[];
-export type TechniqueParameterRegexConstraintPattern = string;
-export type TechniqueParameterRegexConstraintErrorMessage = string;
 export type TechniqueParameterSelectConstraint = {
   name?: string;
   value: string;
@@ -89,23 +50,18 @@ export type TechniqueParameterSelectConstraint = {
  */
 export type Params = TechniqueParameter[];
 /**
- * Rudder category to put the technique in
- */
-export type Category = string;
-/**
- * Technique version in the 'X.Y' format
- */
-export type Version = string;
-/**
  * List of block or method calls, can not be empty
- *
- * @minItems 1
  */
 export type Items = [BlockOrMethodCall, ...BlockOrMethodCall[]];
-export type BlockOrMethodCall = BlockCall | MethodCall;
-export type BlockCallId = string;
-export type BlockCallPolicyMode = 'audit' | 'enforce' | 'none';
-export type BlockCallCondition = string | boolean;
+export type BlockOrMethodCall =
+  | (BlockCall & {
+      method?: never;
+      params?: never;
+    })
+  | (MethodCall & {
+      items?: never;
+    });
+export type PolicyMode = 'audit' | 'enforce' | 'none';
 export type BlockReportingMode =
   | {
       mode: 'worst-case-weighted-one' | 'worst-case-weighted-sum' | 'disabled' | 'enabled' | 'weighted';
@@ -114,89 +70,148 @@ export type BlockReportingMode =
       id: Uuid;
       mode: 'focus';
     };
-export type Uuid = string;
-export type MethodCallName = string;
-export type NameOfTheMethodToCall = string;
-export type MethodCallId = string;
-export type MethodCallPolicyModeOverride = 'audit' | 'enforce' | 'none';
-/**
- * Method call optional condition
- */
-export type Condition = string | boolean;
 
 /**
  * A Rudder technique
  */
 export interface RudderTechnique {
-  format?: TechniqueFormat;
-  id: Id;
-  name: Name;
-  description?: Description;
-  documentation?: Documentation;
+  /**
+   * technique format
+   */
+  format?: number;
+  /**
+   * Technique, must match the '^[a-zA-Z0-9_]+$' pattern
+   *
+   * @default "my_technique"
+   */
+  id: string;
+  /**
+   * Human readable technique name
+   *
+   * @default "My new technique"
+   */
+  name: string;
+  /**
+   * Single line description of what the technique does
+   */
+  description?: string;
+  /**
+   * Technique documentation in Markdown format
+   */
+  documentation?: string;
+  /**
+   * Optional key-value metadata
+   */
   tags?: Tags;
   params?: Params;
-  category?: Category;
-  version: Version;
+  /**
+   * Rudder category to put the technique in
+   */
+  category?: string;
+  /**
+   * Technique version in the 'X.Y' format
+   *
+   * @default "1.0"
+   */
+  version: string;
   items: Items;
 }
-/**
- * Optional key-value metadata
- */
 export interface Tags {
   [k: string]: unknown | undefined;
 }
 export interface TechniqueParameter {
-  id?: TechniqueParameterId;
-  description?: TechniqueParameterDescription;
-  documentation?: TechniqueParameterDocumentation;
-  name: TechniqueParameterName;
+  /**
+   * UUID identifying the parameter
+   */
+  id?: Uuid;
+  /**
+   * technique parameter description
+   *
+   * Technique parameter description
+   */
+  description?: string;
+  /**
+   * technique parameter documentation
+   *
+   * Technique parameter documentation, nor in Markdown format
+   */
+  documentation?: string;
+  /**
+   * technique parameter name
+   *
+   * Technique parameter name, must match the '^[a-zA-Z0-9_]+$' pattern
+   */
+  name: string;
   type?: TechniqueParameterType;
-  default?: TechniqueParameterDefaultValue;
+  /**
+   * technique parameter default value
+   *
+   * Default value of the parameter
+   */
+  default?: string | boolean | number;
   constraints?: TechniqueParameterConstraint;
 }
 /**
  * Additional checks on the parameter value when directives are computed
  */
 export interface TechniqueParameterConstraint {
-  allow_empty?: TechniqueParameterAllowEmptyConstraint;
+  /**
+   * technique parameter allow empty constraint
+   */
+  allow_empty?: boolean;
   password_hashes?: TechniqueParameterPasswordHashesConstraint;
   regex?: TechniqueParameterRegexConstraint;
   select?: TechniqueParameterSelectConstraint;
 }
 export interface TechniqueParameterRegexConstraint {
-  value: TechniqueParameterRegexConstraintPattern;
-  error_message?: TechniqueParameterRegexConstraintErrorMessage;
+  /**
+   * technique parameter regex constraint pattern
+   */
+  value: string;
+  /**
+   * technique parameter regex constraint error message
+   */
+  error_message?: string;
   [k: string]: unknown | undefined;
 }
 export interface BlockCall {
   items: BlockOrMethodCall[];
-  name?: Name;
-  id?: BlockCallId;
-  tags?: BlockCallTags;
-  policy_mode_override?: BlockCallPolicyMode;
-  condition?: BlockCallCondition;
+  /**
+   * Block call name
+   */
+  name?: string;
+  id?: Uuid;
+  tags?: Tags;
+  policy_mode_override?: PolicyMode;
+  /**
+   * block call condition
+   */
+  condition?: string | boolean;
   reporting?: BlockReportingMode;
 }
-export interface BlockCallTags {
-  [k: string]: unknown | undefined;
-}
 export interface MethodCall {
-  name?: MethodCallName;
-  method: NameOfTheMethodToCall;
+  /**
+   * method call name
+   */
+  name?: string;
+  /**
+   * name of the method to call
+   */
+  method: string;
   params: TechniqueParams;
-  id?: MethodCallId;
-  tags?: MethodCallTags;
-  policy_mode_override?: MethodCallPolicyModeOverride;
-  condition?: Condition;
+  id?: Uuid;
+  tags?: Tags;
+  policy_mode_override?: PolicyMode;
+  /**
+   * Method call optional condition
+   */
+  condition?: string | boolean;
   reporting?: MethodReportingMode;
 }
 /**
  * parameters passed to the method
  */
 export interface TechniqueParams {
-  [k: string]: unknown | undefined;
-}
-export interface MethodCallTags {
   [k: string]: unknown | undefined;
 }
 export interface MethodReportingMode {

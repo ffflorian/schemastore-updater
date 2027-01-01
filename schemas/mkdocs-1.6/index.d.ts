@@ -55,11 +55,15 @@ export interface MkDocsConfiguration {
   /**
    * Set the remote branch to commit to when using gh-deploy to deploy to GitHub Pages. This option can be overridden by a command line option in gh-deploy.
    * https://www.mkdocs.org/user-guide/configuration/#remote_branch
+   *
+   * @default "gh-pages"
    */
   remote_branch?: string;
   /**
    * Set the remote name to push to when using gh-deploy to deploy to GitHub Pages. This option can be overridden by a command line option in gh-deploy.
    * https://www.mkdocs.org/user-guide/configuration/#remote_name
+   *
+   * @default "origin"
    */
   remote_name?: string;
   /**
@@ -93,16 +97,37 @@ export interface MkDocsConfiguration {
    */
   validation?: {
     nav?: {
-      omitted_files?: 'warn' | 'info' | 'ignore';
-      not_found?: 'warn' | 'info' | 'ignore';
-      absolute_links?: 'warn' | 'info' | 'ignore';
+      /**
+       * @default "info"
+       */
+      omitted_files?: ValidationValues;
+      /**
+       * @default "warn"
+       */
+      not_found?: ValidationValues;
+      /**
+       * @default "info"
+       */
+      absolute_links?: ValidationValues;
       [k: string]: unknown | undefined;
     };
     links?: {
-      not_found?: 'warn' | 'info' | 'ignore';
-      anchors?: 'warn' | 'info' | 'ignore';
-      absolute_links?: 'warn' | 'info' | 'ignore' | 'relative_to_docs';
-      unrecognized_links?: 'warn' | 'info' | 'ignore';
+      /**
+       * @default "warn"
+       */
+      not_found?: ValidationValues;
+      /**
+       * @default "info"
+       */
+      anchors?: ValidationValues;
+      /**
+       * @default "info"
+       */
+      absolute_links?: ValidationAbsoluteLinkValues;
+      /**
+       * @default "info"
+       */
+      unrecognized_links?: ValidationValues;
       [k: string]: unknown | undefined;
     };
     omitted_files?: ValidationValues;
@@ -120,10 +145,14 @@ export interface MkDocsConfiguration {
     | {
         /**
          * The string name of a known installed theme, or null if using a local custom theme.
+         *
+         * @default "mkdocs"
          */
         name?: string | null;
         /**
          * A code representing the language of your site.
+         *
+         * @default "en"
          */
         locale?: string;
         /**
@@ -140,21 +169,29 @@ export interface MkDocsConfiguration {
   /**
    * The directory containing the documentation source markdown files. This can either be a relative directory, in which case it is resolved relative to the directory containing your configuration file, or it can be an absolute directory path from the root of your local file system.
    * https://www.mkdocs.org/user-guide/configuration/#docs_dir
+   *
+   * @default "docs"
    */
   docs_dir?: string;
   /**
    * The directory where the output HTML and other files are created. This can either be a relative directory, in which case it is resolved relative to the directory containing your configuration file, or it can be an absolute directory path from the root of your local file system.
    * https://www.mkdocs.org/user-guide/configuration/#site_dir
+   *
+   * @default "site"
    */
   site_dir?: string;
   /**
    * Set a list of CSS files (relative to docs_dir) to be included by the theme, typically as <link> tags.
    * https://www.mkdocs.org/user-guide/configuration/#extra_css
+   *
+   * @default []
    */
   extra_css?: string[];
   /**
    * Set a list of JavaScript files in your docs_dir to be included by the theme, as <script> tags.
    * https://www.mkdocs.org/user-guide/configuration/#extra_javascript
+   *
+   * @default []
    */
   extra_javascript?: (
     | string
@@ -169,11 +206,15 @@ export interface MkDocsConfiguration {
   /**
    * Set a list of templates in your docs_dir to be built by MkDocs. To see more about writing templates for MkDocs read the documentation about [custom themes] and specifically the section about the [available variables] to templates. See the example in extra_css for usage.
    * https://www.mkdocs.org/user-guide/configuration/#extra_templates
+   *
+   * @default []
    */
   extra_templates?: string[];
   /**
    * A set of key-value pairs, where the values can be any valid YAML construct, that will be passed to the template. This allows for great flexibility when creating custom themes.
    * https://www.mkdocs.org/user-guide/configuration/#extra
+   *
+   * @default {}
    */
   extra?: {
     [k: string]: unknown | undefined;
@@ -186,21 +227,29 @@ export interface MkDocsConfiguration {
   /**
    * This setting controls the style used for linking to pages within the documentation.
    * https://www.mkdocs.org/user-guide/configuration/#use_directory_urls
+   *
+   * @default true
    */
   use_directory_urls?: boolean;
   /**
    * Determines how warnings are handled. Set to true to halt processing when a warning is raised. Set to false to print a warning and continue processing.
    * https://www.mkdocs.org/user-guide/configuration/#strict
+   *
+   * @default false
    */
   strict?: boolean;
   /**
    * Determines the address used when running mkdocs serve. Must be of the format IP:PORT.
    * https://www.mkdocs.org/user-guide/configuration/#dev_addr
+   *
+   * @default "127.0.0.1:8000"
    */
   dev_addr?: string;
   /**
    * This setting lets you enable a list of extensions beyond the ones that MkDocs uses by default (meta, toc, tables, and fenced_code).
    * https://www.mkdocs.org/user-guide/configuration/#markdown_extensions
+   *
+   * @default []
    */
   markdown_extensions?:
     | unknown[]
@@ -215,6 +264,8 @@ export interface MkDocsConfiguration {
   /**
    * A list of plugins (with optional configuration settings) to use when building the site. See the Plugins documentation for full details.
    * https://www.mkdocs.org/user-guide/configuration/#plugins
+   *
+   * @default ["search"]
    */
   plugins?:
     | unknown[]

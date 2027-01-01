@@ -89,25 +89,39 @@ export interface K2FStylesThemeSchema {
           color?: string;
           /**
            * Text alignment within the text box.
+           *
+           * @default "start"
            */
           text_align?: 'start' | 'center' | 'end' | 'justify';
           /**
            * Role-level bold. Defaults to false.
+           *
+           * @default false
            */
           bold?: boolean;
           /**
            * Role-level italic. Defaults to false.
+           *
+           * @default false
            */
           italic?: boolean;
           /**
            * Overrides the parent container's cross-axis alignment for this item.
+           *
+           * @default null
            */
           self_align?: 'start' | 'center' | 'end' | 'stretch';
           /**
            * How an image node's bitmap maps into its laid-out box. contain (default) letterboxes; cover center-crops. Lives on the role/variant, never on the node.
            */
           image_fit?: 'contain' | 'cover';
+          /**
+           * Optional box decoration for any node using this role (text, table, container, image). Lives on the role, never on the node. Text badges: background + padding + corner_radius on the role.
+           */
           box_decoration?: BoxDecoration;
+          /**
+           * Optional list layout tokens for this role.
+           */
           list_style?: ListStyle;
           /**
            * Variant name -> skin for this role. Keys: box_decoration, self_align, text_overrides, list_style, image_fit. Text fields (bold, color, text_align, font_size, …) go in text_overrides, not at the variant root.
@@ -120,7 +134,13 @@ export interface K2FStylesThemeSchema {
                    * Overrides the parent container's cross-axis alignment for this item.
                    */
                   self_align?: 'start' | 'center' | 'end' | 'stretch';
+                  /**
+                   * Optional text patch (bold, color, text_align, font_size, …). Not valid at the variant root.
+                   */
                   text_overrides?: TextStylePatch;
+                  /**
+                   * Optional list layout token overrides for this role variant.
+                   */
                   list_style?: ListStyle;
                   /**
                    * How an image node's bitmap maps into its laid-out box. contain (default) letterboxes; cover center-crops.
@@ -174,46 +194,9 @@ export interface LinearGradient {
    * Degrees; 0 = toward +x (right), 90 = toward +y (down). Not CSS (CSS 180° = down).
    */
   angle_degrees: number;
-  /**
-   * @minItems 2
-   */
-  stops: [
-    {
-      /**
-       * Stop position in 0..1000 (0 = start, 1000 = end).
-       */
-      pos: number;
-      /**
-       * A palette key (e.g. 'ink') or a hex color ('#RRGGBB' / '#RRGGBBAA').
-       */
-      color: string;
-    },
-    {
-      /**
-       * Stop position in 0..1000 (0 = start, 1000 = end).
-       */
-      pos: number;
-      /**
-       * A palette key (e.g. 'ink') or a hex color ('#RRGGBB' / '#RRGGBBAA').
-       */
-      color: string;
-    },
-    ...{
-      /**
-       * Stop position in 0..1000 (0 = start, 1000 = end).
-       */
-      pos: number;
-      /**
-       * A palette key (e.g. 'ink') or a hex color ('#RRGGBB' / '#RRGGBBAA').
-       */
-      color: string;
-    }[]
-  ];
+  stops: [LinearGradientStopsItem, LinearGradientStopsItem, ...LinearGradientStopsItem[]];
 }
 export interface Shadow {
-  /**
-   * @minItems 1
-   */
   layers: [ShadowLayer, ...ShadowLayer[]];
 }
 export interface ShadowLayer {
@@ -255,29 +238,23 @@ export interface Border {
   color: string;
   /**
    * Sides that receive the stroke. Omit for all four sides.
-   *
-   * @minItems 1
-   * @maxItems 4
-   *
-   * Items: Which side of the box receives the border stroke.
    */
   edges?:
-    | ['top' | 'right' | 'bottom' | 'left']
-    | ['top' | 'right' | 'bottom' | 'left', 'top' | 'right' | 'bottom' | 'left']
-    | ['top' | 'right' | 'bottom' | 'left', 'top' | 'right' | 'bottom' | 'left', 'top' | 'right' | 'bottom' | 'left']
-    | [
-        'top' | 'right' | 'bottom' | 'left',
-        'top' | 'right' | 'bottom' | 'left',
-        'top' | 'right' | 'bottom' | 'left',
-        'top' | 'right' | 'bottom' | 'left'
-      ];
+    | [BorderEdgesItem]
+    | [BorderEdgesItem, BorderEdgesItem]
+    | [BorderEdgesItem, BorderEdgesItem, BorderEdgesItem]
+    | [BorderEdgesItem, BorderEdgesItem, BorderEdgesItem, BorderEdgesItem];
   /**
    * Stroke pattern. Omit for solid.
    */
-  style?: 'solid' | 'dashed' | 'dotted';
+  style?:
+    /**
+     * Stroke pattern. dashed = 3pt on / 2pt off; dotted = 1pt on / 1pt off (millipt-fixed).
+     */
+    'solid' | 'dashed' | 'dotted';
 }
 /**
- * Optional box decoration for any node using this role (text, table, container, image). Lives on the role, never on the node. Text badges: background + padding + corner_radius on the role.
+ * Theme-side decoration. Visual atoms are named primitive refs; padding is layout.
  */
 export interface BoxDecoration {
   /**
@@ -323,7 +300,7 @@ export interface BoxDecoration {
   blur?: string;
 }
 /**
- * Optional list layout tokens for this role.
+ * Optional list layout tokens (marker box, indentation, and marker strings).
  */
 export interface ListStyle {
   /**
@@ -344,25 +321,45 @@ export interface ListStyle {
   marker_align?: 'start' | 'center' | 'end';
   /**
    * Glyph used for bullet markers.
+   *
+   * @default "•"
    */
   bullet_glyph?: string;
   /**
    * Suffix appended to the number marker (e.g. '.' yields '1.').
+   *
+   * @default "."
    */
   number_suffix?: string;
 }
-/**
- * Optional text patch (bold, color, text_align, font_size, …). Not valid at the variant root.
- */
 export interface TextStylePatch {
   font_family?: string | null;
   font_size?: number | null;
   line_height_mult?: number | null;
   letter_spacing_pt?: number | null;
   color?: string | null;
-  text_align?: ('start' | 'center' | 'end' | 'justify') | null;
+  text_align?:
+    /**
+     * Text alignment within the text box. justify stretches non-final lines by expanding U+0020 gaps.
+     */
+    ('start' | 'center' | 'end' | 'justify') | null;
   bold?: boolean | null;
   italic?: boolean | null;
   strikethrough?: boolean | null;
   underline?: boolean | null;
 }
+
+/**
+ * Which side of the box receives the border stroke.
+ */
+export type BorderEdgesItem = 'top' | 'right' | 'bottom' | 'left';
+export type LinearGradientStopsItem = {
+  /**
+   * Stop position in 0..1000 (0 = start, 1000 = end).
+   */
+  pos: number;
+  /**
+   * A palette key (e.g. 'ink') or a hex color ('#RRGGBB' / '#RRGGBBAA').
+   */
+  color: string;
+};

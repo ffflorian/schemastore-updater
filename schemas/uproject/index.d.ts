@@ -15,14 +15,20 @@ export type BuildConfiguration = 'Unknown' | 'Debug' | 'DebugGame' | 'Developmen
 export interface JSONSchemaForUnrealEngineUproject {
   /**
    * List of additional directoreis to scan for plugins
+   *
+   * @default []
    */
   AdditionalPluginDirectories?: string[];
   /**
    * Indicates that enabled by default engine plugins should not be enabled unless explicitly enabled by the project or target files.
+   *
+   * @default false
    */
   DisableEnginePluginsByDefault?: boolean;
   /**
    * Indicates if this project is an Enterprise project.
+   *
+   * @default false
    */
   IsEnterpriseProject?: boolean;
   /**
@@ -43,6 +49,8 @@ export interface JSONSchemaForUnrealEngineUproject {
   EpicSampleNameHash?: number;
   /**
    * Descriptor version number.
+   *
+   * @default 3
    */
   FileVersion: number;
   /**
@@ -80,6 +88,8 @@ export interface ModuleDescriptor {
   AdditionalDependencies?: string[];
   /**
    * When true, an empty PlatformAllowList is interpreted as 'no platforms' with the expectation that explicit platforms will be added in plugin extensions.
+   *
+   * @default false
    */
   HasExplicitPlatforms?: boolean;
   /**
@@ -160,14 +170,20 @@ export interface ModuleDescriptor {
 export interface PluginReferenceDescriptor {
   /**
    * Whether it should be enabled by default.
+   *
+   * @default true
    */
   Enabled: boolean;
   /**
    * When true, empty SupportedTargetPlatforms and PlatformAllowList are interpreted as 'no platforms' with the expectation that explicit platforms will be added in plugin platform extensions.
+   *
+   * @default false
    */
   HasExplicitPlatforms?: boolean;
   /**
    * Whether this plugin is optional, and the game should silently ignore it not being present.
+   *
+   * @default false
    */
   Optional?: boolean;
   /**

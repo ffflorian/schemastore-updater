@@ -1,114 +1,109 @@
 /* eslint-disable */
 
 /**
- * Path to sysroot.
- */
-export type Sysroot = string;
-/**
- * Path to the directory with source code of sysroot crates.
- */
-export type SysrootSource = string;
-/**
- * Crate name used for display purposes, without affecting semantics.
- */
-export type DisplayName = string;
-/**
- * Path to the root module of the crate.
- */
-export type RootModule = string;
-/**
  * Edition of the crate.
  */
 export type Edition = '2015' | '2018' | '2021' | '2024';
 /**
- * Index of a crate in the `crates` array.
- */
-export type CrateIndex = number;
-/**
- * Name as should appear in the (implicit) `extern crate name` declaration.
- */
-export type Name = string;
-/**
  * Crate dependencies.
  */
-export type Dependencies = Dependencies1[];
-/**
- * The crate's version
- */
-export type Version = string;
-/**
- * Whether this crate should be treated as a member of the current "workspace".
- */
-export type IsWorkspaceMember = boolean;
-export type IncludedDirectories = string[];
-export type ExcludedDirectories = string[];
-/**
- * The set of cfgs activated for a given crate.
- */
-export type Configurations = string[];
-/**
- * Target triple for this crate.
- */
-export type Target = string;
-/**
- * Whether the crate is a proc-macro crate.
- */
-export type IsProcMacro = boolean;
-/**
- * For proc-macro crates, path to compiled proc-macro (.so file).
- */
-export type PathToCompiledProcMacro = string;
-/**
- * URL to the source repository of the crate.
- */
-export type Repository = string;
+export type DepsDependencies = Dependencies[];
 /**
  * The set of crates comprising the current project.
  */
 export type Crates = Crate[];
 
 export interface JSONSchemaForNonCargoBasedRustProjects {
-  sysroot?: Sysroot;
-  sysroot_src?: SysrootSource;
+  /**
+   * Path to sysroot.
+   */
+  sysroot?: string;
+  /**
+   * Sysroot source
+   *
+   * Path to the directory with source code of sysroot crates.
+   */
+  sysroot_src?: string;
   crates: Crates;
   [k: string]: unknown | undefined;
 }
 export interface Crate {
-  display_name?: DisplayName;
-  root_module: RootModule;
+  /**
+   * Crate name used for display purposes, without affecting semantics.
+   */
+  display_name?: string;
+  /**
+   * Path to the root module of the crate.
+   */
+  root_module: string;
   edition: Edition;
-  deps: Dependencies;
-  version?: Version;
-  is_workspace_member?: IsWorkspaceMember;
+  deps: DepsDependencies;
+  /**
+   * The crate's version
+   */
+  version?: string;
+  /**
+   * Whether this crate should be treated as a member of the current "workspace".
+   */
+  is_workspace_member?: boolean;
   source?: Source;
-  cfg?: Configurations;
-  target?: Target;
+  /**
+   * Configurations
+   *
+   * The set of cfgs activated for a given crate.
+   */
+  cfg?: string[];
+  /**
+   * Target triple for this crate.
+   */
+  target?: string;
   env?: EnvironmentVariables;
-  is_proc_macro?: IsProcMacro;
-  proc_macro_dylib_path?: PathToCompiledProcMacro;
-  repository?: Repository;
+  /**
+   * Whether the crate is a proc-macro crate.
+   */
+  is_proc_macro?: boolean;
+  /**
+   * Path to compiled proc-macro
+   *
+   * For proc-macro crates, path to compiled proc-macro (.so file).
+   */
+  proc_macro_dylib_path?: string;
+  /**
+   * URL to the source repository of the crate.
+   */
+  repository?: string;
   [k: string]: unknown | undefined;
 }
-export interface Dependencies1 {
-  crate: CrateIndex;
-  name: Name;
+export interface Dependencies {
+  /**
+   * Crate index
+   *
+   * Index of a crate in the `crates` array.
+   */
+  crate: number;
+  /**
+   * Name as should appear in the (implicit) `extern crate name` declaration.
+   */
+  name: string;
   [k: string]: unknown | undefined;
 }
 /**
  * (Super)set of `.rs` files comprising this crate.
  */
 export interface Source {
-  include_dirs: IncludedDirectories;
-  exclude_dirs: ExcludedDirectories;
+  /**
+   * Included directories
+   */
+  include_dirs: string[];
+  /**
+   * Excluded directories
+   */
+  exclude_dirs: string[];
   [k: string]: unknown | undefined;
 }
 /**
  * Environment variables, used for the `env!` macro
  */
 export interface EnvironmentVariables {
-  /**
-   * This interface was referenced by `EnvironmentVariables`'s JSON-Schema definition
-   * via the `patternProperty` "^.*$".
-   */
-  [k: string]: string;
+  [k: string]: string | undefined;
 }

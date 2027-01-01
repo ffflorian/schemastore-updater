@@ -7,6 +7,7 @@ export type ReplacementsInline =
        * The N fields to write the value to
        */
       targets: Target[];
+      sourceValue?: never;
     }
   | {
       /**
@@ -17,6 +18,7 @@ export type ReplacementsInline =
        * The N fields to write the value to
        */
       targets: Target[];
+      source?: never;
     };
 
 /**
@@ -31,29 +33,28 @@ export interface KustomizeReplacementTransformer {
    * The kind of the transformer
    */
   kind: 'ReplacementTransformer';
+  /**
+   * Standard object metadata
+   */
   metadata?: Metadata;
   /**
    * Substitute field(s) in N target(s) with a field from a source
    */
-  replacements?: (ReplacementsPath | ReplacementsInline)[];
+  replacements?: (
+    | (ReplacementsPath & {
+        source?: never;
+        sourceValue?: never;
+        targets?: never;
+      })
+    | ReplacementsInline
+  )[];
   [k: string]: unknown | undefined;
 }
-/**
- * Standard object metadata
- */
 export interface Metadata {
   annotations?: {
-    /**
-     * This interface was referenced by `undefined`'s JSON-Schema definition
-     * via the `patternProperty` ".*".
-     */
     [k: string]: string | undefined;
   };
   labels?: {
-    /**
-     * This interface was referenced by `undefined`'s JSON-Schema definition
-     * via the `patternProperty` ".*".
-     */
     [k: string]: string | undefined;
   };
   name?: string;
@@ -117,6 +118,9 @@ export interface Target {
    * Exclude objects that match this
    */
   reject?: Selector[];
+  /**
+   * Include objects that match this
+   */
   select: Selector;
 }
 /**

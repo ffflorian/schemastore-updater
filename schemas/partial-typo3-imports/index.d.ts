@@ -10,6 +10,8 @@ export type TYPO3YAMLImports = {
   resource: string;
   /**
    * Treats resource as a pattern like "*.yaml".
+   *
+   * @default false
    */
   glob?: boolean;
 }[];

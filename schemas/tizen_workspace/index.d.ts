@@ -1,6 +1,6 @@
 /* eslint-disable */
 
-export interface HttpsJsonSchemastoreOrgTizenWorkspaceJson {
+export interface TizenWorkspace {
   auto_gen_build_files: boolean;
   type: string;
   profile: string;

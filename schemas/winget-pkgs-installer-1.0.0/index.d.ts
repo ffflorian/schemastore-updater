@@ -18,10 +18,8 @@ export type Channel = string | null;
 export type Locale = string | null;
 /**
  * The installer supported operating system
- *
- * @maxItems 2
  */
-export type Platform = [] | [Platform1] | [Platform1, Platform1] | null;
+export type Platform = ([] | [Platform1] | [Platform1, Platform1]) | null;
 export type Platform1 = 'Windows.Desktop' | 'Windows.Universal';
 /**
  * The installer minimum operating system version
@@ -31,198 +29,191 @@ export type MinimumOSVersion = string | null;
  * Enumeration of supported installer types
  */
 export type InstallerType =
-  | ('msix' | 'msi' | 'appx' | 'exe' | 'zip' | 'inno' | 'nullsoft' | 'wix' | 'burn' | 'pwa')
-  | null;
+  'msix' | 'msi' | 'appx' | 'exe' | 'zip' | 'inno' | 'nullsoft' | 'wix' | 'burn' | 'pwa' | null;
 /**
  * Scope indicates if the installer is per user or per machine
  */
-export type Scope = ('user' | 'machine') | null;
+export type Scope = 'user' | 'machine' | null;
 /**
  * List of supported installer modes
- *
- * @maxItems 3
  */
 export type InstallModes =
-  | []
-  | [InstallModes1]
-  | [InstallModes1, InstallModes1]
-  | [InstallModes1, InstallModes1, InstallModes1]
-  | null;
+  ([] | [InstallModes1] | [InstallModes1, InstallModes1] | [InstallModes1, InstallModes1, InstallModes1]) | null;
 export type InstallModes1 = 'interactive' | 'silent' | 'silentWithProgress';
 /**
  * List of additional non-zero installer success exit codes other than known default values by winget
- *
- * @maxItems 16
  */
 export type InstallerSuccessCodes =
-  | []
-  | [number]
-  | [number, number]
-  | [number, number, number]
-  | [number, number, number, number]
-  | [number, number, number, number, number]
-  | [number, number, number, number, number, number]
-  | [number, number, number, number, number, number, number]
-  | [number, number, number, number, number, number, number, number]
-  | [number, number, number, number, number, number, number, number, number]
-  | [number, number, number, number, number, number, number, number, number, number]
-  | [number, number, number, number, number, number, number, number, number, number, number]
-  | [number, number, number, number, number, number, number, number, number, number, number, number]
-  | [number, number, number, number, number, number, number, number, number, number, number, number, number]
-  | [number, number, number, number, number, number, number, number, number, number, number, number, number, number]
-  | [
-      number,
-      number,
-      number,
-      number,
-      number,
-      number,
-      number,
-      number,
-      number,
-      number,
-      number,
-      number,
-      number,
-      number,
-      number
-    ]
-  | [
-      number,
-      number,
-      number,
-      number,
-      number,
-      number,
-      number,
-      number,
-      number,
-      number,
-      number,
-      number,
-      number,
-      number,
-      number,
-      number
-    ]
+  | (
+      | []
+      | [number]
+      | [number, number]
+      | [number, number, number]
+      | [number, number, number, number]
+      | [number, number, number, number, number]
+      | [number, number, number, number, number, number]
+      | [number, number, number, number, number, number, number]
+      | [number, number, number, number, number, number, number, number]
+      | [number, number, number, number, number, number, number, number, number]
+      | [number, number, number, number, number, number, number, number, number, number]
+      | [number, number, number, number, number, number, number, number, number, number, number]
+      | [number, number, number, number, number, number, number, number, number, number, number, number]
+      | [number, number, number, number, number, number, number, number, number, number, number, number, number]
+      | [number, number, number, number, number, number, number, number, number, number, number, number, number, number]
+      | [
+          number,
+          number,
+          number,
+          number,
+          number,
+          number,
+          number,
+          number,
+          number,
+          number,
+          number,
+          number,
+          number,
+          number,
+          number
+        ]
+      | [
+          number,
+          number,
+          number,
+          number,
+          number,
+          number,
+          number,
+          number,
+          number,
+          number,
+          number,
+          number,
+          number,
+          number,
+          number,
+          number
+        ]
+    )
   | null;
 /**
  * The upgrade method
  */
-export type UpgradeBehavior = ('install' | 'uninstallPrevious') | null;
+export type UpgradeBehavior = 'install' | 'uninstallPrevious' | null;
 /**
  * List of commands or aliases to run the package
- *
- * @maxItems 16
  */
 export type Commands =
-  | []
-  | [string]
-  | [string, string]
-  | [string, string, string]
-  | [string, string, string, string]
-  | [string, string, string, string, string]
-  | [string, string, string, string, string, string]
-  | [string, string, string, string, string, string, string]
-  | [string, string, string, string, string, string, string, string]
-  | [string, string, string, string, string, string, string, string, string]
-  | [string, string, string, string, string, string, string, string, string, string]
-  | [string, string, string, string, string, string, string, string, string, string, string]
-  | [string, string, string, string, string, string, string, string, string, string, string, string]
-  | [string, string, string, string, string, string, string, string, string, string, string, string, string]
-  | [string, string, string, string, string, string, string, string, string, string, string, string, string, string]
-  | [
-      string,
-      string,
-      string,
-      string,
-      string,
-      string,
-      string,
-      string,
-      string,
-      string,
-      string,
-      string,
-      string,
-      string,
-      string
-    ]
-  | [
-      string,
-      string,
-      string,
-      string,
-      string,
-      string,
-      string,
-      string,
-      string,
-      string,
-      string,
-      string,
-      string,
-      string,
-      string,
-      string
-    ]
+  | (
+      | []
+      | [string]
+      | [string, string]
+      | [string, string, string]
+      | [string, string, string, string]
+      | [string, string, string, string, string]
+      | [string, string, string, string, string, string]
+      | [string, string, string, string, string, string, string]
+      | [string, string, string, string, string, string, string, string]
+      | [string, string, string, string, string, string, string, string, string]
+      | [string, string, string, string, string, string, string, string, string, string]
+      | [string, string, string, string, string, string, string, string, string, string, string]
+      | [string, string, string, string, string, string, string, string, string, string, string, string]
+      | [string, string, string, string, string, string, string, string, string, string, string, string, string]
+      | [string, string, string, string, string, string, string, string, string, string, string, string, string, string]
+      | [
+          string,
+          string,
+          string,
+          string,
+          string,
+          string,
+          string,
+          string,
+          string,
+          string,
+          string,
+          string,
+          string,
+          string,
+          string
+        ]
+      | [
+          string,
+          string,
+          string,
+          string,
+          string,
+          string,
+          string,
+          string,
+          string,
+          string,
+          string,
+          string,
+          string,
+          string,
+          string,
+          string
+        ]
+    )
   | null;
 /**
  * List of protocols the package provides a handler for
- *
- * @maxItems 16
  */
 export type Protocols =
-  | []
-  | [string]
-  | [string, string]
-  | [string, string, string]
-  | [string, string, string, string]
-  | [string, string, string, string, string]
-  | [string, string, string, string, string, string]
-  | [string, string, string, string, string, string, string]
-  | [string, string, string, string, string, string, string, string]
-  | [string, string, string, string, string, string, string, string, string]
-  | [string, string, string, string, string, string, string, string, string, string]
-  | [string, string, string, string, string, string, string, string, string, string, string]
-  | [string, string, string, string, string, string, string, string, string, string, string, string]
-  | [string, string, string, string, string, string, string, string, string, string, string, string, string]
-  | [string, string, string, string, string, string, string, string, string, string, string, string, string, string]
-  | [
-      string,
-      string,
-      string,
-      string,
-      string,
-      string,
-      string,
-      string,
-      string,
-      string,
-      string,
-      string,
-      string,
-      string,
-      string
-    ]
-  | [
-      string,
-      string,
-      string,
-      string,
-      string,
-      string,
-      string,
-      string,
-      string,
-      string,
-      string,
-      string,
-      string,
-      string,
-      string,
-      string
-    ]
+  | (
+      | []
+      | [string]
+      | [string, string]
+      | [string, string, string]
+      | [string, string, string, string]
+      | [string, string, string, string, string]
+      | [string, string, string, string, string, string]
+      | [string, string, string, string, string, string, string]
+      | [string, string, string, string, string, string, string, string]
+      | [string, string, string, string, string, string, string, string, string]
+      | [string, string, string, string, string, string, string, string, string, string]
+      | [string, string, string, string, string, string, string, string, string, string, string]
+      | [string, string, string, string, string, string, string, string, string, string, string, string]
+      | [string, string, string, string, string, string, string, string, string, string, string, string, string]
+      | [string, string, string, string, string, string, string, string, string, string, string, string, string, string]
+      | [
+          string,
+          string,
+          string,
+          string,
+          string,
+          string,
+          string,
+          string,
+          string,
+          string,
+          string,
+          string,
+          string,
+          string,
+          string
+        ]
+      | [
+          string,
+          string,
+          string,
+          string,
+          string,
+          string,
+          string,
+          string,
+          string,
+          string,
+          string,
+          string,
+          string,
+          string,
+          string,
+          string
+        ]
+    )
   | null;
 /**
  * List of file extensions the package could support
@@ -233,1788 +224,390 @@ export type FileExtensions = string[] | null;
 export type Dependencies = {
   /**
    * List of Windows feature dependencies
-   *
-   * @maxItems 16
    */
   WindowsFeatures?:
-    | []
-    | [string]
-    | [string, string]
-    | [string, string, string]
-    | [string, string, string, string]
-    | [string, string, string, string, string]
-    | [string, string, string, string, string, string]
-    | [string, string, string, string, string, string, string]
-    | [string, string, string, string, string, string, string, string]
-    | [string, string, string, string, string, string, string, string, string]
-    | [string, string, string, string, string, string, string, string, string, string]
-    | [string, string, string, string, string, string, string, string, string, string, string]
-    | [string, string, string, string, string, string, string, string, string, string, string, string]
-    | [string, string, string, string, string, string, string, string, string, string, string, string, string]
-    | [string, string, string, string, string, string, string, string, string, string, string, string, string, string]
-    | [
-        string,
-        string,
-        string,
-        string,
-        string,
-        string,
-        string,
-        string,
-        string,
-        string,
-        string,
-        string,
-        string,
-        string,
-        string
-      ]
-    | [
-        string,
-        string,
-        string,
-        string,
-        string,
-        string,
-        string,
-        string,
-        string,
-        string,
-        string,
-        string,
-        string,
-        string,
-        string,
-        string
-      ]
+    | (
+        | []
+        | [string]
+        | [string, string]
+        | [string, string, string]
+        | [string, string, string, string]
+        | [string, string, string, string, string]
+        | [string, string, string, string, string, string]
+        | [string, string, string, string, string, string, string]
+        | [string, string, string, string, string, string, string, string]
+        | [string, string, string, string, string, string, string, string, string]
+        | [string, string, string, string, string, string, string, string, string, string]
+        | [string, string, string, string, string, string, string, string, string, string, string]
+        | [string, string, string, string, string, string, string, string, string, string, string, string]
+        | [string, string, string, string, string, string, string, string, string, string, string, string, string]
+        | [
+            string,
+            string,
+            string,
+            string,
+            string,
+            string,
+            string,
+            string,
+            string,
+            string,
+            string,
+            string,
+            string,
+            string
+          ]
+        | [
+            string,
+            string,
+            string,
+            string,
+            string,
+            string,
+            string,
+            string,
+            string,
+            string,
+            string,
+            string,
+            string,
+            string,
+            string
+          ]
+        | [
+            string,
+            string,
+            string,
+            string,
+            string,
+            string,
+            string,
+            string,
+            string,
+            string,
+            string,
+            string,
+            string,
+            string,
+            string,
+            string
+          ]
+      )
     | null;
   /**
    * List of Windows library dependencies
-   *
-   * @maxItems 16
    */
   WindowsLibraries?:
-    | []
-    | [string]
-    | [string, string]
-    | [string, string, string]
-    | [string, string, string, string]
-    | [string, string, string, string, string]
-    | [string, string, string, string, string, string]
-    | [string, string, string, string, string, string, string]
-    | [string, string, string, string, string, string, string, string]
-    | [string, string, string, string, string, string, string, string, string]
-    | [string, string, string, string, string, string, string, string, string, string]
-    | [string, string, string, string, string, string, string, string, string, string, string]
-    | [string, string, string, string, string, string, string, string, string, string, string, string]
-    | [string, string, string, string, string, string, string, string, string, string, string, string, string]
-    | [string, string, string, string, string, string, string, string, string, string, string, string, string, string]
-    | [
-        string,
-        string,
-        string,
-        string,
-        string,
-        string,
-        string,
-        string,
-        string,
-        string,
-        string,
-        string,
-        string,
-        string,
-        string
-      ]
-    | [
-        string,
-        string,
-        string,
-        string,
-        string,
-        string,
-        string,
-        string,
-        string,
-        string,
-        string,
-        string,
-        string,
-        string,
-        string,
-        string
-      ]
+    | (
+        | []
+        | [string]
+        | [string, string]
+        | [string, string, string]
+        | [string, string, string, string]
+        | [string, string, string, string, string]
+        | [string, string, string, string, string, string]
+        | [string, string, string, string, string, string, string]
+        | [string, string, string, string, string, string, string, string]
+        | [string, string, string, string, string, string, string, string, string]
+        | [string, string, string, string, string, string, string, string, string, string]
+        | [string, string, string, string, string, string, string, string, string, string, string]
+        | [string, string, string, string, string, string, string, string, string, string, string, string]
+        | [string, string, string, string, string, string, string, string, string, string, string, string, string]
+        | [
+            string,
+            string,
+            string,
+            string,
+            string,
+            string,
+            string,
+            string,
+            string,
+            string,
+            string,
+            string,
+            string,
+            string
+          ]
+        | [
+            string,
+            string,
+            string,
+            string,
+            string,
+            string,
+            string,
+            string,
+            string,
+            string,
+            string,
+            string,
+            string,
+            string,
+            string
+          ]
+        | [
+            string,
+            string,
+            string,
+            string,
+            string,
+            string,
+            string,
+            string,
+            string,
+            string,
+            string,
+            string,
+            string,
+            string,
+            string,
+            string
+          ]
+      )
     | null;
   /**
    * List of package dependencies from current source
-   *
-   * @maxItems 16
    */
   PackageDependencies?:
-    | []
-    | [
-        {
-          PackageIdentifier: PackageIdentifier;
-          MinimumVersion?: PackageVersion;
-          [k: string]: unknown | undefined;
-        }
-      ]
-    | [
-        {
-          PackageIdentifier: PackageIdentifier;
-          MinimumVersion?: PackageVersion;
-          [k: string]: unknown | undefined;
-        },
-        {
-          PackageIdentifier: PackageIdentifier;
-          MinimumVersion?: PackageVersion;
-          [k: string]: unknown | undefined;
-        }
-      ]
-    | [
-        {
-          PackageIdentifier: PackageIdentifier;
-          MinimumVersion?: PackageVersion;
-          [k: string]: unknown | undefined;
-        },
-        {
-          PackageIdentifier: PackageIdentifier;
-          MinimumVersion?: PackageVersion;
-          [k: string]: unknown | undefined;
-        },
-        {
-          PackageIdentifier: PackageIdentifier;
-          MinimumVersion?: PackageVersion;
-          [k: string]: unknown | undefined;
-        }
-      ]
-    | [
-        {
-          PackageIdentifier: PackageIdentifier;
-          MinimumVersion?: PackageVersion;
-          [k: string]: unknown | undefined;
-        },
-        {
-          PackageIdentifier: PackageIdentifier;
-          MinimumVersion?: PackageVersion;
-          [k: string]: unknown | undefined;
-        },
-        {
-          PackageIdentifier: PackageIdentifier;
-          MinimumVersion?: PackageVersion;
-          [k: string]: unknown | undefined;
-        },
-        {
-          PackageIdentifier: PackageIdentifier;
-          MinimumVersion?: PackageVersion;
-          [k: string]: unknown | undefined;
-        }
-      ]
-    | [
-        {
-          PackageIdentifier: PackageIdentifier;
-          MinimumVersion?: PackageVersion;
-          [k: string]: unknown | undefined;
-        },
-        {
-          PackageIdentifier: PackageIdentifier;
-          MinimumVersion?: PackageVersion;
-          [k: string]: unknown | undefined;
-        },
-        {
-          PackageIdentifier: PackageIdentifier;
-          MinimumVersion?: PackageVersion;
-          [k: string]: unknown | undefined;
-        },
-        {
-          PackageIdentifier: PackageIdentifier;
-          MinimumVersion?: PackageVersion;
-          [k: string]: unknown | undefined;
-        },
-        {
-          PackageIdentifier: PackageIdentifier;
-          MinimumVersion?: PackageVersion;
-          [k: string]: unknown | undefined;
-        }
-      ]
-    | [
-        {
-          PackageIdentifier: PackageIdentifier;
-          MinimumVersion?: PackageVersion;
-          [k: string]: unknown | undefined;
-        },
-        {
-          PackageIdentifier: PackageIdentifier;
-          MinimumVersion?: PackageVersion;
-          [k: string]: unknown | undefined;
-        },
-        {
-          PackageIdentifier: PackageIdentifier;
-          MinimumVersion?: PackageVersion;
-          [k: string]: unknown | undefined;
-        },
-        {
-          PackageIdentifier: PackageIdentifier;
-          MinimumVersion?: PackageVersion;
-          [k: string]: unknown | undefined;
-        },
-        {
-          PackageIdentifier: PackageIdentifier;
-          MinimumVersion?: PackageVersion;
-          [k: string]: unknown | undefined;
-        },
-        {
-          PackageIdentifier: PackageIdentifier;
-          MinimumVersion?: PackageVersion;
-          [k: string]: unknown | undefined;
-        }
-      ]
-    | [
-        {
-          PackageIdentifier: PackageIdentifier;
-          MinimumVersion?: PackageVersion;
-          [k: string]: unknown | undefined;
-        },
-        {
-          PackageIdentifier: PackageIdentifier;
-          MinimumVersion?: PackageVersion;
-          [k: string]: unknown | undefined;
-        },
-        {
-          PackageIdentifier: PackageIdentifier;
-          MinimumVersion?: PackageVersion;
-          [k: string]: unknown | undefined;
-        },
-        {
-          PackageIdentifier: PackageIdentifier;
-          MinimumVersion?: PackageVersion;
-          [k: string]: unknown | undefined;
-        },
-        {
-          PackageIdentifier: PackageIdentifier;
-          MinimumVersion?: PackageVersion;
-          [k: string]: unknown | undefined;
-        },
-        {
-          PackageIdentifier: PackageIdentifier;
-          MinimumVersion?: PackageVersion;
-          [k: string]: unknown | undefined;
-        },
-        {
-          PackageIdentifier: PackageIdentifier;
-          MinimumVersion?: PackageVersion;
-          [k: string]: unknown | undefined;
-        }
-      ]
-    | [
-        {
-          PackageIdentifier: PackageIdentifier;
-          MinimumVersion?: PackageVersion;
-          [k: string]: unknown | undefined;
-        },
-        {
-          PackageIdentifier: PackageIdentifier;
-          MinimumVersion?: PackageVersion;
-          [k: string]: unknown | undefined;
-        },
-        {
-          PackageIdentifier: PackageIdentifier;
-          MinimumVersion?: PackageVersion;
-          [k: string]: unknown | undefined;
-        },
-        {
-          PackageIdentifier: PackageIdentifier;
-          MinimumVersion?: PackageVersion;
-          [k: string]: unknown | undefined;
-        },
-        {
-          PackageIdentifier: PackageIdentifier;
-          MinimumVersion?: PackageVersion;
-          [k: string]: unknown | undefined;
-        },
-        {
-          PackageIdentifier: PackageIdentifier;
-          MinimumVersion?: PackageVersion;
-          [k: string]: unknown | undefined;
-        },
-        {
-          PackageIdentifier: PackageIdentifier;
-          MinimumVersion?: PackageVersion;
-          [k: string]: unknown | undefined;
-        },
-        {
-          PackageIdentifier: PackageIdentifier;
-          MinimumVersion?: PackageVersion;
-          [k: string]: unknown | undefined;
-        }
-      ]
-    | [
-        {
-          PackageIdentifier: PackageIdentifier;
-          MinimumVersion?: PackageVersion;
-          [k: string]: unknown | undefined;
-        },
-        {
-          PackageIdentifier: PackageIdentifier;
-          MinimumVersion?: PackageVersion;
-          [k: string]: unknown | undefined;
-        },
-        {
-          PackageIdentifier: PackageIdentifier;
-          MinimumVersion?: PackageVersion;
-          [k: string]: unknown | undefined;
-        },
-        {
-          PackageIdentifier: PackageIdentifier;
-          MinimumVersion?: PackageVersion;
-          [k: string]: unknown | undefined;
-        },
-        {
-          PackageIdentifier: PackageIdentifier;
-          MinimumVersion?: PackageVersion;
-          [k: string]: unknown | undefined;
-        },
-        {
-          PackageIdentifier: PackageIdentifier;
-          MinimumVersion?: PackageVersion;
-          [k: string]: unknown | undefined;
-        },
-        {
-          PackageIdentifier: PackageIdentifier;
-          MinimumVersion?: PackageVersion;
-          [k: string]: unknown | undefined;
-        },
-        {
-          PackageIdentifier: PackageIdentifier;
-          MinimumVersion?: PackageVersion;
-          [k: string]: unknown | undefined;
-        },
-        {
-          PackageIdentifier: PackageIdentifier;
-          MinimumVersion?: PackageVersion;
-          [k: string]: unknown | undefined;
-        }
-      ]
-    | [
-        {
-          PackageIdentifier: PackageIdentifier;
-          MinimumVersion?: PackageVersion;
-          [k: string]: unknown | undefined;
-        },
-        {
-          PackageIdentifier: PackageIdentifier;
-          MinimumVersion?: PackageVersion;
-          [k: string]: unknown | undefined;
-        },
-        {
-          PackageIdentifier: PackageIdentifier;
-          MinimumVersion?: PackageVersion;
-          [k: string]: unknown | undefined;
-        },
-        {
-          PackageIdentifier: PackageIdentifier;
-          MinimumVersion?: PackageVersion;
-          [k: string]: unknown | undefined;
-        },
-        {
-          PackageIdentifier: PackageIdentifier;
-          MinimumVersion?: PackageVersion;
-          [k: string]: unknown | undefined;
-        },
-        {
-          PackageIdentifier: PackageIdentifier;
-          MinimumVersion?: PackageVersion;
-          [k: string]: unknown | undefined;
-        },
-        {
-          PackageIdentifier: PackageIdentifier;
-          MinimumVersion?: PackageVersion;
-          [k: string]: unknown | undefined;
-        },
-        {
-          PackageIdentifier: PackageIdentifier;
-          MinimumVersion?: PackageVersion;
-          [k: string]: unknown | undefined;
-        },
-        {
-          PackageIdentifier: PackageIdentifier;
-          MinimumVersion?: PackageVersion;
-          [k: string]: unknown | undefined;
-        },
-        {
-          PackageIdentifier: PackageIdentifier;
-          MinimumVersion?: PackageVersion;
-          [k: string]: unknown | undefined;
-        }
-      ]
-    | [
-        {
-          PackageIdentifier: PackageIdentifier;
-          MinimumVersion?: PackageVersion;
-          [k: string]: unknown | undefined;
-        },
-        {
-          PackageIdentifier: PackageIdentifier;
-          MinimumVersion?: PackageVersion;
-          [k: string]: unknown | undefined;
-        },
-        {
-          PackageIdentifier: PackageIdentifier;
-          MinimumVersion?: PackageVersion;
-          [k: string]: unknown | undefined;
-        },
-        {
-          PackageIdentifier: PackageIdentifier;
-          MinimumVersion?: PackageVersion;
-          [k: string]: unknown | undefined;
-        },
-        {
-          PackageIdentifier: PackageIdentifier;
-          MinimumVersion?: PackageVersion;
-          [k: string]: unknown | undefined;
-        },
-        {
-          PackageIdentifier: PackageIdentifier;
-          MinimumVersion?: PackageVersion;
-          [k: string]: unknown | undefined;
-        },
-        {
-          PackageIdentifier: PackageIdentifier;
-          MinimumVersion?: PackageVersion;
-          [k: string]: unknown | undefined;
-        },
-        {
-          PackageIdentifier: PackageIdentifier;
-          MinimumVersion?: PackageVersion;
-          [k: string]: unknown | undefined;
-        },
-        {
-          PackageIdentifier: PackageIdentifier;
-          MinimumVersion?: PackageVersion;
-          [k: string]: unknown | undefined;
-        },
-        {
-          PackageIdentifier: PackageIdentifier;
-          MinimumVersion?: PackageVersion;
-          [k: string]: unknown | undefined;
-        },
-        {
-          PackageIdentifier: PackageIdentifier;
-          MinimumVersion?: PackageVersion;
-          [k: string]: unknown | undefined;
-        }
-      ]
-    | [
-        {
-          PackageIdentifier: PackageIdentifier;
-          MinimumVersion?: PackageVersion;
-          [k: string]: unknown | undefined;
-        },
-        {
-          PackageIdentifier: PackageIdentifier;
-          MinimumVersion?: PackageVersion;
-          [k: string]: unknown | undefined;
-        },
-        {
-          PackageIdentifier: PackageIdentifier;
-          MinimumVersion?: PackageVersion;
-          [k: string]: unknown | undefined;
-        },
-        {
-          PackageIdentifier: PackageIdentifier;
-          MinimumVersion?: PackageVersion;
-          [k: string]: unknown | undefined;
-        },
-        {
-          PackageIdentifier: PackageIdentifier;
-          MinimumVersion?: PackageVersion;
-          [k: string]: unknown | undefined;
-        },
-        {
-          PackageIdentifier: PackageIdentifier;
-          MinimumVersion?: PackageVersion;
-          [k: string]: unknown | undefined;
-        },
-        {
-          PackageIdentifier: PackageIdentifier;
-          MinimumVersion?: PackageVersion;
-          [k: string]: unknown | undefined;
-        },
-        {
-          PackageIdentifier: PackageIdentifier;
-          MinimumVersion?: PackageVersion;
-          [k: string]: unknown | undefined;
-        },
-        {
-          PackageIdentifier: PackageIdentifier;
-          MinimumVersion?: PackageVersion;
-          [k: string]: unknown | undefined;
-        },
-        {
-          PackageIdentifier: PackageIdentifier;
-          MinimumVersion?: PackageVersion;
-          [k: string]: unknown | undefined;
-        },
-        {
-          PackageIdentifier: PackageIdentifier;
-          MinimumVersion?: PackageVersion;
-          [k: string]: unknown | undefined;
-        },
-        {
-          PackageIdentifier: PackageIdentifier;
-          MinimumVersion?: PackageVersion;
-          [k: string]: unknown | undefined;
-        }
-      ]
-    | [
-        {
-          PackageIdentifier: PackageIdentifier;
-          MinimumVersion?: PackageVersion;
-          [k: string]: unknown | undefined;
-        },
-        {
-          PackageIdentifier: PackageIdentifier;
-          MinimumVersion?: PackageVersion;
-          [k: string]: unknown | undefined;
-        },
-        {
-          PackageIdentifier: PackageIdentifier;
-          MinimumVersion?: PackageVersion;
-          [k: string]: unknown | undefined;
-        },
-        {
-          PackageIdentifier: PackageIdentifier;
-          MinimumVersion?: PackageVersion;
-          [k: string]: unknown | undefined;
-        },
-        {
-          PackageIdentifier: PackageIdentifier;
-          MinimumVersion?: PackageVersion;
-          [k: string]: unknown | undefined;
-        },
-        {
-          PackageIdentifier: PackageIdentifier;
-          MinimumVersion?: PackageVersion;
-          [k: string]: unknown | undefined;
-        },
-        {
-          PackageIdentifier: PackageIdentifier;
-          MinimumVersion?: PackageVersion;
-          [k: string]: unknown | undefined;
-        },
-        {
-          PackageIdentifier: PackageIdentifier;
-          MinimumVersion?: PackageVersion;
-          [k: string]: unknown | undefined;
-        },
-        {
-          PackageIdentifier: PackageIdentifier;
-          MinimumVersion?: PackageVersion;
-          [k: string]: unknown | undefined;
-        },
-        {
-          PackageIdentifier: PackageIdentifier;
-          MinimumVersion?: PackageVersion;
-          [k: string]: unknown | undefined;
-        },
-        {
-          PackageIdentifier: PackageIdentifier;
-          MinimumVersion?: PackageVersion;
-          [k: string]: unknown | undefined;
-        },
-        {
-          PackageIdentifier: PackageIdentifier;
-          MinimumVersion?: PackageVersion;
-          [k: string]: unknown | undefined;
-        },
-        {
-          PackageIdentifier: PackageIdentifier;
-          MinimumVersion?: PackageVersion;
-          [k: string]: unknown | undefined;
-        }
-      ]
-    | [
-        {
-          PackageIdentifier: PackageIdentifier;
-          MinimumVersion?: PackageVersion;
-          [k: string]: unknown | undefined;
-        },
-        {
-          PackageIdentifier: PackageIdentifier;
-          MinimumVersion?: PackageVersion;
-          [k: string]: unknown | undefined;
-        },
-        {
-          PackageIdentifier: PackageIdentifier;
-          MinimumVersion?: PackageVersion;
-          [k: string]: unknown | undefined;
-        },
-        {
-          PackageIdentifier: PackageIdentifier;
-          MinimumVersion?: PackageVersion;
-          [k: string]: unknown | undefined;
-        },
-        {
-          PackageIdentifier: PackageIdentifier;
-          MinimumVersion?: PackageVersion;
-          [k: string]: unknown | undefined;
-        },
-        {
-          PackageIdentifier: PackageIdentifier;
-          MinimumVersion?: PackageVersion;
-          [k: string]: unknown | undefined;
-        },
-        {
-          PackageIdentifier: PackageIdentifier;
-          MinimumVersion?: PackageVersion;
-          [k: string]: unknown | undefined;
-        },
-        {
-          PackageIdentifier: PackageIdentifier;
-          MinimumVersion?: PackageVersion;
-          [k: string]: unknown | undefined;
-        },
-        {
-          PackageIdentifier: PackageIdentifier;
-          MinimumVersion?: PackageVersion;
-          [k: string]: unknown | undefined;
-        },
-        {
-          PackageIdentifier: PackageIdentifier;
-          MinimumVersion?: PackageVersion;
-          [k: string]: unknown | undefined;
-        },
-        {
-          PackageIdentifier: PackageIdentifier;
-          MinimumVersion?: PackageVersion;
-          [k: string]: unknown | undefined;
-        },
-        {
-          PackageIdentifier: PackageIdentifier;
-          MinimumVersion?: PackageVersion;
-          [k: string]: unknown | undefined;
-        },
-        {
-          PackageIdentifier: PackageIdentifier;
-          MinimumVersion?: PackageVersion;
-          [k: string]: unknown | undefined;
-        },
-        {
-          PackageIdentifier: PackageIdentifier;
-          MinimumVersion?: PackageVersion;
-          [k: string]: unknown | undefined;
-        }
-      ]
-    | [
-        {
-          PackageIdentifier: PackageIdentifier;
-          MinimumVersion?: PackageVersion;
-          [k: string]: unknown | undefined;
-        },
-        {
-          PackageIdentifier: PackageIdentifier;
-          MinimumVersion?: PackageVersion;
-          [k: string]: unknown | undefined;
-        },
-        {
-          PackageIdentifier: PackageIdentifier;
-          MinimumVersion?: PackageVersion;
-          [k: string]: unknown | undefined;
-        },
-        {
-          PackageIdentifier: PackageIdentifier;
-          MinimumVersion?: PackageVersion;
-          [k: string]: unknown | undefined;
-        },
-        {
-          PackageIdentifier: PackageIdentifier;
-          MinimumVersion?: PackageVersion;
-          [k: string]: unknown | undefined;
-        },
-        {
-          PackageIdentifier: PackageIdentifier;
-          MinimumVersion?: PackageVersion;
-          [k: string]: unknown | undefined;
-        },
-        {
-          PackageIdentifier: PackageIdentifier;
-          MinimumVersion?: PackageVersion;
-          [k: string]: unknown | undefined;
-        },
-        {
-          PackageIdentifier: PackageIdentifier;
-          MinimumVersion?: PackageVersion;
-          [k: string]: unknown | undefined;
-        },
-        {
-          PackageIdentifier: PackageIdentifier;
-          MinimumVersion?: PackageVersion;
-          [k: string]: unknown | undefined;
-        },
-        {
-          PackageIdentifier: PackageIdentifier;
-          MinimumVersion?: PackageVersion;
-          [k: string]: unknown | undefined;
-        },
-        {
-          PackageIdentifier: PackageIdentifier;
-          MinimumVersion?: PackageVersion;
-          [k: string]: unknown | undefined;
-        },
-        {
-          PackageIdentifier: PackageIdentifier;
-          MinimumVersion?: PackageVersion;
-          [k: string]: unknown | undefined;
-        },
-        {
-          PackageIdentifier: PackageIdentifier;
-          MinimumVersion?: PackageVersion;
-          [k: string]: unknown | undefined;
-        },
-        {
-          PackageIdentifier: PackageIdentifier;
-          MinimumVersion?: PackageVersion;
-          [k: string]: unknown | undefined;
-        },
-        {
-          PackageIdentifier: PackageIdentifier;
-          MinimumVersion?: PackageVersion;
-          [k: string]: unknown | undefined;
-        }
-      ]
-    | [
-        {
-          PackageIdentifier: PackageIdentifier;
-          MinimumVersion?: PackageVersion;
-          [k: string]: unknown | undefined;
-        },
-        {
-          PackageIdentifier: PackageIdentifier;
-          MinimumVersion?: PackageVersion;
-          [k: string]: unknown | undefined;
-        },
-        {
-          PackageIdentifier: PackageIdentifier;
-          MinimumVersion?: PackageVersion;
-          [k: string]: unknown | undefined;
-        },
-        {
-          PackageIdentifier: PackageIdentifier;
-          MinimumVersion?: PackageVersion;
-          [k: string]: unknown | undefined;
-        },
-        {
-          PackageIdentifier: PackageIdentifier;
-          MinimumVersion?: PackageVersion;
-          [k: string]: unknown | undefined;
-        },
-        {
-          PackageIdentifier: PackageIdentifier;
-          MinimumVersion?: PackageVersion;
-          [k: string]: unknown | undefined;
-        },
-        {
-          PackageIdentifier: PackageIdentifier;
-          MinimumVersion?: PackageVersion;
-          [k: string]: unknown | undefined;
-        },
-        {
-          PackageIdentifier: PackageIdentifier;
-          MinimumVersion?: PackageVersion;
-          [k: string]: unknown | undefined;
-        },
-        {
-          PackageIdentifier: PackageIdentifier;
-          MinimumVersion?: PackageVersion;
-          [k: string]: unknown | undefined;
-        },
-        {
-          PackageIdentifier: PackageIdentifier;
-          MinimumVersion?: PackageVersion;
-          [k: string]: unknown | undefined;
-        },
-        {
-          PackageIdentifier: PackageIdentifier;
-          MinimumVersion?: PackageVersion;
-          [k: string]: unknown | undefined;
-        },
-        {
-          PackageIdentifier: PackageIdentifier;
-          MinimumVersion?: PackageVersion;
-          [k: string]: unknown | undefined;
-        },
-        {
-          PackageIdentifier: PackageIdentifier;
-          MinimumVersion?: PackageVersion;
-          [k: string]: unknown | undefined;
-        },
-        {
-          PackageIdentifier: PackageIdentifier;
-          MinimumVersion?: PackageVersion;
-          [k: string]: unknown | undefined;
-        },
-        {
-          PackageIdentifier: PackageIdentifier;
-          MinimumVersion?: PackageVersion;
-          [k: string]: unknown | undefined;
-        },
-        {
-          PackageIdentifier: PackageIdentifier;
-          MinimumVersion?: PackageVersion;
-          [k: string]: unknown | undefined;
-        }
-      ]
+    | (
+        | []
+        | [DependenciesPackageDependenciesItem]
+        | [DependenciesPackageDependenciesItem, DependenciesPackageDependenciesItem]
+        | [
+            DependenciesPackageDependenciesItem,
+            DependenciesPackageDependenciesItem,
+            DependenciesPackageDependenciesItem
+          ]
+        | [
+            DependenciesPackageDependenciesItem,
+            DependenciesPackageDependenciesItem,
+            DependenciesPackageDependenciesItem,
+            DependenciesPackageDependenciesItem
+          ]
+        | [
+            DependenciesPackageDependenciesItem,
+            DependenciesPackageDependenciesItem,
+            DependenciesPackageDependenciesItem,
+            DependenciesPackageDependenciesItem,
+            DependenciesPackageDependenciesItem
+          ]
+        | [
+            DependenciesPackageDependenciesItem,
+            DependenciesPackageDependenciesItem,
+            DependenciesPackageDependenciesItem,
+            DependenciesPackageDependenciesItem,
+            DependenciesPackageDependenciesItem,
+            DependenciesPackageDependenciesItem
+          ]
+        | [
+            DependenciesPackageDependenciesItem,
+            DependenciesPackageDependenciesItem,
+            DependenciesPackageDependenciesItem,
+            DependenciesPackageDependenciesItem,
+            DependenciesPackageDependenciesItem,
+            DependenciesPackageDependenciesItem,
+            DependenciesPackageDependenciesItem
+          ]
+        | [
+            DependenciesPackageDependenciesItem,
+            DependenciesPackageDependenciesItem,
+            DependenciesPackageDependenciesItem,
+            DependenciesPackageDependenciesItem,
+            DependenciesPackageDependenciesItem,
+            DependenciesPackageDependenciesItem,
+            DependenciesPackageDependenciesItem,
+            DependenciesPackageDependenciesItem
+          ]
+        | [
+            DependenciesPackageDependenciesItem,
+            DependenciesPackageDependenciesItem,
+            DependenciesPackageDependenciesItem,
+            DependenciesPackageDependenciesItem,
+            DependenciesPackageDependenciesItem,
+            DependenciesPackageDependenciesItem,
+            DependenciesPackageDependenciesItem,
+            DependenciesPackageDependenciesItem,
+            DependenciesPackageDependenciesItem
+          ]
+        | [
+            DependenciesPackageDependenciesItem,
+            DependenciesPackageDependenciesItem,
+            DependenciesPackageDependenciesItem,
+            DependenciesPackageDependenciesItem,
+            DependenciesPackageDependenciesItem,
+            DependenciesPackageDependenciesItem,
+            DependenciesPackageDependenciesItem,
+            DependenciesPackageDependenciesItem,
+            DependenciesPackageDependenciesItem,
+            DependenciesPackageDependenciesItem
+          ]
+        | [
+            DependenciesPackageDependenciesItem,
+            DependenciesPackageDependenciesItem,
+            DependenciesPackageDependenciesItem,
+            DependenciesPackageDependenciesItem,
+            DependenciesPackageDependenciesItem,
+            DependenciesPackageDependenciesItem,
+            DependenciesPackageDependenciesItem,
+            DependenciesPackageDependenciesItem,
+            DependenciesPackageDependenciesItem,
+            DependenciesPackageDependenciesItem,
+            DependenciesPackageDependenciesItem
+          ]
+        | [
+            DependenciesPackageDependenciesItem,
+            DependenciesPackageDependenciesItem,
+            DependenciesPackageDependenciesItem,
+            DependenciesPackageDependenciesItem,
+            DependenciesPackageDependenciesItem,
+            DependenciesPackageDependenciesItem,
+            DependenciesPackageDependenciesItem,
+            DependenciesPackageDependenciesItem,
+            DependenciesPackageDependenciesItem,
+            DependenciesPackageDependenciesItem,
+            DependenciesPackageDependenciesItem,
+            DependenciesPackageDependenciesItem
+          ]
+        | [
+            DependenciesPackageDependenciesItem,
+            DependenciesPackageDependenciesItem,
+            DependenciesPackageDependenciesItem,
+            DependenciesPackageDependenciesItem,
+            DependenciesPackageDependenciesItem,
+            DependenciesPackageDependenciesItem,
+            DependenciesPackageDependenciesItem,
+            DependenciesPackageDependenciesItem,
+            DependenciesPackageDependenciesItem,
+            DependenciesPackageDependenciesItem,
+            DependenciesPackageDependenciesItem,
+            DependenciesPackageDependenciesItem,
+            DependenciesPackageDependenciesItem
+          ]
+        | [
+            DependenciesPackageDependenciesItem,
+            DependenciesPackageDependenciesItem,
+            DependenciesPackageDependenciesItem,
+            DependenciesPackageDependenciesItem,
+            DependenciesPackageDependenciesItem,
+            DependenciesPackageDependenciesItem,
+            DependenciesPackageDependenciesItem,
+            DependenciesPackageDependenciesItem,
+            DependenciesPackageDependenciesItem,
+            DependenciesPackageDependenciesItem,
+            DependenciesPackageDependenciesItem,
+            DependenciesPackageDependenciesItem,
+            DependenciesPackageDependenciesItem,
+            DependenciesPackageDependenciesItem
+          ]
+        | [
+            DependenciesPackageDependenciesItem,
+            DependenciesPackageDependenciesItem,
+            DependenciesPackageDependenciesItem,
+            DependenciesPackageDependenciesItem,
+            DependenciesPackageDependenciesItem,
+            DependenciesPackageDependenciesItem,
+            DependenciesPackageDependenciesItem,
+            DependenciesPackageDependenciesItem,
+            DependenciesPackageDependenciesItem,
+            DependenciesPackageDependenciesItem,
+            DependenciesPackageDependenciesItem,
+            DependenciesPackageDependenciesItem,
+            DependenciesPackageDependenciesItem,
+            DependenciesPackageDependenciesItem,
+            DependenciesPackageDependenciesItem
+          ]
+        | [
+            DependenciesPackageDependenciesItem,
+            DependenciesPackageDependenciesItem,
+            DependenciesPackageDependenciesItem,
+            DependenciesPackageDependenciesItem,
+            DependenciesPackageDependenciesItem,
+            DependenciesPackageDependenciesItem,
+            DependenciesPackageDependenciesItem,
+            DependenciesPackageDependenciesItem,
+            DependenciesPackageDependenciesItem,
+            DependenciesPackageDependenciesItem,
+            DependenciesPackageDependenciesItem,
+            DependenciesPackageDependenciesItem,
+            DependenciesPackageDependenciesItem,
+            DependenciesPackageDependenciesItem,
+            DependenciesPackageDependenciesItem,
+            DependenciesPackageDependenciesItem
+          ]
+      )
     | null;
   /**
    * List of external package dependencies
-   *
-   * @maxItems 16
    */
   ExternalDependencies?:
-    | []
-    | [string]
-    | [string, string]
-    | [string, string, string]
-    | [string, string, string, string]
-    | [string, string, string, string, string]
-    | [string, string, string, string, string, string]
-    | [string, string, string, string, string, string, string]
-    | [string, string, string, string, string, string, string, string]
-    | [string, string, string, string, string, string, string, string, string]
-    | [string, string, string, string, string, string, string, string, string, string]
-    | [string, string, string, string, string, string, string, string, string, string, string]
-    | [string, string, string, string, string, string, string, string, string, string, string, string]
-    | [string, string, string, string, string, string, string, string, string, string, string, string, string]
-    | [string, string, string, string, string, string, string, string, string, string, string, string, string, string]
-    | [
-        string,
-        string,
-        string,
-        string,
-        string,
-        string,
-        string,
-        string,
-        string,
-        string,
-        string,
-        string,
-        string,
-        string,
-        string
-      ]
-    | [
-        string,
-        string,
-        string,
-        string,
-        string,
-        string,
-        string,
-        string,
-        string,
-        string,
-        string,
-        string,
-        string,
-        string,
-        string,
-        string
-      ]
-    | null;
-  [k: string]: unknown | undefined;
-} & Dependencies1;
-export type Dependencies1 = {
-  /**
-   * List of Windows feature dependencies
-   *
-   * @maxItems 16
-   */
-  WindowsFeatures?:
-    | []
-    | [string]
-    | [string, string]
-    | [string, string, string]
-    | [string, string, string, string]
-    | [string, string, string, string, string]
-    | [string, string, string, string, string, string]
-    | [string, string, string, string, string, string, string]
-    | [string, string, string, string, string, string, string, string]
-    | [string, string, string, string, string, string, string, string, string]
-    | [string, string, string, string, string, string, string, string, string, string]
-    | [string, string, string, string, string, string, string, string, string, string, string]
-    | [string, string, string, string, string, string, string, string, string, string, string, string]
-    | [string, string, string, string, string, string, string, string, string, string, string, string, string]
-    | [string, string, string, string, string, string, string, string, string, string, string, string, string, string]
-    | [
-        string,
-        string,
-        string,
-        string,
-        string,
-        string,
-        string,
-        string,
-        string,
-        string,
-        string,
-        string,
-        string,
-        string,
-        string
-      ]
-    | [
-        string,
-        string,
-        string,
-        string,
-        string,
-        string,
-        string,
-        string,
-        string,
-        string,
-        string,
-        string,
-        string,
-        string,
-        string,
-        string
-      ]
-    | null;
-  /**
-   * List of Windows library dependencies
-   *
-   * @maxItems 16
-   */
-  WindowsLibraries?:
-    | []
-    | [string]
-    | [string, string]
-    | [string, string, string]
-    | [string, string, string, string]
-    | [string, string, string, string, string]
-    | [string, string, string, string, string, string]
-    | [string, string, string, string, string, string, string]
-    | [string, string, string, string, string, string, string, string]
-    | [string, string, string, string, string, string, string, string, string]
-    | [string, string, string, string, string, string, string, string, string, string]
-    | [string, string, string, string, string, string, string, string, string, string, string]
-    | [string, string, string, string, string, string, string, string, string, string, string, string]
-    | [string, string, string, string, string, string, string, string, string, string, string, string, string]
-    | [string, string, string, string, string, string, string, string, string, string, string, string, string, string]
-    | [
-        string,
-        string,
-        string,
-        string,
-        string,
-        string,
-        string,
-        string,
-        string,
-        string,
-        string,
-        string,
-        string,
-        string,
-        string
-      ]
-    | [
-        string,
-        string,
-        string,
-        string,
-        string,
-        string,
-        string,
-        string,
-        string,
-        string,
-        string,
-        string,
-        string,
-        string,
-        string,
-        string
-      ]
-    | null;
-  /**
-   * List of package dependencies from current source
-   *
-   * @maxItems 16
-   */
-  PackageDependencies?:
-    | []
-    | [
-        {
-          PackageIdentifier: PackageIdentifier;
-          MinimumVersion?: PackageVersion;
-          [k: string]: unknown | undefined;
-        }
-      ]
-    | [
-        {
-          PackageIdentifier: PackageIdentifier;
-          MinimumVersion?: PackageVersion;
-          [k: string]: unknown | undefined;
-        },
-        {
-          PackageIdentifier: PackageIdentifier;
-          MinimumVersion?: PackageVersion;
-          [k: string]: unknown | undefined;
-        }
-      ]
-    | [
-        {
-          PackageIdentifier: PackageIdentifier;
-          MinimumVersion?: PackageVersion;
-          [k: string]: unknown | undefined;
-        },
-        {
-          PackageIdentifier: PackageIdentifier;
-          MinimumVersion?: PackageVersion;
-          [k: string]: unknown | undefined;
-        },
-        {
-          PackageIdentifier: PackageIdentifier;
-          MinimumVersion?: PackageVersion;
-          [k: string]: unknown | undefined;
-        }
-      ]
-    | [
-        {
-          PackageIdentifier: PackageIdentifier;
-          MinimumVersion?: PackageVersion;
-          [k: string]: unknown | undefined;
-        },
-        {
-          PackageIdentifier: PackageIdentifier;
-          MinimumVersion?: PackageVersion;
-          [k: string]: unknown | undefined;
-        },
-        {
-          PackageIdentifier: PackageIdentifier;
-          MinimumVersion?: PackageVersion;
-          [k: string]: unknown | undefined;
-        },
-        {
-          PackageIdentifier: PackageIdentifier;
-          MinimumVersion?: PackageVersion;
-          [k: string]: unknown | undefined;
-        }
-      ]
-    | [
-        {
-          PackageIdentifier: PackageIdentifier;
-          MinimumVersion?: PackageVersion;
-          [k: string]: unknown | undefined;
-        },
-        {
-          PackageIdentifier: PackageIdentifier;
-          MinimumVersion?: PackageVersion;
-          [k: string]: unknown | undefined;
-        },
-        {
-          PackageIdentifier: PackageIdentifier;
-          MinimumVersion?: PackageVersion;
-          [k: string]: unknown | undefined;
-        },
-        {
-          PackageIdentifier: PackageIdentifier;
-          MinimumVersion?: PackageVersion;
-          [k: string]: unknown | undefined;
-        },
-        {
-          PackageIdentifier: PackageIdentifier;
-          MinimumVersion?: PackageVersion;
-          [k: string]: unknown | undefined;
-        }
-      ]
-    | [
-        {
-          PackageIdentifier: PackageIdentifier;
-          MinimumVersion?: PackageVersion;
-          [k: string]: unknown | undefined;
-        },
-        {
-          PackageIdentifier: PackageIdentifier;
-          MinimumVersion?: PackageVersion;
-          [k: string]: unknown | undefined;
-        },
-        {
-          PackageIdentifier: PackageIdentifier;
-          MinimumVersion?: PackageVersion;
-          [k: string]: unknown | undefined;
-        },
-        {
-          PackageIdentifier: PackageIdentifier;
-          MinimumVersion?: PackageVersion;
-          [k: string]: unknown | undefined;
-        },
-        {
-          PackageIdentifier: PackageIdentifier;
-          MinimumVersion?: PackageVersion;
-          [k: string]: unknown | undefined;
-        },
-        {
-          PackageIdentifier: PackageIdentifier;
-          MinimumVersion?: PackageVersion;
-          [k: string]: unknown | undefined;
-        }
-      ]
-    | [
-        {
-          PackageIdentifier: PackageIdentifier;
-          MinimumVersion?: PackageVersion;
-          [k: string]: unknown | undefined;
-        },
-        {
-          PackageIdentifier: PackageIdentifier;
-          MinimumVersion?: PackageVersion;
-          [k: string]: unknown | undefined;
-        },
-        {
-          PackageIdentifier: PackageIdentifier;
-          MinimumVersion?: PackageVersion;
-          [k: string]: unknown | undefined;
-        },
-        {
-          PackageIdentifier: PackageIdentifier;
-          MinimumVersion?: PackageVersion;
-          [k: string]: unknown | undefined;
-        },
-        {
-          PackageIdentifier: PackageIdentifier;
-          MinimumVersion?: PackageVersion;
-          [k: string]: unknown | undefined;
-        },
-        {
-          PackageIdentifier: PackageIdentifier;
-          MinimumVersion?: PackageVersion;
-          [k: string]: unknown | undefined;
-        },
-        {
-          PackageIdentifier: PackageIdentifier;
-          MinimumVersion?: PackageVersion;
-          [k: string]: unknown | undefined;
-        }
-      ]
-    | [
-        {
-          PackageIdentifier: PackageIdentifier;
-          MinimumVersion?: PackageVersion;
-          [k: string]: unknown | undefined;
-        },
-        {
-          PackageIdentifier: PackageIdentifier;
-          MinimumVersion?: PackageVersion;
-          [k: string]: unknown | undefined;
-        },
-        {
-          PackageIdentifier: PackageIdentifier;
-          MinimumVersion?: PackageVersion;
-          [k: string]: unknown | undefined;
-        },
-        {
-          PackageIdentifier: PackageIdentifier;
-          MinimumVersion?: PackageVersion;
-          [k: string]: unknown | undefined;
-        },
-        {
-          PackageIdentifier: PackageIdentifier;
-          MinimumVersion?: PackageVersion;
-          [k: string]: unknown | undefined;
-        },
-        {
-          PackageIdentifier: PackageIdentifier;
-          MinimumVersion?: PackageVersion;
-          [k: string]: unknown | undefined;
-        },
-        {
-          PackageIdentifier: PackageIdentifier;
-          MinimumVersion?: PackageVersion;
-          [k: string]: unknown | undefined;
-        },
-        {
-          PackageIdentifier: PackageIdentifier;
-          MinimumVersion?: PackageVersion;
-          [k: string]: unknown | undefined;
-        }
-      ]
-    | [
-        {
-          PackageIdentifier: PackageIdentifier;
-          MinimumVersion?: PackageVersion;
-          [k: string]: unknown | undefined;
-        },
-        {
-          PackageIdentifier: PackageIdentifier;
-          MinimumVersion?: PackageVersion;
-          [k: string]: unknown | undefined;
-        },
-        {
-          PackageIdentifier: PackageIdentifier;
-          MinimumVersion?: PackageVersion;
-          [k: string]: unknown | undefined;
-        },
-        {
-          PackageIdentifier: PackageIdentifier;
-          MinimumVersion?: PackageVersion;
-          [k: string]: unknown | undefined;
-        },
-        {
-          PackageIdentifier: PackageIdentifier;
-          MinimumVersion?: PackageVersion;
-          [k: string]: unknown | undefined;
-        },
-        {
-          PackageIdentifier: PackageIdentifier;
-          MinimumVersion?: PackageVersion;
-          [k: string]: unknown | undefined;
-        },
-        {
-          PackageIdentifier: PackageIdentifier;
-          MinimumVersion?: PackageVersion;
-          [k: string]: unknown | undefined;
-        },
-        {
-          PackageIdentifier: PackageIdentifier;
-          MinimumVersion?: PackageVersion;
-          [k: string]: unknown | undefined;
-        },
-        {
-          PackageIdentifier: PackageIdentifier;
-          MinimumVersion?: PackageVersion;
-          [k: string]: unknown | undefined;
-        }
-      ]
-    | [
-        {
-          PackageIdentifier: PackageIdentifier;
-          MinimumVersion?: PackageVersion;
-          [k: string]: unknown | undefined;
-        },
-        {
-          PackageIdentifier: PackageIdentifier;
-          MinimumVersion?: PackageVersion;
-          [k: string]: unknown | undefined;
-        },
-        {
-          PackageIdentifier: PackageIdentifier;
-          MinimumVersion?: PackageVersion;
-          [k: string]: unknown | undefined;
-        },
-        {
-          PackageIdentifier: PackageIdentifier;
-          MinimumVersion?: PackageVersion;
-          [k: string]: unknown | undefined;
-        },
-        {
-          PackageIdentifier: PackageIdentifier;
-          MinimumVersion?: PackageVersion;
-          [k: string]: unknown | undefined;
-        },
-        {
-          PackageIdentifier: PackageIdentifier;
-          MinimumVersion?: PackageVersion;
-          [k: string]: unknown | undefined;
-        },
-        {
-          PackageIdentifier: PackageIdentifier;
-          MinimumVersion?: PackageVersion;
-          [k: string]: unknown | undefined;
-        },
-        {
-          PackageIdentifier: PackageIdentifier;
-          MinimumVersion?: PackageVersion;
-          [k: string]: unknown | undefined;
-        },
-        {
-          PackageIdentifier: PackageIdentifier;
-          MinimumVersion?: PackageVersion;
-          [k: string]: unknown | undefined;
-        },
-        {
-          PackageIdentifier: PackageIdentifier;
-          MinimumVersion?: PackageVersion;
-          [k: string]: unknown | undefined;
-        }
-      ]
-    | [
-        {
-          PackageIdentifier: PackageIdentifier;
-          MinimumVersion?: PackageVersion;
-          [k: string]: unknown | undefined;
-        },
-        {
-          PackageIdentifier: PackageIdentifier;
-          MinimumVersion?: PackageVersion;
-          [k: string]: unknown | undefined;
-        },
-        {
-          PackageIdentifier: PackageIdentifier;
-          MinimumVersion?: PackageVersion;
-          [k: string]: unknown | undefined;
-        },
-        {
-          PackageIdentifier: PackageIdentifier;
-          MinimumVersion?: PackageVersion;
-          [k: string]: unknown | undefined;
-        },
-        {
-          PackageIdentifier: PackageIdentifier;
-          MinimumVersion?: PackageVersion;
-          [k: string]: unknown | undefined;
-        },
-        {
-          PackageIdentifier: PackageIdentifier;
-          MinimumVersion?: PackageVersion;
-          [k: string]: unknown | undefined;
-        },
-        {
-          PackageIdentifier: PackageIdentifier;
-          MinimumVersion?: PackageVersion;
-          [k: string]: unknown | undefined;
-        },
-        {
-          PackageIdentifier: PackageIdentifier;
-          MinimumVersion?: PackageVersion;
-          [k: string]: unknown | undefined;
-        },
-        {
-          PackageIdentifier: PackageIdentifier;
-          MinimumVersion?: PackageVersion;
-          [k: string]: unknown | undefined;
-        },
-        {
-          PackageIdentifier: PackageIdentifier;
-          MinimumVersion?: PackageVersion;
-          [k: string]: unknown | undefined;
-        },
-        {
-          PackageIdentifier: PackageIdentifier;
-          MinimumVersion?: PackageVersion;
-          [k: string]: unknown | undefined;
-        }
-      ]
-    | [
-        {
-          PackageIdentifier: PackageIdentifier;
-          MinimumVersion?: PackageVersion;
-          [k: string]: unknown | undefined;
-        },
-        {
-          PackageIdentifier: PackageIdentifier;
-          MinimumVersion?: PackageVersion;
-          [k: string]: unknown | undefined;
-        },
-        {
-          PackageIdentifier: PackageIdentifier;
-          MinimumVersion?: PackageVersion;
-          [k: string]: unknown | undefined;
-        },
-        {
-          PackageIdentifier: PackageIdentifier;
-          MinimumVersion?: PackageVersion;
-          [k: string]: unknown | undefined;
-        },
-        {
-          PackageIdentifier: PackageIdentifier;
-          MinimumVersion?: PackageVersion;
-          [k: string]: unknown | undefined;
-        },
-        {
-          PackageIdentifier: PackageIdentifier;
-          MinimumVersion?: PackageVersion;
-          [k: string]: unknown | undefined;
-        },
-        {
-          PackageIdentifier: PackageIdentifier;
-          MinimumVersion?: PackageVersion;
-          [k: string]: unknown | undefined;
-        },
-        {
-          PackageIdentifier: PackageIdentifier;
-          MinimumVersion?: PackageVersion;
-          [k: string]: unknown | undefined;
-        },
-        {
-          PackageIdentifier: PackageIdentifier;
-          MinimumVersion?: PackageVersion;
-          [k: string]: unknown | undefined;
-        },
-        {
-          PackageIdentifier: PackageIdentifier;
-          MinimumVersion?: PackageVersion;
-          [k: string]: unknown | undefined;
-        },
-        {
-          PackageIdentifier: PackageIdentifier;
-          MinimumVersion?: PackageVersion;
-          [k: string]: unknown | undefined;
-        },
-        {
-          PackageIdentifier: PackageIdentifier;
-          MinimumVersion?: PackageVersion;
-          [k: string]: unknown | undefined;
-        }
-      ]
-    | [
-        {
-          PackageIdentifier: PackageIdentifier;
-          MinimumVersion?: PackageVersion;
-          [k: string]: unknown | undefined;
-        },
-        {
-          PackageIdentifier: PackageIdentifier;
-          MinimumVersion?: PackageVersion;
-          [k: string]: unknown | undefined;
-        },
-        {
-          PackageIdentifier: PackageIdentifier;
-          MinimumVersion?: PackageVersion;
-          [k: string]: unknown | undefined;
-        },
-        {
-          PackageIdentifier: PackageIdentifier;
-          MinimumVersion?: PackageVersion;
-          [k: string]: unknown | undefined;
-        },
-        {
-          PackageIdentifier: PackageIdentifier;
-          MinimumVersion?: PackageVersion;
-          [k: string]: unknown | undefined;
-        },
-        {
-          PackageIdentifier: PackageIdentifier;
-          MinimumVersion?: PackageVersion;
-          [k: string]: unknown | undefined;
-        },
-        {
-          PackageIdentifier: PackageIdentifier;
-          MinimumVersion?: PackageVersion;
-          [k: string]: unknown | undefined;
-        },
-        {
-          PackageIdentifier: PackageIdentifier;
-          MinimumVersion?: PackageVersion;
-          [k: string]: unknown | undefined;
-        },
-        {
-          PackageIdentifier: PackageIdentifier;
-          MinimumVersion?: PackageVersion;
-          [k: string]: unknown | undefined;
-        },
-        {
-          PackageIdentifier: PackageIdentifier;
-          MinimumVersion?: PackageVersion;
-          [k: string]: unknown | undefined;
-        },
-        {
-          PackageIdentifier: PackageIdentifier;
-          MinimumVersion?: PackageVersion;
-          [k: string]: unknown | undefined;
-        },
-        {
-          PackageIdentifier: PackageIdentifier;
-          MinimumVersion?: PackageVersion;
-          [k: string]: unknown | undefined;
-        },
-        {
-          PackageIdentifier: PackageIdentifier;
-          MinimumVersion?: PackageVersion;
-          [k: string]: unknown | undefined;
-        }
-      ]
-    | [
-        {
-          PackageIdentifier: PackageIdentifier;
-          MinimumVersion?: PackageVersion;
-          [k: string]: unknown | undefined;
-        },
-        {
-          PackageIdentifier: PackageIdentifier;
-          MinimumVersion?: PackageVersion;
-          [k: string]: unknown | undefined;
-        },
-        {
-          PackageIdentifier: PackageIdentifier;
-          MinimumVersion?: PackageVersion;
-          [k: string]: unknown | undefined;
-        },
-        {
-          PackageIdentifier: PackageIdentifier;
-          MinimumVersion?: PackageVersion;
-          [k: string]: unknown | undefined;
-        },
-        {
-          PackageIdentifier: PackageIdentifier;
-          MinimumVersion?: PackageVersion;
-          [k: string]: unknown | undefined;
-        },
-        {
-          PackageIdentifier: PackageIdentifier;
-          MinimumVersion?: PackageVersion;
-          [k: string]: unknown | undefined;
-        },
-        {
-          PackageIdentifier: PackageIdentifier;
-          MinimumVersion?: PackageVersion;
-          [k: string]: unknown | undefined;
-        },
-        {
-          PackageIdentifier: PackageIdentifier;
-          MinimumVersion?: PackageVersion;
-          [k: string]: unknown | undefined;
-        },
-        {
-          PackageIdentifier: PackageIdentifier;
-          MinimumVersion?: PackageVersion;
-          [k: string]: unknown | undefined;
-        },
-        {
-          PackageIdentifier: PackageIdentifier;
-          MinimumVersion?: PackageVersion;
-          [k: string]: unknown | undefined;
-        },
-        {
-          PackageIdentifier: PackageIdentifier;
-          MinimumVersion?: PackageVersion;
-          [k: string]: unknown | undefined;
-        },
-        {
-          PackageIdentifier: PackageIdentifier;
-          MinimumVersion?: PackageVersion;
-          [k: string]: unknown | undefined;
-        },
-        {
-          PackageIdentifier: PackageIdentifier;
-          MinimumVersion?: PackageVersion;
-          [k: string]: unknown | undefined;
-        },
-        {
-          PackageIdentifier: PackageIdentifier;
-          MinimumVersion?: PackageVersion;
-          [k: string]: unknown | undefined;
-        }
-      ]
-    | [
-        {
-          PackageIdentifier: PackageIdentifier;
-          MinimumVersion?: PackageVersion;
-          [k: string]: unknown | undefined;
-        },
-        {
-          PackageIdentifier: PackageIdentifier;
-          MinimumVersion?: PackageVersion;
-          [k: string]: unknown | undefined;
-        },
-        {
-          PackageIdentifier: PackageIdentifier;
-          MinimumVersion?: PackageVersion;
-          [k: string]: unknown | undefined;
-        },
-        {
-          PackageIdentifier: PackageIdentifier;
-          MinimumVersion?: PackageVersion;
-          [k: string]: unknown | undefined;
-        },
-        {
-          PackageIdentifier: PackageIdentifier;
-          MinimumVersion?: PackageVersion;
-          [k: string]: unknown | undefined;
-        },
-        {
-          PackageIdentifier: PackageIdentifier;
-          MinimumVersion?: PackageVersion;
-          [k: string]: unknown | undefined;
-        },
-        {
-          PackageIdentifier: PackageIdentifier;
-          MinimumVersion?: PackageVersion;
-          [k: string]: unknown | undefined;
-        },
-        {
-          PackageIdentifier: PackageIdentifier;
-          MinimumVersion?: PackageVersion;
-          [k: string]: unknown | undefined;
-        },
-        {
-          PackageIdentifier: PackageIdentifier;
-          MinimumVersion?: PackageVersion;
-          [k: string]: unknown | undefined;
-        },
-        {
-          PackageIdentifier: PackageIdentifier;
-          MinimumVersion?: PackageVersion;
-          [k: string]: unknown | undefined;
-        },
-        {
-          PackageIdentifier: PackageIdentifier;
-          MinimumVersion?: PackageVersion;
-          [k: string]: unknown | undefined;
-        },
-        {
-          PackageIdentifier: PackageIdentifier;
-          MinimumVersion?: PackageVersion;
-          [k: string]: unknown | undefined;
-        },
-        {
-          PackageIdentifier: PackageIdentifier;
-          MinimumVersion?: PackageVersion;
-          [k: string]: unknown | undefined;
-        },
-        {
-          PackageIdentifier: PackageIdentifier;
-          MinimumVersion?: PackageVersion;
-          [k: string]: unknown | undefined;
-        },
-        {
-          PackageIdentifier: PackageIdentifier;
-          MinimumVersion?: PackageVersion;
-          [k: string]: unknown | undefined;
-        }
-      ]
-    | [
-        {
-          PackageIdentifier: PackageIdentifier;
-          MinimumVersion?: PackageVersion;
-          [k: string]: unknown | undefined;
-        },
-        {
-          PackageIdentifier: PackageIdentifier;
-          MinimumVersion?: PackageVersion;
-          [k: string]: unknown | undefined;
-        },
-        {
-          PackageIdentifier: PackageIdentifier;
-          MinimumVersion?: PackageVersion;
-          [k: string]: unknown | undefined;
-        },
-        {
-          PackageIdentifier: PackageIdentifier;
-          MinimumVersion?: PackageVersion;
-          [k: string]: unknown | undefined;
-        },
-        {
-          PackageIdentifier: PackageIdentifier;
-          MinimumVersion?: PackageVersion;
-          [k: string]: unknown | undefined;
-        },
-        {
-          PackageIdentifier: PackageIdentifier;
-          MinimumVersion?: PackageVersion;
-          [k: string]: unknown | undefined;
-        },
-        {
-          PackageIdentifier: PackageIdentifier;
-          MinimumVersion?: PackageVersion;
-          [k: string]: unknown | undefined;
-        },
-        {
-          PackageIdentifier: PackageIdentifier;
-          MinimumVersion?: PackageVersion;
-          [k: string]: unknown | undefined;
-        },
-        {
-          PackageIdentifier: PackageIdentifier;
-          MinimumVersion?: PackageVersion;
-          [k: string]: unknown | undefined;
-        },
-        {
-          PackageIdentifier: PackageIdentifier;
-          MinimumVersion?: PackageVersion;
-          [k: string]: unknown | undefined;
-        },
-        {
-          PackageIdentifier: PackageIdentifier;
-          MinimumVersion?: PackageVersion;
-          [k: string]: unknown | undefined;
-        },
-        {
-          PackageIdentifier: PackageIdentifier;
-          MinimumVersion?: PackageVersion;
-          [k: string]: unknown | undefined;
-        },
-        {
-          PackageIdentifier: PackageIdentifier;
-          MinimumVersion?: PackageVersion;
-          [k: string]: unknown | undefined;
-        },
-        {
-          PackageIdentifier: PackageIdentifier;
-          MinimumVersion?: PackageVersion;
-          [k: string]: unknown | undefined;
-        },
-        {
-          PackageIdentifier: PackageIdentifier;
-          MinimumVersion?: PackageVersion;
-          [k: string]: unknown | undefined;
-        },
-        {
-          PackageIdentifier: PackageIdentifier;
-          MinimumVersion?: PackageVersion;
-          [k: string]: unknown | undefined;
-        }
-      ]
-    | null;
-  /**
-   * List of external package dependencies
-   *
-   * @maxItems 16
-   */
-  ExternalDependencies?:
-    | []
-    | [string]
-    | [string, string]
-    | [string, string, string]
-    | [string, string, string, string]
-    | [string, string, string, string, string]
-    | [string, string, string, string, string, string]
-    | [string, string, string, string, string, string, string]
-    | [string, string, string, string, string, string, string, string]
-    | [string, string, string, string, string, string, string, string, string]
-    | [string, string, string, string, string, string, string, string, string, string]
-    | [string, string, string, string, string, string, string, string, string, string, string]
-    | [string, string, string, string, string, string, string, string, string, string, string, string]
-    | [string, string, string, string, string, string, string, string, string, string, string, string, string]
-    | [string, string, string, string, string, string, string, string, string, string, string, string, string, string]
-    | [
-        string,
-        string,
-        string,
-        string,
-        string,
-        string,
-        string,
-        string,
-        string,
-        string,
-        string,
-        string,
-        string,
-        string,
-        string
-      ]
-    | [
-        string,
-        string,
-        string,
-        string,
-        string,
-        string,
-        string,
-        string,
-        string,
-        string,
-        string,
-        string,
-        string,
-        string,
-        string,
-        string
-      ]
+    | (
+        | []
+        | [string]
+        | [string, string]
+        | [string, string, string]
+        | [string, string, string, string]
+        | [string, string, string, string, string]
+        | [string, string, string, string, string, string]
+        | [string, string, string, string, string, string, string]
+        | [string, string, string, string, string, string, string, string]
+        | [string, string, string, string, string, string, string, string, string]
+        | [string, string, string, string, string, string, string, string, string, string]
+        | [string, string, string, string, string, string, string, string, string, string, string]
+        | [string, string, string, string, string, string, string, string, string, string, string, string]
+        | [string, string, string, string, string, string, string, string, string, string, string, string, string]
+        | [
+            string,
+            string,
+            string,
+            string,
+            string,
+            string,
+            string,
+            string,
+            string,
+            string,
+            string,
+            string,
+            string,
+            string
+          ]
+        | [
+            string,
+            string,
+            string,
+            string,
+            string,
+            string,
+            string,
+            string,
+            string,
+            string,
+            string,
+            string,
+            string,
+            string,
+            string
+          ]
+        | [
+            string,
+            string,
+            string,
+            string,
+            string,
+            string,
+            string,
+            string,
+            string,
+            string,
+            string,
+            string,
+            string,
+            string,
+            string,
+            string
+          ]
+      )
     | null;
   [k: string]: unknown | undefined;
 } | null;
@@ -2042,7 +635,7 @@ export type RestrictedCapabilities = string[] | null;
 /**
  * A representation of a single-file manifest representing an app installers in the OWC. v1.0.0
  */
-export interface HttpsAkaMsWingetManifestInstaller100SchemaJson {
+export interface WingetPkgsInstaller100 {
   PackageIdentifier: PackageIdentifier;
   PackageVersion: PackageVersion;
   Channel?: Channel;
@@ -2064,16 +657,19 @@ export interface HttpsAkaMsWingetManifestInstaller100SchemaJson {
   Capabilities?: Capabilities;
   RestrictedCapabilities?: RestrictedCapabilities;
   /**
-   * @minItems 1
    * @maxItems 128
    */
   Installers: [Installer, ...Installer[]];
   /**
    * The manifest type
+   *
+   * @default "installer"
    */
   ManifestType: 'installer';
   /**
    * The manifest syntax version
+   *
+   * @default "1.0.0"
    */
   ManifestVersion: string;
   [k: string]: unknown | undefined;
@@ -2145,3 +741,9 @@ export interface Installer {
   RestrictedCapabilities?: RestrictedCapabilities;
   [k: string]: unknown | undefined;
 }
+
+export type DependenciesPackageDependenciesItem = {
+  PackageIdentifier: PackageIdentifier;
+  MinimumVersion?: PackageVersion;
+  [k: string]: unknown | undefined;
+};

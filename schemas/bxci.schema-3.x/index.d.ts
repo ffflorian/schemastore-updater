@@ -1,18 +1,35 @@
 /* eslint-disable */
 
 /**
+ * Dockerfile path
+ */
+export type Dockerfile = string;
+/**
  * Regular expression for validating branch names
  */
 export type BranchPattern = string;
 /**
- * Stage name in the Jenkins pipeline
- *
- * This interface was referenced by `Stages`'s JSON-Schema definition
- * via the `patternProperty` "^\w+( \w+)*$".
+ * Timeout in seconds
  */
-export type Stage = (Stage1 | ParallelStage) & {
+export type Timeout = number;
+/**
+ * Jenkins credentials ID
+ */
+export type Credentials = string;
+export type Stage = (
+  | (SingleStage & {
+      fail_fast?: never;
+      parallel?: never;
+    })
+  | (ParallelStage & {
+      steps?: never;
+    })
+) & {
   when?: When;
   steps?: Steps;
+  /**
+   * @default false
+   */
   fail_fast?: FailFast;
   parallel?: Parallel;
 };
@@ -20,10 +37,6 @@ export type Stage = (Stage1 | ParallelStage) & {
  * List of steps to run
  */
 export type Steps = unknown[];
-/**
- * Regular expression for validating branch names
- */
-export type Branch = string;
 /**
  * Forces parallel stages to all be aborted when one of them fails
  */
@@ -35,12 +48,22 @@ export type ReleaseChannel = string;
 /**
  * Indicates on which branches the artifact will be published
  */
-export type ReleaseChannelBranch = string;
-/**
- * Package publish configuration.
- */
+export type ReleaseChannelBranch = BranchPattern;
 export type OutputPackagePublish = PackagePublishChannel[];
-export type OutputDockerImage = OutputDockerImage1 & {
+export type OutputDockerImage = (
+  | {
+      /**
+       * Path to Dockerfile used to generate the docker image
+       */
+      dockerfile: Dockerfile;
+    }
+  | {
+      /**
+       * Path to the desired docker build context.
+       */
+      context: Context;
+    }
+) & {
   /**
    * Docker image name
    */
@@ -48,29 +71,18 @@ export type OutputDockerImage = OutputDockerImage1 & {
   /**
    * Path to Dockerfile used to generate the docker image
    */
-  dockerfile?: string;
+  dockerfile?: Dockerfile;
   /**
    * Path to the desired docker build context.
    */
-  context?: string;
+  context?: Context;
   args?: DockerBuildArgs;
   vulnerability_scan?: VulnerabilityScan;
 };
-export type OutputDockerImage1 =
-  | {
-      /**
-       * Path to Dockerfile used to generate the docker image
-       */
-      dockerfile: string;
-      [k: string]: unknown | undefined;
-    }
-  | {
-      /**
-       * Path to the desired docker build context.
-       */
-      context: string;
-      [k: string]: unknown | undefined;
-    };
+/**
+ * Dockerfile context. If not set defaults to dockerfile file path (parent folder)
+ */
+export type Context = string;
 export type OutputDockerBuildArgs = {
   /**
    * ARG name
@@ -85,8 +97,7 @@ export type OutputDockerBuildArgs = {
    */
   value?: string;
   [k: string]: unknown | undefined;
-} & OutputDockerBuildArgs1;
-export type OutputDockerBuildArgs1 =
+} & (
   | {
       /**
        * ARG name
@@ -97,6 +108,7 @@ export type OutputDockerBuildArgs1 =
        */
       value: string;
       additionalProperties?: never;
+      env?: never;
       [k: string]: unknown | undefined;
     }
   | {
@@ -109,15 +121,14 @@ export type OutputDockerBuildArgs1 =
        */
       env: string;
       additionalProperties?: never;
+      value?: never;
       [k: string]: unknown | undefined;
-    };
+    }
+);
 /**
  * List of build args (--build-arg) to pass in docker build
  */
 export type DockerBuildArgs = OutputDockerBuildArgs[];
-/**
- * Docker publishing information. If not present, no images will be published
- */
 export type OutputDockerPublish = DockerReleaseChannel[];
 export type OutputHelmUpdatesProperties =
   | {
@@ -130,6 +141,7 @@ export type OutputHelmUpdatesProperties =
        */
       env: string;
       additionalProperties?: never;
+      value?: never;
     }
   | {
       /**
@@ -140,16 +152,15 @@ export type OutputHelmUpdatesProperties =
        * Value to update the given property
        */
       value: string;
+      additionalProperties?: never;
+      env?: never;
     };
-/**
- * Helm chart publishing configuration. If not present, no charts will be published
- */
 export type OutputHelmPublish = HelmReleaseChannel[];
 
 /**
  * CI configuration for Amdocs Bill Experience projects
  */
-export interface HttpsJsonSchemastoreOrgBxciSchema3XJson {
+export interface BxciSchema3X {
   /**
    * Project properties
    */
@@ -160,6 +171,8 @@ export interface HttpsJsonSchemastoreOrgBxciSchema3XJson {
     name?: string;
     /**
      * Project type
+     *
+     * @default "mvn"
      */
     type?: 'npm' | 'maven' | 'mvn';
     /**
@@ -180,7 +193,7 @@ export interface HttpsJsonSchemastoreOrgBxciSchema3XJson {
         /**
          * Path to a local Dockerfile
          */
-        dockerfile?: string;
+        dockerfile?: Dockerfile;
       };
     };
     /**
@@ -190,19 +203,31 @@ export interface HttpsJsonSchemastoreOrgBxciSchema3XJson {
       branch_pattern?: BranchPattern;
       /**
        * Disables branch name validation
+       *
+       * @default false
        */
       disable_validation?: boolean;
     };
     build?: {
       /**
        * Whether Jenkins workspace should be cleaned after the build
+       *
+       * @default true
        */
       clean_workspace_after_run?: boolean;
       /**
        * Commit age threshold. Disables automated builds older than this parameter. When 0, this feature is disabled
+       *
+       * @default false
        */
       commit_time_threshold?: 0 | string;
+      /**
+       * Adds a Static Analysis stage for CheckMarx. See https://www.jenkins.io/doc/pipeline/steps/checkmarx/ for all the configuration options.
+       */
       checkmarx?: CheckMarx;
+      /**
+       * Adds a Static Analysis stage for Sonar.
+       */
       static_analysis?: Sonar;
     };
     /**
@@ -235,8 +260,17 @@ export interface HttpsJsonSchemastoreOrgBxciSchema3XJson {
    * Describes artifacts generated after all the stages have been run
    */
   output?: {
+    /**
+     * Configuration for publishing NPM or Maven packages
+     */
     package?: OutputPackage;
+    /**
+     * Configuration for generating a Docker image
+     */
     docker?: OutputDocker;
+    /**
+     * Configuration for generating a Helm chart
+     */
     helm?: OutputHelm;
   };
   /**
@@ -245,45 +279,63 @@ export interface HttpsJsonSchemastoreOrgBxciSchema3XJson {
   archive?: unknown[];
   /**
    * Build timeout in seconds
+   *
+   * @default 600
    */
-  timeout?: number;
+  timeout?: Timeout;
   [k: string]: unknown | undefined;
 }
-/**
- * Adds a Static Analysis stage for CheckMarx. See https://www.jenkins.io/doc/pipeline/steps/checkmarx/ for all the configuration options.
- */
 export interface CheckMarx {
   /**
    * Sets whether the scan should be run
+   *
+   * @default false
    */
   enabled?: boolean;
   /**
    * Specifies in which branches this stage will be executed
+   *
+   * @default "^master$|^release/.*$"
    */
-  branch_pattern?: string;
+  branch_pattern?: BranchPattern;
   /**
    * Fully qualified team name for the project
+   *
+   * @default "55"
    */
   groupId?: string;
   /**
    * Scan preset for the project
+   *
+   * @default "36"
    */
   preset?: string;
   /**
    * Language encoding ID associated to the source code character encoding (5: Multi-Language Scan)
+   *
+   * @default "5"
    */
   sourceEncoding?: string;
   /**
    * Checkmarx Server URL or IP address
+   *
+   * @default "http://cxpbgmgmtserver/"
    */
   serverUrl?: string;
   /**
    * Jenkins credentials ID
+   *
+   * @default "BB-Checkmarx"
    */
   credentialsId?: string;
+  /**
+   * @default false
+   */
   isProxy?: boolean;
   /**
    * Enables the use of the default server credentials or disables and provides server and credentials that override the defaults
+   *
+   * @default true
    */
   useOwnServerCredentials?: boolean;
   /**
@@ -292,6 +344,8 @@ export interface CheckMarx {
   projectName?: string;
   /**
    * Specifies which exclusions settings to use: global (Jenkins global settings) or job (current pipeline)
+   *
+   * @default "job"
    */
   exclusionsSetting?: 'job' | 'global';
   /**
@@ -304,40 +358,56 @@ export interface CheckMarx {
   filterPattern?: string;
   /**
    * Sets whether debug logs are visible in the job output
+   *
+   * @default true
    */
   hideDebugLogs?: boolean;
   /**
    * Sets whether the scan should be executed synchronously (default). The Synchronous mode allows viewing scan results in Jenkins
+   *
+   * @default true
    */
   waitForResultsEnabled?: boolean;
   /**
    * Sets whether the scan should fail if the number of vulnerabilities is above the configured thresholds. This option is only available if the waitForResultsEnabled parameter is enabled
+   *
+   * @default true
    */
   vulnerabilityThresholdEnabled?: boolean;
   /**
    * Sets the maximum number of High vulnerabilities allowed
+   *
+   * @default 0
    */
   highThreshold?: number;
   /**
    * Sets the maximum number of Medium vulnerabilities allowed
+   *
+   * @default 10
    */
   mediumThreshold?: number;
   /**
    * Sets the maximum number of Low vulnerabilities allowed
+   *
+   * @default null
    */
   lowThreshold?: number;
 }
-/**
- * Adds a Static Analysis stage for Sonar.
- */
 export interface Sonar {
+  /**
+   * @default true
+   */
   enabled?: boolean;
   /**
    * Waits for analysis result and breaks the build when the project fails for some quality gates
+   *
+   * @default false
    */
   breaks_build?: boolean;
   /**
    * Indicates whether sonnar server supports branch analysis, to provide dedicated parameters.
+   *
+   * @default true
    */
   branch_analysis?: boolean;
   /**
@@ -350,8 +420,10 @@ export interface Sonar {
   image?: string;
   /**
    * Seconds to wait for the result of the quality gate. Only applies when breaks_build is set to true
+   *
+   * @default 120
    */
-  timeout?: number;
+  timeout?: Timeout;
   /**
    * Comma separated list of wildcard patterns defining files to be excluded from the SonarQube scan
    */
@@ -368,23 +440,31 @@ export interface BinaryRepository {
   /**
    * Jenkins credentials ID for connecting to this repository
    */
-  credentials: string;
+  credentials: Credentials;
 }
 export interface CacheItem {
   /**
    * Cache type
+   *
+   * @default "maven"
    */
   type: 'maven' | 'npm' | 'local';
   /**
    * Sets whether this cache type is enabled
+   *
+   * @default false
    */
   enabled: boolean;
   /**
    * Location of the cache in the Jenkins workspace
+   *
+   * @default ".ci-cache/<type>"
    */
   source?: string;
   /**
    * Location of the cache directory inside the Docker container
+   *
+   * @default "/container-path/directory"
    */
   target?: string;
 }
@@ -392,13 +472,19 @@ export interface CacheItem {
  * Defines the stages and steps required to build the project.
  */
 export interface Stages {
-  [k: string]: Stage;
+  /**
+   * Stage name in the Jenkins pipeline
+   *
+   * This interface was referenced by `Stages`'s JSON-Schema definition
+   * via the `patternProperty` "^\w+( \w+)*$".
+   */
+  [k: string]: Stage | undefined;
 }
 /**
  * This interface was referenced by `Parallel`'s JSON-Schema definition
  * via the `patternProperty` "^\w+( \w+)*$".
  */
-export interface Stage1 {
+export interface SingleStage {
   steps: Steps;
   when?: When;
 }
@@ -406,36 +492,35 @@ export interface Stage1 {
  * Condition that should be met to run this step
  */
 export interface When {
-  branch?: Branch;
+  branch?: BranchPattern;
   [k: string]: unknown | undefined;
 }
 export interface ParallelStage {
   when?: When;
+  /**
+   * @default false
+   */
   fail_fast?: FailFast;
   /**
    * List of stages to be executed in parallel
    */
   parallel: {
-    [k: string]: Stage2;
+    /**
+     * Stage name in the Jenkins pipeline
+     *
+     * This interface was referenced by `ParallelStage`'s JSON-Schema definition
+     * via the `patternProperty` "^\w+( \w+)*$".
+     */
+    [k: string]: SingleStage | undefined;
   };
 }
-/**
- * Stage name in the Jenkins pipeline
- *
- * This interface was referenced by `undefined`'s JSON-Schema definition
- * via the `patternProperty` "^\w+( \w+)*$".
- */
-export interface Stage2 {
-  steps: Steps;
-  when?: When;
-}
 export interface Parallel {
-  [k: string]: Stage1;
+  [k: string]: SingleStage | undefined;
 }
-/**
- * Configuration for publishing NPM or Maven packages
- */
 export interface OutputPackage {
+  /**
+   * Package publish configuration.
+   */
   publish: OutputPackagePublish;
 }
 export interface PackagePublishChannel {
@@ -448,7 +533,7 @@ export interface PackagePublishChannel {
   /**
    * Jenkins credentials ID for publishing into the specified Docker registry
    */
-  credentials?: string;
+  credentials?: Credentials;
   /**
    * Maven repository for deploying releases
    */
@@ -462,17 +547,22 @@ export interface PackagePublishChannel {
    */
   params?: string;
 }
-/**
- * Configuration for generating a Docker image
- */
 export interface OutputDocker {
   images: OutputDockerImage[];
+  /**
+   * Docker publishing information. If not present, no images will be published
+   */
   publish?: OutputDockerPublish;
   multiArch?: {
     /**
      * Whether the multi-arch build should be enabled
+     *
+     * @default false
      */
     enabled?: boolean;
+    /**
+     * Items: List of architectures to build
+     */
     architectures?: string[];
     [k: string]: unknown | undefined;
   };
@@ -483,6 +573,8 @@ export interface OutputDocker {
 export interface VulnerabilityScan {
   /**
    * Whether the vulnerability scan step should be run
+   *
+   * @default true
    */
   enabled?: boolean;
   [k: string]: unknown | undefined;
@@ -497,13 +589,13 @@ export interface DockerReleaseChannel {
   /**
    * Jenkins credentials ID for publishing into the specified Docker registry
    */
-  credentials: string;
+  credentials: Credentials;
 }
-/**
- * Configuration for generating a Helm chart
- */
 export interface OutputHelm {
   charts?: OutputHelmChart[];
+  /**
+   * Helm chart publishing configuration. If not present, no charts will be published
+   */
   publish: OutputHelmPublish;
 }
 export interface OutputHelmChart {
@@ -536,5 +628,5 @@ export interface HelmReleaseChannel {
   /**
    * Jenkins credentials Id for this repository for uploading the chart
    */
-  credentials: string;
+  credentials: Credentials;
 }

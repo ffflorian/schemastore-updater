@@ -11,22 +11,42 @@ export type HttpService =
   | {
       middlewares?: HttpServiceMiddlewares;
       loadBalancer?: HttpLoadBalancerService;
+      failover?: never;
+      highestRandomWeight?: never;
+      mirroring?: never;
+      weighted?: never;
     }
   | {
       middlewares?: HttpServiceMiddlewares;
       highestRandomWeight?: HttpHighestRandomWeightService;
+      failover?: never;
+      loadBalancer?: never;
+      mirroring?: never;
+      weighted?: never;
     }
   | {
       middlewares?: HttpServiceMiddlewares;
       weighted?: HttpWeightedService;
+      failover?: never;
+      highestRandomWeight?: never;
+      loadBalancer?: never;
+      mirroring?: never;
     }
   | {
       middlewares?: HttpServiceMiddlewares;
       mirroring?: HttpMirroringService;
+      failover?: never;
+      highestRandomWeight?: never;
+      loadBalancer?: never;
+      weighted?: never;
     }
   | {
       middlewares?: HttpServiceMiddlewares;
       failover?: HttpFailoverService;
+      highestRandomWeight?: never;
+      loadBalancer?: never;
+      mirroring?: never;
+      weighted?: never;
     };
 /**
  * List of middlewares applied to all the requests handled by the service, whichever router forwards them. They are applied after the router middlewares.
@@ -117,22 +137,26 @@ export type HttpMiddleware =
 export type TcpService =
   | {
       loadBalancer?: TcpLoadBalancerService;
+      weighted?: never;
     }
   | {
       weighted?: TcpWeightedService;
+      loadBalancer?: never;
     };
 export type UdpService =
   | {
       loadBalancer?: UdpLoadBalancerService;
+      weighted?: never;
     }
   | {
       weighted?: UdpWeightedService;
+      loadBalancer?: never;
     };
 
 /**
  * Traefik v2 Dynamic Configuration File Provider
  */
-export interface HttpsJsonSchemastoreOrgTraefikV3FileProviderJson {
+export interface TraefikV3FileProvider {
   http?: {
     routers?: {
       [k: string]: HttpRouter | undefined;
@@ -196,7 +220,7 @@ export interface HttpsJsonSchemastoreOrgTraefikV3FileProviderJson {
      */
     options?: {
       /**
-       * This interface was referenced by `undefined`'s JSON-Schema definition
+       * This interface was referenced by `TraefikV3FileProvider`'s JSON-Schema definition
        * via the `patternProperty` "[a-zA-Z0-9-_]+".
        */
       [k: string]:
@@ -247,7 +271,7 @@ export interface HttpsJsonSchemastoreOrgTraefikV3FileProviderJson {
      */
     stores?: {
       /**
-       * This interface was referenced by `undefined`'s JSON-Schema definition
+       * This interface was referenced by `TraefikV3FileProvider`'s JSON-Schema definition
        * via the `patternProperty` "[a-zA-Z0-9-_]+".
        */
       [k: string]:
@@ -305,6 +329,8 @@ export interface HttpRouter {
   ruleSyntax?: string;
   /**
    * To avoid path overlap, routes are sorted, by default, in descending order using rules length. The priority is directly equal to the length of the rule, and so the longest length has the highest priority. A value of 0 for the priority is ignored: priority = 0 means that the default rules length sorting is used. Negative values are supported.
+   *
+   * @default 0
    */
   priority?: number;
   /**
@@ -365,6 +391,8 @@ export interface HttpRouter {
     tracing?: boolean;
     /**
      * Defines the verbosity level of the tracing for this router.
+     *
+     * @default "minimal"
      */
     traceVerbosity?: 'minimal' | 'detailed';
   };
@@ -390,8 +418,6 @@ export interface HttpRouter {
 export interface HttpLoadBalancerService {
   /**
    * Servers declare a single instance of your program.
-   *
-   * @minItems 1
    */
   servers: [
     {
@@ -411,6 +437,8 @@ export interface HttpLoadBalancerService {
   ];
   /**
    * Load balancing strategy for distributing traffic among servers.
+   *
+   * @default "wrr"
    */
   strategy?: 'wrr' | 'p2c' | 'hrw' | 'leasttime';
   /**
@@ -422,10 +450,18 @@ export interface HttpLoadBalancerService {
        * The default cookie name is an abbreviation of a sha1 (ex: _1d52e).
        */
       name?: string;
+      /**
+       * @default false
+       */
       secure?: boolean;
+      /**
+       * @default false
+       */
       httpOnly?: boolean;
       /**
        * Can be none, lax, strict or empty.
+       *
+       * @default ""
        */
       sameSite?: string;
       [k: string]: unknown | undefined;
@@ -472,6 +508,8 @@ export interface HttpLoadBalancerService {
     };
     /**
      * Defines whether redirects should be followed during the health check calls (default: true).
+     *
+     * @default true
      */
     followRedirects?: boolean;
     [k: string]: unknown | undefined;
@@ -486,11 +524,15 @@ export interface HttpLoadBalancerService {
     failureWindow?: Duration;
     /**
      * Defines the number of consecutive failed attempts allowed within the failure window before marking the server as unhealthy.
+     *
+     * @default 1
      */
     maxFailedAttempts?: number;
   };
   /**
    * The passHostHeader allows to forward client Host header to server. By default, passHostHeader is true.
+   *
+   * @default true
    */
   passHostHeader?: boolean;
   /**
@@ -511,6 +553,9 @@ export interface HttpLoadBalancerService {
 export interface HttpHighestRandomWeightService {
   services?: {
     name?: string;
+    /**
+     * @default 1
+     */
     weight?: number;
   }[];
   /**
@@ -540,10 +585,18 @@ export interface HttpWeightedService {
        * The default cookie name is an abbreviation of a sha1 (ex: _1d52e).
        */
       name?: string;
+      /**
+       * @default false
+       */
       secure?: boolean;
+      /**
+       * @default false
+       */
       httpOnly?: boolean;
       /**
        * Can be none, lax, strict or empty.
+       *
+       * @default ""
        */
       sameSite?: string;
       [k: string]: unknown | undefined;
@@ -561,14 +614,20 @@ export interface HttpMirroringService {
   service?: string;
   /**
    * Defines whether the request body should be mirrored.
+   *
+   * @default true
    */
   mirrorBody?: boolean;
   /**
    * maxBodySize is the maximum size allowed for the body of the request. If the body is larger, the request is not mirrored. Default value is -1, which means unlimited size.
+   *
+   * @default -1
    */
   maxBodySize?: number;
   /**
    * Streams the request body to the mirrors while the main service reads it, instead of buffering it. It has no effect when mirrorBody is false, and cannot be used with maxBodySize.
+   *
+   * @default false
    */
   streamBody?: boolean;
   mirrors?: {
@@ -593,6 +652,8 @@ export interface HttpFailoverService {
     status?: string[];
     /**
      * Maximum request body size (in bytes) to buffer for replay to the fallback service. Set to -1 for no limit.
+     *
+     * @default -1
      */
     maxRequestBodyBytes?: number;
   };
@@ -625,6 +686,8 @@ export interface BasicAuthMiddleware {
   usersFile?: string;
   /**
    * You can customize the realm for the authentication with the realm option. The default value is traefik.
+   *
+   * @default "traefik"
    */
   realm?: string;
   /**
@@ -633,6 +696,8 @@ export interface BasicAuthMiddleware {
   headerField?: string;
   /**
    * Set the removeHeader option to true to remove the authorization header before forwarding the request to your service. (Default value is false.)
+   *
+   * @default false
    */
   removeHeader?: boolean;
   [k: string]: unknown | undefined;
@@ -671,10 +736,14 @@ export interface BufferingMiddleware {
   retryExpression?: string;
   /**
    * Disables request body buffering, so the request body is streamed directly to the backend. When true, maxRequestBodyBytes is not enforced and retryExpression cannot be used.
+   *
+   * @default false
    */
   disableRequestBuffer?: boolean;
   /**
    * Disables response body buffering, so the response is streamed directly to the client, as needed for Server-Sent Events or gRPC streaming. When true, maxResponseBodyBytes is not enforced and retryExpression cannot be used.
+   *
+   * @default false
    */
   disableResponseBuffer?: boolean;
 }
@@ -682,9 +751,6 @@ export interface BufferingMiddleware {
  * The Chain middleware enables you to define reusable combinations of other pieces of middleware. It makes reusing the same groups easier.
  */
 export interface ChainMiddleware {
-  /**
-   * @minItems 1
-   */
   middlewares?: [string, ...string[]];
 }
 /**
@@ -757,6 +823,8 @@ export interface CompressMiddleware {
 export interface ContentTypeMiddleware {
   /**
    * autoDetect specifies whether to let the Content-Type header, if it has not been set by the backend, be automatically set to a value derived from the contents of the response.
+   *
+   * @default false
    */
   autoDetect?: boolean;
 }
@@ -776,6 +844,8 @@ export interface DigestAuthMiddleware {
   usersFile?: string;
   /**
    * You can customize the realm for the authentication with the realm option. The default value is traefik.
+   *
+   * @default "traefik"
    */
   realm?: string;
   /**
@@ -784,6 +854,8 @@ export interface DigestAuthMiddleware {
   headerField?: string;
   /**
    * Set the removeHeader option to true to remove the authorization header before forwarding the request to your service. (Default value is false.)
+   *
+   * @default false
    */
   removeHeader?: boolean;
 }
@@ -793,30 +865,44 @@ export interface DigestAuthMiddleware {
 export interface EncodedCharactersMiddleware {
   /**
    * Allow encoded slash (%2F and %2f) in the request path.
+   *
+   * @default false
    */
   allowEncodedSlash?: boolean;
   /**
    * Allow encoded backslash (%5C and %5c) in the request path.
+   *
+   * @default false
    */
   allowEncodedBackSlash?: boolean;
   /**
    * Allow encoded null character (%00) in the request path.
+   *
+   * @default false
    */
   allowEncodedNullCharacter?: boolean;
   /**
    * Allow encoded semicolon (%3B and %3b) in the request path.
+   *
+   * @default false
    */
   allowEncodedSemicolon?: boolean;
   /**
    * Allow encoded percent (%25) in the request path.
+   *
+   * @default false
    */
   allowEncodedPercent?: boolean;
   /**
    * Allow encoded question mark (%3F and %3f) in the request path.
+   *
+   * @default false
    */
   allowEncodedQuestionMark?: boolean;
   /**
    * Allow encoded hash (%23) in the request path.
+   *
+   * @default false
    */
   allowEncodedHash?: boolean;
 }
@@ -1273,6 +1359,8 @@ export interface RateLimitMiddleware {
    * burst is the maximum number of requests allowed to go through in the same arbitrarily small period of time.
    *
    * It defaults to 1.
+   *
+   * @default 1
    */
   burst?: number;
   sourceCriterion?: SourceCriterion;
@@ -1284,6 +1372,8 @@ export interface RateLimitMiddleware {
 export interface Redis {
   /**
    * List of the host:port addresses of the Redis servers.
+   *
+   * @default ["localhost:6379"]
    */
   endpoints?: string[];
   /**
@@ -1296,18 +1386,26 @@ export interface Redis {
   password?: string;
   /**
    * Defines the Redis database to select after connecting to the server.
+   *
+   * @default 0
    */
   db?: number;
   /**
    * Defines the base number of socket connections. A value of 0 means 10 connections per available CPU.
+   *
+   * @default 0
    */
   poolSize?: number;
   /**
    * Defines the minimum number of idle connections to maintain in the pool.
+   *
+   * @default 0
    */
   minIdleConns?: number;
   /**
    * Defines the maximum number of connections the pool can allocate at a given time. A value of 0 means no limit.
+   *
+   * @default 0
    */
   maxActiveConns?: number;
   /**
@@ -1340,6 +1438,8 @@ export interface Redis {
     key?: string;
     /**
      * If true, the TLS connection to Redis accepts any certificate presented by the server, whatever the host names it covers.
+     *
+     * @default false
      */
     insecureSkipVerify?: boolean;
   };
@@ -1426,10 +1526,14 @@ export interface RetryMiddleware {
   status?: string[];
   /**
    * Disables the retry if an error occurs when transmitting the request to the server.
+   *
+   * @default false
    */
   disableRetryOnNetworkError?: boolean;
   /**
    * Activates the retry for non-idempotent methods (POST, LOCK, PATCH).
+   *
+   * @default false
    */
   retryNonIdempotentMethod?: boolean;
 }
@@ -1481,10 +1585,14 @@ export interface TapMiddleware {
     timeout?: Duration;
     /**
      * Rejects the request with an Internal Server Error when its record cannot be sent.
+     *
+     * @default false
      */
     rejectOnRecordError?: boolean;
     /**
      * Defines whether the body is part of the records.
+     *
+     * @default false
      */
     recordBody?: boolean;
     /**
@@ -1510,10 +1618,14 @@ export interface TapMiddleware {
     timeout?: Duration;
     /**
      * Rejects the request with an Internal Server Error when its record cannot be sent.
+     *
+     * @default false
      */
     rejectOnRecordError?: boolean;
     /**
      * Defines whether the body is part of the records.
+     *
+     * @default false
      */
     recordBody?: boolean;
     /**
@@ -1549,6 +1661,8 @@ export interface TcpRouter {
   service: string;
   /**
    * To avoid path overlap, routes are sorted, by default, in descending order using rules length. The priority is directly equal to the length of the rule, and so the longest length has the highest priority. A value of 0 for the priority is ignored: priority = 0 means that the default rules length sorting is used. Negative values are supported.
+   *
+   * @default 0
    */
   priority?: number;
   /**
@@ -1559,6 +1673,8 @@ export interface TcpRouter {
   tls?: {
     /**
      * A TLS router will terminate the TLS connection by default. However, the passthrough option can be specified to set whether the requests should be forwarded "as is", keeping all data encrypted.
+     *
+     * @default false
      */
     passthrough?: boolean;
     /**
@@ -1589,8 +1705,6 @@ export interface TcpRouter {
 export interface TcpLoadBalancerService {
   /**
    * Servers declare a single instance of your program.
-   *
-   * @minItems 1
    */
   servers: [
     {
@@ -1645,6 +1759,8 @@ export interface TcpLoadBalancerService {
    * To that end, as soon as the proxy enters this termination sequence, it sets a deadline on fully terminating the connections on both sides.
    *
    * The termination delay controls that deadline. It is a duration in milliseconds, defaulting to 100. A negative value means an infinite deadline (i.e. the connection is never fully terminated by the proxy itself).
+   *
+   * @default 100
    */
   terminationDelay?: number;
   proxyProtocol?: {
@@ -1654,9 +1770,6 @@ export interface TcpLoadBalancerService {
   serversTransport?: string;
 }
 export interface TcpWeightedService {
-  /**
-   * @minItems 1
-   */
   services: [
     {
       name: string;
@@ -1690,8 +1803,6 @@ export interface UdpRouter {
 export interface UdpLoadBalancerService {
   /**
    * The servers field defines all the servers that are part of this load-balancing group, i.e. each address (IP:Port) on which an instance of the service's program is deployed.
-   *
-   * @minItems 1
    */
   servers: [
     {
@@ -1705,9 +1816,6 @@ export interface UdpLoadBalancerService {
   ];
 }
 export interface UdpWeightedService {
-  /**
-   * @minItems 1
-   */
   services: [
     {
       name: string;

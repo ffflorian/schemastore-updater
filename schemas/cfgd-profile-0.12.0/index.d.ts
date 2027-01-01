@@ -15,21 +15,117 @@
  */
 export type ScriptEntry = string | ScriptCommand;
 /**
+ * Interpreter for inline lifecycle scripts.
+ */
+export type ScriptShell =
+  | 'sh'
+  | 'bash'
+  | 'zsh'
+  | 'pwsh'
+  | 'cmd'
+  /**
+   * Platform default: `sh` on Unix, `cmd.exe` on Windows.
+   */
+  | 'auto';
+/**
+ * Which layer owns a backup unit's schedule.
+ *
+ * `Cluster` (the default) leaves the unit open to a cluster `BackupPolicy`,
+ * which may set or replace its `schedule` and `retention`. `Local` pins the
+ * unit to the machine: the policy still reports it, but projects no schedule
+ * onto it.
+ */
+export type ScheduleOwner =
+  /**
+   * A cluster `BackupPolicy` may override this unit's schedule (default).
+   */
+  | 'Cluster'
+  /**
+   * The profile keeps this unit's schedule; no policy projects onto it.
+   */
+  | 'Local';
+/**
  * How far `spec.env` exports reach across the current user's environment.
  *
  * The two env fields differ by *scope of affected users*: `spec.env` targets
  * the current user, `spec.system.environment` targets all users (privileged).
  * This knob narrows the *current-user* reach; it never widens beyond the user.
  */
-export type EnvScope = 'All' | 'Login' | 'Interactive';
+export type EnvScope =
+  /**
+   * Every standard user entry point cfgd can safely touch: interactive +
+   * login shells, `systemd --user` / Wayland GUI sessions, macOS GUI apps,
+   * and an immediate live-session refresh. The default — no gotchas.
+   */
+  | 'All'
+  /**
+   * Interactive shells plus login shells (`~/.zshenv`, `~/.profile`, and an
+   * existing `~/.bash_profile`). Excludes the GUI / `systemd --user` session
+   * surfaces and the live-session refresh.
+   */
+  | 'Login'
+  /**
+   * Interactive shells only (`~/.bashrc` / `~/.zshrc`, fish conf.d) — the
+   * historical behavior before full reach.
+   */
+  | 'Interactive';
+/**
+ * Controls when encryption is required for a managed file.
+ */
+export type EncryptionMode =
+  /**
+   * File must be encrypted when stored in the repository.
+   */
+  | 'InRepo'
+  /**
+   * File must always be encrypted, including at rest on disk.
+   */
+  | 'Always';
 /**
  * File format used to interpret and re-serialize a `Patch`-strategy target.
  */
-export type PatchFormat = 'Ini' | 'Json' | 'Yaml' | 'Toml';
+export type PatchFormat =
+  /**
+   * INI sections/keys, edited line-by-line to preserve comments and layout.
+   */
+  | 'Ini'
+  /**
+   * JSON, re-serialized on write (no comments to preserve).
+   */
+  | 'Json'
+  /**
+   * YAML; comments are NOT preserved across a merge (see docs for the caveat).
+   */
+  | 'Yaml'
+  /**
+   * TOML, edited in place to preserve comments and layout.
+   */
+  | 'Toml';
 /**
  * File deployment strategy.
  */
-export type FileStrategy = 'Symlink' | 'Copy' | 'Template' | 'Hardlink' | 'Patch';
+export type FileStrategy =
+  /**
+   * Create a symbolic link from target to source (default).
+   */
+  | 'Symlink'
+  /**
+   * Copy source content to target.
+   */
+  | 'Copy'
+  /**
+   * Render a Tera template and write the output (auto-selected for .tera files).
+   */
+  | 'Template'
+  /**
+   * Create a hard link from target to source.
+   */
+  | 'Hardlink'
+  /**
+   * Merge structured keys/values into the target, or pipe it through a
+   * script, leaving everything else untouched. Requires a `patch:` block.
+   */
+  | 'Patch';
 
 /**
  * Profile document for cfgd (profiles/*.yaml)
@@ -43,11 +139,17 @@ export interface CfgdProfile {
    * Document kind. Always `Profile` for this file.
    */
   kind: string;
+  /**
+   * Identifying metadata for this profile.
+   */
   metadata: ProfileMetadata;
+  /**
+   * The profile's declared surface.
+   */
   spec: ProfileSpec;
 }
 /**
- * Identifying metadata for this profile.
+ * `metadata`: identifying information for a profile.
  */
 export interface ProfileMetadata {
   /**
@@ -57,19 +159,25 @@ export interface ProfileMetadata {
   name: string;
 }
 /**
- * The profile's declared surface.
+ * `spec`: the declared surface of a profile.
  */
 export interface ProfileSpec {
   /**
    * Shell aliases this profile sets.
+   *
+   * @default []
    */
   aliases?: ShellAlias[];
   /**
    * Declarative backup jobs this profile schedules.
+   *
+   * @default []
    */
   backups?: BackupSpec[];
   /**
    * Environment variables this profile sets.
+   *
+   * @default []
    */
   env?: EnvVar[];
   /**
@@ -82,38 +190,54 @@ export interface ProfileSpec {
   envScope?: EnvScope | null;
   /**
    * Files this profile deploys.
+   *
+   * @default null
    */
   files?: FilesSpec | null;
   /**
    * Names of base profiles to merge under this one. Later fields in this
    * profile override an inherited base's; lists are unioned.
+   *
+   * @default []
    */
   inherits?: string[];
   /**
    * Names of modules this profile includes.
+   *
+   * @default []
    */
   modules?: string[];
   /**
    * Packages this profile installs, grouped by manager.
+   *
+   * @default null
    */
   packages?: PackagesSpec | null;
   /**
    * Ranked candidate lists per domain (`clipboard`, …). cfgd picks the
    * first candidate the running session can reach and exports it as
    * `CFGD_<DOMAIN>`.
+   *
+   * @default {"clipboard":[]}
    */
   preferences?: PreferencesSpec | null;
   /**
    * Lifecycle scripts (`preApply`, `postApply`, …) this profile runs.
+   *
+   * @default null
    */
   scripts?: ScriptSpec | null;
   /**
    * Secrets this profile resolves into files or environment variables.
+   *
+   * @default []
    */
   secrets?: SecretSpec[];
   /**
    * System configurator settings (`macosDefaults`, `systemd`, `sysctl`, …),
    * keyed by configurator name.
+   *
+   * @default {}
    */
   system?: {
     [k: string]: unknown | undefined;
@@ -186,18 +310,24 @@ export interface BackupSpec {
    * or nowhere. A rejection names the `{filename}` it interpolated, so a
    * colon in the source filename points at itself. Defaults to
    * `"{filename}.{timestamp}"`.
+   *
+   * @default "{filename}.{timestamp}"
    */
   namePattern?: string;
   /**
    * Scripts run after the copy step (e.g. restart the service stopped by
    * `preBackup`). Always attempted, including after a failed `preBackup` or
    * a failed copy.
+   *
+   * @default []
    */
   postBackup?: ScriptEntry[];
   /**
    * Scripts run before the snapshot is taken (e.g. stop a service that
    * holds `source` open so the snapshot is consistent). A failure skips the
    * snapshot and records a failed run; `postBackup` still runs.
+   *
+   * @default []
    */
   preBackup?: ScriptEntry[];
   /**
@@ -205,6 +335,8 @@ export interface BackupSpec {
    * pruned from disk and from the run history. Must be at least 1 (`0` would
    * keep no backups, which is a misconfiguration; there is no "unlimited"
    * mode). Defaults to 10.
+   *
+   * @default 10
    */
   retention?: number;
   /**
@@ -224,8 +356,10 @@ export interface BackupSpec {
    * cluster `BackupPolicy` set or replace this unit's `schedule` and
    * `retention`; `Local` pins the unit to the machine, so a policy reports
    * it but projects no schedule onto it. Parsed case-insensitively.
+   *
+   * @default "Cluster"
    */
-  scheduleOwner?: 'Cluster' | 'Local';
+  scheduleOwner?: ScheduleOwner;
   /**
    * File or directory to snapshot. A leading `~` expands to the home
    * directory. Must not contain, or sit inside, the resolved `destination` —
@@ -237,7 +371,8 @@ export interface BackupSpec {
   source: string;
 }
 /**
- * The mapping form, carrying the body and its knobs.
+ * The mapping form of a script entry: a command with a timeout, shell,
+ * guard condition or working directory.
  */
 export interface ScriptCommand {
   /**
@@ -278,7 +413,7 @@ export interface ScriptCommand {
   /**
    * Interpreter to use for inline commands. Ignored (and rejected) on file scripts.
    */
-  shell?: ('sh' | 'bash' | 'zsh' | 'pwsh' | 'cmd') | 'auto';
+  shell?: ScriptShell;
   /**
    * Kill the script if it runs longer than this duration (`"30s"`, `"2m"`).
    * Unset means no timeout.
@@ -343,11 +478,15 @@ export interface FilesSpec {
   /**
    * Files this profile deploys, each pairing a source in the config
    * directory with a target on the machine. Empty, no files are managed.
+   *
+   * @default []
    */
   managed?: ManagedFileSpec[];
   /**
    * Octal permission strings (`"0600"`) keyed by target path, applied after
    * deployment.
+   *
+   * @default {}
    */
   permissions?: {
     [k: string]: string | undefined;
@@ -386,6 +525,8 @@ export interface ManagedFileSpec {
   /**
    * Path to the source file. Not required when `strategy` is `Patch`;
    * required otherwise.
+   *
+   * @default ""
    */
   source?: string;
   /**
@@ -409,8 +550,10 @@ export interface EncryptionSpec {
   backend: string;
   /**
    * When encryption must be enforced. Defaults to `InRepo`.
+   *
+   * @default "InRepo"
    */
-  mode?: 'InRepo' | 'Always';
+  mode?: EncryptionMode;
 }
 /**
  * Configuration for the `Patch` file strategy: a structured merge (`ensure`)
@@ -423,9 +566,7 @@ export interface PatchSpec {
    * untouched. Values are literal (no template rendering). Mutually
    * exclusive with `script`.
    */
-  ensure?: {
-    [k: string]: unknown | undefined;
-  };
+  ensure?: unknown;
   /**
    * File format to parse the target as. Inferred from the target's
    * extension when omitted.
@@ -459,79 +600,117 @@ export interface PatchSpec {
 export interface PackagesSpec {
   /**
    * APK packages (Alpine).
+   *
+   * @default []
    */
   apk?: string[] | PackageListSpec | null;
   /**
    * APT packages (Debian/Ubuntu).
+   *
+   * @default null
    */
   apt?: string[] | AptSpec | null;
   /**
    * Homebrew packages (macOS/Linux).
+   *
+   * @default null
    */
   brew?: string[] | BrewSpec | null;
   /**
    * Cargo packages (`cargo install`).
+   *
+   * @default null
    */
   cargo?: string[] | CargoSpec | null;
   /**
    * Chocolatey packages (Windows).
+   *
+   * @default []
    */
   chocolatey?: string[] | PackageListSpec | null;
   /**
    * User-defined package managers not built into cfgd, each with its own
    * check/install/uninstall commands.
+   *
+   * @default []
    */
   custom?: CustomManagerSpec[];
   /**
    * DNF packages (Fedora/RHEL).
+   *
+   * @default []
    */
   dnf?: string[] | PackageListSpec | null;
   /**
    * Flatpak packages (Linux).
+   *
+   * @default null
    */
   flatpak?: string[] | FlatpakSpec | null;
   /**
    * Go packages (`go install`).
+   *
+   * @default []
    */
   go?: string[] | PackageListSpec | null;
   /**
    * Nix packages (`nix-env` / `nix profile`).
+   *
+   * @default []
    */
   nix?: string[] | PackageListSpec | null;
   /**
    * npm global packages.
+   *
+   * @default null
    */
   npm?: string[] | NpmSpec | null;
   /**
    * Pacman packages (Arch).
+   *
+   * @default []
    */
   pacman?: string[] | PackageListSpec | null;
   /**
    * pipx-installed Python applications.
+   *
+   * @default []
    */
   pipx?: string[] | PackageListSpec | null;
   /**
    * pkg packages (FreeBSD).
+   *
+   * @default []
    */
   pkg?: string[] | PackageListSpec | null;
   /**
    * Scoop packages (Windows).
+   *
+   * @default []
    */
   scoop?: string[] | PackageListSpec | null;
   /**
    * Snap packages (Linux).
+   *
+   * @default null
    */
   snap?: string[] | SnapSpec | null;
   /**
    * Winget packages (Windows).
+   *
+   * @default []
    */
   winget?: string[] | PackageListSpec | null;
   /**
    * Yum packages (legacy RHEL/CentOS).
+   *
+   * @default []
    */
   yum?: string[] | PackageListSpec | null;
   /**
    * Zypper packages (openSUSE).
+   *
+   * @default []
    */
   zypper?: string[] | PackageListSpec | null;
 }
@@ -542,6 +721,8 @@ export interface PackagesSpec {
 export interface PackageListSpec {
   /**
    * Package names.
+   *
+   * @default []
    */
   packages?: string[];
 }
@@ -553,10 +734,14 @@ export interface AptSpec {
   /**
    * Path to a package-list file to install from, one name per line.
    * Relative to the config root.
+   *
+   * @default null
    */
   file?: string | null;
   /**
    * APT package names to install.
+   *
+   * @default []
    */
   packages?: string[];
 }
@@ -567,19 +752,27 @@ export interface AptSpec {
 export interface BrewSpec {
   /**
    * Homebrew casks (GUI applications) to install.
+   *
+   * @default []
    */
   casks?: string[];
   /**
    * Path to a Brewfile to apply in place of (or alongside) `taps`,
    * `formulae` and `casks`. Relative to the config root.
+   *
+   * @default null
    */
   file?: string | null;
   /**
    * Homebrew formulae (CLI packages) to install.
+   *
+   * @default []
    */
   formulae?: string[];
   /**
    * Third-party taps to add before installing formulae/casks.
+   *
+   * @default []
    */
   taps?: string[];
 }
@@ -595,6 +788,8 @@ export interface CargoSpec {
   file?: string | null;
   /**
    * Crate names to install (`cargo install`).
+   *
+   * @default []
    */
   packages?: string[];
 }
@@ -631,6 +826,8 @@ export interface CustomManagerSpec {
   name: string;
   /**
    * Package names to install with this manager.
+   *
+   * @default []
    */
   packages?: string[];
   /**
@@ -639,6 +836,8 @@ export interface CustomManagerSpec {
   uninstall: string;
   /**
    * Command to refresh the manager's own package index/cache before installs.
+   *
+   * @default null
    */
   update?: string | null;
 }
@@ -649,11 +848,15 @@ export interface CustomManagerSpec {
 export interface FlatpakSpec {
   /**
    * Flatpak application ids to install.
+   *
+   * @default []
    */
   packages?: string[];
   /**
    * Remote to install from (e.g. `flathub`). Falls back to Flatpak's
    * configured default remote when omitted.
+   *
+   * @default null
    */
   remote?: string | null;
 }
@@ -665,10 +868,14 @@ export interface NpmSpec {
   /**
    * Path to a `package.json` to install dependencies from. Relative to the
    * config root.
+   *
+   * @default null
    */
   file?: string | null;
   /**
    * Package names to install globally (`npm install -g`).
+   *
+   * @default []
    */
   global?: string[];
 }
@@ -679,10 +886,14 @@ export interface NpmSpec {
 export interface SnapSpec {
   /**
    * Snap names installed with `--classic` confinement.
+   *
+   * @default []
    */
   classic?: string[];
   /**
    * Snap names installed with default (strict) confinement.
+   *
+   * @default []
    */
   packages?: string[];
 }
@@ -697,6 +908,8 @@ export interface PreferencesSpec {
    * the first one the running session can reach and whose tool is
    * installed, and exports it as `CFGD_CLIPBOARD`. Candidates:
    * `wl-clipboard`, `xclip`, `xsel`, `pbcopy`, `clip.exe`, `osc52`.
+   *
+   * @default []
    */
   clipboard?: string[];
 }
@@ -715,26 +928,38 @@ export interface PreferencesSpec {
 export interface ScriptSpec {
   /**
    * Run when a watched file changes on disk (requires `daemon.reconcile.onChange`).
+   *
+   * @default []
    */
   onChange?: ScriptEntry[];
   /**
    * Run when the daemon detects drift, before any auto-apply decision.
+   *
+   * @default []
    */
   onDrift?: ScriptEntry[];
   /**
    * Run once after every action in an apply completes.
+   *
+   * @default []
    */
   postApply?: ScriptEntry[];
   /**
    * Run once after a daemon reconcile tick completes.
+   *
+   * @default []
    */
   postReconcile?: ScriptEntry[];
   /**
    * Run once before any action in an apply.
+   *
+   * @default []
    */
   preApply?: ScriptEntry[];
   /**
    * Run once before a daemon reconcile tick begins.
+   *
+   * @default []
    */
   preReconcile?: ScriptEntry[];
 }

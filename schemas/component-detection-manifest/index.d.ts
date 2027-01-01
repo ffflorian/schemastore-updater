@@ -246,10 +246,10 @@ export interface NuGet {
 }
 export interface Other {
   type: 'other';
-  other: Other1;
+  other: OtherOther;
   [k: string]: unknown | undefined;
 }
-export interface Other1 {
+export interface OtherOther {
   name: string;
   version: string;
   downloadUrl: string;

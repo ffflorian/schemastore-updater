@@ -1,210 +1,13 @@
 /* eslint-disable */
 
-/**
- * Layers the operation is excluded from
- *
- * @minItems 1
- */
-export type LayersDefinition = [
-  'api' | 'rest' | 'graphql' | 'app' | 'ui',
-  ...('api' | 'rest' | 'graphql' | 'app' | 'ui')[]
-];
-/**
- * Operations to be excluded from the module. A plain string excludes the operation from every layer it has; the object form { operation, layers } excludes it only from the listed layers: rest (@api REST controller and its DTO), graphql (@api resolver and its SDL field), api (shorthand for rest plus graphql), app (@app handler and service), ui (frontend route, button and GraphQL document). A layer the operation does not have is a generation error
- */
-export type ExcludedOperationDefinition = (
-  | (
-      | 'count'
-      | 'create'
-      | 'createBatch'
-      | 'deleteById'
-      | 'delete'
-      | 'findById'
-      | 'find'
-      | 'get'
-      | 'max'
-      | 'min'
-      | 'paginate'
-      | 'getRaw'
-      | 'sum'
-      | 'updateAndIncrement'
-      | 'updateById'
-      | 'update'
-      | 'upsert'
-    )
+export type PropertyDefinition = (
   | {
-      operation:
-        | 'count'
-        | 'create'
-        | 'createBatch'
-        | 'deleteById'
-        | 'delete'
-        | 'findById'
-        | 'find'
-        | 'get'
-        | 'max'
-        | 'min'
-        | 'paginate'
-        | 'getRaw'
-        | 'sum'
-        | 'updateAndIncrement'
-        | 'updateById'
-        | 'update'
-        | 'upsert';
-      layers: LayersDefinition;
+      readOnly?: never;
     }
-)[];
-/**
- * Fields to display in the grid-select-element widget
- *
- * @minItems 1
- */
-export type DisplayFields = [string, ...string[]];
-
-/**
- * Aurora module definition: describes a bounded context module with its aggregate, properties, relationships and front configuration
- */
-export interface AuroraAgileMetaFramework {
-  /**
-   * Schema version
-   */
-  version?: string;
-  /**
-   * The name of the package, singular in kebab case
-   */
-  boundedContextName: string;
-  /**
-   * The name of the module, singular in kebab case
-   */
-  moduleName: string;
-  /**
-   * The name of the module, plural in kebab case
-   */
-  moduleNames: string;
-  /**
-   * The name of the aggregateName, singular in pascal case, is composed of the boundedContextName plus the moduleName
-   */
-  aggregateName: string;
-  /**
-   * Enabled authentication for this module
-   */
-  hasOAuth?: boolean;
-  /**
-   * Enabled tenant for this module
-   */
-  hasTenant?: boolean;
-  /**
-   * Auditing configuration for this module. An absent block means it is not audited; isActive false generates the same output as an absent block.
-   */
-  auditing?: {
-    /**
-     * Enables transactional data auditing for this module
-     */
-    isActive: boolean;
-    /**
-     * Property names whose values are left out of the audit record. Each entry must name a column property of the same definition and must not appear in maskedFields
-     */
-    excludedFields?: string[];
-    /**
-     * Property names whose values are recorded masked in the audit record. Each entry must name a column property of the same definition and must not appear in excludedFields
-     */
-    maskedFields?: string[];
-  };
-  /**
-   * Strategy the generator uses to persist translations for properties marked with isI18n. 'embedded' stores per-locale JSON in a <property>_i18n jsonb column alongside a <property>_i18n_search_text column on the same table (best for 1-2 translatable fields); 'table' derives a companion <aggregate>_i18n table with a FK to the parent (best for many translatable fields or fields expected to grow). Ignored when no property sets isI18n.
-   */
-  i18nStrategy?: 'embedded' | 'table';
-  /**
-   * Description of the module and its function and interaction with the other modules in the package
-   */
-  description?: string;
-  front?: FrontDefinition;
-  aggregateProperties?: PropertyDefinition[];
-  additionalApis?: AdditionalApisDefinition[];
-  /**
-   * Files to be excluded from the module
-   */
-  excludedFiles?: string[];
-  excludedOperations?: ExcludedOperationDefinition;
-}
-/**
- * Appearance properties for front application
- */
-export interface FrontDefinition {
-  /**
-   * Grammatical gender to be used in the front application
-   */
-  gender?: 'masculine' | 'feminine';
-  /**
-   * Icon library to be used in the front application
-   */
-  iconModule?:
-    | '@ng-icons/bootstrap-icons'
-    | '@ng-icons/heroicons'
-    | '@ng-icons/ionicons'
-    | '@ng-icons/material-icons'
-    | '@ng-icons/material-file-icons'
-    | '@ng-icons/css.gg'
-    | '@ng-icons/feather-icons'
-    | '@ng-icons/jam-icons'
-    | '@ng-icons/octicons'
-    | '@ng-icons/radix-icons'
-    | '@ng-icons/tabler-icons'
-    | '@ng-icons/akar-icons'
-    | '@ng-icons/iconoir'
-    | '@ng-icons/cryptocurrency-icons'
-    | '@ng-icons/simple-icons'
-    | '@ng-icons/typicons'
-    | '@ng-icons/dripicons'
-    | '@ng-icons/ux-aspects'
-    | '@ng-icons/circum-icons'
-    | '@ng-icons/remixicon'
-    | '@ng-icons/font-awesome'
-    | '@ng-icons/iconsax'
-    | '@ng-icons/tdesign-icons'
-    | '@ng-icons/phosphor-icons'
-    | '@ng-icons/lets-icons'
-    | '@ng-icons/huge-icons'
-    | '@ng-icons/devicon'
-    | '@ng-icons/game-icons'
-    | '@ng-icons/solar-icons'
-    | '@ng-icons/svgl'
-    | '@ng-icons/material-symbols'
-    | '@ng-icons/mynaui'
-    | '@ng-icons/boxicons'
-    | '@ng-icons/mono-icons'
-    | '@ng-icons/lucide'
-    | '@ng-icons/coolicons';
-  /**
-   * Outline icon to be used in the front application
-   */
-  outlineIcon?: string;
-  /**
-   * When true, the CLI does not add a navigation menu entry for this module. Use it for modules managed from the detail of a parent module. An entry that already exists is not removed.
-   */
-  hideFromNavigation?: boolean;
-  /**
-   * Solid icon to be used in the front application
-   */
-  solidIcon?: string;
-  /**
-   * Detail view mode for the front application, define detail in a dialog or in a separated view
-   */
-  detailMode?: 'view' | 'dialog';
-  /**
-   * Width of the create/edit dialog when detailMode is 'dialog'. Named size tokens that map to a definite, responsive width (min(92vw, cap)) so the dialog never resizes with its selected content: sm=28rem, md=42rem, lg=56rem, xl=72rem, full=min(95vw,90rem). Use larger tokens for forms with more fields that need more screen from the start. Ignored when detailMode is 'view'. Defaults to 'md'.
-   */
-  dialogWidth?: 'sm' | 'md' | 'lg' | 'xl' | 'full';
-  /**
-   * When true, the module generates embed-mode artifacts (form-embed component, embed columns config, list mode embed). Required when another module references this one via widget.type: grid-elements-manager. Default: false.
-   */
-  embedSupport?: boolean;
-  /**
-   * Human-readable display label for this aggregate. Accepts either an identifier (a single property name, e.g. 'name', 'email') or an interpolation template with {fieldName} placeholders (e.g. '{code} - {name}', 'Plan: {planId}'). Codegen substitutes placeholders with the corresponding property reference at emit time; segments that are not valid JS identifiers inside braces are emitted as literal text. Defaults to 'name' when unset. Used for list-component delete confirmation toasts and FK column display rendering.
-   */
-  displayField?: string;
-}
-export interface PropertyDefinition {
+  | {
+      createOnly?: never;
+    }
+) & {
   /**
    * The name of property, in camelCase
    */
@@ -330,9 +133,11 @@ export interface PropertyDefinition {
    */
   readOnly?: boolean;
   /**
-   * Deprecated alias for readOnly. core-back no longer reads it; the CLI loader still accepts it and normalises it to readOnly when loading a YAML schema. Use readOnly instead.
+   * Set to false to exclude this property from the fields that the assistant may fill. It applies only to a module that declares hasAssistant: true
+   *
+   * @default true
    */
-  readonly?: boolean;
+  hasAssistant?: boolean;
   /**
    * The client chooses this property's value at creation and it is frozen afterwards: accepted on create, rejected on update. Does NOT belong here: a UI-only lock (use widget instead), a system-computed value (use readOnly instead), or a freeze conditioned on the record's state or a state machine (implement those by hand). Mutually exclusive with readOnly on the same property.
    */
@@ -343,6 +148,244 @@ export interface PropertyDefinition {
   applyTimezone?: boolean;
   relationship?: RelationshipDefinition;
   widget?: WidgetDefinition;
+};
+/**
+ * Non-empty list of unique layers: rest, graphql, api (shorthand for rest plus graphql), app and ui
+ */
+export type LayersDefinition = [
+  'api' | 'rest' | 'graphql' | 'app' | 'ui',
+  ...('api' | 'rest' | 'graphql' | 'app' | 'ui')[]
+];
+/**
+ * Operations to be excluded from the module. A plain string excludes the operation from every layer it has; the object form { operation, layers } excludes it only from the listed layers: rest (@api REST controller and its DTO), graphql (@api resolver and its SDL field), api (shorthand for rest plus graphql), app (@app handler and service), ui (frontend route, button and GraphQL document). A layer the operation does not have is a generation error
+ */
+export type ExcludedOperationDefinition = (
+  | 'count'
+  | 'create'
+  | 'createBatch'
+  | 'deleteById'
+  | 'delete'
+  | 'findById'
+  | 'find'
+  | 'get'
+  | 'max'
+  | 'min'
+  | 'paginate'
+  | 'getRaw'
+  | 'sum'
+  | 'updateAndIncrement'
+  | 'updateById'
+  | 'update'
+  | 'upsert'
+  /**
+   * Excludes one operation from the listed layers only: rest = @api REST controller and its DTO; graphql = @api resolver and its SDL field; api = shorthand for rest plus graphql; app = @app handler and service; ui = frontend route, button and GraphQL document
+   */
+  | {
+      operation:
+        | 'count'
+        | 'create'
+        | 'createBatch'
+        | 'deleteById'
+        | 'delete'
+        | 'findById'
+        | 'find'
+        | 'get'
+        | 'max'
+        | 'min'
+        | 'paginate'
+        | 'getRaw'
+        | 'sum'
+        | 'updateAndIncrement'
+        | 'updateById'
+        | 'update'
+        | 'upsert';
+      /**
+       * Layers the operation is excluded from
+       */
+      layers: LayersDefinition;
+    }
+)[];
+
+/**
+ * Aurora module definition: describes a bounded context module with its aggregate, properties, relationships and front configuration
+ */
+export interface AuroraAgileMetaFramework {
+  /**
+   * Schema version
+   *
+   * @default "0.0.1"
+   */
+  version?: string;
+  /**
+   * The name of the package, singular in kebab case
+   */
+  boundedContextName: string;
+  /**
+   * The name of the module, singular in kebab case
+   */
+  moduleName: string;
+  /**
+   * The name of the module, plural in kebab case
+   */
+  moduleNames: string;
+  /**
+   * The name of the aggregateName, singular in pascal case, is composed of the boundedContextName plus the moduleName
+   */
+  aggregateName: string;
+  /**
+   * Enabled authentication for this module
+   *
+   * @default false
+   */
+  hasOAuth?: boolean;
+  /**
+   * Enabled tenant for this module
+   *
+   * @default false
+   */
+  hasTenant?: boolean;
+  /**
+   * Auditing configuration for this module. An absent block means it is not audited; isActive false generates the same output as an absent block.
+   */
+  auditing?: {
+    /**
+     * Enables transactional data auditing for this module
+     */
+    isActive: boolean;
+    /**
+     * Property names whose values are left out of the audit record. Each entry must name a column property of the same definition and must not appear in maskedFields
+     *
+     * @default []
+     */
+    excludedFields?: string[];
+    /**
+     * Property names whose values are recorded masked in the audit record. Each entry must name a column property of the same definition and must not appear in excludedFields
+     *
+     * @default []
+     */
+    maskedFields?: string[];
+  };
+  /**
+   * Set if the assistant may fill the creation form of this module
+   *
+   * @default false
+   */
+  hasAssistant?: boolean;
+  /**
+   * Set if end users can define additional fields for this aggregate at runtime
+   *
+   * @default false
+   */
+  hasCustomFields?: boolean;
+  /**
+   * Set if this module is exposed, read-only, through the MCP server
+   *
+   * @default false
+   */
+  hasMcp?: boolean;
+  /**
+   * Strategy the generator uses to persist translations for properties marked with isI18n. 'embedded' stores per-locale JSON in a <property>_i18n jsonb column alongside a <property>_i18n_search_text column on the same table (best for 1-2 translatable fields); 'table' derives a companion <aggregate>_i18n table with a FK to the parent (best for many translatable fields or fields expected to grow). Ignored when no property sets isI18n.
+   *
+   * @default "embedded"
+   */
+  i18nStrategy?: 'embedded' | 'table';
+  /**
+   * Description of the module and its function and interaction with the other modules in the package
+   */
+  description?: string;
+  front?: FrontDefinition;
+  aggregateProperties?: PropertyDefinition[];
+  additionalApis?: AdditionalApisDefinition[];
+  /**
+   * Files to be excluded from the module
+   */
+  excludedFiles?: string[];
+  excludedOperations?: ExcludedOperationDefinition;
+}
+/**
+ * Appearance properties for front application
+ */
+export interface FrontDefinition {
+  /**
+   * Grammatical gender to be used in the front application
+   *
+   * @default "masculine"
+   */
+  gender?: 'masculine' | 'feminine';
+  /**
+   * Icon library to be used in the front application
+   *
+   * @default "@ng-icons/lucide"
+   */
+  iconModule?:
+    | '@ng-icons/bootstrap-icons'
+    | '@ng-icons/heroicons'
+    | '@ng-icons/ionicons'
+    | '@ng-icons/material-icons'
+    | '@ng-icons/material-file-icons'
+    | '@ng-icons/css.gg'
+    | '@ng-icons/feather-icons'
+    | '@ng-icons/jam-icons'
+    | '@ng-icons/octicons'
+    | '@ng-icons/radix-icons'
+    | '@ng-icons/tabler-icons'
+    | '@ng-icons/akar-icons'
+    | '@ng-icons/iconoir'
+    | '@ng-icons/cryptocurrency-icons'
+    | '@ng-icons/simple-icons'
+    | '@ng-icons/typicons'
+    | '@ng-icons/dripicons'
+    | '@ng-icons/ux-aspects'
+    | '@ng-icons/circum-icons'
+    | '@ng-icons/remixicon'
+    | '@ng-icons/font-awesome'
+    | '@ng-icons/iconsax'
+    | '@ng-icons/tdesign-icons'
+    | '@ng-icons/phosphor-icons'
+    | '@ng-icons/lets-icons'
+    | '@ng-icons/huge-icons'
+    | '@ng-icons/devicon'
+    | '@ng-icons/game-icons'
+    | '@ng-icons/solar-icons'
+    | '@ng-icons/svgl'
+    | '@ng-icons/material-symbols'
+    | '@ng-icons/mynaui'
+    | '@ng-icons/boxicons'
+    | '@ng-icons/mono-icons'
+    | '@ng-icons/lucide'
+    | '@ng-icons/coolicons';
+  /**
+   * Outline icon to be used in the front application
+   */
+  outlineIcon?: string;
+  /**
+   * When true, the CLI does not add a navigation menu entry for this module. Use it for modules managed from the detail of a parent module. An entry that already exists is not removed.
+   *
+   * @default false
+   */
+  hideFromNavigation?: boolean;
+  /**
+   * Solid icon to be used in the front application
+   */
+  solidIcon?: string;
+  /**
+   * Detail view mode for the front application, define detail in a dialog or in a separated view
+   */
+  detailMode?: 'view' | 'dialog';
+  /**
+   * Width of the create/edit dialog when detailMode is 'dialog'. Named size tokens that map to a definite, responsive width (min(92vw, cap)) so the dialog never resizes with its selected content: sm=28rem, md=42rem, lg=56rem, xl=72rem, full=min(95vw,90rem). Use larger tokens for forms with more fields that need more screen from the start. Ignored when detailMode is 'view'. Defaults to 'md'.
+   *
+   * @default "md"
+   */
+  dialogWidth?: 'sm' | 'md' | 'lg' | 'xl' | 'full';
+  /**
+   * When true, the module generates embed-mode artifacts (form-embed component, embed columns config, list mode embed). Required when another module references this one via widget.type: grid-elements-manager. Default: false.
+   */
+  embedSupport?: boolean;
+  /**
+   * Human-readable display label for this aggregate. Accepts either an identifier (a single property name, e.g. 'name', 'email') or an interpolation template with {fieldName} placeholders (e.g. '{code} - {name}', 'Plan: {planId}'). Codegen substitutes placeholders with the corresponding property reference at emit time; segments that are not valid JS identifiers inside braces are emitted as literal text. Defaults to 'name' when unset. Used for list-component delete confirmation toasts and FK column display rendering.
+   */
+  displayField?: string;
 }
 /**
  * Relationship definition for this property
@@ -424,6 +467,8 @@ export interface PivotTableDefinition {
   aggregateName?: string;
   /**
    * Enabled authentication for this pivot table
+   *
+   * @default false
    */
   hasOAuth?: boolean;
   /**
@@ -436,10 +481,14 @@ export interface PivotTableDefinition {
     isActive: boolean;
     /**
      * Property names whose values are left out of the audit record. Each entry must name a column property of the same definition and must not appear in maskedFields
+     *
+     * @default []
      */
     excludedFields?: string[];
     /**
      * Property names whose values are recorded masked in the audit record. Each entry must name a column property of the same definition and must not appear in excludedFields
+     *
+     * @default []
      */
     maskedFields?: string[];
   };
@@ -487,7 +536,10 @@ export interface WidgetDefinition {
    * Set hidden widget on list view
    */
   isListHidden?: boolean;
-  displayFields?: DisplayFields;
+  /**
+   * Fields to display in the grid-select-element widget
+   */
+  displayFields?: [string, ...string[]];
   /**
    * Name of the tab where the field will be placed, enabling a tab-based form layout
    */
@@ -527,6 +579,9 @@ export interface AdditionalApisDefinition {
    * Verb of api rest
    */
   httpMethod: 'get' | 'post' | 'put' | 'delete' | 'patch';
+  /**
+   * Layers this additional API is NOT emitted in: rest (REST controller), graphql (resolver and its SDL field), api (shorthand for rest plus graphql), app (@app handler), ui (frontend GraphQL document). A layer is excluded only when listed
+   */
   excludedLayers?: LayersDefinition;
   [k: string]: unknown | undefined;
 }

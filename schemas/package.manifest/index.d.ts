@@ -2,8 +2,6 @@
 
 /**
  * This is the collection of prevalue fields.
- *
- * @minItems 1
  */
 export type Fields = [
   {
@@ -73,6 +71,8 @@ export interface JSONSchemaForUmbracoPackageManifestFiles {
   versionAssemblyName?: string;
   /**
    * Allows you to opt-out of including your package in telemetry reports if set to false, defaults to true.
+   *
+   * @default true
    */
   allowPackageTelemetry?: boolean;
   /**
@@ -93,38 +93,26 @@ export interface JSONSchemaForUmbracoPackageManifestFiles {
   css?: string[];
   /**
    * Returns an array of editor objects, each object specifies an editor to make available to data types as an editor component. These editors are primarily property editors for content, media and members, but can also be made available as a macro parameter editor.
-   *
-   * @minItems 1
    */
   propertyEditors?: [Editors & PreValues, ...(Editors & PreValues)[]];
   /**
    * Returns an array of editor objects, each object specifies an editor to make available to macro parameters as an editor component. These editors work solely as parameter editors, and will not show up on the property editors list.
-   *
-   * @minItems 1
    */
   parameterEditors?: [Editors, ...Editors[]];
   /**
    * Returns an array of grid editor objects, each object specifies a grid editor to make available in the Grid Layout property editor.
-   *
-   * @minItems 1
    */
   gridEditors?: [GridEditor, ...GridEditor[]];
   /**
    * Returns an array of dashboards, each object specified a dashboard to make available in the backoffice.
-   *
-   * @minItems 1
    */
   dashboards?: [Dashboard, ...Dashboard[]];
   /**
    * Returns an array of sections/applications to add to the backoffice.
-   *
-   * @minItems 1
    */
   sections?: [Section, ...Section[]];
   /**
    * Returns an array of Content Apps to add to the backoffice.
-   *
-   * @minItems 1
    */
   contentApps?: [ContentApp, ...ContentApp[]];
   [k: string]: unknown | undefined;
@@ -143,6 +131,8 @@ export interface Editors {
   editor: Editor;
   /**
    * Enables the property editor as a macro parameter editor.
+   *
+   * @default false
    */
   isParameterEditor?: boolean;
   /**
@@ -183,10 +173,14 @@ export interface Editor {
   };
   /**
    * If set to true, this makes the property editor read-only.
+   *
+   * @default false
    */
   isReadOnly?: boolean;
   /**
    * If set to true, this will disable the default read-only overlay and requires the editor to implement support for this instead.
+   *
+   * @default false
    */
   supportsReadOnly?: boolean;
 }
@@ -265,8 +259,6 @@ export interface Dashboard {
   view: string;
   /**
    * A list of section/application aliases that the dashboard should be visible in.
-   *
-   * @minItems 1
    */
   sections: [string, ...string[]];
   /**
@@ -275,17 +267,17 @@ export interface Dashboard {
   weight?: number;
   /**
    * A list of what user groups aliases are granted or denied permission to see the dashboard. All users will have access if not specified.
-   *
-   * @minItems 1
    */
   access?: [
     (
       | {
           deny: unknown;
+          grant?: never;
           [k: string]: unknown | undefined;
         }
       | {
           grant: unknown;
+          deny?: never;
           [k: string]: unknown | undefined;
         }
     ) & {
@@ -298,33 +290,16 @@ export interface Dashboard {
        */
       grant?: string;
       [k: string]: unknown | undefined;
-    } & (
-        | {
-            deny: unknown;
-            [k: string]: unknown | undefined;
-          }
-        | {
-            grant: unknown;
-            [k: string]: unknown | undefined;
-          }
-      ) & {
-        /**
-         * A user group alias who is denied access.
-         */
-        deny?: string;
-        /**
-         * A user group alias who is granted access.
-         */
-        grant?: string;
-        [k: string]: unknown | undefined;
-      },
+    },
     ...((
       | {
           deny: unknown;
+          grant?: never;
           [k: string]: unknown | undefined;
         }
       | {
           grant: unknown;
+          deny?: never;
           [k: string]: unknown | undefined;
         }
     ) & {
@@ -337,26 +312,7 @@ export interface Dashboard {
        */
       grant?: string;
       [k: string]: unknown | undefined;
-    } & (
-        | {
-            deny: unknown;
-            [k: string]: unknown | undefined;
-          }
-        | {
-            grant: unknown;
-            [k: string]: unknown | undefined;
-          }
-      ) & {
-        /**
-         * A user group alias who is denied access.
-         */
-        deny?: string;
-        /**
-         * A user group alias who is granted access.
-         */
-        grant?: string;
-        [k: string]: unknown | undefined;
-      })[]
+    })[]
   ];
 }
 /**

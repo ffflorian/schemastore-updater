@@ -1,60 +1,62 @@
 /* eslint-disable */
 
-export type TheDownstreampathtemplateSchema = string;
-export type TheUpstreampathtemplateSchema = string;
-export type TheItemsSchema1 = string;
-export type TheUpstreamhttpmethodSchema = TheItemsSchema1[];
-export type TheRequestidkeySchema = string;
-export type TheTtlsecondsSchema = number;
-export type TheRegionSchema = string;
-export type TheRouteiscasesensitiveSchema = boolean;
-export type TheServicenameSchema = string;
-export type TheDownstreamschemeSchema = string;
-export type TheHostSchema = string;
-export type ThePortSchema = number;
-export type TheDownstreamhostandportsSchema = TheItemsSchema2[];
-export type TheExceptionsallowedbeforebreakingSchema = number;
-export type TheDurationofbreakSchema = number;
-export type TheTimeoutvalueSchema = number;
-export type TheLoadbalancerSchema = string;
-export type TheClientwhitelistSchema = unknown[];
-export type TheEnableratelimitingSchema = boolean;
-export type ThePeriodSchema = string;
-export type ThePeriodtimespanSchema = number;
-export type TheLimitSchema = number;
-export type TheAuthenticationproviderkeySchema = string;
-export type TheAllowedscopesSchema = unknown[];
-export type TheAllowautoredirectSchema = boolean;
-export type TheUsecookiecontainerSchema = boolean;
-export type TheUsetracingSchema = boolean;
-export type TheDangerousacceptanyservercertificatevalidatorSchema = boolean;
-export type TheRoutesSchema = TheItemsSchema[];
+export type TheDownstreamhostandportsSchema = TheDownstreamhostandportsSchemaTheItemsSchema[];
+export type TheRoutesSchema = TheRoutesSchemaTheItemsSchema[];
 
 export interface JSONSchemaForOcelotJson {
   Routes: TheRoutesSchema;
   GlobalConfiguration?: TheGlobalconfigurationSchema;
   [k: string]: unknown | undefined;
 }
-export interface TheItemsSchema {
-  DownstreamPathTemplate?: TheDownstreampathtemplateSchema;
-  UpstreamPathTemplate?: TheUpstreampathtemplateSchema;
-  UpstreamHttpMethod?: TheUpstreamhttpmethodSchema;
+export interface TheRoutesSchemaTheItemsSchema {
+  /**
+   * The Downstreampathtemplate Schema
+   */
+  DownstreamPathTemplate?: string;
+  /**
+   * The Upstreampathtemplate Schema
+   */
+  UpstreamPathTemplate?: string;
+  /**
+   * The Upstreamhttpmethod Schema
+   *
+   * Items: The Items Schema
+   */
+  UpstreamHttpMethod?: string[];
   AddHeadersToRequest?: TheAddHeadersToRequestSchema;
   AddClaimsToRequest?: TheAddClaimsToRequestSchema;
   RouteClaimsRequirement?: TheRouteclaimsrequirementSchema;
   AddQueriesToRequest?: TheAddQueriesToRequestSchema;
-  RequestIdKey?: TheRequestidkeySchema;
+  /**
+   * The Requestidkey Schema
+   */
+  RequestIdKey?: string;
   FileCacheOptions?: TheFilecacheoptionsSchema;
-  RouteIsCaseSensitive?: TheRouteiscasesensitiveSchema;
-  ServiceName?: TheServicenameSchema;
-  DownstreamScheme?: TheDownstreamschemeSchema;
+  /**
+   * The Routeiscasesensitive Schema
+   */
+  RouteIsCaseSensitive?: boolean;
+  /**
+   * The Servicename Schema
+   */
+  ServiceName?: string;
+  /**
+   * The Downstreamscheme Schema
+   */
+  DownstreamScheme?: string;
   DownstreamHostAndPorts?: TheDownstreamhostandportsSchema;
   QoSOptions?: TheQosoptionsSchema;
-  LoadBalancer?: TheLoadbalancerSchema;
+  /**
+   * The Loadbalancer Schema
+   */
+  LoadBalancer?: string;
   RateLimitOptions?: TheRatelimitoptionsSchema;
   AuthenticationOptions?: TheAuthenticationoptionsSchema;
   HttpHandlerOptions?: TheHttphandleroptionsSchema;
-  DangerousAcceptAnyServerCertificateValidator?: TheDangerousacceptanyservercertificatevalidatorSchema;
+  /**
+   * The Dangerousacceptanyservercertificatevalidator Schema
+   */
+  DangerousAcceptAnyServerCertificateValidator?: boolean;
   [k: string]: unknown | undefined;
 }
 export interface TheAddHeadersToRequestSchema {
@@ -70,41 +72,97 @@ export interface TheAddQueriesToRequestSchema {
   [k: string]: unknown | undefined;
 }
 export interface TheFilecacheoptionsSchema {
-  TtlSeconds?: TheTtlsecondsSchema;
-  Region?: TheRegionSchema;
+  /**
+   * The Ttlseconds Schema
+   */
+  TtlSeconds?: number;
+  /**
+   * The Region Schema
+   */
+  Region?: string;
   [k: string]: unknown | undefined;
 }
-export interface TheItemsSchema2 {
-  Host?: TheHostSchema;
-  Port?: ThePortSchema;
+export interface TheDownstreamhostandportsSchemaTheItemsSchema {
+  /**
+   * The Host Schema
+   *
+   * @default ""
+   */
+  Host?: string;
+  /**
+   * The Port Schema
+   */
+  Port?: number;
   [k: string]: unknown | undefined;
 }
 export interface TheQosoptionsSchema {
-  ExceptionsAllowedBeforeBreaking?: TheExceptionsallowedbeforebreakingSchema;
-  DurationOfBreak?: TheDurationofbreakSchema;
-  TimeoutValue?: TheTimeoutvalueSchema;
+  /**
+   * The Exceptionsallowedbeforebreaking Schema
+   */
+  ExceptionsAllowedBeforeBreaking?: number;
+  /**
+   * The Durationofbreak Schema
+   */
+  DurationOfBreak?: number;
+  /**
+   * The Timeoutvalue Schema
+   */
+  TimeoutValue?: number;
   [k: string]: unknown | undefined;
 }
 export interface TheRatelimitoptionsSchema {
-  ClientWhitelist?: TheClientwhitelistSchema;
-  EnableRateLimiting?: TheEnableratelimitingSchema;
-  Period?: ThePeriodSchema;
-  PeriodTimespan?: ThePeriodtimespanSchema;
-  Limit?: TheLimitSchema;
+  /**
+   * The Clientwhitelist Schema
+   */
+  ClientWhitelist?: unknown[];
+  /**
+   * The Enableratelimiting Schema
+   */
+  EnableRateLimiting?: boolean;
+  /**
+   * The Period Schema
+   */
+  Period?: string;
+  /**
+   * The Periodtimespan Schema
+   */
+  PeriodTimespan?: number;
+  /**
+   * The Limit Schema
+   */
+  Limit?: number;
   [k: string]: unknown | undefined;
 }
 export interface TheAuthenticationoptionsSchema {
-  AuthenticationProviderKey?: TheAuthenticationproviderkeySchema;
-  AllowedScopes?: TheAllowedscopesSchema;
+  /**
+   * The Authenticationproviderkey Schema
+   */
+  AuthenticationProviderKey?: string;
+  /**
+   * The Allowedscopes Schema
+   */
+  AllowedScopes?: unknown[];
   [k: string]: unknown | undefined;
 }
 export interface TheHttphandleroptionsSchema {
-  AllowAutoRedirect?: TheAllowautoredirectSchema;
-  UseCookieContainer?: TheUsecookiecontainerSchema;
-  UseTracing?: TheUsetracingSchema;
+  /**
+   * The Allowautoredirect Schema
+   */
+  AllowAutoRedirect?: boolean;
+  /**
+   * The Usecookiecontainer Schema
+   */
+  UseCookieContainer?: boolean;
+  /**
+   * The Usetracing Schema
+   */
+  UseTracing?: boolean;
   [k: string]: unknown | undefined;
 }
 export interface TheGlobalconfigurationSchema {
-  RequestIdKey?: TheRequestidkeySchema;
+  /**
+   * The Requestidkey Schema
+   */
+  RequestIdKey?: string;
   [k: string]: unknown | undefined;
 }

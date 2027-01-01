@@ -24,6 +24,8 @@ export interface BOSHPackageSpec {
   excluded_files?: string[];
   /**
    * Whether compression is disabled for the individual package tarball.
+   *
+   * @default false
    */
   no_compression?: boolean;
   [k: string]: unknown | undefined;

@@ -36,124 +36,14 @@ export type Event =
   | 'workflow_dispatch'
   | 'workflow_run'
   | 'repository_dispatch';
+export type EventObject = {
+  [k: string]: unknown | undefined;
+} | null;
 /**
  * Selects the types of activity that will trigger a workflow run. Most GitHub events are triggered by more than one type of activity. For example, the event for the release resource is triggered when a release is published, unpublished, created, edited, deleted, or prereleased. The types keyword enables you to narrow down activity that causes the workflow to run. When only one activity type triggers a webhook event, the types keyword is unnecessary.
  * You can use an array of event types. For more information about each event and their activity types, see https://help.github.com/en/articles/events-that-trigger-workflows#webhook-events.
  */
-export type Types = ([unknown, ...unknown[]] | string) & ('created' | 'edited' | 'deleted')[];
-/**
- * Selects the types of activity that will trigger a workflow run. Most GitHub events are triggered by more than one type of activity. For example, the event for the release resource is triggered when a release is published, unpublished, created, edited, deleted, or prereleased. The types keyword enables you to narrow down activity that causes the workflow to run. When only one activity type triggers a webhook event, the types keyword is unnecessary.
- * You can use an array of event types. For more information about each event and their activity types, see https://help.github.com/en/articles/events-that-trigger-workflows#webhook-events.
- */
-export type Types1 = ([unknown, ...unknown[]] | string) &
-  ('created' | 'rerequested' | 'completed' | 'requested_action')[];
-/**
- * Selects the types of activity that will trigger a workflow run. Most GitHub events are triggered by more than one type of activity. For example, the event for the release resource is triggered when a release is published, unpublished, created, edited, deleted, or prereleased. The types keyword enables you to narrow down activity that causes the workflow to run. When only one activity type triggers a webhook event, the types keyword is unnecessary.
- * You can use an array of event types. For more information about each event and their activity types, see https://help.github.com/en/articles/events-that-trigger-workflows#webhook-events.
- */
-export type Types2 = ([unknown, ...unknown[]] | string) & ('completed' | 'requested' | 'rerequested')[];
-/**
- * Selects the types of activity that will trigger a workflow run. Most GitHub events are triggered by more than one type of activity. For example, the event for the release resource is triggered when a release is published, unpublished, created, edited, deleted, or prereleased. The types keyword enables you to narrow down activity that causes the workflow to run. When only one activity type triggers a webhook event, the types keyword is unnecessary.
- * You can use an array of event types. For more information about each event and their activity types, see https://help.github.com/en/articles/events-that-trigger-workflows#webhook-events.
- */
-export type Types3 = ([unknown, ...unknown[]] | string) &
-  (
-    | 'created'
-    | 'edited'
-    | 'deleted'
-    | 'transferred'
-    | 'pinned'
-    | 'unpinned'
-    | 'labeled'
-    | 'unlabeled'
-    | 'locked'
-    | 'unlocked'
-    | 'category_changed'
-    | 'answered'
-    | 'unanswered'
-  )[];
-/**
- * Selects the types of activity that will trigger a workflow run. Most GitHub events are triggered by more than one type of activity. For example, the event for the release resource is triggered when a release is published, unpublished, created, edited, deleted, or prereleased. The types keyword enables you to narrow down activity that causes the workflow to run. When only one activity type triggers a webhook event, the types keyword is unnecessary.
- * You can use an array of event types. For more information about each event and their activity types, see https://help.github.com/en/articles/events-that-trigger-workflows#webhook-events.
- */
-export type Types6 = ([unknown, ...unknown[]] | string) &
-  (
-    | 'opened'
-    | 'edited'
-    | 'deleted'
-    | 'transferred'
-    | 'pinned'
-    | 'unpinned'
-    | 'closed'
-    | 'reopened'
-    | 'assigned'
-    | 'unassigned'
-    | 'labeled'
-    | 'unlabeled'
-    | 'locked'
-    | 'unlocked'
-    | 'milestoned'
-    | 'demilestoned'
-    | 'typed'
-    | 'untyped'
-    | 'field_added'
-    | 'field_removed'
-    | 'status_changed'
-  )[];
-/**
- * Selects the types of activity that will trigger a workflow run. Most GitHub events are triggered by more than one type of activity. For example, the event for the release resource is triggered when a release is published, unpublished, created, edited, deleted, or prereleased. The types keyword enables you to narrow down activity that causes the workflow to run. When only one activity type triggers a webhook event, the types keyword is unnecessary.
- * You can use an array of event types. For more information about each event and their activity types, see https://help.github.com/en/articles/events-that-trigger-workflows#webhook-events.
- */
-export type Types8 = ([unknown, ...unknown[]] | string) & 'checks_requested'[];
-/**
- * Selects the types of activity that will trigger a workflow run. Most GitHub events are triggered by more than one type of activity. For example, the event for the release resource is triggered when a release is published, unpublished, created, edited, deleted, or prereleased. The types keyword enables you to narrow down activity that causes the workflow to run. When only one activity type triggers a webhook event, the types keyword is unnecessary.
- * You can use an array of event types. For more information about each event and their activity types, see https://help.github.com/en/articles/events-that-trigger-workflows#webhook-events.
- */
-export type Types9 = ([unknown, ...unknown[]] | string) & ('created' | 'closed' | 'opened' | 'edited' | 'deleted')[];
-/**
- * Selects the types of activity that will trigger a workflow run. Most GitHub events are triggered by more than one type of activity. For example, the event for the release resource is triggered when a release is published, unpublished, created, edited, deleted, or prereleased. The types keyword enables you to narrow down activity that causes the workflow to run. When only one activity type triggers a webhook event, the types keyword is unnecessary.
- * You can use an array of event types. For more information about each event and their activity types, see https://help.github.com/en/articles/events-that-trigger-workflows#webhook-events.
- */
-export type Types10 = ([unknown, ...unknown[]] | string) &
-  ('created' | 'updated' | 'closed' | 'reopened' | 'edited' | 'deleted')[];
-/**
- * Selects the types of activity that will trigger a workflow run. Most GitHub events are triggered by more than one type of activity. For example, the event for the release resource is triggered when a release is published, unpublished, created, edited, deleted, or prereleased. The types keyword enables you to narrow down activity that causes the workflow to run. When only one activity type triggers a webhook event, the types keyword is unnecessary.
- * You can use an array of event types. For more information about each event and their activity types, see https://help.github.com/en/articles/events-that-trigger-workflows#webhook-events.
- */
-export type Types11 = ([unknown, ...unknown[]] | string) & ('created' | 'moved' | 'converted' | 'edited' | 'deleted')[];
-/**
- * Selects the types of activity that will trigger a workflow run. Most GitHub events are triggered by more than one type of activity. For example, the event for the release resource is triggered when a release is published, unpublished, created, edited, deleted, or prereleased. The types keyword enables you to narrow down activity that causes the workflow to run. When only one activity type triggers a webhook event, the types keyword is unnecessary.
- * You can use an array of event types. For more information about each event and their activity types, see https://help.github.com/en/articles/events-that-trigger-workflows#webhook-events.
- */
-export type Types12 = ([unknown, ...unknown[]] | string) & ('created' | 'updated' | 'moved' | 'deleted')[];
-/**
- * Selects the types of activity that will trigger a workflow run. Most GitHub events are triggered by more than one type of activity. For example, the event for the release resource is triggered when a release is published, unpublished, created, edited, deleted, or prereleased. The types keyword enables you to narrow down activity that causes the workflow to run. When only one activity type triggers a webhook event, the types keyword is unnecessary.
- * You can use an array of event types. For more information about each event and their activity types, see https://help.github.com/en/articles/events-that-trigger-workflows#webhook-events.
- */
-export type Types13 = ([unknown, ...unknown[]] | string) &
-  (
-    | 'assigned'
-    | 'unassigned'
-    | 'labeled'
-    | 'unlabeled'
-    | 'opened'
-    | 'edited'
-    | 'closed'
-    | 'reopened'
-    | 'synchronize'
-    | 'converted_to_draft'
-    | 'ready_for_review'
-    | 'locked'
-    | 'unlocked'
-    | 'milestoned'
-    | 'demilestoned'
-    | 'review_requested'
-    | 'review_request_removed'
-    | 'auto_merge_enabled'
-    | 'auto_merge_disabled'
-    | 'enqueued'
-    | 'dequeued'
-  )[];
+export type Types = [unknown, ...unknown[]] | string;
 /**
  * When using the push and pull_request events, you can configure a workflow to run on specific branches or tags. If you only define only tags or only branches, the workflow won't run for events affecting the undefined Git ref.
  * The branches, branches-ignore, tags, and tags-ignore keywords accept glob patterns that use the * and ** wildcard characters to match more than one branch or tag name. For more information, see https://help.github.com/en/github/automating-your-workflow-with-github-actions/workflow-syntax-for-github-actions#filter-pattern-cheat-sheet.
@@ -164,40 +54,21 @@ export type Types13 = ([unknown, ...unknown[]] | string) &
  * You can exclude tags and branches using the ! character. The order that you define patterns matters.
  * - A matching negative pattern (prefixed with !) after a positive match will exclude the Git ref.
  * - A matching positive pattern after a negative match will include the Git ref again.
- *
- * @minItems 1
  */
-export type Branch = [string, ...string[]];
+export type Branch = Globs;
+export type Globs = [string, ...string[]];
 /**
  * When using the push and pull_request events, you can configure a workflow to run when at least one file does not match paths-ignore or at least one modified file matches the configured paths. Path filters are not evaluated for pushes to tags.
  * The paths-ignore and paths keywords accept glob patterns that use the * and ** wildcard characters to match more than one path name. For more information, see https://help.github.com/en/github/automating-your-workflow-with-github-actions/workflow-syntax-for-github-actions#filter-pattern-cheat-sheet.
  * You can exclude paths using two types of filters. You cannot use both of these filters for the same event in a workflow.
  * - paths-ignore - Use the paths-ignore filter when you only need to exclude path names.
  * - paths - Use the paths filter when you need to filter paths for positive matches and exclude paths.
- *
- * @minItems 1
  */
-export type Path = [string, ...string[]];
-/**
- * Selects the types of activity that will trigger a workflow run. Most GitHub events are triggered by more than one type of activity. For example, the event for the release resource is triggered when a release is published, unpublished, created, edited, deleted, or prereleased. The types keyword enables you to narrow down activity that causes the workflow to run. When only one activity type triggers a webhook event, the types keyword is unnecessary.
- * You can use an array of event types. For more information about each event and their activity types, see https://help.github.com/en/articles/events-that-trigger-workflows#webhook-events.
- */
-export type Types14 = ([unknown, ...unknown[]] | string) & ('submitted' | 'edited' | 'dismissed')[];
-/**
- * Selects the types of activity that will trigger a workflow run. Most GitHub events are triggered by more than one type of activity. For example, the event for the release resource is triggered when a release is published, unpublished, created, edited, deleted, or prereleased. The types keyword enables you to narrow down activity that causes the workflow to run. When only one activity type triggers a webhook event, the types keyword is unnecessary.
- * You can use an array of event types. For more information about each event and their activity types, see https://help.github.com/en/articles/events-that-trigger-workflows#webhook-events.
- */
-export type Types17 = ([unknown, ...unknown[]] | string) & ('published' | 'updated')[];
-/**
- * Selects the types of activity that will trigger a workflow run. Most GitHub events are triggered by more than one type of activity. For example, the event for the release resource is triggered when a release is published, unpublished, created, edited, deleted, or prereleased. The types keyword enables you to narrow down activity that causes the workflow to run. When only one activity type triggers a webhook event, the types keyword is unnecessary.
- * You can use an array of event types. For more information about each event and their activity types, see https://help.github.com/en/articles/events-that-trigger-workflows#webhook-events.
- */
-export type Types18 = ([unknown, ...unknown[]] | string) &
-  ('published' | 'unpublished' | 'created' | 'edited' | 'deleted' | 'prereleased' | 'released')[];
+export type Path = Globs;
 /**
  * A string identifier to associate with the input. The value of <input_id> is a map of the input's metadata. The <input_id> must be a unique identifier within the inputs object. The <input_id> must start with a letter or _ and contain only alphanumeric characters, -, or _.
  *
- * This interface was referenced by `undefined`'s JSON-Schema definition
+ * This interface was referenced by `GithubWorkflow`'s JSON-Schema definition
  * via the `patternProperty` "^[_a-zA-Z][a-zA-Z0-9_-]*$".
  */
 export type WorkflowDispatchInput = {
@@ -216,57 +87,51 @@ export type WorkflowDispatchInput = {
   /**
    * A string representing the default value. The default value is used when an input parameter isn't specified in a workflow file.
    */
-  default?: {
-    [k: string]: unknown | undefined;
-  };
+  default?: unknown;
   /**
    * A string representing the type of the input.
    */
   type?: 'string' | 'choice' | 'boolean' | 'number' | 'environment';
   options?: Options;
-} & WorkflowDispatchInput1;
-/**
- * The options of the dropdown list, if the type is a choice.
- *
- * @minItems 1
- */
-export type Options = [string, ...string[]];
-export type WorkflowDispatchInput1 =
+} & (
   | {
       type: 'string';
       default?: string;
-      [k: string]: unknown | undefined;
     }
   | {
       type: 'boolean';
       default?: boolean;
-      [k: string]: unknown | undefined;
     }
   | {
       type: 'number';
       default?: number;
-      [k: string]: unknown | undefined;
     }
   | {
       type: 'environment';
       default?: string;
-      [k: string]: unknown | undefined;
     }
   | {
       type: 'choice';
       options: Options;
-      [k: string]: unknown | undefined;
-    };
+    }
+);
 /**
- * Selects the types of activity that will trigger a workflow run. Most GitHub events are triggered by more than one type of activity. For example, the event for the release resource is triggered when a release is published, unpublished, created, edited, deleted, or prereleased. The types keyword enables you to narrow down activity that causes the workflow to run. When only one activity type triggers a webhook event, the types keyword is unnecessary.
- * You can use an array of event types. For more information about each event and their activity types, see https://help.github.com/en/articles/events-that-trigger-workflows#webhook-events.
+ * The options of the dropdown list, if the type is a choice.
  */
-export type Types19 = ([unknown, ...unknown[]] | string) & ('requested' | 'completed' | 'in_progress')[];
+export type Options = [string, ...string[]];
+/**
+ * To set custom environment variables, you need to specify the variables in the workflow file. You can define environment variables for a step, job, or entire workflow using the jobs.<job_id>.steps[*].env, jobs.<job_id>.env, and env keywords. For more information, see https://docs.github.com/en/actions/learn-github-actions/workflow-syntax-for-github-actions#jobsjob_idstepsenv
+ */
+export type Env =
+  | {
+      [k: string]: string | number | boolean | null | undefined;
+    }
+  | StringContainingExpressionSyntax;
 export type StringContainingExpressionSyntax = string;
 /**
  * You can override the default shell settings in the runner's operating system using the shell keyword. You can use built-in shell keywords, or you can define a custom set of shell options.
  */
-export type Shell = string | ('bash' | 'pwsh' | 'python' | 'sh' | 'cmd' | 'powershell');
+export type Shell = (string & {}) | 'bash' | 'pwsh' | 'python' | 'sh' | 'cmd' | 'powershell';
 /**
  * Using the working-directory keyword, you can specify the working directory of where to run the command.
  */
@@ -289,103 +154,48 @@ export type Name = string;
  */
 export type Snapshot =
   | string
+  /**
+   * You can use the mapping syntax with `snapshot` to define both the `image-name` and the optional `version`. When you specify a major version, the minor versioning automatically increments if that major version already exists. Patch versions are not supported.
+   */
   | {
       'image-name': string;
-      version?: string;
+      /**
+       * You can use the if conditional to prevent a snapshot from being created unless a condition is met. You can use any supported context and expression to create a conditional.
+       */
+      if?: boolean | number | string;
+      version?: number | string;
     };
 /**
  * You can modify the default permissions granted to the GITHUB_TOKEN, adding or removing access as required, so that you only allow the minimum required access.
  */
-export type Permissions = ('read-all' | 'write-all') | PermissionsEvent;
+export type Permissions = 'read-all' | 'write-all' | PermissionsEvent;
 export type PermissionsLevel = 'read' | 'write' | 'none';
-export type Step = {
-  /**
-   * A unique identifier for the step. You can use the id to reference the step in contexts. For more information, see https://help.github.com/en/articles/contexts-and-expression-syntax-for-github-actions.
-   */
-  id?: string;
-  /**
-   * You can use the if conditional to prevent a step from running unless a condition is met. You can use any supported context and expression to create a conditional.
-   * Expressions in an if conditional do not require the ${{ }} syntax. For more information, see https://help.github.com/en/articles/contexts-and-expression-syntax-for-github-actions.
-   */
-  if?: boolean | number | string;
-  /**
-   * A name for your step to display on GitHub.
-   */
-  name?: string;
-  /**
-   * Selects an action to run as part of a step in your job. An action is a reusable unit of code. You can use an action defined in the same repository as the workflow, a public repository, or in a published Docker container image (https://hub.docker.com/).
-   * We strongly recommend that you include the version of the action you are using by specifying a Git ref, SHA, or Docker tag number. If you don't specify a version, it could break your workflows or cause unexpected behavior when the action owner publishes an update.
-   * - Using the commit SHA of a released action version is the safest for stability and security.
-   * - Using the specific major action version allows you to receive critical fixes and security patches while still maintaining compatibility. It also assures that your workflow should still work.
-   * - Using the master branch of an action may be convenient, but if someone releases a new major version with a breaking change, your workflow could break.
-   * Some actions require inputs that you must set using the with keyword. Review the action's README file to determine the inputs required.
-   * Actions are either JavaScript files or Docker containers. If the action you're using is a Docker container you must run the job in a Linux virtual environment. For more details, see https://help.github.com/en/articles/virtual-environments-for-github-actions.
-   */
-  uses?: string;
-  /**
-   * Runs command-line programs using the operating system's shell. If you do not provide a name, the step name will default to the text specified in the run command.
-   * Commands run using non-login shells by default. You can choose a different shell and customize the shell used to run commands. For more information, see https://help.github.com/en/actions/automating-your-workflow-with-github-actions/workflow-syntax-for-github-actions#using-a-specific-shell.
-   * Each run keyword represents a new process and shell in the virtual environment. When you provide multi-line commands, each line runs in the same shell.
-   */
-  run?: string;
-  'working-directory'?: WorkingDirectory;
-  shell?: Shell;
-  /**
-   * A map of the input parameters defined by the action. Each input parameter is a key/value pair. Input parameters are set as environment variables. The variable is prefixed with INPUT_ and converted to upper case.
-   */
-  with?: (
-    | Env
+export type Step = (
+  | {
+      'working-directory'?: never;
+    }
+  | {
+      /**
+       * Runs command-line programs using the operating system's shell. If you do not provide a name, the step name will default to the text specified in the run command.
+       * Commands run using non-login shells by default. You can choose a different shell and customize the shell used to run commands. For more information, see https://help.github.com/en/actions/automating-your-workflow-with-github-actions/workflow-syntax-for-github-actions#using-a-specific-shell.
+       * Each run keyword represents a new process and shell in the virtual environment. When you provide multi-line commands, each line runs in the same shell.
+       */
+      run: string;
+    }
+) &
+  (
     | {
-        args?: string;
-        entrypoint?: string;
-        [k: string]: unknown | undefined;
+        shell?: never;
       }
-  ) &
-    (
-      | {
-          [k: string]: string | number | boolean | undefined;
-        }
-      | StringContainingExpressionSyntax
-    );
-  /**
-   * To set custom environment variables, you need to specify the variables in the workflow file. You can define environment variables for a step, job, or entire workflow using the jobs.<job_id>.steps[*].env, jobs.<job_id>.env, and env keywords. For more information, see https://docs.github.com/en/actions/learn-github-actions/workflow-syntax-for-github-actions#jobsjob_idstepsenv
-   */
-  env?:
     | {
-        [k: string]: string | number | boolean | undefined;
+        /**
+         * Runs command-line programs using the operating system's shell. If you do not provide a name, the step name will default to the text specified in the run command.
+         * Commands run using non-login shells by default. You can choose a different shell and customize the shell used to run commands. For more information, see https://help.github.com/en/actions/automating-your-workflow-with-github-actions/workflow-syntax-for-github-actions#using-a-specific-shell.
+         * Each run keyword represents a new process and shell in the virtual environment. When you provide multi-line commands, each line runs in the same shell.
+         */
+        run: string;
       }
-    | StringContainingExpressionSyntax;
-  /**
-   * Prevents a job from failing when a step fails. Set to true to allow a job to pass when this step fails.
-   */
-  'continue-on-error'?: boolean | ExpressionSyntax;
-  /**
-   * The maximum number of minutes to run the step before killing the process.
-   */
-  'timeout-minutes'?: number | ExpressionSyntax;
-  /**
-   * Runs a step asynchronously so the job continues to the next step without waiting for it to finish. You can use background on steps that use run or uses. To reference a background step from wait or cancel, give it an id. A maximum of 10 background steps can run concurrently in a single job.
-   */
-  background?: boolean;
-  /**
-   * Pauses the job until one or more background steps complete. Provide a single step id as a string, or multiple step ids as an array. After a wait step completes, the outputs of the referenced background steps become available to subsequent steps.
-   */
-  wait?: string | [string, ...string[]];
-  /**
-   * Pauses the job until all active background steps complete. The wait-all keyword takes no arguments.
-   */
-  'wait-all'?: boolean | null;
-  /**
-   * Gracefully terminates a running background step. The runner sends the step's process a termination signal (SIGTERM) so it can clean up. The cancel keyword targets a single background step by its id.
-   */
-  cancel?: string;
-  /**
-   * Runs a group of steps concurrently, then waits for all of them to finish before continuing. Every step in the group runs as a background step, with an implicit wait at the end of the group.
-   *
-   * @minItems 1
-   */
-  parallel?: [Step, ...Step[]];
-} & Step1 & {
+  ) & {
     /**
      * A unique identifier for the step. You can use the id to reference the step in contexts. For more information, see https://help.github.com/en/articles/contexts-and-expression-syntax-for-github-actions.
      */
@@ -420,30 +230,23 @@ export type Step = {
     /**
      * A map of the input parameters defined by the action. Each input parameter is a key/value pair. Input parameters are set as environment variables. The variable is prefixed with INPUT_ and converted to upper case.
      */
-    with?: (
-      | Env
-      | {
-          args?: string;
-          entrypoint?: string;
-          [k: string]: unknown | undefined;
-        }
-    ) &
+    with?: Env &
       (
+        | Env
         | {
-            [k: string]: string | number | boolean | undefined;
+            args?: string;
+            entrypoint?: string;
+            [k: string]: unknown | undefined;
           }
-        | StringContainingExpressionSyntax
       );
     /**
-     * To set custom environment variables, you need to specify the variables in the workflow file. You can define environment variables for a step, job, or entire workflow using the jobs.<job_id>.steps[*].env, jobs.<job_id>.env, and env keywords. For more information, see https://docs.github.com/en/actions/learn-github-actions/workflow-syntax-for-github-actions#jobsjob_idstepsenv
+     * Sets environment variables for steps to use in the virtual environment. You can also set environment variables for the entire workflow or a job.
      */
-    env?:
-      | {
-          [k: string]: string | number | boolean | undefined;
-        }
-      | StringContainingExpressionSyntax;
+    env?: Env;
     /**
      * Prevents a job from failing when a step fails. Set to true to allow a job to pass when this step fails.
+     *
+     * @default false
      */
     'continue-on-error'?: boolean | ExpressionSyntax;
     /**
@@ -468,218 +271,76 @@ export type Step = {
     cancel?: string;
     /**
      * Runs a group of steps concurrently, then waits for all of them to finish before continuing. Every step in the group runs as a background step, with an implicit wait at the end of the group.
-     *
-     * @minItems 1
      */
     parallel?: [Step, ...Step[]];
-  } & Step1 & {
-    /**
-     * A unique identifier for the step. You can use the id to reference the step in contexts. For more information, see https://help.github.com/en/articles/contexts-and-expression-syntax-for-github-actions.
-     */
-    id?: string;
-    /**
-     * You can use the if conditional to prevent a step from running unless a condition is met. You can use any supported context and expression to create a conditional.
-     * Expressions in an if conditional do not require the ${{ }} syntax. For more information, see https://help.github.com/en/articles/contexts-and-expression-syntax-for-github-actions.
-     */
-    if?: boolean | number | string;
-    /**
-     * A name for your step to display on GitHub.
-     */
-    name?: string;
-    /**
-     * Selects an action to run as part of a step in your job. An action is a reusable unit of code. You can use an action defined in the same repository as the workflow, a public repository, or in a published Docker container image (https://hub.docker.com/).
-     * We strongly recommend that you include the version of the action you are using by specifying a Git ref, SHA, or Docker tag number. If you don't specify a version, it could break your workflows or cause unexpected behavior when the action owner publishes an update.
-     * - Using the commit SHA of a released action version is the safest for stability and security.
-     * - Using the specific major action version allows you to receive critical fixes and security patches while still maintaining compatibility. It also assures that your workflow should still work.
-     * - Using the master branch of an action may be convenient, but if someone releases a new major version with a breaking change, your workflow could break.
-     * Some actions require inputs that you must set using the with keyword. Review the action's README file to determine the inputs required.
-     * Actions are either JavaScript files or Docker containers. If the action you're using is a Docker container you must run the job in a Linux virtual environment. For more details, see https://help.github.com/en/articles/virtual-environments-for-github-actions.
-     */
-    uses?: string;
-    /**
-     * Runs command-line programs using the operating system's shell. If you do not provide a name, the step name will default to the text specified in the run command.
-     * Commands run using non-login shells by default. You can choose a different shell and customize the shell used to run commands. For more information, see https://help.github.com/en/actions/automating-your-workflow-with-github-actions/workflow-syntax-for-github-actions#using-a-specific-shell.
-     * Each run keyword represents a new process and shell in the virtual environment. When you provide multi-line commands, each line runs in the same shell.
-     */
-    run?: string;
-    'working-directory'?: WorkingDirectory;
-    shell?: Shell;
-    /**
-     * A map of the input parameters defined by the action. Each input parameter is a key/value pair. Input parameters are set as environment variables. The variable is prefixed with INPUT_ and converted to upper case.
-     */
-    with?: (
-      | Env
-      | {
-          args?: string;
-          entrypoint?: string;
-          [k: string]: unknown | undefined;
-        }
-    ) &
-      (
-        | {
-            [k: string]: string | number | boolean | undefined;
-          }
-        | StringContainingExpressionSyntax
-      );
-    /**
-     * To set custom environment variables, you need to specify the variables in the workflow file. You can define environment variables for a step, job, or entire workflow using the jobs.<job_id>.steps[*].env, jobs.<job_id>.env, and env keywords. For more information, see https://docs.github.com/en/actions/learn-github-actions/workflow-syntax-for-github-actions#jobsjob_idstepsenv
-     */
-    env?:
-      | {
-          [k: string]: string | number | boolean | undefined;
-        }
-      | StringContainingExpressionSyntax;
-    /**
-     * Prevents a job from failing when a step fails. Set to true to allow a job to pass when this step fails.
-     */
-    'continue-on-error'?: boolean | ExpressionSyntax;
-    /**
-     * The maximum number of minutes to run the step before killing the process.
-     */
-    'timeout-minutes'?: number | ExpressionSyntax;
-    /**
-     * Runs a step asynchronously so the job continues to the next step without waiting for it to finish. You can use background on steps that use run or uses. To reference a background step from wait or cancel, give it an id. A maximum of 10 background steps can run concurrently in a single job.
-     */
-    background?: boolean;
-    /**
-     * Pauses the job until one or more background steps complete. Provide a single step id as a string, or multiple step ids as an array. After a wait step completes, the outputs of the referenced background steps become available to subsequent steps.
-     */
-    wait?: string | [string, ...string[]];
-    /**
-     * Pauses the job until all active background steps complete. The wait-all keyword takes no arguments.
-     */
-    'wait-all'?: boolean | null;
-    /**
-     * Gracefully terminates a running background step. The runner sends the step's process a termination signal (SIGTERM) so it can clean up. The cancel keyword targets a single background step by its id.
-     */
-    cancel?: string;
-    /**
-     * Runs a group of steps concurrently, then waits for all of them to finish before continuing. Every step in the group runs as a background step, with an implicit wait at the end of the group.
-     *
-     * @minItems 1
-     */
-    parallel?: [Step, ...Step[]];
-  } & Step1 & {
-    /**
-     * A unique identifier for the step. You can use the id to reference the step in contexts. For more information, see https://help.github.com/en/articles/contexts-and-expression-syntax-for-github-actions.
-     */
-    id?: string;
-    /**
-     * You can use the if conditional to prevent a step from running unless a condition is met. You can use any supported context and expression to create a conditional.
-     * Expressions in an if conditional do not require the ${{ }} syntax. For more information, see https://help.github.com/en/articles/contexts-and-expression-syntax-for-github-actions.
-     */
-    if?: boolean | number | string;
-    /**
-     * A name for your step to display on GitHub.
-     */
-    name?: string;
-    /**
-     * Selects an action to run as part of a step in your job. An action is a reusable unit of code. You can use an action defined in the same repository as the workflow, a public repository, or in a published Docker container image (https://hub.docker.com/).
-     * We strongly recommend that you include the version of the action you are using by specifying a Git ref, SHA, or Docker tag number. If you don't specify a version, it could break your workflows or cause unexpected behavior when the action owner publishes an update.
-     * - Using the commit SHA of a released action version is the safest for stability and security.
-     * - Using the specific major action version allows you to receive critical fixes and security patches while still maintaining compatibility. It also assures that your workflow should still work.
-     * - Using the master branch of an action may be convenient, but if someone releases a new major version with a breaking change, your workflow could break.
-     * Some actions require inputs that you must set using the with keyword. Review the action's README file to determine the inputs required.
-     * Actions are either JavaScript files or Docker containers. If the action you're using is a Docker container you must run the job in a Linux virtual environment. For more details, see https://help.github.com/en/articles/virtual-environments-for-github-actions.
-     */
-    uses?: string;
-    /**
-     * Runs command-line programs using the operating system's shell. If you do not provide a name, the step name will default to the text specified in the run command.
-     * Commands run using non-login shells by default. You can choose a different shell and customize the shell used to run commands. For more information, see https://help.github.com/en/actions/automating-your-workflow-with-github-actions/workflow-syntax-for-github-actions#using-a-specific-shell.
-     * Each run keyword represents a new process and shell in the virtual environment. When you provide multi-line commands, each line runs in the same shell.
-     */
-    run?: string;
-    'working-directory'?: WorkingDirectory;
-    shell?: Shell;
-    /**
-     * A map of the input parameters defined by the action. Each input parameter is a key/value pair. Input parameters are set as environment variables. The variable is prefixed with INPUT_ and converted to upper case.
-     */
-    with?: (
-      | Env
-      | {
-          args?: string;
-          entrypoint?: string;
-          [k: string]: unknown | undefined;
-        }
-    ) &
-      (
-        | {
-            [k: string]: string | number | boolean | undefined;
-          }
-        | StringContainingExpressionSyntax
-      );
-    /**
-     * To set custom environment variables, you need to specify the variables in the workflow file. You can define environment variables for a step, job, or entire workflow using the jobs.<job_id>.steps[*].env, jobs.<job_id>.env, and env keywords. For more information, see https://docs.github.com/en/actions/learn-github-actions/workflow-syntax-for-github-actions#jobsjob_idstepsenv
-     */
-    env?:
-      | {
-          [k: string]: string | number | boolean | undefined;
-        }
-      | StringContainingExpressionSyntax;
-    /**
-     * Prevents a job from failing when a step fails. Set to true to allow a job to pass when this step fails.
-     */
-    'continue-on-error'?: boolean | ExpressionSyntax;
-    /**
-     * The maximum number of minutes to run the step before killing the process.
-     */
-    'timeout-minutes'?: number | ExpressionSyntax;
-    /**
-     * Runs a step asynchronously so the job continues to the next step without waiting for it to finish. You can use background on steps that use run or uses. To reference a background step from wait or cancel, give it an id. A maximum of 10 background steps can run concurrently in a single job.
-     */
-    background?: boolean;
-    /**
-     * Pauses the job until one or more background steps complete. Provide a single step id as a string, or multiple step ids as an array. After a wait step completes, the outputs of the referenced background steps become available to subsequent steps.
-     */
-    wait?: string | [string, ...string[]];
-    /**
-     * Pauses the job until all active background steps complete. The wait-all keyword takes no arguments.
-     */
-    'wait-all'?: boolean | null;
-    /**
-     * Gracefully terminates a running background step. The runner sends the step's process a termination signal (SIGTERM) so it can clean up. The cancel keyword targets a single background step by its id.
-     */
-    cancel?: string;
-    /**
-     * Runs a group of steps concurrently, then waits for all of them to finish before continuing. Every step in the group runs as a background step, with an implicit wait at the end of the group.
-     *
-     * @minItems 1
-     */
-    parallel?: [Step, ...Step[]];
-  } & Step1;
+  } & (
+    | {
+        uses: unknown;
+        cancel?: never;
+        parallel?: never;
+        run?: never;
+        wait?: never;
+        'wait-all'?: never;
+      }
+    | {
+        run: unknown;
+        cancel?: never;
+        parallel?: never;
+        uses?: never;
+        wait?: never;
+        'wait-all'?: never;
+      }
+    | {
+        wait: unknown;
+        cancel?: never;
+        parallel?: never;
+        run?: never;
+        uses?: never;
+        'wait-all'?: never;
+      }
+    | {
+        'wait-all': unknown;
+        cancel?: never;
+        parallel?: never;
+        run?: never;
+        uses?: never;
+        wait?: never;
+      }
+    | {
+        cancel: unknown;
+        parallel?: never;
+        run?: never;
+        uses?: never;
+        wait?: never;
+        'wait-all'?: never;
+      }
+    | {
+        parallel: unknown;
+        cancel?: never;
+        run?: never;
+        uses?: never;
+        wait?: never;
+        'wait-all'?: never;
+      }
+  );
 /**
- * To set custom environment variables, you need to specify the variables in the workflow file. You can define environment variables for a step, job, or entire workflow using the jobs.<job_id>.steps[*].env, jobs.<job_id>.env, and env keywords. For more information, see https://docs.github.com/en/actions/learn-github-actions/workflow-syntax-for-github-actions#jobsjob_idstepsenv
+ * A strategy creates a build matrix for your jobs. You can define different variations of an environment to run each job in.
  */
-export type Env =
+export type Strategy =
   | {
-      [k: string]: string | number | boolean | undefined;
+      matrix?: Matrix;
+      /**
+       * When set to true, GitHub cancels all in-progress jobs if any matrix job fails. Default: true
+       *
+       * @default true
+       */
+      'fail-fast'?: boolean | string;
+      /**
+       * The maximum number of jobs that can run simultaneously when using a matrix job strategy. By default, GitHub will maximize the number of jobs run in parallel depending on the available runners on GitHub-hosted virtual machines.
+       */
+      'max-parallel'?: number | string;
     }
-  | StringContainingExpressionSyntax;
-export type Step1 =
-  | {
-      uses: unknown;
-      [k: string]: unknown | undefined;
-    }
-  | {
-      run: unknown;
-      [k: string]: unknown | undefined;
-    }
-  | {
-      wait: unknown;
-      [k: string]: unknown | undefined;
-    }
-  | {
-      'wait-all': unknown;
-      [k: string]: unknown | undefined;
-    }
-  | {
-      cancel: unknown;
-      [k: string]: unknown | undefined;
-    }
-  | {
-      parallel: unknown;
-      [k: string]: unknown | undefined;
-    };
+  | ExpressionSyntax;
 /**
  * A build matrix is a set of different configurations of the virtual environment. For example you might run a job against more than one supported version of a language, operating system, or tool. Each configuration is a copy of the job that runs and reports a status.
  * You can specify a matrix by supplying an array for the configuration options. For example, if the GitHub virtual environment supports Node.js versions 6, 8, and 10 you could specify an array of those versions in the matrix.
@@ -687,11 +348,28 @@ export type Step1 =
  */
 export type Matrix =
   | {
-      /**
-       * This interface was referenced by `undefined`'s JSON-Schema definition
-       * via the `patternProperty` "^(in|ex)clude$".
-       */
+      include?:
+        | ExpressionSyntax
+        | [
+            {
+              [k: string]: Configuration | undefined;
+            },
+            ...{
+              [k: string]: Configuration | undefined;
+            }[]
+          ];
+      exclude?:
+        | ExpressionSyntax
+        | [
+            {
+              [k: string]: Configuration | undefined;
+            },
+            ...{
+              [k: string]: Configuration | undefined;
+            }[]
+          ];
       [k: string]:
+        | [Configuration, ...Configuration[]]
         | ExpressionSyntax
         | [
             {
@@ -701,7 +379,6 @@ export type Matrix =
               [k: string]: Configuration | undefined;
             }[]
           ]
-        | [Configuration, ...Configuration[]]
         | undefined;
     }
   | ExpressionSyntax;
@@ -709,12 +386,13 @@ export type Configuration =
   | string
   | number
   | boolean
+  | null
   | {
       [k: string]: Configuration | undefined;
     }
   | Configuration[];
 
-export interface HttpsJsonSchemastoreOrgGithubWorkflowJson {
+export interface GithubWorkflow {
   /**
    * The name of your workflow. GitHub displays the names of your workflows on your repository's actions page. If you omit this field, GitHub sets the name to the workflow's filename.
    */
@@ -729,159 +407,224 @@ export interface HttpsJsonSchemastoreOrgGithubWorkflowJson {
         /**
          * Runs your workflow anytime the branch_protection_rule event occurs. More than one activity type triggers this event.
          */
-        branch_protection_rule?: null | {
-          types?: Types;
-          [k: string]: unknown | undefined;
-        };
+        branch_protection_rule?: EventObject &
+          (null | {
+            /**
+             * @default ["created","edited","deleted"]
+             */
+            types?: Types & ('created' | 'edited' | 'deleted')[];
+            [k: string]: unknown | undefined;
+          });
         /**
          * Runs your workflow anytime the check_run event occurs. More than one activity type triggers this event. For information about the REST API, see https://developer.github.com/v3/checks/runs.
          */
-        check_run?: null | {
-          types?: Types1;
-          [k: string]: unknown | undefined;
-        };
+        check_run?: EventObject &
+          (null | {
+            /**
+             * @default ["created","rerequested","completed","requested_action"]
+             */
+            types?: Types & ('created' | 'rerequested' | 'completed' | 'requested_action')[];
+            [k: string]: unknown | undefined;
+          });
         /**
          * Runs your workflow anytime the check_suite event occurs. More than one activity type triggers this event. For information about the REST API, see https://developer.github.com/v3/checks/suites/.
          */
-        check_suite?: null | {
-          types?: Types2;
-          [k: string]: unknown | undefined;
-        };
+        check_suite?: EventObject &
+          (null | {
+            /**
+             * @default ["completed","requested","rerequested"]
+             */
+            types?: Types & ('completed' | 'requested' | 'rerequested')[];
+            [k: string]: unknown | undefined;
+          });
         /**
          * Runs your workflow anytime someone creates a branch or tag, which triggers the create event. For information about the REST API, see https://developer.github.com/v3/git/refs/#create-a-reference.
          */
-        create?: {
-          [k: string]: unknown | undefined;
-        } | null;
+        create?: EventObject;
         /**
          * Runs your workflow anytime someone deletes a branch or tag, which triggers the delete event. For information about the REST API, see https://developer.github.com/v3/git/refs/#delete-a-reference.
          */
-        delete?: {
-          [k: string]: unknown | undefined;
-        } | null;
+        delete?: EventObject;
         /**
          * Runs your workflow anytime someone creates a deployment, which triggers the deployment event. Deployments created with a commit SHA may not have a Git ref. For information about the REST API, see https://developer.github.com/v3/repos/deployments/.
          */
-        deployment?: {
-          [k: string]: unknown | undefined;
-        } | null;
+        deployment?: EventObject;
         /**
          * Runs your workflow anytime a third party provides a deployment status, which triggers the deployment_status event. Deployments created with a commit SHA may not have a Git ref. For information about the REST API, see https://developer.github.com/v3/repos/deployments/#create-a-deployment-status.
          */
-        deployment_status?: {
-          [k: string]: unknown | undefined;
-        } | null;
+        deployment_status?: EventObject;
         /**
          * Runs your workflow anytime the discussion event occurs. More than one activity type triggers this event. For information about the GraphQL API, see https://docs.github.com/en/graphql/guides/using-the-graphql-api-for-discussions
          */
-        discussion?: null | {
-          types?: Types3;
-          [k: string]: unknown | undefined;
-        };
+        discussion?: EventObject &
+          (null | {
+            types?: Types &
+              (
+                | 'created'
+                | 'edited'
+                | 'deleted'
+                | 'transferred'
+                | 'pinned'
+                | 'unpinned'
+                | 'labeled'
+                | 'unlabeled'
+                | 'locked'
+                | 'unlocked'
+                | 'category_changed'
+                | 'answered'
+                | 'unanswered'
+              )[];
+            [k: string]: unknown | undefined;
+          });
         /**
          * Runs your workflow anytime the discussion_comment event occurs. More than one activity type triggers this event. For information about the GraphQL API, see https://docs.github.com/en/graphql/guides/using-the-graphql-api-for-discussions
          */
-        discussion_comment?: null | {
-          types?: Types;
-          [k: string]: unknown | undefined;
-        };
+        discussion_comment?: EventObject &
+          (null | {
+            /**
+             * @default ["created","edited","deleted"]
+             */
+            types?: Types & ('created' | 'edited' | 'deleted')[];
+            [k: string]: unknown | undefined;
+          });
         /**
          * Runs your workflow anytime when someone forks a repository, which triggers the fork event. For information about the REST API, see https://developer.github.com/v3/repos/forks/#create-a-fork.
          */
-        fork?: {
-          [k: string]: unknown | undefined;
-        } | null;
+        fork?: EventObject;
         /**
          * Runs your workflow when someone creates or updates a Wiki page, which triggers the gollum event.
          */
-        gollum?: {
-          [k: string]: unknown | undefined;
-        } | null;
+        gollum?: EventObject;
         /**
          * Runs your workflow when a new version of a specified image becomes available for use. Both image names and versions support glob patterns.
          */
-        image_version?: null | {
-          /**
-           * Image names (glob patterns) that trigger the workflow.
-           *
-           * @minItems 1
-           */
-          names?: [string, ...string[]];
-          /**
-           * Image versions (glob patterns) that trigger the workflow.
-           *
-           * @minItems 1
-           */
-          versions?: [string, ...string[]];
-        };
+        image_version?: EventObject &
+          (null | {
+            /**
+             * Image names (glob patterns) that trigger the workflow.
+             */
+            names?: [string, ...string[]];
+            /**
+             * Image versions (glob patterns) that trigger the workflow.
+             */
+            versions?: [string, ...string[]];
+          });
         /**
          * Runs your workflow anytime the issue_comment event occurs. More than one activity type triggers this event. For information about the REST API, see https://developer.github.com/v3/issues/comments/.
          */
-        issue_comment?: null | {
-          types?: Types;
-          [k: string]: unknown | undefined;
-        };
+        issue_comment?: EventObject &
+          (null | {
+            /**
+             * @default ["created","edited","deleted"]
+             */
+            types?: Types & ('created' | 'edited' | 'deleted')[];
+            [k: string]: unknown | undefined;
+          });
         /**
          * Runs your workflow anytime the issues event occurs. More than one activity type triggers this event. For information about the REST API, see https://developer.github.com/v3/issues.
          */
-        issues?: null | {
-          types?: Types6;
-          [k: string]: unknown | undefined;
-        };
+        issues?: EventObject &
+          (null | {
+            types?: Types &
+              (
+                | 'opened'
+                | 'edited'
+                | 'deleted'
+                | 'transferred'
+                | 'pinned'
+                | 'unpinned'
+                | 'closed'
+                | 'reopened'
+                | 'assigned'
+                | 'unassigned'
+                | 'labeled'
+                | 'unlabeled'
+                | 'locked'
+                | 'unlocked'
+                | 'milestoned'
+                | 'demilestoned'
+                | 'typed'
+                | 'untyped'
+                | 'field_added'
+                | 'field_removed'
+                | 'status_changed'
+              )[];
+            [k: string]: unknown | undefined;
+          });
         /**
          * Runs your workflow anytime the label event occurs. More than one activity type triggers this event. For information about the REST API, see https://developer.github.com/v3/issues/labels/.
          */
-        label?: null | {
-          types?: Types;
-          [k: string]: unknown | undefined;
-        };
+        label?: EventObject &
+          (null | {
+            /**
+             * @default ["created","edited","deleted"]
+             */
+            types?: Types & ('created' | 'edited' | 'deleted')[];
+            [k: string]: unknown | undefined;
+          });
         /**
          * Runs your workflow when a pull request is added to a merge queue, which adds the pull request to a merge group. For information about the merge queue, see https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/incorporating-changes-from-a-pull-request/merging-a-pull-request-with-a-merge-queue .
          */
-        merge_group?: null | {
-          types?: Types8;
-          [k: string]: unknown | undefined;
-        };
+        merge_group?: EventObject &
+          (null | {
+            /**
+             * @default ["checks_requested"]
+             */
+            types?: Types & 'checks_requested'[];
+            [k: string]: unknown | undefined;
+          });
         /**
          * Runs your workflow anytime the milestone event occurs. More than one activity type triggers this event. For information about the REST API, see https://developer.github.com/v3/issues/milestones/.
          */
-        milestone?: null | {
-          types?: Types9;
-          [k: string]: unknown | undefined;
-        };
+        milestone?: EventObject &
+          (null | {
+            /**
+             * @default ["created","closed","opened","edited","deleted"]
+             */
+            types?: Types & ('created' | 'closed' | 'opened' | 'edited' | 'deleted')[];
+            [k: string]: unknown | undefined;
+          });
         /**
          * Runs your workflow anytime someone pushes to a GitHub Pages-enabled branch, which triggers the page_build event. For information about the REST API, see https://developer.github.com/v3/repos/pages/.
          */
-        page_build?: {
-          [k: string]: unknown | undefined;
-        } | null;
+        page_build?: EventObject;
         /**
          * Runs your workflow anytime the project event occurs. More than one activity type triggers this event. For information about the REST API, see https://developer.github.com/v3/projects/.
          */
-        project?: null | {
-          types?: Types10;
-          [k: string]: unknown | undefined;
-        };
+        project?: EventObject &
+          (null | {
+            /**
+             * @default ["created","updated","closed","reopened","edited","deleted"]
+             */
+            types?: Types & ('created' | 'updated' | 'closed' | 'reopened' | 'edited' | 'deleted')[];
+            [k: string]: unknown | undefined;
+          });
         /**
          * Runs your workflow anytime the project_card event occurs. More than one activity type triggers this event. For information about the REST API, see https://developer.github.com/v3/projects/cards.
          */
-        project_card?: null | {
-          types?: Types11;
-          [k: string]: unknown | undefined;
-        };
+        project_card?: EventObject &
+          (null | {
+            /**
+             * @default ["created","moved","converted","edited","deleted"]
+             */
+            types?: Types & ('created' | 'moved' | 'converted' | 'edited' | 'deleted')[];
+            [k: string]: unknown | undefined;
+          });
         /**
          * Runs your workflow anytime the project_column event occurs. More than one activity type triggers this event. For information about the REST API, see https://developer.github.com/v3/projects/columns.
          */
-        project_column?: null | {
-          types?: Types12;
-          [k: string]: unknown | undefined;
-        };
+        project_column?: EventObject &
+          (null | {
+            /**
+             * @default ["created","updated","moved","deleted"]
+             */
+            types?: Types & ('created' | 'updated' | 'moved' | 'deleted')[];
+            [k: string]: unknown | undefined;
+          });
         /**
          * Runs your workflow anytime someone makes a private repository public, which triggers the public event. For information about the REST API, see https://developer.github.com/v3/repos/#edit.
          */
-        public?: {
-          [k: string]: unknown | undefined;
-        } | null;
+        public?: EventObject;
         /**
          * Runs your workflow anytime the pull_request event occurs. More than one activity type triggers this event. For information about the REST API, see https://developer.github.com/v3/pulls.
          * Note: Workflows do not run on private base repositories when you open a pull request from a forked repository.
@@ -890,7 +633,33 @@ export interface HttpsJsonSchemastoreOrgGithubWorkflowJson {
          * The permissions for the GITHUB_TOKEN in forked repositories is read-only. For more information about the GITHUB_TOKEN, see https://help.github.com/en/articles/virtual-environments-for-github-actions.
          */
         pull_request?: null | {
-          types?: Types13;
+          /**
+           * @default ["opened","synchronize","reopened"]
+           */
+          types?: Types &
+            (
+              | 'assigned'
+              | 'unassigned'
+              | 'labeled'
+              | 'unlabeled'
+              | 'opened'
+              | 'edited'
+              | 'closed'
+              | 'reopened'
+              | 'synchronize'
+              | 'converted_to_draft'
+              | 'ready_for_review'
+              | 'locked'
+              | 'unlocked'
+              | 'milestoned'
+              | 'demilestoned'
+              | 'review_requested'
+              | 'review_request_removed'
+              | 'auto_merge_enabled'
+              | 'auto_merge_disabled'
+              | 'enqueued'
+              | 'dequeued'
+            )[];
           branches?: Branch;
           'branches-ignore'?: Branch;
           tags?: Branch;
@@ -905,10 +674,14 @@ export interface HttpsJsonSchemastoreOrgGithubWorkflowJson {
          * Workflows don't run on forked repositories by default. You must enable GitHub Actions in the Actions tab of the forked repository.
          * The permissions for the GITHUB_TOKEN in forked repositories is read-only. For more information about the GITHUB_TOKEN, see https://help.github.com/en/articles/virtual-environments-for-github-actions.
          */
-        pull_request_review?: null | {
-          types?: Types14;
-          [k: string]: unknown | undefined;
-        };
+        pull_request_review?: EventObject &
+          (null | {
+            /**
+             * @default ["submitted","edited","dismissed"]
+             */
+            types?: Types & ('submitted' | 'edited' | 'dismissed')[];
+            [k: string]: unknown | undefined;
+          });
         /**
          * Runs your workflow anytime a comment on a pull request's unified diff is modified, which triggers the pull_request_review_comment event. More than one activity type triggers this event. For information about the REST API, see https://developer.github.com/v3/pulls/comments.
          * Note: Workflows do not run on private base repositories when you open a pull request from a forked repository.
@@ -916,15 +689,45 @@ export interface HttpsJsonSchemastoreOrgGithubWorkflowJson {
          * Workflows don't run on forked repositories by default. You must enable GitHub Actions in the Actions tab of the forked repository.
          * The permissions for the GITHUB_TOKEN in forked repositories is read-only. For more information about the GITHUB_TOKEN, see https://help.github.com/en/articles/virtual-environments-for-github-actions.
          */
-        pull_request_review_comment?: null | {
-          types?: Types;
-          [k: string]: unknown | undefined;
-        };
+        pull_request_review_comment?: EventObject &
+          (null | {
+            /**
+             * @default ["created","edited","deleted"]
+             */
+            types?: Types & ('created' | 'edited' | 'deleted')[];
+            [k: string]: unknown | undefined;
+          });
         /**
          * This event is similar to pull_request, except that it runs in the context of the base repository of the pull request, rather than in the merge commit. This means that you can more safely make your secrets available to the workflows triggered by the pull request, because only workflows defined in the commit on the base repository are run. For example, this event allows you to create workflows that label and comment on pull requests, based on the contents of the event payload.
          */
         pull_request_target?: null | {
-          types?: Types13;
+          /**
+           * @default ["opened","synchronize","reopened"]
+           */
+          types?: Types &
+            (
+              | 'assigned'
+              | 'unassigned'
+              | 'labeled'
+              | 'unlabeled'
+              | 'opened'
+              | 'edited'
+              | 'closed'
+              | 'reopened'
+              | 'synchronize'
+              | 'converted_to_draft'
+              | 'ready_for_review'
+              | 'locked'
+              | 'unlocked'
+              | 'milestoned'
+              | 'demilestoned'
+              | 'review_requested'
+              | 'review_request_removed'
+              | 'auto_merge_enabled'
+              | 'auto_merge_disabled'
+              | 'enqueued'
+              | 'dequeued'
+            )[];
           branches?: Branch;
           'branches-ignore'?: Branch;
           tags?: Branch;
@@ -947,29 +750,34 @@ export interface HttpsJsonSchemastoreOrgGithubWorkflowJson {
         /**
          * Runs your workflow anytime a package is published or updated. For more information, see https://help.github.com/en/github/managing-packages-with-github-packages.
          */
-        registry_package?: null | {
-          types?: Types17;
-          [k: string]: unknown | undefined;
-        };
+        registry_package?: EventObject &
+          (null | {
+            /**
+             * @default ["published","updated"]
+             */
+            types?: Types & ('published' | 'updated')[];
+            [k: string]: unknown | undefined;
+          });
         /**
          * Runs your workflow anytime the release event occurs. More than one activity type triggers this event. For information about the REST API, see https://developer.github.com/v3/repos/releases/ in the GitHub Developer documentation.
          */
-        release?: null | {
-          types?: Types18;
-          [k: string]: unknown | undefined;
-        };
+        release?: EventObject &
+          (null | {
+            /**
+             * @default ["published","unpublished","created","edited","deleted","prereleased","released"]
+             */
+            types?: Types &
+              ('published' | 'unpublished' | 'created' | 'edited' | 'deleted' | 'prereleased' | 'released')[];
+            [k: string]: unknown | undefined;
+          });
         /**
          * Runs your workflow anytime the status of a Git commit changes, which triggers the status event. For information about the REST API, see https://developer.github.com/v3/repos/statuses/.
          */
-        status?: {
-          [k: string]: unknown | undefined;
-        } | null;
+        status?: EventObject;
         /**
          * Runs your workflow anytime the watch event occurs. More than one activity type triggers this event. For information about the REST API, see https://developer.github.com/v3/activity/starring/.
          */
-        watch?: {
-          [k: string]: unknown | undefined;
-        } | null;
+        watch?: EventObject;
         /**
          * Allows workflows to be reused by other workflows.
          */
@@ -981,7 +789,7 @@ export interface HttpsJsonSchemastoreOrgGithubWorkflowJson {
             /**
              * A string identifier to associate with the input. The value of <input_id> is a map of the input's metadata. The <input_id> must be a unique identifier within the inputs object. The <input_id> must start with a letter or _ and contain only alphanumeric characters, -, or _.
              *
-             * This interface was referenced by `undefined`'s JSON-Schema definition
+             * This interface was referenced by `GithubWorkflow`'s JSON-Schema definition
              * via the `patternProperty` "^[_a-zA-Z][a-zA-Z0-9_-]*$".
              */
             [k: string]:
@@ -1012,7 +820,7 @@ export interface HttpsJsonSchemastoreOrgGithubWorkflowJson {
             /**
              * A string identifier to associate with the output. The value of <output_id> is a map of the output's metadata. The <output_id> must be a unique identifier within the outputs object. The <output_id> must start with a letter or _ and contain only alphanumeric characters, -, or _.
              *
-             * This interface was referenced by `undefined`'s JSON-Schema definition
+             * This interface was referenced by `GithubWorkflow`'s JSON-Schema definition
              * via the `patternProperty` "^[_a-zA-Z][a-zA-Z0-9_-]*$".
              */
             [k: string]:
@@ -1035,10 +843,11 @@ export interface HttpsJsonSchemastoreOrgGithubWorkflowJson {
             /**
              * A string identifier to associate with the secret.
              *
-             * This interface was referenced by `undefined`'s JSON-Schema definition
+             * This interface was referenced by `GithubWorkflow`'s JSON-Schema definition
              * via the `patternProperty` "^[_a-zA-Z][a-zA-Z0-9_-]*$".
              */
             [k: string]:
+              | null
               | {
                   /**
                    * A string description of the secret parameter.
@@ -1056,42 +865,38 @@ export interface HttpsJsonSchemastoreOrgGithubWorkflowJson {
         /**
          * You can now create workflows that are manually triggered with the new workflow_dispatch event. You will then see a 'Run workflow' button on the Actions tab, enabling you to easily trigger a run.
          */
-        workflow_dispatch?: null | {
-          /**
-           * Input parameters allow you to specify data that the action expects to use during runtime. GitHub stores input parameters as environment variables. Input ids with uppercase letters are converted to lowercase during runtime. We recommended using lowercase input ids.
-           */
-          inputs?: {
-            [k: string]: WorkflowDispatchInput | undefined;
-          };
-        };
+        workflow_dispatch?: EventObject &
+          (null | {
+            /**
+             * Input parameters allow you to specify data that the action expects to use during runtime. GitHub stores input parameters as environment variables. Input ids with uppercase letters are converted to lowercase during runtime. We recommended using lowercase input ids.
+             */
+            inputs?: {
+              [k: string]: WorkflowDispatchInput | undefined;
+            };
+          });
         /**
          * This event occurs when a workflow run is requested or completed, and allows you to execute a workflow based on the finished result of another workflow. For example, if your pull_request workflow generates build artifacts, you can create a new workflow that uses workflow_run to analyze the results and add a comment to the original pull request.
          */
-        workflow_run?: null | {
-          types?: Types19;
-          /**
-           * @minItems 1
-           */
-          workflows?: [string, ...string[]];
-          /**
-           * This interface was referenced by `undefined`'s JSON-Schema definition
-           * via the `patternProperty` "^branches(-ignore)?$".
-           */
-          [k: string]: unknown | undefined;
-        };
+        workflow_run?: EventObject &
+          (null | {
+            /**
+             * @default ["requested","completed"]
+             */
+            types?: Types & ('requested' | 'completed' | 'in_progress')[];
+            workflows?: [string, ...string[]];
+            'branches-ignore'?: unknown;
+            branches?: unknown;
+            [k: string]: unknown | undefined;
+          });
         /**
          * You can use the GitHub API to trigger a webhook event called repository_dispatch when you want to trigger a workflow for activity that happens outside of GitHub. For more information, see https://developer.github.com/v3/repos/#create-a-repository-dispatch-event.
          * To trigger the custom repository_dispatch webhook event, you must send a POST request to a GitHub API endpoint and provide an event_type name to describe the activity type. To trigger a workflow run, you must also configure your workflow to use the repository_dispatch event.
          */
-        repository_dispatch?: {
-          [k: string]: unknown | undefined;
-        } | null;
+        repository_dispatch?: EventObject;
         /**
          * You can schedule a workflow to run at specific UTC times using POSIX cron syntax (https://pubs.opengroup.org/onlinepubs/9699919799/utilities/crontab.html#tag_20_25_07). You can optionally specify a timezone using an IANA timezone string (https://en.wikipedia.org/wiki/List_of_tz_database_time_zones) for timezone-aware scheduling. Scheduled workflows run on the latest commit on the default or base branch. The shortest interval you can run scheduled workflows is once every 5 minutes.
          * Note: GitHub Actions does not support the non-standard syntax @yearly, @monthly, @weekly, @daily, @hourly, and @reboot.
          * You can use crontab guru (https://crontab.guru/) to help generate your cron syntax and confirm what time it will run. To help you get started, there is also a list of crontab guru examples (https://crontab.guru/examples.html).
-         *
-         * @minItems 1
          */
         schedule?: [
           {
@@ -1117,13 +922,12 @@ export interface HttpsJsonSchemastoreOrgGithubWorkflowJson {
         ];
       };
   /**
-   * To set custom environment variables, you need to specify the variables in the workflow file. You can define environment variables for a step, job, or entire workflow using the jobs.<job_id>.steps[*].env, jobs.<job_id>.env, and env keywords. For more information, see https://docs.github.com/en/actions/learn-github-actions/workflow-syntax-for-github-actions#jobsjob_idstepsenv
+   * A map of environment variables that are available to all jobs and steps in the workflow.
    */
-  env?:
-    | {
-        [k: string]: string | number | boolean | undefined;
-      }
-    | StringContainingExpressionSyntax;
+  env?: Env;
+  /**
+   * A map of default settings that will apply to all jobs in the workflow.
+   */
   defaults?: Defaults;
   /**
    * Concurrency ensures that only a single job or workflow using the same concurrency group will run at a time. A concurrency group can be any string or expression. The expression can use any context except for the secrets context.
@@ -1139,10 +943,29 @@ export interface HttpsJsonSchemastoreOrgGithubWorkflowJson {
    */
   jobs: {
     /**
-     * This interface was referenced by `undefined`'s JSON-Schema definition
+     * This interface was referenced by `GithubWorkflow`'s JSON-Schema definition
      * via the `patternProperty` "^[_a-zA-Z][a-zA-Z0-9_-]*$".
      */
-    [k: string]: NormalJob | ReusableWorkflowCallJob | undefined;
+    [k: string]:
+      | (NormalJob & {
+          secrets?: never;
+          uses?: never;
+          with?: never;
+        })
+      | (ReusableWorkflowCallJob & {
+          container?: never;
+          'continue-on-error'?: never;
+          defaults?: never;
+          env?: never;
+          environment?: never;
+          outputs?: never;
+          'runs-on'?: never;
+          services?: never;
+          snapshot?: never;
+          steps?: never;
+          'timeout-minutes'?: never;
+        })
+      | undefined;
   };
   /**
    * The name for workflow runs generated from the workflow. GitHub displays the workflow run name in the list of workflow runs on your repository's 'Actions' tab.
@@ -1150,11 +973,8 @@ export interface HttpsJsonSchemastoreOrgGithubWorkflowJson {
   'run-name'?: string;
   permissions?: Permissions;
 }
-/**
- * A map of default settings that will apply to all jobs in the workflow.
- */
 export interface Defaults {
-  run?: {
+  run: {
     shell?: Shell;
     'working-directory'?: WorkingDirectory;
   };
@@ -1170,6 +990,8 @@ export interface Concurrency {
   'cancel-in-progress'?: boolean | ExpressionSyntax;
   /**
    * Controls how pending jobs or workflow runs are queued within a concurrency group. With the default `single`, at most one run can be pending — additional pending runs cancel the previous one. With `max`, up to 100 runs can be pending and are processed in FIFO order. The combination of `queue: max` and `cancel-in-progress: true` is not allowed.
+   *
+   * @default "single"
    */
   queue?: 'single' | 'max';
 }
@@ -1209,13 +1031,12 @@ export interface NormalJob {
     [k: string]: string | undefined;
   };
   /**
-   * To set custom environment variables, you need to specify the variables in the workflow file. You can define environment variables for a step, job, or entire workflow using the jobs.<job_id>.steps[*].env, jobs.<job_id>.env, and env keywords. For more information, see https://docs.github.com/en/actions/learn-github-actions/workflow-syntax-for-github-actions#jobsjob_idstepsenv
+   * A map of environment variables that are available to all steps in the job.
    */
-  env?:
-    | {
-        [k: string]: string | number | boolean | undefined;
-      }
-    | StringContainingExpressionSyntax;
+  env?: Env;
+  /**
+   * A map of default settings that will apply to all steps in the job.
+   */
   defaults?: Defaults;
   /**
    * You can use the if conditional to prevent a job from running unless a condition is met. You can use any supported context and expression to create a conditional.
@@ -1226,28 +1047,15 @@ export interface NormalJob {
    * A job contains a sequence of tasks called steps. Steps can run commands, run setup tasks, or run an action in your repository, a public repository, or an action published in a Docker registry. Not all steps run actions, but all actions run as a step. Each step runs in its own process in the virtual environment and has access to the workspace and filesystem. Because steps run in their own process, changes to environment variables are not preserved between steps. GitHub provides built-in steps to set up and complete a job.
    * Must contain either `uses` or `run`
    *
-   *
-   * @minItems 1
    */
   steps?: [Step, ...Step[]];
   /**
    * The maximum number of minutes to let a workflow run before GitHub automatically cancels it. Default: 360
+   *
+   * @default 360
    */
   'timeout-minutes'?: number | ExpressionSyntax;
-  /**
-   * A strategy creates a build matrix for your jobs. You can define different variations of an environment to run each job in.
-   */
-  strategy?: {
-    matrix: Matrix;
-    /**
-     * When set to true, GitHub cancels all in-progress jobs if any matrix job fails. Default: true
-     */
-    'fail-fast'?: boolean | string;
-    /**
-     * The maximum number of jobs that can run simultaneously when using a matrix job strategy. By default, GitHub will maximize the number of jobs run in parallel depending on the available runners on GitHub-hosted virtual machines.
-     */
-    'max-parallel'?: number | string;
-  };
+  strategy?: Strategy;
   /**
    * Prevents a workflow run from failing when a job fails. Set to true to allow a workflow run to pass when this job fails.
    */
@@ -1310,6 +1118,8 @@ export interface Environment {
   url?: string;
   /**
    * Whether to create a deployment for this job. Setting to false lets the job use environment secrets and variables without creating a deployment record. Wait timers and required reviewers still apply.
+   *
+   * @default true
    */
   deployment?: boolean | ExpressionSyntax;
 }
@@ -1321,31 +1131,25 @@ export interface JobContainer {
   /**
    * If the image's container registry requires authentication to pull the image, you can use credentials to set a map of the username and password. The credentials are the same values that you would provide to the `docker login` command.
    */
-  credentials?: {
-    username?: string;
-    password?: string;
-    [k: string]: unknown | undefined;
-  };
+  credentials?:
+    | {
+        username?: string;
+        password?: string;
+        [k: string]: unknown | undefined;
+      }
+    | ExpressionSyntax;
   /**
    * Sets a map of environment variables in the container.
    */
-  env?:
-    | {
-        [k: string]: string | number | boolean | undefined;
-      }
-    | StringContainingExpressionSyntax;
+  env?: Env;
   /**
    * Sets an array of ports to expose on the container.
-   *
-   * @minItems 1
    */
   ports?: [number | string, ...(number | string)[]];
   /**
    * Sets an array of volumes for the container to use. You can use volumes to share data between services or other steps in a job. You can specify named Docker volumes, anonymous Docker volumes, or bind mounts on the host.
    * To specify a volume, you specify the source and destination path: <source>:<destinationPath>
    * The <source> is a volume name or an absolute path on the host machine, and <destinationPath> is an absolute path in the container.
-   *
-   * @minItems 1
    */
   volumes?: [string, ...string[]];
   /**
@@ -1361,31 +1165,25 @@ export interface ServiceContainer {
   /**
    * If the image's container registry requires authentication to pull the image, you can use credentials to set a map of the username and password. The credentials are the same values that you would provide to the `docker login` command.
    */
-  credentials?: {
-    username?: string;
-    password?: string;
-    [k: string]: unknown | undefined;
-  };
+  credentials?:
+    | {
+        username?: string;
+        password?: string;
+        [k: string]: unknown | undefined;
+      }
+    | ExpressionSyntax;
   /**
    * Sets a map of environment variables in the service container.
    */
-  env?:
-    | {
-        [k: string]: string | number | boolean | undefined;
-      }
-    | StringContainingExpressionSyntax;
+  env?: Env;
   /**
    * Sets an array of ports to expose on the service container.
-   *
-   * @minItems 1
    */
   ports?: [number | string, ...(number | string)[]];
   /**
    * Sets an array of volumes for the service container to use. You can use volumes to share data between services or other steps in a job. You can specify named Docker volumes, anonymous Docker volumes, or bind mounts on the host.
    * To specify a volume, you specify the source and destination path: <source>:<destinationPath>
    * The <source> is a volume name or an absolute path on the host machine, and <destinationPath> is an absolute path in the container.
-   *
-   * @minItems 1
    */
   volumes?: [string, ...string[]];
   /**
@@ -1422,31 +1220,14 @@ export interface ReusableWorkflowCallJob {
    */
   uses: string;
   /**
-   * To set custom environment variables, you need to specify the variables in the workflow file. You can define environment variables for a step, job, or entire workflow using the jobs.<job_id>.steps[*].env, jobs.<job_id>.env, and env keywords. For more information, see https://docs.github.com/en/actions/learn-github-actions/workflow-syntax-for-github-actions#jobsjob_idstepsenv
+   * A map of inputs that are passed to the called workflow. Any inputs that you pass must match the input specifications defined in the called workflow. Unlike 'jobs.<job_id>.steps[*].with', the inputs you pass with 'jobs.<job_id>.with' are not be available as environment variables in the called workflow. Instead, you can reference the inputs by using the inputs context.
    */
-  with?:
-    | {
-        [k: string]: string | number | boolean | undefined;
-      }
-    | StringContainingExpressionSyntax;
+  with?: Env;
   /**
    * When a job is used to call a reusable workflow, you can use 'secrets' to provide a map of secrets that are passed to the called workflow. Any secrets that you pass must match the names defined in the called workflow.
    */
   secrets?: Env | 'inherit';
-  /**
-   * A strategy creates a build matrix for your jobs. You can define different variations of an environment to run each job in.
-   */
-  strategy?: {
-    matrix: Matrix;
-    /**
-     * When set to true, GitHub cancels all in-progress jobs if any matrix job fails. Default: true
-     */
-    'fail-fast'?: boolean | string;
-    /**
-     * The maximum number of jobs that can run simultaneously when using a matrix job strategy. By default, GitHub will maximize the number of jobs run in parallel depending on the available runners on GitHub-hosted virtual machines.
-     */
-    'max-parallel'?: number | string;
-  };
+  strategy?: Strategy;
   /**
    * Concurrency ensures that only a single job or workflow using the same concurrency group will run at a time. A concurrency group can be any string or expression. The expression can use any context except for the secrets context.
    * You can also specify concurrency at the workflow level.

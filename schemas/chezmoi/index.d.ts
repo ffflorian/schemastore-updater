@@ -11,6 +11,11 @@ export type Path = string;
  */
 export type AutoBool = boolean | string;
 /**
+ * Go duration string such as '1s' or '1m'. Integer nanosecond values are also accepted.
+ * https://pkg.go.dev/time#ParseDuration
+ */
+export type Duration = string | number;
+/**
  * List of strings. Chezmoi also accepts a comma-separated string through its configuration decoder.
  * https://www.chezmoi.io/reference/configuration-file/
  */
@@ -65,8 +70,10 @@ export interface ChezmoiConfiguration {
   /**
    * Default structured-data output format. TOML is supported as an input format but not as an output format.
    * https://www.chezmoi.io/reference/configuration-file/variables/
+   *
+   * @default "json"
    */
-  format?: ('json' | 'yaml') | string;
+  format?: 'json' | 'yaml' | (string & {});
   destDir?: Path;
   gitHub?: GitHub;
   /**
@@ -96,8 +103,10 @@ export interface ChezmoiConfiguration {
   /**
    * How the source state is represented.
    * https://www.chezmoi.io/reference/configuration-file/variables/
+   *
+   * @default "file"
    */
-  mode?: ('file' | 'symlink') | string;
+  mode?: 'file' | 'symlink' | (string & {});
   /**
    * Pager command used for long output.
    * https://www.chezmoi.io/reference/configuration-file/variables/
@@ -110,6 +119,8 @@ export interface ChezmoiConfiguration {
   /**
    * UNDOCUMENTED. Whether potentially unsafe operations are disabled.
    * https://github.com/twpayne/chezmoi/blob/v2.71.1/internal/cmd/config.go
+   *
+   * @default true
    */
   safe?: boolean;
   scriptEnv?: Environment;
@@ -187,10 +198,9 @@ export interface Environment {
  */
 export interface GitHub {
   /**
-   * Go duration string such as '1s' or '1m'. Integer nanosecond values are also accepted.
-   * https://pkg.go.dev/time#ParseDuration
+   * @default "1m"
    */
-  refreshPeriod?: string | number;
+  refreshPeriod?: Duration;
   [k: string]: unknown | undefined;
 }
 /**
@@ -229,10 +239,9 @@ export interface Pinentry {
   command?: string;
   args?: StringList;
   /**
-   * List of strings. Chezmoi also accepts a comma-separated string through its configuration decoder.
-   * https://www.chezmoi.io/reference/configuration-file/
+   * @default ["allow-external-password-cache"]
    */
-  options?: string[] | string;
+  options?: StringList;
   [k: string]: unknown | undefined;
 }
 /**
@@ -241,10 +250,9 @@ export interface Pinentry {
  */
 export interface Template {
   /**
-   * List of strings. Chezmoi also accepts a comma-separated string through its configuration decoder.
-   * https://www.chezmoi.io/reference/configuration-file/
+   * @default ["missingkey=error"]
    */
-  options?: string[] | string;
+  options?: StringList;
   [k: string]: unknown | undefined;
 }
 /**
@@ -262,6 +270,9 @@ export interface TextConv {
  * https://www.chezmoi.io/reference/configuration-file/variables/
  */
 export interface Warnings {
+  /**
+   * @default true
+   */
   configFileTemplateHasChanged?: boolean;
   [k: string]: unknown | undefined;
 }
@@ -287,6 +298,9 @@ export interface AzureKeyVault {
  * https://www.chezmoi.io/reference/templates/bitwarden-functions/
  */
 export interface Bitwarden {
+  /**
+   * @default "bw"
+   */
   command?: string;
   unlock?: AutoBool;
   [k: string]: unknown | undefined;
@@ -296,6 +310,9 @@ export interface Bitwarden {
  * https://www.chezmoi.io/reference/templates/bitwarden-secrets-manager-functions/
  */
 export interface BitwardenSecrets {
+  /**
+   * @default "bws"
+   */
   command?: string;
   [k: string]: unknown | undefined;
 }
@@ -304,6 +321,9 @@ export interface BitwardenSecrets {
  * https://www.chezmoi.io/reference/templates/dashlane-functions/
  */
 export interface Dashlane {
+  /**
+   * @default "dcli"
+   */
   command?: string;
   args?: StringList;
   [k: string]: unknown | undefined;
@@ -313,6 +333,9 @@ export interface Dashlane {
  * https://www.chezmoi.io/reference/templates/doppler-functions/
  */
 export interface Doppler {
+  /**
+   * @default "doppler"
+   */
   command?: string;
   args?: StringList;
   project?: string;
@@ -333,8 +356,11 @@ export interface Ejson {
  * https://www.chezmoi.io/reference/templates/gopass-functions/
  */
 export interface Gopass {
+  /**
+   * @default "gopass"
+   */
   command?: string;
-  mode?: ('' | 'builtin') | string;
+  mode?: '' | 'builtin' | (string & {});
   [k: string]: unknown | undefined;
 }
 /**
@@ -342,10 +368,19 @@ export interface Gopass {
  * https://www.chezmoi.io/reference/templates/keepassxc-functions/
  */
 export interface Keepassxc {
+  /**
+   * @default "keepassxc-cli"
+   */
   command?: string;
   database?: string;
-  mode?: ('builtin' | 'cache-password' | 'open') | string;
+  /**
+   * @default "cache-password"
+   */
+  mode?: 'builtin' | 'cache-password' | 'open' | (string & {});
   args?: StringList;
+  /**
+   * @default true
+   */
   prompt?: boolean;
   [k: string]: unknown | undefined;
 }
@@ -354,6 +389,9 @@ export interface Keepassxc {
  * https://www.chezmoi.io/reference/templates/keeper-functions/
  */
 export interface Keeper {
+  /**
+   * @default "keeper"
+   */
   command?: string;
   args?: StringList;
   [k: string]: unknown | undefined;
@@ -363,6 +401,9 @@ export interface Keeper {
  * https://www.chezmoi.io/reference/templates/lastpass-functions/
  */
 export interface Lastpass {
+  /**
+   * @default "lpass"
+   */
   command?: string;
   [k: string]: unknown | undefined;
 }
@@ -371,9 +412,18 @@ export interface Lastpass {
  * https://www.chezmoi.io/reference/templates/1password-functions/
  */
 export interface Onepassword {
+  /**
+   * @default "op"
+   */
   command?: string;
+  /**
+   * @default true
+   */
   prompt?: boolean;
-  mode?: ('account' | 'connect' | 'service') | string;
+  /**
+   * @default "account"
+   */
+  mode?: 'account' | 'connect' | 'service' | (string & {});
   [k: string]: unknown | undefined;
 }
 /**
@@ -381,6 +431,9 @@ export interface Onepassword {
  * https://www.chezmoi.io/reference/templates/pass-functions/
  */
 export interface Pass {
+  /**
+   * @default "pass"
+   */
   command?: string;
   [k: string]: unknown | undefined;
 }
@@ -389,8 +442,14 @@ export interface Pass {
  * https://www.chezmoi.io/reference/templates/passhole-functions/
  */
 export interface Passhole {
+  /**
+   * @default "ph"
+   */
   command?: string;
   args?: StringList;
+  /**
+   * @default true
+   */
   prompt?: boolean;
   [k: string]: unknown | undefined;
 }
@@ -399,6 +458,9 @@ export interface Passhole {
  * https://www.chezmoi.io/reference/templates/proton-pass-functions/
  */
 export interface ProtonPass {
+  /**
+   * @default "pass-cli"
+   */
   command?: string;
   [k: string]: unknown | undefined;
 }
@@ -407,6 +469,9 @@ export interface ProtonPass {
  * https://www.chezmoi.io/reference/templates/rbw-functions/
  */
 export interface Rbw {
+  /**
+   * @default "rbw"
+   */
   command?: string;
   [k: string]: unknown | undefined;
 }
@@ -424,6 +489,9 @@ export interface Command {
  * https://www.chezmoi.io/reference/templates/vault-functions/
  */
 export interface Vault {
+  /**
+   * @default "vault"
+   */
   command?: string;
   [k: string]: unknown | undefined;
 }
@@ -437,6 +505,9 @@ export interface Age {
    * https://github.com/twpayne/chezmoi/blob/v2.71.1/internal/chezmoi/ageencryption.go
    */
   useBuiltin?: boolean;
+  /**
+   * @default "age"
+   */
   command?: string;
   args?: StringList;
   identity?: string;
@@ -446,6 +517,9 @@ export interface Age {
   recipients?: StringList;
   recipientsFile?: string;
   recipientsFiles?: StringList;
+  /**
+   * @default ".age"
+   */
   suffix?: string;
   symmetric?: boolean;
   [k: string]: unknown | undefined;
@@ -455,11 +529,17 @@ export interface Age {
  * https://www.chezmoi.io/reference/configuration-file/encryption/gpg/
  */
 export interface Gpg {
+  /**
+   * @default "gpg"
+   */
   command?: string;
   args?: StringList;
   recipient?: string;
   recipients?: StringList;
   symmetric?: boolean;
+  /**
+   * @default ".asc"
+   */
   suffix?: string;
   [k: string]: unknown | undefined;
 }
@@ -469,7 +549,10 @@ export interface Gpg {
  */
 export interface Add {
   encrypt?: boolean;
-  secrets?: ('ignore' | 'warning' | 'error') | string;
+  /**
+   * @default "warning"
+   */
+  secrets?: 'ignore' | 'warning' | 'error' | (string & {});
   templateSymlinks?: boolean;
   [k: string]: unknown | undefined;
 }
@@ -486,6 +569,9 @@ export interface Completion {
  * https://www.chezmoi.io/reference/commands/docker/
  */
 export interface Docker {
+  /**
+   * @default "docker"
+   */
   command?: string;
   [k: string]: unknown | undefined;
 }
@@ -500,6 +586,9 @@ export interface Diff {
   pager?: string;
   pagerArgs?: StringList;
   reverse?: boolean;
+  /**
+   * @default true
+   */
   scriptContents?: boolean;
   [k: string]: unknown | undefined;
 }
@@ -510,12 +599,14 @@ export interface Diff {
 export interface Edit {
   command?: string;
   args?: StringList;
+  /**
+   * @default true
+   */
   hardlink?: boolean;
   /**
-   * Go duration string such as '1s' or '1m'. Integer nanosecond values are also accepted.
-   * https://pkg.go.dev/time#ParseDuration
+   * @default "1s"
    */
-  minDuration?: string | number;
+  minDuration?: Duration;
   watch?: boolean;
   apply?: boolean;
   [k: string]: unknown | undefined;
@@ -525,6 +616,9 @@ export interface Edit {
  * https://www.chezmoi.io/reference/configuration-file/variables/
  */
 export interface Git {
+  /**
+   * @default "git"
+   */
   command?: string;
   autoAdd?: boolean;
   autoCommit?: boolean;
@@ -540,7 +634,10 @@ export interface Git {
  */
 export interface Status {
   exclude?: EntryTypes;
-  pathStyle?: ('absolute' | 'relative') | string;
+  /**
+   * @default "relative"
+   */
+  pathStyle?: 'absolute' | 'relative' | (string & {});
   [k: string]: unknown | undefined;
 }
 /**
@@ -550,7 +647,13 @@ export interface Status {
 export interface Update {
   command?: string;
   args?: StringList;
+  /**
+   * @default true
+   */
   apply?: boolean;
+  /**
+   * @default true
+   */
   recurseSubmodules?: boolean;
   [k: string]: unknown | undefined;
 }

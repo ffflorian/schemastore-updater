@@ -13,58 +13,13 @@ export type StarlakeV1Base = {
   extract?: JDBCSchemasV1 | OpenAPIsV1 | RestAPIsV1;
   load?: DomainV1;
   transform?: AutoJobDescV1;
-  task?: AutoTaskDescV12;
+  task?: AutoTaskDescV1;
   env?: MapString;
   table?: TableV1;
   refs?: RefV1[];
   application?: AppConfigV1;
   [k: string]: unknown | undefined;
-} & StarlakeV1Base1;
-export type ConvertibleToString = string | boolean | number | null;
-export type JDBCSchemasV1 = ExtractV1Base & {
-  /**
-   * Describe what to fetch from a database connection. Scope: Schema and Data extraction.
-   */
-  jdbcSchemas?: JDBCSchemaV1[];
-  /**
-   * Connection used to read/store audit from it. If not defined, fallbacks to connectionRef. Expected connection name as defined in the connections section of the application.conf file. Scope: Data extraction.
-   */
-  auditConnectionRef?: string | boolean | number | null;
-  output?: OutputV1;
-  default?: DefaultJDBCSchemaV1;
-  [k: string]: unknown | undefined;
-};
-export type AttributeNameIsSanitizedAndStoredAsRenamePropertyWhenAttributeSNameDiffersFromSanitizedName = 'ON_LOAD';
-export type JDBCSchemaV1 = JDBCSchemaBase & {
-  /**
-   * List of tables to extract. Scope: Schema and Data extraction.
-   */
-  tables?: JDBCTableV1[];
-  /**
-   * List of tables to exclude. Applied on tables list. Scope: Schema and Data extraction.
-   */
-  exclude?: ConvertibleToString[];
-  [k: string]: unknown | undefined;
-};
-/**
- * Defines OpenAPI schemas extraction
- */
-export type OpenAPIsV1 = ExtractV1Base & {
-  openAPI: OpenAPIV1;
-  [k: string]: unknown | undefined;
-};
-export type RetainOperationOfTypePOSTInOpenAPI = 'POST';
-export type KeepPropertiesOfTypeObjectOrArray = 'ALL';
-export type KeepPropertiesOfTypeObjectDonTDiveOnArrayType = 'OBJECT';
-export type KeepPropertiesOfTypeArrayIfEncountersAnObjectDiveDeeper = 'ARRAY';
-/**
- * Defines REST API data extraction
- */
-export type RestAPIsV1 = ExtractV1Base & {
-  restAPI: RestAPIV1;
-  [k: string]: unknown | undefined;
-};
-export type StarlakeV1Base1 =
+} & (
   | {
       extract: unknown;
       [k: string]: unknown | undefined;
@@ -108,7 +63,354 @@ export type StarlakeV1Base1 =
   | {
       dag: unknown;
       [k: string]: unknown | undefined;
-    };
+    }
+);
+export type ConvertibleToString = string | boolean | number | null;
+/**
+ * Define the value type
+ */
+export type PrimitiveTypeV1 = ConvertibleToString &
+  /**
+   * Any string that match the '.*' regex
+   */
+  (
+    | 'string'
+    /**
+     * Any whole number that match the '[-|+|0-9][0-9]*' regex.
+     * ints are mapped to as 'int' in some database whereas 'longs are mapped as 'bigint' and shorts as 'smallint'
+     */
+    | 'long'
+    /**
+     * Any whole number that match the '[-|+|0-9][0-9]*' regex.
+     * ints are mapped to as 'int' in some database whereas 'longs are mapped as 'bigint' and shorts as 'smallint'
+     */
+    | 'int'
+    /**
+     * Any whole number that match the '[-|+|0-9][0-9]*' regex.
+     * ints are mapped to as 'int' in some database whereas 'longs are mapped as 'bigint' and shorts as 'smallint'
+     */
+    | 'short'
+    /**
+     * Any decimal number that match the '[-+]?\d*\.?\d+[Ee]?[-+]?\d*' regex
+     */
+    | 'double'
+    /**
+     * Any string that match the '(?i)true|yes|[y1]<-TF->(?i)false|no|[n0]' regex,
+     * where the value on the left of '<-T' represent true and values on the right of 'F->' represent the false
+     */
+    | 'boolean'
+    /**
+     * Any single char
+     */
+    | 'byte'
+    /**
+     * Any date that match the 'yyyy-MM-dd' regex (2023-12-31)
+     */
+    | 'date'
+    /**
+     * date/time that match the 'yyyy-MM-dd HH:mm:ss' regex s (2019-12-31 23:59:02).
+     * For epoch timestamp, set pattern attribute to 'epoch_second' or 'epoch_milli'
+     */
+    | 'timestamp'
+    /**
+     * Any floating value that match the '-?\d*\.{0,1}\d+' regex
+     */
+    | 'decimal'
+    /**
+     * Semi structured data type eq. JSON / XML
+     */
+    | 'variant'
+    /**
+     * Any attribute that has children. Set the array to true if this attribute is made of a list of attributes
+     */
+    | 'struct'
+  );
+export type JDBCSchemasV1 = ExtractV1Base & {
+  /**
+   * Describe what to fetch from a database connection. Scope: Schema and Data extraction.
+   */
+  jdbcSchemas?: JDBCSchemaV1[];
+  /**
+   * Connection used to read/store audit from it. If not defined, fallbacks to connectionRef. Expected connection name as defined in the connections section of the application.conf file. Scope: Data extraction.
+   */
+  auditConnectionRef?: ConvertibleToString;
+  /**
+   * Define the output format of data extraction. Scope: Data extraction.
+   */
+  output?: OutputV1;
+  /**
+   * Configuration merged into each of the jdbcSchemas defined in the YAML file. Scope: Schema and Data extraction.
+   */
+  default?: JDBCSchemaBase;
+  openAPI?: never;
+  restAPI?: never;
+  [k: string]: unknown | undefined;
+};
+export type AttributeNameIsSanitizedAndStoredAsRenamePropertyWhenAttributeSNameDiffersFromSanitizedName = 'ON_LOAD';
+export type JDBCSchemaV1 = JDBCSchemaBase & {
+  /**
+   * List of tables to extract. Scope: Schema and Data extraction.
+   */
+  tables?: JDBCTableV1[];
+  /**
+   * List of tables to exclude. Applied on tables list. Scope: Schema and Data extraction.
+   */
+  exclude?: ConvertibleToString[];
+  [k: string]: unknown | undefined;
+};
+/**
+ * Table types supported by the Extract module
+ */
+export type TableTypeV1 = ConvertibleToString & (TableTypeBase | ConvertibleToString);
+/**
+ * Table types supported by the Extract module
+ */
+export type TableTypeBase = ConvertibleToString &
+  /**
+   * SQL Table
+   */
+  (
+    | 'TABLE'
+    /**
+     * SQL View
+     */
+    | 'VIEW'
+    /**
+     * Database specific system table
+     */
+    | 'SYSTEM TABLE'
+    /**
+     * SQL Materialized View
+     */
+    | 'MATERIALIZED VIEW'
+    /**
+     * Global temporary table visible across sessions until explicitly dropped
+     */
+    | 'GLOBAL TEMPORARY'
+    /**
+     * Local temporary table visible only within the current session
+     */
+    | 'LOCAL TEMPORARY'
+    /**
+     * Table alias
+     */
+    | 'ALIAS'
+    /**
+     * Table synonym
+     */
+    | 'SYNONYM'
+  );
+/**
+ * How to trim the input string
+ */
+export type TrimV1 = ConvertibleToString &
+  /**
+   * Remove all leading space chars from the input
+   */
+  (
+    | 'LEFT'
+    /**
+     * Remove all trailing spaces from the input
+     */
+    | 'RIGHT'
+    /**
+     * Remove all leading and trailing spaces from the input
+     */
+    | 'BOTH'
+    /**
+     * Do not remove leading or trailing spaces from the input
+     */
+    | 'NONE'
+  );
+export type OpenAPIsV1 = ExtractV1Base & {
+  /**
+   * Describe how to extract domains and tables from OpenAPI spec
+   */
+  openAPI: OpenAPIV1;
+  [k: string]: unknown | undefined;
+};
+export type RetainOperationOfTypePOSTInOpenAPI = 'POST';
+export type KeepPropertiesOfTypeObjectOrArray = 'ALL';
+export type KeepPropertiesOfTypeObjectDonTDiveOnArrayType = 'OBJECT';
+export type KeepPropertiesOfTypeArrayIfEncountersAnObjectDiveDeeper = 'ARRAY';
+export type RestAPIsV1 = ExtractV1Base & {
+  /**
+   * Describe how to extract data from REST API endpoints
+   */
+  restAPI: RestAPIV1;
+  [k: string]: unknown | undefined;
+};
+/**
+ * DSV by default. Supported file formats are :\n- DSV : Delimiter-separated values file. Delimiter value is specified in the "separator" field.\n- POSITION : FIXED format file where values are located at an exact position in each line.\n- JSON_FLAT : For optimisation purpose, we differentiate JSON with top level values from JSON\n  with deep level fields. JSON_FLAT are JSON files with top level fields only.\n- JSON :  Deep JSON file. Use only when your json documents contain sub-documents, otherwise prefer to\n  use JSON_FLAT since it is much faster.\n- XML : XML files
+ */
+export type FormatV1 = ConvertibleToString &
+  /**
+   * Loader is developer responsibility. loader attribute references a python file that returns a dataframe
+   */
+  (
+    | 'DATAFRAME'
+    /**
+     * any single or multiple character delimited file. Separator is specified in the separator field
+     */
+    | 'DSV'
+    /**
+     * any fixed position file. Positions are specified in the position field
+     */
+    | 'POSITION'
+    /**
+     * any deep json file.
+     * To improve performance, prefer the JSON_FLAT format if your json documents are flat
+     */
+    | 'JSON'
+    /**
+     * any json file containing an array of json objects.
+     */
+    | 'JSON_ARRAY'
+    /**
+     * any flat json file.
+     * To improve performance, prefer this format if your json documents are flat
+     */
+    | 'JSON_FLAT'
+    /**
+     * any xml file. Use the metadata.xml.rowTag field to specify the root tag of your xml file
+     */
+    | 'XML'
+    /**
+     * Used for privacy jobs
+     */
+    | 'TEXT_XML'
+    /**
+     * Kafka topic ingestion. Configure the Kafka connection in the application settings
+     */
+    | 'KAFKA'
+    /**
+     * Kafka streaming ingestion for real-time data processing
+     */
+    | 'KAFKASTREAM'
+    /**
+     * Generic format for custom file types. Requires a custom loader implementation
+     */
+    | 'GENERIC'
+    /**
+     * Any parquet file
+     */
+    | 'PARQUET'
+  );
+/**
+ * Table types supported by the Sink option
+ */
+export type Materialization = ConvertibleToString &
+  /**
+   * SQL Table
+   */
+  (
+    | 'TABLE'
+    /**
+     * SQL View
+     */
+    | 'VIEW'
+    /**
+     * SQL Materialized View
+     */
+    | 'MATERIALIZED_VIEW'
+    /**
+     * Snowflake OLTP tables
+     */
+    | 'HYBRID'
+  );
+/**
+ * Write strategy type including custom strategies. Allows predefined strategies or custom strategy names
+ */
+export type OpenWriteStrategyTypeV1 = ConvertibleToString & (WriteStrategyTypeBase | ConvertibleToString);
+/**
+ * Write strategy type that determines how data is written to the target table
+ */
+export type WriteStrategyTypeBase = ConvertibleToString &
+  /**
+   * Truncate table before writing new data
+   */
+  (
+    | 'OVERWRITE'
+    /**
+     * Append incoming data to the target table
+     */
+    | 'APPEND'
+    /**
+     * Append incoming data to the target table and update existing records using the column key(s)
+     */
+    | 'UPSERT_BY_KEY'
+    /**
+     * Append incoming data to the target table and update existing records using the column key(s) and timestamp
+     */
+    | 'UPSERT_BY_KEY_AND_TIMESTAMP'
+    /**
+     * Delete all records in the target table and insert incoming data
+     */
+    | 'DELETE_THEN_INSERT'
+    /**
+     * Slowly changing dimension type 2: Append incoming data to the target table and update existing records using the column key(s) and timestamp.
+     *   If the target table does not have a start and end date columns, they will be added automatically.
+     *   If the target table does not have a current flag column, it will be added automatically.
+     *   If the target table does not have a version column, it will be added automatically.
+     *   If the target table does not have a hash column, it will be added automatically.
+     *   If the target table does not have a hash column, it will be added automatically.
+     */
+    | 'SCD2'
+    /**
+     * Overwrite the partition(s) of the target table with the incoming data and append new ones
+     */
+    | 'OVERWRITE_BY_PARTITION'
+  );
+export type MergeOnV1 =
+  /**
+   * Merge operation will be applied on the target table only but not on the incoming data
+   */
+  | 'TARGET'
+  /**
+   * Merge operation will be applied on the incoming source data and target tables
+   */
+  | 'SOURCE_AND_TARGET';
+/**
+ * Used to compute metrics on column values.
+ */
+export type MetricTypeV1 = ConvertibleToString &
+  /**
+   * Compute metrics for categorical/discrete values: count, distinct count, frequency distribution
+   */
+  (
+    | 'DISCRETE'
+    /**
+     * Compute metrics for numeric/continuous values: min, max, mean, median, standard deviation, percentiles
+     */
+    | 'CONTINUOUS'
+    /**
+     * Compute metrics for text values: min/max length, pattern analysis, null ratio
+     */
+    | 'TEXT'
+    /**
+     * Do not compute any metrics for this column
+     */
+    | 'NONE'
+  );
+/**
+ * Should this YAML table schema be synchronized with the source table ?
+ */
+export type TableSync = ConvertibleToString &
+  /**
+   * Do not synchronize this table schema with the source table
+   */
+  (
+    | 'NONE'
+    /**
+     * Add missing attributes to the table schema, but do not remove any existing attributes
+     */
+    | 'ADD'
+    /**
+     * Synchronize this table schema with the source table, removing any attributes that are not present in the source table and adding any missing attributes
+     */
+    | 'ALL'
+  );
+export type OrderPendingFilesByCreationDateTime = 'ai.starlake.job.load.IngestionTimeStrategy';
 
 /**
  * Custom type definition. Custom types are defined in the types/types.sl.yml file
@@ -117,50 +419,39 @@ export interface TypeV1 {
   /**
    * unique id for this type
    */
-  name: string | boolean | number | null;
+  name: ConvertibleToString;
   /**
    * Regex used to validate the input field
    */
-  pattern: string | boolean | number | null;
+  pattern: ConvertibleToString;
   /**
    * To what primitive type should this type be mapped.
    *  This is the memory representation of the type, When saving, this primitive type is mapped to the database specific type. Default: string
    */
-  primitiveType?: (string | boolean | number | null) &
-    (
-      | 'string'
-      | 'long'
-      | 'int'
-      | 'short'
-      | 'double'
-      | 'boolean'
-      | 'byte'
-      | 'date'
-      | 'timestamp'
-      | 'decimal'
-      | 'variant'
-      | 'struct'
-    );
+  primitiveType?: PrimitiveTypeV1;
   /**
    * Context-specific parsing configuration:
    * - For double: locale for decimal parsing (e.g., 'fr_FR' for comma as decimal separator)
    * - For decimal: precision and scale as 'precision,scale' (e.g., '38,9')
    * - For timestamp: timezone (e.g., 'UTC', 'Europe/Paris')
    */
-  zone?: string | boolean | number | null;
+  zone?: ConvertibleToString;
   /**
    * This field makes sure that the pattern matches the value you want to match. This will be checked on startup
    */
-  sample?: string | boolean | number | null;
+  sample?: ConvertibleToString;
   /**
    * Describes this type
    */
-  comment?: string | boolean | number | null;
+  comment?: ConvertibleToString;
+  /**
+   * Configure here the type mapping for each datawarehouse.\nWill be used when inferring DDL from schema.
+   */
   ddlMapping?: MapString;
   [k: string]: unknown | undefined;
 }
 /**
- * Configure here the type mapping for each datawarehouse.\nWill be used when inferring DDL from schema.
+ * Map of string
  */
 export interface MapString {
   [k: string]: ConvertibleToString | undefined;
@@ -172,86 +463,76 @@ export interface DagGenerationConfigV1 {
   /**
    * Dag config description
    */
-  comment?: string | boolean | number | null;
+  comment?: ConvertibleToString;
   /**
    * Dag template to use for this config. Usually a .py.j2 file
    */
-  template: string | boolean | number | null;
+  template: ConvertibleToString;
   /**
    * {schedule}, {domain}, {table} in the file name are used for DAG generation purposes
    */
-  filename: string | boolean | number | null;
+  filename: ConvertibleToString;
+  /**
+   * DAG generation options
+   */
   options?: MapString;
   [k: string]: unknown | undefined;
 }
 export interface ExtractV1Base {
-  sanitizeAttributeName?: (
-    'ON_EXTRACT' | AttributeNameIsSanitizedAndStoredAsRenamePropertyWhenAttributeSNameDiffersFromSanitizedName
-  ) &
-    string;
+  sanitizeAttributeName?: /**
+   * attribute name is sanitized and stored as field name. Default.
+   */
+  ('ON_EXTRACT' | AttributeNameIsSanitizedAndStoredAsRenamePropertyWhenAttributeSNameDiffersFromSanitizedName) & string;
   /**
    * With OpenAPI: connection used to reference OpenAPI spec. Supports file (local, storage) or public http url. With others, connection used to retrieve schema and then data. If not defined, fallback to application settings.
    */
-  connectionRef?: string | boolean | number | null;
+  connectionRef?: ConvertibleToString;
   [k: string]: unknown | undefined;
 }
 export interface JDBCSchemaBase {
   /**
    * Optional catalog name in the source database. Scope: Schema and Data extraction.
    */
-  catalog?: string | boolean | number | null;
+  catalog?: ConvertibleToString;
   /**
    * Database schema where source tables are located. For mysql use this instead of catalog. Scope: Schema and Data extraction.
    */
-  schema?: string | boolean | number | null;
+  schema?: ConvertibleToString;
   /**
    * Query template used to retrieve table remarks. Available variables: catalog, schema, table. Scope: Schema extraction.
    */
-  tableRemarks?: string | boolean | number | null;
+  tableRemarks?: ConvertibleToString;
   /**
    * Query template used to retrieve all columns' remark of a table. Available variables: catalog, schema, table. Scope: Schema extraction.
    */
-  columnRemarks?: string | boolean | number | null;
+  columnRemarks?: ConvertibleToString;
   /**
    * One or many of the predefined table types. Scope: Schema and Data extraction.
-   *
-   * Items: Table types supported by the Extract module
    */
-  tableTypes?: ((string | boolean | number | null) &
-    (
-      | ((string | boolean | number | null) &
-          (
-            | 'TABLE'
-            | 'VIEW'
-            | 'SYSTEM TABLE'
-            | 'MATERIALIZED VIEW'
-            | 'GLOBAL TEMPORARY'
-            | 'LOCAL TEMPORARY'
-            | 'ALIAS'
-            | 'SYNONYM'
-          ))
-      | (string | boolean | number | null)
-    ))[];
+  tableTypes?: TableTypeV1[];
   /**
    * Template used during schema extraction in order to generate load files (domain and tables). Scope: Schema extraction.
    */
-  template?: string | boolean | number | null;
+  template?: ConvertibleToString;
   /**
    * Pattern template used to define load tables' file pattern. Available variables: catalog, schema, table. Scope: Schema extraction.
    */
-  pattern?: string | boolean | number | null;
+  pattern?: ConvertibleToString;
   /**
    * Trim strategies applied to numeric fields set on load table's definition. Scope: Schema extraction.
    */
-  numericTrim?: (string | boolean | number | null) & ('LEFT' | 'RIGHT' | 'BOTH' | 'NONE');
+  numericTrim?: TrimV1;
   /**
    * Column to use in order to parallelize data extraction. Scope: Data extraction.
    */
-  partitionColumn?: string | boolean | number | null;
+  partitionColumn?: ConvertibleToString;
   /**
    * Number of data partitions to create. Scope: Data extraction.
    */
   numPartitions?: number;
+  /**
+   * Options to set on database connection if no connectionRef is provided. Scope: Data extraction.
+   */
   connectionOptions?: MapString;
   /**
    * Number of rows to be fetched from the database when additional rows are needed. By default, most JDBC drivers use a fetch size of 10, so if you are reading 1000 objects, increasing the fetch size to 256 can significantly reduce the time required to fetch the query's results. The optimal fetch size is not always obvious. Scope: Data extraction.
@@ -260,7 +541,7 @@ export interface JDBCSchemaBase {
   /**
    * SQL template used on partition column's of type String. Some implementations are already defined, see ai.starlake.extract.JdbcDbUtils.getStringPartitionFunc. Mandatory variables: col, nb_partitions. Scope: Data extraction.
    */
-  stringPartitionFunc?: string | boolean | number | null;
+  stringPartitionFunc?: ConvertibleToString;
   /**
    * Define if we should fetch the entire table's or not. If not, maximum value of partitionColumn seen during last extraction is used in order to fetch incremental data. Scope: Data extraction.
    */
@@ -275,42 +556,40 @@ export interface JDBCTableV1 {
   /**
    * Table name. Set to '*' to extract all tables. Scope: Schema and Data extraction.
    */
-  name?: string | boolean | number | null;
+  name?: ConvertibleToString;
   /**
    * Optional SQL SELECT statement used to extract schema and data. Ignore columns attribute if set. Generated by default
    */
-  sql?: string | boolean | number | null;
+  sql?: ConvertibleToString;
   /**
    * List of columns to extract. All columns by default.
-   *
-   * @minItems 1
    */
   columns?: [
     (
-      | (string | boolean | number | number | null)
+      | ConvertibleToString
       | {
           /**
            * Column name to extract. Scope: Schema and Data extraction.
            */
-          name: string | boolean | number | number | null;
+          name: ConvertibleToString;
           /**
            * Rename database column name. Scope: Schema and Data extraction.
            */
-          rename?: string | boolean | number | number | null;
+          rename?: ConvertibleToString;
           [k: string]: unknown | undefined;
         }
     ),
     ...(
-      | (string | boolean | number | number | null)
+      | ConvertibleToString
       | {
           /**
            * Column name to extract. Scope: Schema and Data extraction.
            */
-          name: string | boolean | number | number | null;
+          name: ConvertibleToString;
           /**
            * Rename database column name. Scope: Schema and Data extraction.
            */
-          rename?: string | boolean | number | number | null;
+          rename?: ConvertibleToString;
           [k: string]: unknown | undefined;
         }
     )[]
@@ -318,11 +597,14 @@ export interface JDBCTableV1 {
   /**
    * Column to use in order to parallelize data extraction. Scope: Data extraction.
    */
-  partitionColumn?: string | boolean | number | null;
+  partitionColumn?: ConvertibleToString;
   /**
    * Number of data partitions to create. Scope: Data extraction.
    */
   numPartitions?: number;
+  /**
+   * Options to set on database connection, only when connectionRef is not defined. Scope: Data extraction.
+   */
   connectionOptions?: MapString;
   /**
    * Number of rows to be fetched from the database when additional rows are needed. By default, most JDBC drivers use a fetch size of 10, so if you are reading 1000 objects, increasing the fetch size to 256 can significantly reduce the time required to fetch the query's results. The optimal fetch size is not always obvious. Scope: Data extraction.
@@ -335,21 +617,21 @@ export interface JDBCTableV1 {
   /**
    * Optional SQL WHERE clause to filter data. This is used to exclude part of the data. This is not related to incremental extraction which is handled automatically by Starflow. Scope: Data extraction.
    */
-  filter?: string | boolean | number | null;
+  filter?: ConvertibleToString;
   /**
    * SQL template used on partition column's of type String. Some implementations are already defined, see ai.starlake.extract.JdbcDbUtils.getStringPartitionFunc. Mandatory variables: col, nb_partitions. Scope: Data extraction.
    */
-  stringPartitionFunc?: string | boolean | number | null;
+  stringPartitionFunc?: ConvertibleToString;
   [k: string]: unknown | undefined;
 }
 /**
- * Define the output format of data extraction. Scope: Data extraction.
+ * Output configuration for a domain
  */
 export interface OutputV1 {
   /**
    * Specifies encoding (charset) of saved CSV files.
    */
-  encoding?: string | boolean | number | null;
+  encoding?: ConvertibleToString;
   /**
    * If true, writes the names of columns as the first line.
    */
@@ -357,121 +639,40 @@ export interface OutputV1 {
   /**
    * Character used as a separator for each field and value.
    */
-  separator?: string | boolean | number | null;
+  separator?: ConvertibleToString;
   /**
    * Character used for escaping quoted values where the separator can be part of the value.
    */
-  quote?: string | boolean | number | null;
+  quote?: ConvertibleToString;
   /**
    * Character used for escaping quotes inside an already quoted value.
    */
-  escape?: string | boolean | number | null;
+  escape?: ConvertibleToString;
   /**
    * String representation of a null value.
    */
-  nullValue?: string | boolean | number | null;
+  nullValue?: ConvertibleToString;
   /**
    * Java date pattern to apply on date object. Have a look at https://docs.oracle.com/javase/8/docs/api/java/time/format/DateTimeFormatter.html
    */
-  datePattern?: string | boolean | number | null;
+  datePattern?: ConvertibleToString;
   /**
    * Java timestamp pattern to apply on timestamp object. Have a look at https://docs.oracle.com/javase/8/docs/api/java/time/format/DateTimeFormatter.html
    */
-  timestampPattern?: string | boolean | number | null;
+  timestampPattern?: ConvertibleToString;
   [k: string]: unknown | undefined;
 }
-/**
- * Configuration merged into each of the jdbcSchemas defined in the YAML file. Scope: Schema and Data extraction.
- */
-export interface DefaultJDBCSchemaV1 {
-  /**
-   * Optional catalog name in the source database. Scope: Schema and Data extraction.
-   */
-  catalog?: string | boolean | number | null;
-  /**
-   * Database schema where source tables are located. For mysql use this instead of catalog. Scope: Schema and Data extraction.
-   */
-  schema?: string | boolean | number | null;
-  /**
-   * Query template used to retrieve table remarks. Available variables: catalog, schema, table. Scope: Schema extraction.
-   */
-  tableRemarks?: string | boolean | number | null;
-  /**
-   * Query template used to retrieve all columns' remark of a table. Available variables: catalog, schema, table. Scope: Schema extraction.
-   */
-  columnRemarks?: string | boolean | number | null;
-  /**
-   * One or many of the predefined table types. Scope: Schema and Data extraction.
-   *
-   * Items: Table types supported by the Extract module
-   */
-  tableTypes?: ((string | boolean | number | null) &
-    (
-      | ((string | boolean | number | null) &
-          (
-            | 'TABLE'
-            | 'VIEW'
-            | 'SYSTEM TABLE'
-            | 'MATERIALIZED VIEW'
-            | 'GLOBAL TEMPORARY'
-            | 'LOCAL TEMPORARY'
-            | 'ALIAS'
-            | 'SYNONYM'
-          ))
-      | (string | boolean | number | null)
-    ))[];
-  /**
-   * Template used during schema extraction in order to generate load files (domain and tables). Scope: Schema extraction.
-   */
-  template?: string | boolean | number | null;
-  /**
-   * Pattern template used to define load tables' file pattern. Available variables: catalog, schema, table. Scope: Schema extraction.
-   */
-  pattern?: string | boolean | number | null;
-  /**
-   * Trim strategies applied to numeric fields set on load table's definition. Scope: Schema extraction.
-   */
-  numericTrim?: (string | boolean | number | null) & ('LEFT' | 'RIGHT' | 'BOTH' | 'NONE');
-  /**
-   * Column to use in order to parallelize data extraction. Scope: Data extraction.
-   */
-  partitionColumn?: string | boolean | number | null;
-  /**
-   * Number of data partitions to create. Scope: Data extraction.
-   */
-  numPartitions?: number;
-  connectionOptions?: MapString;
-  /**
-   * Number of rows to be fetched from the database when additional rows are needed. By default, most JDBC drivers use a fetch size of 10, so if you are reading 1000 objects, increasing the fetch size to 256 can significantly reduce the time required to fetch the query's results. The optimal fetch size is not always obvious. Scope: Data extraction.
-   */
-  fetchSize?: number;
-  /**
-   * SQL template used on partition column's of type String. Some implementations are already defined, see ai.starlake.extract.JdbcDbUtils.getStringPartitionFunc. Mandatory variables: col, nb_partitions. Scope: Data extraction.
-   */
-  stringPartitionFunc?: string | boolean | number | null;
-  /**
-   * Define if we should fetch the entire table's or not. If not, maximum value of partitionColumn seen during last extraction is used in order to fetch incremental data. Scope: Data extraction.
-   */
-  fullExport?: boolean;
-  /**
-   * Sanitize domain's name by keeping alpha numeric characters only. Scope: Schema and Data extraction.
-   */
-  sanitizeName?: boolean;
-  [k: string]: unknown | undefined;
-}
-/**
- * Describe how to extract domains and tables from OpenAPI spec
- */
 export interface OpenAPIV1 {
   /**
    * Common base path used to remove from path in order to generate final table name.
    */
-  basePath?: string | boolean | number | null;
+  basePath?: ConvertibleToString;
+  /**
+   * mapping a format used for string and the starlake attribute type
+   */
   formatTypeMapping?: MapString;
   /**
    * Describe what to fetch from data connection. Scope: Schema and Data extraction.
-   *
-   * @minItems 1
    */
   domains?: [OpenAPIDomainV1, ...OpenAPIDomainV1[]];
   [k: string]: unknown | undefined;
@@ -480,28 +681,24 @@ export interface OpenAPIDomainV1 {
   /**
    * Domain name used to group tables extracted from openAPI spec
    */
-  name: string | boolean | number | number | null;
+  name: ConvertibleToString;
   /**
    * Common base path used to remove from path in order to generate final table name.
    */
-  basePath?: string | boolean | number | number | null;
+  basePath?: ConvertibleToString;
+  /**
+   * Describe what to fetch from data connection. Scope: Schema and Data extraction.
+   */
   schemas?: OpenAPIObjectSchemasV1;
   /**
    * Describe what to fetch from data connection. Scope: Schema and Data extraction.
-   *
-   * @minItems 1
    */
   routes?: [OpenAPIRoutesV1, ...OpenAPIRoutesV1[]];
   [k: string]: unknown | undefined;
 }
-/**
- * Describe what to fetch from data connection. Scope: Schema and Data extraction.
- */
 export interface OpenAPIObjectSchemasV1 {
   /**
    * List of regex used to include open api schemas (#/components/schemas). Defaults to ['.*']. 'Includes' is evaluated before 'excludes'
-   *
-   * @minItems 1
    */
   include?: [ConvertibleToString, ...ConvertibleToString[]];
   /**
@@ -513,38 +710,41 @@ export interface OpenAPIObjectSchemasV1 {
 export interface OpenAPIRoutesV1 {
   /**
    * List of regex used to include open api path '.*'
-   *
-   * @minItems 1
    */
   paths?: [ConvertibleToString, ...ConvertibleToString[]];
   /**
    * Force all routes matching the pattern to be saved as the given name if they don't conflict
    */
-  as?: string | boolean | number | number | null;
+  as?: ConvertibleToString;
   /**
    * List of operations to retrieve schema from. Defaults to ['GET']. Supported values are GET and POST.
-   *
-   * @minItems 1
    */
-  operations?: ['GET' | RetainOperationOfTypePOSTInOpenAPI, ...('GET' | RetainOperationOfTypePOSTInOpenAPI)[]];
+  operations?: [
+    /**
+     * Retain operation of type GET in openAPI
+     */
+    'GET' | RetainOperationOfTypePOSTInOpenAPI,
+    ...(
+      /**
+       * Retain operation of type GET in openAPI
+       */
+      'GET' | RetainOperationOfTypePOSTInOpenAPI
+    )[]
+  ];
   /**
    * List of regex used to excludes api path []
-   *
-   * @minItems 1
    */
   exclude?: [ConvertibleToString, ...ConvertibleToString[]];
   /**
    * List of regex used to excludes fields. Fields and their subfields are separated by _.
-   *
-   * @minItems 1
    */
   excludeFields?: [ConvertibleToString, ...ConvertibleToString[]];
+  /**
+   * Explodes on route's object and split the schema.
+   */
   explode?: OpenAPIRouteObjectExplosionV1;
   [k: string]: unknown | undefined;
 }
-/**
- * Explodes on route's object and split the schema.
- */
 export interface OpenAPIRouteObjectExplosionV1 {
   /**
    * Explode route's object to more object definition. Use object's path with route path as final name. Defaults to ALL
@@ -568,31 +768,53 @@ export interface OpenAPIRouteObjectExplosionV1 {
   [k: string]: unknown | undefined;
 }
 /**
- * Describe how to extract data from REST API endpoints
+ * REST API extraction configuration
  */
 export interface RestAPIV1 {
   /**
    * Base URL of the REST API (e.g. https://api.example.com/v2).
    */
-  baseUrl: string | boolean | number | null;
+  baseUrl: ConvertibleToString;
+  /**
+   * Authentication configuration.
+   */
   auth?: RestAPIAuthV1;
+  /**
+   * Global HTTP headers applied to all requests.
+   */
   headers?: MapString;
+  /**
+   * Rate limiting configuration.
+   */
   rateLimit?: RestAPIRateLimitV1;
+  /**
+   * Retry configuration with exponential backoff.
+   */
   retry?: RestAPIRetryV1;
+  /**
+   * Connection and read timeout configuration.
+   */
   timeout?: RestAPITimeoutV1;
+  /**
+   * HTTP proxy configuration for corporate environments.
+   */
   proxy?: RestAPIProxyV1;
+  /**
+   * TLS/SSL configuration for mTLS or custom CA certificates.
+   */
   tls?: RestAPITlsV1;
+  /**
+   * Default settings applied to all endpoints.
+   */
   defaults?: RestAPIDefaultsV1;
   /**
    * List of API endpoints to extract data from.
-   *
-   * @minItems 1
    */
   endpoints: [RestAPIEndpointV1, ...RestAPIEndpointV1[]];
   [k: string]: unknown | undefined;
 }
 /**
- * Authentication configuration.
+ * Authentication configuration for REST API extraction
  */
 export interface RestAPIAuthV1 {
   /**
@@ -602,91 +824,100 @@ export interface RestAPIAuthV1 {
   /**
    * Bearer token value. Supports {{ENV_VAR}} syntax.
    */
-  token?: string | boolean | number | null;
+  token?: ConvertibleToString;
   /**
    * API key value for api_key auth.
    */
-  key?: string | boolean | number | null;
+  key?: ConvertibleToString;
   /**
    * Header name for api_key auth. Defaults to X-API-Key.
    */
-  header?: string | boolean | number | null;
+  header?: ConvertibleToString;
   /**
    * Username for basic auth.
    */
-  username?: string | boolean | number | null;
+  username?: ConvertibleToString;
   /**
    * Password for basic auth.
    */
-  password?: string | boolean | number | null;
+  password?: ConvertibleToString;
   /**
    * Token endpoint URL for OAuth2 client credentials.
    */
-  tokenUrl?: string | boolean | number | null;
+  tokenUrl?: ConvertibleToString;
   /**
    * Client ID for OAuth2.
    */
-  clientId?: string | boolean | number | null;
+  clientId?: ConvertibleToString;
   /**
    * Client secret for OAuth2.
    */
-  clientSecret?: string | boolean | number | null;
+  clientSecret?: ConvertibleToString;
   /**
    * OAuth2 scope (optional).
    */
-  scope?: string | boolean | number | null;
+  scope?: ConvertibleToString;
   [k: string]: unknown | undefined;
 }
-/**
- * Rate limiting configuration.
- */
 export interface RestAPIRateLimitV1 {
   /**
    * Maximum number of requests per second. Defaults to 10.
+   *
+   * @default 10
    */
   requestsPerSecond?: number;
   [k: string]: unknown | undefined;
 }
 /**
- * Retry configuration with exponential backoff.
+ * Retry configuration for REST API requests
  */
 export interface RestAPIRetryV1 {
   /**
    * Maximum number of retry attempts. Defaults to 3.
+   *
+   * @default 3
    */
   maxRetries?: number;
   /**
    * Initial backoff in milliseconds before first retry. Doubles on each subsequent retry. Defaults to 1000.
+   *
+   * @default 1000
    */
   initialBackoffMs?: number;
   /**
    * Maximum backoff in milliseconds. Defaults to 30000.
+   *
+   * @default 30000
    */
   maxBackoffMs?: number;
   [k: string]: unknown | undefined;
 }
 /**
- * Connection and read timeout configuration.
+ * Timeout configuration for REST API connections
  */
 export interface RestAPITimeoutV1 {
   /**
    * Connection timeout in milliseconds. Defaults to 30000.
+   *
+   * @default 30000
    */
   connectTimeoutMs?: number;
   /**
    * Read timeout in milliseconds. Defaults to 60000.
+   *
+   * @default 60000
    */
   readTimeoutMs?: number;
   [k: string]: unknown | undefined;
 }
 /**
- * HTTP proxy configuration for corporate environments.
+ * HTTP proxy configuration
  */
 export interface RestAPIProxyV1 {
   /**
    * Proxy hostname.
    */
-  host: string | boolean | number | null;
+  host: ConvertibleToString;
   /**
    * Proxy port.
    */
@@ -694,50 +925,61 @@ export interface RestAPIProxyV1 {
   /**
    * Proxy authentication username (optional). Supports {{ENV_VAR}}.
    */
-  username?: string | boolean | number | null;
+  username?: ConvertibleToString;
   /**
    * Proxy authentication password (optional). Supports {{ENV_VAR}}.
    */
-  password?: string | boolean | number | null;
+  password?: ConvertibleToString;
   [k: string]: unknown | undefined;
 }
 /**
- * TLS/SSL configuration for mTLS or custom CA certificates.
+ * TLS/SSL configuration for mTLS or custom certificates
  */
 export interface RestAPITlsV1 {
   /**
    * Path to the trust store file (JKS format). Supports {{ENV_VAR}}.
    */
-  trustStorePath?: string | boolean | number | null;
+  trustStorePath?: ConvertibleToString;
   /**
    * Trust store password. Supports {{ENV_VAR}}.
    */
-  trustStorePassword?: string | boolean | number | null;
+  trustStorePassword?: ConvertibleToString;
   /**
    * Path to the key store file for client certificates (JKS format). Supports {{ENV_VAR}}.
    */
-  keyStorePath?: string | boolean | number | null;
+  keyStorePath?: ConvertibleToString;
   /**
    * Key store password. Supports {{ENV_VAR}}.
    */
-  keyStorePassword?: string | boolean | number | null;
+  keyStorePassword?: ConvertibleToString;
   /**
    * Trust all certificates (development only). Defaults to false.
+   *
+   * @default false
    */
   insecure?: boolean;
   [k: string]: unknown | undefined;
 }
 /**
- * Default settings applied to all endpoints.
+ * Default settings applied to all endpoints
  */
 export interface RestAPIDefaultsV1 {
+  /**
+   * Default pagination strategy for all endpoints.
+   */
   pagination?: RestAPIPaginationV1;
+  /**
+   * Default headers applied to all endpoints.
+   */
   headers?: MapString;
+  /**
+   * Default query parameters applied to all endpoints.
+   */
   queryParams?: MapString;
   [k: string]: unknown | undefined;
 }
 /**
- * Default pagination strategy for all endpoints.
+ * Pagination strategy for REST API endpoints
  */
 export interface RestAPIPaginationV1 {
   /**
@@ -747,25 +989,27 @@ export interface RestAPIPaginationV1 {
   /**
    * Query parameter name for page size limit.
    */
-  limitParam?: string | boolean | number | null;
+  limitParam?: ConvertibleToString;
   /**
    * Query parameter name for offset (offset pagination).
    */
-  offsetParam?: string | boolean | number | null;
+  offsetParam?: ConvertibleToString;
   /**
    * Query parameter name for cursor value (cursor pagination).
    */
-  cursorParam?: string | boolean | number | null;
+  cursorParam?: ConvertibleToString;
   /**
    * JSONPath to extract cursor from response (e.g. $.meta.next_cursor).
    */
-  cursorPath?: string | boolean | number | null;
+  cursorPath?: ConvertibleToString;
   /**
    * Query parameter name for page number (page_number pagination).
    */
-  pageParam?: string | boolean | number | null;
+  pageParam?: ConvertibleToString;
   /**
    * Number of records per page. Defaults to 100.
+   *
+   * @default 100
    */
   pageSize?: number;
   [k: string]: unknown | undefined;
@@ -777,34 +1021,47 @@ export interface RestAPIEndpointV1 {
   /**
    * API endpoint path (e.g. /api/v2/customers).
    */
-  path: string | boolean | number | number | null;
+  path: ConvertibleToString;
   /**
    * HTTP method. Defaults to GET.
+   *
+   * @default "GET"
    */
   method?: 'GET' | 'POST';
   /**
    * Table name override. If not set, derived from the last path segment.
    */
-  as?: string | boolean | number | number | null;
+  as?: ConvertibleToString;
   /**
    * Domain name to group this endpoint under. Defaults to 'default'.
+   *
+   * @default "default"
    */
-  domain?: string | boolean | number | number | null;
+  domain?: ConvertibleToString;
+  /**
+   * Additional HTTP headers for this endpoint.
+   */
   headers?: MapString;
+  /**
+   * Additional query parameters for this endpoint.
+   */
   queryParams?: MapString;
   /**
    * JSON request body for POST endpoints.
    */
-  requestBody?: string | boolean | number | number | null;
-  pagination?: RestAPIPaginationV11;
+  requestBody?: ConvertibleToString;
+  /**
+   * Pagination strategy for this endpoint. Overrides defaults.
+   */
+  pagination?: RestAPIPaginationV1;
   /**
    * JSONPath to the data array in the response (e.g. $.data or $.results).
    */
-  responsePath?: string | boolean | number | number | null;
+  responsePath?: ConvertibleToString;
   /**
    * Field name used for incremental extraction. The max value is saved between runs.
    */
-  incrementalField?: string | boolean | number | number | null;
+  incrementalField?: ConvertibleToString;
   /**
    * Child endpoints that depend on parent records. Use {parent.fieldName} in path.
    */
@@ -816,41 +1073,7 @@ export interface RestAPIEndpointV1 {
   /**
    * JSONPath to check for error indicators in 200 responses (e.g. $.error). If the value at this path is non-null, the response is treated as an error.
    */
-  errorPath?: string | boolean | number | number | null;
-  [k: string]: unknown | undefined;
-}
-/**
- * Pagination strategy for this endpoint. Overrides defaults.
- */
-export interface RestAPIPaginationV11 {
-  /**
-   * Pagination strategy type
-   */
-  type: 'offset' | 'cursor' | 'link_header' | 'page_number';
-  /**
-   * Query parameter name for page size limit.
-   */
-  limitParam?: string | boolean | number | null;
-  /**
-   * Query parameter name for offset (offset pagination).
-   */
-  offsetParam?: string | boolean | number | null;
-  /**
-   * Query parameter name for cursor value (cursor pagination).
-   */
-  cursorParam?: string | boolean | number | null;
-  /**
-   * JSONPath to extract cursor from response (e.g. $.meta.next_cursor).
-   */
-  cursorPath?: string | boolean | number | null;
-  /**
-   * Query parameter name for page number (page_number pagination).
-   */
-  pageParam?: string | boolean | number | null;
-  /**
-   * Number of records per page. Defaults to 100.
-   */
-  pageSize?: number;
+  errorPath?: ConvertibleToString;
   [k: string]: unknown | undefined;
 }
 /**
@@ -862,12 +1085,12 @@ export interface DomainV1 {
    *                    - When using HDFS or Cloud Storage,  files once ingested are stored in a sub-directory named after the domain name.
    *                    - When used with BigQuery, files are ingested and sorted in tables under a dataset named after the domain name.
    */
-  name?: string | boolean | number | null;
+  name?: ConvertibleToString;
   metadata?: MetadataV1;
   /**
    * Domain Description (free text)
    */
-  comment?: string | boolean | number | null;
+  comment?: ConvertibleToString;
   /**
    * Set of string to attach to this domain
    */
@@ -875,36 +1098,19 @@ export interface DomainV1 {
   /**
    * If present, the domain is renamed to this name in the target database
    */
-  rename?: string | boolean | number | null;
+  rename?: ConvertibleToString;
   /**
    * Output Database (refer to a project id in BigQuery). Default to SL_DATABASE env var if set.
    */
-  database?: string | boolean | number | null;
+  database?: ConvertibleToString;
   [k: string]: unknown | undefined;
 }
 export interface MetadataV1 {
-  /**
-   * DSV by default. Supported file formats are :\n- DSV : Delimiter-separated values file. Delimiter value is specified in the "separator" field.\n- POSITION : FIXED format file where values are located at an exact position in each line.\n- JSON_FLAT : For optimisation purpose, we differentiate JSON with top level values from JSON\n  with deep level fields. JSON_FLAT are JSON files with top level fields only.\n- JSON :  Deep JSON file. Use only when your json documents contain sub-documents, otherwise prefer to\n  use JSON_FLAT since it is much faster.\n- XML : XML files
-   */
-  format?: (string | boolean | number | null) &
-    (
-      | 'DATAFRAME'
-      | 'DSV'
-      | 'POSITION'
-      | 'JSON'
-      | 'JSON_ARRAY'
-      | 'JSON_FLAT'
-      | 'XML'
-      | 'TEXT_XML'
-      | 'KAFKA'
-      | 'KAFKASTREAM'
-      | 'GENERIC'
-      | 'PARQUET'
-    );
+  format?: FormatV1;
   /**
    * UTF-8 if not specified.
    */
-  encoding?: string | boolean | number | null;
+  encoding?: ConvertibleToString;
   /**
    * are json objects on a single line or multiple line ? Single by default.  false means single. false also means faster
    */
@@ -920,22 +1126,22 @@ export interface MetadataV1 {
   /**
    * the values delimiter,  ';' by default value may be a multichar string starting from Spark3
    */
-  separator?: string | boolean | number | null;
+  separator?: ConvertibleToString;
   /**
    * The String quote char, '"' by default
    */
-  quote?: string | boolean | number | null;
+  quote?: ConvertibleToString;
   /**
    * escaping char '\' by default
    */
-  escape?: string | boolean | number | null;
+  escape?: ConvertibleToString;
   sink?: AllSinksV1;
   /**
    * Folder on the local filesystem where incoming files are stored.
    *  Typically, this folder will be scanned periodically to move the dataset to the cluster for ingestion.
    *                      Files located in this folder are moved to the stage folder for ingestion by the "import" command.
    */
-  directory?: string | boolean | number | null;
+  directory?: ConvertibleToString;
   /**
    * recognized filename extensions. json, csv, dsv, psv are recognized by default.
    * Only files with these extensions will be moved to the stage folder.
@@ -946,12 +1152,15 @@ export interface MetadataV1 {
    * Files are moved to the stage folder only once a file with the same name as the source file and with this extension is present.
    * To move a file without requiring an ack file to be present, set explicitly this property to the empty string value "".
    */
-  ack?: string | boolean | number | null;
+  ack?: ConvertibleToString;
+  /**
+   * Options to add to the spark reader
+   */
   options?: MapString;
   /**
    * Loader to use, 'spark' or 'native'. Default to 'spark' of SL_LOADER env variable is set to 'native'
    */
-  loader?: string | boolean | number | null;
+  loader?: ConvertibleToString;
   /**
    * Treat empty columns as null in DSV files. Default to false
    */
@@ -959,16 +1168,22 @@ export interface MetadataV1 {
   /**
    * Cron expression to use for this domain/table
    */
-  dagRef?: string | boolean | number | null;
+  dagRef?: ConvertibleToString;
+  /**
+   * Configure freshness checks on this dataset
+   */
   freshness?: FreshnessV1;
   /**
    * Treat a specific input string as a null value indicator
    */
-  nullValue?: string | boolean | number | null;
+  nullValue?: ConvertibleToString;
   /**
    * Cron expression to use for this domain/table
    */
-  schedule?: string | boolean | number | null;
+  schedule?: ConvertibleToString;
+  /**
+   * Write strategy to use when writing the data. Default is APPEND
+   */
   writeStrategy?: WriteStrategyV1;
   [k: string]: unknown | undefined;
 }
@@ -976,7 +1191,7 @@ export interface AllSinksV1 {
   /**
    * JDBC: Connection String
    */
-  connectionRef?: string | boolean | number | null;
+  connectionRef?: ConvertibleToString;
   /**
    * FS or BQ: List of attributes to use for clustering
    */
@@ -992,7 +1207,7 @@ export interface AllSinksV1 {
   /**
    * Should we materialize as a table or as a view when saving the results ? TABLE by default.
    */
-  materializedView?: (string | boolean | number | null) & ('TABLE' | 'VIEW' | 'MATERIALIZED_VIEW' | 'HYBRID');
+  materializedView?: Materialization;
   /**
    * BQ: Enable automatic refresh of materialized view ? false by default.
    */
@@ -1004,15 +1219,15 @@ export interface AllSinksV1 {
   /**
    * ES: Attribute to use as id of the document. Generated by Elasticsearch if not specified.
    */
-  id?: string | boolean | number | null;
+  id?: ConvertibleToString;
   /**
    * FS: File format
    */
-  format?: string | boolean | number | null;
+  format?: ConvertibleToString;
   /**
    * FS: File extension
    */
-  extension?: string | boolean | number | null;
+  extension?: ConvertibleToString;
   /**
    * columns to use for sharding. table will be named table_{sharding(0)}_{sharding(1)}
    */
@@ -1029,67 +1244,33 @@ export interface AllSinksV1 {
    * Optional path attribute if you want to save the file outside of the default location (datasets folder)
    */
   path?: string;
+  /**
+   * Additional Spark writer options (e.g., compression, partitionOverwriteMode)
+   */
   options?: MapString;
   [k: string]: unknown | undefined;
 }
-/**
- * Configure freshness checks on this dataset
- */
 export interface FreshnessV1 {
   /**
    * How old may be the data before a warning is raised. Use syntax like '3 day' or '2 hour' or '30 minute'
    */
-  warn?: string | boolean | number | null;
+  warn?: ConvertibleToString;
   /**
    * How old may be the data before an error is raised. Use syntax like '3 day' or '2 hour' or '30 minute'
    */
-  error?: string | boolean | number | null;
+  error?: ConvertibleToString;
   [k: string]: unknown | undefined;
 }
-/**
- * Write strategy to use when writing the data. Default is APPEND
- */
 export interface WriteStrategyV1 {
   /**
    * Write strategy type: OVERWRITE, APPEND, UPSERT_BY_KEY, UPSERT_BY_KEY_AND_TIMESTAMP, DELETE_THEN_INSERT, SCD2, or OVERWRITE_BY_PARTITION
    */
-  type?: (string | boolean | number | null) &
-    (
-      | ((string | boolean | number | null) &
-          (
-            | 'OVERWRITE'
-            | 'APPEND'
-            | 'UPSERT_BY_KEY'
-            | 'UPSERT_BY_KEY_AND_TIMESTAMP'
-            | 'DELETE_THEN_INSERT'
-            | 'SCD2'
-            | 'OVERWRITE_BY_PARTITION'
-          ))
-      | (string | boolean | number | null)
-    );
+  type?: OpenWriteStrategyTypeV1;
   /**
    * Map of connection type to write strategy. Allows different strategies per target database
    */
   types?: {
-    /**
-     * Write strategy type including custom strategies. Allows predefined strategies or custom strategy names
-     */
-    [k: string]:
-      | ((string | boolean | number | null) &
-          (
-            | ((string | boolean | number | null) &
-                (
-                  | 'OVERWRITE'
-                  | 'APPEND'
-                  | 'UPSERT_BY_KEY'
-                  | 'UPSERT_BY_KEY_AND_TIMESTAMP'
-                  | 'DELETE_THEN_INSERT'
-                  | 'SCD2'
-                  | 'OVERWRITE_BY_PARTITION'
-                ))
-            | (string | boolean | number | null)
-          ))
-      | undefined;
+    [k: string]: OpenWriteStrategyTypeV1 | undefined;
   };
   /**
    * List of columns to use as key(s) for the target table.
@@ -1100,54 +1281,57 @@ export interface WriteStrategyV1 {
    * timestamp column to use for the target table.
    *  This is used to update existing records in the target table by strategies UPSERT_BY_KEY_AND_TIMESTAMP and SCD2.
    */
-  timestamp?: string | boolean | number | null;
+  timestamp?: ConvertibleToString;
   /**
    * SQL WHERE clause filter applied when reading from the target table during merge operations
    */
-  queryFilter?: string | boolean | number | null;
+  queryFilter?: ConvertibleToString;
   /**
    * Merge strategy: TARGET or SOURCE_AND_TARGET.
    *   TARGET means that the merge operation will be applied on the target table only.
    *   SOURCE_AND_TARGET means that the merge operation will be applied on the incoming source data and target tables.
    */
-  on?: 'TARGET' | 'SOURCE_AND_TARGET';
+  on?: MergeOnV1;
   /**
    * column name to use for the start timestamp.
    *  This is used to update existing records in the target table by strategy SCD2.
    */
-  startTs?: string | boolean | number | null;
+  startTs?: ConvertibleToString;
   /**
    * column name to use for the end timestamp.
    *  This is used to update existing records in the target table by strategy SCD2.
    */
-  endTs?: string | boolean | number | null;
+  endTs?: ConvertibleToString;
   [k: string]: unknown | undefined;
 }
 export interface AutoJobDescV1 {
   /**
    * Optional name. If not specified, the name of the file without the extension is used.
    */
-  name?: string | boolean | number | null;
+  name?: ConvertibleToString;
+  /**
+   * Items: List of transform tasks to execute
+   */
   tasks?: AutoTaskDescV1[];
   /**
    * Optional description.
    */
-  comment?: string | boolean | number | null;
-  default?: AutoTaskDescV11;
+  comment?: ConvertibleToString;
+  /**
+   * Default task properties to apply to all tasks defined in tasks section and in included files
+   */
+  default?: AutoTaskDescV1;
   [k: string]: unknown | undefined;
 }
-/**
- * List of transform tasks to execute
- */
 export interface AutoTaskDescV1 {
   /**
    * Task name. If not specified, defaults to the filename without extension
    */
-  name?: string | boolean | number | null;
+  name?: ConvertibleToString;
   /**
    * Used internally. The SQL should always be written in a separate file named after the transform name. If the transform is named transf.sl.yml then then the sql should be stored in the file transf.sql. It will contain the main SQL request to execute
    */
-  sql?: string | boolean | number | null;
+  sql?: ConvertibleToString;
   /**
    * attach streams to task (Snowflake only)
    */
@@ -1159,15 +1343,15 @@ export interface AutoTaskDescV1 {
   /**
    * Output Database (refer to a project id in BigQuery). Default to SL_DATABASE env var if set.
    */
-  database?: string | boolean | number | null;
+  database?: ConvertibleToString;
   /**
    * Output domain in output Area (Will be the Database name in Hive or Dataset in BigQuery)
    */
-  domain?: string | boolean | number | null;
+  domain?: ConvertibleToString;
   /**
    * Dataset Name in output Area (Will be the Table name in Hive & BigQuery)
    */
-  table?: string | boolean | number | null;
+  table?: ConvertibleToString;
   /**
    * List of columns used for partitioning the output.
    */
@@ -1193,8 +1377,11 @@ export interface AutoTaskDescV1 {
   /**
    * Output table description
    */
-  comment?: string | boolean | number | null;
-  freshness?: FreshnessV11;
+  comment?: ConvertibleToString;
+  /**
+   * Configure freshness checks on the output table
+   */
+  freshness?: FreshnessV1;
   /**
    * Attributes
    */
@@ -1202,20 +1389,23 @@ export interface AutoTaskDescV1 {
   /**
    * Python script URI to execute instead of the SQL request
    */
-  python?: string | boolean | number | null;
+  python?: ConvertibleToString;
   /**
    * Set of string to attach to the output table
    */
   tags?: ConvertibleToString[];
-  writeStrategy?: WriteStrategyV11;
+  /**
+   * Write strategy to use when writing the data. Default is APPEND
+   */
+  writeStrategy?: WriteStrategyV1;
   /**
    * Cron expression to use for this task
    */
-  schedule?: string | boolean | number | null;
+  schedule?: ConvertibleToString;
   /**
    * Cron expression to use for this domain/table
    */
-  dagRef?: string | boolean | number | null;
+  dagRef?: ConvertibleToString;
   /**
    * Number of milliseconds before a communication timeout.
    */
@@ -1231,7 +1421,7 @@ export interface AutoTaskDescV1 {
   /**
    * Schema synchronization strategy: NONE (no sync), ADD (add missing columns), or ALL (full sync with source)
    */
-  syncStrategy?: (string | boolean | number | null) & ('NONE' | 'ADD' | 'ALL');
+  syncStrategy?: TableSync;
   /**
    * Dataset triggering strategy to determine when this task should be executed based on dataset changes: & and | operators are allowed (dataset1 & dataset2) | dataset3
    */
@@ -1245,11 +1435,11 @@ export interface RowLevelSecurityV1 {
   /**
    * This Row Level Security unique name
    */
-  name: string | boolean | number | null;
+  name: ConvertibleToString;
   /**
    * The condition that goes to the WHERE clause and limit the visible rows.
    */
-  predicate?: string | boolean | number | null;
+  predicate?: ConvertibleToString;
   /**
    * user / groups / service accounts to which this security level is applied.
    * ex : user:me@mycompany.com,group:group@mycompany.com,serviceAccount:mysa@google-accounts.com
@@ -1258,14 +1448,14 @@ export interface RowLevelSecurityV1 {
   /**
    * Description for this access policy
    */
-  description?: string | boolean | number | null;
+  description?: ConvertibleToString;
   [k: string]: unknown | undefined;
 }
 export interface ExpectationItemV1 {
   /**
    * SQL expression that must evaluate to true for the expectation to pass. Use {{table}} to reference the output table
    */
-  expect?: string | boolean | number | null;
+  expect?: ConvertibleToString;
   /**
    * should load / transform fail on expectation error ?
    */
@@ -1279,7 +1469,7 @@ export interface AccessControlEntryV1 {
   /**
    * This role to give to the granted users
    */
-  role: string | boolean | number | null;
+  role: ConvertibleToString;
   /**
    * user / groups / service accounts to which this security level is applied.
    * ex : user:me@mycompany.com,group:group@mycompany.com,serviceAccount:mysa@google-accounts.com
@@ -1288,32 +1478,18 @@ export interface AccessControlEntryV1 {
   /**
    * This Access Control Entry unique name
    */
-  name?: string | boolean | number | null;
-  [k: string]: unknown | undefined;
-}
-/**
- * Configure freshness checks on the output table
- */
-export interface FreshnessV11 {
-  /**
-   * How old may be the data before a warning is raised. Use syntax like '3 day' or '2 hour' or '30 minute'
-   */
-  warn?: string | boolean | number | null;
-  /**
-   * How old may be the data before an error is raised. Use syntax like '3 day' or '2 hour' or '30 minute'
-   */
-  error?: string | boolean | number | null;
+  name?: ConvertibleToString;
   [k: string]: unknown | undefined;
 }
 export interface AttributeV1 {
   /**
    * Attribute name as defined in the source dataset and as received in the file
    */
-  name: string | boolean | number | null;
+  name: ConvertibleToString;
   /**
    * Semantic type of the attribute. Can be a primitive type (string, long, int, double, boolean, date, timestamp, decimal) or a custom type defined in types.sl.yml. Default is 'string'
    */
-  type?: string | boolean | number | null;
+  type?: ConvertibleToString;
   /**
    * Is this attribute an array/list of values? Default is false
    */
@@ -1325,23 +1501,23 @@ export interface AttributeV1 {
   /**
    * Should this attribute be applied a privacy transformation at ingestion time
    */
-  privacy?: string | boolean | number | null;
+  privacy?: ConvertibleToString;
   /**
    * Column description that will be stored as column comment in the target database
    */
-  comment?: string | boolean | number | null;
+  comment?: ConvertibleToString;
   /**
    * If present, the attribute is renamed with this name
    */
-  rename?: string | boolean | number | null;
+  rename?: ConvertibleToString;
   /**
    * Sample data for this attribute
    */
-  sample?: string | boolean | number | null;
+  sample?: ConvertibleToString;
   /**
    * If present, what kind of stat should be computed for this field
    */
-  metricType?: (string | boolean | number | null) & ('DISCRETE' | 'CONTINUOUS' | 'TEXT' | 'NONE');
+  metricType?: MetricTypeV1;
   /**
    * List of sub-attributes (valid for JSON and XML files only)
    */
@@ -1350,23 +1526,20 @@ export interface AttributeV1 {
   /**
    * Default value for this attribute when it is not present.
    */
-  default?: string | boolean | number | null;
+  default?: ConvertibleToString;
   /**
    * Tags associated with this attribute
    */
   tags?: ConvertibleToString[];
-  /**
-   * How to trim the input string
-   */
-  trim?: (string | boolean | number | null) & ('LEFT' | 'RIGHT' | 'BOTH' | 'NONE');
+  trim?: TrimV1;
   /**
    * Scripted field : SQL request on renamed column
    */
-  script?: string | boolean | number | null;
+  script?: ConvertibleToString;
   /**
    * If this attribute is a foreign key, reference to [domain.]table[.attribute]
    */
-  foreignKey?: string | boolean | number | null;
+  foreignKey?: ConvertibleToString;
   /**
    * Should this attribute be ignored on ingestion. Default to false
    */
@@ -1374,7 +1547,7 @@ export interface AttributeV1 {
   /**
    * Policy tag to assign to this attribute. Used for column level security
    */
-  accessPolicy?: string | boolean | number | null;
+  accessPolicy?: ConvertibleToString;
   [k: string]: unknown | undefined;
 }
 /**
@@ -1392,284 +1565,6 @@ export interface PositionV1 {
   [k: string]: unknown | undefined;
 }
 /**
- * Write strategy to use when writing the data. Default is APPEND
- */
-export interface WriteStrategyV11 {
-  /**
-   * Write strategy type: OVERWRITE, APPEND, UPSERT_BY_KEY, UPSERT_BY_KEY_AND_TIMESTAMP, DELETE_THEN_INSERT, SCD2, or OVERWRITE_BY_PARTITION
-   */
-  type?: (string | boolean | number | null) &
-    (
-      | ((string | boolean | number | null) &
-          (
-            | 'OVERWRITE'
-            | 'APPEND'
-            | 'UPSERT_BY_KEY'
-            | 'UPSERT_BY_KEY_AND_TIMESTAMP'
-            | 'DELETE_THEN_INSERT'
-            | 'SCD2'
-            | 'OVERWRITE_BY_PARTITION'
-          ))
-      | (string | boolean | number | null)
-    );
-  /**
-   * Map of connection type to write strategy. Allows different strategies per target database
-   */
-  types?: {
-    /**
-     * Write strategy type including custom strategies. Allows predefined strategies or custom strategy names
-     */
-    [k: string]:
-      | ((string | boolean | number | null) &
-          (
-            | ((string | boolean | number | null) &
-                (
-                  | 'OVERWRITE'
-                  | 'APPEND'
-                  | 'UPSERT_BY_KEY'
-                  | 'UPSERT_BY_KEY_AND_TIMESTAMP'
-                  | 'DELETE_THEN_INSERT'
-                  | 'SCD2'
-                  | 'OVERWRITE_BY_PARTITION'
-                ))
-            | (string | boolean | number | null)
-          ))
-      | undefined;
-  };
-  /**
-   * List of columns to use as key(s) for the target table.
-   *   This is used to update existing records in the target table.
-   */
-  key?: ConvertibleToString[];
-  /**
-   * timestamp column to use for the target table.
-   *  This is used to update existing records in the target table by strategies UPSERT_BY_KEY_AND_TIMESTAMP and SCD2.
-   */
-  timestamp?: string | boolean | number | null;
-  /**
-   * SQL WHERE clause filter applied when reading from the target table during merge operations
-   */
-  queryFilter?: string | boolean | number | null;
-  /**
-   * Merge strategy: TARGET or SOURCE_AND_TARGET.
-   *   TARGET means that the merge operation will be applied on the target table only.
-   *   SOURCE_AND_TARGET means that the merge operation will be applied on the incoming source data and target tables.
-   */
-  on?: 'TARGET' | 'SOURCE_AND_TARGET';
-  /**
-   * column name to use for the start timestamp.
-   *  This is used to update existing records in the target table by strategy SCD2.
-   */
-  startTs?: string | boolean | number | null;
-  /**
-   * column name to use for the end timestamp.
-   *  This is used to update existing records in the target table by strategy SCD2.
-   */
-  endTs?: string | boolean | number | null;
-  [k: string]: unknown | undefined;
-}
-/**
- * Default task properties to apply to all tasks defined in tasks section and in included files
- */
-export interface AutoTaskDescV11 {
-  /**
-   * Task name. If not specified, defaults to the filename without extension
-   */
-  name?: string | boolean | number | null;
-  /**
-   * Used internally. The SQL should always be written in a separate file named after the transform name. If the transform is named transf.sl.yml then then the sql should be stored in the file transf.sql. It will contain the main SQL request to execute
-   */
-  sql?: string | boolean | number | null;
-  /**
-   * attach streams to task (Snowflake only)
-   */
-  streams?: ConvertibleToString[];
-  /**
-   * List of columns that make up the primary key for the output table
-   */
-  primaryKey?: ConvertibleToString[];
-  /**
-   * Output Database (refer to a project id in BigQuery). Default to SL_DATABASE env var if set.
-   */
-  database?: string | boolean | number | null;
-  /**
-   * Output domain in output Area (Will be the Database name in Hive or Dataset in BigQuery)
-   */
-  domain?: string | boolean | number | null;
-  /**
-   * Dataset Name in output Area (Will be the Table name in Hive & BigQuery)
-   */
-  table?: string | boolean | number | null;
-  /**
-   * List of columns used for partitioning the output.
-   */
-  partition?: ConvertibleToString[];
-  /**
-   * List of SQL requests to executed before the main SQL request is run
-   */
-  presql?: ConvertibleToString[];
-  /**
-   * List of SQL requests to executed after the main SQL request is run
-   */
-  postsql?: ConvertibleToString[];
-  sink?: AllSinksV1;
-  rls?: RowLevelSecurityV1[];
-  /**
-   * Expectations to check after Load / Transform has succeeded
-   */
-  expectations?: ExpectationItemV1[];
-  /**
-   * Map of rolename -> List[Users].
-   */
-  acl?: AccessControlEntryV1[];
-  /**
-   * Output table description
-   */
-  comment?: string | boolean | number | null;
-  freshness?: FreshnessV11;
-  /**
-   * Attributes
-   */
-  attributes?: AttributeV1[];
-  /**
-   * Python script URI to execute instead of the SQL request
-   */
-  python?: string | boolean | number | null;
-  /**
-   * Set of string to attach to the output table
-   */
-  tags?: ConvertibleToString[];
-  writeStrategy?: WriteStrategyV11;
-  /**
-   * Cron expression to use for this task
-   */
-  schedule?: string | boolean | number | null;
-  /**
-   * Cron expression to use for this domain/table
-   */
-  dagRef?: string | boolean | number | null;
-  /**
-   * Number of milliseconds before a communication timeout.
-   */
-  taskTimeoutMs?: number;
-  /**
-   * Should we parse this SQL make it update the table according to write strategy or just execute it ?
-   */
-  parseSQL?: boolean;
-  /**
-   * Used when the default connection ref present in the application.sl.yml file is not the one to use to run the SQL request for this task.
-   */
-  connectionRef?: string;
-  /**
-   * Schema synchronization strategy: NONE (no sync), ADD (add missing columns), or ALL (full sync with source)
-   */
-  syncStrategy?: (string | boolean | number | null) & ('NONE' | 'ADD' | 'ALL');
-  /**
-   * Dataset triggering strategy to determine when this task should be executed based on dataset changes: & and | operators are allowed (dataset1 & dataset2) | dataset3
-   */
-  dataset_triggering_strategy?: string;
-  [k: string]: unknown | undefined;
-}
-export interface AutoTaskDescV12 {
-  /**
-   * Task name. If not specified, defaults to the filename without extension
-   */
-  name?: string | boolean | number | null;
-  /**
-   * Used internally. The SQL should always be written in a separate file named after the transform name. If the transform is named transf.sl.yml then then the sql should be stored in the file transf.sql. It will contain the main SQL request to execute
-   */
-  sql?: string | boolean | number | null;
-  /**
-   * attach streams to task (Snowflake only)
-   */
-  streams?: ConvertibleToString[];
-  /**
-   * List of columns that make up the primary key for the output table
-   */
-  primaryKey?: ConvertibleToString[];
-  /**
-   * Output Database (refer to a project id in BigQuery). Default to SL_DATABASE env var if set.
-   */
-  database?: string | boolean | number | null;
-  /**
-   * Output domain in output Area (Will be the Database name in Hive or Dataset in BigQuery)
-   */
-  domain?: string | boolean | number | null;
-  /**
-   * Dataset Name in output Area (Will be the Table name in Hive & BigQuery)
-   */
-  table?: string | boolean | number | null;
-  /**
-   * List of columns used for partitioning the output.
-   */
-  partition?: ConvertibleToString[];
-  /**
-   * List of SQL requests to executed before the main SQL request is run
-   */
-  presql?: ConvertibleToString[];
-  /**
-   * List of SQL requests to executed after the main SQL request is run
-   */
-  postsql?: ConvertibleToString[];
-  sink?: AllSinksV1;
-  rls?: RowLevelSecurityV1[];
-  /**
-   * Expectations to check after Load / Transform has succeeded
-   */
-  expectations?: ExpectationItemV1[];
-  /**
-   * Map of rolename -> List[Users].
-   */
-  acl?: AccessControlEntryV1[];
-  /**
-   * Output table description
-   */
-  comment?: string | boolean | number | null;
-  freshness?: FreshnessV11;
-  /**
-   * Attributes
-   */
-  attributes?: AttributeV1[];
-  /**
-   * Python script URI to execute instead of the SQL request
-   */
-  python?: string | boolean | number | null;
-  /**
-   * Set of string to attach to the output table
-   */
-  tags?: ConvertibleToString[];
-  writeStrategy?: WriteStrategyV11;
-  /**
-   * Cron expression to use for this task
-   */
-  schedule?: string | boolean | number | null;
-  /**
-   * Cron expression to use for this domain/table
-   */
-  dagRef?: string | boolean | number | null;
-  /**
-   * Number of milliseconds before a communication timeout.
-   */
-  taskTimeoutMs?: number;
-  /**
-   * Should we parse this SQL make it update the table according to write strategy or just execute it ?
-   */
-  parseSQL?: boolean;
-  /**
-   * Used when the default connection ref present in the application.sl.yml file is not the one to use to run the SQL request for this task.
-   */
-  connectionRef?: string;
-  /**
-   * Schema synchronization strategy: NONE (no sync), ADD (add missing columns), or ALL (full sync with source)
-   */
-  syncStrategy?: (string | boolean | number | null) & ('NONE' | 'ADD' | 'ALL');
-  /**
-   * Dataset triggering strategy to determine when this task should be executed based on dataset changes: & and | operators are allowed (dataset1 & dataset2) | dataset3
-   */
-  dataset_triggering_strategy?: string;
-  [k: string]: unknown | undefined;
-}
-/**
  * Table Schema definition.
  */
 export interface TableV1 {
@@ -1677,21 +1572,24 @@ export interface TableV1 {
    * Schema name, must be unique among all the schemas belonging to the same domain.
    *   *                     Will become the hive table name On Premise or BigQuery Table name on GCP.
    */
-  name: string | boolean | number | null;
+  name: ConvertibleToString;
   /**
    * filename pattern to which this schema must be applied.
    *   *                     This instructs the framework to use this schema to parse any file with a filename that match this pattern.
    */
-  pattern: string | boolean | number | null;
+  pattern: ConvertibleToString;
   /**
    * Attributes parsing rules.
    */
   attributes: AttributeV1[];
-  metadata?: MetadataV11;
+  /**
+   * Dataset metadata
+   */
+  metadata?: MetadataV1;
   /**
    * Table description that will be stored as table comment in the target database
    */
-  comment?: string | boolean | number | null;
+  comment?: ConvertibleToString;
   /**
    * attach streams to table (Snowflake only)
    */
@@ -1727,187 +1625,100 @@ export interface TableV1 {
   /**
    * If present, the table is renamed with this name. Useful when use in conjunction with the 'extract' module
    */
-  rename?: string | boolean | number | null;
+  rename?: ConvertibleToString;
   /**
    * Store here a couple of records illustrating the table data.
    */
-  sample?: string | boolean | number | null;
+  sample?: ConvertibleToString;
   /**
    * remove all records that do not match this condition
    */
-  filter?: string | boolean | number | null;
+  filter?: ConvertibleToString;
   /**
    * Sample of filename matching this schema
    */
-  patternSample?: string | boolean | number | null;
-  [k: string]: unknown | undefined;
-}
-/**
- * Dataset metadata
- */
-export interface MetadataV11 {
-  /**
-   * DSV by default. Supported file formats are :\n- DSV : Delimiter-separated values file. Delimiter value is specified in the "separator" field.\n- POSITION : FIXED format file where values are located at an exact position in each line.\n- JSON_FLAT : For optimisation purpose, we differentiate JSON with top level values from JSON\n  with deep level fields. JSON_FLAT are JSON files with top level fields only.\n- JSON :  Deep JSON file. Use only when your json documents contain sub-documents, otherwise prefer to\n  use JSON_FLAT since it is much faster.\n- XML : XML files
-   */
-  format?: (string | boolean | number | null) &
-    (
-      | 'DATAFRAME'
-      | 'DSV'
-      | 'POSITION'
-      | 'JSON'
-      | 'JSON_ARRAY'
-      | 'JSON_FLAT'
-      | 'XML'
-      | 'TEXT_XML'
-      | 'KAFKA'
-      | 'KAFKASTREAM'
-      | 'GENERIC'
-      | 'PARQUET'
-    );
-  /**
-   * UTF-8 if not specified.
-   */
-  encoding?: string | boolean | number | null;
-  /**
-   * are json objects on a single line or multiple line ? Single by default.  false means single. false also means faster
-   */
-  multiline?: boolean;
-  /**
-   * Is the json stored as a single object array ? false by default. This means that by default we have on json document per line.
-   */
-  array?: boolean;
-  /**
-   * does the dataset has a header ? true by default
-   */
-  withHeader?: boolean;
-  /**
-   * the values delimiter,  ';' by default value may be a multichar string starting from Spark3
-   */
-  separator?: string | boolean | number | null;
-  /**
-   * The String quote char, '"' by default
-   */
-  quote?: string | boolean | number | null;
-  /**
-   * escaping char '\' by default
-   */
-  escape?: string | boolean | number | null;
-  sink?: AllSinksV1;
-  /**
-   * Folder on the local filesystem where incoming files are stored.
-   *  Typically, this folder will be scanned periodically to move the dataset to the cluster for ingestion.
-   *                      Files located in this folder are moved to the stage folder for ingestion by the "import" command.
-   */
-  directory?: string | boolean | number | null;
-  /**
-   * recognized filename extensions. json, csv, dsv, psv are recognized by default.
-   * Only files with these extensions will be moved to the stage folder.
-   */
-  extensions?: ConvertibleToString[];
-  /**
-   * Ack extension used for each file. ".ack" if not specified.
-   * Files are moved to the stage folder only once a file with the same name as the source file and with this extension is present.
-   * To move a file without requiring an ack file to be present, set explicitly this property to the empty string value "".
-   */
-  ack?: string | boolean | number | null;
-  options?: MapString;
-  /**
-   * Loader to use, 'spark' or 'native'. Default to 'spark' of SL_LOADER env variable is set to 'native'
-   */
-  loader?: string | boolean | number | null;
-  /**
-   * Treat empty columns as null in DSV files. Default to false
-   */
-  emptyIsNull?: boolean;
-  /**
-   * Cron expression to use for this domain/table
-   */
-  dagRef?: string | boolean | number | null;
-  freshness?: FreshnessV1;
-  /**
-   * Treat a specific input string as a null value indicator
-   */
-  nullValue?: string | boolean | number | null;
-  /**
-   * Cron expression to use for this domain/table
-   */
-  schedule?: string | boolean | number | null;
-  writeStrategy?: WriteStrategyV1;
+  patternSample?: ConvertibleToString;
   [k: string]: unknown | undefined;
 }
 /**
  * Describe how to resolve a reference in a transform task
  */
 export interface RefV1 {
+  /**
+   * The input table to resolve
+   */
   input: InputRefV1;
+  /**
+   * The output table resolved with the domain and database
+   */
   output: OutputRefV1;
   [k: string]: unknown | undefined;
 }
 /**
- * The input table to resolve
+ * Input for ref object
  */
 export interface InputRefV1 {
   /**
    * Database pattern to match, none if any database
    */
-  database?: string | boolean | number | null;
+  database?: ConvertibleToString;
   /**
    * Domain pattern to match, none if any domain match
    */
-  domain?: string | boolean | number | null;
+  domain?: ConvertibleToString;
   /**
    * Table pattern to match
    */
-  table: string | boolean | number | null;
+  table: ConvertibleToString;
   [k: string]: unknown | undefined;
 }
 /**
- * The output table resolved with the domain and database
+ * Output for ref object
  */
 export interface OutputRefV1 {
   /**
    * Target database name for the resolved reference
    */
-  database: string | boolean | number | null;
+  database: ConvertibleToString;
   /**
    * Target domain/dataset name for the resolved reference
    */
-  domain: string | boolean | number | null;
+  domain: ConvertibleToString;
   /**
    * Target table name for the resolved reference
    */
-  table: string | boolean | number | null;
+  table: ConvertibleToString;
   [k: string]: unknown | undefined;
 }
 export interface AppConfigV1 {
   /**
    * Default environment to use. May be also set using the SL_ENV environment variable
    */
-  env?: string | boolean | number | null;
+  env?: ConvertibleToString;
   /**
    * When using filesystem storage, default path to store the datasets
    */
-  datasets?: string | boolean | number | null;
+  datasets?: ConvertibleToString;
   /**
    * Incoming folder to use during autoload
    */
-  incoming?: string | boolean | number | null;
+  incoming?: ConvertibleToString;
   /**
    * DAG generation config folder. metadata/dags by default
    */
-  dags?: string | boolean | number | null;
+  dags?: ConvertibleToString;
   /**
    * types config folder. metadata/types by default
    */
-  types?: string | boolean | number | null;
+  types?: ConvertibleToString;
   /**
    * Macros config folder. metadata/macros by default
    */
-  macros?: string | boolean | number | null;
+  macros?: ConvertibleToString;
   /**
    * Path to tests folder. Default is ${metadata}/tests
    */
-  tests?: string | boolean | number | null;
+  tests?: ConvertibleToString;
   /**
    * Pre-compute incoming partitions to prune partitions on merge statement
    */
@@ -1915,15 +1726,15 @@ export interface AppConfigV1 {
   /**
    * Location where are located user defined write strategies; Default is ${metadata}/write-strategies
    */
-  writeStrategies?: string | boolean | number | null;
+  writeStrategies?: ConvertibleToString;
   /**
    * Location where are located user defined load strategies; Default is ${metadata}/load-strategies
    */
-  loadStrategies?: string | boolean | number | null;
+  loadStrategies?: ConvertibleToString;
   /**
    * default metadata folder name. May be also set using the SL_METADATA environment variable
    */
-  metadata?: string | boolean | number | null;
+  metadata?: ConvertibleToString;
   metrics?: MetricsV1;
   /**
    * Validate the YAML file when loading it. If set to true fails on any error
@@ -1946,15 +1757,15 @@ export interface AppConfigV1 {
   /**
    * Default write format in Spark. parquet is the default
    */
-  defaultWriteFormat?: string | boolean | number | null;
+  defaultWriteFormat?: ConvertibleToString;
   /**
    * Default write format in Spark for rejected records. parquet is the default
    */
-  defaultRejectedWriteFormat?: string | boolean | number | null;
+  defaultRejectedWriteFormat?: ConvertibleToString;
   /**
    * Default write format in Spark for audit records. parquet is the default
    */
-  defaultAuditWriteFormat?: string | boolean | number | null;
+  defaultAuditWriteFormat?: ConvertibleToString;
   /**
    * output files in CSV format ? Default is false
    */
@@ -1962,7 +1773,7 @@ export interface AppConfigV1 {
   /**
    * CSV file extension when csvOutput is true. Default is .csv
    */
-  csvOutputExt?: string | boolean | number | null;
+  csvOutputExt?: ConvertibleToString;
   /**
    * Only generate privacy tasks. Reserved for internal use
    */
@@ -1974,16 +1785,20 @@ export interface AppConfigV1 {
   /**
    * Default loader to use when none is specified in the schema. Valid values are 'spark' or 'native'. Default is 'spark'
    */
-  loader?: string | boolean | number | null;
+  loader?: ConvertibleToString;
   /**
    * Custom row validator class for advanced validation logic. Must implement RowValidator interface
    */
-  rowValidatorClass?: string | boolean | number | null;
+  rowValidatorClass?: ConvertibleToString;
   /**
    * In what order should the files for a same table be loaded ? By time (default) or by or name ?
    *
    */
-  loadStrategyClass?: string | boolean | number | null;
+  loadStrategyClass?: ConvertibleToString &
+    /**
+     * Order pending files by name
+     */
+    ('ai.starlake.job.load.IngestionNameStrategy' | OrderPendingFilesByCreationDateTime);
   /**
    * Should we load of the files to be stored in the same table in a single task or one by one ?
    */
@@ -1995,36 +1810,63 @@ export interface AppConfigV1 {
   /**
    * Column name to use for SCD2 start timestamp.@
    */
-  scd2StartTimestamp?: string | boolean | number | null;
+  scd2StartTimestamp?: ConvertibleToString;
   /**
    * Column name to use for SCD2 end timestamp.
    */
-  scd2EndTimestamp?: string | boolean | number | null;
+  scd2EndTimestamp?: ConvertibleToString;
+  /**
+   * stage, ingesting ... areas configuration
+   */
   area?: AreaV1;
+  /**
+   * Hadoop configuration if applicable
+   */
   hadoop?: MapString;
+  /**
+   * Connections configurations
+   */
   connections?: MapConnectionV1;
+  /**
+   * JDBC engine configurations
+   */
   jdbcEngines?: MapJdbcEngineV1;
+  /**
+   * Privacy algorithms
+   */
   privacy?: PrivacyV1;
   /**
    * Root folder for the application. May be also set using the SL_ROOT environment variable
    */
-  root?: string | boolean | number | null;
+  root?: ConvertibleToString;
+  /**
+   * Internal configuration
+   */
   internal?: InternalV1;
+  /**
+   * Access policies configuration
+   */
   accessPolicies?: AccessPoliciesV1;
+  /**
+   * Spark Job scheduling configuration
+   */
   sparkScheduling?: SparkSchedulingV1;
   /**
    * Coma separated list of UDF to register in Spark jobs. May be also set using the SL_UDFS environment variable
    */
-  udfs?: string | boolean | number | null;
+  udfs?: ConvertibleToString;
+  /**
+   * Expectations configuration
+   */
   expectations?: ExpectationsConfigV1;
   /**
    * Pattern to use to replace parameters in SQL queries in addition to the jinja syntax {{param}}. Default is ${param}
    */
-  sqlParameterPattern?: string | boolean | number | null;
+  sqlParameterPattern?: ConvertibleToString;
   /**
    * Should we reject all records when an error occurs ? Default is false
    */
-  rejectAllOnError?: string | boolean | number | null;
+  rejectAllOnError?: ConvertibleToString;
   /**
    * Maximum number of records to reject when an error occurs. Default is 100
    */
@@ -2033,56 +1875,65 @@ export interface AppConfigV1 {
    * Maximum number of parallel file copy operations during import. Default is 1
    */
   maxParCopy?: number;
+  /**
+   * Kafka configuration for streaming ingestion and message processing
+   */
   kafka?: KafkaConfigV1;
+  /**
+   * DSV ingestion extra options
+   */
   dsvOptions?: MapString;
   /**
    * reserved
    */
-  forceViewPattern?: string | boolean | number | null;
+  forceViewPattern?: ConvertibleToString;
   /**
    * reserved
    */
-  forceDomainPattern?: string | boolean | number | null;
+  forceDomainPattern?: ConvertibleToString;
   /**
    * reserved
    */
-  forceTablePattern?: string | boolean | number | null;
+  forceTablePattern?: ConvertibleToString;
   /**
    * reserved
    */
-  forceJobPattern?: string | boolean | number | null;
+  forceJobPattern?: ConvertibleToString;
   /**
    * reserved
    */
-  forceTaskPattern?: string | boolean | number | null;
+  forceTaskPattern?: ConvertibleToString;
   /**
    * reserved
    */
-  useLocalFileSystem?: string | boolean | number | null;
+  useLocalFileSystem?: ConvertibleToString;
   /**
    * reserved
    */
-  sessionDurationServe?: string | boolean | number | null;
+  sessionDurationServe?: ConvertibleToString;
   /**
    * Default target database (projectId in GCP). May be also set using the SL_DATABASE environment variable
    */
-  database?: string | boolean | number | null;
+  database?: ConvertibleToString;
   /**
    * reserved
    */
-  tenant?: string | boolean | number | null;
+  tenant?: ConvertibleToString;
   /**
    * Default connection to use when loading / transforming data
    */
-  connectionRef?: string | boolean | number | null;
+  connectionRef?: ConvertibleToString;
   /**
    * Default connection to use when loading / transforming data
    */
-  loadConnectionRef?: string | boolean | number | null;
+  loadConnectionRef?: ConvertibleToString;
   /**
    * Default connection to use when loading / transforming data
    */
-  transformConnectionRef?: string | boolean | number | null;
+  transformConnectionRef?: ConvertibleToString;
+  /**
+   * Map of schedule preset names to cron expressions for reusable scheduling patterns
+   */
   schedulePresets?: MapString;
   /**
    * How many job to run simultaneously in dev mode (experimental)
@@ -2092,6 +1943,9 @@ export interface AppConfigV1 {
    * Reference mappings for resolving table references in SQL queries across different environments
    */
   refs?: RefV1[];
+  /**
+   * Default DAG configuration references for load and transform tasks
+   */
   dagRef?: DagRefV1;
   /**
    * Force application to stop even when there is some pending thread.
@@ -2100,11 +1954,11 @@ export interface AppConfigV1 {
   /**
    * Environment variable name containing the job ID for tracking purposes
    */
-  jobIdEnvName?: string | boolean | number | null;
+  jobIdEnvName?: ConvertibleToString;
   /**
    * Pattern for naming archive tables. Use {table} as placeholder for the original table name
    */
-  archiveTablePattern?: string | boolean | number | null;
+  archiveTablePattern?: ConvertibleToString;
   /**
    * Enable table archiving before overwrite operations. Default is false
    */
@@ -2112,7 +1966,7 @@ export interface AppConfigV1 {
   /**
    * Application configuration version for compatibility tracking
    */
-  version?: string | boolean | number | null;
+  version?: ConvertibleToString;
   /**
    * Automatically export table schemas after load/transform operations. Default is false
    */
@@ -2129,11 +1983,14 @@ export interface AppConfigV1 {
    * Automatically create database schema/dataset if it does not exist. Default is true
    */
   createSchemaIfNotExists?: boolean;
+  /**
+   * HTTP server configuration for the Starflow REST API
+   */
   http?: HttpV1;
   /**
    * Default timezone for date/time operations. Default is UTC
    */
-  timezone?: string | boolean | number | null;
+  timezone?: ConvertibleToString;
   /**
    * Maximum number of records to return in interactive query mode. Default is 1000
    */
@@ -2149,15 +2006,15 @@ export interface AppConfigV1 {
   /**
    * Where to store duckdb files if not using default
    */
-  duckdbPath?: string | boolean | number | null;
+  duckdbPath?: ConvertibleToString;
   /**
    * null string value in tests
    */
-  testCsvNullString?: string | boolean | number | null;
+  testCsvNullString?: ConvertibleToString;
   /**
    * Internal use only
    */
-  hiveInTest?: string | boolean | number | null;
+  hiveInTest?: ConvertibleToString;
   /**
    * Map of string
    */
@@ -2196,7 +2053,7 @@ export interface MetricsV1 {
   /**
    * When using filesystem storage, the path to the metrics file
    */
-  path?: string | boolean | number | null;
+  path?: ConvertibleToString;
   /**
    * Max number of unique values accepted for a discrete column. Default is 10
    */
@@ -2211,28 +2068,31 @@ export interface AuditV1 {
   /**
    * Path where audit logs are stored when using filesystem storage
    */
-  path?: string | boolean | number | null;
-  sink?: AllSinksV11;
+  path?: ConvertibleToString;
+  /**
+   * Sink configuration for audit logs storage
+   */
+  sink?: AllSinksV1;
   /**
    * Maximum number of errors to tolerate before failing the job. Default is unlimited
    */
-  maxErrors?: string | boolean | number | null;
+  maxErrors?: ConvertibleToString;
   /**
    * Database name where audit tables are stored (project ID in BigQuery)
    */
-  database?: string | boolean | number | null;
+  database?: ConvertibleToString;
   /**
    * Domain/dataset name for audit tables. Default is 'audit'
    */
-  domain?: string | boolean | number | null;
+  domain?: ConvertibleToString;
   /**
    * Domain/dataset name for expectation results. Default is 'expectations'
    */
-  domainExpectation?: string | boolean | number | null;
+  domainExpectation?: ConvertibleToString;
   /**
    * Domain/dataset name for rejected records. Default is 'rejected'
    */
-  domainRejected?: string | boolean | number | null;
+  domainRejected?: ConvertibleToString;
   /**
    * Create individual entry for each ingested file instead of a global one. Default: false
    */
@@ -2244,77 +2104,14 @@ export interface AuditV1 {
   /**
    * Custom SQL query to use for audit table creation or data insertion
    */
-  sql?: string | boolean | number | null;
-  [k: string]: unknown | undefined;
-}
-/**
- * Sink configuration for audit logs storage
- */
-export interface AllSinksV11 {
-  /**
-   * JDBC: Connection String
-   */
-  connectionRef?: string | boolean | number | null;
-  /**
-   * FS or BQ: List of attributes to use for clustering
-   */
-  clustering?: ConvertibleToString[];
-  /**
-   * BQ: Number of days before this table is set as expired and deleted. Never by default.
-   */
-  days?: number;
-  /**
-   * BQ: Should be require a partition filter on every request ? No by default.
-   */
-  requirePartitionFilter?: boolean;
-  /**
-   * Should we materialize as a table or as a view when saving the results ? TABLE by default.
-   */
-  materializedView?: (string | boolean | number | null) & ('TABLE' | 'VIEW' | 'MATERIALIZED_VIEW' | 'HYBRID');
-  /**
-   * BQ: Enable automatic refresh of materialized view ? false by default.
-   */
-  enableRefresh?: boolean;
-  /**
-   * BQ: Refresh interval in milliseconds. Default to BigQuery default value
-   */
-  refreshIntervalMs?: number;
-  /**
-   * ES: Attribute to use as id of the document. Generated by Elasticsearch if not specified.
-   */
-  id?: string | boolean | number | null;
-  /**
-   * FS: File format
-   */
-  format?: string | boolean | number | null;
-  /**
-   * FS: File extension
-   */
-  extension?: string | boolean | number | null;
-  /**
-   * columns to use for sharding. table will be named table_{sharding(0)}_{sharding(1)}
-   */
-  sharding?: ConvertibleToString[];
-  /**
-   * FS or BQ: List of partition attributes
-   */
-  partition?: string[];
-  /**
-   * When outputting files, should we coalesce it to a single file. Useful when CSV is the output format.
-   */
-  coalesce?: boolean;
-  /**
-   * Optional path attribute if you want to save the file outside of the default location (datasets folder)
-   */
-  path?: string;
-  options?: MapString;
+  sql?: ConvertibleToString;
   [k: string]: unknown | undefined;
 }
 export interface LockV1 {
   /**
    * Name of the lock
    */
-  path?: string | boolean | number | null;
+  path?: ConvertibleToString;
   /**
    * reserved
    */
@@ -2329,42 +2126,39 @@ export interface LockV1 {
   refreshTime?: number;
   [k: string]: unknown | undefined;
 }
-/**
- * stage, ingesting ... areas configuration
- */
 export interface AreaV1 {
   /**
    * Files are read from  this folder for ingestion by the "import" command.
    */
-  incoming?: string | boolean | number | null;
+  incoming?: ConvertibleToString;
   /**
    * Files recognized by the extensions property are moved to this folder for ingestion by the "import" command.
    */
-  stage?: string | boolean | number | null;
+  stage?: ConvertibleToString;
   /**
    * Files that cannot be ingested (do not match by any table pattern) are moved to this folder.
    */
-  unresolved?: string | boolean | number | null;
+  unresolved?: ConvertibleToString;
   /**
    * Files that have been ingested are moved to this folder if SL_ARCHIVE is set to true.
    */
-  archive?: string | boolean | number | null;
+  archive?: ConvertibleToString;
   /**
    * Files that are being ingested are moved to this folder.
    */
-  ingesting?: string | boolean | number | null;
+  ingesting?: ConvertibleToString;
   /**
    * Invalid records are stored in this folder in source format when SL_SINK_REPLAY_TO_FILE is set to true.
    */
-  replay?: string | boolean | number | null;
+  replay?: ConvertibleToString;
   /**
    * Hive database name to use when running on Spark with Hive support enabled
    */
-  hiveDatabase?: string | boolean | number | null;
+  hiveDatabase?: ConvertibleToString;
   [k: string]: unknown | undefined;
 }
 /**
- * Connections configurations
+ * Map of jdbc engines
  */
 export interface MapConnectionV1 {
   [k: string]: ConnectionV1 | undefined;
@@ -2376,23 +2170,26 @@ export interface ConnectionV1 {
   /**
    * Connection type: jdbc, bigquery, snowflake, redshift, databricks, duckdb, or any Spark-supported format
    */
-  type: string | boolean | number | null;
+  type: ConvertibleToString;
   /**
    * Spark data source format to use (e.g., 'jdbc', 'bigquery', 'parquet'). Required when using Spark engine
    */
-  sparkFormat?: string | boolean | number | null;
+  sparkFormat?: ConvertibleToString;
   /**
    * Loader we should use with this connection. Superseded by the loader defined in the YAML table metadata
    */
-  loader?: string | boolean | number | null;
+  loader?: ConvertibleToString;
   /**
    * Character to use when quoting column and table names
    */
-  quote?: string | boolean | number | null;
+  quote?: ConvertibleToString;
   /**
    * Catalog/schema separator character used in fully qualified table names. Default is '.'
    */
-  separator?: string | boolean | number | null;
+  separator?: ConvertibleToString;
+  /**
+   * Connection options
+   */
   options?: MapString;
   /**
    * Source SQL dialect of the transform statements executed over this connection. When set, SELECT statements are transpiled from this dialect to the connection engine dialect at run time (e.g. run BigQuery-dialect SQL locally on DuckDB). ANY stands for generic SQL
@@ -2401,7 +2198,7 @@ export interface ConnectionV1 {
   [k: string]: unknown | undefined;
 }
 /**
- * JDBC engine configurations
+ * Map of jdbc engines
  */
 export interface MapJdbcEngineV1 {
   [k: string]: JdbcEngineV1 | undefined;
@@ -2410,6 +2207,10 @@ export interface MapJdbcEngineV1 {
  * Jdbc engine
  */
 export interface JdbcEngineV1 {
+  /**
+   * List of all SQL create statements used to create audit tables for this JDBC engine.
+   * Tables are created only if the execution of the pingSQL statement fails
+   */
   tables: MapTableDdlV1;
   /**
    * How to quote identifiers
@@ -2448,8 +2249,7 @@ export interface JdbcEngineV1 {
   [k: string]: unknown | undefined;
 }
 /**
- * List of all SQL create statements used to create audit tables for this JDBC engine.
- * Tables are created only if the execution of the pingSQL statement fails
+ * Map of table ddl
  */
 export interface MapTableDdlV1 {
   [k: string]: TableDdlV1 | undefined;
@@ -2461,27 +2261,35 @@ export interface TableDdlV1 {
   /**
    * SQL CREATE DDL statement
    */
-  createSql: string | boolean | number | null;
+  createSql: ConvertibleToString;
   /**
    * How to test if the table exist.
    * Use the following statement by default: 'select count(*) from tableName where 1=0'
    */
-  pingSql?: string | boolean | number | null;
+  pingSql?: ConvertibleToString;
   /**
    * Override the default select defined by Starflow
    */
-  selectSql?: string | boolean | number | null;
+  selectSql?: ConvertibleToString;
   [k: string]: unknown | undefined;
 }
-/**
- * Privacy algorithms
- */
 export interface PrivacyV1 {
+  /**
+   * Privacy strategies. The following default strategies are defined by default:
+   * - none: Leave the data as is
+   * - hide: replace the data with an empty string
+   * - hideX("s", n): replace the string with n occurrences of the string 's'
+   * - md5: Redact the data using the MD5 algorithm
+   * - sha1: Redact the data using the SHA1 algorithm
+   * - sha256: Redact the data using the SHA256 algorithm
+   *  - sha512: Redact the data using the SHA512 algorithm
+   * - initials: keep only the first char of each word in the data
+   */
   options?: MapString;
   [k: string]: unknown | undefined;
 }
 /**
- * Internal configuration
+ * configure Spark internal options
  */
 export interface InternalV1 {
   /**
@@ -2494,16 +2302,16 @@ export interface InternalV1 {
    * - DISK_ONLY
    * - OFF_HEAP
    */
-  cacheStorageLevel?: string | boolean | number | null;
+  cacheStorageLevel?: ConvertibleToString;
   /**
    * May be parquet or ORC. Default is parquet. Used for BigQuery intermediate storage. Use ORC for for JSON files to keep the original data structure.
    * https://stackoverflow.com/questions/53674838/spark-writing-parquet-arraystring-converts-to-a-different-datatype-when-loadin
    */
-  intermediateBigqueryFormat?: string | boolean | number | null;
+  intermediateBigqueryFormat?: ConvertibleToString;
   /**
    * The GCS bucket that temporarily holds the data before it is loaded to BigQuery.
    */
-  temporaryGcsBucket?: string | boolean | number | null;
+  temporaryGcsBucket?: ConvertibleToString;
   /**
    * Internal use. Do not modify.
    */
@@ -2514,9 +2322,6 @@ export interface InternalV1 {
   bqAuditSaveInBatchMode?: boolean;
   [k: string]: unknown | undefined;
 }
-/**
- * Access policies configuration
- */
 export interface AccessPoliciesV1 {
   /**
    * Should access policies be enforced ?
@@ -2525,20 +2330,17 @@ export interface AccessPoliciesV1 {
   /**
    * GCP project location. Required if apply is true.
    */
-  location?: string | boolean | number | null;
+  location?: ConvertibleToString;
   /**
    * GCP Project id. Required if apply is true.
    */
-  database?: string | boolean | number | null;
+  database?: ConvertibleToString;
   /**
    * Taxonomy name. Required if apply is true.
    */
-  taxonomy?: string | boolean | number | null;
+  taxonomy?: ConvertibleToString;
   [k: string]: unknown | undefined;
 }
-/**
- * Spark Job scheduling configuration
- */
 export interface SparkSchedulingV1 {
   /**
    * Max number of Spark jobs to run in parallel, default is 1
@@ -2547,25 +2349,22 @@ export interface SparkSchedulingV1 {
   /**
    * Pool name to use for Spark jobs, default is 'default'
    */
-  poolName?: string | boolean | number | null;
+  poolName?: ConvertibleToString;
   /**
    * This can be FIFO or FAIR, to control whether jobs within the pool queue up behind each other (the default) or share the pool’s resources fairly.
    */
-  mode?: string | boolean | number | null;
+  mode?: ConvertibleToString;
   /**
    * Scheduler filename in the metadata folder. If not set, defaults to fairscheduler.xml.
    */
-  file?: string | boolean | number | null;
+  file?: ConvertibleToString;
   [k: string]: unknown | undefined;
 }
-/**
- * Expectations configuration
- */
 export interface ExpectationsConfigV1 {
   /**
    * When using filesystem storage, the path to the expectations file
    */
-  path?: string | boolean | number | null;
+  path?: ConvertibleToString;
   /**
    * should expectations be executed ?
    */
@@ -2576,10 +2375,10 @@ export interface ExpectationsConfigV1 {
   failOnError?: boolean;
   [k: string]: unknown | undefined;
 }
-/**
- * Kafka configuration for streaming ingestion and message processing
- */
 export interface KafkaConfigV1 {
+  /**
+   * Kafka server connection options (e.g., bootstrap.servers, security.protocol)
+   */
   serverOptions?: MapString;
   /**
    * Map of topic name to topic configuration
@@ -2590,7 +2389,10 @@ export interface KafkaConfigV1 {
   /**
    * Offset management mode: 'STREAM' for Spark streaming checkpoints or 'FILE' for file-based offset tracking
    */
-  cometOffsetsMode?: string | boolean | number | null;
+  cometOffsetsMode?: ConvertibleToString;
+  /**
+   * Map of custom deserializer class names for specific data formats (e.g., Avro, Protobuf)
+   */
   customDeserializers?: MapString;
   [k: string]: unknown | undefined;
 }
@@ -2598,7 +2400,7 @@ export interface KafkaTopicConfigV1 {
   /**
    * Kafka topic name to consume from or produce to
    */
-  topicName?: string | boolean | number | null;
+  topicName?: ConvertibleToString;
   /**
    * Maximum number of records to read from the topic in a single batch. Default is unlimited
    */
@@ -2615,7 +2417,13 @@ export interface KafkaTopicConfigV1 {
    * Replication factor for the Kafka topic when creating it
    */
   replicationFactor?: number;
+  /**
+   * Additional options passed when creating the Kafka topic
+   */
   createOptions?: MapString;
+  /**
+   * Kafka consumer/producer configuration options (e.g., security settings, serializers)
+   */
   accessOptions?: MapString;
   /**
    * HTTP headers to include when accessing Kafka via HTTP proxy
@@ -2625,28 +2433,22 @@ export interface KafkaTopicConfigV1 {
   };
   [k: string]: unknown | undefined;
 }
-/**
- * Default DAG configuration references for load and transform tasks
- */
 export interface DagRefV1 {
   /**
    * Dag config to use for load tasks. May be redefined at the table level
    */
-  load?: string | boolean | number | null;
+  load?: ConvertibleToString;
   /**
    * Dag config to use for transform tasks. May be redefined at the task level
    */
-  transform?: string | boolean | number | null;
+  transform?: ConvertibleToString;
   [k: string]: unknown | undefined;
 }
-/**
- * HTTP server configuration for the Starflow REST API
- */
 export interface HttpV1 {
   /**
    * Network interface to bind the HTTP server to. Default is '0.0.0.0' (all interfaces)
    */
-  interface?: string | boolean | number | null;
+  interface?: ConvertibleToString;
   /**
    * Port number for the HTTP server. Default is 8080
    */

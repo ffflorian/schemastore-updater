@@ -1,6 +1,11 @@
 /* eslint-disable */
 
-export type Release = ReleaseSpec;
+export type Release = ReleaseSpec & {
+  /**
+   * Name is the name of this release
+   */
+  name: string;
+};
 
 export interface HelmfileConfigSchema {
   /**
@@ -35,6 +40,9 @@ export interface HelmfileConfigSchema {
    * Path to an alternative helm binary (--helm-binary).
    */
   helmBinary?: string;
+  /**
+   * Default settings applied to every release, unless overridden on the release itself.
+   */
   helmDefaults?: HelmDefaults;
   /**
    * Sub-helmfiles to run, each given as a path/glob string or a sub-helmfile object.
@@ -185,9 +193,6 @@ export interface MissingFileHandlerConfig {
   ignoreMissingGitBranch?: boolean;
   [k: string]: unknown | undefined;
 }
-/**
- * Default settings applied to every release, unless overridden on the release itself.
- */
 export interface HelmDefaults {
   args?: string[];
   /**
@@ -534,6 +539,9 @@ export interface ReleaseSpec {
         template: string;
         [k: string]: unknown | undefined;
       }[]
+    /**
+     * DEPRECATED. Wrap the single template into an array. The bare-object form is removed in helmfile v0.152.0.
+     */
     | {
         except?: string[];
         template: string;

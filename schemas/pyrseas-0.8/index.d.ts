@@ -2,19 +2,17 @@
 
 export type JSONSchemaForPyrseasYamlFiles = Db | Schema;
 export type OnePriv =
-  | (
-      | 'all'
-      | 'insert'
-      | 'delete'
-      | 'select'
-      | 'update'
-      | 'truncate'
-      | 'references'
-      | 'trigger'
-      | 'usage'
-      | 'execute'
-      | 'create'
-    )
+  | 'all'
+  | 'insert'
+  | 'delete'
+  | 'select'
+  | 'update'
+  | 'truncate'
+  | 'references'
+  | 'trigger'
+  | 'usage'
+  | 'execute'
+  | 'create'
   | {
       all?: {
         grantable?: boolean;
@@ -81,24 +79,8 @@ export type Privileges = {
 }[];
 
 export interface Db {
-  /**
-   * This interface was referenced by `Db`'s JSON-Schema definition
-   * via the `patternProperty` "^cast ".
-   *
-   * This interface was referenced by `Db`'s JSON-Schema definition
-   * via the `patternProperty` "^extension ".
-   *
-   * This interface was referenced by `Db`'s JSON-Schema definition
-   * via the `patternProperty` "^event trigger ".
-   *
-   * This interface was referenced by `Db`'s JSON-Schema definition
-   * via the `patternProperty` "^foreign data wrapper ".
-   *
-   * This interface was referenced by `Db`'s JSON-Schema definition
-   * via the `patternProperty` "^language ".
-   */
-  [k: string]:
-    | Schema
+  [k: `schema ${string}`]: Schema | undefined;
+  [k: `cast ${string}`]:
     | {
         context?: string;
         method?: string;
@@ -106,12 +88,16 @@ export interface Db {
         function?: string;
         depends_on?: string[];
       }
+    | undefined;
+  [k: `extension ${string}`]:
     | {
         description?: string;
         owner?: string;
         schema?: string;
         version?: string;
       }
+    | undefined;
+  [k: `event trigger ${string}`]:
     | {
         description?: string;
         enabled?: boolean;
@@ -120,6 +106,8 @@ export interface Db {
         tags?: string[];
         owner?: string;
       }
+    | undefined;
+  [k: `foreign data wrapper ${string}`]:
     | {
         description?: string;
         validator?: string;
@@ -128,6 +116,8 @@ export interface Db {
         owner?: string;
         privileges?: Privileges;
       }
+    | undefined;
+  [k: `language ${string}`]:
     | {
         description?: string;
         trusted?: boolean;
@@ -136,45 +126,11 @@ export interface Db {
       }
     | undefined;
 }
-/**
- * This interface was referenced by `Db`'s JSON-Schema definition
- * via the `patternProperty` "^schema ".
- */
 export interface Schema {
   owner?: string;
   description?: string;
   privileges?: Privileges;
-  /**
-   * This interface was referenced by `Schema`'s JSON-Schema definition
-   * via the `patternProperty` "^table ".
-   *
-   * This interface was referenced by `Schema`'s JSON-Schema definition
-   * via the `patternProperty` "^aggregate ".
-   *
-   * This interface was referenced by `Schema`'s JSON-Schema definition
-   * via the `patternProperty` "^domain ".
-   *
-   * This interface was referenced by `Schema`'s JSON-Schema definition
-   * via the `patternProperty` "^function ".
-   *
-   * This interface was referenced by `Schema`'s JSON-Schema definition
-   * via the `patternProperty` "^sequence ".
-   *
-   * 5 types: Base Type, Composite, Enum, Domain, Range
-   *
-   * This interface was referenced by `Schema`'s JSON-Schema definition
-   * via the `patternProperty` "^type ".
-   *
-   * This interface was referenced by `Schema`'s JSON-Schema definition
-   * via the `patternProperty` "^view ".
-   *
-   * This interface was referenced by `Schema`'s JSON-Schema definition
-   * via the `patternProperty` "^foreign table ".
-   *
-   * This interface was referenced by `Schema`'s JSON-Schema definition
-   * via the `patternProperty` "^collation ".
-   */
-  [k: string]:
+  [k: `table ${string}`]:
     | {
         owner?: string;
         description?: string;
@@ -277,6 +233,8 @@ export interface Schema {
         privileges?: Privileges;
         depends_on?: string[];
       }
+    | undefined;
+  [k: `aggregate ${string}`]:
     | {
         owner?: string;
         privileges?: Privileges;
@@ -301,6 +259,8 @@ export interface Schema {
         parallel?: string;
         arguments?: string;
       }
+    | undefined;
+  [k: `domain ${string}`]:
     | {
         owner?: string;
         type?: string;
@@ -315,6 +275,8 @@ export interface Schema {
             | undefined;
         };
       }
+    | undefined;
+  [k: `function ${string}`]:
     | {
         language?: string;
         owner?: string;
@@ -333,6 +295,8 @@ export interface Schema {
         rows?: number;
         leakproof?: boolean;
       }
+    | undefined;
+  [k: `sequence ${string}`]:
     | {
         description?: string;
         cache_value?: number;
@@ -346,6 +310,11 @@ export interface Schema {
         privileges?: Privileges;
         data_type?: string;
       }
+    | undefined;
+  /**
+   * 5 types: Base Type, Composite, Enum, Domain, Range
+   */
+  [k: `type ${string}`]:
     | {
         labels?: string[];
         owner?: string;
@@ -380,12 +349,16 @@ export interface Schema {
         delimiter?: string;
         preferred?: boolean;
       }
+    | undefined;
+  [k: `view ${string}`]:
     | {
         definition?: string;
         description?: string;
         owner?: string;
         depends_on?: string[];
       }
+    | undefined;
+  [k: `foreign table ${string}`]:
     | {
         owner?: string;
         description?: string;
@@ -400,13 +373,13 @@ export interface Schema {
         server?: string;
         options?: string[];
       }
+    | undefined;
+  [k: `collation ${string}`]:
     | {
         lc_collate?: string;
         lc_ctype?: string;
         owner?: string;
         description?: string;
       }
-    | string
-    | Privileges
     | undefined;
 }

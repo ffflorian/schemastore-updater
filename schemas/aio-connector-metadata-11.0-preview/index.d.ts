@@ -9,7 +9,13 @@ export type CoreSchemaMetaSchema =
       title?: string;
       description?: string;
       default?: unknown;
+      /**
+       * @default false
+       */
       readOnly?: boolean;
+      /**
+       * @default false
+       */
       writeOnly?: boolean;
       examples?: unknown[];
       multipleOf?: number;
@@ -17,61 +23,104 @@ export type CoreSchemaMetaSchema =
       exclusiveMaximum?: number;
       minimum?: number;
       exclusiveMinimum?: number;
-      maxLength?: number;
-      minLength?: number & number;
+      maxLength?: NonNegativeInteger;
+      /**
+       * @default 0
+       */
+      minLength?: NonNegativeIntegerDefault0;
       pattern?: string;
+      /**
+       * @default true
+       */
       additionalItems?: CoreSchemaMetaSchema;
+      /**
+       * @default true
+       */
       items?: CoreSchemaMetaSchema | SchemaArray;
-      maxItems?: number;
-      minItems?: number & number;
+      maxItems?: NonNegativeInteger;
+      /**
+       * @default 0
+       */
+      minItems?: NonNegativeIntegerDefault0;
+      /**
+       * @default false
+       */
       uniqueItems?: boolean;
+      /**
+       * @default true
+       */
       contains?: CoreSchemaMetaSchema;
-      maxProperties?: number;
-      minProperties?: number & number;
+      maxProperties?: NonNegativeInteger;
+      /**
+       * @default 0
+       */
+      minProperties?: NonNegativeIntegerDefault0;
+      /**
+       * @default []
+       */
       required?: StringArray;
+      /**
+       * @default true
+       */
       additionalProperties?: CoreSchemaMetaSchema;
+      /**
+       * @default {}
+       */
       definitions?: {
         [k: string]: CoreSchemaMetaSchema | undefined;
       };
+      /**
+       * @default {}
+       */
       properties?: {
         [k: string]: CoreSchemaMetaSchema | undefined;
       };
+      /**
+       * @default {}
+       */
       patternProperties?: {
         [k: string]: CoreSchemaMetaSchema | undefined;
       };
       dependencies?: {
         [k: string]: CoreSchemaMetaSchema | StringArray | undefined;
       };
+      /**
+       * @default true
+       */
       propertyNames?: CoreSchemaMetaSchema;
       const?: unknown;
-      /**
-       * @minItems 1
-       */
       enum?: [unknown, ...unknown[]];
-      type?:
-        | ('array' | 'boolean' | 'integer' | 'null' | 'number' | 'object' | 'string')
-        | [
-            'array' | 'boolean' | 'integer' | 'null' | 'number' | 'object' | 'string',
-            ...('array' | 'boolean' | 'integer' | 'null' | 'number' | 'object' | 'string')[]
-          ];
+      type?: SimpleTypes | [SimpleTypes, ...SimpleTypes[]];
       format?: string;
       contentMediaType?: string;
       contentEncoding?: string;
+      /**
+       * @default true
+       */
       if?: CoreSchemaMetaSchema;
+      /**
+       * @default true
+       */
       then?: CoreSchemaMetaSchema;
+      /**
+       * @default true
+       */
       else?: CoreSchemaMetaSchema;
       allOf?: SchemaArray;
       anyOf?: SchemaArray;
       oneOf?: SchemaArray;
+      /**
+       * @default true
+       */
       not?: CoreSchemaMetaSchema;
       [k: string]: unknown | undefined;
     }
   | boolean;
-/**
- * @minItems 1
- */
+export type NonNegativeInteger = number;
+export type NonNegativeIntegerDefault0 = NonNegativeInteger;
 export type SchemaArray = [CoreSchemaMetaSchema, ...CoreSchemaMetaSchema[]];
 export type StringArray = string[];
+export type SimpleTypes = 'array' | 'boolean' | 'integer' | 'null' | 'number' | 'object' | 'string';
 
 /**
  * Schema that defines how to write a connector metadata document when writing connectors for Azure IoT Operations solutions
@@ -91,12 +140,16 @@ export interface JSONSchemaForAzureIoTOperationsConnectorMetadata110Preview {
   description?: string;
   /**
    * The version of this connector. This must use semantic versioning such as '1.2.3'
+   *
+   * @default "1.0.0"
    */
   version: string;
   /**
    * True if this connector is considered a preview version.
+   *
+   * @default "false"
    */
-  isPreview?: boolean & string;
+  isPreview?: boolean;
   /**
    * A name and/or email of the maintainer of this connector.
    */
@@ -119,6 +172,7 @@ export interface JSONSchemaForAzureIoTOperationsConnectorMetadata110Preview {
          */
         tag: string;
         readinessProbe?: ReadinessProbe;
+        digest?: never;
       }
     | {
         /**
@@ -130,11 +184,10 @@ export interface JSONSchemaForAzureIoTOperationsConnectorMetadata110Preview {
          */
         digest: string;
         readinessProbe?: ReadinessProbe;
+        tag?: never;
       };
   /**
    * The array of secrets that are required for the connector application to work. The secret will be mounted onto all connector instances deployed for this connector application
-   *
-   * @minItems 1
    *
    * Items: A single secret that will be mounted onto all connector instances.
    */
@@ -150,6 +203,8 @@ export interface JSONSchemaForAzureIoTOperationsConnectorMetadata110Preview {
       secretDescription?: string;
       /**
        * If the secret is optional or mandatory
+       *
+       * @default false
        */
       isOptional?: boolean;
     },
@@ -164,14 +219,14 @@ export interface JSONSchemaForAzureIoTOperationsConnectorMetadata110Preview {
       secretDescription?: string;
       /**
        * If the secret is optional or mandatory
+       *
+       * @default false
        */
       isOptional?: boolean;
     }[]
   ];
   /**
    * The array of storage volumes that are required for the connector application to work.
-   *
-   * @minItems 1
    *
    * Items: A single storage volume is needed.
    */
@@ -199,8 +254,6 @@ export interface JSONSchemaForAzureIoTOperationsConnectorMetadata110Preview {
   ];
   /**
    * The CPU architectures that this connector image was built for. At least one must be specified.
-   *
-   * @minItems 1
    *
    * Items: One of the CPU architectures this connector image was built for. For example: 'linux/amd64', 'linux/arm64', or 'windows/amd64'
    */
@@ -255,8 +308,6 @@ export interface JSONSchemaForAzureIoTOperationsConnectorMetadata110Preview {
   };
   /**
    * The array of keys in the connector configuration
-   *
-   * @minItems 1
    */
   connectorConfigurationKeys?: [
     {
@@ -280,6 +331,9 @@ export interface JSONSchemaForAzureIoTOperationsConnectorMetadata110Preview {
       description?: string;
     }[]
   ];
+  /**
+   * The alternative name to the type "inboundEndpoint" in a device
+   */
   inboundEndpointAlternativeTypeName?: AlternativeTypeName;
   /**
    * If true, inbound endpoints are enabled by default. Users may still specify in the deployed device definition if each endpoint is enabled or not and that value will override this value.
@@ -287,8 +341,6 @@ export interface JSONSchemaForAzureIoTOperationsConnectorMetadata110Preview {
   endpointsEnabledByDefault?: boolean;
   /**
    * The array of inbound endpoints in a device that this connector will be deployed for.
-   *
-   * @minItems 1
    */
   inboundEndpoints: [
     {
@@ -314,6 +366,9 @@ export interface JSONSchemaForAzureIoTOperationsConnectorMetadata110Preview {
        * If true, assets are enabled by default. Users may still specify in the deployed asset definition if each asset is enabled or not and that value will override this value.
        */
       assetsEnabledByDefault?: boolean;
+      /**
+       * @default true
+       */
       additionalConfigurationSchema?: CoreSchemaMetaSchema;
       /**
        * The version of the protocol of this inbound endpoint.
@@ -329,8 +384,16 @@ export interface JSONSchemaForAzureIoTOperationsConnectorMetadata110Preview {
          */
         events?: {
           limits: ModelLimits;
+          /**
+           * The JSON schema for the "eventConfiguration" field on an event group's event.
+           *
+           * @default true
+           */
           eventConfigurationSchema?: CoreSchemaMetaSchema;
-          alternativeTypeName?: AlternativeTypeName1;
+          /**
+           * The alternative name to the type "event" within an event group
+           */
+          alternativeTypeName?: AlternativeTypeName;
           /**
            * Describes if this connector expects these fields to be provided in the event definition when deploying the connector. Also describes the expected shape of these values if they are supported.
            */
@@ -353,7 +416,15 @@ export interface JSONSchemaForAzureIoTOperationsConnectorMetadata110Preview {
           };
           [k: string]: unknown | undefined;
         };
-        alternativeTypeName?: AlternativeTypeName2;
+        /**
+         * The alternative name to the type "eventGroups" within an asset
+         */
+        alternativeTypeName?: AlternativeTypeName;
+        /**
+         * The JSON schema for the "eventGroupConfiguration" field on an event group.
+         *
+         * @default true
+         */
         eventGroupConfigurationSchema?: CoreSchemaMetaSchema;
         /**
          * Describes if this connector expects these fields to be provided in the event definition when deploying the connector. Also describes the expected shape of these values if they are supported.
@@ -368,14 +439,27 @@ export interface JSONSchemaForAzureIoTOperationsConnectorMetadata110Preview {
        */
       datasets?: {
         limits: ModelLimits;
+        /**
+         * The JSON schema for the "datasetConfiguration" field on a dataset.
+         *
+         * @default true
+         */
         datasetConfigurationSchema?: CoreSchemaMetaSchema;
         /**
          * If present, this connector supports using dataset datapoints.
          */
         dataPoints?: {
           limits?: ModelLimits;
+          /**
+           * The JSON schema for the "dataPointConfiguration" field on a dataset's datapoint.
+           *
+           * @default true
+           */
           dataPointConfigurationSchema?: CoreSchemaMetaSchema;
-          alternativeTypeName?: AlternativeTypeName3;
+          /**
+           * The alternative name to the type "dataPoints" within a dataset
+           */
+          alternativeTypeName?: AlternativeTypeName;
           /**
            * Describes if this connector expects these fields to be provided in the data point definition when deploying the connector. Also describes the expected shape of these values if they are supported.
            */
@@ -385,7 +469,10 @@ export interface JSONSchemaForAzureIoTOperationsConnectorMetadata110Preview {
           };
           [k: string]: unknown | undefined;
         };
-        alternativeTypeName?: AlternativeTypeName4;
+        /**
+         * The alternative name to the type "datasets" within an asset
+         */
+        alternativeTypeName?: AlternativeTypeName;
         /**
          * Describes if this connector expects these fields to be provided in the dataset definition when deploying the connector. Also describes the expected shape of these values if they are supported.
          */
@@ -413,15 +500,31 @@ export interface JSONSchemaForAzureIoTOperationsConnectorMetadata110Preview {
        */
       managementGroups?: {
         limits: ModelLimits;
+        /**
+         * The JSON schema for the "managementGroupConfiguration" field on a management group.
+         *
+         * @default true
+         */
         managementGroupConfigurationSchema?: CoreSchemaMetaSchema;
-        alternativeTypeName?: AlternativeTypeName5;
+        /**
+         * The alternative name to the type "managementGroups" within an asset
+         */
+        alternativeTypeName?: AlternativeTypeName;
         /**
          * If present, this connector supports using management group actions.
          */
         managementGroupActions?: {
           limits: ModelLimits;
+          /**
+           * The JSON schema for the "actionConfiguration" field on a management group's action.
+           *
+           * @default true
+           */
           actionConfigurationSchema?: CoreSchemaMetaSchema;
-          alternativeTypeName?: AlternativeTypeName6;
+          /**
+           * The alternative name to the type "actions" within a management group
+           */
+          alternativeTypeName?: AlternativeTypeName;
           /**
            * Describes if this connector expects these fields to be provided in the management group action definition when deploying the connector. Also describes the expected shape of these values if they are supported.
            */
@@ -435,8 +538,6 @@ export interface JSONSchemaForAzureIoTOperationsConnectorMetadata110Preview {
           actionTypes: {
             /**
              * The array of action types that this asset's management group supports.
-             *
-             * @minItems 1
              */
             supportedActionTypes: ['Call' | 'Read' | 'Write', ...('Call' | 'Read' | 'Write')[]];
           };
@@ -454,8 +555,16 @@ export interface JSONSchemaForAzureIoTOperationsConnectorMetadata110Preview {
        */
       streams?: {
         limits: ModelLimits;
+        /**
+         * The JSON schema for the "streamConfiguration" field on a stream.
+         *
+         * @default true
+         */
         streamConfigurationSchema?: CoreSchemaMetaSchema;
-        alternativeTypeName?: AlternativeTypeName7;
+        /**
+         * The alternative name to the type "stream" within an asset
+         */
+        alternativeTypeName?: AlternativeTypeName;
         /**
          * Describes if this connector expects these fields to be provided in the stream definition when deploying the connector. Also describes the expected shape of these values if they are supported.
          */
@@ -501,6 +610,9 @@ export interface JSONSchemaForAzureIoTOperationsConnectorMetadata110Preview {
        * If true, assets are enabled by default. Users may still specify in the deployed asset definition if each asset is enabled or not and that value will override this value.
        */
       assetsEnabledByDefault?: boolean;
+      /**
+       * @default true
+       */
       additionalConfigurationSchema?: CoreSchemaMetaSchema;
       /**
        * The version of the protocol of this inbound endpoint.
@@ -516,8 +628,16 @@ export interface JSONSchemaForAzureIoTOperationsConnectorMetadata110Preview {
          */
         events?: {
           limits: ModelLimits;
+          /**
+           * The JSON schema for the "eventConfiguration" field on an event group's event.
+           *
+           * @default true
+           */
           eventConfigurationSchema?: CoreSchemaMetaSchema;
-          alternativeTypeName?: AlternativeTypeName1;
+          /**
+           * The alternative name to the type "event" within an event group
+           */
+          alternativeTypeName?: AlternativeTypeName;
           /**
            * Describes if this connector expects these fields to be provided in the event definition when deploying the connector. Also describes the expected shape of these values if they are supported.
            */
@@ -540,7 +660,15 @@ export interface JSONSchemaForAzureIoTOperationsConnectorMetadata110Preview {
           };
           [k: string]: unknown | undefined;
         };
-        alternativeTypeName?: AlternativeTypeName2;
+        /**
+         * The alternative name to the type "eventGroups" within an asset
+         */
+        alternativeTypeName?: AlternativeTypeName;
+        /**
+         * The JSON schema for the "eventGroupConfiguration" field on an event group.
+         *
+         * @default true
+         */
         eventGroupConfigurationSchema?: CoreSchemaMetaSchema;
         /**
          * Describes if this connector expects these fields to be provided in the event definition when deploying the connector. Also describes the expected shape of these values if they are supported.
@@ -555,14 +683,27 @@ export interface JSONSchemaForAzureIoTOperationsConnectorMetadata110Preview {
        */
       datasets?: {
         limits: ModelLimits;
+        /**
+         * The JSON schema for the "datasetConfiguration" field on a dataset.
+         *
+         * @default true
+         */
         datasetConfigurationSchema?: CoreSchemaMetaSchema;
         /**
          * If present, this connector supports using dataset datapoints.
          */
         dataPoints?: {
           limits?: ModelLimits;
+          /**
+           * The JSON schema for the "dataPointConfiguration" field on a dataset's datapoint.
+           *
+           * @default true
+           */
           dataPointConfigurationSchema?: CoreSchemaMetaSchema;
-          alternativeTypeName?: AlternativeTypeName3;
+          /**
+           * The alternative name to the type "dataPoints" within a dataset
+           */
+          alternativeTypeName?: AlternativeTypeName;
           /**
            * Describes if this connector expects these fields to be provided in the data point definition when deploying the connector. Also describes the expected shape of these values if they are supported.
            */
@@ -572,7 +713,10 @@ export interface JSONSchemaForAzureIoTOperationsConnectorMetadata110Preview {
           };
           [k: string]: unknown | undefined;
         };
-        alternativeTypeName?: AlternativeTypeName4;
+        /**
+         * The alternative name to the type "datasets" within an asset
+         */
+        alternativeTypeName?: AlternativeTypeName;
         /**
          * Describes if this connector expects these fields to be provided in the dataset definition when deploying the connector. Also describes the expected shape of these values if they are supported.
          */
@@ -600,15 +744,31 @@ export interface JSONSchemaForAzureIoTOperationsConnectorMetadata110Preview {
        */
       managementGroups?: {
         limits: ModelLimits;
+        /**
+         * The JSON schema for the "managementGroupConfiguration" field on a management group.
+         *
+         * @default true
+         */
         managementGroupConfigurationSchema?: CoreSchemaMetaSchema;
-        alternativeTypeName?: AlternativeTypeName5;
+        /**
+         * The alternative name to the type "managementGroups" within an asset
+         */
+        alternativeTypeName?: AlternativeTypeName;
         /**
          * If present, this connector supports using management group actions.
          */
         managementGroupActions?: {
           limits: ModelLimits;
+          /**
+           * The JSON schema for the "actionConfiguration" field on a management group's action.
+           *
+           * @default true
+           */
           actionConfigurationSchema?: CoreSchemaMetaSchema;
-          alternativeTypeName?: AlternativeTypeName6;
+          /**
+           * The alternative name to the type "actions" within a management group
+           */
+          alternativeTypeName?: AlternativeTypeName;
           /**
            * Describes if this connector expects these fields to be provided in the management group action definition when deploying the connector. Also describes the expected shape of these values if they are supported.
            */
@@ -622,8 +782,6 @@ export interface JSONSchemaForAzureIoTOperationsConnectorMetadata110Preview {
           actionTypes: {
             /**
              * The array of action types that this asset's management group supports.
-             *
-             * @minItems 1
              */
             supportedActionTypes: ['Call' | 'Read' | 'Write', ...('Call' | 'Read' | 'Write')[]];
           };
@@ -641,8 +799,16 @@ export interface JSONSchemaForAzureIoTOperationsConnectorMetadata110Preview {
        */
       streams?: {
         limits: ModelLimits;
+        /**
+         * The JSON schema for the "streamConfiguration" field on a stream.
+         *
+         * @default true
+         */
         streamConfigurationSchema?: CoreSchemaMetaSchema;
-        alternativeTypeName?: AlternativeTypeName7;
+        /**
+         * The alternative name to the type "stream" within an asset
+         */
+        alternativeTypeName?: AlternativeTypeName;
         /**
          * Describes if this connector expects these fields to be provided in the stream definition when deploying the connector. Also describes the expected shape of these values if they are supported.
          */
@@ -711,7 +877,7 @@ export interface ReadinessProbe {
   timeoutSeconds?: number;
 }
 /**
- * The alternative name to the type "inboundEndpoint" in a device
+ * The alternative name of this type. For example, OPC UA knows "datapoints" as "tags"
  */
 export interface AlternativeTypeName {
   /**
@@ -755,26 +921,18 @@ export interface ModelLimits {
   maximum?: number;
   /**
    * The minimum number of this model type that this connector supports.
+   *
+   * @default 0
    */
   minimum?: number;
-}
-/**
- * The alternative name to the type "event" within an event group
- */
-export interface AlternativeTypeName1 {
-  /**
-   * The singular form of the name of this type
-   */
-  singular: string;
-  /**
-   * The plural form of the name of this type
-   */
-  plural: string;
 }
 /**
  * The specific default values that will be used by the connector when publishing telemetry to the MQTT broker.
  */
 export interface MqttDestinationDefaults {
+  /**
+   * @default "Mqtt"
+   */
   destination: 'Mqtt';
   /**
    * The default MQTT topic that will be published to. Values are allowed to contain deploy-time parameters like 'mqtt/{deviceName}/{inboundEndpointName}/myMessages'.  The supported parameter tokens are: {deviceName}, {inboundEndpointName}, {assetName}, {datasetName}, {eventGroupName}, {eventName}, {streamName}, and {kubernetesNamespace}. Dataset/eventGroup/event/stream name tokens are only allowed if the configured destination is for a dataset/event/stream.
@@ -797,6 +955,9 @@ export interface MqttDestinationDefaults {
  * The storage-specific default values that will be used by the connector if not otherwise specified.
  */
 export interface StorageDestinationDefaults {
+  /**
+   * @default "Storage"
+   */
   destination: 'Storage';
   /**
    * The default path that storage will use. Values are allowed to contain deploy-time parameters like 'storage/{deviceName}/{inboundEndpointName}'.  The supported parameter tokens are: {deviceName}, {inboundEndpointName}, {assetName}, {datasetName}, {eventGroupName}, {eventName}, {streamName}, and {kubernetesNamespace}. Dataset/eventGroup/event/stream name tokens are only allowed if the configured destination is for a dataset/event/stream.
@@ -804,90 +965,15 @@ export interface StorageDestinationDefaults {
   path: string;
 }
 /**
- * The alternative name to the type "eventGroups" within an asset
- */
-export interface AlternativeTypeName2 {
-  /**
-   * The singular form of the name of this type
-   */
-  singular: string;
-  /**
-   * The plural form of the name of this type
-   */
-  plural: string;
-}
-/**
- * The alternative name to the type "dataPoints" within a dataset
- */
-export interface AlternativeTypeName3 {
-  /**
-   * The singular form of the name of this type
-   */
-  singular: string;
-  /**
-   * The plural form of the name of this type
-   */
-  plural: string;
-}
-/**
- * The alternative name to the type "datasets" within an asset
- */
-export interface AlternativeTypeName4 {
-  /**
-   * The singular form of the name of this type
-   */
-  singular: string;
-  /**
-   * The plural form of the name of this type
-   */
-  plural: string;
-}
-/**
  * The broker state store-specific default values that will be used by the connector if not otherwise specified.
  */
 export interface BrokerStateStoreDestinationDefaults {
+  /**
+   * @default "BrokerStateStore"
+   */
   destination: 'BrokerStateStore';
   /**
    * The default broker state store key that will be published to. Values are allowed to contain deploy-time parameters like 'dss/{deviceName}/{inboundEndpointName}'.  The supported parameter tokens are: {deviceName}, {inboundEndpointName}, {assetName}, {datasetName}, {eventGroupName}, {eventName}, {streamName}, and {kubernetesNamespace}. Dataset/eventGroup/event/stream name tokens are only allowed if the configured destination is for a dataset/event/stream.
    */
   key: string;
-}
-/**
- * The alternative name to the type "managementGroups" within an asset
- */
-export interface AlternativeTypeName5 {
-  /**
-   * The singular form of the name of this type
-   */
-  singular: string;
-  /**
-   * The plural form of the name of this type
-   */
-  plural: string;
-}
-/**
- * The alternative name to the type "actions" within a management group
- */
-export interface AlternativeTypeName6 {
-  /**
-   * The singular form of the name of this type
-   */
-  singular: string;
-  /**
-   * The plural form of the name of this type
-   */
-  plural: string;
-}
-/**
- * The alternative name to the type "stream" within an asset
- */
-export interface AlternativeTypeName7 {
-  /**
-   * The singular form of the name of this type
-   */
-  singular: string;
-  /**
-   * The plural form of the name of this type
-   */
-  plural: string;
 }

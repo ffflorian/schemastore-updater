@@ -1,6 +1,6 @@
 /* eslint-disable */
 
-export interface HttpsJsonSchemastoreOrgWingetPkgsSingleton01Json {
+export interface WingetPkgsSingleton01 {
   /**
    * publisher.package format
    */

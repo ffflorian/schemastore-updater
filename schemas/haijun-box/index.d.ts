@@ -3,13 +3,15 @@
 /**
  * Haijun Box plugin manifest for extending Haijun Box CLI capabilities. Haijun Box is a CLI desktop AI assistant.
  */
-export interface HttpsJsonSchemastoreOrgHaijunBoxJson {
+export interface HaijunBox {
   /**
    * JSON Schema reference for editor autocomplete/validation
    */
   $schema?: string;
   /**
    * Manifest schema version
+   *
+   * @default "v1"
    */
   schema_version: 'v1';
   /**
@@ -34,6 +36,8 @@ export interface HttpsJsonSchemastoreOrgHaijunBoxJson {
   auth: {
     /**
      * Authentication type
+     *
+     * @default "none"
      */
     type: 'none' | 'service_http' | 'user_http' | 'oauth';
     /**
@@ -70,6 +74,8 @@ export interface HttpsJsonSchemastoreOrgHaijunBoxJson {
   api: {
     /**
      * API specification type
+     *
+     * @default "openapi"
      */
     type: 'openapi';
     /**
@@ -78,6 +84,8 @@ export interface HttpsJsonSchemastoreOrgHaijunBoxJson {
     url: string;
     /**
      * Whether the API requires user authentication
+     *
+     * @default false
      */
     has_user_authentication?: boolean;
     [k: string]: unknown | undefined;
@@ -96,10 +104,14 @@ export interface HttpsJsonSchemastoreOrgHaijunBoxJson {
   legal_info_url?: string;
   /**
    * Maximum number of instances of this plugin that can be active simultaneously
+   *
+   * @default 1
    */
   max_instances?: number;
   /**
    * Whether the plugin is enabled by default when installed
+   *
+   * @default true
    */
   enabled_by_default?: boolean;
   /**
@@ -119,8 +131,6 @@ export interface HttpsJsonSchemastoreOrgHaijunBoxJson {
   )[];
   /**
    * Keywords for plugin discovery
-   *
-   * @maxItems 10
    */
   keywords?:
     | []

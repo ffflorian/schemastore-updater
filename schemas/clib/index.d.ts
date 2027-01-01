@@ -1,6 +1,6 @@
 /* eslint-disable */
 
-export interface HttpsJsonSchemastoreOrgClibJson {
+export interface Clib {
   /**
    * The name of the package
    *

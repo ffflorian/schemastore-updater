@@ -3,11 +3,47 @@
 /**
  * Auditwheel mode
  */
-export type AuditWheelMode = 'repair' | 'check' | 'warn' | 'skip';
+export type AuditWheelMode =
+  /**
+   * Audit and repair wheel for manylinux compliance
+   */
+  | 'repair'
+  /**
+   * Check wheel for manylinux compliance, but do not repair
+   */
+  | 'check'
+  /**
+   * Audit wheel and warn about external libraries, but do not fail or repair
+   */
+  | 'warn'
+  /**
+   * Don't check for manylinux compliance
+   */
+  | 'skip';
 /**
  * The kind of bindings to use.
  */
-export type Bindings = 'pyo3' | 'pyo3-ffi' | 'cffi' | 'uniffi' | 'bin';
+export type Bindings =
+  /**
+   * PyO3 bindings
+   */
+  | 'pyo3'
+  /**
+   * pyo3-ffi (raw FFI) bindings
+   */
+  | 'pyo3-ffi'
+  /**
+   * CFFI bindings
+   */
+  | 'cffi'
+  /**
+   * UniFFI bindings
+   */
+  | 'uniffi'
+  /**
+   * Rust binary
+   */
+  | 'bin';
 /**
  * Parsed `--compatibility` / `[tool.maturin] compatibility` value.
  *
@@ -23,26 +59,34 @@ export type CompatibilityTag = string;
  */
 export type GlobPattern =
   | string
+  /**
+   * A glob `path` with a `format` key to specify one or more [Format] values
+   */
   | {
       /**
        * One or more [Format] values
        */
-      format: ('sdist' | 'wheel') | Format[];
+      format: Formats;
       /**
        * A glob
        */
       path: string;
       [k: string]: unknown | undefined;
     }
+  /**
+   * A glob `path` relative to a crate's OUT_DIR
+   */
   | {
       /**
        * Optional crate name (defaults to the root crate)
+       *
+       * @default null
        */
       crate_name?: string | null;
       /**
        * Source: must be "out-dir"
        */
-      from: 'out-dir';
+      from: IncludeFrom;
       /**
        * A glob pattern relative to OUT_DIR
        */
@@ -54,11 +98,55 @@ export type GlobPattern =
       [k: string]: unknown | undefined;
     };
 /**
+ * A single [Format] or multiple [Format] values for a [GlobPattern].
+ */
+export type Formats = Format | Format[];
+/**
  * The target format for the include or exclude [GlobPattern].
  *
  * See [Formats].
  */
-export type Format = 'sdist' | 'wheel';
+export type Format =
+  /**
+   * Source distribution
+   */
+  | 'sdist'
+  /**
+   * Wheel
+   */
+  | 'wheel';
+/**
+ * Supported values for the `from` field in include patterns.
+ */
+export type IncludeFrom =
+  /**
+   * Include files from the crate's OUT_DIR
+   */
+  'out-dir';
+/**
+ * Controls where the compiled extension module is placed inside the wheel.
+ */
+export type ExtensionLayout =
+  /**
+   * Infer extension placement from `module-name`, `python-source`, `python-packages`,
+   * and the project directory tree (default).
+   */
+  | 'auto'
+  /**
+   * Place the extension in a generated `<ext>/__init__.py` wrapper package at
+   * `<ext>/<ext>.<so>` (pure-Rust wrapper layout).
+   */
+  | 'wrapped'
+  /**
+   * Place the extension inside an existing Python package on disk
+   * (`<module_dir>/<ext>.<so>`).
+   */
+  | 'in-package'
+  /**
+   * Place the extension directly at the wheel root (`<ext>.<so>`) with no generated
+   * wrapper package.
+   */
+  | 'top-level';
 /**
  * A cargo feature specification that can be either a plain feature name
  * or a conditional feature that is only enabled for certain Python versions.
@@ -78,6 +166,9 @@ export type Format = 'sdist' | 'wheel';
  */
 export type FeatureSpec =
   | string
+  /**
+   * A feature enabled only when the conditions match
+   */
   | {
       /**
        * The cargo feature to enable
@@ -94,9 +185,45 @@ export type FeatureSpec =
       [k: string]: unknown | undefined;
     };
 /**
+ * Source distribution generator
+ */
+export type SdistGenerator =
+  /**
+   * Use `cargo package --list`
+   */
+  | 'cargo'
+  /**
+   * Use `git ls-files`
+   */
+  | 'git';
+/**
  * Supported cargo crate types
  */
-export type CargoCrateType = 'bin' | 'cdylib' | 'dylib' | 'lib' | 'rlib' | 'staticlib';
+export type CargoCrateType =
+  /**
+   * Binary executable target
+   */
+  | 'bin'
+  /**
+   * Dynamic system library target
+   */
+  | 'cdylib'
+  /**
+   * Dynamic Rust library target
+   */
+  | 'dylib'
+  /**
+   * Rust library
+   */
+  | 'lib'
+  /**
+   * Rust library for use as an intermediate target
+   */
+  | 'rlib'
+  /**
+   * Static library
+   */
+  | 'staticlib';
 
 /**
  * The `[tool.maturin]` section of a pyproject.toml
@@ -136,6 +263,12 @@ export interface ToolMaturin {
    */
   exclude?: GlobPattern[] | null;
   /**
+   * Controls where the compiled extension module is placed inside the wheel.
+   *
+   * @default "auto"
+   */
+  'extension-layout'?: ExtensionLayout;
+  /**
    * List of features to activate.
    * Each entry can be a plain feature name string, or a conditional object
    * with `feature` and `python-version` keys.
@@ -158,6 +291,8 @@ export interface ToolMaturin {
   include?: GlobPattern[] | null;
   /**
    * Include the import library (.dll.lib) in the wheel on Windows
+   *
+   * @default false
    */
   'include-import-lib'?: boolean;
   /**
@@ -209,18 +344,26 @@ export interface ToolMaturin {
   sbom?: SbomConfig | null;
   /**
    * Source distribution generator
+   *
+   * @default "cargo"
    */
-  'sdist-generator'?: 'cargo' | 'git';
+  'sdist-generator'?: SdistGenerator;
   /**
    * Skip audit wheel
+   *
+   * @default false
    */
   'skip-auditwheel'?: boolean;
   /**
    * Strip the final binary
+   *
+   * @default false
    */
   strip?: boolean;
   /**
    * Target configuration
+   *
+   * @default {}
    */
   target?: {
     [k: string]: TargetConfig | undefined;
@@ -235,6 +378,8 @@ export interface ToolMaturin {
   'unstable-flags'?: string[] | null;
   /**
    * Use base Python executable instead of venv Python executable in PEP 517 build.
+   *
+   * @default false
    */
   'use-base-python'?: boolean;
   [k: string]: unknown | undefined;
@@ -324,6 +469,11 @@ export interface PlatformCIConfig {
    * Docker options
    */
   'docker-options'?: string | null;
+  /**
+   * Targets built on extra runners, appended to the default, `targets` or
+   * `target` list (e.g. a riscv64 target on a native RISC-V runner)
+   */
+  'extra-runner'?: TargetCIConfig[] | null;
   /**
    * Manylinux version (e.g. "auto", "2_28", "musllinux_1_2")
    */

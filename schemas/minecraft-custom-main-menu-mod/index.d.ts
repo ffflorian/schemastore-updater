@@ -2,12 +2,13 @@
 
 /**
  * An image definition.
- *
- * This interface was referenced by `undefined`'s JSON-Schema definition
- * via the `patternProperty` "^.*$".
  */
 export type Image = Rect &
-  Alignment & {
+  Alignment &
+  /**
+   * Image-specific properties.
+   */
+  {
     /**
      * An image resource identifier representing the image to be displayed.
      */
@@ -22,15 +23,30 @@ export type Image = Rect &
 /**
  * A definition for a rectangular area. Can be used to define the position and size of buttons, images, and other elements.
  */
-export type Rect = Size & Position;
+export type Rect = Size &
+  Position & {
+    /**
+     * The offset on the X-axis of the element on the screen from the alignment position.
+     * For example: if the alignment is set to 'top_center' and the posX is set to 0, the element's left edge will be aligned with the center of the screen.
+     * If posY is also set to 0, the element's top edge will be at the top of the screen.
+     */
+    posX: number;
+    /**
+     * The offset on the Y-axis of the element on the screen from the alignment position.
+     * For example: if the alignment is set to 'top_center' and the posX is set to 0, the element's left edge will be aligned with the center of the screen.
+     * If posY is also set to 0, the element's top edge will be at the top of the screen.
+     */
+    posY: number;
+  };
 /**
  * A button definition. Buttons execute actions when clicked, which can be: opening a GUI (including custom ones), connecting to a server, opening a link, or loading a world.
- *
- * This interface was referenced by `undefined`'s JSON-Schema definition
- * via the `patternProperty` "^.*$".
  */
 export type Button = Rect &
-  Alignment & {
+  Alignment &
+  /**
+   * Button-specific properties.
+   */
+  {
     /**
      * A text resource identifier representing the text to be displayed on the button. Can be an empty string - this is useful when you want to create an 'icon button' through the 'texture' property.
      */
@@ -95,20 +111,71 @@ export type Button = Rect &
 /**
  * The action to be executed when the button is clicked.
  */
-export type ButtonAction = {
-  [k: string]: unknown | undefined;
-} & {
-  type?: 'openLink' | 'openGui' | 'connectToServer' | 'loadWorld' | 'openFolder' | 'quit' | 'refresh';
+export type ButtonAction = (
+  | {
+      type: 'openLink';
+      link: {} | null;
+    }
+  | {
+      type: 'openGui';
+      gui: {} | null;
+    }
+  | {
+      type: 'connectToServer';
+      ip: {} | null;
+    }
+  | {
+      type: 'loadWorld';
+      dirName: {} | null;
+    }
+  | {
+      type: 'openFolder';
+      folderName: {} | null;
+    }
+  | {
+      type?: 'quit' | 'refresh';
+    }
+) & {
+  type?:
+    /**
+     * Opens a link in the default browser.
+     */
+    | 'openLink'
+    /**
+     * Opens a GUI. Can also open a custom GUI.
+     */
+    | 'openGui'
+    /**
+     * Connects to a server.
+     */
+    | 'connectToServer'
+    /**
+     * Loads a world.
+     */
+    | 'loadWorld'
+    /**
+     * Opens a folder.
+     */
+    | 'openFolder'
+    /**
+     * Quits the game.
+     */
+    | 'quit'
+    /**
+     * Refreshes the current menu.
+     */
+    | 'refresh';
   [k: string]: unknown | undefined;
 };
 /**
  * A label definition. Labels are used to display text on the screen.
- *
- * This interface was referenced by `undefined`'s JSON-Schema definition
- * via the `patternProperty` "^.*$".
  */
 export type Label = Size &
-  Alignment & {
+  Alignment &
+  /**
+   * Label-specific properties.
+   */
+  {
     /**
      * A text resource identifier representing the text to be displayed.
      */
@@ -146,8 +213,24 @@ export type Label = Size &
 /**
  * A splash text definition. Splash texts are the random text that appears on the main menu.
  */
-export type SplashText = Position1 &
-  Alignment & {
+export type SplashText = Position & {
+  /**
+   * The offset on the X-axis of the element on the screen from the alignment position.
+   * For example: if the alignment is set to 'top_center' and the posX is set to 0, the element's left edge will be aligned with the center of the screen.
+   * If posY is also set to 0, the element's top edge will be at the top of the screen.
+   */
+  posX: number;
+  /**
+   * The offset on the Y-axis of the element on the screen from the alignment position.
+   * For example: if the alignment is set to 'top_center' and the posX is set to 0, the element's left edge will be aligned with the center of the screen.
+   * If posY is also set to 0, the element's top edge will be at the top of the screen.
+   */
+  posY: number;
+} & Alignment &
+  /**
+   * Splash text-specific properties.
+   */
+  {
     /**
      * The color of the text. Has to be a hexadecimal color value represented as a decimal number.
      */
@@ -182,10 +265,31 @@ export type Background =
       /**
        * The image sizing/positioning mode.
        */
-      mode?: ('fill' | 'stretch' | 'center' | 'tile') & string;
+      mode?: /**
+       * The image is upscaled to cover the entire screen. The aspect ratio of the image is preserved, so parts of the image might be cut off. This mode will not produce any black bars.
+       */
+      (
+        | 'fill'
+        /**
+         * The image is stretched to cover the entire screen. The aspect ratio of the image is not preserved, so the image might look distorted. This mode will not produce any black bars.
+         */
+        | 'stretch'
+        /**
+         * The image is simple placed on the center of the screen. The aspect ratio of the image is preserved, as well as the original size of the image. This mode will produce black bars on the sides of the image if the image is not wide and tall enough to cover the entire screen.
+         */
+        | 'center'
+        /**
+         * The image is tiled to cover the entire screen. The aspect ratio of the image is preserved, as well as the original size of the image. This mode will not produce any black bars.
+         */
+        | 'tile'
+      ) &
+        string;
       slideshow?: Slideshow;
       [k: string]: unknown | undefined;
     }
+  /**
+   * The default background of the vanilla options menu (dirt).
+   */
   | 'options';
 
 /**
@@ -196,19 +300,19 @@ export interface MinecraftCustomMainMenuModSchema {
    * A dictionary of image definitions which specify images to be displayed on the current menu.
    */
   images?: {
-    [k: string]: Image;
+    [k: string]: Image | undefined;
   };
   /**
    * A dictionary of button definitions which specify buttons to be displayed on the current menu.
    */
   buttons?: {
-    [k: string]: Button;
+    [k: string]: Button | undefined;
   };
   /**
    * A dictionary of label definitions which specify text labels to be displayed on the current menu.
    */
   labels?: {
-    [k: string]: Label;
+    [k: string]: Label | undefined;
   };
   /**
    * A dictionary of special properties such as splash texts, backgrounds, and panoramas.
@@ -222,9 +326,16 @@ export interface MinecraftCustomMainMenuModSchema {
   } & {
     panorama?: Panorama;
     [k: string]: unknown | undefined;
-  } & {
-    [k: string]: unknown | undefined;
-  };
+  } & (
+      | {
+          background?: never;
+          [k: string]: unknown | undefined;
+        }
+      | {
+          panorama?: never;
+          [k: string]: unknown | undefined;
+        }
+    );
   [k: string]: unknown | undefined;
 }
 /**
@@ -250,13 +361,13 @@ export interface Position {
    * For example: if the alignment is set to 'top_center' and the posX is set to 0, the element's left edge will be aligned with the center of the screen.
    * If posY is also set to 0, the element's top edge will be at the top of the screen.
    */
-  posX: number;
+  posX?: number;
   /**
    * The offset on the Y-axis of the element on the screen from the alignment position.
    * For example: if the alignment is set to 'top_center' and the posX is set to 0, the element's left edge will be aligned with the center of the screen.
    * If posY is also set to 0, the element's top edge will be at the top of the screen.
    */
-  posY: number;
+  posY?: number;
   [k: string]: unknown | undefined;
 }
 export interface Alignment {
@@ -306,24 +417,6 @@ export interface Slideshow {
    * Notice that synced only works on a background slideshow, it will have no effect on an image that is a slideshow.
    */
   synced?: boolean;
-  [k: string]: unknown | undefined;
-}
-/**
- * A definition for the position of an element.
- */
-export interface Position1 {
-  /**
-   * The offset on the X-axis of the element on the screen from the alignment position.
-   * For example: if the alignment is set to 'top_center' and the posX is set to 0, the element's left edge will be aligned with the center of the screen.
-   * If posY is also set to 0, the element's top edge will be at the top of the screen.
-   */
-  posX: number;
-  /**
-   * The offset on the Y-axis of the element on the screen from the alignment position.
-   * For example: if the alignment is set to 'top_center' and the posX is set to 0, the element's left edge will be aligned with the center of the screen.
-   * If posY is also set to 0, the element's top edge will be at the top of the screen.
-   */
-  posY: number;
   [k: string]: unknown | undefined;
 }
 /**

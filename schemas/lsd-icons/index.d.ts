@@ -4,8 +4,14 @@
  * Icon theme configuration for lsd.
  */
 export interface LsdIconsYaml {
+  /**
+   * Icon overrides keyed by file or directory name.
+   */
   name?: IconMap;
-  extension?: IconMap1;
+  /**
+   * Icon overrides keyed by file extension.
+   */
+  extension?: IconMap;
   /**
    * Icon overrides keyed by filesystem entry type.
    */
@@ -22,15 +28,6 @@ export interface LsdIconsYaml {
     'symlink-file'?: string;
   };
 }
-/**
- * Icon overrides keyed by file or directory name.
- */
 export interface IconMap {
-  [k: string]: string | undefined;
-}
-/**
- * Icon overrides keyed by file extension.
- */
-export interface IconMap1 {
   [k: string]: string | undefined;
 }

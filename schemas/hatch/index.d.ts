@@ -7,14 +7,29 @@ export type Hatch = {
   build?: Build;
   version?: Version;
   publish?: Publish;
-  'requires-hatch'?: RequiresHatch;
-  'lock-envs'?: LockEnvironments;
-  locker?: Locker;
+  /**
+   * Version specifiers that the running version of Hatch must satisfy
+   */
+  'requires-hatch'?: string;
+  /**
+   * Lock environments
+   *
+   * Default value of the `locked` option of every environment
+   *
+   * @default false
+   */
+  'lock-envs'?: boolean;
+  /**
+   * Default dependency locker plugin for all environments. Defaults to `uv` when an environment uses UV, otherwise `pip`
+   */
+  locker?: string;
+  /**
+   * Alias for the `sources` option of the `default` environment
+   */
   sources?: Sources;
 } & (
   | {
       version?: never;
-      [k: string]: unknown | undefined;
     }
   | {
       version: {
@@ -23,7 +38,6 @@ export type Hatch = {
         pattern?: string;
         [k: string]: unknown | undefined;
       };
-      [k: string]: unknown | undefined;
     }
   | {
       version: {
@@ -31,7 +45,6 @@ export type Hatch = {
         source: 'env' | 'vcs';
         [k: string]: unknown | undefined;
       };
-      [k: string]: unknown | undefined;
     }
   | {
       version: {
@@ -39,7 +52,6 @@ export type Hatch = {
         source: string;
         [k: string]: unknown | undefined;
       };
-      [k: string]: unknown | undefined;
     }
   | {
       version: {
@@ -48,7 +60,6 @@ export type Hatch = {
         pattern?: string;
         [k: string]: unknown | undefined;
       };
-      [k: string]: unknown | undefined;
     }
   | {
       version: {
@@ -58,86 +69,13 @@ export type Hatch = {
         'search-paths'?: string[];
         [k: string]: unknown | undefined;
       };
-      [k: string]: unknown | undefined;
     }
 );
-/**
- * Whether to allow direct references
- */
-export type AllowDirectReferences = boolean;
-/**
- * Whether to allow ambiguous features
- */
-export type AllowAmbiguousFeatures = boolean;
-/**
- * Required environment collectors for automatic management
- */
-export type Requires = string[];
-/**
- * Template environment to inherit from. Set to own name to make self referential (disable inheritance from “default”)
- */
-export type Template = string;
-/**
- * Make the environment self-referential and skip project install
- */
-export type Detached = boolean;
-/**
- * List of dependencies to install in the environment
- */
-export type Dependencies = string[];
-/**
- * List of extra dependencies to install in the environment in addition to the template environment’s dependencies
- */
-export type ExtraDependencies = string[];
-/**
- * List of optional dependency groups (extras) to install
- */
-export type FeaturesExtras = string[];
-/**
- * List of dependency groups from the `[dependency-groups]` table to install
- */
-export type DependencyGroups = string[];
-/**
- * Whether to install the project in development mode
- */
-export type DevMode = boolean;
-/**
- * Whether to skip installing the project
- */
-export type SkipInstall = boolean;
-/**
- * Glob patterns of environment variables to include
- */
-export type EnvironmentVariableInclude = string[];
-/**
- * Glob patterns of environment variables to exclude
- */
-export type EnvironmentVariableExclude = string[];
-/**
- * List of commands to run before installing the project
- */
-export type PreInstallCommands = string[];
-/**
- * List of commands to run after installing the project
- */
-export type PostInstallCommands = string[];
-/**
- * Python version to use or an absolute path to a python interpreter
- */
-export type PythonVersion = string;
 export type Platform = 'linux' | 'windows' | 'macos';
 /**
  * List of platforms to build for
  */
 export type Platforms = Platform[];
-/**
- * Description of the environment for the `env show` command
- */
-export type Description = string;
-/**
- * Type of environment. Without plugins, the only supported type is "virtual"
- */
-export type Type = string;
 /**
  * Matrix of environments
  */
@@ -145,30 +83,23 @@ export type Matrix = {
   [k: string]: string[] | undefined;
 }[];
 /**
- * Format string for matrix names, supporting {variable} and {value} placeholders
+ * TODO
  */
-export type MatrixNameFormat = string;
-/**
- * Whether to generate a PEP 751 lockfile whenever the environment is created or its dependencies change. Defaults to the global `lock-envs` setting
- */
-export type Locked = boolean;
-/**
- * Dependency locker plugin to use, overriding the global `locker` setting. Defaults to `uv` when the environment uses UV, otherwise `pip`
- */
-export type Locker = string;
-/**
- * Path of the lockfile relative to the project root. Defaults to `pylock.toml` for the `default` environment and `pylock.<ENV_NAME>.toml` for all others
- */
-export type LockFilename = string;
+export type Override = unknown;
 /**
  * Alternative origin for a dependency, used at install time without changing the published metadata. A string is a shorthand for a path
  */
 export type Source =
   | string
+  /**
+   * Path to a wheel, source distribution or project directory
+   */
   | {
       path: string;
       /**
        * Whether to install the path in editable mode
+       *
+       * @default true
        */
       editable?: boolean;
       /**
@@ -177,6 +108,9 @@ export type Source =
       subdirectory?: string;
       [k: string]: unknown | undefined;
     }
+  /**
+   * Git repository
+   */
   | {
       /**
        * URL of the Git repository
@@ -200,6 +134,9 @@ export type Source =
       subdirectory?: string;
       [k: string]: unknown | undefined;
     }
+  /**
+   * URL of a wheel or source archive
+   */
   | {
       url: string;
       /**
@@ -208,10 +145,16 @@ export type Source =
       subdirectory?: string;
       [k: string]: unknown | undefined;
     }
+  /**
+   * Package index to resolve the dependency from, passed to the installer as an extra index URL
+   */
   | {
       index: string;
       [k: string]: unknown | undefined;
     }
+  /**
+   * Workspace member of the environment
+   */
   | {
       workspace: true;
       [k: string]: unknown | undefined;
@@ -221,22 +164,13 @@ export type Source =
  */
 export type Installer = 'pip' | 'uv';
 /**
- * For the `virtual` environment type: an explicit path to the virtual environment, absolute or relative to the project root
- */
-export type Path = string;
-/**
- * For the `virtual` environment type: whether to give the virtual environment access to the system `site-packages` directory
- */
-export type SystemPackages = boolean;
-/**
  * For the `virtual` environment type: where to look for Python. `external` considers executables already on `PATH`, `internal` considers Python distributions managed by Hatch
  */
 export type PythonSources = ('external' | 'internal')[];
 /**
  * Build configuration
  */
-export type Build = Build1 & Build2;
-export type Build1 =
+export type Build = (
   | {
       'dev-mode-dirs'?: never;
       [k: string]: unknown | undefined;
@@ -244,7 +178,60 @@ export type Build1 =
   | {
       'dev-mode-exact'?: never;
       [k: string]: unknown | undefined;
-    };
+    }
+) & {
+  /**
+   * @default false
+   */
+  'ignore-vcs'?: IgnoreVCSInFileSelection;
+  include?: IncludeFiles;
+  exclude?: ExcludeFiles;
+  artifacts?: ArtifactFiles;
+  /**
+   * Excluding files outside packages
+   *
+   * Whether to only include non-artifact files in packages
+   *
+   * @default false
+   */
+  'only-packages'?: boolean;
+  sources?: BuildSources;
+  /**
+   * Whether to skip excluded directories (for performance reasons)
+   *
+   * @default false
+   */
+  'skip-excluded-dirs'?: boolean;
+  /**
+   * Whether to make the build reproducible
+   *
+   * @default true
+   */
+  reproducible?: boolean;
+  /**
+   * Output directory
+   *
+   * Directory to write build artifacts to
+   *
+   * @default "dist"
+   */
+  directory?: string;
+  /**
+   * Dev mode directories
+   *
+   * List of directories to add to PYTHONPATH in development mode
+   */
+  'dev-mode-dirs'?: string[];
+  /**
+   * Exact dev mode
+   *
+   * Whether to use an exact dev mode that doesn’t add whole directories to PYTHONPATH
+   */
+  'dev-mode-exact'?: boolean;
+  targets?: BuildTargets;
+  hooks?: BuildHookPlugins;
+  [k: string]: unknown | undefined;
+};
 /**
  * Whether to ignore VCS .*ignore files and include those files by default
  */
@@ -262,124 +249,74 @@ export type ExcludeFiles = string[];
  */
 export type ArtifactFiles = string[];
 /**
- * Whether to only include non-artifact files in packages
- */
-export type ExcludingFilesOutsidePackages = boolean;
-/**
  * Rewrite relative paths
  */
-export type Sources1 =
+export type BuildSources =
   | {
       [k: string]: string | undefined;
     }
   | string[];
 /**
- * Whether to skip excluded directories (for performance reasons)
- */
-export type SkipExcludedDirs = boolean;
-/**
- * Whether to make the build reproducible
- */
-export type Reproducible = boolean;
-/**
- * Directory to write build artifacts to
- */
-export type OutputDirectory = string;
-/**
- * List of directories to add to PYTHONPATH in development mode
- */
-export type DevModeDirectories = string[];
-/**
- * Whether to use an exact dev mode that doesn’t add whole directories to PYTHONPATH
- */
-export type ExactDevMode = boolean;
-/**
  * Wheel build targets
  */
-export type WheelTarget = Target & WheelTarget1;
+export type WheelTarget = Target & {
+  /**
+   * The version of core metadata to use
+   *
+   * @default "2.1"
+   */
+  'core-metadata-version'?: string;
+  'shared-data'?: SharedData;
+  'extra-metadata'?: ExtraMetadata;
+  /**
+   * Whether or not file names should contain the normalized version of the project name
+   *
+   * @default true
+   */
+  'strict-naming'?: boolean;
+  /**
+   * Broad MacOS compatibility
+   *
+   * Whether or not on macOS, when build hooks have set the infer_tag build data, the wheel name should signal broad support rather than specific versions for newer SDK versions.
+   *
+   * @default true
+   */
+  'macos-max-compat'?: boolean;
+  /**
+   * Broad file selection
+   *
+   * Whether or not to suppress the error when one has not defined any file selection options and all heuristics have failed to determine what to ship
+   *
+   * @default false
+   */
+  'broad-selection'?: boolean;
+  [k: string]: unknown | undefined;
+};
 /**
  * List of relative paths to directories or files to include, preventing directory traversal from project root. This option overrides any include patterns.
  */
 export type OnlyIncludeSpecificPaths = string[];
 /**
- * Whether to install the project’s runtime dependencies
+ * Rewrite relative paths
  */
-export type RequireRuntimeDependencies = boolean;
-/**
- * A list of the project’s runtime features to install
- */
-export type RequiredRuntimeFeatures = string[];
-/**
- * Whether to enable current hook (disable to control activation using environment variables)
- */
-export type ConditionalExecution = boolean;
-/**
- * List of versions to build
- */
-export type Versions = string[];
-/**
- * List of packages to build
- */
-export type Packages = string[];
-/**
- * Whether to only include non-artifact files in packages
- */
-export type OnlyPackages = boolean;
-/**
- * Whether or not to suppress the error when one has not defined any file selection options and all heuristics have failed to determine what to ship
- */
-export type BypassSelection = boolean;
-/**
- * The version of core metadata to use
- */
-export type CoreMetadataVersion = string;
-/**
- * Whether or not file names should contain the normalized version of the project name
- */
-export type StrictNaming = boolean;
-/**
- * Whether or not on macOS, when build hooks have set the infer_tag build data, the wheel name should signal broad support rather than specific versions for newer SDK versions.
- */
-export type BroadMacOSCompatibility = boolean;
-/**
- * Whether or not to suppress the error when one has not defined any file selection options and all heuristics have failed to determine what to ship
- */
-export type BroadFileSelection = boolean;
-/**
- * A regex pattern to extract the version
- */
-export type Pattern = string;
-/**
- * A Python expression that will be evaluated in the context of the loaded file to return the version
- */
-export type Expression = string;
-/**
- * A list of relative paths to directories that will be prepended to Python's search path
- */
-export type SearchPaths = string[];
-/**
- * A source to use for retrieving and updating the version.
- */
-export type Source1 = string;
-/**
- * Ask for confirmation when publishing to index
- */
-export type Confirmation = boolean;
-/**
- * Version specifiers that the running version of Hatch must satisfy
- */
-export type RequiresHatch = string;
-/**
- * Default value of the `locked` option of every environment
- */
-export type LockEnvironments = boolean;
+export type TargetSources =
+  | {
+      [k: string]: string | undefined;
+    }
+  | string[];
 
 /**
  * Metadata for the project
  */
 export interface Metadata {
-  'allow-direct-references'?: AllowDirectReferences;
-  'allow-ambiguous-features'?: AllowAmbiguousFeatures;
+  /**
+   * Whether to allow direct references
+   */
+  'allow-direct-references'?: boolean;
+  /**
+   * Whether to allow ambiguous features
+   */
+  'allow-ambiguous-features'?: boolean;
   hooks?: MetadataHookPlugins;
   [k: string]: unknown | undefined;
 }
@@ -394,7 +331,10 @@ export interface MetadataHookPlugins {
  */
 export interface CollectorEnv {
   collectors?: Collectors;
-  requires?: Requires;
+  /**
+   * Required environment collectors for automatic management
+   */
+  requires?: string[];
   [k: string]: unknown | undefined;
 }
 /**
@@ -414,36 +354,130 @@ export interface Envs {
   [k: string]: Env | undefined;
 }
 export interface Env {
-  template?: Template;
-  detached?: Detached;
-  dependencies?: Dependencies;
-  'extra-dependencies'?: ExtraDependencies;
-  features?: FeaturesExtras;
-  'dependency-groups'?: DependencyGroups;
-  'dev-mode'?: DevMode;
-  'skip-install'?: SkipInstall;
+  /**
+   * Template environment to inherit from. Set to own name to make self referential (disable inheritance from “default”)
+   *
+   * @default "default"
+   */
+  template?: string;
+  /**
+   * Make the environment self-referential and skip project install
+   *
+   * @default false
+   */
+  detached?: boolean;
+  /**
+   * List of dependencies to install in the environment
+   */
+  dependencies?: string[];
+  /**
+   * List of extra dependencies to install in the environment in addition to the template environment’s dependencies
+   */
+  'extra-dependencies'?: string[];
+  /**
+   * Features (extras)
+   *
+   * List of optional dependency groups (extras) to install
+   */
+  features?: string[];
+  /**
+   * List of dependency groups from the `[dependency-groups]` table to install
+   */
+  'dependency-groups'?: string[];
+  /**
+   * Whether to install the project in development mode
+   *
+   * @default true
+   */
+  'dev-mode'?: boolean;
+  /**
+   * Whether to skip installing the project
+   *
+   * @default false
+   */
+  'skip-install'?: boolean;
   'env-vars'?: EnvironmentVariables;
-  'env-include'?: EnvironmentVariableInclude;
-  'env-exclude'?: EnvironmentVariableExclude;
+  /**
+   * Environment variable include
+   *
+   * Glob patterns of environment variables to include
+   */
+  'env-include'?: string[];
+  /**
+   * Environment variable exclude
+   *
+   * Glob patterns of environment variables to exclude
+   */
+  'env-exclude'?: string[];
   scripts?: Scripts;
-  'pre-install-commands'?: PreInstallCommands;
-  'post-install-commands'?: PostInstallCommands;
-  python?: PythonVersion;
+  /**
+   * List of commands to run before installing the project
+   */
+  'pre-install-commands'?: string[];
+  /**
+   * List of commands to run after installing the project
+   */
+  'post-install-commands'?: string[];
+  /**
+   * Python version
+   *
+   * Python version to use or an absolute path to a python interpreter
+   */
+  python?: string;
   platforms?: Platforms;
-  description?: Description;
-  type?: Type;
+  /**
+   * Description of the environment for the `env show` command
+   */
+  description?: string;
+  /**
+   * Type of environment. Without plugins, the only supported type is "virtual"
+   *
+   * @default "virtual"
+   */
+  type?: string;
   matrix?: Matrix;
-  'matrix-name-format'?: MatrixNameFormat;
+  /**
+   * Format string for matrix names, supporting {variable} and {value} placeholders
+   *
+   * @default "{value}"
+   */
+  'matrix-name-format'?: string;
   overrides?: Overrides;
-  requires?: Requires;
-  locked?: Locked;
-  locker?: Locker;
-  'lock-filename'?: LockFilename;
+  /**
+   * Required environment plugins
+   */
+  requires?: string[];
+  /**
+   * Whether to generate a PEP 751 lockfile whenever the environment is created or its dependencies change. Defaults to the global `lock-envs` setting
+   */
+  locked?: boolean;
+  /**
+   * Dependency locker plugin to use, overriding the global `locker` setting. Defaults to `uv` when the environment uses UV, otherwise `pip`
+   */
+  locker?: string;
+  /**
+   * Path of the lockfile relative to the project root. Defaults to `pylock.toml` for the `default` environment and `pylock.<ENV_NAME>.toml` for all others
+   */
+  'lock-filename'?: string;
   sources?: Sources;
   workspace?: Workspace;
+  /**
+   * @default "pip"
+   */
   installer?: Installer;
-  path?: Path;
-  'system-packages'?: SystemPackages;
+  /**
+   * For the `virtual` environment type: an explicit path to the virtual environment, absolute or relative to the project root
+   */
+  path?: string;
+  /**
+   * For the `virtual` environment type: whether to give the virtual environment access to the system `site-packages` directory
+   *
+   * @default false
+   */
+  'system-packages'?: boolean;
+  /**
+   * @default ["external","internal"]
+   */
   'python-sources'?: PythonSources;
   [k: string]: unknown | undefined;
 }
@@ -464,22 +498,15 @@ export interface Scripts {
  */
 export interface Overrides {
   platform?: {
-    [k: string]: Override | undefined;
+    linux?: Override;
+    windows?: Override;
+    macos?: Override;
   };
-  /**
-   * This interface was referenced by `Overrides`'s JSON-Schema definition
-   * via the `patternProperty` "env|matrix|name".
-   */
-  [k: string]:
+  [k: `${string}env${string}` | `${string}matrix${string}` | `${string}name${string}`]:
     | {
         [k: string]: Override | undefined;
       }
     | undefined;
-}
-/**
- * TODO
- */
-export interface Override {
   [k: string]: unknown | undefined;
 }
 /**
@@ -512,22 +539,6 @@ export interface Workspace {
   exclude?: string[];
   [k: string]: unknown | undefined;
 }
-export interface Build2 {
-  'ignore-vcs'?: IgnoreVCSInFileSelection;
-  include?: IncludeFiles;
-  exclude?: ExcludeFiles;
-  artifacts?: ArtifactFiles;
-  'only-packages'?: ExcludingFilesOutsidePackages;
-  sources?: Sources1;
-  'skip-excluded-dirs'?: SkipExcludedDirs;
-  reproducible?: Reproducible;
-  directory?: OutputDirectory;
-  'dev-mode-dirs'?: DevModeDirectories;
-  'dev-mode-exact'?: ExactDevMode;
-  targets?: BuildTargets;
-  hooks?: BuildHookPlugins;
-  [k: string]: unknown | undefined;
-}
 /**
  * Build targets
  */
@@ -536,21 +547,51 @@ export interface BuildTargets {
   [k: string]: Target | WheelTarget | undefined;
 }
 export interface Target {
+  /**
+   * @default false
+   */
   'ignore-vcs'?: IgnoreVCSInFileSelection;
   include?: IncludeFiles;
   exclude?: ExcludeFiles;
   artifacts?: ArtifactFiles;
   'only-include'?: OnlyIncludeSpecificPaths;
   hooks?: BuildHookPlugins;
-  dependencies?: Dependencies;
-  'require-runtime-dependencies'?: RequireRuntimeDependencies;
-  'require-runtime-features'?: RequiredRuntimeFeatures;
-  versions?: Versions;
-  packages?: Packages;
+  /**
+   * Additional dependencies to install in the environment
+   */
+  dependencies?: string[];
+  /**
+   * Whether to install the project’s runtime dependencies
+   *
+   * @default false
+   */
+  'require-runtime-dependencies'?: boolean;
+  /**
+   * Required runtime features
+   *
+   * A list of the project’s runtime features to install
+   */
+  'require-runtime-features'?: string[];
+  /**
+   * List of versions to build
+   */
+  versions?: string[];
+  /**
+   * List of packages to build
+   */
+  packages?: string[];
   'force-include'?: ForceInclude;
-  'only-packages'?: OnlyPackages;
-  sources?: Sources1;
-  'bypass-selection'?: BypassSelection;
+  /**
+   * Whether to only include non-artifact files in packages
+   */
+  'only-packages'?: boolean;
+  sources?: TargetSources;
+  /**
+   * Whether or not to suppress the error when one has not defined any file selection options and all heuristics have failed to determine what to ship
+   *
+   * @default false
+   */
+  'bypass-selection'?: boolean;
   [k: string]: unknown | undefined;
 }
 /**
@@ -560,10 +601,30 @@ export interface BuildHookPlugins {
   [k: string]: BuildHook | undefined;
 }
 export interface BuildHook {
-  dependencies?: Dependencies;
-  'require-runtime-dependencies'?: RequireRuntimeDependencies;
-  'require-runtime-features'?: RequiredRuntimeFeatures;
-  'enable-by-default'?: ConditionalExecution;
+  /**
+   * Additional dependencies installed in the build environment
+   */
+  dependencies?: string[];
+  /**
+   * Whether to install the project’s runtime dependencies
+   *
+   * @default false
+   */
+  'require-runtime-dependencies'?: boolean;
+  /**
+   * Required runtime features
+   *
+   * A list of the project’s runtime features to install
+   */
+  'require-runtime-features'?: string[];
+  /**
+   * Conditional execution
+   *
+   * Whether to enable current hook (disable to control activation using environment variables)
+   *
+   * @default true
+   */
+  'enable-by-default'?: boolean;
   [k: string]: unknown | undefined;
 }
 /**
@@ -571,15 +632,6 @@ export interface BuildHook {
  */
 export interface ForceInclude {
   [k: string]: string | undefined;
-}
-export interface WheelTarget1 {
-  'core-metadata-version'?: CoreMetadataVersion;
-  'shared-data'?: SharedData;
-  'extra-metadata'?: ExtraMetadata;
-  'strict-naming'?: StrictNaming;
-  'macos-max-compat'?: BroadMacOSCompatibility;
-  'broad-selection'?: BroadFileSelection;
-  [k: string]: unknown | undefined;
 }
 /**
  * A mapping similar to the forced inclusion option corresponding to data that will be installed globally in a given Python environment, usually under sys.prefix
@@ -597,11 +649,26 @@ export interface ExtraMetadata {
  * Version configuration
  */
 export interface Version {
-  path?: Path;
-  pattern?: Pattern;
-  expression?: Expression;
-  'search-paths'?: SearchPaths;
-  source?: Source1;
+  /**
+   * A relative path to a file containing the project version
+   */
+  path?: string;
+  /**
+   * A regex pattern to extract the version
+   */
+  pattern?: string;
+  /**
+   * A Python expression that will be evaluated in the context of the loaded file to return the version
+   */
+  expression?: string;
+  /**
+   * A list of relative paths to directories that will be prepended to Python's search path
+   */
+  'search-paths'?: string[];
+  /**
+   * A source to use for retrieving and updating the version.
+   */
+  source?: string;
   [k: string]: unknown | undefined;
 }
 /**
@@ -615,7 +682,14 @@ export interface Publish {
  * Publishing index configuration
  */
 export interface PublishIndex {
-  disable?: Confirmation;
+  /**
+   * Confirmation
+   *
+   * Ask for confirmation when publishing to index
+   *
+   * @default false
+   */
+  disable?: boolean;
   repos?: Repositories;
   [k: string]: unknown | undefined;
 }

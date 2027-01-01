@@ -1,169 +1,17 @@
 /* eslint-disable */
 
 /**
- * Inherited rule IDs to disable.
- */
-export type StringArray = string[];
-/**
- * Deprecated rule allowlist form. Prefer [[rules.allowlists]].
- */
-export type RuleAllowlist = (
-  | {
-      commits: StringArray;
-      [k: string]: unknown | undefined;
-    }
-  | {
-      paths: StringArray;
-      [k: string]: unknown | undefined;
-    }
-  | {
-      regexes: StringArray;
-      [k: string]: unknown | undefined;
-    }
-  | {
-      stopwords: StringArray;
-      [k: string]: unknown | undefined;
-    }
-) & {
-  /**
-   * Human-readable allowlist description.
-   */
-  description?: string;
-  /**
-   * Whether any criterion or all criteria must match.
-   */
-  condition?: 'AND' | 'OR' | 'and' | 'or' | '&&' | '||';
-  commits?: StringArray;
-  paths?: StringArray;
-  /**
-   * Finding field tested by regexes.
-   */
-  regexTarget?: 'secret' | 'match' | 'line';
-  regexes?: StringArray;
-  stopwords?: StringArray;
-};
-/**
- * An allowlist for commits, paths, regexes, or stopwords.
- */
-export type RuleAllowlist1 = RuleAllowlist2 & {
-  /**
-   * Human-readable allowlist description.
-   */
-  description?: string;
-  /**
-   * Whether any criterion or all criteria must match.
-   */
-  condition?: 'AND' | 'OR' | 'and' | 'or' | '&&' | '||';
-  commits?: StringArray;
-  paths?: StringArray;
-  /**
-   * Finding field tested by regexes.
-   */
-  regexTarget?: 'secret' | 'match' | 'line';
-  regexes?: StringArray;
-  stopwords?: StringArray;
-};
-export type RuleAllowlist2 =
-  | {
-      commits: StringArray;
-      [k: string]: unknown | undefined;
-    }
-  | {
-      paths: StringArray;
-      [k: string]: unknown | undefined;
-    }
-  | {
-      regexes: StringArray;
-      [k: string]: unknown | undefined;
-    }
-  | {
-      stopwords: StringArray;
-      [k: string]: unknown | undefined;
-    };
-/**
- * Deprecated global allowlist form. Prefer [[allowlists]].
- */
-export type GlobalAllowlist = (
-  | {
-      commits: StringArray;
-      [k: string]: unknown | undefined;
-    }
-  | {
-      paths: StringArray;
-      [k: string]: unknown | undefined;
-    }
-  | {
-      regexes: StringArray;
-      [k: string]: unknown | undefined;
-    }
-  | {
-      stopwords: StringArray;
-      [k: string]: unknown | undefined;
-    }
-) & {
-  targetRules?: StringArray;
-  /**
-   * Human-readable allowlist description.
-   */
-  description?: string;
-  /**
-   * Whether any criterion or all criteria must match.
-   */
-  condition?: 'AND' | 'OR' | 'and' | 'or' | '&&' | '||';
-  commits?: StringArray;
-  paths?: StringArray;
-  /**
-   * Finding field tested by regexes.
-   */
-  regexTarget?: 'secret' | 'match' | 'line';
-  regexes?: StringArray;
-  stopwords?: StringArray;
-};
-/**
- * A global or targeted allowlist for commits, paths, regexes, or stopwords.
- */
-export type GlobalAllowlist1 = GlobalAllowlist2 & {
-  targetRules?: StringArray;
-  /**
-   * Human-readable allowlist description.
-   */
-  description?: string;
-  /**
-   * Whether any criterion or all criteria must match.
-   */
-  condition?: 'AND' | 'OR' | 'and' | 'or' | '&&' | '||';
-  commits?: StringArray;
-  paths?: StringArray;
-  /**
-   * Finding field tested by regexes.
-   */
-  regexTarget?: 'secret' | 'match' | 'line';
-  regexes?: StringArray;
-  stopwords?: StringArray;
-};
-export type GlobalAllowlist2 =
-  | {
-      commits: StringArray;
-      [k: string]: unknown | undefined;
-    }
-  | {
-      paths: StringArray;
-      [k: string]: unknown | undefined;
-    }
-  | {
-      regexes: StringArray;
-      [k: string]: unknown | undefined;
-    }
-  | {
-      stopwords: StringArray;
-      [k: string]: unknown | undefined;
-    };
-
-/**
  * Configuration for Gitleaks secret detection rules and allowlists.
  * https://github.com/gitleaks/gitleaks#configuration
  */
-export interface GitleaksConfiguration {
+export type GitleaksConfiguration = (
+  | {
+      allowlist?: never;
+    }
+  | {
+      allowlists?: never;
+    }
+) & {
   /**
    * Optional schema URL for editor integrations.
    */
@@ -185,34 +33,27 @@ export interface GitleaksConfiguration {
    * Detection rules.
    */
   rules?: Rule[];
+  /**
+   * Deprecated global allowlist form. Prefer [[allowlists]].
+   */
   allowlist?: GlobalAllowlist;
   /**
    * Global or targeted allowlists.
    */
-  allowlists?: GlobalAllowlist1[];
-}
-/**
- * Configuration inheritance options.
- */
-export interface Extend {
-  /**
-   * Path to a configuration file to extend.
-   */
-  path?: string;
-  /**
-   * URL to a configuration file to extend.
-   */
-  url?: string;
-  /**
-   * Extend the default Gitleaks configuration.
-   */
-  useDefault?: boolean;
-  disabledRules?: StringArray;
-}
+  allowlists?: GlobalAllowlist[];
+};
+export type StringArray = string[];
 /**
  * A detection rule.
  */
-export interface Rule {
+export type Rule = (
+  | {
+      allowlist?: never;
+    }
+  | {
+      allowlists?: never;
+    }
+) & {
   /**
    * Unique rule identifier.
    */
@@ -237,21 +78,148 @@ export interface Rule {
    * Go regular expression used to match paths.
    */
   path?: string;
+  /**
+   * Keywords used for pre-regex filtering.
+   */
   keywords?: StringArray;
+  /**
+   * Metadata tags.
+   */
   tags?: StringArray;
   /**
    * Do not include this rule in reports.
    */
   skipReport?: boolean;
+  /**
+   * Deprecated rule allowlist form. Prefer [[rules.allowlists]].
+   */
   allowlist?: RuleAllowlist;
   /**
    * Rule-specific allowlists.
    */
-  allowlists?: RuleAllowlist1[];
+  allowlists?: RuleAllowlist[];
   /**
    * Auxiliary rules required for a composite rule match.
    */
   required?: RequiredRule[];
+};
+/**
+ * An allowlist for commits, paths, regexes, or stopwords.
+ */
+export type RuleAllowlist = (
+  | {
+      commits: StringArray;
+    }
+  | {
+      paths: StringArray;
+    }
+  | {
+      regexes: StringArray;
+    }
+  | {
+      stopwords: StringArray;
+    }
+) & {
+  /**
+   * Human-readable allowlist description.
+   */
+  description?: string;
+  /**
+   * Whether any criterion or all criteria must match.
+   */
+  condition?: 'AND' | 'OR' | 'and' | 'or' | '&&' | '||';
+  /**
+   * Commit SHAs to allow.
+   */
+  commits?: StringArray;
+  /**
+   * Path regular expressions to allow.
+   */
+  paths?: StringArray;
+  /**
+   * Finding field tested by regexes.
+   */
+  regexTarget?: 'secret' | 'match' | 'line';
+  /**
+   * Content regular expressions to allow.
+   */
+  regexes?: StringArray;
+  /**
+   * Stopwords matched against the extracted secret.
+   */
+  stopwords?: StringArray;
+};
+/**
+ * A global or targeted allowlist for commits, paths, regexes, or stopwords.
+ */
+export type GlobalAllowlist = (
+  | {
+      commits: StringArray;
+    }
+  | {
+      paths: StringArray;
+    }
+  | {
+      regexes: StringArray;
+    }
+  | {
+      stopwords: StringArray;
+    }
+) & {
+  /**
+   * Rule IDs this common allowlist applies to.
+   */
+  targetRules?: StringArray;
+  /**
+   * Human-readable allowlist description.
+   */
+  description?: string;
+  /**
+   * Whether any criterion or all criteria must match.
+   */
+  condition?: 'AND' | 'OR' | 'and' | 'or' | '&&' | '||';
+  /**
+   * Commit SHAs to allow.
+   */
+  commits?: StringArray;
+  /**
+   * Path regular expressions to allow.
+   */
+  paths?: StringArray;
+  /**
+   * Finding field tested by regexes.
+   */
+  regexTarget?: 'secret' | 'match' | 'line';
+  /**
+   * Content regular expressions to allow.
+   */
+  regexes?: StringArray;
+  /**
+   * Stopwords matched against the extracted secret.
+   */
+  stopwords?: StringArray;
+};
+
+/**
+ * Configuration inheritance options.
+ */
+export interface Extend {
+  /**
+   * Path to a configuration file to extend.
+   */
+  path?: string;
+  /**
+   * URL to a configuration file to extend.
+   */
+  url?: string;
+  /**
+   * Extend the default Gitleaks configuration.
+   */
+  useDefault?: boolean;
+  /**
+   * Inherited rule IDs to disable.
+   */
+  disabledRules?: StringArray;
 }
 export interface RequiredRule {
   /**

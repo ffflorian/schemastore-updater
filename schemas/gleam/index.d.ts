@@ -10,6 +10,9 @@ export type Requirement =
        * https://hexdocs.pm/elixir/Version.html#module-requirements
        */
       version: string;
+      git?: never;
+      path?: never;
+      ref?: never;
     }
   | {
       /**
@@ -17,6 +20,9 @@ export type Requirement =
        * https://gleam.run/writing-gleam/gleam-toml/
        */
       path: string;
+      git?: never;
+      ref?: never;
+      version?: never;
     }
   | {
       /**
@@ -34,6 +40,7 @@ export type Requirement =
        * https://gleam.run/writing-gleam/gleam-toml/
        */
       path?: string;
+      version?: never;
     };
 
 /**
@@ -49,6 +56,8 @@ export interface GleamPackageConfiguration {
   /**
    * Version of the package.
    * https://gleam.run/writing-gleam/gleam-toml/
+   *
+   * @default "0.1.0"
    */
   version?: string;
   /**
@@ -59,11 +68,15 @@ export interface GleamPackageConfiguration {
   /**
    * Licences of the package, as SPDX identifiers or custom `LicenseRef-` references. Required to publish to Hex.
    * https://gleam.run/writing-gleam/gleam-toml/
+   *
+   * @default []
    */
   licences?: Licences;
   /**
    * UNDOCUMENTED. Alternative spelling of `licences`.
    * https://gleam.run/writing-gleam/gleam-toml/
+   *
+   * @default []
    */
   licenses?: Licences;
   /**
@@ -198,6 +211,8 @@ export interface GleamPackageConfiguration {
   /**
    * Links to related websites, shown in the documentation and on Hex.
    * https://gleam.run/writing-gleam/gleam-toml/
+   *
+   * @default []
    */
   links?: {
     /**
@@ -215,8 +230,10 @@ export interface GleamPackageConfiguration {
   /**
    * Default compilation target.
    * https://gleam.run/writing-gleam/gleam-toml/
+   *
+   * @default "erlang"
    */
-  target?: ('erlang' | 'javascript') | ('erl' | 'js');
+  target?: 'erlang' | 'javascript' | 'erl' | 'js';
   /**
    * Glob patterns of modules that are not part of the public API. By default `<package>/internal` and `<package>/internal/*`.
    * https://gleam.run/writing-gleam/gleam-toml/
@@ -234,11 +251,15 @@ export interface GleamPackageConfiguration {
     application_start_module?: string;
     /**
      * UNDOCUMENTED. Argument for the start function of the application module, as an Erlang term.
+     *
+     * @default "[]"
      */
     application_start_argument?: string;
     /**
      * OTP applications to start in addition to those of the dependencies.
      * https://gleam.run/writing-gleam/gleam-toml/
+     *
+     * @default []
      */
     extra_applications?: string[];
     [k: string]: unknown | undefined;
@@ -251,18 +272,24 @@ export interface GleamPackageConfiguration {
     /**
      * Generate source maps.
      * https://gleam.run/writing-gleam/gleam-toml/
+     *
+     * @default false
      */
     source_maps?: boolean;
     /**
      * Generate TypeScript `.d.ts` files.
      * https://gleam.run/writing-gleam/gleam-toml/
+     *
+     * @default false
      */
     typescript_declarations?: boolean;
     /**
      * Runtime used by commands such as `gleam run` and `gleam test`.
      * https://gleam.run/writing-gleam/gleam-toml/
+     *
+     * @default "node"
      */
-    runtime?: ('node' | 'deno' | 'bun') | 'nodejs';
+    runtime?: 'node' | 'deno' | 'bun' | 'nodejs';
     /**
      * Permissions of the Deno runtime.
      * https://gleam.run/writing-gleam/gleam-toml/
@@ -271,50 +298,70 @@ export interface GleamPackageConfiguration {
       /**
        * Allow everything.
        * https://gleam.run/writing-gleam/gleam-toml/
+       *
+       * @default false
        */
       allow_all?: boolean;
       /**
        * Allow access to all or the listed environment variables.
        * https://gleam.run/writing-gleam/gleam-toml/
+       *
+       * @default false
        */
       allow_env?: boolean | string[];
       /**
        * Allow the foreign function interface.
        * https://gleam.run/writing-gleam/gleam-toml/
+       *
+       * @default false
        */
       allow_ffi?: boolean;
       /**
        * Allow high-resolution time.
        * https://gleam.run/writing-gleam/gleam-toml/
+       *
+       * @default false
        */
       allow_hrtime?: boolean;
       /**
        * Allow network access to all or the listed hosts.
        * https://gleam.run/writing-gleam/gleam-toml/
+       *
+       * @default false
        */
       allow_net?: boolean | string[];
       /**
        * Allow reading all or the listed paths.
        * https://gleam.run/writing-gleam/gleam-toml/
+       *
+       * @default false
        */
       allow_read?: boolean | string[];
       /**
        * Allow running all or the listed programs.
        * https://gleam.run/writing-gleam/gleam-toml/
+       *
+       * @default false
        */
       allow_run?: boolean | string[];
       /**
        * Allow access to system information.
        * https://gleam.run/writing-gleam/gleam-toml/
+       *
+       * @default false
        */
       allow_sys?: boolean;
       /**
        * Allow writing to all or the listed paths.
        * https://gleam.run/writing-gleam/gleam-toml/
+       *
+       * @default false
        */
       allow_write?: boolean | string[];
       /**
        * UNDOCUMENTED. Enable unstable Deno features.
+       *
+       * @default false
        */
       unstable?: boolean;
       /**

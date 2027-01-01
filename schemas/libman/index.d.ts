@@ -8,6 +8,8 @@ export type JSONSchemaForClientSideLibraryConfigFiles = (SpecifiedProvider | Def
     libraries: LibraryEntry[];
     /**
      * The syntax version of this config file.
+     *
+     * @default "3.0"
      */
     version: '1.0' | '3.0';
     [k: string]: unknown | undefined;
@@ -18,6 +20,7 @@ export interface SpecifiedProvider {
     provider: unknown;
     [k: string]: unknown | undefined;
   }[];
+  defaultProvider?: never;
   [k: string]: unknown | undefined;
 }
 export interface DefaultProvider {
@@ -32,6 +35,7 @@ export interface SpecifiedDestination {
     destination: unknown;
     [k: string]: unknown | undefined;
   }[];
+  defaultDestination?: never;
   [k: string]: unknown | undefined;
 }
 export interface DefaultDestination {
@@ -44,6 +48,8 @@ export interface DefaultDestination {
 export interface LibraryEntry {
   /**
    * The file names of the individual files to copy to the project.
+   *
+   * @default null
    */
   files?: string[];
   /**
@@ -72,6 +78,8 @@ export interface LibraryEntry {
     destination?: string;
     /**
      * The file names of the individual files to copy to the project, relative to the specified root. If omitted, defaults to all files.
+     *
+     * @default null
      */
     files?: string[];
     [k: string]: unknown | undefined;

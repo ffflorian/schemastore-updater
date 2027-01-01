@@ -30,7 +30,7 @@ export interface HaijunChangesetsConfig {
   /**
    * Whether or not packages should be public or private when publishing.
    */
-  access?: ('restricted' | 'public') | null;
+  access?: 'restricted' | 'public' | null;
   /**
    * The branch on which to find changesets to determine versioning.
    */
@@ -38,7 +38,7 @@ export interface HaijunChangesetsConfig {
   /**
    * The strategy to use when updating internal dependencies.
    */
-  updateInternalDependencies?: ('patch' | 'minor') | null;
+  updateInternalDependencies?: 'patch' | 'minor' | null;
   /**
    * A list of packages that should be ignored when determining version bumps.
    */

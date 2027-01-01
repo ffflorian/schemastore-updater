@@ -1,48 +1,18 @@
 /* eslint-disable */
 
 /**
- * How long, in milliseconds, the recorded request took to complete
- */
-export type Duration = number;
-/**
- * When the request was recorded
- */
-export type RecordedAt = string;
-/**
- * The request body
- */
-export type Body = string;
-/**
- * The type of content in the request body
- */
-export type BodyContentType = string;
-/**
- * The HTTP method
- */
-export type Method = string;
-/**
- * The request URI
- */
-export type Uri = string;
-/**
- * The HTTP version
- */
-export type HTTPVersion = string;
-/**
- * The HTTP status code
- */
-export type Code = number;
-/**
- * The HTTP status code description
- */
-export type Description = string;
-/**
  * A schema for an EasyVCR .NET recording
  * https://github.com/EasyPost/easyvcr-csharp
  */
 export type EasyVCRNETCassette = {
-  Duration?: Duration;
-  RecordedAt?: RecordedAt;
+  /**
+   * How long, in milliseconds, the recorded request took to complete
+   */
+  Duration?: number;
+  /**
+   * When the request was recorded
+   */
+  RecordedAt?: string;
   Request?: Request;
   Response?: Response;
   [k: string]: unknown | undefined;
@@ -52,17 +22,29 @@ export type EasyVCRNETCassette = {
  * The request that was recorded
  */
 export interface Request {
-  Body?: Body;
-  BodyContentType?: BodyContentType;
+  /**
+   * The request body
+   */
+  Body?: string;
+  /**
+   * The type of content in the request body
+   */
+  BodyContentType?: string;
+  /**
+   * The request content headers
+   */
   ContentHeaders?: ContentHeaders;
-  Method?: Method;
+  /**
+   * The HTTP method
+   */
+  Method?: string;
   RequestHeaders?: RequestHeaders;
-  Uri?: Uri;
+  /**
+   * The request URI
+   */
+  Uri?: string;
   [k: string]: unknown | undefined;
 }
-/**
- * The request content headers
- */
 export interface ContentHeaders {
   [k: string]: unknown | undefined;
 }
@@ -76,18 +58,24 @@ export interface RequestHeaders {
  * The response that was recorded
  */
 export interface Response {
-  Body?: Body;
-  BodyContentType?: BodyContentType;
-  ContentHeaders?: ContentHeaders1;
-  HttpVersion?: HTTPVersion;
+  /**
+   * The response body
+   */
+  Body?: string;
+  /**
+   * The type of content in the response body
+   */
+  BodyContentType?: string;
+  /**
+   * The response content headers
+   */
+  ContentHeaders?: ContentHeaders;
+  /**
+   * The HTTP version
+   */
+  HttpVersion?: string;
   ResponseHeaders?: ResponseHeaders;
   Status?: Status;
-  [k: string]: unknown | undefined;
-}
-/**
- * The response content headers
- */
-export interface ContentHeaders1 {
   [k: string]: unknown | undefined;
 }
 /**
@@ -100,7 +88,15 @@ export interface ResponseHeaders {
  * The HTTP status
  */
 export interface Status {
-  Code?: Code;
-  Message?: Description;
+  /**
+   * The HTTP status code
+   */
+  Code?: number;
+  /**
+   * Description
+   *
+   * The HTTP status code description
+   */
+  Message?: string;
   [k: string]: unknown | undefined;
 }

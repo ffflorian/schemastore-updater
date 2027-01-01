@@ -20,8 +20,10 @@ export type DatabricksUnityCatalogMetricView = (
 ) & {
   /**
    * metric view spec version
+   *
+   * @default 1.1
    */
-  version: (0.1 | 1.1) | ('0.1' | '1.1');
+  version: 0.1 | 1.1 | '0.1' | '1.1';
   /**
    * description of the metric view (spec 1.1)
    */
@@ -49,9 +51,7 @@ export type DatabricksUnityCatalogMetricView = (
     /**
      * default value, castable to data_type
      */
-    default?: {
-      [k: string]: unknown | undefined;
-    };
+    default?: unknown;
     /**
      * description of the parameter
      */
@@ -115,7 +115,64 @@ export type DatabricksUnityCatalogMetricView = (
  * display format used by BI and AI tools (spec 1.1)
  * https://docs.databricks.com/aws/en/uc-semantics/agent-metadata
  */
-export type Format = {
+export type Format = (
+  | {
+      type: 'number';
+      decimal_places?: DecimalPlaces;
+      /**
+       * hide the thousands separator
+       */
+      hide_group_separator?: boolean;
+      /**
+       * how large numbers are abbreviated
+       */
+      abbreviation?: 'none' | 'compact' | 'scientific';
+    }
+  | {
+      type: 'currency';
+      decimal_places?: DecimalPlaces;
+      /**
+       * hide the thousands separator
+       */
+      hide_group_separator?: boolean;
+      /**
+       * how large numbers are abbreviated
+       */
+      abbreviation?: 'none' | 'compact' | 'scientific';
+      /**
+       * ISO 4217 currency code
+       */
+      currency_code: string;
+    }
+  | {
+      type: 'percentage';
+      decimal_places?: DecimalPlaces;
+      /**
+       * hide the thousands separator
+       */
+      hide_group_separator?: boolean;
+    }
+  | {
+      type: 'byte';
+      decimal_places?: DecimalPlaces;
+      /**
+       * hide the thousands separator
+       */
+      hide_group_separator?: boolean;
+    }
+  | {
+      type: 'date';
+      date_format: 'locale_short_month' | 'locale_long_month' | 'year_month_day' | 'locale_number_month' | 'year_week';
+      leading_zeros?: boolean;
+    }
+  | {
+      type: 'date_time';
+      date_format?:
+        'locale_short_month' | 'locale_long_month' | 'year_month_day' | 'locale_number_month' | 'year_week' | 'no_date';
+      time_format?: 'no_time' | 'locale_hour_minute' | 'locale_hour_minute_second';
+      leading_zeros?: boolean;
+    }
+) & {
   /**
    * kind of value being formatted
    */
@@ -142,12 +199,12 @@ export interface Join {
   on?: string;
   /**
    * columns that exist on both sides of the join
-   *
-   * @minItems 1
    */
   using?: [string, ...string[]];
   /**
    * relationship from the parent to this table (spec 1.1 for one_to_many)
+   *
+   * @default "many_to_one"
    */
   cardinality?: 'many_to_one' | 'one_to_many';
   /**
@@ -156,6 +213,8 @@ export interface Join {
   rely?: {
     /**
      * each row matches at most one row on the other side
+     *
+     * @default false
      */
     at_most_one_match?: boolean;
     [k: string]: unknown | undefined;
@@ -190,8 +249,6 @@ export interface Field {
   format?: Format;
   /**
    * alternative names that help AI tools such as Genie find this column (spec 1.1)
-   *
-   * @maxItems 10
    */
   synonyms?:
     | []
@@ -205,6 +262,14 @@ export interface Field {
     | [string, string, string, string, string, string, string, string]
     | [string, string, string, string, string, string, string, string, string]
     | [string, string, string, string, string, string, string, string, string, string];
+  [k: string]: unknown | undefined;
+}
+/**
+ * how many decimal places to show
+ */
+export interface DecimalPlaces {
+  type: 'max' | 'exact' | 'all';
+  places?: number;
   [k: string]: unknown | undefined;
 }
 /**
@@ -231,8 +296,6 @@ export interface Measure {
   format?: Format;
   /**
    * alternative names that help AI tools such as Genie find this column (spec 1.1)
-   *
-   * @maxItems 10
    */
   synonyms?:
     | []
@@ -261,6 +324,8 @@ export interface Measure {
     range: string;
     /**
      * which value to keep when the measure can't be summed over the order field
+     *
+     * @default "last"
      */
     semiadditive?: 'first' | 'last';
     /**

@@ -19,7 +19,7 @@ export type RuleNumber = number;
  */
 export type RuleString = 'off' | 'warn' | 'error';
 
-export interface HttpsJsonSchemastoreOrgPartialEslintPluginsJson {
+export interface PartialEslintPlugins {
   /**
    * Classes decorated with @Component must have suffix "Component" (or custom) in their name. See more at https://angular.dev/style-guide#style-02-03
    * https://github.com/angular-eslint/angular-eslint/blob/main/packages/eslint-plugin/docs/rules/component-class-suffix.md
@@ -84,16 +84,12 @@ export interface HttpsJsonSchemastoreOrgPartialEslintPluginsJson {
    * Ensures that classes use contextual decorators in its body
    * https://github.com/angular-eslint/angular-eslint/blob/main/packages/eslint-plugin/docs/rules/contextual-decorator.md
    */
-  '@angular-eslint/contextual-decorator'?: {
-    [k: string]: unknown | undefined;
-  };
+  '@angular-eslint/contextual-decorator'?: unknown;
   /**
    * Ensures that lifecycle methods are used in a correct context
    * https://github.com/angular-eslint/angular-eslint/blob/main/packages/eslint-plugin/docs/rules/contextual-lifecycle.md
    */
-  '@angular-eslint/contextual-lifecycle'?: {
-    [k: string]: unknown | undefined;
-  };
+  '@angular-eslint/contextual-lifecycle'?: unknown;
   /**
    * Classes decorated with @Directive must have suffix "Directive" (or custom) in their name. See more at https://angular.dev/style-guide#style-02-03
    * https://github.com/angular-eslint/angular-eslint/blob/main/packages/eslint-plugin/docs/rules/directive-class-suffix.md
@@ -128,44 +124,32 @@ export interface HttpsJsonSchemastoreOrgPartialEslintPluginsJson {
    * Angular Lifecycle methods should not be async. Angular does not wait for async lifecycle but the code incorrectly suggests it does.
    * https://github.com/angular-eslint/angular-eslint/blob/main/packages/eslint-plugin/docs/rules/no-async-lifecycle-method.md
    */
-  '@angular-eslint/no-async-lifecycle-method'?: {
-    [k: string]: unknown | undefined;
-  };
+  '@angular-eslint/no-async-lifecycle-method'?: unknown;
   /**
    * The @Attribute decorator is used to obtain a single value for an attribute. This is a much less common use-case than getting a stream of values (using @Input), so often the @Attribute decorator is mistakenly used when @Input was what was intended. This rule disallows usage of @Attribute decorator altogether in order to prevent these mistakes.
    * https://github.com/angular-eslint/angular-eslint/blob/main/packages/eslint-plugin/docs/rules/no-attribute-decorator.md
    */
-  '@angular-eslint/no-attribute-decorator'?: {
-    [k: string]: unknown | undefined;
-  };
+  '@angular-eslint/no-attribute-decorator'?: unknown;
   /**
    * Ensures that directives not implement conflicting lifecycle interfaces.
    * https://github.com/angular-eslint/angular-eslint/blob/main/packages/eslint-plugin/docs/rules/no-conflicting-lifecycle.md
    */
-  '@angular-eslint/no-conflicting-lifecycle'?: {
-    [k: string]: unknown | undefined;
-  };
+  '@angular-eslint/no-conflicting-lifecycle'?: unknown;
   /**
    * Ensures that metadata arrays do not contain duplicate entries.
    * https://github.com/angular-eslint/angular-eslint/blob/main/packages/eslint-plugin/docs/rules/no-duplicates-in-metadata-arrays.md
    */
-  '@angular-eslint/no-duplicates-in-metadata-arrays'?: {
-    [k: string]: unknown | undefined;
-  };
+  '@angular-eslint/no-duplicates-in-metadata-arrays'?: unknown;
   /**
    * Disallows declaring empty lifecycle methods
    * https://github.com/angular-eslint/angular-eslint/blob/main/packages/eslint-plugin/docs/rules/no-empty-lifecycle-method.md
    */
-  '@angular-eslint/no-empty-lifecycle-method'?: {
-    [k: string]: unknown | undefined;
-  };
+  '@angular-eslint/no-empty-lifecycle-method'?: unknown;
   /**
    * Disallows usage of `forwardRef` references for DI
    * https://github.com/angular-eslint/angular-eslint/blob/main/packages/eslint-plugin/docs/rules/no-forward-ref.md
    */
-  '@angular-eslint/no-forward-ref'?: {
-    [k: string]: unknown | undefined;
-  };
+  '@angular-eslint/no-forward-ref'?: unknown;
   /**
    * Disallows usage of the `host` metadata property. NOTE: This used to be recommended by the Angular Team, but now they recommend the exact opposite: https://github.com/angular/angular/issues/54284
    * https://github.com/angular-eslint/angular-eslint/blob/main/packages/eslint-plugin/docs/rules/no-host-metadata-property.md
@@ -176,6 +160,9 @@ export interface HttpsJsonSchemastoreOrgPartialEslintPluginsJson {
     | [
         RuleNumber | RuleString,
         {
+          /**
+           * @default false
+           */
           allowStatic?: boolean;
           [k: string]: unknown | undefined;
         }
@@ -215,58 +202,42 @@ export interface HttpsJsonSchemastoreOrgPartialEslintPluginsJson {
    * Disallows usage of the `inputs` metadata property. See more at https://angular.dev/style-guide#style-05-12
    * https://github.com/angular-eslint/angular-eslint/blob/main/packages/eslint-plugin/docs/rules/no-inputs-metadata-property.md
    */
-  '@angular-eslint/no-inputs-metadata-property'?: {
-    [k: string]: unknown | undefined;
-  };
+  '@angular-eslint/no-inputs-metadata-property'?: unknown;
   /**
    * Disallows explicit calls to lifecycle methods
    * https://github.com/angular-eslint/angular-eslint/blob/main/packages/eslint-plugin/docs/rules/no-lifecycle-call.md
    */
-  '@angular-eslint/no-lifecycle-call'?: {
-    [k: string]: unknown | undefined;
-  };
+  '@angular-eslint/no-lifecycle-call'?: unknown;
   /**
    * Ensures that output bindings, including aliases, are not named as standard DOM events
    * https://github.com/angular-eslint/angular-eslint/blob/main/packages/eslint-plugin/docs/rules/no-output-native.md
    */
-  '@angular-eslint/no-output-native'?: {
-    [k: string]: unknown | undefined;
-  };
+  '@angular-eslint/no-output-native'?: unknown;
   /**
    * Ensures that output bindings, including aliases, are not named "on", nor prefixed with it. See more at https://angular.dev/style-guide#style-05-16
    * https://github.com/angular-eslint/angular-eslint/blob/main/packages/eslint-plugin/docs/rules/no-output-on-prefix.md
    */
-  '@angular-eslint/no-output-on-prefix'?: {
-    [k: string]: unknown | undefined;
-  };
+  '@angular-eslint/no-output-on-prefix'?: unknown;
   /**
    * Ensures that output bindings are not aliased
    * https://github.com/angular-eslint/angular-eslint/blob/main/packages/eslint-plugin/docs/rules/no-output-rename.md
    */
-  '@angular-eslint/no-output-rename'?: {
-    [k: string]: unknown | undefined;
-  };
+  '@angular-eslint/no-output-rename'?: unknown;
   /**
    * Disallows usage of the `outputs` metadata property. See more at https://angular.dev/style-guide#style-05-12
    * https://github.com/angular-eslint/angular-eslint/blob/main/packages/eslint-plugin/docs/rules/no-outputs-metadata-property.md
    */
-  '@angular-eslint/no-outputs-metadata-property'?: {
-    [k: string]: unknown | undefined;
-  };
+  '@angular-eslint/no-outputs-metadata-property'?: unknown;
   /**
    * Disallows the declaration of impure pipes
    * https://github.com/angular-eslint/angular-eslint/blob/main/packages/eslint-plugin/docs/rules/no-pipe-impure.md
    */
-  '@angular-eslint/no-pipe-impure'?: {
-    [k: string]: unknown | undefined;
-  };
+  '@angular-eslint/no-pipe-impure'?: unknown;
   /**
    * Disallows usage of the `queries` metadata property. See more at https://angular.dev/style-guide#style-05-12.
    * https://github.com/angular-eslint/angular-eslint/blob/main/packages/eslint-plugin/docs/rules/no-queries-metadata-property.md
    */
-  '@angular-eslint/no-queries-metadata-property'?: {
-    [k: string]: unknown | undefined;
-  };
+  '@angular-eslint/no-queries-metadata-property'?: unknown;
   /**
    * Enforce consistent prefix for pipes.
    * https://github.com/angular-eslint/angular-eslint/blob/main/packages/eslint-plugin/docs/rules/pipe-prefix.md
@@ -285,37 +256,27 @@ export interface HttpsJsonSchemastoreOrgPartialEslintPluginsJson {
    * Ensures component's `changeDetection` is set to `ChangeDetectionStrategy.OnPush`
    * https://github.com/angular-eslint/angular-eslint/blob/main/packages/eslint-plugin/docs/rules/prefer-on-push-component-change-detection.md
    */
-  '@angular-eslint/prefer-on-push-component-change-detection'?: {
-    [k: string]: unknown | undefined;
-  };
+  '@angular-eslint/prefer-on-push-component-change-detection'?: unknown;
   /**
    * Ensures component, directive and pipe `standalone` property is set to `true` in the component decorator
    * https://github.com/angular-eslint/angular-eslint/blob/main/packages/eslint-plugin/docs/rules/prefer-standalone.md
    */
-  '@angular-eslint/prefer-standalone'?: {
-    [k: string]: unknown | undefined;
-  };
+  '@angular-eslint/prefer-standalone'?: unknown;
   /**
    * Ensures component `standalone` property is set to `true` in the component decorator
    * https://github.com/angular-eslint/angular-eslint/blob/main/packages/eslint-plugin/docs/rules/prefer-standalone-component.md
    */
-  '@angular-eslint/prefer-standalone-component'?: {
-    [k: string]: unknown | undefined;
-  };
+  '@angular-eslint/prefer-standalone-component'?: unknown;
   /**
    * Prefer to declare `@Output` as `readonly` since they are not supposed to be reassigned
    * https://github.com/angular-eslint/angular-eslint/blob/main/packages/eslint-plugin/docs/rules/prefer-output-readonly.md
    */
-  '@angular-eslint/prefer-output-readonly'?: {
-    [k: string]: unknown | undefined;
-  };
+  '@angular-eslint/prefer-output-readonly'?: unknown;
   /**
    * The ./ and ../ prefix is standard syntax for relative URLs; don't depend on Angular's current ability to do without that prefix. See more at https://angular.dev/style-guide#style-05-04
    * https://github.com/angular-eslint/angular-eslint/blob/main/packages/eslint-plugin/docs/rules/relative-url-prefix.md
    */
-  '@angular-eslint/relative-url-prefix'?: {
-    [k: string]: unknown | undefined;
-  };
+  '@angular-eslint/relative-url-prefix'?: unknown;
   /**
    * Ensures that $localize tagged messages contain helpful metadata to aid with translations.
    * https://github.com/angular-eslint/angular-eslint/blob/main/packages/eslint-plugin/docs/rules/require-localize-metadata.md
@@ -326,7 +287,13 @@ export interface HttpsJsonSchemastoreOrgPartialEslintPluginsJson {
     | [
         RuleNumber | RuleString,
         {
+          /**
+           * @default false
+           */
           requireDescription?: boolean;
+          /**
+           * @default false
+           */
           requireMeaning?: boolean;
           [k: string]: unknown | undefined;
         }
@@ -335,9 +302,7 @@ export interface HttpsJsonSchemastoreOrgPartialEslintPluginsJson {
    * Ensures that lifecycle methods are declared in order of execution
    * https://github.com/angular-eslint/angular-eslint/blob/main/packages/eslint-plugin/docs/rules/sort-lifecycle-methods.md
    */
-  '@angular-eslint/sort-lifecycle-methods'?: {
-    [k: string]: unknown | undefined;
-  };
+  '@angular-eslint/sort-lifecycle-methods'?: unknown;
   /**
    * Ensures ASC alphabetical order for `NgModule` metadata arrays for easy visual scanning
    * https://github.com/angular-eslint/angular-eslint/blob/main/packages/eslint-plugin/docs/rules/sort-ngmodule-metadata-arrays.md
@@ -350,6 +315,8 @@ export interface HttpsJsonSchemastoreOrgPartialEslintPluginsJson {
         {
           /**
            * A string with a BCP 47 language tag.
+           *
+           * @default "en-US"
            */
           locale?: string;
           [k: string]: unknown | undefined;
@@ -359,16 +326,12 @@ export interface HttpsJsonSchemastoreOrgPartialEslintPluginsJson {
    * Component selector must be declared
    * https://github.com/angular-eslint/angular-eslint/blob/main/packages/eslint-plugin/docs/rules/use-component-selector.md
    */
-  '@angular-eslint/use-component-selector'?: {
-    [k: string]: unknown | undefined;
-  };
+  '@angular-eslint/use-component-selector'?: unknown;
   /**
    * Disallows using `ViewEncapsulation.None`
    * https://github.com/angular-eslint/angular-eslint/blob/main/packages/eslint-plugin/docs/rules/use-component-view-encapsulation.md
    */
-  '@angular-eslint/use-component-view-encapsulation'?: {
-    [k: string]: unknown | undefined;
-  };
+  '@angular-eslint/use-component-view-encapsulation'?: unknown;
   /**
    * Using the `providedIn` property makes `Injectables` tree-shakable
    * https://github.com/angular-eslint/angular-eslint/blob/main/packages/eslint-plugin/docs/rules/use-injectable-provided-in.md
@@ -387,16 +350,12 @@ export interface HttpsJsonSchemastoreOrgPartialEslintPluginsJson {
    * Ensures that classes implement lifecycle interfaces corresponding to the declared lifecycle methods. See more at https://angular.dev/style-guide#style-09-01
    * https://github.com/angular-eslint/angular-eslint/blob/main/packages/eslint-plugin/docs/rules/use-lifecycle-interface.md
    */
-  '@angular-eslint/use-lifecycle-interface'?: {
-    [k: string]: unknown | undefined;
-  };
+  '@angular-eslint/use-lifecycle-interface'?: unknown;
   /**
    * Ensures that `Pipes` implement `PipeTransform` interface
    * https://github.com/angular-eslint/angular-eslint/blob/main/packages/eslint-plugin/docs/rules/use-pipe-transform-interface.md
    */
-  '@angular-eslint/use-pipe-transform-interface'?: {
-    [k: string]: unknown | undefined;
-  };
+  '@angular-eslint/use-pipe-transform-interface'?: unknown;
   /**
    * Ensure imports point to a file/module that can be resolved.
    * https://github.com/import-js/eslint-plugin-import/blob/v2.29.1/docs/rules/no-unresolved.md
@@ -410,11 +369,14 @@ export interface HttpsJsonSchemastoreOrgPartialEslintPluginsJson {
           commonjs?: boolean;
           amd?: boolean;
           esmodule?: boolean;
-          /**
-           * @minItems 1
-           */
           ignore?: [string, ...string[]];
+          /**
+           * @default true
+           */
           caseSensitive?: boolean;
+          /**
+           * @default false
+           */
           caseSensitiveStrict?: boolean;
           [k: string]: unknown | undefined;
         }
@@ -437,9 +399,7 @@ export interface HttpsJsonSchemastoreOrgPartialEslintPluginsJson {
    * Ensure a default export is present, given a default import.
    * https://github.com/import-js/eslint-plugin-import/blob/v2.29.1/docs/rules/default.md
    */
-  'eslint-plugin-import/default'?: {
-    [k: string]: unknown | undefined;
-  };
+  'eslint-plugin-import/default'?: unknown;
   /**
    * Ensure imported namespaces contain dereferenced properties as they are dereferenced.
    * https://github.com/import-js/eslint-plugin-import/blob/v2.29.1/docs/rules/namespace.md
@@ -452,6 +412,8 @@ export interface HttpsJsonSchemastoreOrgPartialEslintPluginsJson {
         {
           /**
            * If `false`, will report computed (and thus, un-lintable) references to namespace members.
+           *
+           * @default false
            */
           allowComputed?: boolean;
           [k: string]: unknown | undefined;
@@ -475,23 +437,17 @@ export interface HttpsJsonSchemastoreOrgPartialEslintPluginsJson {
    * Forbid any invalid exports, i.e. re-export of the same name.
    * https://github.com/import-js/eslint-plugin-import/blob/v2.29.1/docs/rules/export.md
    */
-  'eslint-plugin-import/export'?: {
-    [k: string]: unknown | undefined;
-  };
+  'eslint-plugin-import/export'?: unknown;
   /**
    * Forbid the use of mutable exports with `var` or `let`.
    * https://github.com/import-js/eslint-plugin-import/blob/v2.29.1/docs/rules/no-mutable-exports.md
    */
-  'eslint-plugin-import/no-mutable-exports'?: {
-    [k: string]: unknown | undefined;
-  };
+  'eslint-plugin-import/no-mutable-exports'?: unknown;
   /**
    * Ensure consistent use of file extension within the import path.
    * https://github.com/import-js/eslint-plugin-import/blob/v2.29.1/docs/rules/extensions.md
    */
-  'eslint-plugin-import/extensions'?: {
-    [k: string]: unknown | undefined;
-  };
+  'eslint-plugin-import/extensions'?: unknown;
   /**
    * Enforce which files can be imported in a given folder.
    * https://github.com/import-js/eslint-plugin-import/blob/v2.29.1/docs/rules/no-restricted-paths.md
@@ -502,9 +458,6 @@ export interface HttpsJsonSchemastoreOrgPartialEslintPluginsJson {
     | [
         RuleNumber | RuleString,
         {
-          /**
-           * @minItems 1
-           */
           zones?: [
             {
               target?: string | [string, ...string[]];
@@ -540,9 +493,7 @@ export interface HttpsJsonSchemastoreOrgPartialEslintPluginsJson {
    * Prefer named exports to be grouped together in a single export declaration
    * https://github.com/import-js/eslint-plugin-import/blob/v2.29.1/docs/rules/group-exports.md
    */
-  'eslint-plugin-import/group-exports'?: {
-    [k: string]: unknown | undefined;
-  };
+  'eslint-plugin-import/group-exports'?: unknown;
   /**
    * Forbid importing packages through relative paths.
    * https://github.com/import-js/eslint-plugin-import/blob/v2.29.1/docs/rules/no-relative-packages.md
@@ -556,9 +507,6 @@ export interface HttpsJsonSchemastoreOrgPartialEslintPluginsJson {
           commonjs?: boolean;
           amd?: boolean;
           esmodule?: boolean;
-          /**
-           * @minItems 1
-           */
           ignore?: [string, ...string[]];
           [k: string]: unknown | undefined;
         }
@@ -576,9 +524,6 @@ export interface HttpsJsonSchemastoreOrgPartialEslintPluginsJson {
           commonjs?: boolean;
           amd?: boolean;
           esmodule?: boolean;
-          /**
-           * @minItems 1
-           */
           ignore?: [string, ...string[]];
           [k: string]: unknown | undefined;
         }
@@ -600,9 +545,7 @@ export interface HttpsJsonSchemastoreOrgPartialEslintPluginsJson {
    * Forbid a module from importing itself.
    * https://github.com/import-js/eslint-plugin-import/blob/v2.29.1/docs/rules/no-self-import.md
    */
-  'eslint-plugin-import/no-self-import'?: {
-    [k: string]: unknown | undefined;
-  };
+  'eslint-plugin-import/no-self-import'?: unknown;
   /**
    * Forbid a module from importing a module with a dependency path back to itself.
    * https://github.com/import-js/eslint-plugin-import/blob/v2.29.1/docs/rules/no-cycle.md
@@ -616,17 +559,18 @@ export interface HttpsJsonSchemastoreOrgPartialEslintPluginsJson {
           commonjs?: boolean;
           amd?: boolean;
           esmodule?: boolean;
-          /**
-           * @minItems 1
-           */
           ignore?: [string, ...string[]];
           maxDepth?: number | '∞';
           /**
            * ignore external modules
+           *
+           * @default false
            */
           ignoreExternal?: boolean;
           /**
            * Allow cyclic dependency if there is at least one dynamic import in the chain
+           *
+           * @default false
            */
           allowUnsafeDynamicCyclicDependency?: boolean;
           [k: string]: unknown | undefined;
@@ -636,23 +580,17 @@ export interface HttpsJsonSchemastoreOrgPartialEslintPluginsJson {
    * Forbid named default exports.
    * https://github.com/import-js/eslint-plugin-import/blob/v2.29.1/docs/rules/no-named-default.md
    */
-  'eslint-plugin-import/no-named-default'?: {
-    [k: string]: unknown | undefined;
-  };
+  'eslint-plugin-import/no-named-default'?: unknown;
   /**
    * Forbid use of exported name as identifier of default export.
    * https://github.com/import-js/eslint-plugin-import/blob/v2.29.1/docs/rules/no-named-as-default.md
    */
-  'eslint-plugin-import/no-named-as-default'?: {
-    [k: string]: unknown | undefined;
-  };
+  'eslint-plugin-import/no-named-as-default'?: unknown;
   /**
    * Forbid use of exported name as property of default export.
    * https://github.com/import-js/eslint-plugin-import/blob/v2.29.1/docs/rules/no-named-as-default-member.md
    */
-  'eslint-plugin-import/no-named-as-default-member'?: {
-    [k: string]: unknown | undefined;
-  };
+  'eslint-plugin-import/no-named-as-default-member'?: unknown;
   /**
    * Forbid anonymous values as default exports.
    * https://github.com/import-js/eslint-plugin-import/blob/v2.29.1/docs/rules/no-anonymous-default-export.md
@@ -731,16 +669,12 @@ export interface HttpsJsonSchemastoreOrgPartialEslintPluginsJson {
    * Forbid CommonJS `require` calls and `module.exports` or `exports.*`.
    * https://github.com/import-js/eslint-plugin-import/blob/v2.29.1/docs/rules/no-commonjs.md
    */
-  'eslint-plugin-import/no-commonjs'?: {
-    [k: string]: unknown | undefined;
-  };
+  'eslint-plugin-import/no-commonjs'?: unknown;
   /**
    * Forbid AMD `require` and `define` calls.
    * https://github.com/import-js/eslint-plugin-import/blob/v2.29.1/docs/rules/no-amd.md
    */
-  'eslint-plugin-import/no-amd'?: {
-    [k: string]: unknown | undefined;
-  };
+  'eslint-plugin-import/no-amd'?: unknown;
   /**
    * Forbid repeated import of the same module in multiple places.
    * https://github.com/import-js/eslint-plugin-import/blob/v2.29.1/docs/rules/no-duplicates.md
@@ -817,9 +751,6 @@ export interface HttpsJsonSchemastoreOrgPartialEslintPluginsJson {
           commonjs?: boolean;
           amd?: boolean;
           esmodule?: boolean;
-          /**
-           * @minItems 1
-           */
           ignore?: [string, ...string[]];
           [k: string]: unknown | undefined;
         }
@@ -842,9 +773,7 @@ export interface HttpsJsonSchemastoreOrgPartialEslintPluginsJson {
    * Forbid webpack loader syntax in imports.
    * https://github.com/import-js/eslint-plugin-import/blob/v2.29.1/docs/rules/no-webpack-loader-syntax.md
    */
-  'eslint-plugin-import/no-webpack-loader-syntax'?: {
-    [k: string]: unknown | undefined;
-  };
+  'eslint-plugin-import/no-webpack-loader-syntax'?: unknown;
   /**
    * Enforce a convention in module import order.
    * https://github.com/import-js/eslint-plugin-import/blob/v2.29.1/docs/rules/order.md
@@ -857,6 +786,9 @@ export interface HttpsJsonSchemastoreOrgPartialEslintPluginsJson {
         {
           groups?: unknown[];
           pathGroupsExcludedImportTypes?: unknown[];
+          /**
+           * @default true
+           */
           distinctGroup?: boolean;
           pathGroups?: {
             pattern: string;
@@ -868,10 +800,22 @@ export interface HttpsJsonSchemastoreOrgPartialEslintPluginsJson {
           }[];
           'newlines-between'?: 'ignore' | 'always' | 'always-and-inside-groups' | 'never';
           alphabetize?: {
+            /**
+             * @default false
+             */
             caseInsensitive?: boolean;
+            /**
+             * @default "ignore"
+             */
             order?: 'ignore' | 'asc' | 'desc';
+            /**
+             * @default "ignore"
+             */
             orderImportKind?: 'ignore' | 'asc' | 'desc';
           };
+          /**
+           * @default false
+           */
           warnOnUnassignedImports?: boolean;
           [k: string]: unknown | undefined;
         }
@@ -902,6 +846,9 @@ export interface HttpsJsonSchemastoreOrgPartialEslintPluginsJson {
     | [
         RuleNumber | RuleString,
         {
+          /**
+           * @default "single"
+           */
           target?: 'single' | 'any';
           [k: string]: unknown | undefined;
         }
@@ -910,16 +857,12 @@ export interface HttpsJsonSchemastoreOrgPartialEslintPluginsJson {
    * Forbid default exports.
    * https://github.com/import-js/eslint-plugin-import/blob/v2.29.1/docs/rules/no-default-export.md
    */
-  'eslint-plugin-import/no-default-export'?: {
-    [k: string]: unknown | undefined;
-  };
+  'eslint-plugin-import/no-default-export'?: unknown;
   /**
    * Forbid named exports.
    * https://github.com/import-js/eslint-plugin-import/blob/v2.29.1/docs/rules/no-named-export.md
    */
-  'eslint-plugin-import/no-named-export'?: {
-    [k: string]: unknown | undefined;
-  };
+  'eslint-plugin-import/no-named-export'?: unknown;
   /**
    * Forbid `require()` calls with expressions.
    * https://github.com/import-js/eslint-plugin-import/blob/v2.29.1/docs/rules/no-dynamic-require.md
@@ -938,9 +881,7 @@ export interface HttpsJsonSchemastoreOrgPartialEslintPluginsJson {
    * Forbid potentially ambiguous parse goal (`script` vs. `module`).
    * https://github.com/import-js/eslint-plugin-import/blob/v2.29.1/docs/rules/unambiguous.md
    */
-  'eslint-plugin-import/unambiguous'?: {
-    [k: string]: unknown | undefined;
-  };
+  'eslint-plugin-import/unambiguous'?: unknown;
   /**
    * Forbid unassigned imports
    * https://github.com/import-js/eslint-plugin-import/blob/v2.29.1/docs/rules/no-unassigned-import.md
@@ -1006,23 +947,17 @@ export interface HttpsJsonSchemastoreOrgPartialEslintPluginsJson {
    * Forbid empty named import blocks.
    * https://github.com/import-js/eslint-plugin-import/blob/v2.29.1/docs/rules/no-empty-named-blocks.md
    */
-  'eslint-plugin-import/no-empty-named-blocks'?: {
-    [k: string]: unknown | undefined;
-  };
+  'eslint-plugin-import/no-empty-named-blocks'?: unknown;
   /**
    * Ensure all exports appear after other statements.
    * https://github.com/import-js/eslint-plugin-import/blob/v2.29.1/docs/rules/exports-last.md
    */
-  'eslint-plugin-import/exports-last'?: {
-    [k: string]: unknown | undefined;
-  };
+  'eslint-plugin-import/exports-last'?: unknown;
   /**
    * Forbid imported names marked with `@deprecated` documentation tag.
    * https://github.com/import-js/eslint-plugin-import/blob/v2.29.1/docs/rules/no-deprecated.md
    */
-  'eslint-plugin-import/no-deprecated'?: {
-    [k: string]: unknown | undefined;
-  };
+  'eslint-plugin-import/no-deprecated'?: unknown;
   /**
    * Replaced by `import/first`.
    * https://github.com/import-js/eslint-plugin-import/blob/7b25c1cb95ee18acc1531002fd343e1e6031f9ed/docs/rules/imports-first.md
@@ -1046,6 +981,9 @@ export interface HttpsJsonSchemastoreOrgPartialEslintPluginsJson {
     | [
         RuleNumber | RuleString,
         {
+          /**
+           * @default true
+           */
           sortCharacterClasses?: boolean;
           [k: string]: unknown | undefined;
         }
@@ -1069,16 +1007,12 @@ export interface HttpsJsonSchemastoreOrgPartialEslintPluginsJson {
    * Use destructured variables over properties.
    * https://github.com/sindresorhus/eslint-plugin-unicorn/blob/v54.0.0/docs/rules/consistent-destructuring.md
    */
-  'eslint-plugin-unicorn/consistent-destructuring'?: {
-    [k: string]: unknown | undefined;
-  };
+  'eslint-plugin-unicorn/consistent-destructuring'?: unknown;
   /**
    * Prefer consistent types when spreading a ternary in an array literal.
    * https://github.com/sindresorhus/eslint-plugin-unicorn/blob/v54.0.0/docs/rules/consistent-empty-array-spread.md
    */
-  'eslint-plugin-unicorn/consistent-empty-array-spread'?: {
-    [k: string]: unknown | undefined;
-  };
+  'eslint-plugin-unicorn/consistent-empty-array-spread'?: unknown;
   /**
    * Move function definitions to the highest possible scope.
    * https://github.com/sindresorhus/eslint-plugin-unicorn/blob/v54.0.0/docs/rules/consistent-function-scoping.md
@@ -1089,6 +1023,9 @@ export interface HttpsJsonSchemastoreOrgPartialEslintPluginsJson {
     | [
         RuleNumber | RuleString,
         {
+          /**
+           * @default true
+           */
           checkArrowFunctions?: boolean;
           [k: string]: unknown | undefined;
         }
@@ -1097,30 +1034,22 @@ export interface HttpsJsonSchemastoreOrgPartialEslintPluginsJson {
    * Enforce correct `Error` subclassing.
    * https://github.com/sindresorhus/eslint-plugin-unicorn/blob/v54.0.0/docs/rules/custom-error-definition.md
    */
-  'eslint-plugin-unicorn/custom-error-definition'?: {
-    [k: string]: unknown | undefined;
-  };
+  'eslint-plugin-unicorn/custom-error-definition'?: unknown;
   /**
    * Enforce no spaces between braces.
    * https://github.com/sindresorhus/eslint-plugin-unicorn/blob/v54.0.0/docs/rules/empty-brace-spaces.md
    */
-  'eslint-plugin-unicorn/empty-brace-spaces'?: {
-    [k: string]: unknown | undefined;
-  };
+  'eslint-plugin-unicorn/empty-brace-spaces'?: unknown;
   /**
    * Enforce passing a `message` value when creating a built-in error.
    * https://github.com/sindresorhus/eslint-plugin-unicorn/blob/v54.0.0/docs/rules/error-message.md
    */
-  'eslint-plugin-unicorn/error-message'?: {
-    [k: string]: unknown | undefined;
-  };
+  'eslint-plugin-unicorn/error-message'?: unknown;
   /**
    * Require escape sequences to use uppercase values.
    * https://github.com/sindresorhus/eslint-plugin-unicorn/blob/v54.0.0/docs/rules/escape-case.md
    */
-  'eslint-plugin-unicorn/escape-case'?: {
-    [k: string]: unknown | undefined;
-  };
+  'eslint-plugin-unicorn/escape-case'?: unknown;
   /**
    * Add expiration conditions to TODO comments.
    * https://github.com/sindresorhus/eslint-plugin-unicorn/blob/v54.0.0/docs/rules/expiring-todo-comments.md
@@ -1133,7 +1062,13 @@ export interface HttpsJsonSchemastoreOrgPartialEslintPluginsJson {
         {
           terms?: string[];
           ignore?: unknown[];
+          /**
+           * @default true
+           */
           ignoreDatesOnPullRequests?: boolean;
+          /**
+           * @default false
+           */
           allowWarningComments?: boolean;
           date?: string;
           [k: string]: unknown | undefined;
@@ -1149,6 +1084,9 @@ export interface HttpsJsonSchemastoreOrgPartialEslintPluginsJson {
     | [
         RuleNumber | RuleString,
         {
+          /**
+           * @default "greater-than"
+           */
           'non-zero'?: 'greater-than' | 'not-equal';
           [k: string]: unknown | undefined;
         }
@@ -1170,51 +1108,37 @@ export interface HttpsJsonSchemastoreOrgPartialEslintPluginsJson {
    * Enforce specific import styles per module.
    * https://github.com/sindresorhus/eslint-plugin-unicorn/blob/v54.0.0/docs/rules/import-style.md
    */
-  'eslint-plugin-unicorn/import-style'?: {
-    [k: string]: unknown | undefined;
-  };
+  'eslint-plugin-unicorn/import-style'?: unknown;
   /**
    * Enforce the use of `new` for all builtins, except `String`, `Number`, `Boolean`, `Symbol` and `BigInt`.
    * https://github.com/sindresorhus/eslint-plugin-unicorn/blob/v54.0.0/docs/rules/new-for-builtins.md
    */
-  'eslint-plugin-unicorn/new-for-builtins'?: {
-    [k: string]: unknown | undefined;
-  };
+  'eslint-plugin-unicorn/new-for-builtins'?: unknown;
   /**
    * Enforce specifying rules to disable in `eslint-disable` comments.
    * https://github.com/sindresorhus/eslint-plugin-unicorn/blob/v54.0.0/docs/rules/no-abusive-eslint-disable.md
    */
-  'eslint-plugin-unicorn/no-abusive-eslint-disable'?: {
-    [k: string]: unknown | undefined;
-  };
+  'eslint-plugin-unicorn/no-abusive-eslint-disable'?: unknown;
   /**
    * Disallow anonymous functions and classes as the default export.
    * https://github.com/sindresorhus/eslint-plugin-unicorn/blob/v54.0.0/docs/rules/no-anonymous-default-export.md
    */
-  'eslint-plugin-unicorn/no-anonymous-default-export'?: {
-    [k: string]: unknown | undefined;
-  };
+  'eslint-plugin-unicorn/no-anonymous-default-export'?: unknown;
   /**
    * Prevent passing a function reference directly to iterator methods.
    * https://github.com/sindresorhus/eslint-plugin-unicorn/blob/v54.0.0/docs/rules/no-array-callback-reference.md
    */
-  'eslint-plugin-unicorn/no-array-callback-reference'?: {
-    [k: string]: unknown | undefined;
-  };
+  'eslint-plugin-unicorn/no-array-callback-reference'?: unknown;
   /**
    * Prefer `for…of` over the `forEach` method.
    * https://github.com/sindresorhus/eslint-plugin-unicorn/blob/v54.0.0/docs/rules/no-array-for-each.md
    */
-  'eslint-plugin-unicorn/no-array-for-each'?: {
-    [k: string]: unknown | undefined;
-  };
+  'eslint-plugin-unicorn/no-array-for-each'?: unknown;
   /**
    * Disallow using the `this` argument in array methods.
    * https://github.com/sindresorhus/eslint-plugin-unicorn/blob/v54.0.0/docs/rules/no-array-method-this-argument.md
    */
-  'eslint-plugin-unicorn/no-array-method-this-argument'?: {
-    [k: string]: unknown | undefined;
-  };
+  'eslint-plugin-unicorn/no-array-method-this-argument'?: unknown;
   /**
    * Enforce combining multiple `Array#push()` into one call.
    * https://github.com/sindresorhus/eslint-plugin-unicorn/blob/v54.0.0/docs/rules/no-array-push-push.md
@@ -1239,6 +1163,9 @@ export interface HttpsJsonSchemastoreOrgPartialEslintPluginsJson {
     | [
         RuleNumber | RuleString,
         {
+          /**
+           * @default true
+           */
           allowSimpleOperations?: boolean;
           [k: string]: unknown | undefined;
         }
@@ -1247,72 +1174,52 @@ export interface HttpsJsonSchemastoreOrgPartialEslintPluginsJson {
    * Disallow member access from await expression.
    * https://github.com/sindresorhus/eslint-plugin-unicorn/blob/v54.0.0/docs/rules/no-await-expression-member.md
    */
-  'eslint-plugin-unicorn/no-await-expression-member'?: {
-    [k: string]: unknown | undefined;
-  };
+  'eslint-plugin-unicorn/no-await-expression-member'?: unknown;
   /**
    * Disallow using `await` in `Promise` method parameters.
    * https://github.com/sindresorhus/eslint-plugin-unicorn/blob/v54.0.0/docs/rules/no-await-in-promise-methods.md
    */
-  'eslint-plugin-unicorn/no-await-in-promise-methods'?: {
-    [k: string]: unknown | undefined;
-  };
+  'eslint-plugin-unicorn/no-await-in-promise-methods'?: unknown;
   /**
    * Do not use leading/trailing space between `console.log` parameters.
    * https://github.com/sindresorhus/eslint-plugin-unicorn/blob/v54.0.0/docs/rules/no-console-spaces.md
    */
-  'eslint-plugin-unicorn/no-console-spaces'?: {
-    [k: string]: unknown | undefined;
-  };
+  'eslint-plugin-unicorn/no-console-spaces'?: unknown;
   /**
    * Do not use `document.cookie` directly.
    * https://github.com/sindresorhus/eslint-plugin-unicorn/blob/v54.0.0/docs/rules/no-document-cookie.md
    */
-  'eslint-plugin-unicorn/no-document-cookie'?: {
-    [k: string]: unknown | undefined;
-  };
+  'eslint-plugin-unicorn/no-document-cookie'?: unknown;
   /**
    * Disallow empty files.
    * https://github.com/sindresorhus/eslint-plugin-unicorn/blob/v54.0.0/docs/rules/no-empty-file.md
    */
-  'eslint-plugin-unicorn/no-empty-file'?: {
-    [k: string]: unknown | undefined;
-  };
+  'eslint-plugin-unicorn/no-empty-file'?: unknown;
   /**
    * Do not use a `for` loop that can be replaced with a `for-of` loop.
    * https://github.com/sindresorhus/eslint-plugin-unicorn/blob/v54.0.0/docs/rules/no-for-loop.md
    */
-  'eslint-plugin-unicorn/no-for-loop'?: {
-    [k: string]: unknown | undefined;
-  };
+  'eslint-plugin-unicorn/no-for-loop'?: unknown;
   /**
    * Enforce the use of Unicode escapes instead of hexadecimal escapes.
    * https://github.com/sindresorhus/eslint-plugin-unicorn/blob/v54.0.0/docs/rules/no-hex-escape.md
    */
-  'eslint-plugin-unicorn/no-hex-escape'?: {
-    [k: string]: unknown | undefined;
-  };
+  'eslint-plugin-unicorn/no-hex-escape'?: unknown;
   /**
    * Require `Array.isArray()` instead of `instanceof Array`.
    * https://github.com/sindresorhus/eslint-plugin-unicorn/blob/v54.0.0/docs/rules/no-instanceof-array.md
    */
-  'eslint-plugin-unicorn/no-instanceof-array'?: {
-    [k: string]: unknown | undefined;
-  };
+  'eslint-plugin-unicorn/no-instanceof-array'?: unknown;
   /**
    * Disallow invalid options in `fetch()` and `new Request()`.
    * https://github.com/sindresorhus/eslint-plugin-unicorn/blob/v54.0.0/docs/rules/no-invalid-fetch-options.md
    */
-  'eslint-plugin-unicorn/no-invalid-fetch-options'?: {
-    [k: string]: unknown | undefined;
-  };
+  'eslint-plugin-unicorn/no-invalid-fetch-options'?: unknown;
   /**
    * Prevent calling `EventTarget#removeEventListener()` with the result of an expression.
    * https://github.com/sindresorhus/eslint-plugin-unicorn/blob/v54.0.0/docs/rules/no-invalid-remove-event-listener.md
    */
-  'eslint-plugin-unicorn/no-invalid-remove-event-listener'?: {
-    [k: string]: unknown | undefined;
-  };
+  'eslint-plugin-unicorn/no-invalid-remove-event-listener'?: unknown;
   /**
    * Disallow identifiers starting with `new` or `class`.
    * https://github.com/sindresorhus/eslint-plugin-unicorn/blob/v54.0.0/docs/rules/no-keyword-prefix.md
@@ -1323,10 +1230,6 @@ export interface HttpsJsonSchemastoreOrgPartialEslintPluginsJson {
     | [
         RuleNumber | RuleString,
         {
-          /**
-           * @minItems 1
-           * @maxItems 1
-           */
           disallowedPrefixes?: [string];
           checkProperties?: boolean;
           onlyCamelCase?: boolean;
@@ -1337,51 +1240,37 @@ export interface HttpsJsonSchemastoreOrgPartialEslintPluginsJson {
    * Disallow `if` statements as the only statement in `if` blocks without `else`.
    * https://github.com/sindresorhus/eslint-plugin-unicorn/blob/v54.0.0/docs/rules/no-lonely-if.md
    */
-  'eslint-plugin-unicorn/no-lonely-if'?: {
-    [k: string]: unknown | undefined;
-  };
+  'eslint-plugin-unicorn/no-lonely-if'?: unknown;
   /**
    * Disallow a magic number as the `depth` argument in `Array#flat(…).`
    * https://github.com/sindresorhus/eslint-plugin-unicorn/blob/v54.0.0/docs/rules/no-magic-array-flat-depth.md
    */
-  'eslint-plugin-unicorn/no-magic-array-flat-depth'?: {
-    [k: string]: unknown | undefined;
-  };
+  'eslint-plugin-unicorn/no-magic-array-flat-depth'?: unknown;
   /**
    * Disallow negated conditions.
    * https://github.com/sindresorhus/eslint-plugin-unicorn/blob/v54.0.0/docs/rules/no-negated-condition.md
    */
-  'eslint-plugin-unicorn/no-negated-condition'?: {
-    [k: string]: unknown | undefined;
-  };
+  'eslint-plugin-unicorn/no-negated-condition'?: unknown;
   /**
    * Disallow negated expression in equality check.
    * https://github.com/sindresorhus/eslint-plugin-unicorn/blob/v54.0.0/docs/rules/no-negation-in-equality-check.md
    */
-  'eslint-plugin-unicorn/no-negation-in-equality-check'?: {
-    [k: string]: unknown | undefined;
-  };
+  'eslint-plugin-unicorn/no-negation-in-equality-check'?: unknown;
   /**
    * Disallow nested ternary expressions.
    * https://github.com/sindresorhus/eslint-plugin-unicorn/blob/v54.0.0/docs/rules/no-nested-ternary.md
    */
-  'eslint-plugin-unicorn/no-nested-ternary'?: {
-    [k: string]: unknown | undefined;
-  };
+  'eslint-plugin-unicorn/no-nested-ternary'?: unknown;
   /**
    * Disallow `new Array()`.
    * https://github.com/sindresorhus/eslint-plugin-unicorn/blob/v54.0.0/docs/rules/no-new-array.md
    */
-  'eslint-plugin-unicorn/no-new-array'?: {
-    [k: string]: unknown | undefined;
-  };
+  'eslint-plugin-unicorn/no-new-array'?: unknown;
   /**
    * Enforce the use of `Buffer.from()` and `Buffer.alloc()` instead of the deprecated `new Buffer()`.
    * https://github.com/sindresorhus/eslint-plugin-unicorn/blob/v54.0.0/docs/rules/no-new-buffer.md
    */
-  'eslint-plugin-unicorn/no-new-buffer'?: {
-    [k: string]: unknown | undefined;
-  };
+  'eslint-plugin-unicorn/no-new-buffer'?: unknown;
   /**
    * Disallow the use of the `null` literal.
    * https://github.com/sindresorhus/eslint-plugin-unicorn/blob/v54.0.0/docs/rules/no-null.md
@@ -1392,6 +1281,9 @@ export interface HttpsJsonSchemastoreOrgPartialEslintPluginsJson {
     | [
         RuleNumber | RuleString,
         {
+          /**
+           * @default false
+           */
           checkStrictEquality?: boolean;
           [k: string]: unknown | undefined;
         }
@@ -1400,44 +1292,32 @@ export interface HttpsJsonSchemastoreOrgPartialEslintPluginsJson {
    * Disallow the use of objects as default parameters.
    * https://github.com/sindresorhus/eslint-plugin-unicorn/blob/v54.0.0/docs/rules/no-object-as-default-parameter.md
    */
-  'eslint-plugin-unicorn/no-object-as-default-parameter'?: {
-    [k: string]: unknown | undefined;
-  };
+  'eslint-plugin-unicorn/no-object-as-default-parameter'?: unknown;
   /**
    * Disallow `process.exit()`.
    * https://github.com/sindresorhus/eslint-plugin-unicorn/blob/v54.0.0/docs/rules/no-process-exit.md
    */
-  'eslint-plugin-unicorn/no-process-exit'?: {
-    [k: string]: unknown | undefined;
-  };
+  'eslint-plugin-unicorn/no-process-exit'?: unknown;
   /**
    * Disallow passing single-element arrays to `Promise` methods.
    * https://github.com/sindresorhus/eslint-plugin-unicorn/blob/v54.0.0/docs/rules/no-single-promise-in-promise-methods.md
    */
-  'eslint-plugin-unicorn/no-single-promise-in-promise-methods'?: {
-    [k: string]: unknown | undefined;
-  };
+  'eslint-plugin-unicorn/no-single-promise-in-promise-methods'?: unknown;
   /**
    * Disallow classes that only have static members.
    * https://github.com/sindresorhus/eslint-plugin-unicorn/blob/v54.0.0/docs/rules/no-static-only-class.md
    */
-  'eslint-plugin-unicorn/no-static-only-class'?: {
-    [k: string]: unknown | undefined;
-  };
+  'eslint-plugin-unicorn/no-static-only-class'?: unknown;
   /**
    * Disallow `then` property.
    * https://github.com/sindresorhus/eslint-plugin-unicorn/blob/v54.0.0/docs/rules/no-thenable.md
    */
-  'eslint-plugin-unicorn/no-thenable'?: {
-    [k: string]: unknown | undefined;
-  };
+  'eslint-plugin-unicorn/no-thenable'?: unknown;
   /**
    * Disallow assigning `this` to a variable.
    * https://github.com/sindresorhus/eslint-plugin-unicorn/blob/v54.0.0/docs/rules/no-this-assignment.md
    */
-  'eslint-plugin-unicorn/no-this-assignment'?: {
-    [k: string]: unknown | undefined;
-  };
+  'eslint-plugin-unicorn/no-this-assignment'?: unknown;
   /**
    * Disallow comparing `undefined` using `typeof`.
    * https://github.com/sindresorhus/eslint-plugin-unicorn/blob/v54.0.0/docs/rules/no-typeof-undefined.md
@@ -1448,6 +1328,9 @@ export interface HttpsJsonSchemastoreOrgPartialEslintPluginsJson {
     | [
         RuleNumber | RuleString,
         {
+          /**
+           * @default false
+           */
           checkGlobalVariables?: boolean;
           [k: string]: unknown | undefined;
         }
@@ -1456,9 +1339,7 @@ export interface HttpsJsonSchemastoreOrgPartialEslintPluginsJson {
    * Disallow awaiting non-promise values.
    * https://github.com/sindresorhus/eslint-plugin-unicorn/blob/v54.0.0/docs/rules/no-unnecessary-await.md
    */
-  'eslint-plugin-unicorn/no-unnecessary-await'?: {
-    [k: string]: unknown | undefined;
-  };
+  'eslint-plugin-unicorn/no-unnecessary-await'?: unknown;
   /**
    * Enforce the use of built-in methods instead of unnecessary polyfills.
    * https://github.com/sindresorhus/eslint-plugin-unicorn/blob/v54.0.0/docs/rules/no-unnecessary-polyfills.md
@@ -1482,58 +1363,42 @@ export interface HttpsJsonSchemastoreOrgPartialEslintPluginsJson {
    * Disallow unreadable array destructuring.
    * https://github.com/sindresorhus/eslint-plugin-unicorn/blob/v54.0.0/docs/rules/no-unreadable-array-destructuring.md
    */
-  'eslint-plugin-unicorn/no-unreadable-array-destructuring'?: {
-    [k: string]: unknown | undefined;
-  };
+  'eslint-plugin-unicorn/no-unreadable-array-destructuring'?: unknown;
   /**
    * Disallow unreadable IIFEs.
    * https://github.com/sindresorhus/eslint-plugin-unicorn/blob/v54.0.0/docs/rules/no-unreadable-iife.md
    */
-  'eslint-plugin-unicorn/no-unreadable-iife'?: {
-    [k: string]: unknown | undefined;
-  };
+  'eslint-plugin-unicorn/no-unreadable-iife'?: unknown;
   /**
    * Disallow unused object properties.
    * https://github.com/sindresorhus/eslint-plugin-unicorn/blob/v54.0.0/docs/rules/no-unused-properties.md
    */
-  'eslint-plugin-unicorn/no-unused-properties'?: {
-    [k: string]: unknown | undefined;
-  };
+  'eslint-plugin-unicorn/no-unused-properties'?: unknown;
   /**
    * Disallow useless fallback when spreading in object literals.
    * https://github.com/sindresorhus/eslint-plugin-unicorn/blob/v54.0.0/docs/rules/no-useless-fallback-in-spread.md
    */
-  'eslint-plugin-unicorn/no-useless-fallback-in-spread'?: {
-    [k: string]: unknown | undefined;
-  };
+  'eslint-plugin-unicorn/no-useless-fallback-in-spread'?: unknown;
   /**
    * Disallow useless array length check.
    * https://github.com/sindresorhus/eslint-plugin-unicorn/blob/v54.0.0/docs/rules/no-useless-length-check.md
    */
-  'eslint-plugin-unicorn/no-useless-length-check'?: {
-    [k: string]: unknown | undefined;
-  };
+  'eslint-plugin-unicorn/no-useless-length-check'?: unknown;
   /**
    * Disallow returning/yielding `Promise.resolve/reject()` in async functions or promise callbacks
    * https://github.com/sindresorhus/eslint-plugin-unicorn/blob/v54.0.0/docs/rules/no-useless-promise-resolve-reject.md
    */
-  'eslint-plugin-unicorn/no-useless-promise-resolve-reject'?: {
-    [k: string]: unknown | undefined;
-  };
+  'eslint-plugin-unicorn/no-useless-promise-resolve-reject'?: unknown;
   /**
    * Disallow unnecessary spread.
    * https://github.com/sindresorhus/eslint-plugin-unicorn/blob/v54.0.0/docs/rules/no-useless-spread.md
    */
-  'eslint-plugin-unicorn/no-useless-spread'?: {
-    [k: string]: unknown | undefined;
-  };
+  'eslint-plugin-unicorn/no-useless-spread'?: unknown;
   /**
    * Disallow useless case in switch statements.
    * https://github.com/sindresorhus/eslint-plugin-unicorn/blob/v54.0.0/docs/rules/no-useless-switch-case.md
    */
-  'eslint-plugin-unicorn/no-useless-switch-case'?: {
-    [k: string]: unknown | undefined;
-  };
+  'eslint-plugin-unicorn/no-useless-switch-case'?: unknown;
   /**
    * Disallow useless `undefined`.
    * https://github.com/sindresorhus/eslint-plugin-unicorn/blob/v54.0.0/docs/rules/no-useless-undefined.md
@@ -1553,16 +1418,12 @@ export interface HttpsJsonSchemastoreOrgPartialEslintPluginsJson {
    * Disallow number literals with zero fractions or dangling dots.
    * https://github.com/sindresorhus/eslint-plugin-unicorn/blob/v54.0.0/docs/rules/no-zero-fractions.md
    */
-  'eslint-plugin-unicorn/no-zero-fractions'?: {
-    [k: string]: unknown | undefined;
-  };
+  'eslint-plugin-unicorn/no-zero-fractions'?: unknown;
   /**
    * Enforce proper case for numeric literals.
    * https://github.com/sindresorhus/eslint-plugin-unicorn/blob/v54.0.0/docs/rules/number-literal-case.md
    */
-  'eslint-plugin-unicorn/number-literal-case'?: {
-    [k: string]: unknown | undefined;
-  };
+  'eslint-plugin-unicorn/number-literal-case'?: unknown;
   /**
    * Enforce the style of numeric separators by correctly grouping digits.
    * https://github.com/sindresorhus/eslint-plugin-unicorn/blob/v54.0.0/docs/rules/numeric-separators-style.md
@@ -1575,24 +1436,51 @@ export interface HttpsJsonSchemastoreOrgPartialEslintPluginsJson {
         {
           binary?: {
             onlyIfContainsSeparator?: boolean;
+            /**
+             * @default 0
+             */
             minimumDigits?: number;
+            /**
+             * @default 4
+             */
             groupLength?: number;
           };
           octal?: {
             onlyIfContainsSeparator?: boolean;
+            /**
+             * @default 0
+             */
             minimumDigits?: number;
+            /**
+             * @default 4
+             */
             groupLength?: number;
           };
           hexadecimal?: {
             onlyIfContainsSeparator?: boolean;
+            /**
+             * @default 0
+             */
             minimumDigits?: number;
+            /**
+             * @default 2
+             */
             groupLength?: number;
           };
           number?: {
             onlyIfContainsSeparator?: boolean;
+            /**
+             * @default 5
+             */
             minimumDigits?: number;
+            /**
+             * @default 3
+             */
             groupLength?: number;
           };
+          /**
+           * @default false
+           */
           onlyIfContainsSeparator?: boolean;
           [k: string]: unknown | undefined;
         }
@@ -1621,6 +1509,9 @@ export interface HttpsJsonSchemastoreOrgPartialEslintPluginsJson {
     | [
         RuleNumber | RuleString,
         {
+          /**
+           * @default true
+           */
           checkFromLast?: boolean;
           [k: string]: unknown | undefined;
         }
@@ -1629,9 +1520,7 @@ export interface HttpsJsonSchemastoreOrgPartialEslintPluginsJson {
    * Prefer `.flatMap(…)` over `.map(…).flat()`.
    * https://github.com/sindresorhus/eslint-plugin-unicorn/blob/v54.0.0/docs/rules/prefer-array-flat-map.md
    */
-  'eslint-plugin-unicorn/prefer-array-flat-map'?: {
-    [k: string]: unknown | undefined;
-  };
+  'eslint-plugin-unicorn/prefer-array-flat-map'?: unknown;
   /**
    * Prefer `Array#flat()` over legacy techniques to flatten arrays.
    * https://github.com/sindresorhus/eslint-plugin-unicorn/blob/v54.0.0/docs/rules/prefer-array-flat.md
@@ -1650,16 +1539,12 @@ export interface HttpsJsonSchemastoreOrgPartialEslintPluginsJson {
    * Prefer `Array#{indexOf,lastIndexOf}()` over `Array#{findIndex,findLastIndex}()` when looking for the index of an item.
    * https://github.com/sindresorhus/eslint-plugin-unicorn/blob/v54.0.0/docs/rules/prefer-array-index-of.md
    */
-  'eslint-plugin-unicorn/prefer-array-index-of'?: {
-    [k: string]: unknown | undefined;
-  };
+  'eslint-plugin-unicorn/prefer-array-index-of'?: unknown;
   /**
    * Prefer `.some(…)` over `.filter(…).length` check and `.{find,findLast,findIndex,findLastIndex}(…)`.
    * https://github.com/sindresorhus/eslint-plugin-unicorn/blob/v54.0.0/docs/rules/prefer-array-some.md
    */
-  'eslint-plugin-unicorn/prefer-array-some'?: {
-    [k: string]: unknown | undefined;
-  };
+  'eslint-plugin-unicorn/prefer-array-some'?: unknown;
   /**
    * Prefer `.at()` method for index access and `String#charAt()`.
    * https://github.com/sindresorhus/eslint-plugin-unicorn/blob/v54.0.0/docs/rules/prefer-at.md
@@ -1671,6 +1556,9 @@ export interface HttpsJsonSchemastoreOrgPartialEslintPluginsJson {
         RuleNumber | RuleString,
         {
           getLastElementFunctions?: unknown[];
+          /**
+           * @default false
+           */
           checkAllIndexAccess?: boolean;
           [k: string]: unknown | undefined;
         }
@@ -1679,65 +1567,47 @@ export interface HttpsJsonSchemastoreOrgPartialEslintPluginsJson {
    * Prefer `Blob#arrayBuffer()` over `FileReader#readAsArrayBuffer(…)` and `Blob#text()` over `FileReader#readAsText(…)`.
    * https://github.com/sindresorhus/eslint-plugin-unicorn/blob/v54.0.0/docs/rules/prefer-blob-reading-methods.md
    */
-  'eslint-plugin-unicorn/prefer-blob-reading-methods'?: {
-    [k: string]: unknown | undefined;
-  };
+  'eslint-plugin-unicorn/prefer-blob-reading-methods'?: unknown;
   /**
    * Prefer `String#codePointAt(…)` over `String#charCodeAt(…)` and `String.fromCodePoint(…)` over `String.fromCharCode(…)`.
    * https://github.com/sindresorhus/eslint-plugin-unicorn/blob/v54.0.0/docs/rules/prefer-code-point.md
    */
-  'eslint-plugin-unicorn/prefer-code-point'?: {
-    [k: string]: unknown | undefined;
-  };
+  'eslint-plugin-unicorn/prefer-code-point'?: unknown;
   /**
    * Prefer `Date.now()` to get the number of milliseconds since the Unix Epoch.
    * https://github.com/sindresorhus/eslint-plugin-unicorn/blob/v54.0.0/docs/rules/prefer-date-now.md
    */
-  'eslint-plugin-unicorn/prefer-date-now'?: {
-    [k: string]: unknown | undefined;
-  };
+  'eslint-plugin-unicorn/prefer-date-now'?: unknown;
   /**
    * Prefer default parameters over reassignment.
    * https://github.com/sindresorhus/eslint-plugin-unicorn/blob/v54.0.0/docs/rules/prefer-default-parameters.md
    */
-  'eslint-plugin-unicorn/prefer-default-parameters'?: {
-    [k: string]: unknown | undefined;
-  };
+  'eslint-plugin-unicorn/prefer-default-parameters'?: unknown;
   /**
    * Prefer `Node#append()` over `Node#appendChild()`.
    * https://github.com/sindresorhus/eslint-plugin-unicorn/blob/v54.0.0/docs/rules/prefer-dom-node-append.md
    */
-  'eslint-plugin-unicorn/prefer-dom-node-append'?: {
-    [k: string]: unknown | undefined;
-  };
+  'eslint-plugin-unicorn/prefer-dom-node-append'?: unknown;
   /**
    * Prefer using `.dataset` on DOM elements over calling attribute methods.
    * https://github.com/sindresorhus/eslint-plugin-unicorn/blob/v54.0.0/docs/rules/prefer-dom-node-dataset.md
    */
-  'eslint-plugin-unicorn/prefer-dom-node-dataset'?: {
-    [k: string]: unknown | undefined;
-  };
+  'eslint-plugin-unicorn/prefer-dom-node-dataset'?: unknown;
   /**
    * Prefer `childNode.remove()` over `parentNode.removeChild(childNode)`.
    * https://github.com/sindresorhus/eslint-plugin-unicorn/blob/v54.0.0/docs/rules/prefer-dom-node-remove.md
    */
-  'eslint-plugin-unicorn/prefer-dom-node-remove'?: {
-    [k: string]: unknown | undefined;
-  };
+  'eslint-plugin-unicorn/prefer-dom-node-remove'?: unknown;
   /**
    * Prefer `.textContent` over `.innerText`.
    * https://github.com/sindresorhus/eslint-plugin-unicorn/blob/v54.0.0/docs/rules/prefer-dom-node-text-content.md
    */
-  'eslint-plugin-unicorn/prefer-dom-node-text-content'?: {
-    [k: string]: unknown | undefined;
-  };
+  'eslint-plugin-unicorn/prefer-dom-node-text-content'?: unknown;
   /**
    * Prefer `EventTarget` over `EventEmitter`.
    * https://github.com/sindresorhus/eslint-plugin-unicorn/blob/v54.0.0/docs/rules/prefer-event-target.md
    */
-  'eslint-plugin-unicorn/prefer-event-target'?: {
-    [k: string]: unknown | undefined;
-  };
+  'eslint-plugin-unicorn/prefer-event-target'?: unknown;
   /**
    * Prefer `export…from` when re-exporting.
    * https://github.com/sindresorhus/eslint-plugin-unicorn/blob/v54.0.0/docs/rules/prefer-export-from.md
@@ -1748,6 +1618,9 @@ export interface HttpsJsonSchemastoreOrgPartialEslintPluginsJson {
     | [
         RuleNumber | RuleString,
         {
+          /**
+           * @default false
+           */
           ignoreUsedVariables?: boolean;
           [k: string]: unknown | undefined;
         }
@@ -1756,79 +1629,57 @@ export interface HttpsJsonSchemastoreOrgPartialEslintPluginsJson {
    * Prefer `.includes()` over `.indexOf()`, `.lastIndexOf()`, and `Array#some()` when checking for existence or non-existence.
    * https://github.com/sindresorhus/eslint-plugin-unicorn/blob/v54.0.0/docs/rules/prefer-includes.md
    */
-  'eslint-plugin-unicorn/prefer-includes'?: {
-    [k: string]: unknown | undefined;
-  };
+  'eslint-plugin-unicorn/prefer-includes'?: unknown;
   /**
    * Prefer reading a JSON file as a buffer.
    * https://github.com/sindresorhus/eslint-plugin-unicorn/blob/v54.0.0/docs/rules/prefer-json-parse-buffer.md
    */
-  'eslint-plugin-unicorn/prefer-json-parse-buffer'?: {
-    [k: string]: unknown | undefined;
-  };
+  'eslint-plugin-unicorn/prefer-json-parse-buffer'?: unknown;
   /**
    * Prefer `KeyboardEvent#key` over `KeyboardEvent#keyCode`.
    * https://github.com/sindresorhus/eslint-plugin-unicorn/blob/v54.0.0/docs/rules/prefer-keyboard-event-key.md
    */
-  'eslint-plugin-unicorn/prefer-keyboard-event-key'?: {
-    [k: string]: unknown | undefined;
-  };
+  'eslint-plugin-unicorn/prefer-keyboard-event-key'?: unknown;
   /**
    * Prefer using a logical operator over a ternary.
    * https://github.com/sindresorhus/eslint-plugin-unicorn/blob/v54.0.0/docs/rules/prefer-logical-operator-over-ternary.md
    */
-  'eslint-plugin-unicorn/prefer-logical-operator-over-ternary'?: {
-    [k: string]: unknown | undefined;
-  };
+  'eslint-plugin-unicorn/prefer-logical-operator-over-ternary'?: unknown;
   /**
    * Enforce the use of `Math.trunc` instead of bitwise operators.
    * https://github.com/sindresorhus/eslint-plugin-unicorn/blob/v54.0.0/docs/rules/prefer-math-trunc.md
    */
-  'eslint-plugin-unicorn/prefer-math-trunc'?: {
-    [k: string]: unknown | undefined;
-  };
+  'eslint-plugin-unicorn/prefer-math-trunc'?: unknown;
   /**
    * Prefer `.before()` over `.insertBefore()`, `.replaceWith()` over `.replaceChild()`, prefer one of `.before()`, `.after()`, `.append()` or `.prepend()` over `insertAdjacentText()` and `insertAdjacentElement()`.
    * https://github.com/sindresorhus/eslint-plugin-unicorn/blob/v54.0.0/docs/rules/prefer-modern-dom-apis.md
    */
-  'eslint-plugin-unicorn/prefer-modern-dom-apis'?: {
-    [k: string]: unknown | undefined;
-  };
+  'eslint-plugin-unicorn/prefer-modern-dom-apis'?: unknown;
   /**
    * Prefer modern `Math` APIs over legacy patterns.
    * https://github.com/sindresorhus/eslint-plugin-unicorn/blob/v54.0.0/docs/rules/prefer-modern-math-apis.md
    */
-  'eslint-plugin-unicorn/prefer-modern-math-apis'?: {
-    [k: string]: unknown | undefined;
-  };
+  'eslint-plugin-unicorn/prefer-modern-math-apis'?: unknown;
   /**
    * Prefer JavaScript modules (ESM) over CommonJS.
    * https://github.com/sindresorhus/eslint-plugin-unicorn/blob/v54.0.0/docs/rules/prefer-module.md
    */
-  'eslint-plugin-unicorn/prefer-module'?: {
-    [k: string]: unknown | undefined;
-  };
+  'eslint-plugin-unicorn/prefer-module'?: unknown;
   /**
    * Prefer using `String`, `Number`, `BigInt`, `Boolean`, and `Symbol` directly.
    * https://github.com/sindresorhus/eslint-plugin-unicorn/blob/v54.0.0/docs/rules/prefer-native-coercion-functions.md
    */
-  'eslint-plugin-unicorn/prefer-native-coercion-functions'?: {
-    [k: string]: unknown | undefined;
-  };
+  'eslint-plugin-unicorn/prefer-native-coercion-functions'?: unknown;
   /**
    * Prefer negative index over `.length - index` when possible.
    * https://github.com/sindresorhus/eslint-plugin-unicorn/blob/v54.0.0/docs/rules/prefer-negative-index.md
    */
-  'eslint-plugin-unicorn/prefer-negative-index'?: {
-    [k: string]: unknown | undefined;
-  };
+  'eslint-plugin-unicorn/prefer-negative-index'?: unknown;
   /**
    * Prefer using the `node:` protocol when importing Node.js builtin modules.
    * https://github.com/sindresorhus/eslint-plugin-unicorn/blob/v54.0.0/docs/rules/prefer-node-protocol.md
    */
-  'eslint-plugin-unicorn/prefer-node-protocol'?: {
-    [k: string]: unknown | undefined;
-  };
+  'eslint-plugin-unicorn/prefer-node-protocol'?: unknown;
   /**
    * Prefer `Number` static properties over global ones.
    * https://github.com/sindresorhus/eslint-plugin-unicorn/blob/v54.0.0/docs/rules/prefer-number-properties.md
@@ -1839,7 +1690,13 @@ export interface HttpsJsonSchemastoreOrgPartialEslintPluginsJson {
     | [
         RuleNumber | RuleString,
         {
+          /**
+           * @default false
+           */
           checkInfinity?: boolean;
+          /**
+           * @default true
+           */
           checkNaN?: boolean;
           [k: string]: unknown | undefined;
         }
@@ -1862,93 +1719,67 @@ export interface HttpsJsonSchemastoreOrgPartialEslintPluginsJson {
    * Prefer omitting the `catch` binding parameter.
    * https://github.com/sindresorhus/eslint-plugin-unicorn/blob/v54.0.0/docs/rules/prefer-optional-catch-binding.md
    */
-  'eslint-plugin-unicorn/prefer-optional-catch-binding'?: {
-    [k: string]: unknown | undefined;
-  };
+  'eslint-plugin-unicorn/prefer-optional-catch-binding'?: unknown;
   /**
    * Prefer borrowing methods from the prototype instead of the instance.
    * https://github.com/sindresorhus/eslint-plugin-unicorn/blob/v54.0.0/docs/rules/prefer-prototype-methods.md
    */
-  'eslint-plugin-unicorn/prefer-prototype-methods'?: {
-    [k: string]: unknown | undefined;
-  };
+  'eslint-plugin-unicorn/prefer-prototype-methods'?: unknown;
   /**
    * Prefer `.querySelector()` over `.getElementById()`, `.querySelectorAll()` over `.getElementsByClassName()` and `.getElementsByTagName()`.
    * https://github.com/sindresorhus/eslint-plugin-unicorn/blob/v54.0.0/docs/rules/prefer-query-selector.md
    */
-  'eslint-plugin-unicorn/prefer-query-selector'?: {
-    [k: string]: unknown | undefined;
-  };
+  'eslint-plugin-unicorn/prefer-query-selector'?: unknown;
   /**
    * Prefer `Reflect.apply()` over `Function#apply()`.
    * https://github.com/sindresorhus/eslint-plugin-unicorn/blob/v54.0.0/docs/rules/prefer-reflect-apply.md
    */
-  'eslint-plugin-unicorn/prefer-reflect-apply'?: {
-    [k: string]: unknown | undefined;
-  };
+  'eslint-plugin-unicorn/prefer-reflect-apply'?: unknown;
   /**
    * Prefer `RegExp#test()` over `String#match()` and `RegExp#exec()`.
    * https://github.com/sindresorhus/eslint-plugin-unicorn/blob/v54.0.0/docs/rules/prefer-regexp-test.md
    */
-  'eslint-plugin-unicorn/prefer-regexp-test'?: {
-    [k: string]: unknown | undefined;
-  };
+  'eslint-plugin-unicorn/prefer-regexp-test'?: unknown;
   /**
    * Prefer `Set#has()` over `Array#includes()` when checking for existence or non-existence.
    * https://github.com/sindresorhus/eslint-plugin-unicorn/blob/v54.0.0/docs/rules/prefer-set-has.md
    */
-  'eslint-plugin-unicorn/prefer-set-has'?: {
-    [k: string]: unknown | undefined;
-  };
+  'eslint-plugin-unicorn/prefer-set-has'?: unknown;
   /**
    * Prefer using `Set#size` instead of `Array#length`.
    * https://github.com/sindresorhus/eslint-plugin-unicorn/blob/v54.0.0/docs/rules/prefer-set-size.md
    */
-  'eslint-plugin-unicorn/prefer-set-size'?: {
-    [k: string]: unknown | undefined;
-  };
+  'eslint-plugin-unicorn/prefer-set-size'?: unknown;
   /**
    * Prefer the spread operator over `Array.from(…)`, `Array#concat(…)`, `Array#{slice,toSpliced}()` and `String#split('')`.
    * https://github.com/sindresorhus/eslint-plugin-unicorn/blob/v54.0.0/docs/rules/prefer-spread.md
    */
-  'eslint-plugin-unicorn/prefer-spread'?: {
-    [k: string]: unknown | undefined;
-  };
+  'eslint-plugin-unicorn/prefer-spread'?: unknown;
   /**
    * Prefer using the `String.raw` tag to avoid escaping `\`.
    * https://github.com/sindresorhus/eslint-plugin-unicorn/blob/v54.0.0/docs/rules/prefer-string-raw.md
    */
-  'eslint-plugin-unicorn/prefer-string-raw'?: {
-    [k: string]: unknown | undefined;
-  };
+  'eslint-plugin-unicorn/prefer-string-raw'?: unknown;
   /**
    * Prefer `String#replaceAll()` over regex searches with the global flag.
    * https://github.com/sindresorhus/eslint-plugin-unicorn/blob/v54.0.0/docs/rules/prefer-string-replace-all.md
    */
-  'eslint-plugin-unicorn/prefer-string-replace-all'?: {
-    [k: string]: unknown | undefined;
-  };
+  'eslint-plugin-unicorn/prefer-string-replace-all'?: unknown;
   /**
    * Prefer `String#slice()` over `String#substr()` and `String#substring()`.
    * https://github.com/sindresorhus/eslint-plugin-unicorn/blob/v54.0.0/docs/rules/prefer-string-slice.md
    */
-  'eslint-plugin-unicorn/prefer-string-slice'?: {
-    [k: string]: unknown | undefined;
-  };
+  'eslint-plugin-unicorn/prefer-string-slice'?: unknown;
   /**
    * Prefer `String#startsWith()` & `String#endsWith()` over `RegExp#test()`.
    * https://github.com/sindresorhus/eslint-plugin-unicorn/blob/v54.0.0/docs/rules/prefer-string-starts-ends-with.md
    */
-  'eslint-plugin-unicorn/prefer-string-starts-ends-with'?: {
-    [k: string]: unknown | undefined;
-  };
+  'eslint-plugin-unicorn/prefer-string-starts-ends-with'?: unknown;
   /**
    * Prefer `String#trimStart()` / `String#trimEnd()` over `String#trimLeft()` / `String#trimRight()`.
    * https://github.com/sindresorhus/eslint-plugin-unicorn/blob/v54.0.0/docs/rules/prefer-string-trim-start-end.md
    */
-  'eslint-plugin-unicorn/prefer-string-trim-start-end'?: {
-    [k: string]: unknown | undefined;
-  };
+  'eslint-plugin-unicorn/prefer-string-trim-start-end'?: unknown;
   /**
    * Prefer using `structuredClone` to create a deep clone.
    * https://github.com/sindresorhus/eslint-plugin-unicorn/blob/v54.0.0/docs/rules/prefer-structured-clone.md
@@ -1973,7 +1804,13 @@ export interface HttpsJsonSchemastoreOrgPartialEslintPluginsJson {
     | [
         RuleNumber | RuleString,
         {
+          /**
+           * @default 3
+           */
           minimumCases?: number;
+          /**
+           * @default "no-default-comment"
+           */
           emptyDefaultCase?: 'no-default-comment' | 'do-nothing-comment' | 'no-default-case';
           [k: string]: unknown | undefined;
         }
@@ -1995,23 +1832,17 @@ export interface HttpsJsonSchemastoreOrgPartialEslintPluginsJson {
    * Prefer top-level await over top-level promises and async function calls.
    * https://github.com/sindresorhus/eslint-plugin-unicorn/blob/v54.0.0/docs/rules/prefer-top-level-await.md
    */
-  'eslint-plugin-unicorn/prefer-top-level-await'?: {
-    [k: string]: unknown | undefined;
-  };
+  'eslint-plugin-unicorn/prefer-top-level-await'?: unknown;
   /**
    * Enforce throwing `TypeError` in type checking conditions.
    * https://github.com/sindresorhus/eslint-plugin-unicorn/blob/v54.0.0/docs/rules/prefer-type-error.md
    */
-  'eslint-plugin-unicorn/prefer-type-error'?: {
-    [k: string]: unknown | undefined;
-  };
+  'eslint-plugin-unicorn/prefer-type-error'?: unknown;
   /**
    * Prevent abbreviations.
    * https://github.com/sindresorhus/eslint-plugin-unicorn/blob/v54.0.0/docs/rules/prevent-abbreviations.md
    */
-  'eslint-plugin-unicorn/prevent-abbreviations'?: {
-    [k: string]: unknown | undefined;
-  };
+  'eslint-plugin-unicorn/prevent-abbreviations'?: unknown;
   /**
    * Enforce consistent relative URL style.
    * https://github.com/sindresorhus/eslint-plugin-unicorn/blob/v54.0.0/docs/rules/relative-url-style.md
@@ -2029,23 +1860,17 @@ export interface HttpsJsonSchemastoreOrgPartialEslintPluginsJson {
    * Enforce using the separator argument with `Array#join()`.
    * https://github.com/sindresorhus/eslint-plugin-unicorn/blob/v54.0.0/docs/rules/require-array-join-separator.md
    */
-  'eslint-plugin-unicorn/require-array-join-separator'?: {
-    [k: string]: unknown | undefined;
-  };
+  'eslint-plugin-unicorn/require-array-join-separator'?: unknown;
   /**
    * Enforce using the digits argument with `Number#toFixed()`.
    * https://github.com/sindresorhus/eslint-plugin-unicorn/blob/v54.0.0/docs/rules/require-number-to-fixed-digits-argument.md
    */
-  'eslint-plugin-unicorn/require-number-to-fixed-digits-argument'?: {
-    [k: string]: unknown | undefined;
-  };
+  'eslint-plugin-unicorn/require-number-to-fixed-digits-argument'?: unknown;
   /**
    * Enforce using the `targetOrigin` argument with `window.postMessage()`.
    * https://github.com/sindresorhus/eslint-plugin-unicorn/blob/v54.0.0/docs/rules/require-post-message-target-origin.md
    */
-  'eslint-plugin-unicorn/require-post-message-target-origin'?: {
-    [k: string]: unknown | undefined;
-  };
+  'eslint-plugin-unicorn/require-post-message-target-origin'?: unknown;
   /**
    * Enforce better string content.
    * https://github.com/sindresorhus/eslint-plugin-unicorn/blob/v54.0.0/docs/rules/string-content.md
@@ -2058,14 +1883,12 @@ export interface HttpsJsonSchemastoreOrgPartialEslintPluginsJson {
         {
           patterns?: {
             [k: string]:
-              | (
-                  | string
-                  | {
-                      suggest: string;
-                      fix?: boolean;
-                      message?: string;
-                    }
-                )
+              | string
+              | {
+                  suggest: string;
+                  fix?: boolean;
+                  message?: string;
+                }
               | undefined;
           };
           [k: string]: unknown | undefined;
@@ -2106,135 +1929,97 @@ export interface HttpsJsonSchemastoreOrgPartialEslintPluginsJson {
    * Enforce consistent case for text encoding identifiers.
    * https://github.com/sindresorhus/eslint-plugin-unicorn/blob/v54.0.0/docs/rules/text-encoding-identifier-case.md
    */
-  'eslint-plugin-unicorn/text-encoding-identifier-case'?: {
-    [k: string]: unknown | undefined;
-  };
+  'eslint-plugin-unicorn/text-encoding-identifier-case'?: unknown;
   /**
    * Require `new` when creating an error.
    * https://github.com/sindresorhus/eslint-plugin-unicorn/blob/v54.0.0/docs/rules/throw-new-error.md
    */
-  'eslint-plugin-unicorn/throw-new-error'?: {
-    [k: string]: unknown | undefined;
-  };
+  'eslint-plugin-unicorn/throw-new-error'?: unknown;
   /**
    *
    * https://github.com/sindresorhus/eslint-plugin-unicorn/blob/v54.0.0/docs/deprecated-rules.md#import-index
    */
-  'eslint-plugin-unicorn/import-index'?: {
-    [k: string]: unknown | undefined;
-  };
+  'eslint-plugin-unicorn/import-index'?: unknown;
   /**
    *
    * https://github.com/sindresorhus/eslint-plugin-unicorn/blob/v54.0.0/docs/deprecated-rules.md#no-array-instanceof
    */
-  'eslint-plugin-unicorn/no-array-instanceof'?: {
-    [k: string]: unknown | undefined;
-  };
+  'eslint-plugin-unicorn/no-array-instanceof'?: unknown;
   /**
    *
    * https://github.com/sindresorhus/eslint-plugin-unicorn/blob/v54.0.0/docs/deprecated-rules.md#no-fn-reference-in-iterator
    */
-  'eslint-plugin-unicorn/no-fn-reference-in-iterator'?: {
-    [k: string]: unknown | undefined;
-  };
+  'eslint-plugin-unicorn/no-fn-reference-in-iterator'?: unknown;
   /**
    *
    * https://github.com/sindresorhus/eslint-plugin-unicorn/blob/v54.0.0/docs/deprecated-rules.md#no-reduce
    */
-  'eslint-plugin-unicorn/no-reduce'?: {
-    [k: string]: unknown | undefined;
-  };
+  'eslint-plugin-unicorn/no-reduce'?: unknown;
   /**
    *
    * https://github.com/sindresorhus/eslint-plugin-unicorn/blob/v54.0.0/docs/deprecated-rules.md#no-unsafe-regex
    */
-  'eslint-plugin-unicorn/no-unsafe-regex'?: {
-    [k: string]: unknown | undefined;
-  };
+  'eslint-plugin-unicorn/no-unsafe-regex'?: unknown;
   /**
    *
    * https://github.com/sindresorhus/eslint-plugin-unicorn/blob/v54.0.0/docs/deprecated-rules.md#prefer-dataset
    */
-  'eslint-plugin-unicorn/prefer-dataset'?: {
-    [k: string]: unknown | undefined;
-  };
+  'eslint-plugin-unicorn/prefer-dataset'?: unknown;
   /**
    *
    * https://github.com/sindresorhus/eslint-plugin-unicorn/blob/v54.0.0/docs/deprecated-rules.md#prefer-event-key
    */
-  'eslint-plugin-unicorn/prefer-event-key'?: {
-    [k: string]: unknown | undefined;
-  };
+  'eslint-plugin-unicorn/prefer-event-key'?: unknown;
   /**
    *
    * https://github.com/sindresorhus/eslint-plugin-unicorn/blob/v54.0.0/docs/deprecated-rules.md#prefer-exponentiation-operator
    */
-  'eslint-plugin-unicorn/prefer-exponentiation-operator'?: {
-    [k: string]: unknown | undefined;
-  };
+  'eslint-plugin-unicorn/prefer-exponentiation-operator'?: unknown;
   /**
    *
    * https://github.com/sindresorhus/eslint-plugin-unicorn/blob/v54.0.0/docs/deprecated-rules.md#prefer-flat-map
    */
-  'eslint-plugin-unicorn/prefer-flat-map'?: {
-    [k: string]: unknown | undefined;
-  };
+  'eslint-plugin-unicorn/prefer-flat-map'?: unknown;
   /**
    *
    * https://github.com/sindresorhus/eslint-plugin-unicorn/blob/v54.0.0/docs/deprecated-rules.md#prefer-node-append
    */
-  'eslint-plugin-unicorn/prefer-node-append'?: {
-    [k: string]: unknown | undefined;
-  };
+  'eslint-plugin-unicorn/prefer-node-append'?: unknown;
   /**
    *
    * https://github.com/sindresorhus/eslint-plugin-unicorn/blob/v54.0.0/docs/deprecated-rules.md#prefer-node-remove
    */
-  'eslint-plugin-unicorn/prefer-node-remove'?: {
-    [k: string]: unknown | undefined;
-  };
+  'eslint-plugin-unicorn/prefer-node-remove'?: unknown;
   /**
    *
    * https://github.com/sindresorhus/eslint-plugin-unicorn/blob/v54.0.0/docs/deprecated-rules.md#prefer-object-has-own
    */
-  'eslint-plugin-unicorn/prefer-object-has-own'?: {
-    [k: string]: unknown | undefined;
-  };
+  'eslint-plugin-unicorn/prefer-object-has-own'?: unknown;
   /**
    *
    * https://github.com/sindresorhus/eslint-plugin-unicorn/blob/v54.0.0/docs/deprecated-rules.md#prefer-replace-all
    */
-  'eslint-plugin-unicorn/prefer-replace-all'?: {
-    [k: string]: unknown | undefined;
-  };
+  'eslint-plugin-unicorn/prefer-replace-all'?: unknown;
   /**
    *
    * https://github.com/sindresorhus/eslint-plugin-unicorn/blob/v54.0.0/docs/deprecated-rules.md#prefer-starts-ends-with
    */
-  'eslint-plugin-unicorn/prefer-starts-ends-with'?: {
-    [k: string]: unknown | undefined;
-  };
+  'eslint-plugin-unicorn/prefer-starts-ends-with'?: unknown;
   /**
    *
    * https://github.com/sindresorhus/eslint-plugin-unicorn/blob/v54.0.0/docs/deprecated-rules.md#prefer-text-content
    */
-  'eslint-plugin-unicorn/prefer-text-content'?: {
-    [k: string]: unknown | undefined;
-  };
+  'eslint-plugin-unicorn/prefer-text-content'?: unknown;
   /**
    *
    * https://github.com/sindresorhus/eslint-plugin-unicorn/blob/v54.0.0/docs/deprecated-rules.md#prefer-trim-start-end
    */
-  'eslint-plugin-unicorn/prefer-trim-start-end'?: {
-    [k: string]: unknown | undefined;
-  };
+  'eslint-plugin-unicorn/prefer-trim-start-end'?: unknown;
   /**
    *
    * https://github.com/sindresorhus/eslint-plugin-unicorn/blob/v54.0.0/docs/deprecated-rules.md#regex-shorthand
    */
-  'eslint-plugin-unicorn/regex-shorthand'?: {
-    [k: string]: unknown | undefined;
-  };
+  'eslint-plugin-unicorn/regex-shorthand'?: unknown;
   /**
    * Enforce linebreaks after opening and before closing array brackets in `<template>`
    * https://eslint.vuejs.org/rules/array-bracket-newline.html
@@ -2265,9 +2050,7 @@ export interface HttpsJsonSchemastoreOrgPartialEslintPluginsJson {
    * Enforce line breaks after each array element in `<template>`
    * https://eslint.vuejs.org/rules/array-element-newline.html
    */
-  'eslint-plugin-vue/array-element-newline'?: {
-    [k: string]: unknown | undefined;
-  };
+  'eslint-plugin-vue/array-element-newline'?: unknown;
   /**
    * Enforce consistent spacing before and after the arrow in arrow functions in `<template>`
    * https://eslint.vuejs.org/rules/arrow-spacing.html
@@ -2278,7 +2061,13 @@ export interface HttpsJsonSchemastoreOrgPartialEslintPluginsJson {
     | [
         RuleNumber | RuleString,
         {
+          /**
+           * @default true
+           */
           before?: boolean;
+          /**
+           * @default true
+           */
           after?: boolean;
           [k: string]: unknown | undefined;
         }
@@ -2307,23 +2096,21 @@ export interface HttpsJsonSchemastoreOrgPartialEslintPluginsJson {
         RuleNumber | RuleString,
         {
           order?: (
-            | (
-                | 'DEFINITION'
-                | 'LIST_RENDERING'
-                | 'CONDITIONALS'
-                | 'RENDER_MODIFIERS'
-                | 'GLOBAL'
-                | 'UNIQUE'
-                | 'SLOT'
-                | 'TWO_WAY_BINDING'
-                | 'OTHER_DIRECTIVES'
-                | 'OTHER_ATTR'
-                | 'ATTR_STATIC'
-                | 'ATTR_DYNAMIC'
-                | 'ATTR_SHORTHAND_BOOL'
-                | 'EVENTS'
-                | 'CONTENT'
-              )
+            | 'DEFINITION'
+            | 'LIST_RENDERING'
+            | 'CONDITIONALS'
+            | 'RENDER_MODIFIERS'
+            | 'GLOBAL'
+            | 'UNIQUE'
+            | 'SLOT'
+            | 'TWO_WAY_BINDING'
+            | 'OTHER_DIRECTIVES'
+            | 'OTHER_ATTR'
+            | 'ATTR_STATIC'
+            | 'ATTR_DYNAMIC'
+            | 'ATTR_SHORTHAND_BOOL'
+            | 'EVENTS'
+            | 'CONTENT'
             | (
                 | 'DEFINITION'
                 | 'LIST_RENDERING'
@@ -2401,14 +2188,16 @@ export interface HttpsJsonSchemastoreOrgPartialEslintPluginsJson {
           maxEmptyLines?: number;
           blocks?: {
             /**
-             * This interface was referenced by `undefined`'s JSON-Schema definition
+             * This interface was referenced by `PartialEslintPlugins`'s JSON-Schema definition
              * via the `patternProperty` "^(?:\S+)$".
              */
-            [k: string]: {
-              singleline?: 'always' | 'never' | 'consistent' | 'ignore';
-              multiline?: 'always' | 'never' | 'consistent' | 'ignore';
-              maxEmptyLines?: number;
-            };
+            [k: string]:
+              | {
+                  singleline?: 'always' | 'never' | 'consistent' | 'ignore';
+                  multiline?: 'always' | 'never' | 'consistent' | 'ignore';
+                  maxEmptyLines?: number;
+                }
+              | undefined;
           };
           [k: string]: unknown | undefined;
         }
@@ -2436,13 +2225,19 @@ export interface HttpsJsonSchemastoreOrgPartialEslintPluginsJson {
     | [
         RuleNumber | RuleString,
         {
+          /**
+           * @default false
+           */
           ignoreDestructuring?: boolean;
+          /**
+           * @default false
+           */
           ignoreImports?: boolean;
+          /**
+           * @default false
+           */
           ignoreGlobals?: boolean;
           properties?: 'always' | 'never';
-          /**
-           * @minItems 0
-           */
           allow?: string[];
           [k: string]: unknown | undefined;
         }
@@ -2451,9 +2246,7 @@ export interface HttpsJsonSchemastoreOrgPartialEslintPluginsJson {
    * Require or disallow trailing commas in `<template>`
    * https://eslint.vuejs.org/rules/comma-dangle.html
    */
-  'eslint-plugin-vue/comma-dangle'?: {
-    [k: string]: unknown | undefined;
-  };
+  'eslint-plugin-vue/comma-dangle'?: unknown;
   /**
    * Enforce consistent spacing before and after commas in `<template>`
    * https://eslint.vuejs.org/rules/comma-spacing.html
@@ -2464,7 +2257,13 @@ export interface HttpsJsonSchemastoreOrgPartialEslintPluginsJson {
     | [
         RuleNumber | RuleString,
         {
+          /**
+           * @default false
+           */
           before?: boolean;
+          /**
+           * @default true
+           */
           after?: boolean;
           [k: string]: unknown | undefined;
         }
@@ -2566,9 +2365,7 @@ export interface HttpsJsonSchemastoreOrgPartialEslintPluginsJson {
    * enforce specific casing for custom event name
    * https://eslint.vuejs.org/rules/custom-event-name-casing.html
    */
-  'eslint-plugin-vue/custom-event-name-casing'?: {
-    [k: string]: unknown | undefined;
-  };
+  'eslint-plugin-vue/custom-event-name-casing'?: unknown;
   /**
    * enforce declaration style of `defineEmits`
    * https://eslint.vuejs.org/rules/define-emits-declaration.html
@@ -2633,7 +2430,13 @@ export interface HttpsJsonSchemastoreOrgPartialEslintPluginsJson {
     | [
         RuleNumber | RuleString,
         {
+          /**
+           * @default true
+           */
           allowKeywords?: boolean;
+          /**
+           * @default ""
+           */
           allowPattern?: string;
           [k: string]: unknown | undefined;
         }
@@ -2648,9 +2451,6 @@ export interface HttpsJsonSchemastoreOrgPartialEslintPluginsJson {
     | [
         RuleNumber | RuleString,
         {
-          /**
-           * @minItems 1
-           */
           allow?: ['plain' | 'scoped' | 'module', ...('plain' | 'scoped' | 'module')[]];
           [k: string]: unknown | undefined;
         }
@@ -2659,9 +2459,7 @@ export interface HttpsJsonSchemastoreOrgPartialEslintPluginsJson {
    * Require the use of `===` and `!==` in `<template>`
    * https://eslint.vuejs.org/rules/eqeqeq.html
    */
-  'eslint-plugin-vue/eqeqeq'?: {
-    [k: string]: unknown | undefined;
-  };
+  'eslint-plugin-vue/eqeqeq'?: unknown;
   /**
    * enforce the location of first attribute
    * https://eslint.vuejs.org/rules/first-attribute-linebreak.html
@@ -2681,9 +2479,7 @@ export interface HttpsJsonSchemastoreOrgPartialEslintPluginsJson {
    * Require or disallow spacing between function identifiers and their invocations in `<template>`
    * https://eslint.vuejs.org/rules/func-call-spacing.html
    */
-  'eslint-plugin-vue/func-call-spacing'?: {
-    [k: string]: unknown | undefined;
-  };
+  'eslint-plugin-vue/func-call-spacing'?: unknown;
   /**
    * disallow usage of button without an explicit type attribute
    * https://eslint.vuejs.org/rules/html-button-has-type.html
@@ -2694,8 +2490,17 @@ export interface HttpsJsonSchemastoreOrgPartialEslintPluginsJson {
     | [
         RuleNumber | RuleString,
         {
+          /**
+           * @default true
+           */
           button?: boolean;
+          /**
+           * @default true
+           */
           submit?: boolean;
+          /**
+           * @default true
+           */
           reset?: boolean;
           [k: string]: unknown | undefined;
         }
@@ -2778,9 +2583,7 @@ export interface HttpsJsonSchemastoreOrgPartialEslintPluginsJson {
    * enforce end tag style
    * https://eslint.vuejs.org/rules/html-end-tags.html
    */
-  'eslint-plugin-vue/html-end-tags'?: {
-    [k: string]: unknown | undefined;
-  };
+  'eslint-plugin-vue/html-end-tags'?: unknown;
   /**
    * enforce consistent indentation in `<template>`
    * https://eslint.vuejs.org/rules/html-indent.html
@@ -2811,16 +2614,12 @@ export interface HttpsJsonSchemastoreOrgPartialEslintPluginsJson {
    * enforce self-closing style
    * https://eslint.vuejs.org/rules/html-self-closing.html
    */
-  'eslint-plugin-vue/html-self-closing'?: {
-    [k: string]: unknown | undefined;
-  };
+  'eslint-plugin-vue/html-self-closing'?: unknown;
   /**
    * prevent variables used in JSX to be marked as unused
    * https://eslint.vuejs.org/rules/jsx-uses-vars.html
    */
-  'eslint-plugin-vue/jsx-uses-vars'?: {
-    [k: string]: unknown | undefined;
-  };
+  'eslint-plugin-vue/jsx-uses-vars'?: unknown;
   /**
    * Enforce consistent spacing between keys and values in object literal properties in `<template>`
    * https://eslint.vuejs.org/rules/key-spacing.html
@@ -2844,7 +2643,13 @@ export interface HttpsJsonSchemastoreOrgPartialEslintPluginsJson {
     | [
         RuleNumber | RuleString,
         {
+          /**
+           * @default true
+           */
           before?: boolean;
+          /**
+           * @default true
+           */
           after?: boolean;
           overrides?: {
             abstract?: {
@@ -3142,9 +2947,7 @@ export interface HttpsJsonSchemastoreOrgPartialEslintPluginsJson {
    * require the registered component name to match the imported component name
    * https://eslint.vuejs.org/rules/match-component-import-name.html
    */
-  'eslint-plugin-vue/match-component-import-name'?: {
-    [k: string]: unknown | undefined;
-  };
+  'eslint-plugin-vue/match-component-import-name'?: unknown;
   /**
    * enforce the maximum number of attributes per line
    * https://eslint.vuejs.org/rules/max-attributes-per-line.html
@@ -3285,16 +3088,12 @@ export interface HttpsJsonSchemastoreOrgPartialEslintPluginsJson {
    * disallow using arrow functions to define watcher
    * https://eslint.vuejs.org/rules/no-arrow-functions-in-watch.html
    */
-  'eslint-plugin-vue/no-arrow-functions-in-watch'?: {
-    [k: string]: unknown | undefined;
-  };
+  'eslint-plugin-vue/no-arrow-functions-in-watch'?: unknown;
   /**
    * disallow asynchronous actions in computed properties
    * https://eslint.vuejs.org/rules/no-async-in-computed-properties.html
    */
-  'eslint-plugin-vue/no-async-in-computed-properties'?: {
-    [k: string]: unknown | undefined;
-  };
+  'eslint-plugin-vue/no-async-in-computed-properties'?: unknown;
   /**
    * disallow the use of bare strings in `<template>`
    * https://eslint.vuejs.org/rules/no-bare-strings-in-template.html
@@ -3308,10 +3107,10 @@ export interface HttpsJsonSchemastoreOrgPartialEslintPluginsJson {
           allowlist?: string[];
           attributes?: {
             /**
-             * This interface was referenced by `undefined`'s JSON-Schema definition
+             * This interface was referenced by `PartialEslintPlugins`'s JSON-Schema definition
              * via the `patternProperty` "^(?:\S+|/.*\/[a-z]*)$".
              */
-            [k: string]: string[];
+            [k: string]: string[] | undefined;
           };
           directives?: string[];
           [k: string]: unknown | undefined;
@@ -3340,9 +3139,6 @@ export interface HttpsJsonSchemastoreOrgPartialEslintPluginsJson {
     | [
         RuleNumber | RuleString,
         {
-          /**
-           * @minItems 1
-           */
           additionalDirectives?: [string, ...string[]];
           [k: string]: unknown | undefined;
         }
@@ -3351,9 +3147,7 @@ export interface HttpsJsonSchemastoreOrgPartialEslintPluginsJson {
    * disallow accessing computed properties in `data`.
    * https://eslint.vuejs.org/rules/no-computed-properties-in-data.html
    */
-  'eslint-plugin-vue/no-computed-properties-in-data'?: {
-    [k: string]: unknown | undefined;
-  };
+  'eslint-plugin-vue/no-computed-properties-in-data'?: unknown;
   /**
    * Disallow the use of `console` in `<template>`
    * https://eslint.vuejs.org/rules/no-console.html
@@ -3364,9 +3158,6 @@ export interface HttpsJsonSchemastoreOrgPartialEslintPluginsJson {
     | [
         RuleNumber | RuleString,
         {
-          /**
-           * @minItems 1
-           */
           allow?: [string, ...string[]];
           [k: string]: unknown | undefined;
         }
@@ -3381,6 +3172,9 @@ export interface HttpsJsonSchemastoreOrgPartialEslintPluginsJson {
     | [
         RuleNumber | RuleString,
         {
+          /**
+           * @default true
+           */
           checkLoops?: boolean;
           [k: string]: unknown | undefined;
         }
@@ -3389,72 +3183,52 @@ export interface HttpsJsonSchemastoreOrgPartialEslintPluginsJson {
    * disallow custom modifiers on v-model used on the component
    * https://eslint.vuejs.org/rules/no-custom-modifiers-on-v-model.html
    */
-  'eslint-plugin-vue/no-custom-modifiers-on-v-model'?: {
-    [k: string]: unknown | undefined;
-  };
+  'eslint-plugin-vue/no-custom-modifiers-on-v-model'?: unknown;
   /**
    * disallow using deprecated object declaration on data (in Vue.js 3.0.0+)
    * https://eslint.vuejs.org/rules/no-deprecated-data-object-declaration.html
    */
-  'eslint-plugin-vue/no-deprecated-data-object-declaration'?: {
-    [k: string]: unknown | undefined;
-  };
+  'eslint-plugin-vue/no-deprecated-data-object-declaration'?: unknown;
   /**
    * disallow using deprecated `destroyed` and `beforeDestroy` lifecycle hooks (in Vue.js 3.0.0+)
    * https://eslint.vuejs.org/rules/no-deprecated-destroyed-lifecycle.html
    */
-  'eslint-plugin-vue/no-deprecated-destroyed-lifecycle'?: {
-    [k: string]: unknown | undefined;
-  };
+  'eslint-plugin-vue/no-deprecated-destroyed-lifecycle'?: unknown;
   /**
    * disallow using deprecated `$listeners` (in Vue.js 3.0.0+)
    * https://eslint.vuejs.org/rules/no-deprecated-dollar-listeners-api.html
    */
-  'eslint-plugin-vue/no-deprecated-dollar-listeners-api'?: {
-    [k: string]: unknown | undefined;
-  };
+  'eslint-plugin-vue/no-deprecated-dollar-listeners-api'?: unknown;
   /**
    * disallow using deprecated `$scopedSlots` (in Vue.js 3.0.0+)
    * https://eslint.vuejs.org/rules/no-deprecated-dollar-scopedslots-api.html
    */
-  'eslint-plugin-vue/no-deprecated-dollar-scopedslots-api'?: {
-    [k: string]: unknown | undefined;
-  };
+  'eslint-plugin-vue/no-deprecated-dollar-scopedslots-api'?: unknown;
   /**
    * disallow using deprecated events api (in Vue.js 3.0.0+)
    * https://eslint.vuejs.org/rules/no-deprecated-events-api.html
    */
-  'eslint-plugin-vue/no-deprecated-events-api'?: {
-    [k: string]: unknown | undefined;
-  };
+  'eslint-plugin-vue/no-deprecated-events-api'?: unknown;
   /**
    * disallow using deprecated filters syntax (in Vue.js 3.0.0+)
    * https://eslint.vuejs.org/rules/no-deprecated-filter.html
    */
-  'eslint-plugin-vue/no-deprecated-filter'?: {
-    [k: string]: unknown | undefined;
-  };
+  'eslint-plugin-vue/no-deprecated-filter'?: unknown;
   /**
    * disallow using deprecated the `functional` template (in Vue.js 3.0.0+)
    * https://eslint.vuejs.org/rules/no-deprecated-functional-template.html
    */
-  'eslint-plugin-vue/no-deprecated-functional-template'?: {
-    [k: string]: unknown | undefined;
-  };
+  'eslint-plugin-vue/no-deprecated-functional-template'?: unknown;
   /**
    * disallow using deprecated the `is` attribute on HTML elements (in Vue.js 3.0.0+)
    * https://eslint.vuejs.org/rules/no-deprecated-html-element-is.html
    */
-  'eslint-plugin-vue/no-deprecated-html-element-is'?: {
-    [k: string]: unknown | undefined;
-  };
+  'eslint-plugin-vue/no-deprecated-html-element-is'?: unknown;
   /**
    * disallow using deprecated `inline-template` attribute (in Vue.js 3.0.0+)
    * https://eslint.vuejs.org/rules/no-deprecated-inline-template.html
    */
-  'eslint-plugin-vue/no-deprecated-inline-template'?: {
-    [k: string]: unknown | undefined;
-  };
+  'eslint-plugin-vue/no-deprecated-inline-template'?: unknown;
   /**
    * disallow deprecated `model` definition (in Vue.js 3.0.0+)
    * https://eslint.vuejs.org/rules/no-deprecated-model-definition.html
@@ -3473,9 +3247,7 @@ export interface HttpsJsonSchemastoreOrgPartialEslintPluginsJson {
    * disallow deprecated `this` access in props default function (in Vue.js 3.0.0+)
    * https://eslint.vuejs.org/rules/no-deprecated-props-default-this.html
    */
-  'eslint-plugin-vue/no-deprecated-props-default-this'?: {
-    [k: string]: unknown | undefined;
-  };
+  'eslint-plugin-vue/no-deprecated-props-default-this'?: unknown;
   /**
    * disallow using deprecated `tag` property on `RouterLink` (in Vue.js 3.0.0+)
    * https://eslint.vuejs.org/rules/no-deprecated-router-link-tag-prop.html
@@ -3486,9 +3258,6 @@ export interface HttpsJsonSchemastoreOrgPartialEslintPluginsJson {
     | [
         RuleNumber | RuleString,
         {
-          /**
-           * @minItems 1
-           */
           components?: [string, ...string[]];
           [k: string]: unknown | undefined;
         }
@@ -3497,9 +3266,7 @@ export interface HttpsJsonSchemastoreOrgPartialEslintPluginsJson {
    * disallow deprecated `scope` attribute (in Vue.js 2.5.0+)
    * https://eslint.vuejs.org/rules/no-deprecated-scope-attribute.html
    */
-  'eslint-plugin-vue/no-deprecated-scope-attribute'?: {
-    [k: string]: unknown | undefined;
-  };
+  'eslint-plugin-vue/no-deprecated-scope-attribute'?: unknown;
   /**
    * disallow deprecated `slot` attribute (in Vue.js 2.6.0+)
    * https://eslint.vuejs.org/rules/no-deprecated-slot-attribute.html
@@ -3518,44 +3285,32 @@ export interface HttpsJsonSchemastoreOrgPartialEslintPluginsJson {
    * disallow deprecated `slot-scope` attribute (in Vue.js 2.6.0+)
    * https://eslint.vuejs.org/rules/no-deprecated-slot-scope-attribute.html
    */
-  'eslint-plugin-vue/no-deprecated-slot-scope-attribute'?: {
-    [k: string]: unknown | undefined;
-  };
+  'eslint-plugin-vue/no-deprecated-slot-scope-attribute'?: unknown;
   /**
    * disallow use of deprecated `.sync` modifier on `v-bind` directive (in Vue.js 3.0.0+)
    * https://eslint.vuejs.org/rules/no-deprecated-v-bind-sync.html
    */
-  'eslint-plugin-vue/no-deprecated-v-bind-sync'?: {
-    [k: string]: unknown | undefined;
-  };
+  'eslint-plugin-vue/no-deprecated-v-bind-sync'?: unknown;
   /**
    * disallow deprecated `v-is` directive (in Vue.js 3.1.0+)
    * https://eslint.vuejs.org/rules/no-deprecated-v-is.html
    */
-  'eslint-plugin-vue/no-deprecated-v-is'?: {
-    [k: string]: unknown | undefined;
-  };
+  'eslint-plugin-vue/no-deprecated-v-is'?: unknown;
   /**
    * disallow using deprecated `.native` modifiers (in Vue.js 3.0.0+)
    * https://eslint.vuejs.org/rules/no-deprecated-v-on-native-modifier.html
    */
-  'eslint-plugin-vue/no-deprecated-v-on-native-modifier'?: {
-    [k: string]: unknown | undefined;
-  };
+  'eslint-plugin-vue/no-deprecated-v-on-native-modifier'?: unknown;
   /**
    * disallow using deprecated number (keycode) modifiers (in Vue.js 3.0.0+)
    * https://eslint.vuejs.org/rules/no-deprecated-v-on-number-modifiers.html
    */
-  'eslint-plugin-vue/no-deprecated-v-on-number-modifiers'?: {
-    [k: string]: unknown | undefined;
-  };
+  'eslint-plugin-vue/no-deprecated-v-on-number-modifiers'?: unknown;
   /**
    * disallow using deprecated `Vue.config.keyCodes` (in Vue.js 3.0.0+)
    * https://eslint.vuejs.org/rules/no-deprecated-vue-config-keycodes.html
    */
-  'eslint-plugin-vue/no-deprecated-vue-config-keycodes'?: {
-    [k: string]: unknown | undefined;
-  };
+  'eslint-plugin-vue/no-deprecated-vue-config-keycodes'?: unknown;
   /**
    * disallow duplication of field names
    * https://eslint.vuejs.org/rules/no-dupe-keys.html
@@ -3574,16 +3329,12 @@ export interface HttpsJsonSchemastoreOrgPartialEslintPluginsJson {
    * disallow duplicate conditions in `v-if` / `v-else-if` chains
    * https://eslint.vuejs.org/rules/no-dupe-v-else-if.html
    */
-  'eslint-plugin-vue/no-dupe-v-else-if'?: {
-    [k: string]: unknown | undefined;
-  };
+  'eslint-plugin-vue/no-dupe-v-else-if'?: unknown;
   /**
    * enforce `inheritAttrs` to be set to `false` when using `v-bind="$attrs"`
    * https://eslint.vuejs.org/rules/no-duplicate-attr-inheritance.html
    */
-  'eslint-plugin-vue/no-duplicate-attr-inheritance'?: {
-    [k: string]: unknown | undefined;
-  };
+  'eslint-plugin-vue/no-duplicate-attr-inheritance'?: unknown;
   /**
    * disallow duplication of attributes
    * https://eslint.vuejs.org/rules/no-duplicate-attributes.html
@@ -3603,9 +3354,7 @@ export interface HttpsJsonSchemastoreOrgPartialEslintPluginsJson {
    * disallow the `<template>` `<script>` `<style>` block to be empty
    * https://eslint.vuejs.org/rules/no-empty-component-block.html
    */
-  'eslint-plugin-vue/no-empty-component-block'?: {
-    [k: string]: unknown | undefined;
-  };
+  'eslint-plugin-vue/no-empty-component-block'?: unknown;
   /**
    * Disallow empty destructuring patterns in `<template>`
    * https://eslint.vuejs.org/rules/no-empty-pattern.html
@@ -3616,6 +3365,9 @@ export interface HttpsJsonSchemastoreOrgPartialEslintPluginsJson {
     | [
         RuleNumber | RuleString,
         {
+          /**
+           * @default false
+           */
           allowObjectPatternsAsParameters?: boolean;
           [k: string]: unknown | undefined;
         }
@@ -3624,30 +3376,22 @@ export interface HttpsJsonSchemastoreOrgPartialEslintPluginsJson {
    * disallow `export` in `<script setup>`
    * https://eslint.vuejs.org/rules/no-export-in-script-setup.html
    */
-  'eslint-plugin-vue/no-export-in-script-setup'?: {
-    [k: string]: unknown | undefined;
-  };
+  'eslint-plugin-vue/no-export-in-script-setup'?: unknown;
   /**
    * disallow asynchronously registered `expose`
    * https://eslint.vuejs.org/rules/no-expose-after-await.html
    */
-  'eslint-plugin-vue/no-expose-after-await'?: {
-    [k: string]: unknown | undefined;
-  };
+  'eslint-plugin-vue/no-expose-after-await'?: unknown;
   /**
    * Disallow unnecessary parentheses in `<template>`
    * https://eslint.vuejs.org/rules/no-extra-parens.html
    */
-  'eslint-plugin-vue/no-extra-parens'?: {
-    [k: string]: unknown | undefined;
-  };
+  'eslint-plugin-vue/no-extra-parens'?: unknown;
   /**
    * require valid keys in model option
    * https://eslint.vuejs.org/rules/no-invalid-model-keys.html
    */
-  'eslint-plugin-vue/no-invalid-model-keys'?: {
-    [k: string]: unknown | undefined;
-  };
+  'eslint-plugin-vue/no-invalid-model-keys'?: unknown;
   /**
    * disallow irregular whitespace in `.vue` files
    * https://eslint.vuejs.org/rules/no-irregular-whitespace.html
@@ -3658,11 +3402,29 @@ export interface HttpsJsonSchemastoreOrgPartialEslintPluginsJson {
     | [
         RuleNumber | RuleString,
         {
+          /**
+           * @default false
+           */
           skipComments?: boolean;
+          /**
+           * @default true
+           */
           skipStrings?: boolean;
+          /**
+           * @default false
+           */
           skipTemplates?: boolean;
+          /**
+           * @default false
+           */
           skipRegExps?: boolean;
+          /**
+           * @default false
+           */
           skipHTMLAttributeValues?: boolean;
+          /**
+           * @default false
+           */
           skipHTMLTextContents?: boolean;
           [k: string]: unknown | undefined;
         }
@@ -3671,9 +3433,7 @@ export interface HttpsJsonSchemastoreOrgPartialEslintPluginsJson {
    * disallow asynchronously registered lifecycle hooks
    * https://eslint.vuejs.org/rules/no-lifecycle-after-await.html
    */
-  'eslint-plugin-vue/no-lifecycle-after-await'?: {
-    [k: string]: unknown | undefined;
-  };
+  'eslint-plugin-vue/no-lifecycle-after-await'?: unknown;
   /**
    * disallow unnecessary `<template>`
    * https://eslint.vuejs.org/rules/no-lone-template.html
@@ -3692,9 +3452,7 @@ export interface HttpsJsonSchemastoreOrgPartialEslintPluginsJson {
    * Disallow literal numbers that lose precision in `<template>`
    * https://eslint.vuejs.org/rules/no-loss-of-precision.html
    */
-  'eslint-plugin-vue/no-loss-of-precision'?: {
-    [k: string]: unknown | undefined;
-  };
+  'eslint-plugin-vue/no-loss-of-precision'?: unknown;
   /**
    * disallow multiple spaces
    * https://eslint.vuejs.org/rules/no-multi-spaces.html
@@ -3713,23 +3471,17 @@ export interface HttpsJsonSchemastoreOrgPartialEslintPluginsJson {
    * disallow to pass multiple objects into array to class
    * https://eslint.vuejs.org/rules/no-multiple-objects-in-class.html
    */
-  'eslint-plugin-vue/no-multiple-objects-in-class'?: {
-    [k: string]: unknown | undefined;
-  };
+  'eslint-plugin-vue/no-multiple-objects-in-class'?: unknown;
   /**
    * disallow to pass multiple arguments to scoped slots
    * https://eslint.vuejs.org/rules/no-multiple-slot-args.html
    */
-  'eslint-plugin-vue/no-multiple-slot-args'?: {
-    [k: string]: unknown | undefined;
-  };
+  'eslint-plugin-vue/no-multiple-slot-args'?: unknown;
   /**
    * disallow adding multiple root nodes to the template
    * https://eslint.vuejs.org/rules/no-multiple-template-root.html
    */
-  'eslint-plugin-vue/no-multiple-template-root'?: {
-    [k: string]: unknown | undefined;
-  };
+  'eslint-plugin-vue/no-multiple-template-root'?: unknown;
   /**
    * disallow mutation of component props
    * https://eslint.vuejs.org/rules/no-mutating-props.html
@@ -3803,13 +3555,7 @@ export interface HttpsJsonSchemastoreOrgPartialEslintPluginsJson {
     | [
         RuleNumber | RuleString,
         {
-          /**
-           * @minItems 0
-           */
           presets?: ('all' | 'vue' | 'vue-router' | 'nuxt')[];
-          /**
-           * @minItems 0
-           */
           custom?: string[];
           threshold?: number;
           [k: string]: unknown | undefined;
@@ -3819,23 +3565,17 @@ export interface HttpsJsonSchemastoreOrgPartialEslintPluginsJson {
    * disallow use of value wrapped by `ref()` (Composition API) as an operand
    * https://eslint.vuejs.org/rules/no-ref-as-operand.html
    */
-  'eslint-plugin-vue/no-ref-as-operand'?: {
-    [k: string]: unknown | undefined;
-  };
+  'eslint-plugin-vue/no-ref-as-operand'?: unknown;
   /**
    * disallow usages of ref objects that can lead to loss of reactivity
    * https://eslint.vuejs.org/rules/no-ref-object-destructure.html
    */
-  'eslint-plugin-vue/no-ref-object-destructure'?: {
-    [k: string]: unknown | undefined;
-  };
+  'eslint-plugin-vue/no-ref-object-destructure'?: unknown;
   /**
    * disallow usages of ref objects that can lead to loss of reactivity
    * https://eslint.vuejs.org/rules/no-ref-object-reactivity-loss.html
    */
-  'eslint-plugin-vue/no-ref-object-reactivity-loss'?: {
-    [k: string]: unknown | undefined;
-  };
+  'eslint-plugin-vue/no-ref-object-reactivity-loss'?: unknown;
   /**
    * enforce props with default values to be optional
    * https://eslint.vuejs.org/rules/no-required-prop-with-default.html
@@ -3898,135 +3638,97 @@ export interface HttpsJsonSchemastoreOrgPartialEslintPluginsJson {
    * disallow specific block
    * https://eslint.vuejs.org/rules/no-restricted-block.html
    */
-  'eslint-plugin-vue/no-restricted-block'?: {
-    [k: string]: unknown | undefined;
-  };
+  'eslint-plugin-vue/no-restricted-block'?: unknown;
   /**
    * disallow asynchronously called restricted methods
    * https://eslint.vuejs.org/rules/no-restricted-call-after-await.html
    */
-  'eslint-plugin-vue/no-restricted-call-after-await'?: {
-    [k: string]: unknown | undefined;
-  };
+  'eslint-plugin-vue/no-restricted-call-after-await'?: unknown;
   /**
    * disallow specific classes in Vue components
    * https://eslint.vuejs.org/rules/no-restricted-class.html
    */
-  'eslint-plugin-vue/no-restricted-class'?: {
-    [k: string]: unknown | undefined;
-  };
+  'eslint-plugin-vue/no-restricted-class'?: unknown;
   /**
    * disallow specific component names
    * https://eslint.vuejs.org/rules/no-restricted-component-names.html
    */
-  'eslint-plugin-vue/no-restricted-component-names'?: {
-    [k: string]: unknown | undefined;
-  };
+  'eslint-plugin-vue/no-restricted-component-names'?: unknown;
   /**
    * disallow specific component option
    * https://eslint.vuejs.org/rules/no-restricted-component-options.html
    */
-  'eslint-plugin-vue/no-restricted-component-options'?: {
-    [k: string]: unknown | undefined;
-  };
+  'eslint-plugin-vue/no-restricted-component-options'?: unknown;
   /**
    * disallow specific custom event
    * https://eslint.vuejs.org/rules/no-restricted-custom-event.html
    */
-  'eslint-plugin-vue/no-restricted-custom-event'?: {
-    [k: string]: unknown | undefined;
-  };
+  'eslint-plugin-vue/no-restricted-custom-event'?: unknown;
   /**
    * disallow specific HTML elements
    * https://eslint.vuejs.org/rules/no-restricted-html-elements.html
    */
-  'eslint-plugin-vue/no-restricted-html-elements'?: {
-    [k: string]: unknown | undefined;
-  };
+  'eslint-plugin-vue/no-restricted-html-elements'?: unknown;
   /**
    * disallow specific props
    * https://eslint.vuejs.org/rules/no-restricted-props.html
    */
-  'eslint-plugin-vue/no-restricted-props'?: {
-    [k: string]: unknown | undefined;
-  };
+  'eslint-plugin-vue/no-restricted-props'?: unknown;
   /**
    * disallow specific attribute
    * https://eslint.vuejs.org/rules/no-restricted-static-attribute.html
    */
-  'eslint-plugin-vue/no-restricted-static-attribute'?: {
-    [k: string]: unknown | undefined;
-  };
+  'eslint-plugin-vue/no-restricted-static-attribute'?: unknown;
   /**
    * Disallow specified syntax in `<template>`
    * https://eslint.vuejs.org/rules/no-restricted-syntax.html
    */
-  'eslint-plugin-vue/no-restricted-syntax'?: {
-    [k: string]: unknown | undefined;
-  };
+  'eslint-plugin-vue/no-restricted-syntax'?: unknown;
   /**
    * disallow specific argument in `v-bind`
    * https://eslint.vuejs.org/rules/no-restricted-v-bind.html
    */
-  'eslint-plugin-vue/no-restricted-v-bind'?: {
-    [k: string]: unknown | undefined;
-  };
+  'eslint-plugin-vue/no-restricted-v-bind'?: unknown;
   /**
    * disallow specific argument in `v-on`
    * https://eslint.vuejs.org/rules/no-restricted-v-on.html
    */
-  'eslint-plugin-vue/no-restricted-v-on'?: {
-    [k: string]: unknown | undefined;
-  };
+  'eslint-plugin-vue/no-restricted-v-on'?: unknown;
   /**
    * disallow `v-if` directives on root element
    * https://eslint.vuejs.org/rules/no-root-v-if.html
    */
-  'eslint-plugin-vue/no-root-v-if'?: {
-    [k: string]: unknown | undefined;
-  };
+  'eslint-plugin-vue/no-root-v-if'?: unknown;
   /**
    * disallow usages that lose the reactivity of `props` passed to `setup`
    * https://eslint.vuejs.org/rules/no-setup-props-destructure.html
    */
-  'eslint-plugin-vue/no-setup-props-destructure'?: {
-    [k: string]: unknown | undefined;
-  };
+  'eslint-plugin-vue/no-setup-props-destructure'?: unknown;
   /**
    * disallow usages that lose the reactivity of `props` passed to `setup`
    * https://eslint.vuejs.org/rules/no-setup-props-reactivity-loss.html
    */
-  'eslint-plugin-vue/no-setup-props-reactivity-loss'?: {
-    [k: string]: unknown | undefined;
-  };
+  'eslint-plugin-vue/no-setup-props-reactivity-loss'?: unknown;
   /**
    * enforce component's data property to be a function
    * https://eslint.vuejs.org/rules/no-shared-component-data.html
    */
-  'eslint-plugin-vue/no-shared-component-data'?: {
-    [k: string]: unknown | undefined;
-  };
+  'eslint-plugin-vue/no-shared-component-data'?: unknown;
   /**
    * disallow side effects in computed properties
    * https://eslint.vuejs.org/rules/no-side-effects-in-computed-properties.html
    */
-  'eslint-plugin-vue/no-side-effects-in-computed-properties'?: {
-    [k: string]: unknown | undefined;
-  };
+  'eslint-plugin-vue/no-side-effects-in-computed-properties'?: unknown;
   /**
    * disallow spaces around equal signs in attribute
    * https://eslint.vuejs.org/rules/no-spaces-around-equal-signs-in-attribute.html
    */
-  'eslint-plugin-vue/no-spaces-around-equal-signs-in-attribute'?: {
-    [k: string]: unknown | undefined;
-  };
+  'eslint-plugin-vue/no-spaces-around-equal-signs-in-attribute'?: unknown;
   /**
    * Disallow sparse arrays in `<template>`
    * https://eslint.vuejs.org/rules/no-sparse-arrays.html
    */
-  'eslint-plugin-vue/no-sparse-arrays'?: {
-    [k: string]: unknown | undefined;
-  };
+  'eslint-plugin-vue/no-sparse-arrays'?: unknown;
   /**
    * disallow static inline `style` attributes
    * https://eslint.vuejs.org/rules/no-static-inline-styles.html
@@ -4045,9 +3747,7 @@ export interface HttpsJsonSchemastoreOrgPartialEslintPluginsJson {
    * disallow `key` attribute on `<template>`
    * https://eslint.vuejs.org/rules/no-template-key.html
    */
-  'eslint-plugin-vue/no-template-key'?: {
-    [k: string]: unknown | undefined;
-  };
+  'eslint-plugin-vue/no-template-key'?: unknown;
   /**
    * disallow variable declarations from shadowing variables declared in the outer scope
    * https://eslint.vuejs.org/rules/no-template-shadow.html
@@ -4081,16 +3781,12 @@ export interface HttpsJsonSchemastoreOrgPartialEslintPluginsJson {
    * disallow mustaches in `<textarea>`
    * https://eslint.vuejs.org/rules/no-textarea-mustache.html
    */
-  'eslint-plugin-vue/no-textarea-mustache'?: {
-    [k: string]: unknown | undefined;
-  };
+  'eslint-plugin-vue/no-textarea-mustache'?: unknown;
   /**
    * disallow `this` usage in a `beforeRouteEnter` method
    * https://eslint.vuejs.org/rules/no-this-in-before-route-enter.html
    */
-  'eslint-plugin-vue/no-this-in-before-route-enter'?: {
-    [k: string]: unknown | undefined;
-  };
+  'eslint-plugin-vue/no-this-in-before-route-enter'?: unknown;
   /**
    * disallow use of undefined components in `<template>`
    * https://eslint.vuejs.org/rules/no-undef-components.html
@@ -4169,9 +3865,7 @@ export interface HttpsJsonSchemastoreOrgPartialEslintPluginsJson {
    * disallow unused emit declarations
    * https://eslint.vuejs.org/rules/no-unused-emit-declarations.html
    */
-  'eslint-plugin-vue/no-unused-emit-declarations'?: {
-    [k: string]: unknown | undefined;
-  };
+  'eslint-plugin-vue/no-unused-emit-declarations'?: unknown;
   /**
    * disallow unused properties
    * https://eslint.vuejs.org/rules/no-unused-properties.html
@@ -4193,9 +3887,7 @@ export interface HttpsJsonSchemastoreOrgPartialEslintPluginsJson {
    * disallow unused refs
    * https://eslint.vuejs.org/rules/no-unused-refs.html
    */
-  'eslint-plugin-vue/no-unused-refs'?: {
-    [k: string]: unknown | undefined;
-  };
+  'eslint-plugin-vue/no-unused-refs'?: unknown;
   /**
    * disallow unused variable definitions of v-for directives or scope attributes
    * https://eslint.vuejs.org/rules/no-unused-vars.html
@@ -4214,16 +3906,12 @@ export interface HttpsJsonSchemastoreOrgPartialEslintPluginsJson {
    * disallow use computed property like method
    * https://eslint.vuejs.org/rules/no-use-computed-property-like-method.html
    */
-  'eslint-plugin-vue/no-use-computed-property-like-method'?: {
-    [k: string]: unknown | undefined;
-  };
+  'eslint-plugin-vue/no-use-computed-property-like-method'?: unknown;
   /**
    * disallow using `v-else-if`/`v-else` on the same element as `v-for`
    * https://eslint.vuejs.org/rules/no-use-v-else-with-v-for.html
    */
-  'eslint-plugin-vue/no-use-v-else-with-v-for'?: {
-    [k: string]: unknown | undefined;
-  };
+  'eslint-plugin-vue/no-use-v-else-with-v-for'?: unknown;
   /**
    * disallow using `v-if` on the same element as `v-for`
    * https://eslint.vuejs.org/rules/no-use-v-if-with-v-for.html
@@ -4242,9 +3930,7 @@ export interface HttpsJsonSchemastoreOrgPartialEslintPluginsJson {
    * Disallow unnecessary concatenation of literals or template literals in `<template>`
    * https://eslint.vuejs.org/rules/no-useless-concat.html
    */
-  'eslint-plugin-vue/no-useless-concat'?: {
-    [k: string]: unknown | undefined;
-  };
+  'eslint-plugin-vue/no-useless-concat'?: unknown;
   /**
    * disallow unnecessary mustache interpolations
    * https://eslint.vuejs.org/rules/no-useless-mustaches.html
@@ -4264,9 +3950,7 @@ export interface HttpsJsonSchemastoreOrgPartialEslintPluginsJson {
    * disallow useless attribute on `<template>`
    * https://eslint.vuejs.org/rules/no-useless-template-attributes.html
    */
-  'eslint-plugin-vue/no-useless-template-attributes'?: {
-    [k: string]: unknown | undefined;
-  };
+  'eslint-plugin-vue/no-useless-template-attributes'?: unknown;
   /**
    * disallow unnecessary `v-bind` directives
    * https://eslint.vuejs.org/rules/no-useless-v-bind.html
@@ -4286,30 +3970,22 @@ export interface HttpsJsonSchemastoreOrgPartialEslintPluginsJson {
    * disallow key of `<template v-for>` placed on child elements
    * https://eslint.vuejs.org/rules/no-v-for-template-key-on-child.html
    */
-  'eslint-plugin-vue/no-v-for-template-key-on-child'?: {
-    [k: string]: unknown | undefined;
-  };
+  'eslint-plugin-vue/no-v-for-template-key-on-child'?: unknown;
   /**
    * disallow `key` attribute on `<template v-for>`
    * https://eslint.vuejs.org/rules/no-v-for-template-key.html
    */
-  'eslint-plugin-vue/no-v-for-template-key'?: {
-    [k: string]: unknown | undefined;
-  };
+  'eslint-plugin-vue/no-v-for-template-key'?: unknown;
   /**
    * disallow use of v-html to prevent XSS attack
    * https://eslint.vuejs.org/rules/no-v-html.html
    */
-  'eslint-plugin-vue/no-v-html'?: {
-    [k: string]: unknown | undefined;
-  };
+  'eslint-plugin-vue/no-v-html'?: unknown;
   /**
    * disallow adding an argument to `v-model` used in custom component
    * https://eslint.vuejs.org/rules/no-v-model-argument.html
    */
-  'eslint-plugin-vue/no-v-model-argument'?: {
-    [k: string]: unknown | undefined;
-  };
+  'eslint-plugin-vue/no-v-model-argument'?: unknown;
   /**
    * disallow v-text / v-html on component
    * https://eslint.vuejs.org/rules/no-v-text-v-html-on-component.html
@@ -4328,16 +4004,12 @@ export interface HttpsJsonSchemastoreOrgPartialEslintPluginsJson {
    * disallow use of v-text
    * https://eslint.vuejs.org/rules/no-v-text.html
    */
-  'eslint-plugin-vue/no-v-text'?: {
-    [k: string]: unknown | undefined;
-  };
+  'eslint-plugin-vue/no-v-text'?: unknown;
   /**
    * disallow asynchronously registered `watch`
    * https://eslint.vuejs.org/rules/no-watch-after-await.html
    */
-  'eslint-plugin-vue/no-watch-after-await'?: {
-    [k: string]: unknown | undefined;
-  };
+  'eslint-plugin-vue/no-watch-after-await'?: unknown;
   /**
    * Enforce consistent line breaks after opening and before closing braces in `<template>`
    * https://eslint.vuejs.org/rules/object-curly-newline.html
@@ -4374,7 +4046,13 @@ export interface HttpsJsonSchemastoreOrgPartialEslintPluginsJson {
     | [
         RuleNumber | RuleString,
         {
+          /**
+           * @default false
+           */
           allowAllPropertiesOnSameLine?: boolean;
+          /**
+           * @default false
+           */
           allowMultiplePropertiesPerLine?: boolean;
           [k: string]: unknown | undefined;
         }
@@ -4383,16 +4061,12 @@ export interface HttpsJsonSchemastoreOrgPartialEslintPluginsJson {
    * Require or disallow method and property shorthand syntax for object literals in `<template>`
    * https://eslint.vuejs.org/rules/object-shorthand.html
    */
-  'eslint-plugin-vue/object-shorthand'?: {
-    [k: string]: unknown | undefined;
-  };
+  'eslint-plugin-vue/object-shorthand'?: unknown;
   /**
    * enforce that each component should be in its own file
    * https://eslint.vuejs.org/rules/one-component-per-file.html
    */
-  'eslint-plugin-vue/one-component-per-file'?: {
-    [k: string]: unknown | undefined;
-  };
+  'eslint-plugin-vue/one-component-per-file'?: unknown;
   /**
    * Enforce consistent linebreak style for operators in `<template>`
    * https://eslint.vuejs.org/rules/operator-linebreak.html
@@ -4463,37 +4137,27 @@ export interface HttpsJsonSchemastoreOrgPartialEslintPluginsJson {
    * enforce use of `defineOptions` instead of default export.
    * https://eslint.vuejs.org/rules/prefer-define-options.html
    */
-  'eslint-plugin-vue/prefer-define-options'?: {
-    [k: string]: unknown | undefined;
-  };
+  'eslint-plugin-vue/prefer-define-options'?: unknown;
   /**
    * enforce import from 'vue' instead of import from '@vue/*'
    * https://eslint.vuejs.org/rules/prefer-import-from-vue.html
    */
-  'eslint-plugin-vue/prefer-import-from-vue'?: {
-    [k: string]: unknown | undefined;
-  };
+  'eslint-plugin-vue/prefer-import-from-vue'?: unknown;
   /**
    * enforce `Boolean` comes first in component prop types
    * https://eslint.vuejs.org/rules/prefer-prop-type-boolean-first.html
    */
-  'eslint-plugin-vue/prefer-prop-type-boolean-first'?: {
-    [k: string]: unknown | undefined;
-  };
+  'eslint-plugin-vue/prefer-prop-type-boolean-first'?: unknown;
   /**
    * require static class names in template to be in a separate `class` attribute
    * https://eslint.vuejs.org/rules/prefer-separate-static-class.html
    */
-  'eslint-plugin-vue/prefer-separate-static-class'?: {
-    [k: string]: unknown | undefined;
-  };
+  'eslint-plugin-vue/prefer-separate-static-class'?: unknown;
   /**
    * Require template literals instead of string concatenation in `<template>`
    * https://eslint.vuejs.org/rules/prefer-template.html
    */
-  'eslint-plugin-vue/prefer-template'?: {
-    [k: string]: unknown | undefined;
-  };
+  'eslint-plugin-vue/prefer-template'?: unknown;
   /**
    * require shorthand form attribute when `v-bind` value is `true`
    * https://eslint.vuejs.org/rules/prefer-true-attribute-shorthand.html
@@ -4524,23 +4188,17 @@ export interface HttpsJsonSchemastoreOrgPartialEslintPluginsJson {
    * Require quotes around object literal property names in `<template>`
    * https://eslint.vuejs.org/rules/quote-props.html
    */
-  'eslint-plugin-vue/quote-props'?: {
-    [k: string]: unknown | undefined;
-  };
+  'eslint-plugin-vue/quote-props'?: unknown;
   /**
    * require `v-bind:is` of `<component>` elements
    * https://eslint.vuejs.org/rules/require-component-is.html
    */
-  'eslint-plugin-vue/require-component-is'?: {
-    [k: string]: unknown | undefined;
-  };
+  'eslint-plugin-vue/require-component-is'?: unknown;
   /**
    * require default value for props
    * https://eslint.vuejs.org/rules/require-default-prop.html
    */
-  'eslint-plugin-vue/require-default-prop'?: {
-    [k: string]: unknown | undefined;
-  };
+  'eslint-plugin-vue/require-default-prop'?: unknown;
   /**
    * require the component to be directly exported
    * https://eslint.vuejs.org/rules/require-direct-export.html
@@ -4559,9 +4217,7 @@ export interface HttpsJsonSchemastoreOrgPartialEslintPluginsJson {
    * require type definitions in emits
    * https://eslint.vuejs.org/rules/require-emit-validator.html
    */
-  'eslint-plugin-vue/require-emit-validator'?: {
-    [k: string]: unknown | undefined;
-  };
+  'eslint-plugin-vue/require-emit-validator'?: unknown;
   /**
    * require `emits` option with name triggered by `$emit()`
    * https://eslint.vuejs.org/rules/require-explicit-emits.html
@@ -4580,16 +4236,12 @@ export interface HttpsJsonSchemastoreOrgPartialEslintPluginsJson {
    * require slots to be explicitly defined
    * https://eslint.vuejs.org/rules/require-explicit-slots.html
    */
-  'eslint-plugin-vue/require-explicit-slots'?: {
-    [k: string]: unknown | undefined;
-  };
+  'eslint-plugin-vue/require-explicit-slots'?: unknown;
   /**
    * require declare public properties using `expose`
    * https://eslint.vuejs.org/rules/require-expose.html
    */
-  'eslint-plugin-vue/require-expose'?: {
-    [k: string]: unknown | undefined;
-  };
+  'eslint-plugin-vue/require-expose'?: unknown;
   /**
    * require a certain macro variable name
    * https://eslint.vuejs.org/rules/require-macro-variable-name.html
@@ -4600,10 +4252,25 @@ export interface HttpsJsonSchemastoreOrgPartialEslintPluginsJson {
     | [
         RuleNumber | RuleString,
         {
+          /**
+           * @default "props"
+           */
           defineProps?: string;
+          /**
+           * @default "emit"
+           */
           defineEmits?: string;
+          /**
+           * @default "slots"
+           */
           defineSlots?: string;
+          /**
+           * @default "slots"
+           */
           useSlots?: string;
+          /**
+           * @default "attrs"
+           */
           useAttrs?: string;
           [k: string]: unknown | undefined;
         }
@@ -4612,9 +4279,7 @@ export interface HttpsJsonSchemastoreOrgPartialEslintPluginsJson {
    * require a name property in Vue components
    * https://eslint.vuejs.org/rules/require-name-property.html
    */
-  'eslint-plugin-vue/require-name-property'?: {
-    [k: string]: unknown | undefined;
-  };
+  'eslint-plugin-vue/require-name-property'?: unknown;
   /**
    * require props to have a comment
    * https://eslint.vuejs.org/rules/require-prop-comment.html
@@ -4633,65 +4298,47 @@ export interface HttpsJsonSchemastoreOrgPartialEslintPluginsJson {
    * require prop type to be a constructor
    * https://eslint.vuejs.org/rules/require-prop-type-constructor.html
    */
-  'eslint-plugin-vue/require-prop-type-constructor'?: {
-    [k: string]: unknown | undefined;
-  };
+  'eslint-plugin-vue/require-prop-type-constructor'?: unknown;
   /**
    * require type definitions in props
    * https://eslint.vuejs.org/rules/require-prop-types.html
    */
-  'eslint-plugin-vue/require-prop-types'?: {
-    [k: string]: unknown | undefined;
-  };
+  'eslint-plugin-vue/require-prop-types'?: unknown;
   /**
    * enforce render function to always return value
    * https://eslint.vuejs.org/rules/require-render-return.html
    */
-  'eslint-plugin-vue/require-render-return'?: {
-    [k: string]: unknown | undefined;
-  };
+  'eslint-plugin-vue/require-render-return'?: unknown;
   /**
    * enforce properties of `$slots` to be used as a function
    * https://eslint.vuejs.org/rules/require-slots-as-functions.html
    */
-  'eslint-plugin-vue/require-slots-as-functions'?: {
-    [k: string]: unknown | undefined;
-  };
+  'eslint-plugin-vue/require-slots-as-functions'?: unknown;
   /**
    * require control the display of the content inside `<transition>`
    * https://eslint.vuejs.org/rules/require-toggle-inside-transition.html
    */
-  'eslint-plugin-vue/require-toggle-inside-transition'?: {
-    [k: string]: unknown | undefined;
-  };
+  'eslint-plugin-vue/require-toggle-inside-transition'?: unknown;
   /**
    * enforce adding type declarations to object props
    * https://eslint.vuejs.org/rules/require-typed-object-prop.html
    */
-  'eslint-plugin-vue/require-typed-object-prop'?: {
-    [k: string]: unknown | undefined;
-  };
+  'eslint-plugin-vue/require-typed-object-prop'?: unknown;
   /**
    * require `ref` and `shallowRef` functions to be strongly typed
    * https://eslint.vuejs.org/rules/require-typed-ref.html
    */
-  'eslint-plugin-vue/require-typed-ref'?: {
-    [k: string]: unknown | undefined;
-  };
+  'eslint-plugin-vue/require-typed-ref'?: unknown;
   /**
    * require `v-bind:key` with `v-for` directives
    * https://eslint.vuejs.org/rules/require-v-for-key.html
    */
-  'eslint-plugin-vue/require-v-for-key'?: {
-    [k: string]: unknown | undefined;
-  };
+  'eslint-plugin-vue/require-v-for-key'?: unknown;
   /**
    * enforce props default values to be valid
    * https://eslint.vuejs.org/rules/require-valid-default-prop.html
    */
-  'eslint-plugin-vue/require-valid-default-prop'?: {
-    [k: string]: unknown | undefined;
-  };
+  'eslint-plugin-vue/require-valid-default-prop'?: unknown;
   /**
    * enforce that a return statement is present in computed property
    * https://eslint.vuejs.org/rules/return-in-computed-property.html
@@ -4710,9 +4357,7 @@ export interface HttpsJsonSchemastoreOrgPartialEslintPluginsJson {
    * enforce that a return statement is present in emits validator
    * https://eslint.vuejs.org/rules/return-in-emits-validator.html
    */
-  'eslint-plugin-vue/return-in-emits-validator'?: {
-    [k: string]: unknown | undefined;
-  };
+  'eslint-plugin-vue/return-in-emits-validator'?: unknown;
   /**
    * enforce consistent indentation in `<script>`
    * https://eslint.vuejs.org/rules/script-indent.html
@@ -4730,9 +4375,7 @@ export interface HttpsJsonSchemastoreOrgPartialEslintPluginsJson {
    * prevent `<script setup>` variables used in `<template>` to be marked as unused
    * https://eslint.vuejs.org/rules/script-setup-uses-vars.html
    */
-  'eslint-plugin-vue/script-setup-uses-vars'?: {
-    [k: string]: unknown | undefined;
-  };
+  'eslint-plugin-vue/script-setup-uses-vars'?: unknown;
   /**
    * require a line break before and after the contents of a singleline element
    * https://eslint.vuejs.org/rules/singleline-html-element-content-newline.html
@@ -4786,6 +4429,9 @@ export interface HttpsJsonSchemastoreOrgPartialEslintPluginsJson {
     | [
         RuleNumber | RuleString,
         {
+          /**
+           * @default false
+           */
           int32Hint?: boolean;
           [k: string]: unknown | undefined;
         }
@@ -4800,7 +4446,13 @@ export interface HttpsJsonSchemastoreOrgPartialEslintPluginsJson {
     | [
         RuleNumber | RuleString,
         {
+          /**
+           * @default true
+           */
           words?: boolean;
+          /**
+           * @default false
+           */
           nonwords?: boolean;
           overrides?: {
             [k: string]: boolean | undefined;
@@ -4812,9 +4464,7 @@ export interface HttpsJsonSchemastoreOrgPartialEslintPluginsJson {
    * enforce static class names order
    * https://eslint.vuejs.org/rules/static-class-names-order.html
    */
-  'eslint-plugin-vue/static-class-names-order'?: {
-    [k: string]: unknown | undefined;
-  };
+  'eslint-plugin-vue/static-class-names-order'?: unknown;
   /**
    * Require or disallow spacing around embedded expressions of template strings in `<template>`
    * https://eslint.vuejs.org/rules/template-curly-spacing.html
@@ -4845,9 +4495,7 @@ export interface HttpsJsonSchemastoreOrgPartialEslintPluginsJson {
    * enforce usage of `exact` modifier on `v-on`
    * https://eslint.vuejs.org/rules/use-v-on-exact.html
    */
-  'eslint-plugin-vue/use-v-on-exact'?: {
-    [k: string]: unknown | undefined;
-  };
+  'eslint-plugin-vue/use-v-on-exact'?: unknown;
   /**
    * enforce `v-bind` directive style
    * https://eslint.vuejs.org/rules/v-bind-style.html
@@ -4878,9 +4526,7 @@ export interface HttpsJsonSchemastoreOrgPartialEslintPluginsJson {
    * require key attribute for conditionally rendered repeated components
    * https://eslint.vuejs.org/rules/v-if-else-key.html
    */
-  'eslint-plugin-vue/v-if-else-key'?: {
-    [k: string]: unknown | undefined;
-  };
+  'eslint-plugin-vue/v-if-else-key'?: unknown;
   /**
    * enforce v-on event naming style on custom components in template
    * https://eslint.vuejs.org/rules/v-on-event-hyphenation.html
@@ -4950,128 +4596,92 @@ export interface HttpsJsonSchemastoreOrgPartialEslintPluginsJson {
    * require valid attribute names
    * https://eslint.vuejs.org/rules/valid-attribute-name.html
    */
-  'eslint-plugin-vue/valid-attribute-name'?: {
-    [k: string]: unknown | undefined;
-  };
+  'eslint-plugin-vue/valid-attribute-name'?: unknown;
   /**
    * enforce valid `defineEmits` compiler macro
    * https://eslint.vuejs.org/rules/valid-define-emits.html
    */
-  'eslint-plugin-vue/valid-define-emits'?: {
-    [k: string]: unknown | undefined;
-  };
+  'eslint-plugin-vue/valid-define-emits'?: unknown;
   /**
    * enforce valid `defineOptions` compiler macro
    * https://eslint.vuejs.org/rules/valid-define-options.html
    */
-  'eslint-plugin-vue/valid-define-options'?: {
-    [k: string]: unknown | undefined;
-  };
+  'eslint-plugin-vue/valid-define-options'?: unknown;
   /**
    * enforce valid `defineProps` compiler macro
    * https://eslint.vuejs.org/rules/valid-define-props.html
    */
-  'eslint-plugin-vue/valid-define-props'?: {
-    [k: string]: unknown | undefined;
-  };
+  'eslint-plugin-vue/valid-define-props'?: unknown;
   /**
    * require valid keys in model option
    * https://eslint.vuejs.org/rules/valid-model-definition.html
    */
-  'eslint-plugin-vue/valid-model-definition'?: {
-    [k: string]: unknown | undefined;
-  };
+  'eslint-plugin-vue/valid-model-definition'?: unknown;
   /**
    * enforce valid `nextTick` function calls
    * https://eslint.vuejs.org/rules/valid-next-tick.html
    */
-  'eslint-plugin-vue/valid-next-tick'?: {
-    [k: string]: unknown | undefined;
-  };
+  'eslint-plugin-vue/valid-next-tick'?: unknown;
   /**
    * enforce valid template root
    * https://eslint.vuejs.org/rules/valid-template-root.html
    */
-  'eslint-plugin-vue/valid-template-root'?: {
-    [k: string]: unknown | undefined;
-  };
+  'eslint-plugin-vue/valid-template-root'?: unknown;
   /**
    * enforce valid `.sync` modifier on `v-bind` directives
    * https://eslint.vuejs.org/rules/valid-v-bind-sync.html
    */
-  'eslint-plugin-vue/valid-v-bind-sync'?: {
-    [k: string]: unknown | undefined;
-  };
+  'eslint-plugin-vue/valid-v-bind-sync'?: unknown;
   /**
    * enforce valid `v-bind` directives
    * https://eslint.vuejs.org/rules/valid-v-bind.html
    */
-  'eslint-plugin-vue/valid-v-bind'?: {
-    [k: string]: unknown | undefined;
-  };
+  'eslint-plugin-vue/valid-v-bind'?: unknown;
   /**
    * enforce valid `v-cloak` directives
    * https://eslint.vuejs.org/rules/valid-v-cloak.html
    */
-  'eslint-plugin-vue/valid-v-cloak'?: {
-    [k: string]: unknown | undefined;
-  };
+  'eslint-plugin-vue/valid-v-cloak'?: unknown;
   /**
    * enforce valid `v-else-if` directives
    * https://eslint.vuejs.org/rules/valid-v-else-if.html
    */
-  'eslint-plugin-vue/valid-v-else-if'?: {
-    [k: string]: unknown | undefined;
-  };
+  'eslint-plugin-vue/valid-v-else-if'?: unknown;
   /**
    * enforce valid `v-else` directives
    * https://eslint.vuejs.org/rules/valid-v-else.html
    */
-  'eslint-plugin-vue/valid-v-else'?: {
-    [k: string]: unknown | undefined;
-  };
+  'eslint-plugin-vue/valid-v-else'?: unknown;
   /**
    * enforce valid `v-for` directives
    * https://eslint.vuejs.org/rules/valid-v-for.html
    */
-  'eslint-plugin-vue/valid-v-for'?: {
-    [k: string]: unknown | undefined;
-  };
+  'eslint-plugin-vue/valid-v-for'?: unknown;
   /**
    * enforce valid `v-html` directives
    * https://eslint.vuejs.org/rules/valid-v-html.html
    */
-  'eslint-plugin-vue/valid-v-html'?: {
-    [k: string]: unknown | undefined;
-  };
+  'eslint-plugin-vue/valid-v-html'?: unknown;
   /**
    * enforce valid `v-if` directives
    * https://eslint.vuejs.org/rules/valid-v-if.html
    */
-  'eslint-plugin-vue/valid-v-if'?: {
-    [k: string]: unknown | undefined;
-  };
+  'eslint-plugin-vue/valid-v-if'?: unknown;
   /**
    * enforce valid `v-is` directives
    * https://eslint.vuejs.org/rules/valid-v-is.html
    */
-  'eslint-plugin-vue/valid-v-is'?: {
-    [k: string]: unknown | undefined;
-  };
+  'eslint-plugin-vue/valid-v-is'?: unknown;
   /**
    * enforce valid `v-memo` directives
    * https://eslint.vuejs.org/rules/valid-v-memo.html
    */
-  'eslint-plugin-vue/valid-v-memo'?: {
-    [k: string]: unknown | undefined;
-  };
+  'eslint-plugin-vue/valid-v-memo'?: unknown;
   /**
    * enforce valid `v-model` directives
    * https://eslint.vuejs.org/rules/valid-v-model.html
    */
-  'eslint-plugin-vue/valid-v-model'?: {
-    [k: string]: unknown | undefined;
-  };
+  'eslint-plugin-vue/valid-v-model'?: unknown;
   /**
    * enforce valid `v-on` directives
    * https://eslint.vuejs.org/rules/valid-v-on.html
@@ -5090,23 +4700,17 @@ export interface HttpsJsonSchemastoreOrgPartialEslintPluginsJson {
    * enforce valid `v-once` directives
    * https://eslint.vuejs.org/rules/valid-v-once.html
    */
-  'eslint-plugin-vue/valid-v-once'?: {
-    [k: string]: unknown | undefined;
-  };
+  'eslint-plugin-vue/valid-v-once'?: unknown;
   /**
    * enforce valid `v-pre` directives
    * https://eslint.vuejs.org/rules/valid-v-pre.html
    */
-  'eslint-plugin-vue/valid-v-pre'?: {
-    [k: string]: unknown | undefined;
-  };
+  'eslint-plugin-vue/valid-v-pre'?: unknown;
   /**
    * enforce valid `v-show` directives
    * https://eslint.vuejs.org/rules/valid-v-show.html
    */
-  'eslint-plugin-vue/valid-v-show'?: {
-    [k: string]: unknown | undefined;
-  };
+  'eslint-plugin-vue/valid-v-show'?: unknown;
   /**
    * enforce valid `v-slot` directives
    * https://eslint.vuejs.org/rules/valid-v-slot.html
@@ -5125,16 +4729,12 @@ export interface HttpsJsonSchemastoreOrgPartialEslintPluginsJson {
    * enforce valid `v-text` directives
    * https://eslint.vuejs.org/rules/valid-v-text.html
    */
-  'eslint-plugin-vue/valid-v-text'?: {
-    [k: string]: unknown | undefined;
-  };
+  'eslint-plugin-vue/valid-v-text'?: unknown;
   /**
    * Require that function overload signatures be consecutive
    * https://typescript-eslint.io/rules/adjacent-overload-signatures
    */
-  '@typescript-eslint/adjacent-overload-signatures'?: {
-    [k: string]: unknown | undefined;
-  };
+  '@typescript-eslint/adjacent-overload-signatures'?: unknown;
   /**
    * Require consistently using either `T[]` or `Array<T>` for arrays
    * https://typescript-eslint.io/rules/array-type
@@ -5148,15 +4748,11 @@ export interface HttpsJsonSchemastoreOrgPartialEslintPluginsJson {
           /**
            * The array type expected for mutable cases.
            */
-          default?: {
-            [k: string]: unknown | undefined;
-          };
+          default?: unknown;
           /**
            * The array type expected for readonly cases. If omitted, the value for `default` will be used.
            */
-          readonly?: {
-            [k: string]: unknown | undefined;
-          };
+          readonly?: unknown;
           [k: string]: unknown | undefined;
         }
       ];
@@ -5164,9 +4760,7 @@ export interface HttpsJsonSchemastoreOrgPartialEslintPluginsJson {
    * Disallow awaiting a value that is not a Thenable
    * https://typescript-eslint.io/rules/await-thenable
    */
-  '@typescript-eslint/await-thenable'?: {
-    [k: string]: unknown | undefined;
-  };
+  '@typescript-eslint/await-thenable'?: unknown;
   /**
    * Disallow `@ts-<directive>` comments or require descriptions after directives
    * https://typescript-eslint.io/rules/ban-ts-comment
@@ -5181,6 +4775,9 @@ export interface HttpsJsonSchemastoreOrgPartialEslintPluginsJson {
           'ts-ignore'?: unknown;
           'ts-nocheck'?: unknown;
           'ts-check'?: unknown;
+          /**
+           * @default 3
+           */
           minimumDescriptionLength?: number;
           [k: string]: unknown | undefined;
         }
@@ -5189,9 +4786,7 @@ export interface HttpsJsonSchemastoreOrgPartialEslintPluginsJson {
    * Disallow `// tslint:<rule-flag>` comments
    * https://typescript-eslint.io/rules/ban-tslint-comment
    */
-  '@typescript-eslint/ban-tslint-comment'?: {
-    [k: string]: unknown | undefined;
-  };
+  '@typescript-eslint/ban-tslint-comment'?: unknown;
   /**
    * Disallow certain types
    * https://typescript-eslint.io/rules/ban-types
@@ -5264,6 +4859,8 @@ export interface HttpsJsonSchemastoreOrgPartialEslintPluginsJson {
           exceptMethods?: string[];
           /**
            * Enforces that functions used as instance field initializers utilize `this`
+           *
+           * @default true
            */
           enforceForClassFields?: boolean;
           /**
@@ -5273,7 +4870,12 @@ export interface HttpsJsonSchemastoreOrgPartialEslintPluginsJson {
           /**
            * Ignore classes that specifically implement some interface
            */
-          ignoreClassesThatImplementAnInterface?: boolean | 'public-fields';
+          ignoreClassesThatImplementAnInterface?:
+            | boolean
+            /**
+             * Ignore only the public fields of classes that implement an interface
+             */
+            | 'public-fields';
           [k: string]: unknown | undefined;
         }
       ];
@@ -5281,9 +4883,7 @@ export interface HttpsJsonSchemastoreOrgPartialEslintPluginsJson {
    * Require or disallow trailing commas
    * https://typescript-eslint.io/rules/comma-dangle
    */
-  '@typescript-eslint/comma-dangle'?: {
-    [k: string]: unknown | undefined;
-  };
+  '@typescript-eslint/comma-dangle'?: unknown;
   /**
    * Enforce consistent spacing before and after commas
    * https://typescript-eslint.io/rules/comma-spacing
@@ -5294,7 +4894,13 @@ export interface HttpsJsonSchemastoreOrgPartialEslintPluginsJson {
     | [
         RuleNumber | RuleString,
         {
+          /**
+           * @default false
+           */
           before?: boolean;
+          /**
+           * @default true
+           */
           after?: boolean;
           [k: string]: unknown | undefined;
         }
@@ -5317,9 +4923,7 @@ export interface HttpsJsonSchemastoreOrgPartialEslintPluginsJson {
    * https://typescript-eslint.io/rules/consistent-indexed-object-style
    */
   '@typescript-eslint/consistent-indexed-object-style'?:
-    | RuleNumber
-    | RuleString
-    | [RuleNumber | RuleString, 'record' | 'index-signature'];
+    RuleNumber | RuleString | [RuleNumber | RuleString, 'record' | 'index-signature'];
   /**
    * Require `return` statements to either always or never specify values
    * https://typescript-eslint.io/rules/consistent-return
@@ -5330,6 +4934,9 @@ export interface HttpsJsonSchemastoreOrgPartialEslintPluginsJson {
     | [
         RuleNumber | RuleString,
         {
+          /**
+           * @default false
+           */
           treatUndefinedAsUnspecified?: boolean;
           [k: string]: unknown | undefined;
         }
@@ -5352,9 +4959,7 @@ export interface HttpsJsonSchemastoreOrgPartialEslintPluginsJson {
    * https://typescript-eslint.io/rules/consistent-type-definitions
    */
   '@typescript-eslint/consistent-type-definitions'?:
-    | RuleNumber
-    | RuleString
-    | [RuleNumber | RuleString, 'interface' | 'type'];
+    RuleNumber | RuleString | [RuleNumber | RuleString, 'interface' | 'type'];
   /**
    * Enforce consistent usage of type exports
    * https://typescript-eslint.io/rules/consistent-type-exports
@@ -5389,9 +4994,7 @@ export interface HttpsJsonSchemastoreOrgPartialEslintPluginsJson {
    * Enforce default parameters to be last
    * https://typescript-eslint.io/rules/default-param-last
    */
-  '@typescript-eslint/default-param-last'?: {
-    [k: string]: unknown | undefined;
-  };
+  '@typescript-eslint/default-param-last'?: unknown;
   /**
    * Enforce dot notation whenever possible
    * https://typescript-eslint.io/rules/dot-notation
@@ -5402,10 +5005,25 @@ export interface HttpsJsonSchemastoreOrgPartialEslintPluginsJson {
     | [
         RuleNumber | RuleString,
         {
+          /**
+           * @default true
+           */
           allowKeywords?: boolean;
+          /**
+           * @default ""
+           */
           allowPattern?: string;
+          /**
+           * @default false
+           */
           allowPrivateClassPropertyAccess?: boolean;
+          /**
+           * @default false
+           */
           allowProtectedClassPropertyAccess?: boolean;
+          /**
+           * @default false
+           */
           allowIndexSignaturePropertyAccess?: boolean;
           [k: string]: unknown | undefined;
         }
@@ -5516,9 +5134,7 @@ export interface HttpsJsonSchemastoreOrgPartialEslintPluginsJson {
    * Require or disallow spacing between function identifiers and their invocations
    * https://typescript-eslint.io/rules/func-call-spacing
    */
-  '@typescript-eslint/func-call-spacing'?: {
-    [k: string]: unknown | undefined;
-  };
+  '@typescript-eslint/func-call-spacing'?: unknown;
   /**
    * Enforce consistent indentation
    * https://typescript-eslint.io/rules/indent
@@ -5536,9 +5152,7 @@ export interface HttpsJsonSchemastoreOrgPartialEslintPluginsJson {
    * Require or disallow initialization in variable declarations
    * https://typescript-eslint.io/rules/init-declarations
    */
-  '@typescript-eslint/init-declarations'?: {
-    [k: string]: unknown | undefined;
-  };
+  '@typescript-eslint/init-declarations'?: unknown;
   /**
    * Enforce consistent spacing between property names and type annotations in types and interfaces
    * https://typescript-eslint.io/rules/key-spacing
@@ -5562,7 +5176,13 @@ export interface HttpsJsonSchemastoreOrgPartialEslintPluginsJson {
     | [
         RuleNumber | RuleString,
         {
+          /**
+           * @default true
+           */
           before?: boolean;
+          /**
+           * @default true
+           */
           after?: boolean;
           overrides?: {
             abstract?: {
@@ -5855,11 +5475,29 @@ export interface HttpsJsonSchemastoreOrgPartialEslintPluginsJson {
     | [
         RuleNumber | RuleString,
         {
+          /**
+           * @default true
+           */
           beforeBlockComment?: boolean;
+          /**
+           * @default false
+           */
           afterBlockComment?: boolean;
+          /**
+           * @default false
+           */
           beforeLineComment?: boolean;
+          /**
+           * @default false
+           */
           afterLineComment?: boolean;
+          /**
+           * @default false
+           */
           allowBlockStart?: boolean;
+          /**
+           * @default false
+           */
           allowBlockEnd?: boolean;
           allowClassStart?: boolean;
           allowClassEnd?: boolean;
@@ -5970,23 +5608,17 @@ export interface HttpsJsonSchemastoreOrgPartialEslintPluginsJson {
    * Enforce naming conventions for everything across a codebase
    * https://typescript-eslint.io/rules/naming-convention
    */
-  '@typescript-eslint/naming-convention'?: {
-    [k: string]: unknown | undefined;
-  };
+  '@typescript-eslint/naming-convention'?: unknown;
   /**
    * Disallow generic `Array` constructors
    * https://typescript-eslint.io/rules/no-array-constructor
    */
-  '@typescript-eslint/no-array-constructor'?: {
-    [k: string]: unknown | undefined;
-  };
+  '@typescript-eslint/no-array-constructor'?: unknown;
   /**
    * Disallow using the `delete` operator on array values
    * https://typescript-eslint.io/rules/no-array-delete
    */
-  '@typescript-eslint/no-array-delete'?: {
-    [k: string]: unknown | undefined;
-  };
+  '@typescript-eslint/no-array-delete'?: unknown;
   /**
    * Require `.toString()` to only be called on objects which provide useful information when stringified
    * https://typescript-eslint.io/rules/no-base-to-string
@@ -6005,9 +5637,7 @@ export interface HttpsJsonSchemastoreOrgPartialEslintPluginsJson {
    * Disallow non-null assertion in locations that may be confusing
    * https://typescript-eslint.io/rules/no-confusing-non-null-assertion
    */
-  '@typescript-eslint/no-confusing-non-null-assertion'?: {
-    [k: string]: unknown | undefined;
-  };
+  '@typescript-eslint/no-confusing-non-null-assertion'?: unknown;
   /**
    * Require expressions of type void to appear in statement position
    * https://typescript-eslint.io/rules/no-confusing-void-expression
@@ -6027,16 +5657,12 @@ export interface HttpsJsonSchemastoreOrgPartialEslintPluginsJson {
    * Disallow duplicate class members
    * https://typescript-eslint.io/rules/no-dupe-class-members
    */
-  '@typescript-eslint/no-dupe-class-members'?: {
-    [k: string]: unknown | undefined;
-  };
+  '@typescript-eslint/no-dupe-class-members'?: unknown;
   /**
    * Disallow duplicate enum member values
    * https://typescript-eslint.io/rules/no-duplicate-enum-values
    */
-  '@typescript-eslint/no-duplicate-enum-values'?: {
-    [k: string]: unknown | undefined;
-  };
+  '@typescript-eslint/no-duplicate-enum-values'?: unknown;
   /**
    * Disallow duplicate constituents of union or intersection types
    * https://typescript-eslint.io/rules/no-duplicate-type-constituents
@@ -6056,9 +5682,7 @@ export interface HttpsJsonSchemastoreOrgPartialEslintPluginsJson {
    * Disallow using the `delete` operator on computed key expressions
    * https://typescript-eslint.io/rules/no-dynamic-delete
    */
-  '@typescript-eslint/no-dynamic-delete'?: {
-    [k: string]: unknown | undefined;
-  };
+  '@typescript-eslint/no-dynamic-delete'?: unknown;
   /**
    * Disallow empty functions
    * https://typescript-eslint.io/rules/no-empty-function
@@ -6127,23 +5751,17 @@ export interface HttpsJsonSchemastoreOrgPartialEslintPluginsJson {
    * Disallow extra non-null assertions
    * https://typescript-eslint.io/rules/no-extra-non-null-assertion
    */
-  '@typescript-eslint/no-extra-non-null-assertion'?: {
-    [k: string]: unknown | undefined;
-  };
+  '@typescript-eslint/no-extra-non-null-assertion'?: unknown;
   /**
    * Disallow unnecessary parentheses
    * https://typescript-eslint.io/rules/no-extra-parens
    */
-  '@typescript-eslint/no-extra-parens'?: {
-    [k: string]: unknown | undefined;
-  };
+  '@typescript-eslint/no-extra-parens'?: unknown;
   /**
    * Disallow unnecessary semicolons
    * https://typescript-eslint.io/rules/no-extra-semi
    */
-  '@typescript-eslint/no-extra-semi'?: {
-    [k: string]: unknown | undefined;
-  };
+  '@typescript-eslint/no-extra-semi'?: unknown;
   /**
    * Disallow classes used as namespaces
    * https://typescript-eslint.io/rules/no-extraneous-class
@@ -6215,23 +5833,17 @@ export interface HttpsJsonSchemastoreOrgPartialEslintPluginsJson {
    * Disallow iterating over an array with a for-in loop
    * https://typescript-eslint.io/rules/no-for-in-array
    */
-  '@typescript-eslint/no-for-in-array'?: {
-    [k: string]: unknown | undefined;
-  };
+  '@typescript-eslint/no-for-in-array'?: unknown;
   /**
    * Disallow the use of `eval()`-like methods
    * https://typescript-eslint.io/rules/no-implied-eval
    */
-  '@typescript-eslint/no-implied-eval'?: {
-    [k: string]: unknown | undefined;
-  };
+  '@typescript-eslint/no-implied-eval'?: unknown;
   /**
    * Enforce the use of top-level import type qualifier when an import only has specifiers with inline type qualifiers
    * https://typescript-eslint.io/rules/no-import-type-side-effects
    */
-  '@typescript-eslint/no-import-type-side-effects'?: {
-    [k: string]: unknown | undefined;
-  };
+  '@typescript-eslint/no-import-type-side-effects'?: unknown;
   /**
    * Disallow explicit type declarations for variables or parameters initialized to a number, string, or boolean
    * https://typescript-eslint.io/rules/no-inferrable-types
@@ -6257,6 +5869,9 @@ export interface HttpsJsonSchemastoreOrgPartialEslintPluginsJson {
     | [
         RuleNumber | RuleString,
         {
+          /**
+           * @default true
+           */
           capIsConstructor?: boolean;
           [k: string]: unknown | undefined;
         }
@@ -6280,16 +5895,12 @@ export interface HttpsJsonSchemastoreOrgPartialEslintPluginsJson {
    * Disallow function declarations that contain unsafe references inside loop statements
    * https://typescript-eslint.io/rules/no-loop-func
    */
-  '@typescript-eslint/no-loop-func'?: {
-    [k: string]: unknown | undefined;
-  };
+  '@typescript-eslint/no-loop-func'?: unknown;
   /**
    * Disallow literal numbers that lose precision
    * https://typescript-eslint.io/rules/no-loss-of-precision
    */
-  '@typescript-eslint/no-loss-of-precision'?: {
-    [k: string]: unknown | undefined;
-  };
+  '@typescript-eslint/no-loss-of-precision'?: unknown;
   /**
    * Disallow magic numbers
    * https://typescript-eslint.io/rules/no-magic-numbers
@@ -6300,11 +5911,26 @@ export interface HttpsJsonSchemastoreOrgPartialEslintPluginsJson {
     | [
         RuleNumber | RuleString,
         {
+          /**
+           * @default false
+           */
           detectObjects?: boolean;
+          /**
+           * @default false
+           */
           enforceConst?: boolean;
           ignore?: (number | string)[];
+          /**
+           * @default false
+           */
           ignoreArrayIndexes?: boolean;
+          /**
+           * @default false
+           */
           ignoreDefaultValues?: boolean;
+          /**
+           * @default false
+           */
           ignoreClassFieldInitialValues?: boolean;
           ignoreNumericLiteralTypes?: boolean;
           ignoreEnums?: boolean;
@@ -6323,6 +5949,9 @@ export interface HttpsJsonSchemastoreOrgPartialEslintPluginsJson {
     | [
         RuleNumber | RuleString,
         {
+          /**
+           * @default false
+           */
           checkNever?: boolean;
           [k: string]: unknown | undefined;
         }
@@ -6331,9 +5960,7 @@ export interface HttpsJsonSchemastoreOrgPartialEslintPluginsJson {
    * Enforce valid definition of `new` and `constructor`
    * https://typescript-eslint.io/rules/no-misused-new
    */
-  '@typescript-eslint/no-misused-new'?: {
-    [k: string]: unknown | undefined;
-  };
+  '@typescript-eslint/no-misused-new'?: unknown;
   /**
    * Disallow Promises in places not designed to handle them
    * https://typescript-eslint.io/rules/no-misused-promises
@@ -6362,9 +5989,7 @@ export interface HttpsJsonSchemastoreOrgPartialEslintPluginsJson {
    * Disallow enums from having both number and string members
    * https://typescript-eslint.io/rules/no-mixed-enums
    */
-  '@typescript-eslint/no-mixed-enums'?: {
-    [k: string]: unknown | undefined;
-  };
+  '@typescript-eslint/no-mixed-enums'?: unknown;
   /**
    * Disallow TypeScript namespaces
    * https://typescript-eslint.io/rules/no-namespace
@@ -6390,23 +6015,17 @@ export interface HttpsJsonSchemastoreOrgPartialEslintPluginsJson {
    * Disallow non-null assertions in the left operand of a nullish coalescing operator
    * https://typescript-eslint.io/rules/no-non-null-asserted-nullish-coalescing
    */
-  '@typescript-eslint/no-non-null-asserted-nullish-coalescing'?: {
-    [k: string]: unknown | undefined;
-  };
+  '@typescript-eslint/no-non-null-asserted-nullish-coalescing'?: unknown;
   /**
    * Disallow non-null assertions after an optional chain expression
    * https://typescript-eslint.io/rules/no-non-null-asserted-optional-chain
    */
-  '@typescript-eslint/no-non-null-asserted-optional-chain'?: {
-    [k: string]: unknown | undefined;
-  };
+  '@typescript-eslint/no-non-null-asserted-optional-chain'?: unknown;
   /**
    * Disallow non-null assertions using the `!` postfix operator
    * https://typescript-eslint.io/rules/no-non-null-assertion
    */
-  '@typescript-eslint/no-non-null-assertion'?: {
-    [k: string]: unknown | undefined;
-  };
+  '@typescript-eslint/no-non-null-assertion'?: unknown;
   /**
    * Disallow variable redeclaration
    * https://typescript-eslint.io/rules/no-redeclare
@@ -6426,9 +6045,7 @@ export interface HttpsJsonSchemastoreOrgPartialEslintPluginsJson {
    * Disallow members of unions and intersections that do nothing or override type information
    * https://typescript-eslint.io/rules/no-redundant-type-constituents
    */
-  '@typescript-eslint/no-redundant-type-constituents'?: {
-    [k: string]: unknown | undefined;
-  };
+  '@typescript-eslint/no-redundant-type-constituents'?: unknown;
   /**
    * Disallow invocation of `require()`
    * https://typescript-eslint.io/rules/no-require-imports
@@ -6450,9 +6067,7 @@ export interface HttpsJsonSchemastoreOrgPartialEslintPluginsJson {
    * Disallow specified modules when loaded by `import`
    * https://typescript-eslint.io/rules/no-restricted-imports
    */
-  '@typescript-eslint/no-restricted-imports'?: {
-    [k: string]: unknown | undefined;
-  };
+  '@typescript-eslint/no-restricted-imports'?: unknown;
   /**
    * Disallow variable declarations from shadowing variables declared in the outer scope
    * https://typescript-eslint.io/rules/no-shadow
@@ -6521,51 +6136,35 @@ export interface HttpsJsonSchemastoreOrgPartialEslintPluginsJson {
           /**
            * Whether to allow direct one-to-one type aliases.
            */
-          allowAliases?: {
-            [k: string]: unknown | undefined;
-          };
+          allowAliases?: unknown;
           /**
            * Whether to allow type aliases for callbacks.
            */
-          allowCallbacks?: {
-            [k: string]: unknown | undefined;
-          };
+          allowCallbacks?: unknown;
           /**
            * Whether to allow type aliases for conditional types.
            */
-          allowConditionalTypes?: {
-            [k: string]: unknown | undefined;
-          };
+          allowConditionalTypes?: unknown;
           /**
            * Whether to allow type aliases with constructors.
            */
-          allowConstructors?: {
-            [k: string]: unknown | undefined;
-          };
+          allowConstructors?: unknown;
           /**
            * Whether to allow type aliases with object literal types.
            */
-          allowLiterals?: {
-            [k: string]: unknown | undefined;
-          };
+          allowLiterals?: unknown;
           /**
            * Whether to allow type aliases with mapped types.
            */
-          allowMappedTypes?: {
-            [k: string]: unknown | undefined;
-          };
+          allowMappedTypes?: unknown;
           /**
            * Whether to allow type aliases with tuple types.
            */
-          allowTupleTypes?: {
-            [k: string]: unknown | undefined;
-          };
+          allowTupleTypes?: unknown;
           /**
            * Whether to allow type aliases with generic types.
            */
-          allowGenerics?: {
-            [k: string]: unknown | undefined;
-          };
+          allowGenerics?: unknown;
           [k: string]: unknown | undefined;
         }
       ];
@@ -6615,23 +6214,17 @@ export interface HttpsJsonSchemastoreOrgPartialEslintPluginsJson {
    * Disallow unnecessary namespace qualifiers
    * https://typescript-eslint.io/rules/no-unnecessary-qualifier
    */
-  '@typescript-eslint/no-unnecessary-qualifier'?: {
-    [k: string]: unknown | undefined;
-  };
+  '@typescript-eslint/no-unnecessary-qualifier'?: unknown;
   /**
    * Disallow unnecessary template expressions
    * https://typescript-eslint.io/rules/no-unnecessary-template-expression
    */
-  '@typescript-eslint/no-unnecessary-template-expression'?: {
-    [k: string]: unknown | undefined;
-  };
+  '@typescript-eslint/no-unnecessary-template-expression'?: unknown;
   /**
    * Disallow type arguments that are equal to the default
    * https://typescript-eslint.io/rules/no-unnecessary-type-arguments
    */
-  '@typescript-eslint/no-unnecessary-type-arguments'?: {
-    [k: string]: unknown | undefined;
-  };
+  '@typescript-eslint/no-unnecessary-type-arguments'?: unknown;
   /**
    * Disallow type assertions that do not change the type of an expression
    * https://typescript-eslint.io/rules/no-unnecessary-type-assertion
@@ -6653,65 +6246,47 @@ export interface HttpsJsonSchemastoreOrgPartialEslintPluginsJson {
    * Disallow unnecessary constraints on generic types
    * https://typescript-eslint.io/rules/no-unnecessary-type-constraint
    */
-  '@typescript-eslint/no-unnecessary-type-constraint'?: {
-    [k: string]: unknown | undefined;
-  };
+  '@typescript-eslint/no-unnecessary-type-constraint'?: unknown;
   /**
    * Disallow calling a function with a value with type `any`
    * https://typescript-eslint.io/rules/no-unsafe-argument
    */
-  '@typescript-eslint/no-unsafe-argument'?: {
-    [k: string]: unknown | undefined;
-  };
+  '@typescript-eslint/no-unsafe-argument'?: unknown;
   /**
    * Disallow assigning a value with type `any` to variables and properties
    * https://typescript-eslint.io/rules/no-unsafe-assignment
    */
-  '@typescript-eslint/no-unsafe-assignment'?: {
-    [k: string]: unknown | undefined;
-  };
+  '@typescript-eslint/no-unsafe-assignment'?: unknown;
   /**
    * Disallow calling a value with type `any`
    * https://typescript-eslint.io/rules/no-unsafe-call
    */
-  '@typescript-eslint/no-unsafe-call'?: {
-    [k: string]: unknown | undefined;
-  };
+  '@typescript-eslint/no-unsafe-call'?: unknown;
   /**
    * Disallow unsafe declaration merging
    * https://typescript-eslint.io/rules/no-unsafe-declaration-merging
    */
-  '@typescript-eslint/no-unsafe-declaration-merging'?: {
-    [k: string]: unknown | undefined;
-  };
+  '@typescript-eslint/no-unsafe-declaration-merging'?: unknown;
   /**
    * Disallow comparing an enum value with a non-enum value
    * https://typescript-eslint.io/rules/no-unsafe-enum-comparison
    */
-  '@typescript-eslint/no-unsafe-enum-comparison'?: {
-    [k: string]: unknown | undefined;
-  };
+  '@typescript-eslint/no-unsafe-enum-comparison'?: unknown;
   /**
    * Disallow member access on a value with type `any`
    * https://typescript-eslint.io/rules/no-unsafe-member-access
    */
-  '@typescript-eslint/no-unsafe-member-access'?: {
-    [k: string]: unknown | undefined;
-  };
+  '@typescript-eslint/no-unsafe-member-access'?: unknown;
   /**
    * Disallow returning a value with type `any` from a function
    * https://typescript-eslint.io/rules/no-unsafe-return
    */
-  '@typescript-eslint/no-unsafe-return'?: {
-    [k: string]: unknown | undefined;
-  };
+  '@typescript-eslint/no-unsafe-return'?: unknown;
   /**
    * Require unary negation to take a number
    * https://typescript-eslint.io/rules/no-unsafe-unary-minus
    */
-  '@typescript-eslint/no-unsafe-unary-minus'?: {
-    [k: string]: unknown | undefined;
-  };
+  '@typescript-eslint/no-unsafe-unary-minus'?: unknown;
   /**
    * Disallow unused expressions
    * https://typescript-eslint.io/rules/no-unused-expressions
@@ -6722,9 +6297,21 @@ export interface HttpsJsonSchemastoreOrgPartialEslintPluginsJson {
     | [
         RuleNumber | RuleString,
         {
+          /**
+           * @default false
+           */
           allowShortCircuit?: boolean;
+          /**
+           * @default false
+           */
           allowTernary?: boolean;
+          /**
+           * @default false
+           */
           allowTaggedTemplates?: boolean;
+          /**
+           * @default false
+           */
           enforceForJSX?: boolean;
           [k: string]: unknown | undefined;
         }
@@ -6759,23 +6346,17 @@ export interface HttpsJsonSchemastoreOrgPartialEslintPluginsJson {
    * Disallow unnecessary constructors
    * https://typescript-eslint.io/rules/no-useless-constructor
    */
-  '@typescript-eslint/no-useless-constructor'?: {
-    [k: string]: unknown | undefined;
-  };
+  '@typescript-eslint/no-useless-constructor'?: unknown;
   /**
    * Disallow empty exports that don't change anything in a module file
    * https://typescript-eslint.io/rules/no-useless-empty-export
    */
-  '@typescript-eslint/no-useless-empty-export'?: {
-    [k: string]: unknown | undefined;
-  };
+  '@typescript-eslint/no-useless-empty-export'?: unknown;
   /**
    * Disallow unnecessary template expressions
    * https://typescript-eslint.io/rules/no-useless-template-literals
    */
-  '@typescript-eslint/no-useless-template-literals'?: {
-    [k: string]: unknown | undefined;
-  };
+  '@typescript-eslint/no-useless-template-literals'?: unknown;
   /**
    * Disallow `require` statements except in import statements
    * https://typescript-eslint.io/rules/no-var-requires
@@ -6797,9 +6378,7 @@ export interface HttpsJsonSchemastoreOrgPartialEslintPluginsJson {
    * Enforce non-null assertions over explicit type casts
    * https://typescript-eslint.io/rules/non-nullable-type-assertion-style
    */
-  '@typescript-eslint/non-nullable-type-assertion-style'?: {
-    [k: string]: unknown | undefined;
-  };
+  '@typescript-eslint/non-nullable-type-assertion-style'?: unknown;
   /**
    * Enforce consistent spacing inside braces
    * https://typescript-eslint.io/rules/object-curly-spacing
@@ -6832,9 +6411,7 @@ export interface HttpsJsonSchemastoreOrgPartialEslintPluginsJson {
    * Require or disallow padding lines between statements
    * https://typescript-eslint.io/rules/padding-line-between-statements
    */
-  '@typescript-eslint/padding-line-between-statements'?: {
-    [k: string]: unknown | undefined;
-  };
+  '@typescript-eslint/padding-line-between-statements'?: unknown;
   /**
    * Require or disallow parameter properties in class constructors
    * https://typescript-eslint.io/rules/parameter-properties
@@ -6854,9 +6431,7 @@ export interface HttpsJsonSchemastoreOrgPartialEslintPluginsJson {
    * Enforce the use of `as const` over literal type
    * https://typescript-eslint.io/rules/prefer-as-const
    */
-  '@typescript-eslint/prefer-as-const'?: {
-    [k: string]: unknown | undefined;
-  };
+  '@typescript-eslint/prefer-as-const'?: unknown;
   /**
    * Require destructuring from arrays and/or objects
    * https://typescript-eslint.io/rules/prefer-destructuring
@@ -6874,37 +6449,27 @@ export interface HttpsJsonSchemastoreOrgPartialEslintPluginsJson {
    * Require each enum member value to be explicitly initialized
    * https://typescript-eslint.io/rules/prefer-enum-initializers
    */
-  '@typescript-eslint/prefer-enum-initializers'?: {
-    [k: string]: unknown | undefined;
-  };
+  '@typescript-eslint/prefer-enum-initializers'?: unknown;
   /**
    * Enforce the use of Array.prototype.find() over Array.prototype.filter() followed by [0] when looking for a single result
    * https://typescript-eslint.io/rules/prefer-find
    */
-  '@typescript-eslint/prefer-find'?: {
-    [k: string]: unknown | undefined;
-  };
+  '@typescript-eslint/prefer-find'?: unknown;
   /**
    * Enforce the use of `for-of` loop over the standard `for` loop where possible
    * https://typescript-eslint.io/rules/prefer-for-of
    */
-  '@typescript-eslint/prefer-for-of'?: {
-    [k: string]: unknown | undefined;
-  };
+  '@typescript-eslint/prefer-for-of'?: unknown;
   /**
    * Enforce using function types instead of interfaces with call signatures
    * https://typescript-eslint.io/rules/prefer-function-type
    */
-  '@typescript-eslint/prefer-function-type'?: {
-    [k: string]: unknown | undefined;
-  };
+  '@typescript-eslint/prefer-function-type'?: unknown;
   /**
    * Enforce `includes` method over `indexOf` method
    * https://typescript-eslint.io/rules/prefer-includes
    */
-  '@typescript-eslint/prefer-includes'?: {
-    [k: string]: unknown | undefined;
-  };
+  '@typescript-eslint/prefer-includes'?: unknown;
   /**
    * Require all enum members to be literal values
    * https://typescript-eslint.io/rules/prefer-literal-enum-member
@@ -6923,9 +6488,7 @@ export interface HttpsJsonSchemastoreOrgPartialEslintPluginsJson {
    * Require using `namespace` keyword over `module` keyword to declare custom TypeScript modules
    * https://typescript-eslint.io/rules/prefer-namespace-keyword
    */
-  '@typescript-eslint/prefer-namespace-keyword'?: {
-    [k: string]: unknown | undefined;
-  };
+  '@typescript-eslint/prefer-namespace-keyword'?: unknown;
   /**
    * Enforce using the nullish coalescing operator instead of logical assignments or chaining
    * https://typescript-eslint.io/rules/prefer-nullish-coalescing
@@ -7062,23 +6625,17 @@ export interface HttpsJsonSchemastoreOrgPartialEslintPluginsJson {
    * Enforce using type parameter when calling `Array#reduce` instead of casting
    * https://typescript-eslint.io/rules/prefer-reduce-type-parameter
    */
-  '@typescript-eslint/prefer-reduce-type-parameter'?: {
-    [k: string]: unknown | undefined;
-  };
+  '@typescript-eslint/prefer-reduce-type-parameter'?: unknown;
   /**
    * Enforce `RegExp#exec` over `String#match` if no global flag is provided
    * https://typescript-eslint.io/rules/prefer-regexp-exec
    */
-  '@typescript-eslint/prefer-regexp-exec'?: {
-    [k: string]: unknown | undefined;
-  };
+  '@typescript-eslint/prefer-regexp-exec'?: unknown;
   /**
    * Enforce that `this` is used when only `this` type is returned
    * https://typescript-eslint.io/rules/prefer-return-this-type
    */
-  '@typescript-eslint/prefer-return-this-type'?: {
-    [k: string]: unknown | undefined;
-  };
+  '@typescript-eslint/prefer-return-this-type'?: unknown;
   /**
    * Enforce using `String#startsWith` and `String#endsWith` over other equivalent methods of checking substrings
    * https://typescript-eslint.io/rules/prefer-string-starts-ends-with
@@ -7100,9 +6657,7 @@ export interface HttpsJsonSchemastoreOrgPartialEslintPluginsJson {
    * Enforce using `@ts-expect-error` over `@ts-ignore`
    * https://typescript-eslint.io/rules/prefer-ts-expect-error
    */
-  '@typescript-eslint/prefer-ts-expect-error'?: {
-    [k: string]: unknown | undefined;
-  };
+  '@typescript-eslint/prefer-ts-expect-error'?: unknown;
   /**
    * Require any function or method that returns a Promise to be marked async
    * https://typescript-eslint.io/rules/promise-function-async
@@ -7135,28 +6690,26 @@ export interface HttpsJsonSchemastoreOrgPartialEslintPluginsJson {
   '@typescript-eslint/quotes'?:
     | RuleNumber
     | RuleString
-    | (
-        | [RuleNumber | RuleString, 'double' | 'single' | 'backtick']
-        | [
-            RuleNumber | RuleString,
-            'double' | 'single' | 'backtick',
-            {
-              /**
-               * allows strings to use single-quotes or double-quotes so long as the string contains a quote that would have to be escaped otherwise
-               */
-              avoidEscape?: boolean;
-              /**
-               * allows strings to use backticks
-               */
-              allowTemplateLiterals?: boolean;
-              /**
-               * Deprecated: The object property avoid-escape is deprecated; please use the object property avoidEscape instead.
-               */
-              'avoid-escape'?: boolean;
-              [k: string]: unknown | undefined;
-            }
-          ]
-      );
+    | [RuleNumber | RuleString, 'double' | 'single' | 'backtick']
+    | [
+        RuleNumber | RuleString,
+        'double' | 'single' | 'backtick',
+        {
+          /**
+           * allows strings to use single-quotes or double-quotes so long as the string contains a quote that would have to be escaped otherwise
+           */
+          avoidEscape?: boolean;
+          /**
+           * allows strings to use backticks
+           */
+          allowTemplateLiterals?: boolean;
+          /**
+           * Deprecated: The object property avoid-escape is deprecated; please use the object property avoidEscape instead.
+           */
+          'avoid-escape'?: boolean;
+          [k: string]: unknown | undefined;
+        }
+      ];
   /**
    * Require `Array#sort` and `Array#toSorted` calls to always provide a `compareFunction`
    * https://typescript-eslint.io/rules/require-array-sort-compare
@@ -7178,9 +6731,7 @@ export interface HttpsJsonSchemastoreOrgPartialEslintPluginsJson {
    * Disallow async functions which do not return promises and have no `await` expression
    * https://typescript-eslint.io/rules/require-await
    */
-  '@typescript-eslint/require-await'?: {
-    [k: string]: unknown | undefined;
-  };
+  '@typescript-eslint/require-await'?: unknown;
   /**
    * Require both operands of addition to be the same type and be `bigint`, `number`, or `string`
    * https://typescript-eslint.io/rules/restrict-plus-operands
@@ -7266,14 +6817,33 @@ export interface HttpsJsonSchemastoreOrgPartialEslintPluginsJson {
   '@typescript-eslint/return-await'?:
     | RuleNumber
     | RuleString
-    | [RuleNumber | RuleString, 'never' | 'error-handling-correctness-only' | 'in-try-catch' | 'always'];
+    | [
+        RuleNumber | RuleString,
+        /**
+         * Disallows awaiting any returned promises.
+         * @deprecated
+         */
+        (
+          | 'never'
+          /**
+           * In error-handling contexts, the rule enforces that returned promises must be awaited. In ordinary contexts, the rule does not enforce any particular behavior around whether returned promises are awaited.
+           */
+          | 'error-handling-correctness-only'
+          /**
+           * In error-handling contexts, the rule enforces that returned promises must be awaited. In ordinary contexts, the rule enforces that returned promises must not be awaited.
+           */
+          | 'in-try-catch'
+          /**
+           * Requires that all returned promises be awaited.
+           */
+          | 'always'
+        )
+      ];
   /**
    * Require or disallow semicolons instead of ASI
    * https://typescript-eslint.io/rules/semi
    */
-  '@typescript-eslint/semi'?: {
-    [k: string]: unknown | undefined;
-  };
+  '@typescript-eslint/semi'?: unknown;
   /**
    * Enforce constituents of a type union/intersection to be sorted alphabetically
    * https://typescript-eslint.io/rules/sort-type-constituents
@@ -7352,6 +6922,9 @@ export interface HttpsJsonSchemastoreOrgPartialEslintPluginsJson {
     | [
         RuleNumber | RuleString,
         {
+          /**
+           * @default false
+           */
           int32Hint?: boolean;
           [k: string]: unknown | undefined;
         }
@@ -7497,8 +7070,6 @@ export interface HttpsJsonSchemastoreOrgPartialEslintPluginsJson {
    * Enforce typing arguments in `.catch()` callbacks as `unknown`
    * https://typescript-eslint.io/rules/use-unknown-in-catch-callback-variable
    */
-  '@typescript-eslint/use-unknown-in-catch-callback-variable'?: {
-    [k: string]: unknown | undefined;
-  };
+  '@typescript-eslint/use-unknown-in-catch-callback-variable'?: unknown;
   [k: string]: unknown | undefined;
 }

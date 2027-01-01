@@ -1,102 +1,98 @@
 /* eslint-disable */
 
-/**
- * detects URLs that are not hyperlinks.
- */
-export type BareURLs = LintLevel | DetailedLint;
+export type Lint = LintLevel | DetailedLint;
 /**
  * Specify the [lint level](https://doc.rust-lang.org/rustc/lints/levels.html) for a lint or lint group.
  */
 export type LintLevel = 'forbid' | 'deny' | 'warn' | 'allow';
-/**
- * detects footnote references with no associated definition.
- */
-export type BrokenFootnote = LintLevel | DetailedLint;
-/**
- * failures in resolving intra-doc link targets.
- */
-export type BrokenIntraDocLinks = LintLevel | DetailedLint;
-/**
- * codeblock attribute looks a lot like a known one.
- */
-export type InvalidCodeblockAttributes = LintLevel | DetailedLint;
-/**
- * detects invalid HTML tags in doc comments.
- */
-export type InvalidHTMLTags = LintLevel | DetailedLint;
-/**
- * codeblock could not be parsed as valid Rust or is empty.
- */
-export type InvalidRustCodeblocks = LintLevel | DetailedLint;
-/**
- * detects crates with no crate-level documentation.
- */
-export type MissingCrateLevelDocs = LintLevel | DetailedLint;
-/**
- * detects publicly-exported items without code samples in their documentation.
- */
-export type MissingDocCodeExamples = LintLevel | DetailedLint;
-/**
- * detects code samples in docs of private items not documented by rustdoc.
- */
-export type PrivateDocTests = LintLevel | DetailedLint;
-/**
- * linking from a public item to a private one.
- */
-export type PrivateIntraDocLinks = LintLevel | DetailedLint;
-/**
- * detects redundant explicit links in doc comments.
- */
-export type RedundantExplicitLinks = LintLevel | DetailedLint;
-/**
- * detects unescaped backticks in doc comments.
- */
-export type UnescapedBackticks = LintLevel | DetailedLint;
-/**
- * detects unused footnote definitions.
- */
-export type UnusedFootnoteDefinition = LintLevel | DetailedLint;
-/**
- * The group of all rustdoc lints (`#![allow(rustdoc::all)]`).
- */
-export type All = LintLevel | DetailedLint;
-export type Lint = LintLevel | DetailedLint;
 
 /**
  * Lint settings for rustdoc individual lints and the `all` lint.
  */
 export interface RustdocLints {
-  bare_urls?: BareURLs;
-  broken_footnote?: BrokenFootnote;
-  broken_intra_doc_links?: BrokenIntraDocLinks;
-  invalid_codeblock_attributes?: InvalidCodeblockAttributes;
-  invalid_html_tags?: InvalidHTMLTags;
-  invalid_rust_codeblocks?: InvalidRustCodeblocks;
-  missing_crate_level_docs?: MissingCrateLevelDocs;
-  missing_doc_code_examples?: MissingDocCodeExamples;
-  private_doc_tests?: PrivateDocTests;
-  private_intra_doc_links?: PrivateIntraDocLinks;
-  redundant_explicit_links?: RedundantExplicitLinks;
-  unescaped_backticks?: UnescapedBackticks;
-  unused_footnote_definition?: UnusedFootnoteDefinition;
-  all?: All;
-  [k: string]:
-    | Lint
-    | BareURLs
-    | BrokenFootnote
-    | BrokenIntraDocLinks
-    | InvalidCodeblockAttributes
-    | InvalidHTMLTags
-    | InvalidRustCodeblocks
-    | MissingCrateLevelDocs
-    | MissingDocCodeExamples
-    | PrivateDocTests
-    | PrivateIntraDocLinks
-    | RedundantExplicitLinks
-    | UnescapedBackticks
-    | UnusedFootnoteDefinition
-    | All
-    | undefined;
+  /**
+   * detects URLs that are not hyperlinks.
+   *
+   * @default "warn"
+   */
+  bare_urls?: Lint;
+  /**
+   * detects footnote references with no associated definition.
+   *
+   * @default "warn"
+   */
+  broken_footnote?: Lint;
+  /**
+   * failures in resolving intra-doc link targets.
+   *
+   * @default "warn"
+   */
+  broken_intra_doc_links?: Lint;
+  /**
+   * codeblock attribute looks a lot like a known one.
+   *
+   * @default "warn"
+   */
+  invalid_codeblock_attributes?: Lint;
+  /**
+   * detects invalid HTML tags in doc comments.
+   *
+   * @default "warn"
+   */
+  invalid_html_tags?: Lint;
+  /**
+   * codeblock could not be parsed as valid Rust or is empty.
+   *
+   * @default "warn"
+   */
+  invalid_rust_codeblocks?: Lint;
+  /**
+   * detects crates with no crate-level documentation.
+   *
+   * @default "allow"
+   */
+  missing_crate_level_docs?: Lint;
+  /**
+   * detects publicly-exported items without code samples in their documentation.
+   *
+   * @default "allow"
+   */
+  missing_doc_code_examples?: Lint;
+  /**
+   * detects code samples in docs of private items not documented by rustdoc.
+   *
+   * @default "allow"
+   */
+  private_doc_tests?: Lint;
+  /**
+   * linking from a public item to a private one.
+   *
+   * @default "warn"
+   */
+  private_intra_doc_links?: Lint;
+  /**
+   * detects redundant explicit links in doc comments.
+   *
+   * @default "warn"
+   */
+  redundant_explicit_links?: Lint;
+  /**
+   * detects unescaped backticks in doc comments.
+   *
+   * @default "allow"
+   */
+  unescaped_backticks?: Lint;
+  /**
+   * detects unused footnote definitions.
+   *
+   * @default "warn"
+   */
+  unused_footnote_definition?: Lint;
+  /**
+   * The group of all rustdoc lints (`#![allow(rustdoc::all)]`).
+   */
+  all?: Lint;
+  [k: string]: Lint | undefined;
 }
 export interface DetailedLint {
   level?: LintLevel;

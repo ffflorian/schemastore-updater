@@ -1,9 +1,25 @@
 /* eslint-disable */
 
-export type HttpsJsonSchemastoreOrgAwsCdkAppconfigFeatureflags100Json = FlagSetDefinition;
+export type AwsCdkAppconfigFeatureflags100 = FlagSetDefinition;
 export type FlagSchemaVersions = '1';
 export type CustomerDefinedName = string;
 export type CustomerDefinedDescription = string;
+export type StringConstraints = (
+  | {
+      pattern?: never;
+    }
+  | {
+      enum?: never;
+    }
+) & {
+  type: 'string';
+  required?: boolean;
+  pattern?: string;
+  /**
+   * @maxItems 100
+   */
+  enum?: (string | number)[];
+};
 export type ElementConstraints = NumberConstraints | StringConstraints;
 export type AttributeValue = string | number | boolean | (string | number)[];
 
@@ -13,7 +29,7 @@ export interface FlagSetDefinition {
   values: FlagValues;
 }
 export interface FlagDefinitions {
-  [k: string]: FlagDefinition;
+  [k: string]: FlagDefinition | undefined;
 }
 /**
  * This interface was referenced by `FlagDefinitions`'s JSON-Schema definition
@@ -31,7 +47,7 @@ export interface FlagDefinition {
   attributes: AttributeDefinitions;
 }
 export interface AttributeDefinitions {
-  [k: string]: AttributeDefinition;
+  [k: string]: AttributeDefinition | undefined;
 }
 /**
  * This interface was referenced by `AttributeDefinitions`'s JSON-Schema definition
@@ -47,15 +63,6 @@ export interface NumberConstraints {
   minimum?: number;
   maximum?: number;
 }
-export interface StringConstraints {
-  type: 'string';
-  required?: boolean;
-  pattern?: string;
-  /**
-   * @maxItems 100
-   */
-  enum?: (string | number)[];
-}
 export interface ArrayConstraints {
   type: 'array';
   required?: boolean;
@@ -66,7 +73,7 @@ export interface BoolConstraints {
   required?: boolean;
 }
 export interface FlagValues {
-  [k: string]: FlagValue;
+  [k: string]: FlagValue | undefined;
 }
 /**
  * This interface was referenced by `FlagValues`'s JSON-Schema definition

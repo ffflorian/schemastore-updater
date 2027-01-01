@@ -11,18 +11,26 @@ export type RelativePath = string;
 export interface DepSyncWorkspaceManifest {
   /**
    * Workspace settings. All paths are relative to the folder containing .dep-sync, not to the manifest file. Omit fields to use their defaults.
+   *
+   * @default {}
    */
   workspace?: {
     /**
      * Folders searched recursively for existing Git repositories. Repositories are matched by their origin URLs, not directory names. The default_clone_root is always searched too. Defaults to [apps, packages].
+     *
+     * @default ["apps","packages"]
      */
     search_roots?: RelativePath[];
     /**
      * Parent folder for missing dependency clones, relative to the workspace root. New clones use the Git repository basename. This folder is also searched for existing clones. Defaults to packages.
+     *
+     * @default "packages"
      */
     default_clone_root?: RelativePath;
     /**
      * When true, pull prepares a root Pub workspace for the selected app, managed Git packages, local path dependencies, and explicit nested workspace members. Requires each member's Dart SDK lower bound to be at least 3.6.0. Creates resolution overrides when needed, preserves compatible user configuration, and rejects conflicts without rewriting SDK constraints. Pull resolves dependencies after preparation unless --skip-pub-get is supplied; Melos is not required. Defaults to false; disabling it leaves existing generated files in place.
+     *
+     * @default false
      */
     use_resolution_workspace?: boolean;
   };
@@ -30,6 +38,8 @@ export interface DepSyncWorkspaceManifest {
    * Exact Dart dependency names excluded from cloning, checkout, and ref pinning. These are package names, not folder names, URLs, or globs. Pub still resolves them normally. A repository cannot contain both managed and ignored Git declarations. Defaults to an empty list.
    *
    * Items: Exact dependency name from the consuming app's pubspec.yaml.
+   *
+   * @default []
    */
   ignore_packages?: string[];
   /**
@@ -56,8 +66,6 @@ export interface DepSyncWorkspaceManifest {
       name: string;
       /**
        * Exact package names declared in the standalone pubspec, combined into this section.
-       *
-       * @minItems 1
        */
       includes: [string, ...string[]];
     }[];
@@ -67,10 +75,14 @@ export interface DepSyncWorkspaceManifest {
     ignore?: {
       /**
        * Omit commits whose Conventional Commit type matches one of these case-insensitive patterns. test matches test: and test(scope):; chore* matches chore and chore-prefixed types. * matches zero or more characters. Unprefixed commits remain included. Applies to standalone and package logs.
+       *
+       * @default []
        */
       commits?: string[];
       /**
        * Exclude changed files using case-sensitive Git glob patterns relative to each package (or standalone) root. A commit appears only if it changes a non-ignored file in that package. * matches within a path component; ** matches nested directories. Defaults to no exclusions.
+       *
+       * @default []
        */
       files?: RelativePath[];
     };
@@ -86,6 +98,8 @@ export interface DepSyncWorkspaceManifest {
     tags?: {
       /**
        * Ordered leading tag prefixes to remove from display. First matching pattern wins. * matches within one slash-separated component; patterns must end in /. ** is unsupported. Nonmatching tags retain their full names.
+       *
+       * @default []
        */
       'trim-prefix'?: string[];
     };

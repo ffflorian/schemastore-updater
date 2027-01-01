@@ -537,7 +537,6 @@ export interface JSONSchemaForExpoSDK40AppManifest {
          */
         googleMobileAdsAutoInit?: boolean;
         /**
-         * @deprecated
          * @deprecated Use `googleServicesFile` instead. [Google Sign-In Android SDK](https://developers.google.com/identity/sign-in/android/start-integrating) keys for your standalone app.
          */
         googleSignIn?: {

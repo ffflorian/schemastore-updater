@@ -3,6 +3,8 @@
 export interface JSONSchemaForTsdrcFiles {
   /**
    * Enabled by default, setting this option to false disables strict SSL. Passed to request package. Useful behind (corporate) proxies that act like man-in-the middle on https connections.
+   *
+   * @default true
    */
   strictSSL?: boolean;
   /**

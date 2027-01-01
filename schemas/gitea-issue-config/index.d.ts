@@ -3,8 +3,6 @@
 /**
  * Contact links
  * https://docs.gitea.com/usage/issue-pull-request-templates#possible-options
- *
- * @minItems 1
  */
 export type ContactLinks = [
   {

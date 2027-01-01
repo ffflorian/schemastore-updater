@@ -14,6 +14,8 @@ export interface TYPO3FormConfiguration {
     resource: string;
     /**
      * Treats resource as a pattern like "*.yaml".
+     *
+     * @default false
      */
     glob?: boolean;
   }[];
@@ -27,6 +29,8 @@ export interface TYPO3FormConfiguration {
   label?: string;
   /**
    * Lower priorities are loaded first.
+   *
+   * @default 100
    */
   priority?: number;
   /**
@@ -51,10 +55,14 @@ export interface TYPO3FormConfiguration {
       | string[];
     /**
      * Allows saving forms in extension paths.
+     *
+     * @default false
      */
     allowSaveToExtensionPaths?: boolean;
     /**
      * Allows deleting forms in extension paths.
+     *
+     * @default false
      */
     allowDeleteFromExtensionPaths?: boolean;
     /**
@@ -67,6 +75,8 @@ export interface TYPO3FormConfiguration {
       | string[];
     /**
      * Sorts ascending in the form manager.
+     *
+     * @default true
      */
     sortAscending?: boolean;
   };

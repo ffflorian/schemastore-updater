@@ -3,11 +3,9 @@
 /**
  * Schema for imageoptimizer.json files
  */
-export interface HttpsJsonSchemastoreOrgImageoptimizerJson {
+export interface Imageoptimizer {
   /**
    * An array of optimization rules
-   *
-   * @minItems 1
    */
   optimizations?: [
     {
@@ -17,10 +15,14 @@ export interface HttpsJsonSchemastoreOrgImageoptimizerJson {
       includes: string[];
       /**
        * An array of globbing patterns of files/folders to exclude in the optimization
+       *
+       * @default ["node_modules","bower_components","jspm_packages"]
        */
       excludes?: string[];
       /**
        * When set to true, images are compressed a lot more but with a slight quality loss that may not be visible to the human eye.
+       *
+       * @default false
        */
       lossy?: boolean;
       [k: string]: unknown | undefined;
@@ -32,10 +34,14 @@ export interface HttpsJsonSchemastoreOrgImageoptimizerJson {
       includes: string[];
       /**
        * An array of globbing patterns of files/folders to exclude in the optimization
+       *
+       * @default ["node_modules","bower_components","jspm_packages"]
        */
       excludes?: string[];
       /**
        * When set to true, images are compressed a lot more but with a slight quality loss that may not be visible to the human eye.
+       *
+       * @default false
        */
       lossy?: boolean;
       [k: string]: unknown | undefined;

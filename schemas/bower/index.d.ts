@@ -88,11 +88,8 @@ export interface JSONSchemaForBowerConfigurationFiles {
   moduleType?: string | ('amd' | 'es6' | 'globals' | 'node' | 'yui')[];
   /**
    * Any property starting with _ is valid.
-   *
-   * This interface was referenced by `JSONSchemaForBowerConfigurationFiles`'s JSON-Schema definition
-   * via the `patternProperty` "^_".
    */
-  [k: string]:
+  [k: `_${string}`]:
     | unknown[]
     | boolean
     | number
@@ -101,28 +98,6 @@ export interface JSONSchemaForBowerConfigurationFiles {
         [k: string]: unknown | undefined;
       }
     | string
-    | string[]
-    | (
-        | string
-        | {
-            [k: string]: unknown | undefined;
-          }
-      )[]
-    | {
-        type?: 'git';
-        url?: string;
-        [k: string]: unknown | undefined;
-      }
-    | {
-        [k: string]: string | undefined;
-      }
-    | {
-        [k: string]:
-          | {
-              [k: string]: string | unknown[] | undefined;
-            }
-          | undefined;
-      }
-    | ('amd' | 'es6' | 'globals' | 'node' | 'yui')[]
     | undefined;
+  [k: string]: unknown | undefined;
 }

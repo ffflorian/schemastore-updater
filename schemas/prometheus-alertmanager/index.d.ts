@@ -3,7 +3,7 @@
 /**
  * Prometheus Alertmanager configuration file
  */
-export type HttpsWwwSchemastoreOrgPrometheusAlertmanagerJson = {
+export type PrometheusAlertmanager = {
   global?: {
     /**
      * The default SMTP From header field
@@ -15,6 +15,8 @@ export type HttpsWwwSchemastoreOrgPrometheusAlertmanagerJson = {
     smtp_smarthost?: string;
     /**
      * The default hostname to identify to the SMTP server
+     *
+     * @default "localhost"
      */
     smtp_hello?: string;
     smtp_auth_username?: string;
@@ -25,8 +27,13 @@ export type HttpsWwwSchemastoreOrgPrometheusAlertmanagerJson = {
     smtp_auth_secret_file?: string;
     /**
      * The default SMTP TLS requirement
+     *
+     * @default true
      */
     smtp_require_tls?: boolean;
+    /**
+     * The default TLS configuration for SMTP receivers
+     */
     smtp_tls_config?: TlsConfig;
     /**
      * Force implicit TLS regardless of the SMTP port
@@ -40,20 +47,38 @@ export type HttpsWwwSchemastoreOrgPrometheusAlertmanagerJson = {
     slack_app_url?: string;
     victorops_api_key?: string;
     victorops_api_key_file?: string;
+    /**
+     * @default "https://alert.victorops.com/integrations/generic/20131114/alert/"
+     */
     victorops_api_url?: string;
+    /**
+     * @default "https://events.pagerduty.com/v2/enqueue"
+     */
     pagerduty_url?: string;
     opsgenie_api_key?: string;
     opsgenie_api_key_file?: string;
+    /**
+     * @default "https://api.opsgenie.com/"
+     */
     opsgenie_api_url?: string;
+    /**
+     * @default "https://open.rocket.chat/"
+     */
     rocketchat_api_url?: string;
     rocketchat_token?: string;
     rocketchat_token_file?: string;
     rocketchat_token_id?: string;
     rocketchat_token_id_file?: string;
+    /**
+     * @default "https://qyapi.weixin.qq.com/cgi-bin/"
+     */
     wechat_api_url?: string;
     wechat_api_secret?: string;
     wechat_api_secret_file?: string;
     wechat_api_corp_id?: string;
+    /**
+     * @default "https://api.telegram.org"
+     */
     telegram_api_url?: string;
     /**
      * The default Telegram bot token. It is mutually exclusive with `telegram_bot_token_file`
@@ -63,11 +88,20 @@ export type HttpsWwwSchemastoreOrgPrometheusAlertmanagerJson = {
      * Read the default Telegram bot token from a file. It is mutually exclusive with `telegram_bot_token`
      */
     telegram_bot_token_file?: string;
+    /**
+     * @default "https://webexapis.com/v1/messages"
+     */
     webex_api_url?: string;
     mattermost_webhook_url?: string;
     mattermost_webhook_url_file?: string;
+    /**
+     * The default HTTP client configuration
+     */
     http_config?: HttpConfig;
-    resolve_timeout?: string;
+    /**
+     * @default "5m"
+     */
+    resolve_timeout?: Duration;
   };
   /**
    * Files from which custom notification template definitions are read. The last component may use a wildcard matcher, e.g. 'templates/*.tmpl'.
@@ -81,6 +115,9 @@ export type HttpsWwwSchemastoreOrgPrometheusAlertmanagerJson = {
    */
   mute_time_intervals?: TimeInterval[] | null;
   time_intervals?: TimeInterval[] | null;
+  /**
+   * Configures distributed tracing for Alertmanager
+   */
   tracing?: TracingConfig;
   /**
    * Captures significant Alertmanager events and ships them to one or more outputs. Requires `--enable-feature=event-recorder`
@@ -129,20 +166,15 @@ export type HttpsWwwSchemastoreOrgPrometheusAlertmanagerJson = {
     }[];
   };
 } | null;
+export type Duration = string;
 /**
  * A label name. Since Alertmanager 0.27 it can be any non-empty UTF-8 string
  */
 export type Labelname = string;
 export type Labelvalue = string;
 export type Regex = string;
-/**
- * A list of matchers that an alert has to fulfill to match the node
- */
 export type Matcher = string[];
 
-/**
- * The default TLS configuration for SMTP receivers
- */
 export interface TlsConfig {
   /**
    * Text of the CA certificate. It is mutually exclusive with `ca_file`
@@ -174,6 +206,8 @@ export interface TlsConfig {
   server_name?: string;
   /**
    * Disable validation of the server certificate
+   *
+   * @default false
    */
   insecure_skip_verify?: boolean;
   /**
@@ -185,9 +219,6 @@ export interface TlsConfig {
    */
   max_version?: 'TLS10' | 'TLS11' | 'TLS12' | 'TLS13';
 }
-/**
- * The default HTTP client configuration
- */
 export interface HttpConfig {
   /**
    * Sets the `Authorization` header with the configured username and password. password and password_file are mutually exclusive
@@ -204,6 +235,8 @@ export interface HttpConfig {
   authorization?: {
     /**
      * Sets the authentication type
+     *
+     * @default "Bearer"
      */
     type?: string;
     /**
@@ -215,9 +248,14 @@ export interface HttpConfig {
      */
     credentials_file?: string;
   };
+  /**
+   * Optional OAuth 2.0 configuration. Cannot be used at the same time as basic_auth or authorization
+   */
   oauth2?: Oauth2;
   /**
    * Whether to enable HTTP2
+   *
+   * @default true
    */
   enable_http2?: boolean;
   /**
@@ -230,6 +268,8 @@ export interface HttpConfig {
   no_proxy?: string;
   /**
    * Use proxy URL indicated by environment variables (HTTP_PROXY, http_proxy, HTTPS_PROXY, https_proxy, NO_PROXY, and no_proxy)
+   *
+   * @default false
    */
   proxy_from_environment?: boolean;
   /**
@@ -240,14 +280,19 @@ export interface HttpConfig {
   };
   /**
    * Configure whether HTTP requests follow HTTP 3xx redirects
+   *
+   * @default true
    */
   follow_redirects?: boolean;
+  /**
+   * Configures the TLS settings
+   */
   tls_config?: TlsConfig;
+  /**
+   * Custom HTTP headers to be sent along with each request. Headers that are set by Prometheus itself can't be overwritten
+   */
   http_headers?: HttpHeaders;
 }
-/**
- * Optional OAuth 2.0 configuration. Cannot be used at the same time as basic_auth or authorization
- */
 export interface Oauth2 {
   client_id?: string;
   client_secret?: string;
@@ -269,6 +314,9 @@ export interface Oauth2 {
   endpoint_params?: {
     [k: string]: string | undefined;
   };
+  /**
+   * Configures the token request's TLS settings
+   */
   tls_config?: TlsConfig;
   /**
    * Optional proxy URL
@@ -280,6 +328,8 @@ export interface Oauth2 {
   no_proxy?: string;
   /**
    * Use proxy URL indicated by environment variables (HTTP_PROXY, https_proxy, HTTPs_PROXY, https_proxy, and no_proxy)
+   *
+   * @default false
    */
   proxy_from_environment?: boolean;
   /**
@@ -289,9 +339,6 @@ export interface Oauth2 {
     [k: string]: string[] | undefined;
   };
 }
-/**
- * Custom HTTP headers to be sent along with each request. Headers that are set by Prometheus itself can't be overwritten
- */
 export interface HttpHeaders {
   [k: string]:
     | {
@@ -316,6 +363,8 @@ export interface Route {
   group_by?: ['...'] | Labelname[];
   /**
    * Whether an alert should continue matching subsequent sibling nodes
+   *
+   * @default false
    */
   continue?: boolean;
   /**
@@ -330,19 +379,28 @@ export interface Route {
   match_re?: {
     [k: string]: Regex | undefined;
   };
+  /**
+   * A list of matchers that an alert has to fulfill to match the node
+   */
   matchers?: Matcher;
   /**
    * How long to initially wait to send a notification for a group of alerts. Allows to wait for an inhibiting alert to arrive or collect more initial alerts for the same group. (Usually ~0s to few minutes.) If omitted, child routes inherit the group_wait of the parent route
+   *
+   * @default "30s"
    */
-  group_wait?: string;
+  group_wait?: Duration;
   /**
    * How long to wait before sending a notification about new alerts that are added to a group of alerts for which an initial notification has already been sent. (Usually ~5m or more.) If omitted, child routes inherit the group_interval of the parent route.
+   *
+   * @default "5m"
    */
-  group_interval?: string;
+  group_interval?: Duration;
   /**
    * How long to wait before sending a notification again if it has already been sent successfully for an alert. (Usually ~3h or more). If omitted, child routes inherit the repeat_interval of the parent route. Note that this parameter is implicitly bound by Alertmanager's `--data.retention` configuration flag. Notifications will be resent after either repeat_interval or the data retention period have passed, whichever occurs first. `repeat_interval` should be a multiple of `group_interval`
+   *
+   * @default "4h"
    */
-  repeat_interval?: string;
+  repeat_interval?: Duration;
   /**
    * Times when the route should be muted. These must match the name of a time interval defined in the time_intervals section. Additionally, the root node cannot have any mute times. When a route is muted it will not send any notifications, but otherwise acts normally (including ending the route-matching process if the `continue` option is not set.)
    */
@@ -373,6 +431,8 @@ export interface Receiver {
   discord_configs?: {
     /**
      * Whether to notify about resolved alerts
+     *
+     * @default true
      */
     send_resolved?: boolean;
     /**
@@ -385,33 +445,50 @@ export interface Receiver {
     webhook_url_file?: string;
     /**
      * Message title template
+     *
+     * @default "{{ template \"discord.default.title\" . }}"
      */
     title?: string;
     /**
      * Message body template
+     *
+     * @default "{{ template \"discord.default.message\" . }}"
      */
     message?: string;
     /**
      * Message content template. Limited to 2000 characters
+     *
+     * @default "{{ template \"discord.default.content\" . }}"
      */
     content?: string;
     /**
      * Embed color template. Renders to red, green, grey, yellow, orange, blue, purple or '#RRGGBB', ignoring case
+     *
+     * @default "{{ template \"discord.default.color\" . }}"
      */
     color?: string;
     /**
      * Message username
+     *
+     * @default ""
      */
     username?: string;
     /**
      * Message avatar URL
+     *
+     * @default ""
      */
     avatar_url?: string;
+    /**
+     * The HTTP client's configuration
+     */
     http_config?: HttpConfig;
   }[];
   email_configs?: {
     /**
      * Whether to notify about resolved alerts
+     *
+     * @default true
      */
     send_resolved?: boolean;
     /**
@@ -440,6 +517,9 @@ export interface Receiver {
      *  The SMTP TLS requirement. Note that Go does not support unencrypted connections to remote SMTP endpoints
      */
     require_tls?: boolean;
+    /**
+     * TLS configuration
+     */
     tls_config?: TlsConfig;
     /**
      * Whether to force the use of implicit TLS (direct TLS connection). If not set, it is detected from the port
@@ -447,6 +527,8 @@ export interface Receiver {
     force_implicit_tls?: boolean;
     /**
      * The HTML body of the email notification
+     *
+     * @default "{{ template \"email.default.html\" . }}"
      */
     html?: string;
     /**
@@ -465,10 +547,14 @@ export interface Receiver {
     threading?: {
       /**
        * Whether to enable threading, which makes alert notifications in the same alert group show up in the same email thread
+       *
+       * @default false
        */
       enabled?: boolean;
       /**
        * What granularity of the current date to thread by
+       *
+       * @default "daily"
        */
       thread_by_date?: 'daily' | 'none';
     };
@@ -476,6 +562,8 @@ export interface Receiver {
   incidentio_configs?: {
     /**
      * Whether to notify about resolved alerts
+     *
+     * @default true
      */
     send_resolved?: boolean;
     /**
@@ -496,23 +584,32 @@ export interface Receiver {
     alert_source_token_file?: string;
     /**
      * The maximum number of alerts to be sent per incident.io message. 0 allows an unlimited number of alerts
+     *
+     * @default 0
      */
     max_alerts?: number;
     /**
      * The maximum time allowed to invoke incident.io. 0s does not impose a timeout
+     *
+     * @default "0s"
      */
-    timeout?: string;
+    timeout?: Duration;
     /**
      * A set of arbitrary key/value pairs to include with alerts. The values may be templates
      */
     metadata?: {
       [k: string]: string | undefined;
     };
+    /**
+     * The HTTP client's configuration
+     */
     http_config?: HttpConfig;
   }[];
   mattermost_configs?: {
     /**
      * Whether to notify about resolved alerts
+     *
+     * @default true
      */
     send_resolved?: boolean;
     /**
@@ -539,14 +636,29 @@ export interface Receiver {
      * Overrides the profile picture and the icon_url parameter
      */
     icon_emoji?: string;
+    /**
+     * @default "{{ template \"mattermost.default.fallback\" . }}"
+     */
     fallback?: string;
+    /**
+     * @default "{{ template \"mattermost.default.color\" . }}"
+     */
     color?: string;
     pretext?: string;
+    /**
+     * @default "{{ template \"mattermost.default.text\" . }}"
+     */
     text?: string;
     author_name?: string;
     author_link?: string;
     author_icon?: string;
+    /**
+     * @default "{{ template \"mattermost.default.title\" . }}"
+     */
     title?: string;
+    /**
+     * @default "{{ template \"mattermost.default.titlelink\" . }}"
+     */
     title_link?: string;
     fields?: {
       title?: string;
@@ -597,18 +709,27 @@ export interface Receiver {
       priority?: string;
       /**
        * Whether the message requires an acknowledgment from the users
+       *
+       * @default false
        */
       requested_ack?: boolean;
       /**
        * Whether recipients receive a persistent notification every five minutes until they acknowledge the message
+       *
+       * @default false
        */
       persistent_notifications?: boolean;
     };
+    /**
+     * The HTTP client's configuration
+     */
     http_config?: HttpConfig;
   }[];
   msteams_configs?: {
     /**
      * Whether to notify about resolved alerts
+     *
+     * @default true
      */
     send_resolved?: boolean;
     /**
@@ -621,21 +742,32 @@ export interface Receiver {
     webhook_url_file?: string;
     /**
      * Message title template
+     *
+     * @default "{{ template \"msteams.default.title\" . }}"
      */
     title?: string;
     /**
      * Message summary template
+     *
+     * @default "{{ template \"msteams.default.summary\" . }}"
      */
     summary?: string;
     /**
      * Message body template
+     *
+     * @default "{{ template \"msteams.default.text\" . }}"
      */
     text?: string;
+    /**
+     * The HTTP client's configuration
+     */
     http_config?: HttpConfig;
   }[];
   msteamsv2_configs?: {
     /**
      * Whether to notify about resolved alerts
+     *
+     * @default true
      */
     send_resolved?: boolean;
     /**
@@ -648,17 +780,26 @@ export interface Receiver {
     webhook_url_file?: string;
     /**
      * Message title template
+     *
+     * @default "{{ template \"msteamsv2.default.title\" . }}"
      */
     title?: string;
     /**
      * Message body template
+     *
+     * @default "{{ template \"msteamsv2.default.text\" . }}"
      */
     text?: string;
+    /**
+     * The HTTP client's configuration
+     */
     http_config?: HttpConfig;
   }[];
   jira_configs?: {
     /**
      * Whether to notify about resolved alerts
+     *
+     * @default true
      */
     send_resolved?: boolean;
     /**
@@ -667,6 +808,8 @@ export interface Receiver {
     api_url?: string;
     /**
      * The API type to use for search requests
+     *
+     * @default "auto"
      */
     api_type?: 'auto' | 'cloud' | 'datacenter';
     /**
@@ -681,10 +824,14 @@ export interface Receiver {
       | {
           /**
            * Template for the issue summary
+           *
+           * @default "{{ template \"jira.default.summary\" . }}"
            */
           template?: string;
           /**
            * If set to false, the summary will not be updated when updating an existing issue
+           *
+           * @default true
            */
           enable_update?: boolean;
         };
@@ -696,10 +843,14 @@ export interface Receiver {
       | {
           /**
            * Template for the issue description
+           *
+           * @default "{{ template \"jira.default.description\" . }}"
            */
           template?: string;
           /**
            * If set to false, the description will not be updated when updating an existing issue
+           *
+           * @default true
            */
           enable_update?: boolean;
         };
@@ -709,6 +860,8 @@ export interface Receiver {
     labels?: string[];
     /**
      * Priority of the issue
+     *
+     * @default "{{ template \"jira.default.priority\" . }}"
      */
     priority?: string;
     /**
@@ -730,18 +883,23 @@ export interface Receiver {
     /**
      * If reopen_transition is defined, reopen the issue when it is not older than this value (rounded down to the nearest minute). The resolutiondate field is used to determine the age of the issue
      */
-    reopen_duration?: string;
+    reopen_duration?: Duration;
     /**
      * Other issue and custom fields
      */
     fields?: {
       [k: string]: unknown | undefined;
     };
+    /**
+     * The HTTP client's configuration. You must use this configuration to supply the personal access token (PAT) as part of the HTTP `Authorization` header. For Jira Cloud, use basic_auth with the email address as the username and the PAT as the password. For Jira Data Center, use the 'authorization' field with 'credentials: <PAT value>'
+     */
     http_config?: HttpConfig;
   }[];
   opsgenie_configs?: {
     /**
      * Whether to notify about resolved alerts
+     *
+     * @default true
      */
     send_resolved?: boolean;
     /**
@@ -758,14 +916,20 @@ export interface Receiver {
     api_url?: string;
     /**
      * Alert text limited to 130 characters
+     *
+     * @default "{{ template \"opsgenie.default.message\" . }}"
      */
     message?: string;
     /**
      * A description of the alert
+     *
+     * @default "{{ template \"opsgenie.default.description\" . }}"
      */
     description?: string;
     /**
      * A backlink to the sender of the notification
+     *
+     * @default "{{ template \"opsgenie.default.source\" . }}"
      */
     source?: string;
     details?: {
@@ -794,9 +958,11 @@ export interface Receiver {
     /**
      * Priority level of alert. Possible values are P1, P2, P3, P4, and P5, or a template that renders to one of them
      */
-    priority?: ('P1' | 'P2' | 'P3' | 'P4' | 'P5') | string;
+    priority?: 'P1' | 'P2' | 'P3' | 'P4' | 'P5' | (string & {});
     /**
      * Whether to update message and description of the alert in OpsGenie if it already exists. By default, the alert is never updated in OpsGenie, the new message only appears in activity log
+     *
+     * @default false
      */
     update_alerts?: boolean;
     /**
@@ -807,11 +973,16 @@ export interface Receiver {
      * Comma separated list of actions that will be available for the alert
      */
     actions?: string;
+    /**
+     * The HTTP client's configuration
+     */
     http_config?: HttpConfig;
   }[];
   pagerduty_configs?: {
     /**
      * Whether to notify about resolved alerts
+     *
+     * @default true
      */
     send_resolved?: boolean;
     /**
@@ -836,31 +1007,53 @@ export interface Receiver {
     url?: string;
     /**
      * The client identification of the Alertmanager
+     *
+     * @default "{{ template \"pagerduty.default.client\" . }}"
      */
     client?: string;
     /**
      * A backlink to the sender of the notification
+     *
+     * @default "{{ template \"pagerduty.default.clientURL\" . }}"
      */
     client_url?: string;
     /**
      * A description of the incident
+     *
+     * @default "{{ template \"pagerduty.default.description\" .}}"
      */
     description?: string;
     /**
      * Severity of the incident
+     *
+     * @default "error"
      */
     severity?: string;
     /**
      * Unique location of the affected system
+     *
+     * @default "client"
      */
     source?: string;
     /**
      * A set of arbitrary key/value pairs that provide further detail about the incident. Nested key/value pairs are accepted when using PagerDuty integration type `Events API v2`
      */
     details?: {
+      /**
+       * @default "{{ template \"pagerduty.default.instances\" .Alerts.Firing }}"
+       */
       firing?: string;
+      /**
+       * @default "{{ template \"pagerduty.default.instances\" .Alerts.Resolved }}"
+       */
       resolved?: string;
+      /**
+       * @default "{{ .Alerts.Firing | len }}"
+       */
       num_firing?: string;
+      /**
+       * @default "{{ .Alerts.Resolved | len }}"
+       */
       num_resolved?: string;
       [k: string]: unknown | undefined;
     };
@@ -891,15 +1084,22 @@ export interface Receiver {
      * The class/type of the event
      */
     class?: string;
+    /**
+     * The HTTP client's configuration
+     */
     http_config?: HttpConfig;
     /**
      * The maximum time to wait for a PagerDuty request to complete, before failing the request and allowing it to be retried. The default value of 0s indicates that no timeout should be applied. NOTE: This will have no effect if set higher than the group_interval
+     *
+     * @default "0s"
      */
-    timeout?: string;
+    timeout?: Duration;
   }[];
   pushover_configs?: {
     /**
      * Whether to notify about resolved alerts
+     *
+     * @default true
      */
     send_resolved?: boolean;
     /**
@@ -920,14 +1120,20 @@ export interface Receiver {
     token_file?: string;
     /**
      * Notification title
+     *
+     * @default "{{ template \"pushover.default.title\" . }}"
      */
     title?: string;
     /**
      * Notification message
+     *
+     * @default "{{ template \"pushover.default.message\" . }}"
      */
     message?: string;
     /**
      * A supplementary URL shown alongside the message
+     *
+     * @default "{{ template \"pushover.default.url\" . }}"
      */
     url?: string;
     /**
@@ -944,33 +1150,48 @@ export interface Receiver {
     sound?: string;
     /**
      * Priority, see https://pushover.net/api#priority
+     *
+     * @default "{{ if eq .Status \"firing\" }}2{{ else }}0{{ end }}"
      */
     priority?: string;
     /**
      * How often the Pushover servers will send the same notification to the user. Must be at least 30 seconds
+     *
+     * @default "1m"
      */
-    retry?: string;
+    retry?: Duration;
     /**
      * How long your notification will continue to be retried for, unless the user acknowledges the notification
+     *
+     * @default "1h"
      */
-    expire?: string;
+    expire?: Duration;
     /**
      * Optional time to live (TTL) to use for notification, see https://pushover.net/api#ttl
      */
-    ttl?: string;
+    ttl?: Duration;
     /**
      * Whether to format the message as HTML, see https://pushover.net/api#html. html and monospace are mutually exclusive
+     *
+     * @default false
      */
     html?: boolean;
     /**
      * Whether to format the message as monospace, see https://pushover.net/api#html. html and monospace are mutually exclusive
+     *
+     * @default false
      */
     monospace?: boolean;
+    /**
+     * The HTTP client's configuration
+     */
     http_config?: HttpConfig;
   }[];
   rocketchat_configs?: {
     /**
      * Whether to notify about resolved alerts
+     *
+     * @default true
      */
     send_resolved?: boolean;
     api_url?: string;
@@ -991,15 +1212,33 @@ export interface Receiver {
      * The sender token_id. token_id and token_id_file are mutually exclusive
      */
     token_id_file?: string;
+    /**
+     * @default "{{ if eq .Status \"firing\" }}red{{ else }}green{{ end }}"
+     */
     color?: string;
+    /**
+     * @default "{{ template \"rocketchat.default.emoji\" . }}"
+     */
     emoji?: string;
+    /**
+     * @default "{{ template \"rocketchat.default.iconurl\" . }}"
+     */
     icon_url?: string;
     /**
      * Top-level message text, shown above the attachment and used in desktop and push notifications
      */
     message_text?: string;
+    /**
+     * @default "{{ template \"rocketchat.default.text\" . }}"
+     */
     text?: string;
+    /**
+     * @default "{{ template \"rocketchat.default.title\" . }}"
+     */
     title?: string;
+    /**
+     * @default "{{ template \"rocketchat.default.titlelink\" . }}"
+     */
     title_link?: string;
     fields?: {
       title?: string;
@@ -1008,7 +1247,13 @@ export interface Receiver {
     }[];
     image_url?: string;
     thumb_url?: string;
+    /**
+     * @default false
+     */
     link_names?: boolean;
+    /**
+     * @default false
+     */
     short_fields?: boolean;
     actions?: {
       /**
@@ -1019,11 +1264,16 @@ export interface Receiver {
       url?: string;
       msg?: string;
     }[];
+    /**
+     * The HTTP client's configuration
+     */
     http_config?: HttpConfig;
   }[];
   slack_configs?: {
     /**
      * Whether to notify about resolved alerts
+     *
+     * @default true
      */
     send_resolved?: boolean;
     api_url?: string;
@@ -1043,11 +1293,17 @@ export interface Receiver {
     channel?: string;
     icon_emoji?: string;
     icon_url?: string;
+    /**
+     * @default false
+     */
     link_names?: boolean;
     /**
      * The text content of the Slack message, sent as the top-level `text` field
      */
     message_text?: string;
+    /**
+     * @default "{{ template \"slack.default.username\" . }}"
+     */
     username?: string;
     actions?: {
       text: string;
@@ -1063,40 +1319,81 @@ export interface Receiver {
       };
       style?: string;
     }[];
+    /**
+     * @default "{{ template \"slack.default.callbackid\" . }}"
+     */
     callback_id?: string;
+    /**
+     * @default "{{ if eq .Status \"firing\" }}danger{{ else }}good{{ end }}"
+     */
     color?: string;
+    /**
+     * @default "{{ template \"slack.default.fallback\" . }}"
+     */
     fallback?: string;
     fields?: {
       title: string;
       value: string;
       short?: boolean;
     }[];
+    /**
+     * @default "{{ template \"slack.default.footer\" . }}"
+     */
     footer?: string;
+    /**
+     * @default ["fallback","pretext","text"]
+     */
     mrkdwn_in?: string[];
+    /**
+     * @default "{{ template \"slack.default.pretext\" . }}"
+     */
     pretext?: string;
+    /**
+     * @default false
+     */
     short_fields?: boolean;
+    /**
+     * @default "{{ template \"slack.default.text\" . }}"
+     */
     text?: string;
+    /**
+     * @default "{{ template \"slack.default.title\" . }}"
+     */
     title?: string;
+    /**
+     * @default "{{ template \"slack.default.titlelink\" . }}"
+     */
     title_link?: string;
     image_url?: string;
     thumb_url?: string;
+    /**
+     * The HTTP client's configuration
+     */
     http_config?: HttpConfig;
     /**
      * The maximum time to wait for a Slack request to complete, before failing the request and allowing it to be retried. The default value of 0s indicates that no timeout should be applied. NOTE: This will have no effect if set higher than the group_interval
+     *
+     * @default "0s"
      */
-    timeout?: string;
+    timeout?: Duration;
     /**
      * Update existing Slack messages instead of creating new ones on alert state change. Webhook URLs do not support updates
+     *
+     * @default false
      */
     update_message?: boolean;
     /**
      * Post subsequent notifications for an alert group as replies in the thread of the initial message. Webhook URLs do not support threads
+     *
+     * @default false
      */
     post_updates_to_thread?: boolean;
   }[];
   sns_configs?: {
     /**
      * Whether to notify about resolved alerts
+     *
+     * @default true
      */
     send_resolved?: boolean;
     /**
@@ -1135,6 +1432,8 @@ export interface Receiver {
     topic_arn?: string;
     /**
      * Subject line when the message is delivered to email endpoints
+     *
+     * @default "{{ template \"sns.default.subject\" .}}"
      */
     subject?: string;
     /**
@@ -1147,20 +1446,29 @@ export interface Receiver {
     target_arn?: string;
     /**
      * The message content of the SNS notification
+     *
+     * @default "{{ template \"sns.default.message\" .}}"
      */
     message?: string;
     attributes?: {
       [k: string]: string | undefined;
     };
+    /**
+     * The HTTP client's configuration
+     */
     http_config?: HttpConfig;
     /**
      * Whether to use the HTTP client of the AWS SDK. Most `http_config` options are ignored then
+     *
+     * @default false
      */
     use_aws_http_client?: boolean;
   }[];
   telegram_configs?: {
     /**
      * Whether to notify about resolved alerts
+     *
+     * @default true
      */
     send_resolved?: boolean;
     /**
@@ -1189,25 +1497,38 @@ export interface Receiver {
     message_thread_id?: number;
     /**
      * Message template
+     *
+     * @default "{{ template \"telegram.default.message\" .}}"
      */
     message?: string;
     /**
      * Disable telegram notifications
+     *
+     * @default false
      */
     disable_notifications?: boolean;
     /**
      * Parse mode for telegram message, supported values are MarkdownV2, Markdown, HTML and empty string for plain text
+     *
+     * @default "HTML"
      */
     parse_mode?: 'MarkdownV2' | 'Markdown' | 'HTML' | '';
+    /**
+     * The HTTP client's configuration
+     */
     http_config?: HttpConfig;
     /**
      * The maximum time to wait for a Telegram request to complete, before failing the request and allowing it to be retried. The default value of 0s indicates that no timeout should be applied. NOTE: This will have no effect if set higher than the group_interval
+     *
+     * @default "0s"
      */
-    timeout?: string;
+    timeout?: Duration;
   }[];
   victorops_configs?: {
     /**
      * Whether to notify about resolved alerts
+     *
+     * @default true
      */
     send_resolved?: boolean;
     /**
@@ -1228,18 +1549,26 @@ export interface Receiver {
     routing_key?: string;
     /**
      * Describes the behavior of the alert (CRITICAL, WARNING, INFO)
+     *
+     * @default "CRITICAL"
      */
     message_type?: string;
     /**
      * Contains summary of the alerted problem
+     *
+     * @default "{{ template \"victorops.default.entity_display_name\" . }}"
      */
     entity_display_name?: string;
     /**
      * Contains long explanation of the alerted problem
+     *
+     * @default "{{ template \"victorops.default.state_message\" . }}"
      */
     state_message?: string;
     /**
      * The monitoring tool the state message is from
+     *
+     * @default "{{ template \"victorops.default.monitoring_tool\" . }}"
      */
     monitoring_tool?: string;
     /**
@@ -1248,11 +1577,16 @@ export interface Receiver {
     custom_fields?: {
       [k: string]: string | undefined;
     };
+    /**
+     * The HTTP client's configuration
+     */
     http_config?: HttpConfig;
   }[];
   webex_configs?: {
     /**
      * Whether to notify about resolved alerts
+     *
+     * @default true
      */
     send_resolved?: boolean;
     /**
@@ -1265,13 +1599,20 @@ export interface Receiver {
     room_id?: string;
     /**
      * Message template
+     *
+     * @default "{{ template \"webex.default.message\" .}}"
      */
     message?: string;
+    /**
+     * The HTTP client's configuration. You must use this configuration to supply the bot token as part of the HTTP `Authorization` header
+     */
     http_config?: HttpConfig;
   }[];
   webhook_configs?: {
     /**
      * Whether to notify about resolved alerts
+     *
+     * @default true
      */
     send_resolved?: boolean;
     /**
@@ -1282,25 +1623,32 @@ export interface Receiver {
      * The endpoint to send HTTP POST requests to. url and url_file are mutually exclusive.
      */
     url_file?: string;
+    /**
+     * The HTTP client's configuration
+     */
     http_config?: HttpConfig;
     /**
      * The maximum number of alerts to include in a single webhook message. Alerts above this threshold are truncated. When leaving this at its default value of 0, all alerts are included.
+     *
+     * @default 0
      */
     max_alerts?: number;
     /**
      * The maximum time to wait for a webhook request to complete, before failing the request and allowing it to be retried. The default value of 0s indicates that no timeout should be applied. NOTE: This will have no effect if set higher than the group_interval.
+     *
+     * @default "0s"
      */
-    timeout?: string;
+    timeout?: Duration;
     /**
      * Custom payload to be sent to the webhook endpoint. The strings in it are templates
      */
-    payload?: {
-      [k: string]: unknown | undefined;
-    };
+    payload?: unknown;
   }[];
   wechat_configs?: {
     /**
      * Whether to notify about resolved alerts
+     *
+     * @default true
      */
     send_resolved?: boolean;
     /**
@@ -1319,12 +1667,33 @@ export interface Receiver {
      * The corp id for authentication
      */
     corp_id?: string;
+    /**
+     * @default "{{ template \"wechat.default.message\" . }}"
+     */
     message?: string;
+    /**
+     * @default "text"
+     */
     message_type?: 'text' | 'markdown';
+    /**
+     * @default "{{ template \"wechat.default.agent_id\" . }}"
+     */
     agent_id?: string;
+    /**
+     * @default "{{ template \"wechat.default.to_user\" . }}"
+     */
     to_user?: string;
+    /**
+     * @default "{{ template \"wechat.default.to_party\" . }}"
+     */
     to_party?: string;
+    /**
+     * @default "{{ template \"wechat.default.to_tag\" . }}"
+     */
     to_tag?: string;
+    /**
+     * The HTTP client's configuration
+     */
     http_config?: HttpConfig;
   }[];
 }
@@ -1345,6 +1714,9 @@ export interface InhibitRule {
   target_match_re?: {
     [k: string]: Regex | undefined;
   };
+  /**
+   * A list of matchers that have to be fulfilled by the target alerts to be muted
+   */
   target_matchers?: Matcher;
   /**
    * DEPRECATED. Matchers for which one or more alerts have to exist for the inhibition to take effect. Use source_matchers
@@ -1358,6 +1730,9 @@ export interface InhibitRule {
   source_match_re?: {
     [k: string]: Regex | undefined;
   };
+  /**
+   * A list of matchers for which one or more alerts have to exist for the inhibition to take effect
+   */
   source_matchers?: Matcher;
   /**
    * Labels that must have an equal value in the source and target alert for the inhibition to take effect
@@ -1379,12 +1754,11 @@ export interface TimeIntervalSpec {
   years?: string[];
   location?: string;
 }
-/**
- * Configures distributed tracing for Alertmanager
- */
 export interface TracingConfig {
   /**
    * The tracing client type
+   *
+   * @default "grpc"
    */
   client_type?: 'http' | 'grpc';
   /**
@@ -1393,13 +1767,23 @@ export interface TracingConfig {
   endpoint: string;
   /**
    * The sampling fraction
+   *
+   * @default 0
    */
   sampling_fraction?: number;
   /**
    * Whether to disable TLS
+   *
+   * @default false
    */
   insecure?: boolean;
+  /**
+   * Configures the TLS settings
+   */
   tls_config?: TlsConfig;
+  /**
+   * Custom HTTP headers to be sent with the traces
+   */
   headers?: HttpHeaders;
   /**
    * The tracing compression
@@ -1407,6 +1791,8 @@ export interface TracingConfig {
   compression?: 'gzip' | '';
   /**
    * The tracing timeout
+   *
+   * @default "0s"
    */
-  timeout?: string;
+  timeout?: Duration;
 }

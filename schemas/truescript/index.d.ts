@@ -1,17 +1,38 @@
 /* eslint-disable */
 
 /**
+ * TrueScript version info. Format: "major.minor.patch"
+ */
+export type TrueScriptVersion = string;
+/**
+ * Unique ID (UUID4)
+ */
+export type UUID4 = string;
+/**
+ * TrueScript environment
+ */
+export type Environment = 'production' | 'staging' | 'development';
+/**
+ * Any monday.com ID
+ */
+export type MondayId = number;
+/**
+ * The result of the execution of the TrueScript
+ */
+export type Result = 'success' | 'error';
+
+/**
  * The Ultimate Script Language for monday.com - © 2024 MakeITSimple
  */
 export interface TrueScriptForTscriptFiles {
   /**
    * The minimal version to run this TrueScript. Format: "major.minor.patch"
    */
-  truescript_version: string;
+  truescript_version: TrueScriptVersion;
   /**
    * Unique ID of the TrueScript (UUID4)
    */
-  id: string;
+  id: UUID4;
   /**
    * Short description of the TrueScript
    */
@@ -23,11 +44,11 @@ export interface TrueScriptForTscriptFiles {
   /**
    * Intended environment to run the TrueScript
    */
-  environment: 'production' | 'staging' | 'development';
+  environment: Environment;
   /**
    * The item's ID to execute the TrueScript upon
    */
-  item_id: number;
+  item_id: MondayId;
   /**
    * Parameters that will be passed to the TrueScript
    */
@@ -45,7 +66,7 @@ export interface TrueScriptForTscriptFiles {
     /**
      * The result of the execution of the TrueScript
      */
-    result: 'success' | 'error';
+    result: Result;
     /**
      * The error info (when 'result=error')
      */

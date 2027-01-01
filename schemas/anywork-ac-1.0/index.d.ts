@@ -3,16 +3,16 @@
 /**
  * AnyWork automation config schema
  */
-export type AnyWorkAutomationConfig = {
-  [k: string]: unknown | undefined;
-} & {
+export interface AnyWorkAutomationConfig {
   /**
    * A configuration type
    */
   ctype: string;
   /**
    * A configuration version of configuration
+   *
+   * @default 1
    */
   cversion: number;
   [k: string]: unknown | undefined;
-};
+}

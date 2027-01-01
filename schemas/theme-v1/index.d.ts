@@ -19,7 +19,7 @@ export type StylesPropertiesAndElementsComplete = StylesProperties & {
   color?: unknown;
   spacing?: unknown;
   typography?: unknown;
-  elements?: StylesElementsPropertiesComplete1;
+  elements?: StylesElementsPropertiesComplete;
 };
 
 export interface JSONSchemaForWordPressBlockThemeGlobalSettingsAndStyles {
@@ -47,6 +47,10 @@ export interface JSONSchemaForWordPressBlockThemeGlobalSettingsAndStyles {
     typography?: unknown;
     border?: unknown;
     custom?: unknown;
+    /**
+     * Settings defined on a per-block basis.
+     * Since 5.8.
+     */
     blocks?: SettingsBlocksPropertiesComplete;
   };
   /**
@@ -58,7 +62,15 @@ export interface JSONSchemaForWordPressBlockThemeGlobalSettingsAndStyles {
     color?: unknown;
     spacing?: unknown;
     typography?: unknown;
+    /**
+     * Styles defined on a per-element basis using the element's selector.
+     * Since 5.8.
+     */
     elements?: StylesElementsPropertiesComplete;
+    /**
+     * Styles defined on a per-block basis using the block's selector.
+     * Since 5.8.
+     */
     blocks?: StylesBlocksPropertiesComplete;
   };
   /**
@@ -79,6 +91,8 @@ export interface JSONSchemaForWordPressBlockThemeGlobalSettingsAndStyles {
     /**
      * List of post types that can use this custom template.
      * Gutenberg plugin required.
+     *
+     * @default ["page"]
      */
     postTypes?: string[];
   }[];
@@ -100,6 +114,8 @@ export interface JSONSchemaForWordPressBlockThemeGlobalSettingsAndStyles {
     /**
      * The area the template part is used for. Block variations for `header` and `footer` values exist and will be used when the area is set to one of those.
      * Gutenberg plugin required.
+     *
+     * @default "uncategorized"
      */
     area?: string;
   }[];
@@ -113,21 +129,29 @@ export interface SettingsProperties {
     /**
      * Allow users to set custom border colors.
      * Gutenberg plugin required.
+     *
+     * @default false
      */
     customColor?: boolean;
     /**
      * Allow users to set custom border radius.
      * Gutenberg plugin required.
+     *
+     * @default false
      */
     customRadius?: boolean;
     /**
      * Allow users to set custom border styles.
      * Gutenberg plugin required.
+     *
+     * @default false
      */
     customStyle?: boolean;
     /**
      * Allow users to set custom border widths.
      * Gutenberg plugin required.
+     *
+     * @default false
      */
     customWidth?: boolean;
   };
@@ -139,21 +163,29 @@ export interface SettingsProperties {
     /**
      * Allow users to set background colors.
      * Gutenberg plugin required.
+     *
+     * @default true
      */
     background?: boolean;
     /**
      * Allow users to select custom colors.
      * Since 5.8.
+     *
+     * @default true
      */
     custom?: boolean;
     /**
      * Allow users to create custom duotone filters.
      * Since 5.8.
+     *
+     * @default true
      */
     customDuotone?: boolean;
     /**
      * Allow users to create custom gradients.
      * Since 5.8.
+     *
+     * @default true
      */
     customGradient?: boolean;
     /**
@@ -174,6 +206,9 @@ export interface SettingsProperties {
       slug: string;
       /**
        * List of colors from dark to light.
+       * Since 5.8.
+       *
+       * Items: CSS hex or rgb string.
        * Since 5.8.
        */
       colors: string[];
@@ -203,6 +238,8 @@ export interface SettingsProperties {
     /**
      * Allow users to set link colors.
      * Since 5.8.
+     *
+     * @default false
      */
     link?: boolean;
     /**
@@ -230,6 +267,8 @@ export interface SettingsProperties {
     /**
      * Allow users to set text colors.
      * Gutenberg plugin required.
+     *
+     * @default true
      */
     text?: boolean;
   };
@@ -258,21 +297,29 @@ export interface SettingsProperties {
      * Enables `--wp--style--block-gap` to be generated from styles.spacing.blockGap.
      * A value of `null` instead of `false` further disables layout styles from being generated.
      * Gutenberg plugin required.
+     *
+     * @default null
      */
     blockGap?: boolean | null;
     /**
      * Allow users to set a custom margin.
      * Since 5.8.
+     *
+     * @default false
      */
     customMargin?: boolean;
     /**
      * Allow users to set a custom padding.
      * Since 5.8.
+     *
+     * @default false
      */
     customPadding?: boolean;
     /**
      * List of units the user can use for spacing values.
      * Since 5.8.
+     *
+     * @default ["px","em","rem","vh","vw","%"]
      */
     units?: string[];
   };
@@ -284,41 +331,57 @@ export interface SettingsProperties {
     /**
      * Allow users to set custom font sizes.
      * Since 5.8.
+     *
+     * @default true
      */
     customFontSize?: boolean;
     /**
      * Allow users to set custom font styles.
      * Gutenberg plugin required.
+     *
+     * @default true
      */
     customFontStyle?: boolean;
     /**
      * Allow users to set custom font weights.
      * Gutenberg plugin required.
+     *
+     * @default true
      */
     customFontWeight?: boolean;
     /**
      * Allow users to set custom letter spacing.
      * Gutenberg plugin required.
+     *
+     * @default true
      */
     customLetterSpacing?: boolean;
     /**
      * Allow users to set custom line height.
      * Since 5.8.
+     *
+     * @default false
      */
     customLineHeight?: boolean;
     /**
      * Allow users to set custom text decorations.
      * Gutenberg plugin required.
+     *
+     * @default true
      */
     customTextDecorations?: boolean;
     /**
      * Allow users to set custom text transforms.
      * Gutenberg plugin required.
+     *
+     * @default true
      */
     customTextTransforms?: boolean;
     /**
      * Enable drop cap.
      * Since 5.8.
+     *
+     * @default true
      */
     dropCap?: boolean;
     /**
@@ -366,23 +429,16 @@ export interface SettingsProperties {
       fontFamily?: string;
     }[];
   };
+  /**
+   * Generate custom CSS custom properties of the form `--wp--custom--{key}--{nested-key}: {value};`. `camelCased` keys are transformed to `kebab-case` as to follow the CSS property naming schema. Keys at different depth levels are separated by `--`, so keys should not include `--` in the name.
+   * Since 5.8.
+   */
   custom?: SettingsCustomAdditionalProperties;
   [k: string]: unknown | undefined;
 }
-/**
- * Generate custom CSS custom properties of the form `--wp--custom--{key}--{nested-key}: {value};`. `camelCased` keys are transformed to `kebab-case` as to follow the CSS property naming schema. Keys at different depth levels are separated by `--`, so keys should not include `--` in the name.
- * Since 5.8.
- */
 export interface SettingsCustomAdditionalProperties {
-  [k: string]: (string | number | SettingsCustomAdditionalProperties1) | undefined;
+  [k: string]: string | number | SettingsCustomAdditionalProperties | undefined;
 }
-export interface SettingsCustomAdditionalProperties1 {
-  [k: string]: (string | number | SettingsCustomAdditionalProperties1) | undefined;
-}
-/**
- * Settings defined on a per-block basis.
- * Since 5.8.
- */
 export interface SettingsBlocksPropertiesComplete {
   'core/archives'?: SettingsPropertiesComplete;
   'core/audio'?: SettingsPropertiesComplete;
@@ -622,10 +678,6 @@ export interface StylesProperties {
   };
   [k: string]: unknown | undefined;
 }
-/**
- * Styles defined on a per-element basis using the element's selector.
- * Since 5.8.
- */
 export interface StylesElementsPropertiesComplete {
   link?: StylesPropertiesComplete;
   h1?: StylesPropertiesComplete;
@@ -635,10 +687,6 @@ export interface StylesElementsPropertiesComplete {
   h5?: StylesPropertiesComplete;
   h6?: StylesPropertiesComplete;
 }
-/**
- * Styles defined on a per-block basis using the block's selector.
- * Since 5.8.
- */
 export interface StylesBlocksPropertiesComplete {
   'core/archives'?: StylesPropertiesAndElementsComplete;
   'core/audio'?: StylesPropertiesAndElementsComplete;
@@ -719,13 +767,4 @@ export interface StylesBlocksPropertiesComplete {
   'core/widget-area'?: StylesPropertiesAndElementsComplete;
   'core/legacy-widget'?: StylesPropertiesAndElementsComplete;
   'core/widget-group'?: StylesPropertiesAndElementsComplete;
-}
-export interface StylesElementsPropertiesComplete1 {
-  link?: StylesPropertiesComplete;
-  h1?: StylesPropertiesComplete;
-  h2?: StylesPropertiesComplete;
-  h3?: StylesPropertiesComplete;
-  h4?: StylesPropertiesComplete;
-  h5?: StylesPropertiesComplete;
-  h6?: StylesPropertiesComplete;
 }

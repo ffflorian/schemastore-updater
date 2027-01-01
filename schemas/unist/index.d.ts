@@ -22,39 +22,26 @@ export interface JSONSchemaForUnistSyntaxTrees {
   /**
    * The value field can contain any value.
    */
-  value?: {
-    [k: string]: unknown | undefined;
-  };
+  value?: unknown;
   [k: string]: unknown | undefined;
 }
 /**
  * A position represents the location of a node in a source file. The value of the position field implements the Position interface. The position field must not be present if a node is generated.
  */
 export interface Position {
+  /**
+   * The end field of Position represents the place of the first character after the parsed source region, whether it exists or not.
+   */
   end: Point;
-  start: Point1;
+  /**
+   * The start field of Position represents the place of the first character of the parsed source region.
+   */
+  start: Point;
 }
 /**
- * The end field of Position represents the place of the first character after the parsed source region, whether it exists or not.
+ * A point represents one place in a source file. The value of the point field implements the Point interface.
  */
 export interface Point {
-  /**
-   * The column field (1-indexed integer) represents a column in a source file.
-   */
-  column: number;
-  /**
-   * The line field (1-indexed integer) represents a line in a source file.
-   */
-  line: number;
-  /**
-   * The offset field (0-indexed integer) represents a character in a source file.
-   */
-  offset?: number;
-}
-/**
- * The start field of Position represents the place of the first character of the parsed source region.
- */
-export interface Point1 {
   /**
    * The column field (1-indexed integer) represents a column in a source file.
    */

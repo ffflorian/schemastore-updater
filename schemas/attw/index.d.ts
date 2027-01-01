@@ -1,8 +1,5 @@
 /* eslint-disable */
 
-/**
- * Exhaustive list of entrypoints to check. Specifying this disables automatic entrypoint discovery and overrides includeEntrypoints and excludeEntrypoints.
- */
 export type StringArray = string[];
 
 /**
@@ -19,18 +16,31 @@ export interface AttwConfiguration {
   fromNpm?: boolean;
   /**
    * Whether to include DefinitelyTyped types, or the version/range/path of the @types package to use.
+   *
+   * @default true
    */
   definitelyTyped?: boolean | string;
   /**
    * Output format.
+   *
+   * @default "auto"
    */
   format?: 'auto' | 'table' | 'table-flipped' | 'ascii' | 'json';
   /**
    * Do not print anything to STDOUT.
    */
   quiet?: boolean;
+  /**
+   * Exhaustive list of entrypoints to check. Specifying this disables automatic entrypoint discovery and overrides includeEntrypoints and excludeEntrypoints.
+   */
   entrypoints?: StringArray;
+  /**
+   * Entrypoints to check in addition to automatically discovered ones.
+   */
   includeEntrypoints?: StringArray;
+  /**
+   * Entrypoints to exclude from checking.
+   */
   excludeEntrypoints?: StringArray;
   /**
    * In packages without exports, consider every published code file as an entrypoint when no entrypoints are otherwise detected or configured.
@@ -38,6 +48,8 @@ export interface AttwConfiguration {
   entrypointsLegacy?: boolean;
   /**
    * Rules or problems to ignore.
+   *
+   * @default []
    */
   ignoreRules?: (
     | 'no-resolution'
@@ -55,10 +67,14 @@ export interface AttwConfiguration {
   )[];
   /**
    * UNDOCUMENTED. Legacy config-only list of module resolution modes to ignore. These values are combined with the modes ignored by the selected profile.
+   *
+   * @default []
    */
   ignoreResolutions?: ('node10' | 'node16-cjs' | 'node16-esm' | 'bundler')[];
   /**
    * Analysis profile.
+   *
+   * @default "strict"
    */
   profile?: 'strict' | 'node16' | 'esm-only';
   /**

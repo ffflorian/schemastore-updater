@@ -24,7 +24,20 @@ export interface JSONSchemaForThePowerPagesConfigurationFile {
   /**
    * The web framework and its framework-specific build settings.
    */
-  framework?: {
+  framework?: (
+    | {
+        name: 'react' | 'angular' | 'vue';
+      }
+    | {
+        name: 'astro';
+        /**
+         * Framework-specific build settings. Required when `name` is `astro`; for other frameworks, this may be omitted or specified as an empty object.
+         */
+        options: {
+          [k: string]: unknown | undefined;
+        };
+      }
+  ) & {
     /**
      * The framework used to build the site.
      */

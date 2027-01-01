@@ -3,15 +3,7 @@
 /**
  * This is a JSON schema representation of the schema.org Action schema: https://schema.org/Action
  */
-export type JSONSchemaForSchemaOrgAction = (
-  | {
-      context?: Context;
-      graph?: Graph;
-      common?: Common;
-      [k: string]: unknown | undefined;
-    }
-  | JSONSchemaForSchemaOrgThing[]
-) & {
+export type JSONSchemaForSchemaOrgAction = JSONSchemaForSchemaOrgThing & {
   /**
    * override the @context property to ensure the schema.org URI is used
    */
@@ -29,25 +21,34 @@ export type JSONSchemaForSchemaOrgAction = (
   /**
    * The direct performer or driver of the action (animate or inanimate). e.g. John wrote a book.
    */
-  agent?: JSONSchemaForSchemaOrgThing | JSONSchemaForSchemaOrgThing;
+  agent?: JSONSchemaForSchemaOrgThing;
   /**
    * The endTime of something. For a reserved event or service (e.g. FoodEstablishmentReservation), the time that it is expected to end. For actions that span a period of time, when the action was performed. e.g. John wrote a book from January to December.
    */
   endTime?: string;
+  /**
+   * For failed actions, more information on the cause of the failure.
+   */
   error?: JSONSchemaForSchemaOrgThing;
+  /**
+   * The object that helped the agent perform the action. e.g. John wrote a book with a pen.
+   */
   instrument?: JSONSchemaForSchemaOrgThing;
   /**
    * The location of for example where the event is happening, an organization is located, or where an action takes place.
    */
-  location?: JSONSchemaForSchemaOrgThing | JSONSchemaForSchemaOrgThing | string;
+  location?: JSONSchemaForSchemaOrgThing | string;
+  /**
+   * The object upon the action is carried out, whose state is kept intact or changed. Also known as the semantic roles patient, affected or undergoer (which change their state) or theme (which doesn't). e.g. John read a book.
+   */
   object?: JSONSchemaForSchemaOrgThing;
   /**
    * Other co-agents that participated in the action indirectly. e.g. John wrote a book with Steve.
    */
-  participant?:
-    | JSONSchemaForSchemaOrgThing
-    | JSONSchemaForSchemaOrgThing
-    | ((JSONSchemaForSchemaOrgThing | JSONSchemaForSchemaOrgThing) & unknown[]);
+  participant?: JSONSchemaForSchemaOrgThing | (JSONSchemaForSchemaOrgThing & unknown[]);
+  /**
+   * The result produced in the action. e.g. John wrote a book.
+   */
   result?: JSONSchemaForSchemaOrgThing;
   /**
    * The startTime of something. For a reserved event or service (e.g. FoodEstablishmentReservation), the time that it is expected to start. For actions that span a period of time, when the action was performed. e.g. John wrote a book from January to December.
@@ -64,15 +65,7 @@ export type JSONSchemaForSchemaOrgAction = (
 /**
  * This is a JSON schema representation of the schema.org Thing schema: https://schema.org/Thing
  */
-export type JSONSchemaForSchemaOrgThing = (
-  | {
-      context?: Context;
-      graph?: Graph;
-      common?: Common;
-      [k: string]: unknown | undefined;
-    }
-  | JSONSchemaForSchemaOrgThing[]
-) & {
+export type JSONSchemaForSchemaOrgThing = SchemaForJSONLD & {
   /**
    * override the @context property to ensure the schema.org URI is used
    */
@@ -129,6 +122,20 @@ export type JSONSchemaForSchemaOrgThing = (
   url?: string;
   [k: string]: unknown | undefined;
 };
+export type SchemaForJSONLD =
+  | {
+      context?: Context;
+      graph?: Graph;
+      common?: Common;
+      [k: string]: unknown | undefined;
+    }
+  | JsonldSchemaForJSONLD[];
+export type JsonldSchemaForJSONLD = {
+  context?: Context;
+  graph?: Graph;
+  common?: Common;
+  [k: string]: unknown | undefined;
+};
 
 export interface Context {
   /**
@@ -147,7 +154,7 @@ export interface Graph {
   /**
    * Used to express a graph.
    */
-  '@graph'?: Common[] | Common1;
+  '@graph'?: Common[] | Common;
   [k: string]: unknown | undefined;
 }
 export interface Common {
@@ -170,19 +177,15 @@ export interface Common {
   /**
    * Used to set the default container type for a term.
    */
-  '@container'?: ('@language' | '@list' | '@index' | '@set') | null;
+  '@container'?: '@language' | '@list' | '@index' | '@set' | null;
   /**
    * Used to express an ordered set of data.
    */
-  '@list'?: {
-    [k: string]: unknown | undefined;
-  };
+  '@list'?: unknown;
   /**
    * Used to express an unordered set of data and to ensure that values are always represented as arrays.
    */
-  '@set'?: {
-    [k: string]: unknown | undefined;
-  };
+  '@set'?: unknown;
   /**
    * Used to express reverse properties.
    */
@@ -200,91 +203,5 @@ export interface Common {
    * Used to expand properties and values in @type with a common prefix IRI
    */
   '@vocab'?: string | null;
-  [k: string]:
-    | Common
-    | string
-    | boolean
-    | number
-    | null
-    | unknown[]
-    | '@language'
-    | '@list'
-    | '@index'
-    | '@set'
-    | {
-        [k: string]: unknown | undefined;
-      }
-    | {
-        [k: string]: Common | undefined;
-      }
-    | undefined;
-}
-export interface Common1 {
-  /**
-   * Used to uniquely identify things that are being described in the document with IRIs or blank node identifiers.
-   */
-  '@id'?: string;
-  /**
-   * Used to specify the data that is associated with a particular property in the graph.
-   */
-  '@value'?: string | boolean | number | null;
-  /**
-   * Used to specify the language for a particular string value or the default language of a JSON-LD document.
-   */
-  '@language'?: string | null;
-  /**
-   * Used to set the data type of a node or typed value.
-   */
-  '@type'?: string | unknown[] | null;
-  /**
-   * Used to set the default container type for a term.
-   */
-  '@container'?: ('@language' | '@list' | '@index' | '@set') | null;
-  /**
-   * Used to express an ordered set of data.
-   */
-  '@list'?: {
-    [k: string]: unknown | undefined;
-  };
-  /**
-   * Used to express an unordered set of data and to ensure that values are always represented as arrays.
-   */
-  '@set'?: {
-    [k: string]: unknown | undefined;
-  };
-  /**
-   * Used to express reverse properties.
-   */
-  '@reverse'?:
-    | {
-        [k: string]: Common | undefined;
-      }
-    | string
-    | null;
-  /**
-   * Used to set the base IRI against which relative IRIs are resolved
-   */
-  '@base'?: string | null;
-  /**
-   * Used to expand properties and values in @type with a common prefix IRI
-   */
-  '@vocab'?: string | null;
-  [k: string]:
-    | Common
-    | string
-    | boolean
-    | number
-    | null
-    | unknown[]
-    | '@language'
-    | '@list'
-    | '@index'
-    | '@set'
-    | {
-        [k: string]: unknown | undefined;
-      }
-    | {
-        [k: string]: Common | undefined;
-      }
-    | undefined;
+  [k: string]: unknown | undefined;
 }

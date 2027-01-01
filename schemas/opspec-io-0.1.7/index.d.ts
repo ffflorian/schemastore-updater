@@ -1,11 +1,11 @@
 /* eslint-disable */
 
 /**
- * Description of the op
+ * Markdown in [v0.28 CommonMark syntax](http://spec.commonmark.org/0.28/) including GFM table extension
  */
 export type Markdown = string;
 /**
- * JSON Schema [additionalItems keyword](https://tools.ietf.org/html/draft-wright-json-schema-validation-01#section-6.10)
+ * Parameter constraints
  */
 export type TypeConstraints =
   | {
@@ -73,27 +73,51 @@ export type Semver = 'semver';
 export type Call = (
   | {
       container: unknown;
-      [k: string]: unknown | undefined;
+      op?: never;
+      parallel?: never;
+      parallelLoop?: never;
+      serial?: never;
+      serialLoop?: never;
     }
   | {
       op: unknown;
-      [k: string]: unknown | undefined;
+      container?: never;
+      parallel?: never;
+      parallelLoop?: never;
+      serial?: never;
+      serialLoop?: never;
     }
   | {
       parallel: unknown;
-      [k: string]: unknown | undefined;
+      container?: never;
+      op?: never;
+      parallelLoop?: never;
+      serial?: never;
+      serialLoop?: never;
     }
   | {
       parallelLoop: unknown;
-      [k: string]: unknown | undefined;
+      container?: never;
+      op?: never;
+      parallel?: never;
+      serial?: never;
+      serialLoop?: never;
     }
   | {
       serial: unknown;
-      [k: string]: unknown | undefined;
+      container?: never;
+      op?: never;
+      parallel?: never;
+      parallelLoop?: never;
+      serialLoop?: never;
     }
   | {
       serialLoop: unknown;
-      [k: string]: unknown | undefined;
+      container?: never;
+      op?: never;
+      parallel?: never;
+      parallelLoop?: never;
+      serial?: never;
     }
 ) & {
   container?: ContainerCall;
@@ -107,7 +131,7 @@ export type Call = (
      */
     inputs?: {
       /**
-       * This interface was referenced by `undefined`'s JSON-Schema definition
+       * This interface was referenced by `Call`'s JSON-Schema definition
        * via the `patternProperty` "[-_.a-zA-Z0-9]+".
        */
       [k: string]:
@@ -126,7 +150,7 @@ export type Call = (
      */
     outputs?: {
       /**
-       * This interface was referenced by `undefined`'s JSON-Schema definition
+       * This interface was referenced by `Call`'s JSON-Schema definition
        * via the `patternProperty` "[-_.a-zA-Z0-9]+".
        */
       [k: string]: null | string | undefined;
@@ -151,6 +175,9 @@ export type Call = (
           [k: string]: unknown | undefined;
         }
       | string;
+    /**
+     * What gets run on each iteration of the loop
+     */
     run: Call;
     vars?: Vars;
   };
@@ -162,85 +189,33 @@ export type Call = (
     | {
         range: unknown;
         run: unknown;
-        [k: string]: unknown | undefined;
+        until?: never;
       }
     | {
         until: unknown;
         run: unknown;
-        [k: string]: unknown | undefined;
+        range?: never;
       }
-  ) &
-    (
+  ) & {
+    /**
+     * Range of the loop, i.e. the value to loop over
+     */
+    range?:
+      | unknown[]
       | {
-          range: unknown;
-          run: unknown;
           [k: string]: unknown | undefined;
         }
-      | {
-          until: unknown;
-          run: unknown;
-          [k: string]: unknown | undefined;
-        }
-    ) & {
-      /**
-       * Range of the loop, i.e. the value to loop over
-       */
-      range?:
-        | unknown[]
-        | {
-            [k: string]: unknown | undefined;
-          }
-        | string;
-      run?: Call;
-      /**
-       * Exit condition of the loop; evaluated before each iteration.
-       */
-      until?: Items[];
-      vars?: Vars;
-    } & {
-      /**
-       * Range of the loop, i.e. the value to loop over
-       */
-      range?:
-        | unknown[]
-        | {
-            [k: string]: unknown | undefined;
-          }
-        | string;
-      run?: Call;
-      /**
-       * Exit condition of the loop; evaluated before each iteration.
-       */
-      until?: Items[];
-      vars?: Vars;
-    } & (
-      | {
-          range: unknown;
-          run: unknown;
-          [k: string]: unknown | undefined;
-        }
-      | {
-          until: unknown;
-          run: unknown;
-          [k: string]: unknown | undefined;
-        }
-    ) & {
-      /**
-       * Range of the loop, i.e. the value to loop over
-       */
-      range?:
-        | unknown[]
-        | {
-            [k: string]: unknown | undefined;
-          }
-        | string;
-      run?: Call;
-      /**
-       * Exit condition of the loop; evaluated before each iteration.
-       */
-      until?: Items[];
-      vars?: Vars;
-    };
+      | string;
+    /**
+     * What gets run on each iteration of the loop
+     */
+    run?: Call;
+    /**
+     * Exit condition of the loop; evaluated before each iteration.
+     */
+    until?: Items[];
+    vars?: Vars;
+  };
 };
 /**
  * Condition which evaluates to true or false
@@ -286,25 +261,37 @@ export type Items = {
 } & (
   | {
       eq: unknown;
+      exists?: never;
+      ne?: never;
+      notExists?: never;
       [k: string]: unknown | undefined;
     }
   | {
       exists: unknown;
+      eq?: never;
+      ne?: never;
+      notExists?: never;
       [k: string]: unknown | undefined;
     }
   | {
       ne: unknown;
+      eq?: never;
+      exists?: never;
+      notExists?: never;
       [k: string]: unknown | undefined;
     }
   | {
       notExists: unknown;
+      eq?: never;
+      exists?: never;
+      ne?: never;
       [k: string]: unknown | undefined;
     }
 );
 export type ParallelCall = Call[];
 export type SerialCall = Call[];
 /**
- * Version of the op
+ * Version of [opspec](https://opspec.io) used by the op
  */
 export type SemVer = string;
 
@@ -316,10 +303,16 @@ export interface OpFile {
    * Name of the op
    */
   name: string;
+  /**
+   * Description of the op
+   */
   description?: Markdown;
   inputs?: Inputs;
   outputs?: Inputs;
   run?: Call;
+  /**
+   * Version of the op
+   */
   version?: SemVer;
   opspec?: SemVer;
 }
@@ -335,34 +328,90 @@ export interface Inputs {
     | ((
         | {
             array: unknown;
+            boolean?: never;
+            dir?: never;
+            file?: never;
+            number?: never;
+            object?: never;
+            socket?: never;
+            string?: never;
             [k: string]: unknown | undefined;
           }
         | {
             boolean: unknown;
+            array?: never;
+            dir?: never;
+            file?: never;
+            number?: never;
+            object?: never;
+            socket?: never;
+            string?: never;
             [k: string]: unknown | undefined;
           }
         | {
             dir: unknown;
+            array?: never;
+            boolean?: never;
+            file?: never;
+            number?: never;
+            object?: never;
+            socket?: never;
+            string?: never;
             [k: string]: unknown | undefined;
           }
         | {
             file: unknown;
+            array?: never;
+            boolean?: never;
+            dir?: never;
+            number?: never;
+            object?: never;
+            socket?: never;
+            string?: never;
             [k: string]: unknown | undefined;
           }
         | {
             number: unknown;
+            array?: never;
+            boolean?: never;
+            dir?: never;
+            file?: never;
+            object?: never;
+            socket?: never;
+            string?: never;
             [k: string]: unknown | undefined;
           }
         | {
             object: unknown;
+            array?: never;
+            boolean?: never;
+            dir?: never;
+            file?: never;
+            number?: never;
+            socket?: never;
+            string?: never;
             [k: string]: unknown | undefined;
           }
         | {
             socket: unknown;
+            array?: never;
+            boolean?: never;
+            dir?: never;
+            file?: never;
+            number?: never;
+            object?: never;
+            string?: never;
             [k: string]: unknown | undefined;
           }
         | {
             string: unknown;
+            array?: never;
+            boolean?: never;
+            dir?: never;
+            file?: never;
+            number?: never;
+            object?: never;
+            socket?: never;
             [k: string]: unknown | undefined;
           }
       ) & {
@@ -391,6 +440,9 @@ export interface ArrayParam {
   constraints?: ArrayConstraints;
 }
 export interface ArrayConstraints {
+  /**
+   * JSON Schema [additionalItems keyword](https://tools.ietf.org/html/draft-wright-json-schema-validation-01#section-6.10)
+   */
   additionalItems?: TypeConstraints;
   /**
    * JSON Schema [items keyword](https://tools.ietf.org/html/draft-wright-json-schema-validation-01#section-6.9)
@@ -435,6 +487,9 @@ export interface NumberConstraints {
    * JSON Schema [multipleOf keyword](https://tools.ietf.org/html/draft-wright-json-schema-validation-00#section-5.1)
    */
   multipleOf?: number;
+  /**
+   * JSON Schema [not keyword](https://tools.ietf.org/html/draft-wright-json-schema-validation-00#section-5.25)
+   */
   not?: NumberConstraints;
   /**
    * JSON Schema [oneOf keyword](https://tools.ietf.org/html/draft-wright-json-schema-validation-00#section-5.24)
@@ -472,6 +527,9 @@ export interface ObjectConstraints {
    * JSON Schema [minProperties keyword](https://tools.ietf.org/html/draft-wright-json-schema-validation-00#section-5.14)
    */
   minProperties?: number;
+  /**
+   * JSON Schema [not keyword](https://tools.ietf.org/html/draft-wright-json-schema-validation-00#section-5.25)
+   */
   not?: ObjectConstraints;
   /**
    * JSON Schema [oneOf keyword](https://tools.ietf.org/html/draft-wright-json-schema-validation-00#section-5.24)
@@ -517,8 +575,13 @@ export interface StringConstraints {
   maxLength?: number;
   /**
    * JSON Schema [minLength keyword](https://tools.ietf.org/html/draft-wright-json-schema-validation-00#section-5.7)
+   *
+   * @default 0
    */
   minLength?: number;
+  /**
+   * JSON Schema [not keyword](https://tools.ietf.org/html/draft-wright-json-schema-validation-00#section-5.25)
+   */
   not?: StringConstraints;
   /**
    * JSON Schema [oneOf keyword](https://tools.ietf.org/html/draft-wright-json-schema-validation-00#section-5.24)
@@ -635,18 +698,20 @@ export interface ContainerCall {
    */
   dirs?: {
     /**
-     * This interface was referenced by `undefined`'s JSON-Schema definition
+     * This interface was referenced by `ContainerCall`'s JSON-Schema definition
      * via the `patternProperty` "^([a-zA-Z]:)?[-_.\/a-zA-Z0-9]+$".
      */
     [k: string]:
       | null
-      | unknown[]
-      | boolean
-      | number
-      | {
-          [k: string]: unknown | undefined;
-        }
-      | string
+      | (
+          | unknown[]
+          | boolean
+          | number
+          | {
+              [k: string]: unknown | undefined;
+            }
+          | string
+        )
       | undefined;
   };
   /**
@@ -655,18 +720,20 @@ export interface ContainerCall {
   envVars?:
     | {
         /**
-         * This interface was referenced by `undefined`'s JSON-Schema definition
+         * This interface was referenced by `ContainerCall`'s JSON-Schema definition
          * via the `patternProperty` "^[^=]+$".
          */
         [k: string]:
           | null
-          | unknown[]
-          | boolean
-          | number
-          | {
-              [k: string]: unknown | undefined;
-            }
-          | string
+          | (
+              | unknown[]
+              | boolean
+              | number
+              | {
+                  [k: string]: unknown | undefined;
+                }
+              | string
+            )
           | undefined;
       }
     | string;
@@ -675,18 +742,20 @@ export interface ContainerCall {
    */
   files?: {
     /**
-     * This interface was referenced by `undefined`'s JSON-Schema definition
+     * This interface was referenced by `ContainerCall`'s JSON-Schema definition
      * via the `patternProperty` "^([a-zA-Z]:)?[-_.\/a-zA-Z0-9]+$".
      */
     [k: string]:
       | null
-      | unknown[]
-      | boolean
-      | number
-      | {
-          [k: string]: unknown | undefined;
-        }
-      | string
+      | (
+          | unknown[]
+          | boolean
+          | number
+          | {
+              [k: string]: unknown | undefined;
+            }
+          | string
+        )
       | undefined;
   };
   image: {
@@ -721,7 +790,7 @@ export interface ContainerCall {
     /**
      * Host port(s) to bind to
      *
-     * This interface was referenced by `undefined`'s JSON-Schema definition
+     * This interface was referenced by `ContainerCall`'s JSON-Schema definition
      * via the `patternProperty` "[0-9]+(-[0-9]+)?(tcp|udp)?".
      */
     [k: string]: string | number | undefined;
@@ -730,7 +799,7 @@ export interface ContainerCall {
     /**
      * Container socket address mapped to a socket ref
      *
-     * This interface was referenced by `undefined`'s JSON-Schema definition
+     * This interface was referenced by `ContainerCall`'s JSON-Schema definition
      * via the `patternProperty` "[:a-zA-Z0-9]+".
      */
     [k: string]: string | undefined;

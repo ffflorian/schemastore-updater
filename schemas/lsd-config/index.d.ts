@@ -6,6 +6,8 @@
 export interface LsdConfigYaml {
   /**
    * Use classic ls-compatible output defaults.
+   *
+   * @default false
    */
   classic?: boolean | null;
   /**
@@ -32,20 +34,28 @@ export interface LsdConfigYaml {
   color?: {
     /**
      * When to colorize output.
+     *
+     * @default "auto"
      */
     when?: 'never' | 'auto' | 'always' | null;
     /**
      * How to colorize output. Use `custom` to load colors.yaml, `default` for the built-in theme, or a custom theme file path supported by lsd.
+     *
+     * @default "default"
      */
     theme?: string | null;
     [k: string]: unknown | undefined;
   } | null;
   /**
    * Date display format. Built-in values include `date`, `locale`, and `relative`; strftime-style custom formats start with `+`.
+   *
+   * @default "date"
    */
   date?: string | null;
   /**
    * Dereference symbolic links.
+   *
+   * @default false
    */
   dereference?: boolean | null;
   /**
@@ -58,14 +68,20 @@ export interface LsdConfigYaml {
   icons?: {
     /**
      * When to show icons.
+     *
+     * @default "auto"
      */
     when?: 'always' | 'auto' | 'never' | null;
     /**
      * Icon theme to use.
+     *
+     * @default "fancy"
      */
     theme?: 'fancy' | 'unicode' | null;
     /**
      * Separator between icon and filename.
+     *
+     * @default " "
      */
     separator?: string | null;
     [k: string]: unknown | undefined;
@@ -76,10 +92,14 @@ export interface LsdConfigYaml {
   'ignore-globs'?: string[] | null;
   /**
    * Add indicator characters to certain listed files.
+   *
+   * @default false
    */
   indicators?: boolean | null;
   /**
    * Output layout.
+   *
+   * @default "grid"
    */
   layout?: 'grid' | 'tree' | 'oneline' | null;
   /**
@@ -88,6 +108,8 @@ export interface LsdConfigYaml {
   recursion?: {
     /**
      * Enable recursion.
+     *
+     * @default false
      */
     enabled?: boolean | null;
     /**
@@ -98,6 +120,8 @@ export interface LsdConfigYaml {
   } | null;
   /**
    * File size display format.
+   *
+   * @default "default"
    */
   size?: 'default' | 'short' | 'bytes' | null;
   /**
@@ -110,40 +134,58 @@ export interface LsdConfigYaml {
   sorting?: {
     /**
      * Column to sort by.
+     *
+     * @default "name"
      */
     column?: 'none' | 'extension' | 'name' | 'time' | 'size' | 'version' | 'git-status' | null;
     /**
      * Reverse sort order.
+     *
+     * @default false
      */
     reverse?: boolean | null;
     /**
      * Where to group directories.
+     *
+     * @default "none"
      */
     'dir-grouping'?: 'first' | 'last' | 'none' | null;
     [k: string]: unknown | undefined;
   } | null;
   /**
    * Omit showing symlink targets.
+   *
+   * @default false
    */
   'no-symlink'?: boolean | null;
   /**
    * Display total directory sizes.
+   *
+   * @default false
    */
   'total-size'?: boolean | null;
   /**
    * Text shown between symlink and target.
+   *
+   * @default "⇒"
    */
   'symlink-arrow'?: string | null;
   /**
    * When to attach hyperlinks to filenames.
+   *
+   * @default "never"
    */
   hyperlink?: 'always' | 'auto' | 'never' | null;
   /**
    * Display block headers.
+   *
+   * @default false
    */
   header?: boolean | null;
   /**
    * Show quotes on filenames.
+   *
+   * @default false
    */
   literal?: boolean | null;
   /**
@@ -156,6 +198,8 @@ export interface LsdConfigYaml {
     after?: number | null;
     /**
      * String appended to truncated owner or group names.
+     *
+     * @default ""
      */
     marker?: string | null;
     [k: string]: unknown | undefined;

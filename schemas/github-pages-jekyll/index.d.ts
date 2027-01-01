@@ -19,8 +19,17 @@ export type GitHubPagesJekyllConfigSchema = JekyllConfigSchema & {
    */
   safe?: true;
   plugins_dir?: never;
+  /**
+   * Plugins whitelisted by GitHub Pages.
+   */
   whitelist?: SupportedPluginList;
+  /**
+   * Plugins supported by GitHub Pages.
+   */
   plugins?: SupportedPluginList;
+  /**
+   * Legacy alias for plugins supported by GitHub Pages.
+   */
   gems?: SupportedPluginList;
   /**
    * A supported GitHub Pages Jekyll theme. Use remote_theme for other themes hosted on GitHub.
@@ -32,10 +41,14 @@ export type GitHubPagesJekyllConfigSchema = JekyllConfigSchema & {
   remote_theme?: string;
   /**
    * GitHub Pages supports kramdown and GitHub Flavored Markdown.
+   *
+   * @default "kramdown"
    */
   markdown?: 'kramdown' | 'GFM' | 'gfm' | 'CommonMarkGhPages' | 'commonmarkghpages';
   /**
    * GitHub Pages uses Rouge for syntax highlighting. Pygments falls back to Rouge.
+   *
+   * @default "rouge"
    */
   highlighter?: 'rouge' | 'pygments';
   /**
@@ -79,20 +92,621 @@ export type GitHubPagesJekyllConfigSchema = JekyllConfigSchema & {
   [k: string]: unknown | undefined;
 };
 /**
- * Whether to publish posts or collection documents with a future date for the current site
- * https://jekyllrb.com/docs/configuration/options/#build-command-options
+ * Copy of definition from https://www.schemastore.org/base.json#/definitions/nullable-timezone
  */
-export type Future = boolean;
+export type NullableTimezone =
+  | 'Africa/Abidjan'
+  | 'Africa/Accra'
+  | 'Africa/Addis_Ababa'
+  | 'Africa/Algiers'
+  | 'Africa/Asmara'
+  | 'Africa/Asmera'
+  | 'Africa/Bamako'
+  | 'Africa/Bangui'
+  | 'Africa/Banjul'
+  | 'Africa/Bissau'
+  | 'Africa/Blantyre'
+  | 'Africa/Brazzaville'
+  | 'Africa/Bujumbura'
+  | 'Africa/Cairo'
+  | 'Africa/Casablanca'
+  | 'Africa/Ceuta'
+  | 'Africa/Conakry'
+  | 'Africa/Dakar'
+  | 'Africa/Dar_es_Salaam'
+  | 'Africa/Djibouti'
+  | 'Africa/Douala'
+  | 'Africa/El_Aaiun'
+  | 'Africa/Freetown'
+  | 'Africa/Gaborone'
+  | 'Africa/Harare'
+  | 'Africa/Johannesburg'
+  | 'Africa/Juba'
+  | 'Africa/Kampala'
+  | 'Africa/Khartoum'
+  | 'Africa/Kigali'
+  | 'Africa/Kinshasa'
+  | 'Africa/Lagos'
+  | 'Africa/Libreville'
+  | 'Africa/Lome'
+  | 'Africa/Luanda'
+  | 'Africa/Lubumbashi'
+  | 'Africa/Lusaka'
+  | 'Africa/Malabo'
+  | 'Africa/Maputo'
+  | 'Africa/Maseru'
+  | 'Africa/Mbabane'
+  | 'Africa/Mogadishu'
+  | 'Africa/Monrovia'
+  | 'Africa/Nairobi'
+  | 'Africa/Ndjamena'
+  | 'Africa/Niamey'
+  | 'Africa/Nouakchott'
+  | 'Africa/Ouagadougou'
+  | 'Africa/Porto-Novo'
+  | 'Africa/Sao_Tome'
+  | 'Africa/Timbuktu'
+  | 'Africa/Tripoli'
+  | 'Africa/Tunis'
+  | 'Africa/Windhoek'
+  | 'America/Adak'
+  | 'America/Anchorage'
+  | 'America/Anguilla'
+  | 'America/Antigua'
+  | 'America/Araguaina'
+  | 'America/Argentina/Buenos_Aires'
+  | 'America/Argentina/Catamarca'
+  | 'America/Argentina/ComodRivadavia'
+  | 'America/Argentina/Cordoba'
+  | 'America/Argentina/Jujuy'
+  | 'America/Argentina/La_Rioja'
+  | 'America/Argentina/Mendoza'
+  | 'America/Argentina/Rio_Gallegos'
+  | 'America/Argentina/Salta'
+  | 'America/Argentina/San_Juan'
+  | 'America/Argentina/San_Luis'
+  | 'America/Argentina/Tucuman'
+  | 'America/Argentina/Ushuaia'
+  | 'America/Aruba'
+  | 'America/Asuncion'
+  | 'America/Atikokan'
+  | 'America/Atka'
+  | 'America/Bahia'
+  | 'America/Bahia_Banderas'
+  | 'America/Barbados'
+  | 'America/Belem'
+  | 'America/Belize'
+  | 'America/Blanc-Sablon'
+  | 'America/Boa_Vista'
+  | 'America/Bogota'
+  | 'America/Boise'
+  | 'America/Buenos_Aires'
+  | 'America/Cambridge_Bay'
+  | 'America/Campo_Grande'
+  | 'America/Cancun'
+  | 'America/Caracas'
+  | 'America/Catamarca'
+  | 'America/Cayenne'
+  | 'America/Cayman'
+  | 'America/Chicago'
+  | 'America/Chihuahua'
+  | 'America/Ciudad_Juarez'
+  | 'America/Coral_Harbour'
+  | 'America/Cordoba'
+  | 'America/Costa_Rica'
+  | 'America/Coyhaique'
+  | 'America/Creston'
+  | 'America/Cuiaba'
+  | 'America/Curacao'
+  | 'America/Danmarkshavn'
+  | 'America/Dawson'
+  | 'America/Dawson_Creek'
+  | 'America/Denver'
+  | 'America/Detroit'
+  | 'America/Dominica'
+  | 'America/Edmonton'
+  | 'America/Eirunepe'
+  | 'America/El_Salvador'
+  | 'America/Ensenada'
+  | 'America/Fort_Nelson'
+  | 'America/Fort_Wayne'
+  | 'America/Fortaleza'
+  | 'America/Glace_Bay'
+  | 'America/Godthab'
+  | 'America/Goose_Bay'
+  | 'America/Grand_Turk'
+  | 'America/Grenada'
+  | 'America/Guadeloupe'
+  | 'America/Guatemala'
+  | 'America/Guayaquil'
+  | 'America/Guyana'
+  | 'America/Halifax'
+  | 'America/Havana'
+  | 'America/Hermosillo'
+  | 'America/Indiana/Indianapolis'
+  | 'America/Indiana/Knox'
+  | 'America/Indiana/Marengo'
+  | 'America/Indiana/Petersburg'
+  | 'America/Indiana/Tell_City'
+  | 'America/Indiana/Vevay'
+  | 'America/Indiana/Vincennes'
+  | 'America/Indiana/Winamac'
+  | 'America/Indianapolis'
+  | 'America/Inuvik'
+  | 'America/Iqaluit'
+  | 'America/Jamaica'
+  | 'America/Jujuy'
+  | 'America/Juneau'
+  | 'America/Kentucky/Louisville'
+  | 'America/Kentucky/Monticello'
+  | 'America/Knox_IN'
+  | 'America/Kralendijk'
+  | 'America/La_Paz'
+  | 'America/Lima'
+  | 'America/Los_Angeles'
+  | 'America/Louisville'
+  | 'America/Lower_Princes'
+  | 'America/Maceio'
+  | 'America/Managua'
+  | 'America/Manaus'
+  | 'America/Marigot'
+  | 'America/Martinique'
+  | 'America/Matamoros'
+  | 'America/Mazatlan'
+  | 'America/Mendoza'
+  | 'America/Menominee'
+  | 'America/Merida'
+  | 'America/Metlakatla'
+  | 'America/Mexico_City'
+  | 'America/Miquelon'
+  | 'America/Moncton'
+  | 'America/Monterrey'
+  | 'America/Montevideo'
+  | 'America/Montreal'
+  | 'America/Montserrat'
+  | 'America/Nassau'
+  | 'America/New_York'
+  | 'America/Nipigon'
+  | 'America/Nome'
+  | 'America/Noronha'
+  | 'America/North_Dakota/Beulah'
+  | 'America/North_Dakota/Center'
+  | 'America/North_Dakota/New_Salem'
+  | 'America/Nuuk'
+  | 'America/Ojinaga'
+  | 'America/Panama'
+  | 'America/Pangnirtung'
+  | 'America/Paramaribo'
+  | 'America/Phoenix'
+  | 'America/Port-au-Prince'
+  | 'America/Port_of_Spain'
+  | 'America/Porto_Acre'
+  | 'America/Porto_Velho'
+  | 'America/Puerto_Rico'
+  | 'America/Punta_Arenas'
+  | 'America/Rainy_River'
+  | 'America/Rankin_Inlet'
+  | 'America/Recife'
+  | 'America/Regina'
+  | 'America/Resolute'
+  | 'America/Rio_Branco'
+  | 'America/Rosario'
+  | 'America/Santa_Isabel'
+  | 'America/Santarem'
+  | 'America/Santiago'
+  | 'America/Santo_Domingo'
+  | 'America/Sao_Paulo'
+  | 'America/Scoresbysund'
+  | 'America/Shiprock'
+  | 'America/Sitka'
+  | 'America/St_Barthelemy'
+  | 'America/St_Johns'
+  | 'America/St_Kitts'
+  | 'America/St_Lucia'
+  | 'America/St_Thomas'
+  | 'America/St_Vincent'
+  | 'America/Swift_Current'
+  | 'America/Tegucigalpa'
+  | 'America/Thule'
+  | 'America/Thunder_Bay'
+  | 'America/Tijuana'
+  | 'America/Toronto'
+  | 'America/Tortola'
+  | 'America/Vancouver'
+  | 'America/Virgin'
+  | 'America/Whitehorse'
+  | 'America/Winnipeg'
+  | 'America/Yakutat'
+  | 'America/Yellowknife'
+  | 'Antarctica/Casey'
+  | 'Antarctica/Davis'
+  | 'Antarctica/DumontDUrville'
+  | 'Antarctica/Macquarie'
+  | 'Antarctica/Mawson'
+  | 'Antarctica/McMurdo'
+  | 'Antarctica/Palmer'
+  | 'Antarctica/Rothera'
+  | 'Antarctica/South_Pole'
+  | 'Antarctica/Syowa'
+  | 'Antarctica/Troll'
+  | 'Antarctica/Vostok'
+  | 'Arctic/Longyearbyen'
+  | 'Asia/Aden'
+  | 'Asia/Almaty'
+  | 'Asia/Amman'
+  | 'Asia/Anadyr'
+  | 'Asia/Aqtau'
+  | 'Asia/Aqtobe'
+  | 'Asia/Ashgabat'
+  | 'Asia/Ashkhabad'
+  | 'Asia/Atyrau'
+  | 'Asia/Baghdad'
+  | 'Asia/Bahrain'
+  | 'Asia/Baku'
+  | 'Asia/Bangkok'
+  | 'Asia/Barnaul'
+  | 'Asia/Beirut'
+  | 'Asia/Bishkek'
+  | 'Asia/Brunei'
+  | 'Asia/Calcutta'
+  | 'Asia/Chita'
+  | 'Asia/Choibalsan'
+  | 'Asia/Chongqing'
+  | 'Asia/Chungking'
+  | 'Asia/Colombo'
+  | 'Asia/Dacca'
+  | 'Asia/Damascus'
+  | 'Asia/Dhaka'
+  | 'Asia/Dili'
+  | 'Asia/Dubai'
+  | 'Asia/Dushanbe'
+  | 'Asia/Famagusta'
+  | 'Asia/Gaza'
+  | 'Asia/Harbin'
+  | 'Asia/Hebron'
+  | 'Asia/Ho_Chi_Minh'
+  | 'Asia/Hong_Kong'
+  | 'Asia/Hovd'
+  | 'Asia/Irkutsk'
+  | 'Asia/Istanbul'
+  | 'Asia/Jakarta'
+  | 'Asia/Jayapura'
+  | 'Asia/Jerusalem'
+  | 'Asia/Kabul'
+  | 'Asia/Kamchatka'
+  | 'Asia/Karachi'
+  | 'Asia/Kashgar'
+  | 'Asia/Kathmandu'
+  | 'Asia/Katmandu'
+  | 'Asia/Khandyga'
+  | 'Asia/Kolkata'
+  | 'Asia/Krasnoyarsk'
+  | 'Asia/Kuala_Lumpur'
+  | 'Asia/Kuching'
+  | 'Asia/Kuwait'
+  | 'Asia/Macao'
+  | 'Asia/Macau'
+  | 'Asia/Magadan'
+  | 'Asia/Makassar'
+  | 'Asia/Manila'
+  | 'Asia/Muscat'
+  | 'Asia/Nicosia'
+  | 'Asia/Novokuznetsk'
+  | 'Asia/Novosibirsk'
+  | 'Asia/Omsk'
+  | 'Asia/Oral'
+  | 'Asia/Phnom_Penh'
+  | 'Asia/Pontianak'
+  | 'Asia/Pyongyang'
+  | 'Asia/Qatar'
+  | 'Asia/Qostanay'
+  | 'Asia/Qyzylorda'
+  | 'Asia/Rangoon'
+  | 'Asia/Riyadh'
+  | 'Asia/Saigon'
+  | 'Asia/Sakhalin'
+  | 'Asia/Samarkand'
+  | 'Asia/Seoul'
+  | 'Asia/Shanghai'
+  | 'Asia/Singapore'
+  | 'Asia/Srednekolymsk'
+  | 'Asia/Taipei'
+  | 'Asia/Tashkent'
+  | 'Asia/Tbilisi'
+  | 'Asia/Tehran'
+  | 'Asia/Tel_Aviv'
+  | 'Asia/Thimbu'
+  | 'Asia/Thimphu'
+  | 'Asia/Tokyo'
+  | 'Asia/Tomsk'
+  | 'Asia/Ujung_Pandang'
+  | 'Asia/Ulaanbaatar'
+  | 'Asia/Ulan_Bator'
+  | 'Asia/Urumqi'
+  | 'Asia/Ust-Nera'
+  | 'Asia/Vientiane'
+  | 'Asia/Vladivostok'
+  | 'Asia/Yakutsk'
+  | 'Asia/Yangon'
+  | 'Asia/Yekaterinburg'
+  | 'Asia/Yerevan'
+  | 'Atlantic/Azores'
+  | 'Atlantic/Bermuda'
+  | 'Atlantic/Canary'
+  | 'Atlantic/Cape_Verde'
+  | 'Atlantic/Faeroe'
+  | 'Atlantic/Faroe'
+  | 'Atlantic/Jan_Mayen'
+  | 'Atlantic/Madeira'
+  | 'Atlantic/Reykjavik'
+  | 'Atlantic/South_Georgia'
+  | 'Atlantic/St_Helena'
+  | 'Atlantic/Stanley'
+  | 'Australia/ACT'
+  | 'Australia/Adelaide'
+  | 'Australia/Brisbane'
+  | 'Australia/Broken_Hill'
+  | 'Australia/Canberra'
+  | 'Australia/Currie'
+  | 'Australia/Darwin'
+  | 'Australia/Eucla'
+  | 'Australia/Hobart'
+  | 'Australia/LHI'
+  | 'Australia/Lindeman'
+  | 'Australia/Lord_Howe'
+  | 'Australia/Melbourne'
+  | 'Australia/NSW'
+  | 'Australia/North'
+  | 'Australia/Perth'
+  | 'Australia/Queensland'
+  | 'Australia/South'
+  | 'Australia/Sydney'
+  | 'Australia/Tasmania'
+  | 'Australia/Victoria'
+  | 'Australia/West'
+  | 'Australia/Yancowinna'
+  | 'Brazil/Acre'
+  | 'Brazil/DeNoronha'
+  | 'Brazil/East'
+  | 'Brazil/West'
+  | 'CET'
+  | 'CST6CDT'
+  | 'Canada/Atlantic'
+  | 'Canada/Central'
+  | 'Canada/Eastern'
+  | 'Canada/Mountain'
+  | 'Canada/Newfoundland'
+  | 'Canada/Pacific'
+  | 'Canada/Saskatchewan'
+  | 'Canada/Yukon'
+  | 'Chile/Continental'
+  | 'Chile/EasterIsland'
+  | 'Cuba'
+  | 'EET'
+  | 'EST'
+  | 'EST5EDT'
+  | 'Egypt'
+  | 'Eire'
+  | 'Etc/GMT'
+  | 'Etc/GMT+0'
+  | 'Etc/GMT+1'
+  | 'Etc/GMT+10'
+  | 'Etc/GMT+11'
+  | 'Etc/GMT+12'
+  | 'Etc/GMT+2'
+  | 'Etc/GMT+3'
+  | 'Etc/GMT+4'
+  | 'Etc/GMT+5'
+  | 'Etc/GMT+6'
+  | 'Etc/GMT+7'
+  | 'Etc/GMT+8'
+  | 'Etc/GMT+9'
+  | 'Etc/GMT-0'
+  | 'Etc/GMT-1'
+  | 'Etc/GMT-10'
+  | 'Etc/GMT-11'
+  | 'Etc/GMT-12'
+  | 'Etc/GMT-13'
+  | 'Etc/GMT-14'
+  | 'Etc/GMT-2'
+  | 'Etc/GMT-3'
+  | 'Etc/GMT-4'
+  | 'Etc/GMT-5'
+  | 'Etc/GMT-6'
+  | 'Etc/GMT-7'
+  | 'Etc/GMT-8'
+  | 'Etc/GMT-9'
+  | 'Etc/GMT0'
+  | 'Etc/Greenwich'
+  | 'Etc/UCT'
+  | 'Etc/UTC'
+  | 'Etc/Universal'
+  | 'Etc/Zulu'
+  | 'Europe/Amsterdam'
+  | 'Europe/Andorra'
+  | 'Europe/Astrakhan'
+  | 'Europe/Athens'
+  | 'Europe/Belfast'
+  | 'Europe/Belgrade'
+  | 'Europe/Berlin'
+  | 'Europe/Bratislava'
+  | 'Europe/Brussels'
+  | 'Europe/Bucharest'
+  | 'Europe/Budapest'
+  | 'Europe/Busingen'
+  | 'Europe/Chisinau'
+  | 'Europe/Copenhagen'
+  | 'Europe/Dublin'
+  | 'Europe/Gibraltar'
+  | 'Europe/Guernsey'
+  | 'Europe/Helsinki'
+  | 'Europe/Isle_of_Man'
+  | 'Europe/Istanbul'
+  | 'Europe/Jersey'
+  | 'Europe/Kaliningrad'
+  | 'Europe/Kiev'
+  | 'Europe/Kirov'
+  | 'Europe/Kyiv'
+  | 'Europe/Lisbon'
+  | 'Europe/Ljubljana'
+  | 'Europe/London'
+  | 'Europe/Luxembourg'
+  | 'Europe/Madrid'
+  | 'Europe/Malta'
+  | 'Europe/Mariehamn'
+  | 'Europe/Minsk'
+  | 'Europe/Monaco'
+  | 'Europe/Moscow'
+  | 'Europe/Nicosia'
+  | 'Europe/Oslo'
+  | 'Europe/Paris'
+  | 'Europe/Podgorica'
+  | 'Europe/Prague'
+  | 'Europe/Riga'
+  | 'Europe/Rome'
+  | 'Europe/Samara'
+  | 'Europe/San_Marino'
+  | 'Europe/Sarajevo'
+  | 'Europe/Saratov'
+  | 'Europe/Simferopol'
+  | 'Europe/Skopje'
+  | 'Europe/Sofia'
+  | 'Europe/Stockholm'
+  | 'Europe/Tallinn'
+  | 'Europe/Tirane'
+  | 'Europe/Tiraspol'
+  | 'Europe/Ulyanovsk'
+  | 'Europe/Uzhgorod'
+  | 'Europe/Vaduz'
+  | 'Europe/Vatican'
+  | 'Europe/Vienna'
+  | 'Europe/Vilnius'
+  | 'Europe/Volgograd'
+  | 'Europe/Warsaw'
+  | 'Europe/Zagreb'
+  | 'Europe/Zaporozhye'
+  | 'Europe/Zurich'
+  | 'GB'
+  | 'GB-Eire'
+  | 'GMT'
+  | 'GMT+0'
+  | 'GMT-0'
+  | 'GMT0'
+  | 'Greenwich'
+  | 'HST'
+  | 'Hongkong'
+  | 'Iceland'
+  | 'Indian/Antananarivo'
+  | 'Indian/Chagos'
+  | 'Indian/Christmas'
+  | 'Indian/Cocos'
+  | 'Indian/Comoro'
+  | 'Indian/Kerguelen'
+  | 'Indian/Mahe'
+  | 'Indian/Maldives'
+  | 'Indian/Mauritius'
+  | 'Indian/Mayotte'
+  | 'Indian/Reunion'
+  | 'Iran'
+  | 'Israel'
+  | 'Jamaica'
+  | 'Japan'
+  | 'Kwajalein'
+  | 'Libya'
+  | 'MET'
+  | 'MST'
+  | 'MST7MDT'
+  | 'Mexico/BajaNorte'
+  | 'Mexico/BajaSur'
+  | 'Mexico/General'
+  | 'NZ'
+  | 'NZ-CHAT'
+  | 'Navajo'
+  | 'PRC'
+  | 'PST8PDT'
+  | 'Pacific/Apia'
+  | 'Pacific/Auckland'
+  | 'Pacific/Bougainville'
+  | 'Pacific/Chatham'
+  | 'Pacific/Chuuk'
+  | 'Pacific/Easter'
+  | 'Pacific/Efate'
+  | 'Pacific/Enderbury'
+  | 'Pacific/Fakaofo'
+  | 'Pacific/Fiji'
+  | 'Pacific/Funafuti'
+  | 'Pacific/Galapagos'
+  | 'Pacific/Gambier'
+  | 'Pacific/Guadalcanal'
+  | 'Pacific/Guam'
+  | 'Pacific/Honolulu'
+  | 'Pacific/Johnston'
+  | 'Pacific/Kanton'
+  | 'Pacific/Kiritimati'
+  | 'Pacific/Kosrae'
+  | 'Pacific/Kwajalein'
+  | 'Pacific/Majuro'
+  | 'Pacific/Marquesas'
+  | 'Pacific/Midway'
+  | 'Pacific/Nauru'
+  | 'Pacific/Niue'
+  | 'Pacific/Norfolk'
+  | 'Pacific/Noumea'
+  | 'Pacific/Pago_Pago'
+  | 'Pacific/Palau'
+  | 'Pacific/Pitcairn'
+  | 'Pacific/Pohnpei'
+  | 'Pacific/Ponape'
+  | 'Pacific/Port_Moresby'
+  | 'Pacific/Rarotonga'
+  | 'Pacific/Saipan'
+  | 'Pacific/Samoa'
+  | 'Pacific/Tahiti'
+  | 'Pacific/Tarawa'
+  | 'Pacific/Tongatapu'
+  | 'Pacific/Truk'
+  | 'Pacific/Wake'
+  | 'Pacific/Wallis'
+  | 'Pacific/Yap'
+  | 'Poland'
+  | 'Portugal'
+  | 'ROC'
+  | 'ROK'
+  | 'Singapore'
+  | 'Turkey'
+  | 'UCT'
+  | 'US/Alaska'
+  | 'US/Aleutian'
+  | 'US/Arizona'
+  | 'US/Central'
+  | 'US/East-Indiana'
+  | 'US/Eastern'
+  | 'US/Hawaii'
+  | 'US/Indiana-Starke'
+  | 'US/Michigan'
+  | 'US/Mountain'
+  | 'US/Pacific'
+  | 'US/Samoa'
+  | 'UTC'
+  | 'Universal'
+  | 'W-SU'
+  | 'WET'
+  | 'Zulu'
+  | null;
 /**
- * Enable/disable non-existing filters catch
- * https://jekyllrb.com/docs/configuration/liquid/
+ * The global permalink format
+ * https://jekyllrb.com/docs/permalinks/#global
  */
-export type StrictFilters = boolean;
+export type GlobalPermalink = string;
 /**
- * Enable/disable non-assigned variables catch
- * https://jekyllrb.com/docs/configuration/liquid/
+ * Copy of definition from https://www.schemastore.org/base.json#/definitions/nullable-boolean
  */
-export type StrictVariables = boolean;
+export type NullableBoolean = boolean | null;
+/**
+ * The collection permalink format
+ * https://jekyllrb.com/docs/permalinks/#collections
+ */
+export type CollectionPermalink = string;
 /**
  * A Jekyll plugin supported by GitHub Pages.
  */
@@ -117,7 +731,7 @@ export type SupportedPlugin =
   | 'jekyll-titles-from-headings'
   | 'jemoji';
 /**
- * Plugins whitelisted by GitHub Pages.
+ * Jekyll plugins supported by GitHub Pages.
  */
 export type SupportedPluginList = SupportedPlugin[];
 /**
@@ -144,16 +758,22 @@ export interface JekyllConfigSchema {
   /**
    * A directory to read files from for the current site
    * https://jekyllrb.com/docs/configuration/options/#global-configuration
+   *
+   * @default "."
    */
   source?: string;
   /**
    * A directory to write files to for the current site
    * https://jekyllrb.com/docs/configuration/options/#global-configuration
+   *
+   * @default "./_site"
    */
   destination?: string;
   /**
    * Whether to enable non-whitelisted plugins and symbolic links for the current site
    * https://jekyllrb.com/docs/configuration/options/#global-configuration
+   *
+   * @default false
    */
   safe?: boolean;
   /**
@@ -169,626 +789,41 @@ export interface JekyllConfigSchema {
   /**
    * Excluded directories and files from the conversion for the current site
    * https://jekyllrb.com/docs/configuration/options/#global-configuration
+   *
+   * Items: An excluded directory or file from the conversion for the current site
+   * https://jekyllrb.com/docs/configuration/options/#global-configuration
    */
   exclude?: string[];
   /**
    * Included directories and files in the conversion for the current site
    * https://jekyllrb.com/docs/configuration/options/#global-configuration
+   *
+   * Items: An included directory or file in the conversion for the current site
+   * https://jekyllrb.com/docs/configuration/options/#global-configuration
+   *
+   * @default [".htaccess"]
    */
   include?: string[];
   /**
    * Keeped files when clobbering for the current site
    * https://jekyllrb.com/docs/configuration/options/#global-configuration
+   *
+   * Items: A keeped file when clobbering for the current site
+   * https://jekyllrb.com/docs/configuration/options/#global-configuration
+   *
+   * @default [".git",".svn"]
    */
   keep_files?: string[];
   /**
    * A time zone for the current site
    * https://jekyllrb.com/docs/configuration/options/#global-configuration
    */
-  timezone?:
-    | (
-        | 'Africa/Abidjan'
-        | 'Africa/Accra'
-        | 'Africa/Addis_Ababa'
-        | 'Africa/Algiers'
-        | 'Africa/Asmara'
-        | 'Africa/Asmera'
-        | 'Africa/Bamako'
-        | 'Africa/Bangui'
-        | 'Africa/Banjul'
-        | 'Africa/Bissau'
-        | 'Africa/Blantyre'
-        | 'Africa/Brazzaville'
-        | 'Africa/Bujumbura'
-        | 'Africa/Cairo'
-        | 'Africa/Casablanca'
-        | 'Africa/Ceuta'
-        | 'Africa/Conakry'
-        | 'Africa/Dakar'
-        | 'Africa/Dar_es_Salaam'
-        | 'Africa/Djibouti'
-        | 'Africa/Douala'
-        | 'Africa/El_Aaiun'
-        | 'Africa/Freetown'
-        | 'Africa/Gaborone'
-        | 'Africa/Harare'
-        | 'Africa/Johannesburg'
-        | 'Africa/Juba'
-        | 'Africa/Kampala'
-        | 'Africa/Khartoum'
-        | 'Africa/Kigali'
-        | 'Africa/Kinshasa'
-        | 'Africa/Lagos'
-        | 'Africa/Libreville'
-        | 'Africa/Lome'
-        | 'Africa/Luanda'
-        | 'Africa/Lubumbashi'
-        | 'Africa/Lusaka'
-        | 'Africa/Malabo'
-        | 'Africa/Maputo'
-        | 'Africa/Maseru'
-        | 'Africa/Mbabane'
-        | 'Africa/Mogadishu'
-        | 'Africa/Monrovia'
-        | 'Africa/Nairobi'
-        | 'Africa/Ndjamena'
-        | 'Africa/Niamey'
-        | 'Africa/Nouakchott'
-        | 'Africa/Ouagadougou'
-        | 'Africa/Porto-Novo'
-        | 'Africa/Sao_Tome'
-        | 'Africa/Timbuktu'
-        | 'Africa/Tripoli'
-        | 'Africa/Tunis'
-        | 'Africa/Windhoek'
-        | 'America/Adak'
-        | 'America/Anchorage'
-        | 'America/Anguilla'
-        | 'America/Antigua'
-        | 'America/Araguaina'
-        | 'America/Argentina/Buenos_Aires'
-        | 'America/Argentina/Catamarca'
-        | 'America/Argentina/ComodRivadavia'
-        | 'America/Argentina/Cordoba'
-        | 'America/Argentina/Jujuy'
-        | 'America/Argentina/La_Rioja'
-        | 'America/Argentina/Mendoza'
-        | 'America/Argentina/Rio_Gallegos'
-        | 'America/Argentina/Salta'
-        | 'America/Argentina/San_Juan'
-        | 'America/Argentina/San_Luis'
-        | 'America/Argentina/Tucuman'
-        | 'America/Argentina/Ushuaia'
-        | 'America/Aruba'
-        | 'America/Asuncion'
-        | 'America/Atikokan'
-        | 'America/Atka'
-        | 'America/Bahia'
-        | 'America/Bahia_Banderas'
-        | 'America/Barbados'
-        | 'America/Belem'
-        | 'America/Belize'
-        | 'America/Blanc-Sablon'
-        | 'America/Boa_Vista'
-        | 'America/Bogota'
-        | 'America/Boise'
-        | 'America/Buenos_Aires'
-        | 'America/Cambridge_Bay'
-        | 'America/Campo_Grande'
-        | 'America/Cancun'
-        | 'America/Caracas'
-        | 'America/Catamarca'
-        | 'America/Cayenne'
-        | 'America/Cayman'
-        | 'America/Chicago'
-        | 'America/Chihuahua'
-        | 'America/Ciudad_Juarez'
-        | 'America/Coral_Harbour'
-        | 'America/Cordoba'
-        | 'America/Costa_Rica'
-        | 'America/Coyhaique'
-        | 'America/Creston'
-        | 'America/Cuiaba'
-        | 'America/Curacao'
-        | 'America/Danmarkshavn'
-        | 'America/Dawson'
-        | 'America/Dawson_Creek'
-        | 'America/Denver'
-        | 'America/Detroit'
-        | 'America/Dominica'
-        | 'America/Edmonton'
-        | 'America/Eirunepe'
-        | 'America/El_Salvador'
-        | 'America/Ensenada'
-        | 'America/Fort_Nelson'
-        | 'America/Fort_Wayne'
-        | 'America/Fortaleza'
-        | 'America/Glace_Bay'
-        | 'America/Godthab'
-        | 'America/Goose_Bay'
-        | 'America/Grand_Turk'
-        | 'America/Grenada'
-        | 'America/Guadeloupe'
-        | 'America/Guatemala'
-        | 'America/Guayaquil'
-        | 'America/Guyana'
-        | 'America/Halifax'
-        | 'America/Havana'
-        | 'America/Hermosillo'
-        | 'America/Indiana/Indianapolis'
-        | 'America/Indiana/Knox'
-        | 'America/Indiana/Marengo'
-        | 'America/Indiana/Petersburg'
-        | 'America/Indiana/Tell_City'
-        | 'America/Indiana/Vevay'
-        | 'America/Indiana/Vincennes'
-        | 'America/Indiana/Winamac'
-        | 'America/Indianapolis'
-        | 'America/Inuvik'
-        | 'America/Iqaluit'
-        | 'America/Jamaica'
-        | 'America/Jujuy'
-        | 'America/Juneau'
-        | 'America/Kentucky/Louisville'
-        | 'America/Kentucky/Monticello'
-        | 'America/Knox_IN'
-        | 'America/Kralendijk'
-        | 'America/La_Paz'
-        | 'America/Lima'
-        | 'America/Los_Angeles'
-        | 'America/Louisville'
-        | 'America/Lower_Princes'
-        | 'America/Maceio'
-        | 'America/Managua'
-        | 'America/Manaus'
-        | 'America/Marigot'
-        | 'America/Martinique'
-        | 'America/Matamoros'
-        | 'America/Mazatlan'
-        | 'America/Mendoza'
-        | 'America/Menominee'
-        | 'America/Merida'
-        | 'America/Metlakatla'
-        | 'America/Mexico_City'
-        | 'America/Miquelon'
-        | 'America/Moncton'
-        | 'America/Monterrey'
-        | 'America/Montevideo'
-        | 'America/Montreal'
-        | 'America/Montserrat'
-        | 'America/Nassau'
-        | 'America/New_York'
-        | 'America/Nipigon'
-        | 'America/Nome'
-        | 'America/Noronha'
-        | 'America/North_Dakota/Beulah'
-        | 'America/North_Dakota/Center'
-        | 'America/North_Dakota/New_Salem'
-        | 'America/Nuuk'
-        | 'America/Ojinaga'
-        | 'America/Panama'
-        | 'America/Pangnirtung'
-        | 'America/Paramaribo'
-        | 'America/Phoenix'
-        | 'America/Port-au-Prince'
-        | 'America/Port_of_Spain'
-        | 'America/Porto_Acre'
-        | 'America/Porto_Velho'
-        | 'America/Puerto_Rico'
-        | 'America/Punta_Arenas'
-        | 'America/Rainy_River'
-        | 'America/Rankin_Inlet'
-        | 'America/Recife'
-        | 'America/Regina'
-        | 'America/Resolute'
-        | 'America/Rio_Branco'
-        | 'America/Rosario'
-        | 'America/Santa_Isabel'
-        | 'America/Santarem'
-        | 'America/Santiago'
-        | 'America/Santo_Domingo'
-        | 'America/Sao_Paulo'
-        | 'America/Scoresbysund'
-        | 'America/Shiprock'
-        | 'America/Sitka'
-        | 'America/St_Barthelemy'
-        | 'America/St_Johns'
-        | 'America/St_Kitts'
-        | 'America/St_Lucia'
-        | 'America/St_Thomas'
-        | 'America/St_Vincent'
-        | 'America/Swift_Current'
-        | 'America/Tegucigalpa'
-        | 'America/Thule'
-        | 'America/Thunder_Bay'
-        | 'America/Tijuana'
-        | 'America/Toronto'
-        | 'America/Tortola'
-        | 'America/Vancouver'
-        | 'America/Virgin'
-        | 'America/Whitehorse'
-        | 'America/Winnipeg'
-        | 'America/Yakutat'
-        | 'America/Yellowknife'
-        | 'Antarctica/Casey'
-        | 'Antarctica/Davis'
-        | 'Antarctica/DumontDUrville'
-        | 'Antarctica/Macquarie'
-        | 'Antarctica/Mawson'
-        | 'Antarctica/McMurdo'
-        | 'Antarctica/Palmer'
-        | 'Antarctica/Rothera'
-        | 'Antarctica/South_Pole'
-        | 'Antarctica/Syowa'
-        | 'Antarctica/Troll'
-        | 'Antarctica/Vostok'
-        | 'Arctic/Longyearbyen'
-        | 'Asia/Aden'
-        | 'Asia/Almaty'
-        | 'Asia/Amman'
-        | 'Asia/Anadyr'
-        | 'Asia/Aqtau'
-        | 'Asia/Aqtobe'
-        | 'Asia/Ashgabat'
-        | 'Asia/Ashkhabad'
-        | 'Asia/Atyrau'
-        | 'Asia/Baghdad'
-        | 'Asia/Bahrain'
-        | 'Asia/Baku'
-        | 'Asia/Bangkok'
-        | 'Asia/Barnaul'
-        | 'Asia/Beirut'
-        | 'Asia/Bishkek'
-        | 'Asia/Brunei'
-        | 'Asia/Calcutta'
-        | 'Asia/Chita'
-        | 'Asia/Choibalsan'
-        | 'Asia/Chongqing'
-        | 'Asia/Chungking'
-        | 'Asia/Colombo'
-        | 'Asia/Dacca'
-        | 'Asia/Damascus'
-        | 'Asia/Dhaka'
-        | 'Asia/Dili'
-        | 'Asia/Dubai'
-        | 'Asia/Dushanbe'
-        | 'Asia/Famagusta'
-        | 'Asia/Gaza'
-        | 'Asia/Harbin'
-        | 'Asia/Hebron'
-        | 'Asia/Ho_Chi_Minh'
-        | 'Asia/Hong_Kong'
-        | 'Asia/Hovd'
-        | 'Asia/Irkutsk'
-        | 'Asia/Istanbul'
-        | 'Asia/Jakarta'
-        | 'Asia/Jayapura'
-        | 'Asia/Jerusalem'
-        | 'Asia/Kabul'
-        | 'Asia/Kamchatka'
-        | 'Asia/Karachi'
-        | 'Asia/Kashgar'
-        | 'Asia/Kathmandu'
-        | 'Asia/Katmandu'
-        | 'Asia/Khandyga'
-        | 'Asia/Kolkata'
-        | 'Asia/Krasnoyarsk'
-        | 'Asia/Kuala_Lumpur'
-        | 'Asia/Kuching'
-        | 'Asia/Kuwait'
-        | 'Asia/Macao'
-        | 'Asia/Macau'
-        | 'Asia/Magadan'
-        | 'Asia/Makassar'
-        | 'Asia/Manila'
-        | 'Asia/Muscat'
-        | 'Asia/Nicosia'
-        | 'Asia/Novokuznetsk'
-        | 'Asia/Novosibirsk'
-        | 'Asia/Omsk'
-        | 'Asia/Oral'
-        | 'Asia/Phnom_Penh'
-        | 'Asia/Pontianak'
-        | 'Asia/Pyongyang'
-        | 'Asia/Qatar'
-        | 'Asia/Qostanay'
-        | 'Asia/Qyzylorda'
-        | 'Asia/Rangoon'
-        | 'Asia/Riyadh'
-        | 'Asia/Saigon'
-        | 'Asia/Sakhalin'
-        | 'Asia/Samarkand'
-        | 'Asia/Seoul'
-        | 'Asia/Shanghai'
-        | 'Asia/Singapore'
-        | 'Asia/Srednekolymsk'
-        | 'Asia/Taipei'
-        | 'Asia/Tashkent'
-        | 'Asia/Tbilisi'
-        | 'Asia/Tehran'
-        | 'Asia/Tel_Aviv'
-        | 'Asia/Thimbu'
-        | 'Asia/Thimphu'
-        | 'Asia/Tokyo'
-        | 'Asia/Tomsk'
-        | 'Asia/Ujung_Pandang'
-        | 'Asia/Ulaanbaatar'
-        | 'Asia/Ulan_Bator'
-        | 'Asia/Urumqi'
-        | 'Asia/Ust-Nera'
-        | 'Asia/Vientiane'
-        | 'Asia/Vladivostok'
-        | 'Asia/Yakutsk'
-        | 'Asia/Yangon'
-        | 'Asia/Yekaterinburg'
-        | 'Asia/Yerevan'
-        | 'Atlantic/Azores'
-        | 'Atlantic/Bermuda'
-        | 'Atlantic/Canary'
-        | 'Atlantic/Cape_Verde'
-        | 'Atlantic/Faeroe'
-        | 'Atlantic/Faroe'
-        | 'Atlantic/Jan_Mayen'
-        | 'Atlantic/Madeira'
-        | 'Atlantic/Reykjavik'
-        | 'Atlantic/South_Georgia'
-        | 'Atlantic/St_Helena'
-        | 'Atlantic/Stanley'
-        | 'Australia/ACT'
-        | 'Australia/Adelaide'
-        | 'Australia/Brisbane'
-        | 'Australia/Broken_Hill'
-        | 'Australia/Canberra'
-        | 'Australia/Currie'
-        | 'Australia/Darwin'
-        | 'Australia/Eucla'
-        | 'Australia/Hobart'
-        | 'Australia/LHI'
-        | 'Australia/Lindeman'
-        | 'Australia/Lord_Howe'
-        | 'Australia/Melbourne'
-        | 'Australia/NSW'
-        | 'Australia/North'
-        | 'Australia/Perth'
-        | 'Australia/Queensland'
-        | 'Australia/South'
-        | 'Australia/Sydney'
-        | 'Australia/Tasmania'
-        | 'Australia/Victoria'
-        | 'Australia/West'
-        | 'Australia/Yancowinna'
-        | 'Brazil/Acre'
-        | 'Brazil/DeNoronha'
-        | 'Brazil/East'
-        | 'Brazil/West'
-        | 'CET'
-        | 'CST6CDT'
-        | 'Canada/Atlantic'
-        | 'Canada/Central'
-        | 'Canada/Eastern'
-        | 'Canada/Mountain'
-        | 'Canada/Newfoundland'
-        | 'Canada/Pacific'
-        | 'Canada/Saskatchewan'
-        | 'Canada/Yukon'
-        | 'Chile/Continental'
-        | 'Chile/EasterIsland'
-        | 'Cuba'
-        | 'EET'
-        | 'EST'
-        | 'EST5EDT'
-        | 'Egypt'
-        | 'Eire'
-        | 'Etc/GMT'
-        | 'Etc/GMT+0'
-        | 'Etc/GMT+1'
-        | 'Etc/GMT+10'
-        | 'Etc/GMT+11'
-        | 'Etc/GMT+12'
-        | 'Etc/GMT+2'
-        | 'Etc/GMT+3'
-        | 'Etc/GMT+4'
-        | 'Etc/GMT+5'
-        | 'Etc/GMT+6'
-        | 'Etc/GMT+7'
-        | 'Etc/GMT+8'
-        | 'Etc/GMT+9'
-        | 'Etc/GMT-0'
-        | 'Etc/GMT-1'
-        | 'Etc/GMT-10'
-        | 'Etc/GMT-11'
-        | 'Etc/GMT-12'
-        | 'Etc/GMT-13'
-        | 'Etc/GMT-14'
-        | 'Etc/GMT-2'
-        | 'Etc/GMT-3'
-        | 'Etc/GMT-4'
-        | 'Etc/GMT-5'
-        | 'Etc/GMT-6'
-        | 'Etc/GMT-7'
-        | 'Etc/GMT-8'
-        | 'Etc/GMT-9'
-        | 'Etc/GMT0'
-        | 'Etc/Greenwich'
-        | 'Etc/UCT'
-        | 'Etc/UTC'
-        | 'Etc/Universal'
-        | 'Etc/Zulu'
-        | 'Europe/Amsterdam'
-        | 'Europe/Andorra'
-        | 'Europe/Astrakhan'
-        | 'Europe/Athens'
-        | 'Europe/Belfast'
-        | 'Europe/Belgrade'
-        | 'Europe/Berlin'
-        | 'Europe/Bratislava'
-        | 'Europe/Brussels'
-        | 'Europe/Bucharest'
-        | 'Europe/Budapest'
-        | 'Europe/Busingen'
-        | 'Europe/Chisinau'
-        | 'Europe/Copenhagen'
-        | 'Europe/Dublin'
-        | 'Europe/Gibraltar'
-        | 'Europe/Guernsey'
-        | 'Europe/Helsinki'
-        | 'Europe/Isle_of_Man'
-        | 'Europe/Istanbul'
-        | 'Europe/Jersey'
-        | 'Europe/Kaliningrad'
-        | 'Europe/Kiev'
-        | 'Europe/Kirov'
-        | 'Europe/Kyiv'
-        | 'Europe/Lisbon'
-        | 'Europe/Ljubljana'
-        | 'Europe/London'
-        | 'Europe/Luxembourg'
-        | 'Europe/Madrid'
-        | 'Europe/Malta'
-        | 'Europe/Mariehamn'
-        | 'Europe/Minsk'
-        | 'Europe/Monaco'
-        | 'Europe/Moscow'
-        | 'Europe/Nicosia'
-        | 'Europe/Oslo'
-        | 'Europe/Paris'
-        | 'Europe/Podgorica'
-        | 'Europe/Prague'
-        | 'Europe/Riga'
-        | 'Europe/Rome'
-        | 'Europe/Samara'
-        | 'Europe/San_Marino'
-        | 'Europe/Sarajevo'
-        | 'Europe/Saratov'
-        | 'Europe/Simferopol'
-        | 'Europe/Skopje'
-        | 'Europe/Sofia'
-        | 'Europe/Stockholm'
-        | 'Europe/Tallinn'
-        | 'Europe/Tirane'
-        | 'Europe/Tiraspol'
-        | 'Europe/Ulyanovsk'
-        | 'Europe/Uzhgorod'
-        | 'Europe/Vaduz'
-        | 'Europe/Vatican'
-        | 'Europe/Vienna'
-        | 'Europe/Vilnius'
-        | 'Europe/Volgograd'
-        | 'Europe/Warsaw'
-        | 'Europe/Zagreb'
-        | 'Europe/Zaporozhye'
-        | 'Europe/Zurich'
-        | 'GB'
-        | 'GB-Eire'
-        | 'GMT'
-        | 'GMT+0'
-        | 'GMT-0'
-        | 'GMT0'
-        | 'Greenwich'
-        | 'HST'
-        | 'Hongkong'
-        | 'Iceland'
-        | 'Indian/Antananarivo'
-        | 'Indian/Chagos'
-        | 'Indian/Christmas'
-        | 'Indian/Cocos'
-        | 'Indian/Comoro'
-        | 'Indian/Kerguelen'
-        | 'Indian/Mahe'
-        | 'Indian/Maldives'
-        | 'Indian/Mauritius'
-        | 'Indian/Mayotte'
-        | 'Indian/Reunion'
-        | 'Iran'
-        | 'Israel'
-        | 'Jamaica'
-        | 'Japan'
-        | 'Kwajalein'
-        | 'Libya'
-        | 'MET'
-        | 'MST'
-        | 'MST7MDT'
-        | 'Mexico/BajaNorte'
-        | 'Mexico/BajaSur'
-        | 'Mexico/General'
-        | 'NZ'
-        | 'NZ-CHAT'
-        | 'Navajo'
-        | 'PRC'
-        | 'PST8PDT'
-        | 'Pacific/Apia'
-        | 'Pacific/Auckland'
-        | 'Pacific/Bougainville'
-        | 'Pacific/Chatham'
-        | 'Pacific/Chuuk'
-        | 'Pacific/Easter'
-        | 'Pacific/Efate'
-        | 'Pacific/Enderbury'
-        | 'Pacific/Fakaofo'
-        | 'Pacific/Fiji'
-        | 'Pacific/Funafuti'
-        | 'Pacific/Galapagos'
-        | 'Pacific/Gambier'
-        | 'Pacific/Guadalcanal'
-        | 'Pacific/Guam'
-        | 'Pacific/Honolulu'
-        | 'Pacific/Johnston'
-        | 'Pacific/Kanton'
-        | 'Pacific/Kiritimati'
-        | 'Pacific/Kosrae'
-        | 'Pacific/Kwajalein'
-        | 'Pacific/Majuro'
-        | 'Pacific/Marquesas'
-        | 'Pacific/Midway'
-        | 'Pacific/Nauru'
-        | 'Pacific/Niue'
-        | 'Pacific/Norfolk'
-        | 'Pacific/Noumea'
-        | 'Pacific/Pago_Pago'
-        | 'Pacific/Palau'
-        | 'Pacific/Pitcairn'
-        | 'Pacific/Pohnpei'
-        | 'Pacific/Ponape'
-        | 'Pacific/Port_Moresby'
-        | 'Pacific/Rarotonga'
-        | 'Pacific/Saipan'
-        | 'Pacific/Samoa'
-        | 'Pacific/Tahiti'
-        | 'Pacific/Tarawa'
-        | 'Pacific/Tongatapu'
-        | 'Pacific/Truk'
-        | 'Pacific/Wake'
-        | 'Pacific/Wallis'
-        | 'Pacific/Yap'
-        | 'Poland'
-        | 'Portugal'
-        | 'ROC'
-        | 'ROK'
-        | 'Singapore'
-        | 'Turkey'
-        | 'UCT'
-        | 'US/Alaska'
-        | 'US/Aleutian'
-        | 'US/Arizona'
-        | 'US/Central'
-        | 'US/East-Indiana'
-        | 'US/Eastern'
-        | 'US/Hawaii'
-        | 'US/Indiana-Starke'
-        | 'US/Michigan'
-        | 'US/Mountain'
-        | 'US/Pacific'
-        | 'US/Samoa'
-        | 'UTC'
-        | 'Universal'
-        | 'W-SU'
-        | 'WET'
-        | 'Zulu'
-      )
-    | null;
+  timezone?: NullableTimezone;
   /**
    * An encoding for the current site
    * https://jekyllrb.com/docs/configuration/options/#global-configuration
+   *
+   * @default "UTF-8"
    */
   encoding?:
     | 'ASCII-8BIT'
@@ -912,22 +947,36 @@ export interface JekyllConfigSchema {
   /**
    * Whether to process and render draft posts for the current site
    * https://jekyllrb.com/docs/configuration/options/#build-command-options
+   *
+   * @default false
    */
-  show_drafts?: boolean | null;
-  future?: Future;
+  show_drafts?: NullableBoolean;
+  /**
+   * Whether to publish posts or collection documents with a future date for the current site
+   * https://jekyllrb.com/docs/configuration/options/#build-command-options
+   *
+   * @default false
+   */
+  future?: boolean;
   /**
    * Whether to publish posts that were marked as unpublished for the current site
    * https://jekyllrb.com/docs/configuration/options/#build-command-options
+   *
+   * @default false
    */
   unpublished?: boolean;
   /**
    * Whether to produce an index for related posts for the current site
    * https://jekyllrb.com/docs/configuration/options/#build-command-options
+   *
+   * @default false
    */
   lsi?: boolean;
   /**
    * A number of posts to publish for the current site
    * https://jekyllrb.com/docs/configuration/options/#build-command-options
+   *
+   * @default 0
    */
   limit_posts?: number;
   /**
@@ -938,16 +987,22 @@ export interface JekyllConfigSchema {
   /**
    * Whether to hide a normal output while building for the current site
    * https://jekyllrb.com/docs/configuration/options/#build-command-options
+   *
+   * @default false
    */
   quiet?: boolean;
   /**
    * Whether to write a verbose output while building for the current site
    * https://jekyllrb.com/docs/configuration/options/#build-command-options
+   *
+   * @default false
    */
   verbose?: boolean;
   /**
    * Whether to enable the experimental incremental build feature for the current site
    * https://jekyllrb.com/docs/configuration/options/#build-command-options
+   *
+   * @default false
    */
   incremental?: boolean;
   /**
@@ -958,30 +1013,43 @@ export interface JekyllConfigSchema {
   /**
    * Whether to fail build if there is a YAML syntax error in a page's front matter for the current site
    * https://jekyllrb.com/docs/configuration/options/#build-command-options
+   *
+   * @default false
    */
   strict_front_matter?: boolean;
   /**
    * A base URL for the current site
    * https://jekyllrb.com/docs/configuration/options/#build-command-options
+   *
+   * @default ""
    */
   baseurl?: string;
   /**
    * A port to listen on for the current site
    * https://jekyllrb.com/docs/configuration/options/#serve-command-options
+   *
+   * @default 4000
    */
   port?: number;
   /**
    * A hostname to listen on for the current site
    * https://jekyllrb.com/docs/configuration/options/#serve-command-options
+   *
+   * @default "localhost"
    */
   host?: string;
   /**
    * Whether to reload pages on the browser when its content was changed for the current site
    * https://jekyllrb.com/docs/configuration/options/#serve-command-options
+   *
+   * @default false
    */
   livereload?: boolean;
   /**
    * File glob patterns for LiveReload to ignore for the current site
+   * https://jekyllrb.com/docs/configuration/options/#serve-command-options
+   *
+   * Items: A file glob pattern for LiveReload to ignore for the current site
    * https://jekyllrb.com/docs/configuration/options/#serve-command-options
    */
   livereload_ignore?: string[];
@@ -1003,16 +1071,22 @@ export interface JekyllConfigSchema {
   /**
    * Whether to detach a server from a terminal for the current site
    * https://jekyllrb.com/docs/configuration/options/#serve-command-options
+   *
+   * @default false
    */
   detach?: boolean;
   /**
    * Whether to skip an initial site build which occurs before the server is started for the current site
    * https://jekyllrb.com/docs/configuration/options/#serve-command-options
+   *
+   * @default false
    */
   skip_initial_build?: boolean;
   /**
    * Whether to show directory listing instead of an index file for the current site
    * https://jekyllrb.com/docs/configuration/options/#serve-command-options
+   *
+   * @default false
    */
   show_dir_listing?: boolean;
   /**
@@ -1023,56 +1097,81 @@ export interface JekyllConfigSchema {
   /**
    * A directory where to store collections for the current site
    * https://jekyllrb.com/docs/collections/#setup
+   *
+   * @default "."
    */
   collections_dir?: string;
   /**
    * A directory to store data files for the current site
    * https://jekyllrb.com/docs/configuration/default/
+   *
+   * @default "_data"
    */
   data_dir?: string;
   /**
    * An includes directory for the current site
    * https://jekyllrb.com/docs/configuration/default/
+   *
+   * @default "_includes"
    */
   includes_dir?: string;
   /**
    * Markdown extensions for the current site
    * https://jekyllrb.com/docs/configuration/default/
+   *
+   * @default "markdown,mkdown,mkdn,mkd,md"
    */
   markdown_ext?: string;
   /**
    * Whitelisted plugins for the current site
    * https://jekyllrb.com/docs/configuration/default/
+   *
+   * Items: A whitelisted plugin for the current site
+   * https://jekyllrb.com/docs/configuration/default/
+   *
+   * @default []
    */
   whitelist?: string[];
   /**
    * Enabled plugins for the current site
    * https://jekyllrb.com/docs/configuration/default/
+   *
+   * Items: An enabled plugin for the current site
+   * https://jekyllrb.com/docs/configuration/default/
+   *
+   * @default []
    */
   plugins?: string[];
   /**
    * A markdown processor for the current site
    * https://jekyllrb.com/docs/configuration/default/
+   *
+   * @default "kramdown"
    */
   markdown?: string;
   /**
    * A syntax highlighter for the current site
    * https://jekyllrb.com/docs/configuration/default/
+   *
+   * @default "rouge"
    */
   highlighter?: string;
   /**
    * A post excerpt separator for the current site
    * https://jekyllrb.com/docs/configuration/default/
+   *
+   * @default "\n\n"
    */
   excerpt_separator?: string;
   /**
-   * The global permalink format
-   * https://jekyllrb.com/docs/permalinks/#global
+   * @default "date"
    */
-  permalink?: string;
+  permalink?: GlobalPermalink;
   /**
    * A destination of the pagination pages for the current site
    * https://jekyllrb.com/docs/configuration/default/
+   *
+   * @default "/page:num"
    */
   paginate_path?: string;
   kramdown?: KramdownOptions;
@@ -1124,10 +1223,9 @@ export interface Value {
    */
   output?: boolean;
   /**
-   * The global permalink format
-   * https://jekyllrb.com/docs/permalinks/#global
+   * @default "date"
    */
-  permalink?: string;
+  permalink?: GlobalPermalink;
   /**
    * The date for pages
    * https://jekyllrb.com/docs/configuration/front-matter-defaults/
@@ -1146,7 +1244,7 @@ export interface Value {
   [k: string]: unknown | undefined;
 }
 export interface Collection {
-  [k: string]: Collection1;
+  [k: string]: Collection1 | undefined;
 }
 /**
  * The collection
@@ -1159,13 +1257,11 @@ export interface Collection1 {
   /**
    * Enable/disable collection rendering
    * https://jekyllrb.com/docs/collections/#setup
+   *
+   * @default false
    */
   output?: boolean;
-  /**
-   * The collection permalink format
-   * https://jekyllrb.com/docs/permalinks/#collections
-   */
-  permalink?: string;
+  permalink?: CollectionPermalink;
   /**
    * The collection's front matter sort key
    * https://jekyllrb.com/docs/collections/#sort-by-front-matter-key
@@ -1185,138 +1281,201 @@ export interface KramdownOptions {
   /**
    * The selected kramdown processor
    * https://jekyllrb.com/docs/configuration/markdown/
+   *
+   * @default "GFM"
    */
   input?: string;
   /**
    * Enable/disable interpreting line breaks literally
    * https://github.com/kramdown/parser-gfm#options
+   *
+   * @default false
    */
   hard_wrap?: boolean;
   /**
    * Enabled GFM quirks
    * https://github.com/kramdown/parser-gfm#options
+   *
+   * @default ["paragraph_end"]
    */
   gfm_quirks?: ('paragraph_end' | 'no_auto_typographic')[];
   /**
    * Enable/disable rendering emoji amidst GFM
    * https://github.com/kramdown/parser-gfm#options
+   *
+   * @default false
    */
   gfm_emojis?: boolean;
+  /**
+   * @default {}
+   */
   gfm_emoji_opts?: EmojiOptions;
   /**
    * The prefix used for automatically generated header IDs
    * https://kramdown.gettalong.org/converter/html.html
+   *
+   * @default ""
    */
   auto_id_prefix?: string;
   /**
    * Strip/leave all formatting from header text for automatic ID generation
    * https://kramdown.gettalong.org/converter/html.html
+   *
+   * @default false
    */
   auto_id_stripping?: boolean;
   /**
    * Enable/disable automatic header ID generation
    * https://kramdown.gettalong.org/converter/html.html
+   *
+   * @default true
    */
   auto_ids?: boolean;
   /**
    * The entity output
    * https://kramdown.gettalong.org/converter/html.html
+   *
+   * @default "as_char"
    */
   entity_output?: 'as_char' | 'as_input' | 'numeric' | 'symbolic';
   /**
    * The text that should be used for the footnote backlinks
    * https://kramdown.gettalong.org/converter/html.html
+   *
+   * @default "&#8617;"
    */
   footnote_backlink?: string;
   /**
    * Enable/disable inlining of the footnote backlink
    * https://kramdown.gettalong.org/converter/html.html
+   *
+   * @default false
    */
-  footnote_backlink_inline?: boolean & string;
+  footnote_backlink_inline?: boolean;
   /**
    * The number of the first footnote
    * https://kramdown.gettalong.org/converter/html.html
+   *
+   * @default 1
    */
   footnote_nr?: number;
   /**
    * The prefix for footnote IDs
    * https://kramdown.gettalong.org/options.html
+   *
+   * @default ""
    */
   footnote_prefix?: string;
   /**
    * The options that may not be set using the {::options} extension
    * https://kramdown.gettalong.org/options.html
+   *
+   * @default ["template"]
    */
   forbidden_inline_options?: string[];
   /**
    * The output offset for headers
    * https://kramdown.gettalong.org/options.html
+   *
+   * @default 0
    */
   header_offset?: number;
   /**
    * Enable/disable HTML elements to native elements conversion
    * https://kramdown.gettalong.org/parser/kramdown.html
+   *
+   * @default false
    */
   html_to_native?: boolean;
   /**
    * The LaTeX commands for different header levels
    * https://kramdown.gettalong.org/options.html
+   *
+   * @default "section,subsection,subsubsection,paragraph,subparagraph,subparagraph"
    */
   latex_headers?: string;
   /**
    * The line width when outputting the document
    * https://kramdown.gettalong.org/options.html
+   *
+   * @default 72
    */
   line_width?: number;
   /**
    * The pre-defined link definitions
+   *
+   * @default {}
    */
   link_defs?: string | LinkOptions;
   /**
    * The math engine
    * https://kramdown.gettalong.org/converter/html.html
+   *
+   * @default "mathjax"
    */
   math_engine?: string;
+  /**
+   * @default {}
+   */
   math_engine_opts?: MathEngineOptions;
   /**
    * Enable/disable processing kramdown syntax in block HTML tags
    * https://kramdown.gettalong.org/parser/kramdown.html
+   *
+   * @default false
    */
   parse_block_html?: boolean;
   /**
    * Enable/disable processing kramdown syntax in span HTML tags
    * https://kramdown.gettalong.org/parser/kramdown.html
+   *
+   * @default true
    */
   parse_span_html?: boolean;
   /**
    * Enable/disable removing block HTML tags
    * https://kramdown.gettalong.org/options.html
+   *
+   * @default true
    */
   remove_block_html_tags?: boolean;
   /**
    * Leave/remove line breaks between CJK characters
    * https://kramdown.gettalong.org/converter/html.html
+   *
+   * @default false
    */
   remove_line_breaks_for_cjk?: boolean;
   /**
    * Enable/disable removing span HTML tags
    * https://kramdown.gettalong.org/options.html
+   *
+   * @default false
    */
   remove_span_html_tags?: boolean;
   /**
    * The HTML entity names or code points for smart quote output
    * https://kramdown.gettalong.org/converter/html.html
+   *
+   * @default "lsquo,rsquo,ldquo,rdquo"
    */
   smart_quotes?: string;
   /**
    * The syntax highlighter
    * https://kramdown.gettalong.org/converter/html.html
+   *
+   * @default "rouge"
    */
   syntax_highlighter?: string | null;
+  /**
+   * @default {}
+   */
   syntax_highlighter_opts?: SyntaxHighlighterOptions;
   /**
    * The name of an ERB template file that should be used to wrap the output or the ERB template itself
    * https://kramdown.gettalong.org/converter/html.html
+   *
+   * @default ""
    */
   template?: string;
   /**
@@ -1327,6 +1486,8 @@ export interface KramdownOptions {
   /**
    * Enable/disable transliterating header text before generating the ID
    * https://kramdown.gettalong.org/converter/html.html
+   *
+   * @default false
    */
   transliterated_header_ids?: boolean;
   typographic_symbols?: TypographicalSymbolOptions;
@@ -1339,6 +1500,8 @@ export interface KramdownOptions {
 export interface EmojiOptions {
   /**
    * Remote location of emoji assets
+   *
+   * @default "https://github.githubassets.com/images/icons/emoji"
    */
   asset_path?: string;
 }
@@ -1346,13 +1509,10 @@ export interface LinkOptions {
   /**
    * The link identifier
    *
-   * @minItems 2
-   * @maxItems 2
-   *
    * This interface was referenced by `LinkOptions`'s JSON-Schema definition
    * via the `patternProperty` ".".
    */
-  [k: string]: [string, string];
+  [k: string]: [GlobalPermalink, string] | undefined;
 }
 /**
  * The math engine options
@@ -1418,10 +1578,24 @@ export interface LiquidOptions {
   /**
    * The response to errors
    * https://jekyllrb.com/docs/configuration/liquid/
+   *
+   * @default "warn"
    */
   error_mode?: 'lax' | 'warn' | 'strict';
-  strict_filters?: StrictFilters;
-  strict_variables?: StrictVariables;
+  /**
+   * Enable/disable non-existing filters catch
+   * https://jekyllrb.com/docs/configuration/liquid/
+   *
+   * @default false
+   */
+  strict_filters?: boolean;
+  /**
+   * Enable/disable non-assigned variables catch
+   * https://jekyllrb.com/docs/configuration/liquid/
+   *
+   * @default false
+   */
+  strict_variables?: boolean;
 }
 /**
  * Sass options
@@ -1431,46 +1605,64 @@ export interface SassOptions {
   /**
    * The style of CSS-output
    * https://github.com/jekyll/jekyll-sass-converter#configuration-options
+   *
+   * @default "expanded"
    */
   style?: 'compressed' | 'expanded';
   /**
    * The path with Sass partials
    * https://github.com/jekyll/jekyll-sass-converter#configuration-options
+   *
+   * @default "_sass"
    */
   sass_dir?: string;
   /**
    * The additional paths with Sass partials
    * https://github.com/jekyll/jekyll-sass-converter#configuration-options
+   *
+   * @default []
    */
   load_paths?: string[];
   /**
    * An array of deprecations or versions to treat as fatal.
    * https://github.com/jekyll/jekyll-sass-converter#configuration-options
+   *
+   * @default []
    */
   fatal_deprecations?: string[];
   /**
    * An array of active deprecations to ignore.
    * https://github.com/jekyll/jekyll-sass-converter#configuration-options
+   *
+   * @default []
    */
   future_deprecations?: string[];
   /**
    * An array of future deprecations to opt into early.
    * https://github.com/jekyll/jekyll-sass-converter#configuration-options
+   *
+   * @default []
    */
   silence_deprecations?: string[];
   /**
    * Control when source maps shall be generated
    * https://github.com/jekyll/jekyll-sass-converter#configuration-options
+   *
+   * @default "always"
    */
   sourcemap?: 'never' | 'always' | 'development';
   /**
    * If true, Sass does not print warnings that are caused by dependencies
    * https://github.com/jekyll/jekyll-sass-converter#configuration-options
+   *
+   * @default false
    */
   quiet_deps?: boolean;
   /**
    * If true, Sass prints every deprecation warning it encounters
    * https://github.com/jekyll/jekyll-sass-converter#configuration-options
+   *
+   * @default false
    */
   verbose?: boolean;
 }
@@ -1490,7 +1682,7 @@ export interface HeaderOptions {
    * This interface was referenced by `HeaderOptions`'s JSON-Schema definition
    * via the `patternProperty` ".".
    */
-  [k: string]: string;
+  [k: string]: string | undefined;
 }
 /**
  * RDiscount options

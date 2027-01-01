@@ -39,9 +39,6 @@ export interface ModelparamsDevModel {
         applicability?: Applicability;
         type: 'enum';
         default?: string | number | boolean | null;
-        /**
-         * @minItems 1
-         */
         values: [string | number | boolean | null, ...(string | number | boolean | null)[]];
       }
     | {
@@ -107,7 +104,10 @@ export interface Applicability {
           | [string | number | boolean | null, ...(string | number | boolean | null)[]]
           | {
               not:
-                | (string | number | boolean | null)
+                | string
+                | number
+                | boolean
+                | null
                 | [string | number | boolean | null, ...(string | number | boolean | null)[]];
             }
           | undefined;
@@ -122,7 +122,10 @@ export interface Applicability {
             | [string | number | boolean | null, ...(string | number | boolean | null)[]]
             | {
                 not:
-                  | (string | number | boolean | null)
+                  | string
+                  | number
+                  | boolean
+                  | null
                   | [string | number | boolean | null, ...(string | number | boolean | null)[]];
               }
             | undefined;
@@ -136,7 +139,10 @@ export interface Applicability {
             | [string | number | boolean | null, ...(string | number | boolean | null)[]]
             | {
                 not:
-                  | (string | number | boolean | null)
+                  | string
+                  | number
+                  | boolean
+                  | null
                   | [string | number | boolean | null, ...(string | number | boolean | null)[]];
               }
             | undefined;
@@ -152,7 +158,10 @@ export interface Applicability {
           | [string | number | boolean | null, ...(string | number | boolean | null)[]]
           | {
               not:
-                | (string | number | boolean | null)
+                | string
+                | number
+                | boolean
+                | null
                 | [string | number | boolean | null, ...(string | number | boolean | null)[]];
             }
           | undefined;
@@ -167,7 +176,10 @@ export interface Applicability {
             | [string | number | boolean | null, ...(string | number | boolean | null)[]]
             | {
                 not:
-                  | (string | number | boolean | null)
+                  | string
+                  | number
+                  | boolean
+                  | null
                   | [string | number | boolean | null, ...(string | number | boolean | null)[]];
               }
             | undefined;
@@ -181,7 +193,10 @@ export interface Applicability {
             | [string | number | boolean | null, ...(string | number | boolean | null)[]]
             | {
                 not:
-                  | (string | number | boolean | null)
+                  | string
+                  | number
+                  | boolean
+                  | null
                   | [string | number | boolean | null, ...(string | number | boolean | null)[]];
               }
             | undefined;

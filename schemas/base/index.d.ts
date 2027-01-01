@@ -1,5 +1,3 @@
 /* eslint-disable */
 
-export interface CommonTypesForAllSchemas {
-  [k: string]: unknown | undefined;
-}
+export type CommonTypesForAllSchemas = unknown;

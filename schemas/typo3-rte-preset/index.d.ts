@@ -14,6 +14,8 @@ export type TYPO3CKEditorPreset = {
     resource: string;
     /**
      * Treats resource as a pattern like "*.yaml".
+     *
+     * @default false
      */
     glob?: boolean;
   }[];
@@ -107,6 +109,8 @@ export type TYPO3CKEditorPreset = {
   processing?: {
     /**
      * Transformations to apply.
+     *
+     * @default "default"
      */
     mode?: string;
     /**
@@ -185,6 +189,9 @@ export type TYPO3CKEditorPreset = {
 } | null;
 export type ToolbarItem =
   | string
+  /**
+   * Group of toolbar buttons in a dropdown.
+   */
   | {
       /**
        * Label of the dropdown.

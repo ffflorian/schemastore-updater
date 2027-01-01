@@ -1,77 +1,14 @@
 /* eslint-disable */
 
 /**
- * Enables plugins for JSDoc
- */
-export type ConfiguringPlugins = unknown[];
-/**
- * Controls recursion depth for source files and tutorials
- */
-export type SpecifyingRecursionDepth = number;
-/**
- * An array of paths to input files
- */
-export type InputFilesPaths = unknown[];
-/**
- * An array of paths to exclude from input
- */
-export type InputFilesExclusionPaths = unknown[];
-/**
- * Forces input filenames to match regular expression
- */
-export type InclusionRegExp = string;
-/**
- * Forces input filenames to match regular expression
- */
-export type ExclusionRegExp = string;
-/**
  * Determines how input files are parsed
  */
 export type SpecifyingSourceType = 'module' | 'script';
 /**
- * Only display symbols with the given `access` property
+ * Only display symbols with the given access levels. By default, JSDoc excludes private symbols.
  */
-export type SymbolAccess = 'all' | 'private' | 'protected' | 'public' | 'undefined';
-/**
- * Log information that can help debug issues in JSDoc itself
- */
-export type LogDebugInfo = boolean;
-/**
- * The path to the output folder for the generated documentation
- */
-export type OutputFolder = string;
-/**
- * Assume this encoding when reading all source files
- */
-export type InputFilesEncoding = string;
-/**
- * The `package.json` file that contains the project name, version, and other details
- */
-export type Package = string;
-/**
- * Treat errors as fatal errors, and treat warnings as errors
- */
-export type Pedantic = boolean;
-/**
- * The README.md file to include in the generated documentation
- */
-export type READMEMd = string;
-/**
- * Recurses to subdirectories when searching input files
- */
-export type RecurseToSubdirectories = boolean;
-/**
- * The path to the template to use for generating output
- */
-export type OutputTemplate = string;
-/**
- * Run JSDoc's test suite, and print the results to the console
- */
-export type RunTests = boolean;
-/**
- * Directory in which JSDoc should search for tutorials
- */
-export type TutorialsPath = string;
+export type SymbolAccess = AccessLevel | AccessLevel[];
+export type AccessLevel = 'all' | 'package' | 'private' | 'protected' | 'public' | 'undefined';
 /**
  * Determines how to handle unrecognized tags
  */
@@ -82,35 +19,28 @@ export type Dictionary = 'jsdoc' | 'closure';
  * Controls which tags JSDoc recognizes and how they are interpreted
  */
 export type JSDocDictionaries = Dictionary[];
-/**
- * Controls @link tag text rendering
- */
-export type LinkURL = boolean;
-/**
- * Controls if current date is displayed in the footer of documentation
- */
-export type ShowingTheCurrentDate = boolean;
-/**
- * Path to layout file to use for documentation template
- */
-export type OverridingLayoutFile = string;
-/**
- * Disables pretty-printed source files
- */
-export type GeneratingPrettyPrintedSourceFiles = boolean;
-/**
- * Controls if shortened or longhand version of a symbol will be shown in documentation
- */
-export type ShowingLongnames = boolean;
-/**
- * Controls @link tag text rendering
- */
-export type LinkText = boolean;
 
 export interface JSONSchemaForJSDocConfigurationFiles {
-  plugins?: ConfiguringPlugins;
-  recurseDepth?: SpecifyingRecursionDepth;
+  /**
+   * Configuring plugins
+   *
+   * Enables plugins for JSDoc
+   *
+   * @default []
+   */
+  plugins?: unknown[];
+  /**
+   * Specifying recursion depth
+   *
+   * Controls recursion depth for source files and tutorials
+   *
+   * @default 10
+   */
+  recurseDepth?: number;
   source?: SpecifyingInputFiles;
+  /**
+   * @default "module"
+   */
   sourceType?: SpecifyingSourceType;
   opts?: IncorporatingCLIOptions;
   tags?: ConfiguringTagsAndTagDictionaries;
@@ -121,48 +51,186 @@ export interface JSONSchemaForJSDocConfigurationFiles {
  * Determines the set of input files
  */
 export interface SpecifyingInputFiles {
-  include?: InputFilesPaths;
-  exclude?: InputFilesExclusionPaths;
-  includePattern?: InclusionRegExp;
-  excludePattern?: ExclusionRegExp;
+  /**
+   * Input files paths
+   *
+   * An array of paths to input files
+   */
+  include?: unknown[];
+  /**
+   * Input files exclusion paths
+   *
+   * An array of paths to exclude from input
+   */
+  exclude?: unknown[];
+  /**
+   * Inclusion RegExp
+   *
+   * Forces input filenames to match regular expression
+   *
+   * @default ".+\\.js(doc|x)?$"
+   */
+  includePattern?: string;
+  /**
+   * Exclusion RegExp
+   *
+   * Forces input filenames to match regular expression
+   *
+   * @default "(^|\\/|\\\\)_"
+   */
+  excludePattern?: string;
 }
 /**
  * Determines flags that `jsdoc` command will be invoked with
  */
 export interface IncorporatingCLIOptions {
   access?: SymbolAccess;
-  debug?: LogDebugInfo;
-  destination?: OutputFolder;
-  encoding?: InputFilesEncoding;
-  package?: Package;
-  pedantic?: Pedantic;
-  readme?: READMEMd;
-  recurse?: RecurseToSubdirectories;
-  template?: OutputTemplate;
-  test?: RunTests;
-  tutorials?: TutorialsPath;
+  /**
+   * Log debug info
+   *
+   * Log information that can help debug issues in JSDoc itself
+   */
+  debug?: boolean;
+  /**
+   * Output folder
+   *
+   * The path to the output folder for the generated documentation
+   *
+   * @default "./out/"
+   */
+  destination?: string;
+  /**
+   * Input files encoding
+   *
+   * Assume this encoding when reading all source files
+   *
+   * @default "utf8"
+   */
+  encoding?: string;
+  /**
+   * The `package.json` file that contains the project name, version, and other details
+   */
+  package?: string;
+  /**
+   * Treat errors as fatal errors, and treat warnings as errors
+   *
+   * @default false
+   */
+  pedantic?: boolean;
+  /**
+   * Include private symbols
+   *
+   * Include symbols marked with the @private tag in the generated documentation
+   *
+   * @default false
+   */
+  private?: boolean;
+  /**
+   * README.md
+   *
+   * The README.md file to include in the generated documentation
+   */
+  readme?: string;
+  /**
+   * Recurse to subdirectories
+   *
+   * Recurses to subdirectories when searching input files
+   *
+   * @default false
+   */
+  recurse?: boolean;
+  /**
+   * Output template
+   *
+   * The path to the template to use for generating output
+   *
+   * @default "templates/default"
+   */
+  template?: string;
+  /**
+   * Run tests
+   *
+   * Run JSDoc's test suite, and print the results to the console
+   *
+   * @default false
+   */
+  test?: boolean;
+  /**
+   * Tutorials path
+   *
+   * Directory in which JSDoc should search for tutorials
+   */
+  tutorials?: string;
 }
 /**
  * Controls allowed JSDoc tags and their interpretation
  */
 export interface ConfiguringTagsAndTagDictionaries {
+  /**
+   * @default true
+   */
   allowUnknownTags?: UnknownTags;
+  /**
+   * @default ["jsdoc","closure"]
+   */
   dictionaries?: JSDocDictionaries;
 }
 /**
  * Affects the appearance and content of generated documentation
  */
 export interface ConfiguringTemplates {
-  cleverLinks?: LinkURL;
+  /**
+   * @link URL
+   *
+   * Controls @link tag text rendering
+   *
+   * @default false
+   */
+  cleverLinks?: boolean;
   default?: {
-    includeDate?: ShowingTheCurrentDate;
-    layoutFile?: OverridingLayoutFile;
-    outputSourceFiles?: GeneratingPrettyPrintedSourceFiles;
+    /**
+     * Showing the current date
+     *
+     * Controls if current date is displayed in the footer of documentation
+     *
+     * @default true
+     */
+    includeDate?: boolean;
+    /**
+     * Overriding layout file
+     *
+     * Path to layout file to use for documentation template
+     *
+     * @default "layout.tmpl"
+     */
+    layoutFile?: string;
+    /**
+     * Generating pretty-printed source files
+     *
+     * Disables pretty-printed source files
+     *
+     * @default true
+     */
+    outputSourceFiles?: boolean;
     staticFiles?: CopyingStaticFiles;
-    useLongnameInNav?: ShowingLongnames;
+    /**
+     * Showing longnames
+     *
+     * Controls if shortened or longhand version of a symbol will be shown in documentation
+     *
+     * @default false
+     */
+    useLongnameInNav?: boolean;
     [k: string]: unknown | undefined;
   };
-  monospaceLinks?: LinkText;
+  /**
+   * @link text
+   *
+   * Controls @link tag text rendering
+   *
+   * @default false
+   */
+  monospaceLinks?: boolean;
   [k: string]: unknown | undefined;
 }
 export interface CopyingStaticFiles {

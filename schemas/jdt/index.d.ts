@@ -11,6 +11,9 @@ export type JdtValue = string;
 
 export interface JSONSchemaForJSONDocumentTransforms {
   '@jdt.rename'?:
+    /**
+     * Renames nodes
+     */
     | {
         '@jdt.path'?: JdtPath;
         '@jdt.value'?: JdtValue;

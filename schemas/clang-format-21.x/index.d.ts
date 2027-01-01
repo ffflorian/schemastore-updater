@@ -37,7 +37,7 @@ export interface ClangFormatConfig {
    *
    * This applies to round brackets (parentheses), angle brackets and square brackets.
    */
-  AlignAfterOpenBracket?: ('Align' | 'DontAlign' | 'AlwaysBreak' | 'BlockIndent') | boolean;
+  AlignAfterOpenBracket?: 'Align' | 'DontAlign' | 'AlwaysBreak' | 'BlockIndent' | boolean;
   /**
    * clang-format 13
    *
@@ -47,7 +47,17 @@ export interface ClangFormatConfig {
    */
   AlignArrayOfStructures?: 'None' | 'Left' | 'Right';
   AlignConsecutiveMacros?:
+    /**
+     * clang-format 9
+     *
+     * Style of aligning consecutive macros.
+     */
     | ('None' | 'Consecutive' | 'AcrossEmptyLines' | 'AcrossComments' | 'AcrossEmptyLinesAndComments')
+    /**
+     * clang-format 15
+     *
+     * Alignment options.
+     */
     | {
         /**
          * Whether aligning is enabled.
@@ -65,7 +75,17 @@ export interface ClangFormatConfig {
       }
     | boolean;
   AlignConsecutiveAssignments?:
+    /**
+     * clang-format 3.8
+     *
+     * Style of aligning consecutive assignments.
+     */
     | ('None' | 'Consecutive' | 'AcrossEmptyLines' | 'AcrossComments' | 'AcrossEmptyLinesAndComments')
+    /**
+     * clang-format 15
+     *
+     * Alignment options.
+     */
     | {
         /**
          * Whether aligning is enabled.
@@ -91,7 +111,17 @@ export interface ClangFormatConfig {
       }
     | boolean;
   AlignConsecutiveBitFields?:
+    /**
+     * clang-format 11
+     *
+     * Style of aligning consecutive bit fields.
+     */
     | ('None' | 'Consecutive' | 'AcrossEmptyLines' | 'AcrossComments' | 'AcrossEmptyLinesAndComments')
+    /**
+     * clang-format 15
+     *
+     * Alignment options.
+     */
     | {
         /**
          * Whether aligning is enabled.
@@ -109,7 +139,17 @@ export interface ClangFormatConfig {
       }
     | boolean;
   AlignConsecutiveDeclarations?:
+    /**
+     * clang-format 3.8
+     *
+     * Style of aligning consecutive declarations.
+     */
     | ('None' | 'Consecutive' | 'AcrossEmptyLines' | 'AcrossComments' | 'AcrossEmptyLinesAndComments')
+    /**
+     * clang-format 15
+     *
+     * Alignment options.
+     */
     | {
         /**
          * Whether aligning is enabled.
@@ -163,19 +203,29 @@ export interface ClangFormatConfig {
    *
    * Options for aligning backslashes in escaped newlines.
    */
-  AlignEscapedNewlines?: ('Left' | 'Right' | 'DontAlign' | 'LeftWithLastLine') | boolean;
+  AlignEscapedNewlines?: 'Left' | 'Right' | 'DontAlign' | 'LeftWithLastLine' | boolean;
   /**
    * clang-format 3.5
    *
    * If true, horizontally align operands of binary and ternary expressions.
    */
-  AlignOperands?: ('Align' | 'DontAlign' | 'AlignAfterOperator') | boolean;
+  AlignOperands?: 'Align' | 'DontAlign' | 'AlignAfterOperator' | boolean;
   /**
    * Control of trailing comments.
    */
   AlignTrailingComments?:
     | boolean
+    /**
+     * clang-format 16
+     *
+     * Shorthand for the object form with this Kind and OverEmptyLines: 0.
+     */
     | ('Leave' | 'Always' | 'Never')
+    /**
+     * clang-format 16
+     *
+     * Alignment options.
+     */
     | {
         /**
          * Specifies the way to align trailing comments.
@@ -224,7 +274,7 @@ export interface ClangFormatConfig {
    *
    * Dependent on the value, while (true) { continue; } can be put on a single line.
    */
-  AllowShortBlocksOnASingleLine?: ('Never' | 'Empty' | 'Always') | boolean;
+  AllowShortBlocksOnASingleLine?: 'Never' | 'Empty' | 'Always' | boolean;
   /**
    * clang-format 3.6
    *
@@ -242,20 +292,28 @@ export interface ClangFormatConfig {
    *
    * Dependent on the value, int f() { return 0; } can be put on a single line.
    */
-  AllowShortFunctionsOnASingleLine?: ('All' | 'None' | 'Inline' | 'Empty' | 'InlineOnly') | boolean;
+  AllowShortFunctionsOnASingleLine?: 'All' | 'None' | 'Inline' | 'Empty' | 'InlineOnly' | boolean;
   /**
    * clang-format 9
    *
    * Dependent on the value, auto lambda []() { return 0; } can be put on a single line.
    */
-  AllowShortLambdasOnASingleLine?: ('None' | 'Empty' | 'Inline' | 'All') | boolean;
+  AllowShortLambdasOnASingleLine?: 'None' | 'Empty' | 'Inline' | 'All' | boolean;
   /**
    * clang-format 3.3
    *
    * Dependent on the value, if (a) return; can be put on a single line.
    */
   AllowShortIfStatementsOnASingleLine?:
-    ('AllIfsAndElse' | 'Never' | 'WithoutElse' | 'OnlyFirstIf') | boolean | 'Always';
+    | 'AllIfsAndElse'
+    | 'Never'
+    | 'WithoutElse'
+    | 'OnlyFirstIf'
+    | boolean
+    /**
+     * For backward compatibility: Always is the same as OnlyFirstIf.
+     */
+    | 'Always';
   /**
    * clang-format 3.7
    *
@@ -269,7 +327,7 @@ export interface ClangFormatConfig {
    *
    * The function definition return type breaking style to use. This option is deprecated and is retained for backwards compatibility
    */
-  AlwaysBreakAfterDefinitionReturnType?: ('None' | 'All' | 'TopLevel') | boolean;
+  AlwaysBreakAfterDefinitionReturnType?: 'None' | 'All' | 'TopLevel' | boolean;
   /**
    * clang-format 3.8
    *
@@ -278,6 +336,11 @@ export interface ClangFormatConfig {
    * The function declaration return type breaking style to use.
    */
   AlwaysBreakAfterReturnType?:
+    /**
+     * clang-format 19
+     *
+     * The function declaration return type breaking style to use.
+     */
     'Automatic' | 'ExceptShortType' | 'None' | 'All' | 'TopLevel' | 'AllDefinitions' | 'TopLevelDefinitions';
   /**
    * clang-format 3.4
@@ -292,7 +355,7 @@ export interface ClangFormatConfig {
    *
    * The template declaration breaking style to use.
    */
-  AlwaysBreakTemplateDeclarations?: ('Leave' | 'No' | 'MultiLine' | 'Yes') | boolean;
+  AlwaysBreakTemplateDeclarations?: 'Leave' | 'No' | 'MultiLine' | 'Yes' | boolean;
   /**
    * clang-format 12
    *
@@ -310,7 +373,7 @@ export interface ClangFormatConfig {
    *
    * The bin pack parameters style to use.
    */
-  BinPackParameters?: ('BinPack' | 'OnePerLine' | 'AlwaysOnePerLine') | boolean;
+  BinPackParameters?: 'BinPack' | 'OnePerLine' | 'AlwaysOnePerLine' | boolean;
   /**
    * clang-format 12
    *
@@ -334,7 +397,7 @@ export interface ClangFormatConfig {
     /**
      * Wrap control statements (if/for/while/switch/...).
      */
-    AfterControlStatement?: ('Never' | 'MultiLine' | 'Always') | boolean;
+    AfterControlStatement?: 'Never' | 'MultiLine' | 'Always' | boolean;
     /**
      * Wrap enum definitions.
      */
@@ -438,7 +501,7 @@ export interface ClangFormatConfig {
    *
    * The way to wrap binary operators.
    */
-  BreakBeforeBinaryOperators?: ('None' | 'NonAssignment' | 'All') | boolean;
+  BreakBeforeBinaryOperators?: 'None' | 'NonAssignment' | 'All' | boolean;
   /**
    * clang-format 3.7
    *
@@ -451,7 +514,7 @@ export interface ClangFormatConfig {
    *
    * The concept declaration style to use.
    */
-  BreakBeforeConceptDeclarations?: ('Never' | 'Allowed' | 'Always') | boolean;
+  BreakBeforeConceptDeclarations?: 'Never' | 'Allowed' | 'Always' | boolean;
   /**
    * clang-format 3.7
    *
@@ -579,19 +642,19 @@ export interface ClangFormatConfig {
    */
   IncludeBlocks?: 'Regroup' | 'Preserve' | 'Merge';
   /**
- * clang-format 3.8
- * 
- * Regular expressions denoting the different #include categories used for ordering #includes.
- * 
- * POSIX extended regular expressions are supported.
- * 
- * These regular expressions are matched against the filename of an include (including the <> or "") in order. The value belonging to the first matching regular expression is assigned and #includes are sorted first according to increasing category number and then alphabetically within each category.
- * 
- * If none of the regular expressions match, INT_MAX is assigned as category.The main header for a source file automatically gets category 0. so that it is generally kept at the beginning of the #includes (https://llvm.org/docs/CodingStandards.html#include-style). However, you can also assign negative priorities if you have certain headers that always need to be first. 
- There is a third and optional field SortPriority which can used while IncludeBlocks = IBS_Regroup to define the priority in which #includes should be ordered. The value of Priority defines the order of #include blocks and also allows the grouping of #includes of different priority. SortPriority is set to the value of Priority as default if it is not assigned.
- * 
- * Each regular expression can be marked as case sensitive with the field CaseSensitive, per default it is not.
- */
+   * clang-format 3.8
+   *
+   * Regular expressions denoting the different #include categories used for ordering #includes.
+   *
+   * POSIX extended regular expressions are supported.
+   *
+   * These regular expressions are matched against the filename of an include (including the <> or "") in order. The value belonging to the first matching regular expression is assigned and #includes are sorted first according to increasing category number and then alphabetically within each category.
+   *
+   * If none of the regular expressions match, INT_MAX is assigned as category.The main header for a source file automatically gets category 0. so that it is generally kept at the beginning of the #includes (https://llvm.org/docs/CodingStandards.html#include-style). However, you can also assign negative priorities if you have certain headers that always need to be first.
+   *  There is a third and optional field SortPriority which can used while IncludeBlocks = IBS_Regroup to define the priority in which #includes should be ordered. The value of Priority defines the order of #include blocks and also allows the grouping of #includes of different priority. SortPriority is set to the value of Priority as default if it is not assigned.
+   *
+   * Each regular expression can be marked as case sensitive with the field CaseSensitive, per default it is not.
+   */
   IncludeCategories?: {
     Regex: string;
     Priority: number;
@@ -600,54 +663,54 @@ export interface ClangFormatConfig {
     [k: string]: unknown | undefined;
   }[];
   /**
- * clang-format 3.9
- * 
- * Specify a regular expression of suffixes that are allowed in the file-to-main-include mapping.
-When guessing whether a #include is the "main" include (to assign category 0, see above), use this regex of allowed suffixes to the header stem. A partial match is done, so that: - "" means "arbitrary suffix" - "$" means "no suffix"
-For example, if configured to "(_test)?$", then a header a.h would be seen as the "main" include in both a.cc and a_test.cc.
- */
+   * clang-format 3.9
+   *
+   * Specify a regular expression of suffixes that are allowed in the file-to-main-include mapping.
+   * When guessing whether a #include is the "main" include (to assign category 0, see above), use this regex of allowed suffixes to the header stem. A partial match is done, so that: - "" means "arbitrary suffix" - "$" means "no suffix"
+   * For example, if configured to "(_test)?$", then a header a.h would be seen as the "main" include in both a.cc and a_test.cc.
+   */
   IncludeIsMainRegex?: string;
   /**
- * clang-format 10
- * 
- * Specify a regular expression for files being formatted that are allowed to be considered "main" in the file-to-main-include mapping.
-By default, clang-format considers files as "main" only when they end with: .c, .cc, .cpp, .c++, .cxx, .m or .mm extensions. For these files a guessing of "main" include takes place (to assign category 0, see above). This config option allows for additional suffixes and extensions for files to be considered as "main".
-By default, clang-format considers files as "main" only when they end with: .c, .cc, .cpp, .c++, .cxx, .m or .mm extensions. For these files a guessing of "main" include takes place (to assign category 0, see above). This config option allows for additional suffixes and extensions for files to be considered as "main". 
- */
+   * clang-format 10
+   *
+   * Specify a regular expression for files being formatted that are allowed to be considered "main" in the file-to-main-include mapping.
+   * By default, clang-format considers files as "main" only when they end with: .c, .cc, .cpp, .c++, .cxx, .m or .mm extensions. For these files a guessing of "main" include takes place (to assign category 0, see above). This config option allows for additional suffixes and extensions for files to be considered as "main".
+   * By default, clang-format considers files as "main" only when they end with: .c, .cc, .cpp, .c++, .cxx, .m or .mm extensions. For these files a guessing of "main" include takes place (to assign category 0, see above). This config option allows for additional suffixes and extensions for files to be considered as "main".
+   */
   IncludeIsMainSourceRegex?: string;
   /**
- * clang-format 13
- * 
- * Specify whether access modifiers should have their own indentation level.
-When false, access modifiers are indented (or outdented) relative to the record members, respecting the AccessModifierOffset. Record members are indented one level below the record. When true, access modifiers get their own indentation level. As a consequence, record members are always indented 2 levels below the record, regardless of the access modifier presence. Value of the AccessModifierOffset is ignored.
- */
+   * clang-format 13
+   *
+   * Specify whether access modifiers should have their own indentation level.
+   * When false, access modifiers are indented (or outdented) relative to the record members, respecting the AccessModifierOffset. Record members are indented one level below the record. When true, access modifiers get their own indentation level. As a consequence, record members are always indented 2 levels below the record, regardless of the access modifier presence. Value of the AccessModifierOffset is ignored.
+   */
   IndentAccessModifiers?: boolean;
   /**
- * clang-format 11
- * 
- * Indent case label blocks one level from the case label.
-When false, the block following the case label uses the same indentation level as for the case label, treating the case label the same as an if-statement. When true, the block gets indented as a scope block.
- */
+   * clang-format 11
+   *
+   * Indent case label blocks one level from the case label.
+   * When false, the block following the case label uses the same indentation level as for the case label, treating the case label the same as an if-statement. When true, the block gets indented as a scope block.
+   */
   IndentCaseBlocks?: boolean;
   /**
- * clang-format 3.3
- * 
- * Indent case labels one level from the switch statement.
-When false, use the same indentation level as for the switch statement. Switch statement body is always indented one level more than case labels (except the first block following the case label, which itself indents the code - unless IndentCaseBlocks is enabled).
- */
+   * clang-format 3.3
+   *
+   * Indent case labels one level from the switch statement.
+   * When false, use the same indentation level as for the switch statement. Switch statement body is always indented one level more than case labels (except the first block following the case label, which itself indents the code - unless IndentCaseBlocks is enabled).
+   */
   IndentCaseLabels?: boolean;
   /**
    * clang-format 11
    *
    * IndentExternBlockStyle is the type of indenting of extern blocks.
    */
-  IndentExternBlock?: ('AfterExternBlock' | 'NoIndent' | 'Indent') | boolean;
+  IndentExternBlock?: 'AfterExternBlock' | 'NoIndent' | 'Indent' | boolean;
   /**
- * clang-format 10
- * 
- * Indent goto labels.
-When false, goto labels are flushed left.
- */
+   * clang-format 10
+   *
+   * Indent goto labels.
+   * When false, goto labels are flushed left.
+   */
   IndentGotoLabels?: boolean;
   /**
    * clang-format 6
@@ -813,6 +876,8 @@ When false, goto labels are flushed left.
    * clang-format 3.7
    *
    * The maximum number of consecutive empty lines to keep.
+   *
+   * @default 1
    */
   MaxEmptyLinesToKeep?: number;
   /**
@@ -828,12 +893,14 @@ When false, goto labels are flushed left.
    */
   NamespaceMacros?: string[];
   /**
- * clang-format 7
- * 
- * Controls bin-packing Objective-C protocol conformance list items into as few lines as possible when they go over ColumnLimit.If Auto (the default), delegates to the value in BinPackParameters. If that is true, bin-packs Objective-C protocol conformance list items into as few lines as possible whenever they go over ColumnLimit.
-If Always, always bin-packs Objective-C protocol conformance list items into as few lines as possible whenever they go over ColumnLimit.
-If Never, lays out Objective-C protocol conformance list items onto individual lines whenever they go over ColumnLimit.
- */
+   * clang-format 7
+   *
+   * Controls bin-packing Objective-C protocol conformance list items into as few lines as possible when they go over ColumnLimit.If Auto (the default), delegates to the value in BinPackParameters. If that is true, bin-packs Objective-C protocol conformance list items into as few lines as possible whenever they go over ColumnLimit.
+   * If Always, always bin-packs Objective-C protocol conformance list items into as few lines as possible whenever they go over ColumnLimit.
+   * If Never, lays out Objective-C protocol conformance list items onto individual lines whenever they go over ColumnLimit.
+   *
+   * @default "Auto"
+   */
   ObjCBinPackProtocolList?: 'Never' | 'Auto' | 'Always';
   /**
    * clang-format 3.7
@@ -871,6 +938,8 @@ If Never, lays out Objective-C protocol conformance list items onto individual l
    * clang-format 13
    *
    * The number of columns to use for indentation of preprocessor statements. When set to -1 (default) IndentWidth is used also for preprocessor statements.
+   *
+   * @default -1
    */
   PPIndentWidth?: number;
   /**
@@ -950,7 +1019,7 @@ If Never, lays out Objective-C protocol conformance list items onto individual l
    *
    * Pointer and reference alignment style.
    */
-  PointerAlignment?: ('Left' | 'Right' | 'Middle') | boolean;
+  PointerAlignment?: 'Left' | 'Right' | 'Middle' | boolean;
   /**
    * clang-format 14
    *
@@ -1027,7 +1096,7 @@ If Never, lays out Objective-C protocol conformance list items onto individual l
    *
    * Comment reformatting style.
    */
-  ReflowComments?: ('Never' | 'IndentOnly' | 'Always') | boolean;
+  ReflowComments?: 'Never' | 'IndentOnly' | 'Always' | boolean;
   /**
    * clang-format 16
    *
@@ -1076,6 +1145,8 @@ If Never, lays out Objective-C protocol conformance list items onto individual l
    * clang-format 13
    *
    * The maximal number of unwrapped lines that a short namespace spans. Defaults to 1.
+   *
+   * @default 1
    */
   ShortNamespaceLines?: number;
   /**
@@ -1101,6 +1172,9 @@ If Never, lays out Objective-C protocol conformance list items onto individual l
         IgnoreCase?: boolean;
         [k: string]: unknown | undefined;
       }
+    /**
+     * Values from before clang-format 21, still accepted: Never does not sort, CaseSensitive is the same as Enabled: true, CaseInsensitive is the same as Enabled: true with IgnoreCase: true.
+     */
     | ('Never' | 'CaseSensitive' | 'CaseInsensitive')
     | boolean;
   /**
@@ -1114,7 +1188,7 @@ If Never, lays out Objective-C protocol conformance list items onto individual l
    *
    * Controls if and how clang-format will sort using declarations.
    */
-  SortUsingDeclarations?: ('Never' | 'Lexicographic' | 'LexicographicNumeric') | boolean;
+  SortUsingDeclarations?: 'Never' | 'Lexicographic' | 'LexicographicNumeric' | boolean;
   /**
    * clang-format 3.5
    *
@@ -1181,15 +1255,16 @@ If Never, lays out Objective-C protocol conformance list items onto individual l
    * Defines in which cases to put a space before opening parentheses.
    */
   SpaceBeforeParens?:
-    | (
-        | 'ControlStatements'
-        | 'Never'
-        | 'ControlStatementsExceptControlMacros'
-        | 'NonEmptyParentheses'
-        | 'Always'
-        | 'Custom'
-      )
+    | 'ControlStatements'
+    | 'Never'
+    | 'ControlStatementsExceptControlMacros'
+    | 'NonEmptyParentheses'
+    | 'Always'
+    | 'Custom'
     | boolean
+    /**
+     * For backward compatibility: ControlStatementsExceptForEachMacros is the same as ControlStatementsExceptControlMacros.
+     */
     | 'ControlStatementsExceptForEachMacros';
   /**
    * clang-format 14
@@ -1282,7 +1357,7 @@ If Never, lays out Objective-C protocol conformance list items onto individual l
    *
    * The SpacesInAnglesStyle to use for template argument lists.
    */
-  SpacesInAngles?: ('Never' | 'Always' | 'Leave') | boolean;
+  SpacesInAngles?: 'Never' | 'Always' | 'Leave' | boolean;
   /**
    * clang-format 3.7
    *
@@ -1309,7 +1384,13 @@ If Never, lays out Objective-C protocol conformance list items onto individual l
    * In clang-format 16, this option has only effect if ReflowComments is set to true.
    */
   SpacesInLineCommentPrefix?: {
+    /**
+     * @default 1
+     */
     Minimum?: number;
+    /**
+     * @default 1
+     */
     Maximum?: number;
     [k: string]: unknown | undefined;
   };
@@ -1355,7 +1436,17 @@ If Never, lays out Objective-C protocol conformance list items onto individual l
    * Parse and format C++ constructs compatible with this standard.
    */
   Standard?:
-    ('Auto' | 'Latest' | 'c++03' | 'c++11' | 'c++14' | 'c++17' | 'c++20') | ('C++03' | 'Cpp03' | 'C++11' | 'Cpp11');
+    | 'Auto'
+    | 'Latest'
+    | 'c++03'
+    | 'c++11'
+    | 'c++14'
+    | 'c++17'
+    | 'c++20'
+    /**
+     * For backward compatibility: C++03 is the same as c++03, Cpp03 is the same as c++03, C++11 is the same as c++11, Cpp11 is the same as Latest.
+     */
+    | ('C++03' | 'Cpp03' | 'C++11' | 'Cpp11');
   /**
    * clang-format 12
    *
@@ -1407,7 +1498,7 @@ If Never, lays out Objective-C protocol conformance list items onto individual l
    *
    * The way to use tab characters in the resulting file.
    */
-  UseTab?: ('Never' | 'ForIndentation' | 'ForContinuationAndIndentation' | 'AlignWithSpaces' | 'Always') | boolean;
+  UseTab?: 'Never' | 'ForIndentation' | 'ForContinuationAndIndentation' | 'AlignWithSpaces' | 'Always' | boolean;
   /**
    * clang-format 17
    *
@@ -1428,7 +1519,11 @@ If Never, lays out Objective-C protocol conformance list items onto individual l
    * Style of aligning consecutive TableGen DAGArg operator colons. If enabled, align the colon inside DAGArg which have line break inside. This works only when TableGenBreakInsideDAGArg is BreakElements or BreakAll and the DAGArg is not excepted by TableGenBreakingDAGArgOperators’s effect.
    */
   AlignConsecutiveTableGenBreakingDAGArgColons?:
-    | ('None' | 'Consecutive' | 'AcrossEmptyLines' | 'AcrossComments' | 'AcrossEmptyLinesAndComments')
+    | 'None'
+    | 'Consecutive'
+    | 'AcrossEmptyLines'
+    | 'AcrossComments'
+    | 'AcrossEmptyLinesAndComments'
     | {
         /**
          * Whether to align across comments.
@@ -1451,7 +1546,11 @@ If Never, lays out Objective-C protocol conformance list items onto individual l
    * Style of aligning consecutive TableGen cond operator colons. Align the colons of cases inside !cond operators.
    */
   AlignConsecutiveTableGenCondOperatorColons?:
-    | ('None' | 'Consecutive' | 'AcrossEmptyLines' | 'AcrossComments' | 'AcrossEmptyLinesAndComments')
+    | 'None'
+    | 'Consecutive'
+    | 'AcrossEmptyLines'
+    | 'AcrossComments'
+    | 'AcrossEmptyLinesAndComments'
     | {
         /**
          * Whether to align across comments.
@@ -1474,7 +1573,11 @@ If Never, lays out Objective-C protocol conformance list items onto individual l
    * Style of aligning consecutive TableGen definition colons. This aligns the inheritance colons of consecutive definitions.
    */
   AlignConsecutiveTableGenDefinitionColons?:
-    | ('None' | 'Consecutive' | 'AcrossEmptyLines' | 'AcrossComments' | 'AcrossEmptyLinesAndComments')
+    | 'None'
+    | 'Consecutive'
+    | 'AcrossEmptyLines'
+    | 'AcrossComments'
+    | 'AcrossEmptyLinesAndComments'
     | {
         /**
          * Whether to align across comments.
@@ -1539,7 +1642,7 @@ If Never, lays out Objective-C protocol conformance list items onto individual l
    *
    * The template declaration breaking style to use.
    */
-  BreakTemplateDeclarations?: ('Leave' | 'No' | 'MultiLine' | 'Yes') | boolean;
+  BreakTemplateDeclarations?: 'Leave' | 'No' | 'MultiLine' | 'Yes' | boolean;
   /**
    * clang-format 21
    *

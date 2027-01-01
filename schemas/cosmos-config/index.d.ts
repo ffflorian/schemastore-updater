@@ -87,7 +87,18 @@ export interface JSONSchemaForReactCosmosConfigs {
    * Proxy some URLs to a different HTTP server (eg. an API backend dev server). Similar to devServer.proxy in webpack config.
    */
   httpProxy?: {
-    [k: string]: unknown | undefined;
+    [k: string]:
+      | string
+      | {
+          target: string;
+          secure?: boolean;
+          pathRewrite?: {
+            [k: string]: string | undefined;
+          };
+          logLevel?: 'error' | 'debug' | 'info' | 'warn' | 'silent';
+          [k: string]: unknown | undefined;
+        }
+      | undefined;
   };
   /**
    * Modules to be imported before loading components. Stuff like reset.css, polyfills, etc.

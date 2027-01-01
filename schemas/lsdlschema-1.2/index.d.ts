@@ -8,14 +8,20 @@ export type ConceptualEntityBinding =
       /**
        * The name of the table.
        */
-      Table: string;
+      Table: ModelItemReference;
+      ConceptualEntity?: never;
     }
   | {
       /**
        * The name of the conceptual entity (e.g. table or pod)
        */
-      ConceptualEntity: string;
+      ConceptualEntity: ModelItemReference;
+      Table?: never;
     };
+/**
+ * Name of the conceptual model object to which the linguistic schema object is bound
+ */
+export type ModelItemReference = string;
 /**
  * A conceptual property, column, or measure in the conceptual model to which a linguistic schema object is bound.
  */
@@ -24,55 +30,64 @@ export type ConceptualPropertyBinding =
       /**
        * The name of the table containing the column or measure
        */
-      Table: string;
+      Table: ModelItemReference;
       /**
        * The name of the property containing the variation set that contains the column or measure
        */
-      VariationSource?: string;
+      VariationSource?: ModelItemReference;
       /**
        * The name of the variation set that contains the column or measure
        */
-      VariationSet?: string;
+      VariationSet?: ModelItemReference;
       /**
        * The name of the column
        */
-      Column: string;
+      Column: ModelItemReference;
+      ConceptualEntity?: never;
+      ConceptualProperty?: never;
+      Measure?: never;
     }
   | {
       /**
        * The name of the table containing the column or measure
        */
-      Table: string;
+      Table: ModelItemReference;
       /**
        * The name of the property containing the variation set that contains the column or measure
        */
-      VariationSource?: string;
+      VariationSource?: ModelItemReference;
       /**
        * The name of the variation set that contains the column or measure
        */
-      VariationSet?: string;
+      VariationSet?: ModelItemReference;
       /**
        * The name of the measure
        */
-      Measure: string;
+      Measure: ModelItemReference;
+      Column?: never;
+      ConceptualEntity?: never;
+      ConceptualProperty?: never;
     }
   | {
       /**
        * The name of the conceptual entity containing the property
        */
-      ConceptualEntity: string;
+      ConceptualEntity: ModelItemReference;
       /**
        * The name of the property containing the variation set that contains the property
        */
-      VariationSource?: string;
+      VariationSource?: ModelItemReference;
       /**
        * The name of the variation set that contains the property
        */
-      VariationSet?: string;
+      VariationSet?: ModelItemReference;
       /**
        * The name of the property
        */
-      ConceptualProperty: string;
+      ConceptualProperty: ModelItemReference;
+      Column?: never;
+      Measure?: never;
+      Table?: never;
     };
 /**
  * A hierarchy in the conceptual model to which a linguistic schema object is bound
@@ -82,37 +97,39 @@ export type HierarchyBinding =
       /**
        * The name of the table containing the hierarchy
        */
-      Table: string;
+      Table: ModelItemReference;
       /**
        * The name of the property containing the variation set that contains the hierarchy
        */
-      VariationSource?: string;
+      VariationSource?: ModelItemReference;
       /**
        * The name of the variation set that contains the hierarchy
        */
-      VariationSet?: string;
+      VariationSet?: ModelItemReference;
       /**
        * The name of the hierarchy
        */
-      Hierarchy: string;
+      Hierarchy: ModelItemReference;
+      ConceptualEntity?: never;
     }
   | {
       /**
        * The name of the conceptual entity containing the hierarchy
        */
-      ConceptualEntity: string;
+      ConceptualEntity: ModelItemReference;
       /**
        * The name of the property containing the variation set that contains the hierarchy
        */
-      VariationSource?: string;
+      VariationSource?: ModelItemReference;
       /**
        * The name of the variation set that contains the hierarchy
        */
-      VariationSet?: string;
+      VariationSet?: ModelItemReference;
       /**
        * The name of the hierarchy
        */
-      Hierarchy: string;
+      Hierarchy: ModelItemReference;
+      Table?: never;
     };
 /**
  * A hierarchy level in the conceptual model to which a linguistic schema object is bound
@@ -122,50 +139,62 @@ export type HierarchyLevelBinding =
       /**
        * The name of the table containing the hierarchy
        */
-      Table: string;
+      Table: ModelItemReference;
       /**
        * The name of the property containing the variation set that contains the hierarchy
        */
-      VariationSource?: string;
+      VariationSource?: ModelItemReference;
       /**
        * The name of the variation set that contains the hierarchy
        */
-      VariationSet?: string;
+      VariationSet?: ModelItemReference;
       /**
        * The name of the hierarchy
        */
-      Hierarchy: string;
+      Hierarchy: ModelItemReference;
       /**
        * The name of the hierarchy level
        */
-      HierarchyLevel: string;
+      HierarchyLevel: ModelItemReference;
+      ConceptualEntity?: never;
     }
   | {
       /**
        * The name of the conceptual entity containing the hierarchy
        */
-      ConceptualEntity: string;
+      ConceptualEntity: ModelItemReference;
       /**
        * The name of the property containing the variation set that contains the hierarchy
        */
-      VariationSource?: string;
+      VariationSource?: ModelItemReference;
       /**
        * The name of the variation set that contains the hierarchy
        */
-      VariationSet?: string;
+      VariationSet?: ModelItemReference;
       /**
        * The name of the hierarchy
        */
-      Hierarchy: string;
+      Hierarchy: ModelItemReference;
       /**
        * The name of the hierarchy level
        */
-      HierarchyLevel: string;
+      HierarchyLevel: ModelItemReference;
+      Table?: never;
     };
 /**
- * Terms which can be used to refer to this entity
- *
- * @minItems 1
+ * Indicates the state of an object in the linguistic schema.
+ */
+export type State = 'Authored' | 'Generated' | 'Suggested' | 'Deleted';
+/**
+ * Indicates a weight to apply to an object when selecting between ambiguous alternatives. A higher weight is a stronger preference for selecting the object.
+ */
+export type Weight = number;
+/**
+ * Identifies the shared template schema from which an object in the linguistic schema is derived
+ */
+export type TemplateSchema = string;
+/**
+ * A list of terms in the linguistic schema
  */
 export type Terms = [Term, ...Term[]];
 /**
@@ -173,6 +202,10 @@ export type Terms = [Term, ...Term[]];
  */
 export type Term = NonEmptyString | FullTerm;
 export type NonEmptyString = string;
+/**
+ * Date and time in UTC
+ */
+export type DateTime = string;
 /**
  * A role in a linguistic relationship.
  *
@@ -185,45 +218,141 @@ export type Role = Identifier | FullRole;
  */
 export type Identifier = string;
 /**
- * A set of conditions which are required to be true for instances of the relationship represented in the semantic model
- *
- * @minItems 1
- * @maxItems 1
+ * A reference to an entity in a linguistic relationship
+ */
+export type EntityReference = Identifier | FullEntityReference;
+/**
+ * A reference to a role in a linguistic relationship
+ */
+export type RoleReference = Identifier | FullRoleReference;
+/**
+ * The conditions on a relationship
  */
 export type Conditions = [Condition];
-export type NullableTextValue = string | null;
-export type NullableNumberValue = number | null;
-export type NullableBooleanValue = boolean | null;
+/**
+ * A literal value to use in a condition
+ */
+export type Value =
+  | {
+      /**
+       * A text value to use in a condition
+       */
+      Text: TextValues;
+      Boolean?: never;
+      Number?: never;
+    }
+  | {
+      /**
+       * A number value to use in a condition
+       */
+      Number: NumberValues;
+      Boolean?: never;
+      Text?: never;
+    }
+  | {
+      /**
+       * A Boolean value to use in a condition
+       */
+      Boolean: BooleanValues;
+      Number?: never;
+      Text?: never;
+    }
+  | TextValues
+  | NumberValues
+  | BooleanValues
+  | null;
 /**
  * One or more text values to use in a condition
  */
 export type TextValues = NullableTextValue | [NullableTextValue];
+export type NullableTextValue = string | null;
 /**
  * One or more number values to use in a condition
  */
 export type NumberValues = NullableNumberValue | [NullableNumberValue];
+export type NullableNumberValue = number | null;
 /**
  * One or more Boolean values to use in a condition
  */
 export type BooleanValues = NullableBooleanValue | [NullableBooleanValue];
-/**
- * A set of syntactic frames which define the types of language used to describe the relationship
- *
- * @minItems 1
- */
+export type NullableBooleanValue = boolean | null;
 export type Phrasings = [Phrasing, ...Phrasing[]];
 /**
  * The phrasings on a linguistic relationship
  */
 export type Phrasing =
-  | AttributePhrasing
-  | NamePhrasing
-  | AdjectivePhrasing
-  | DynamicAdjectivePhrasing
-  | NounPhrasing
-  | DynamicNounPhrasing
-  | PrepositionPhrasing
-  | VerbPhrasing;
+  | (AttributePhrasing & {
+      Adjective?: never;
+      DynamicAdjective?: never;
+      DynamicNoun?: never;
+      Name?: never;
+      Noun?: never;
+      Preposition?: never;
+      Verb?: never;
+    })
+  | (NamePhrasing & {
+      Adjective?: never;
+      Attribute?: never;
+      DynamicAdjective?: never;
+      DynamicNoun?: never;
+      Noun?: never;
+      Preposition?: never;
+      Verb?: never;
+    })
+  | (AdjectivePhrasing & {
+      Attribute?: never;
+      DynamicAdjective?: never;
+      DynamicNoun?: never;
+      Name?: never;
+      Noun?: never;
+      Preposition?: never;
+      Verb?: never;
+    })
+  | (DynamicAdjectivePhrasing & {
+      Adjective?: never;
+      Attribute?: never;
+      DynamicNoun?: never;
+      Name?: never;
+      Noun?: never;
+      Preposition?: never;
+      Verb?: never;
+    })
+  | (NounPhrasing & {
+      Adjective?: never;
+      Attribute?: never;
+      DynamicAdjective?: never;
+      DynamicNoun?: never;
+      Name?: never;
+      Preposition?: never;
+      Verb?: never;
+    })
+  | (DynamicNounPhrasing & {
+      Adjective?: never;
+      Attribute?: never;
+      DynamicAdjective?: never;
+      Name?: never;
+      Noun?: never;
+      Preposition?: never;
+      Verb?: never;
+    })
+  | (PrepositionPhrasing & {
+      Adjective?: never;
+      Attribute?: never;
+      DynamicAdjective?: never;
+      DynamicNoun?: never;
+      Name?: never;
+      Noun?: never;
+      Verb?: never;
+    })
+  | (VerbPhrasing & {
+      Adjective?: never;
+      Attribute?: never;
+      DynamicAdjective?: never;
+      DynamicNoun?: never;
+      Name?: never;
+      Noun?: never;
+      Preposition?: never;
+    });
 /**
  * An attribute phrasing on a linguistic relationship
  */
@@ -234,9 +363,7 @@ export type AttributePhrasing = {
   TemplateSchema?: unknown;
 } & PhrasingProperties;
 /**
- * Additional prepositional phrases which apply to the phrasing
- *
- * @minItems 1
+ * Prepositional phrases used in a phrasing
  */
 export type PrepPhrases = [PrepPhrase, ...PrepPhrase[]];
 /**
@@ -265,26 +392,42 @@ export type AdjectivePhrasingProperties =
       /**
        * The entity which is described via an adjective
        */
-      Subject: Identifier | FullRoleReference;
+      Subject: RoleReference;
+      /**
+       * Adjectives used to describe the Subject (with a high measurement)
+       */
       Adjectives: Terms;
+      /**
+       * Adjectives used to describe the Subject (with a low measurement)
+       */
       Antonyms?: Terms;
       /**
        * The entity which measures the extent to which the Adjectives apply
        */
-      Measurement?: Identifier | FullRoleReference;
+      Measurement?: RoleReference;
+      /**
+       * Additional prepositional phrases which apply to the phrasing
+       */
       PrepositionalPhrases?: PrepPhrases;
     }
   | {
       /**
        * The entity which is described via an adjective
        */
-      Subject: Identifier | FullRoleReference;
+      Subject: RoleReference;
+      /**
+       * Adjectives used to describe the Subject (with a low measurement)
+       */
       Antonyms: Terms;
       /**
        * The entity which measures the extent to which the Adjectives apply
        */
-      Measurement?: Identifier | FullRoleReference;
+      Measurement?: RoleReference;
+      /**
+       * Additional prepositional phrases which apply to the phrasing
+       */
       PrepositionalPhrases?: PrepPhrases;
+      Adjectives?: never;
     };
 /**
  * A dynamic adjective phrasing on a linguistic relationship
@@ -332,9 +475,7 @@ export type VerbPhrasing = {
   TemplateSchema?: unknown;
 } & PhrasingProperties;
 /**
- * The global text substitutions in the linguistic schema.
- *
- * @minItems 1
+ * Global text substitutions in the linguistic schema.
  */
 export type GlobalSubstitutions = [GlobalSubstitution, ...GlobalSubstitution[]];
 /**
@@ -357,22 +498,38 @@ export interface LSDLSchema {
   Language: string;
   /**
    * Indicates which heuristics should be run to automatically improve the linguistic schema.
+   *
+   * @default "Default"
    */
   DynamicImprovement?: 'Default' | 'Full' | 'HighConfidence' | 'None';
   /**
    * Indicates the confidence score required for an interpretation of an utterance to be returned.
+   *
+   * @default "Default"
    */
   MinResultConfidence?: 'Default' | 'VeryHigh' | 'High' | 'Medium' | 'Low';
+  /**
+   * Additional linguistic schemas referenced by objects within this linguistic schema
+   */
   Namespaces?: Namespaces;
+  /**
+   * The entities in the linguistic schema.
+   */
   Entities?: Entities;
+  /**
+   * The relationships in the linguistic schema.
+   */
   Relationships?: Relationships;
+  /**
+   * The global text substitutions in the linguistic schema.
+   */
   GlobalSubstitutions?: GlobalSubstitutions;
 }
 /**
- * Additional linguistic schemas referenced by objects within this linguistic schema
+ * A set of references to additional linguistic schemas that may be referenced by objects in this linguistic schema
  */
 export interface Namespaces {
-  [k: string]: LsdlReference;
+  [k: string]: LsdlReference | undefined;
 }
 /**
  * A reference to an additional linguistic schema.
@@ -380,12 +537,14 @@ export interface Namespaces {
  * This interface was referenced by `Namespaces`'s JSON-Schema definition
  * via the `patternProperty` "^.+$".
  */
-export interface LsdlReference {}
+export interface LsdlReference {
+  [k: string]: never | undefined;
+}
 /**
- * The entities in the linguistic schema.
+ * The entities in the linguistic schema
  */
 export interface Entities {
-  [k: string]: Entity;
+  [k: string]: Entity | undefined;
 }
 /**
  * An entity in the linguistic schema
@@ -400,39 +559,55 @@ export interface Entity {
   Binding: ConceptualEntityBinding | ConceptualPropertyBinding | HierarchyBinding | HierarchyLevelBinding;
   /**
    * The state of the entity
+   *
+   * @default "Authored"
    */
-  State?: 'Authored' | 'Generated' | 'Suggested' | 'Deleted';
+  State?: State;
   /**
    * Indicates the entity is hidden. Hidden entities are ignored for all purposes other than being available nodes along paths between other related entities.
    */
   Hidden?: boolean;
   /**
    * The weight to apply to this entity
+   *
+   * @default 1
    */
-  Weight?: number;
+  Weight?: Weight;
   /**
    * Identifies the shared template schema from which this entity is derived
    */
-  TemplateSchema?: string;
+  TemplateSchema?: TemplateSchema;
+  /**
+   * Terms which can be used to refer to this entity
+   */
   Terms?: Terms;
   /**
    * The overall semantic category of the entity
    */
   SemanticType?: 'Person' | 'Animate' | 'Inanimate' | 'Location' | 'Time' | 'Duration';
+  /**
+   * Nouns which indicate the units represented in this numeric property entity.
+   */
   Units?: Terms;
+  /**
+   * Defines how instance values from the model are recognized
+   */
   Instances?: Instances;
 }
 /**
  * A term in the linguistic schema
  */
 export interface FullTerm {
-  [k: string]: TermProperties;
+  /**
+   * Properties of the term
+   *
+   * This interface was referenced by `FullTerm`'s JSON-Schema definition
+   * via the `patternProperty` "^.+$".
+   */
+  [k: string]: TermProperties | undefined;
 }
 /**
- * Properties of the term
- *
- * This interface was referenced by `FullTerm`'s JSON-Schema definition
- * via the `patternProperty` "^.+$".
+ * Properties of a term in the linguistic schema
  */
 export interface TermProperties {
   /**
@@ -441,20 +616,24 @@ export interface TermProperties {
   Type?: 'Noun' | 'Verb' | 'Adjective' | 'Preposition';
   /**
    * The state of the term
+   *
+   * @default "Authored"
    */
-  State?: 'Authored' | 'Generated' | 'Suggested' | 'Deleted';
+  State?: State;
   /**
    * The weight to apply to the term
+   *
+   * @default 1
    */
-  Weight?: number;
+  Weight?: Weight;
   /**
    * Identifies the shared template schema from which the term is derived
    */
-  TemplateSchema?: string;
+  TemplateSchema?: TemplateSchema;
   /**
    * Indicates the last date and time (in UTC) that this term was modified.
    */
-  LastModified?: string;
+  LastModified?: DateTime;
 }
 /**
  * Defines how instance values from the model are recognized
@@ -462,208 +641,58 @@ export interface TermProperties {
 export interface Instances {
   /**
    * Indicates whether the values of this entity should be available in the term index, enabling recognition, completion, and suggestions.
+   *
+   * @default "Default"
    */
   Index?: 'Default' | 'None';
   /**
    * Indicates whether values that appear to be plural should match singular words in the utterance.
+   *
+   * @default "Default"
    */
   PluralNormalization?: 'Default' | 'Normalized' | 'None';
+  /**
+   * Defines a set of values which are synonyms of instances of this entity.
+   */
   Synonyms?: InstanceSynonyms;
+  /**
+   * Reference to property in the model which contains the weight to apply to instances of this entity.
+   */
   Weights?: InstanceWeights;
 }
 /**
- * Defines a set of values which are synonyms of instances of this entity.
+ * A pair of properties that contain synonyms for the instances of an entity.
  */
 export interface InstanceSynonyms {
   /**
-   * A conceptual property, column, or measure in the conceptual model to which a linguistic schema object is bound.
+   * The conceptual model object which contains terms that can be used to refer to values of the entity
    */
-  SynonymBinding:
-    | {
-        /**
-         * The name of the table containing the column or measure
-         */
-        Table: string;
-        /**
-         * The name of the property containing the variation set that contains the column or measure
-         */
-        VariationSource?: string;
-        /**
-         * The name of the variation set that contains the column or measure
-         */
-        VariationSet?: string;
-        /**
-         * The name of the column
-         */
-        Column: string;
-      }
-    | {
-        /**
-         * The name of the table containing the column or measure
-         */
-        Table: string;
-        /**
-         * The name of the property containing the variation set that contains the column or measure
-         */
-        VariationSource?: string;
-        /**
-         * The name of the variation set that contains the column or measure
-         */
-        VariationSet?: string;
-        /**
-         * The name of the measure
-         */
-        Measure: string;
-      }
-    | {
-        /**
-         * The name of the conceptual entity containing the property
-         */
-        ConceptualEntity: string;
-        /**
-         * The name of the property containing the variation set that contains the property
-         */
-        VariationSource?: string;
-        /**
-         * The name of the variation set that contains the property
-         */
-        VariationSet?: string;
-        /**
-         * The name of the property
-         */
-        ConceptualProperty: string;
-      };
+  SynonymBinding: ConceptualPropertyBinding;
   /**
-   * A conceptual property, column, or measure in the conceptual model to which a linguistic schema object is bound.
+   * The conceptual model object which contains the corresponding values of the entity
    */
-  ValueBinding:
-    | {
-        /**
-         * The name of the table containing the column or measure
-         */
-        Table: string;
-        /**
-         * The name of the property containing the variation set that contains the column or measure
-         */
-        VariationSource?: string;
-        /**
-         * The name of the variation set that contains the column or measure
-         */
-        VariationSet?: string;
-        /**
-         * The name of the column
-         */
-        Column: string;
-      }
-    | {
-        /**
-         * The name of the table containing the column or measure
-         */
-        Table: string;
-        /**
-         * The name of the property containing the variation set that contains the column or measure
-         */
-        VariationSource?: string;
-        /**
-         * The name of the variation set that contains the column or measure
-         */
-        VariationSet?: string;
-        /**
-         * The name of the measure
-         */
-        Measure: string;
-      }
-    | {
-        /**
-         * The name of the conceptual entity containing the property
-         */
-        ConceptualEntity: string;
-        /**
-         * The name of the property containing the variation set that contains the property
-         */
-        VariationSource?: string;
-        /**
-         * The name of the variation set that contains the property
-         */
-        VariationSet?: string;
-        /**
-         * The name of the property
-         */
-        ConceptualProperty: string;
-      };
+  ValueBinding: ConceptualPropertyBinding;
   /**
    * The state of the instance synonyms
+   *
+   * @default "Authored"
    */
-  State?: 'Authored' | 'Generated' | 'Suggested' | 'Deleted';
+  State?: State;
 }
 /**
- * Reference to property in the model which contains the weight to apply to instances of this entity.
+ * A reference to column in the model that contains the weight to apply to instances of this entity when selecting between ambiguous alternative instances. A higher weight is a stronger preference for selecting this instance of this entity.
  */
 export interface InstanceWeights {
   /**
-   * A conceptual property, column, or measure in the conceptual model to which a linguistic schema object is bound.
+   * The conceptual model object which contains the instance weights corresponding to instances of the entity
    */
-  Binding:
-    | {
-        /**
-         * The name of the table containing the column or measure
-         */
-        Table: string;
-        /**
-         * The name of the property containing the variation set that contains the column or measure
-         */
-        VariationSource?: string;
-        /**
-         * The name of the variation set that contains the column or measure
-         */
-        VariationSet?: string;
-        /**
-         * The name of the column
-         */
-        Column: string;
-      }
-    | {
-        /**
-         * The name of the table containing the column or measure
-         */
-        Table: string;
-        /**
-         * The name of the property containing the variation set that contains the column or measure
-         */
-        VariationSource?: string;
-        /**
-         * The name of the variation set that contains the column or measure
-         */
-        VariationSet?: string;
-        /**
-         * The name of the measure
-         */
-        Measure: string;
-      }
-    | {
-        /**
-         * The name of the conceptual entity containing the property
-         */
-        ConceptualEntity: string;
-        /**
-         * The name of the property containing the variation set that contains the property
-         */
-        VariationSource?: string;
-        /**
-         * The name of the variation set that contains the property
-         */
-        VariationSet?: string;
-        /**
-         * The name of the property
-         */
-        ConceptualProperty: string;
-      };
+  Binding: ConceptualPropertyBinding;
 }
 /**
- * The relationships in the linguistic schema.
+ * The relationships in the linguistic schema
  */
 export interface Relationships {
-  [k: string]: Relationship;
+  [k: string]: Relationship | undefined;
 }
 /**
  * A relationship in the linguistic schema
@@ -678,26 +707,42 @@ export interface Relationship {
   Binding?: ConceptualEntityBinding;
   /**
    * The state of the relationship
+   *
+   * @default "Authored"
    */
-  State?: 'Authored' | 'Generated' | 'Suggested' | 'Deleted';
+  State?: State;
   /**
    * The weight to apply to this relationship
+   *
+   * @default 1
    */
-  Weight?: number;
+  Weight?: Weight;
   /**
    * Identifies the shared template schema from which this relationship is derived
    */
-  TemplateSchema?: string;
+  TemplateSchema?: TemplateSchema;
+  /**
+   * References to linguistic entities which participate in the relationship
+   */
   Roles?: Roles;
+  /**
+   * Defines how roles fill common semantic slots in the relationship
+   */
   SemanticSlots?: SemanticSlots;
+  /**
+   * A set of conditions which are required to be true for instances of the relationship represented in the semantic model
+   */
   Conditions?: Conditions;
+  /**
+   * A set of syntactic frames which define the types of language used to describe the relationship
+   */
   Phrasings?: Phrasings;
 }
 /**
- * References to linguistic entities which participate in the relationship
+ * The roles in a linguistic relationship
  */
 export interface Roles {
-  [k: string]: Role;
+  [k: string]: Role | undefined;
 }
 /**
  * A role in a linguistic relationship.
@@ -706,29 +751,32 @@ export interface FullRole {
   /**
    * The linguistic entity which is the target of the role
    */
-  Target: Identifier | FullEntityReference;
+  Target: EntityReference;
+  /**
+   * Nouns which can be used to refer to the entity which is the target of the role, when used in the context of the relationship
+   */
   Nouns?: Terms;
   /**
    * A role which indicates the quantity of this role's entity which participates in the relationship
    */
-  Quantity?: Identifier | FullRoleReference;
+  Quantity?: RoleReference;
   /**
    * A role which indicates the amount of this role's entity which participates in the relationship
    */
-  Amount?: Identifier | FullRoleReference;
+  Amount?: RoleReference;
 }
 /**
  * A reference to an entity in a linguistic relationship
  */
 export interface FullEntityReference {
   /**
-   * Identifier for a linguistic schema object
+   * The name of the entity
    */
-  Entity: string;
+  Entity: Identifier;
   /**
-   * Identifier for a linguistic schema object
+   * The name of the namespace of the linguistic schema that contains the entity
    */
-  Namespace?: string;
+  Namespace?: Identifier;
 }
 /**
  * A reference to a role in a linguistic relationship
@@ -737,25 +785,25 @@ export interface FullRoleReference {
   Role: Identifier;
 }
 /**
- * Defines how roles fill common semantic slots in the relationship
+ * Defines how roles fill certain common semantic slots (aka thematic relations) in the relationship
  */
 export interface SemanticSlots {
   /**
    * A role which indicates where the relationship takes place
    */
-  Where?: Identifier | FullRoleReference;
+  Where?: RoleReference;
   /**
    * A role which indicates when the relationship takes place
    */
-  When?: Identifier | FullRoleReference;
+  When?: RoleReference;
   /**
    * A role which indicates how long the relationship occurred
    */
-  Duration?: Identifier | FullRoleReference;
+  Duration?: RoleReference;
   /**
    * A role which indicates the number of times the relationship occurred
    */
-  Occurrences?: Identifier | FullRoleReference;
+  Occurrences?: RoleReference;
 }
 /**
  * A filter on a relationship that defines the circumstances under which a row in the semantic model represents an instance of the relationship
@@ -764,7 +812,7 @@ export interface Condition {
   /**
    * A role in the relationship to compare to the value
    */
-  Target: Identifier | FullRoleReference;
+  Target: RoleReference;
   /**
    * The operator with which to compare the value and the role
    */
@@ -782,29 +830,7 @@ export interface Condition {
   /**
    * The value to which the role is compared
    */
-  Value:
-    | {
-        /**
-         * A text value to use in a condition
-         */
-        Text: NullableTextValue | [NullableTextValue];
-      }
-    | {
-        /**
-         * A number value to use in a condition
-         */
-        Number: NullableNumberValue | [NullableNumberValue];
-      }
-    | {
-        /**
-         * A Boolean value to use in a condition
-         */
-        Boolean: NullableBooleanValue | [NullableBooleanValue];
-      }
-    | TextValues
-    | NumberValues
-    | BooleanValues
-    | null;
+  Value: Value;
 }
 /**
  * Properties of an attribute phrasing
@@ -813,36 +839,46 @@ export interface AttributePhrasingProperties {
   /**
    * The entity which is the subject of the phrasing
    */
-  Subject: Identifier | FullRoleReference;
+  Subject: RoleReference;
   /**
    * The entity which is the object of the phrasing
    */
-  Object: Identifier | FullRoleReference;
+  Object: RoleReference;
+  /**
+   * Additional prepositional phrases which apply to the phrasing
+   */
   PrepositionalPhrases?: PrepPhrases;
 }
 /**
  * A prepositional phrase used in a phrasing
  */
 export interface PrepPhrase {
+  /**
+   * Prepositions used in the prepositional phrase
+   */
   Prepositions: Terms;
   /**
    * The entity which is the object of the prepositional phrase
    */
-  Object: Identifier | FullRoleReference;
+  Object: RoleReference;
 }
 export interface PhrasingProperties {
   /**
    * The state of the phrasing
+   *
+   * @default "Authored"
    */
-  State?: 'Authored' | 'Generated' | 'Suggested' | 'Deleted';
+  State?: State;
   /**
    * The weight to apply to the phrasing
+   *
+   * @default 1
    */
-  Weight?: number;
+  Weight?: Weight;
   /**
    * Identifies the shared template schema from which the phrasing is derived
    */
-  TemplateSchema?: string;
+  TemplateSchema?: TemplateSchema;
   [k: string]: unknown | undefined;
 }
 /**
@@ -852,11 +888,11 @@ export interface NamePhrasingProperties {
   /**
    * The entity which is the subject of the phrasing
    */
-  Subject: Identifier | FullRoleReference;
+  Subject: RoleReference;
   /**
    * The entity which is the name of the Subject
    */
-  Name: Identifier | FullRoleReference;
+  Name: RoleReference;
 }
 /**
  * Properties of a dynamic adjective phrasing
@@ -865,11 +901,14 @@ export interface DynamicAdjectivePhrasingProperties {
   /**
    * The entity which is described via an adjective
    */
-  Subject: Identifier | FullRoleReference;
+  Subject: RoleReference;
   /**
    * The column entity (or table entity with a name phrasing) which is used to describe the Subject
    */
-  Adjective: Identifier | FullRoleReference;
+  Adjective: RoleReference;
+  /**
+   * Additional prepositional phrases which apply to the phrasing
+   */
   PrepositionalPhrases?: PrepPhrases;
 }
 /**
@@ -879,8 +918,14 @@ export interface NounPhrasingProperties {
   /**
    * The entity which is described via a noun
    */
-  Subject: Identifier | FullRoleReference;
+  Subject: RoleReference;
+  /**
+   * Nouns used to describe the Subject
+   */
   Nouns: Terms;
+  /**
+   * Additional prepositional phrases which apply to the phrasing
+   */
   PrepositionalPhrases?: PrepPhrases;
 }
 /**
@@ -890,11 +935,14 @@ export interface DynamicNounPhrasingProperties {
   /**
    * The entity which is described via a noun
    */
-  Subject: Identifier | FullRoleReference;
+  Subject: RoleReference;
   /**
    * The column entity (or table entity with a name phrasing) which is the used to describe the Subject
    */
-  Noun: Identifier | FullRoleReference;
+  Noun: RoleReference;
+  /**
+   * Additional prepositional phrases which apply to the phrasing
+   */
   PrepositionalPhrases?: PrepPhrases;
 }
 /**
@@ -904,12 +952,18 @@ export interface PrepositionPhrasingProperties {
   /**
    * The entity which is the subject of the prepositional phrase
    */
-  Subject: Identifier | FullRoleReference;
+  Subject: RoleReference;
+  /**
+   * Prepositions used in the prepositional phrase
+   */
   Prepositions: Terms;
   /**
    * The entity which is the object of the prepositional phrase
    */
-  Object: Identifier | FullRoleReference;
+  Object: RoleReference;
+  /**
+   * Additional prepositional phrases which apply to the phrasing
+   */
   PrepositionalPhrases?: PrepPhrases;
 }
 /**
@@ -919,23 +973,29 @@ export interface VerbPhrasingProperties {
   /**
    * The entity which is the subject of the verb
    */
-  Subject?: Identifier | FullRoleReference;
+  Subject?: RoleReference;
+  /**
+   * Verbs used to describe the relationship
+   */
   Verbs: Terms;
   /**
    * The entity which is the indirect object of the verb
    */
-  IndirectObject?: Identifier | FullRoleReference;
+  IndirectObject?: RoleReference;
   /**
    * The entity which is the direct object of the verb
    */
-  Object?: Identifier | FullRoleReference;
+  Object?: RoleReference;
+  /**
+   * Additional prepositional phrases which apply to the phrasing
+   */
   PrepositionalPhrases?: PrepPhrases;
 }
 /**
  * A global text substitution in the linguistic schema.
  */
 export interface GlobalSubstitution {
-  [k: string]: GlobalSubstitutionProperties;
+  [k: string]: GlobalSubstitutionProperties | undefined;
 }
 export interface FullGlobalSubstitutionProperties {
   /**
@@ -944,10 +1004,12 @@ export interface FullGlobalSubstitutionProperties {
   Substitute: string;
   /**
    * The state of the global substitution
+   *
+   * @default "Authored"
    */
-  State?: 'Authored' | 'Generated' | 'Suggested' | 'Deleted';
+  State?: State;
   /**
    * Identifies the shared template schema from which this global substitution is derived
    */
-  TemplateSchema?: string;
+  TemplateSchema?: TemplateSchema;
 }

@@ -12,8 +12,6 @@ export type SimplePermission = 'read' | 'edit' | 'browser' | 'command' | 'mcp';
 export interface RooCoderCustomModes {
   /**
    * Array of custom mode definitions
-   *
-   * @minItems 1
    */
   customModes: [CustomMode, ...CustomMode[]];
 }

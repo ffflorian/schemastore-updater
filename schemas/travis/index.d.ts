@@ -3,15 +3,55 @@
 export type JSONSchemaForTravisCIConfigurationFiles = Job & {
   notifications?: {
     webhooks?:
-      PossiblySecretStringOrPossiblySecretStringTypeArrayUnique | boolean | Webhooks | [Webhooks, ...Webhooks[]];
-    slack?: SlackRoom | boolean | Slack | [Slack, ...Slack[]];
-    email?: PossiblySecretStringOrPossiblySecretStringTypeArrayUnique | boolean | Email | [Email, ...Email[]];
-    irc?: PossiblySecretStringOrPossiblySecretStringTypeArrayUnique | boolean | Irc | [Irc, ...Irc[]];
+      | PossiblySecretStringOrPossiblySecretStringTypeArrayUnique
+      | boolean
+      | (Webhooks & {
+          secure?: never;
+        })
+      | [Webhooks, ...Webhooks[]];
+    slack?:
+      | SlackRoom
+      | boolean
+      | (Slack & {
+          secure?: never;
+        })
+      | [Slack, ...Slack[]];
+    email?:
+      | PossiblySecretStringOrPossiblySecretStringTypeArrayUnique
+      | boolean
+      | (Email & {
+          secure?: never;
+        })
+      | [Email, ...Email[]];
+    irc?:
+      | PossiblySecretStringOrPossiblySecretStringTypeArrayUnique
+      | boolean
+      | (Irc & {
+          secure?: never;
+        })
+      | [Irc, ...Irc[]];
     pushover?: NonEmptyStringOrArrayOfNonEmptyStrings | boolean | Pushover | [Pushover, ...Pushover[]];
     campfire?:
-      PossiblySecretStringOrPossiblySecretStringTypeArrayUnique | boolean | Campfire | [Campfire, ...Campfire[]];
-    flowdock?: PossiblySecretString | boolean | Flowdock | [Flowdock, ...Flowdock[]];
-    hipchat?: PossiblySecretStringOrPossiblySecretStringTypeArrayUnique | boolean | Hipchat | [Hipchat, ...Hipchat[]];
+      | PossiblySecretStringOrPossiblySecretStringTypeArrayUnique
+      | boolean
+      | (Campfire & {
+          secure?: never;
+        })
+      | [Campfire, ...Campfire[]];
+    flowdock?:
+      | PossiblySecretString
+      | boolean
+      | (Flowdock & {
+          secure?: never;
+        })
+      | [Flowdock, ...Flowdock[]];
+    hipchat?:
+      | PossiblySecretStringOrPossiblySecretStringTypeArrayUnique
+      | boolean
+      | (Hipchat & {
+          secure?: never;
+        })
+      | [Hipchat, ...Hipchat[]];
   };
   matrix?: {
     exclude?: Job[];
@@ -26,6 +66,8 @@ export type JSONSchemaForTravisCIConfigurationFiles = Job & {
     include?: (Job & {
       /**
        * The name of the build stage
+       *
+       * @default "test"
        */
       stage?: string;
       [k: string]: unknown | undefined;
@@ -33,6 +75,8 @@ export type JSONSchemaForTravisCIConfigurationFiles = Job & {
     exclude?: (Job & {
       /**
        * The name of the build stage
+       *
+       * @default "test"
        */
       stage?: string;
       [k: string]: unknown | undefined;
@@ -68,15 +112,9 @@ export type JSONSchemaForTravisCIConfigurationFiles = Job & {
 };
 export type StringOrStringArrayUnique = NonEmptyString | StringArrayUnique;
 export type NonEmptyString = string;
-/**
- * @minItems 1
- */
 export type StringArrayUnique = [NonEmptyString, ...NonEmptyString[]];
 export type StringOrNumberOrAcceptBothTypeAsArrayUnique = StringOrNumber | StringOrNumberAndBothAreTypeArrayUnique;
 export type StringOrNumber = NonEmptyString | number;
-/**
- * @minItems 1
- */
 export type StringOrNumberAndBothAreTypeArrayUnique = [StringOrNumber, ...StringOrNumber[]];
 export type XcodeVersions =
   | 'xcode6.4'
@@ -141,8 +179,18 @@ export type EnvVar =
   | string
   | {
       secure?: string;
+    }
+  /**
+   * Environment variables given as a map of names to values
+   */
+  | {
+      /**
+       * This interface was referenced by `EnvVar`'s JSON-Schema definition
+       * via the `patternProperty` "^(?!(global|jobs|matrix|secure)$)".
+       */
+      [k: string]: string | number | boolean | SecretString | undefined;
     };
-export type Step = boolean | ('skip' | 'ignore') | string | string[];
+export type Step = boolean | 'skip' | 'ignore' | (string & {}) | string[];
 export type Deployment = {
   on?: {
     /**
@@ -203,6 +251,9 @@ export type Deployment = {
       overwrite?: boolean;
       [k: string]: unknown | undefined;
     }
+  /**
+   * deploy to heroku, to see https://docs.travis-ci.com/user/deployment/heroku/
+   */
   | {
       provider: 'heroku';
       /**
@@ -215,6 +266,9 @@ export type Deployment = {
           };
       app?:
         | string
+        /**
+         * Deploy the different branch to the different heroku app
+         */
         | {
             [k: string]: string | undefined;
           };
@@ -238,6 +292,9 @@ export type Deployment = {
       secret_access_key: PossiblySecretString;
       bucket: string;
       region?: string;
+      /**
+       * @default false
+       */
       skip_cleanup?: boolean;
       acl?:
         | 'private'
@@ -248,6 +305,9 @@ export type Deployment = {
         | 'bucket_owner_full_control';
       local_dir?: string;
       'upload-dir'?: string;
+      /**
+       * @default false
+       */
       detect_encoding?: boolean;
       default_text_charset?: string;
       cache_control?: string;
@@ -262,6 +322,7 @@ export type Deployment = {
 );
 export type PossiblySecretStringOrPossiblySecretStringTypeArrayUnique =
   PossiblySecretString | [PossiblySecretString, ...PossiblySecretString[]];
+export type NotificationFrequency = 'always' | 'never' | 'change';
 /**
  * Your account name, token and optional channel
  */
@@ -269,13 +330,12 @@ export type SlackRoom = string | SecretString;
 export type NotRequiredNonEmptyStringOrArrayOfNonEmptyStrings = NonEmptyStringOrArrayOfNonEmptyStrings | null;
 export type NonEmptyStringOrArrayOfNonEmptyStrings = NonEmptyString | ArrayOfNonEmptyStrings;
 export type ArrayOfNonEmptyStrings = NonEmptyString[];
-export type NotificationFrequency = 'always' | 'never' | 'change';
 export type Import =
   | {
       /**
        * The source to import build config from
        */
-      source: string;
+      source: NonEmptyString;
       /**
        * How to merge the imported config into the target config (defaults to deep_merge_append)
        */
@@ -283,7 +343,7 @@ export type Import =
       /**
        * Specifies a condition for the import
        */
-      if?: string;
+      if?: NonEmptyString;
     }
   | NonEmptyString;
 
@@ -365,7 +425,7 @@ export interface Job {
     licenses?: string[];
   };
   node_js?: StringOrNumberOrAcceptBothTypeAsArrayUnique;
-  compiler?: ('clang' | 'gcc')[] | ('clang' | 'gcc');
+  compiler?: ('clang' | 'gcc')[] | 'clang' | 'gcc';
   php?: StringOrNumberOrAcceptBothTypeAsArrayUnique;
   go?: string[] | string;
   jdk?: string | string[];
@@ -416,7 +476,12 @@ export interface Job {
    * The CPU Architecture to run the job on
    */
   arch?:
-    | ('amd64' | 'x86_64' | 'arm64' | 'ppc64le' | 's390x' | 'arm64-graviton2')
+    | 'amd64'
+    | 'x86_64'
+    | 'arm64'
+    | 'ppc64le'
+    | 's390x'
+    | 'arm64-graviton2'
     | [
         'amd64' | 'arm64' | 'ppc64le' | 's390x' | 'arm64-graviton2',
         ...('amd64' | 'arm64' | 'ppc64le' | 's390x' | 'arm64-graviton2')[]
@@ -425,11 +490,18 @@ export interface Job {
    * The operating system to run the job on
    */
   os?:
-    | ('osx' | 'linux' | 'linux-ppc64le' | 'windows' | 'freebsd')
+    | 'osx'
+    | 'linux'
+    | 'linux-ppc64le'
+    | 'windows'
+    | 'freebsd'
     | [
         'osx' | 'linux' | 'linux-ppc64le' | 'windows' | 'freebsd',
         ...('osx' | 'linux' | 'linux-ppc64le' | 'windows' | 'freebsd')[]
       ];
+  /**
+   * @default "xcode9.4"
+   */
   osx_image?: XcodeVersions | [XcodeVersions, ...XcodeVersions[]];
   /**
    * The Ubuntu distribution to use
@@ -473,7 +545,7 @@ export interface Job {
     /**
      * Travis CI can add entries to ~/.ssh/known_hosts prior to cloning your git repository, which is necessary if there are git submodules from domains other than github.com, gist.github.com, or ssh.github.com.
      */
-    ssh_known_hosts?: NonEmptyString | StringArrayUnique;
+    ssh_known_hosts?: StringOrStringArrayUnique;
     artifacts?:
       | true
       | {
@@ -493,7 +565,13 @@ export interface Job {
      * Firefox addon
      */
     firefox?:
-      ('latest' | 'latest-esr' | 'latest-beta' | 'latest-dev' | 'latest-nightly' | 'latest-unsigned') | NonEmptyString;
+      | 'latest'
+      | 'latest-esr'
+      | 'latest-beta'
+      | 'latest-dev'
+      | 'latest-nightly'
+      | 'latest-unsigned'
+      | (NonEmptyString & {});
     /**
      * Chrome addon
      */
@@ -567,6 +645,9 @@ export interface Job {
       packages?: StringOrStringArrayUnique;
       casks?: StringOrStringArrayUnique;
       brewfile?: NonEmptyString | boolean;
+      /**
+       * @default true
+       */
       update?: boolean;
     };
     /**
@@ -575,6 +656,9 @@ export interface Job {
     srcclr?:
       | boolean
       | {
+          /**
+           * @default true
+           */
           debug?: boolean;
         };
     /**
@@ -637,6 +721,8 @@ export interface Job {
         directories?: string[];
         /**
          * Upload timeout in seconds
+         *
+         * @default 1800
          */
         timeout?: number;
         apt?: boolean;
@@ -671,7 +757,7 @@ export interface Job {
     /**
      * Is a path to the existing file in the current repository with data you'd like to put into $GIT_DIR/info/sparse-checkout file of format described in Git documentation.
      */
-    sparse_checkout?: string;
+    sparse_checkout?: NonEmptyString;
     /**
      * Specify handling of line endings when cloning repository
      */
@@ -690,6 +776,7 @@ export interface Job {
         global?: EnvVars;
         matrix?: EnvVars;
         jobs?: EnvVars;
+        secure?: never;
       };
   before_install?: Step;
   install?: Step;
@@ -711,36 +798,72 @@ export interface Webhooks {
   disabled?: boolean;
   enabled?: boolean;
   urls?: string | SecretString | [string | SecretString, ...(string | SecretString)[]];
-  on_success?: 'always' | 'never' | 'change';
-  on_failure?: 'always' | 'never' | 'change';
-  on_start?: 'always' | 'never' | 'change';
-  on_cancel?: 'always' | 'never' | 'change';
-  on_error?: 'always' | 'never' | 'change';
+  /**
+   * @default "always"
+   */
+  on_success?: NotificationFrequency;
+  /**
+   * @default "always"
+   */
+  on_failure?: NotificationFrequency;
+  /**
+   * @default "never"
+   */
+  on_start?: NotificationFrequency;
+  /**
+   * @default "always"
+   */
+  on_cancel?: NotificationFrequency;
+  /**
+   * @default "always"
+   */
+  on_error?: NotificationFrequency;
 }
 export interface Slack {
   disabled?: boolean;
   enabled?: boolean;
-  /**
-   * @minItems 1
-   */
   rooms?: [SlackRoom, ...SlackRoom[]];
   on_pull_requests?: boolean;
   template?: NotRequiredNonEmptyStringOrArrayOfNonEmptyStrings;
   on_success?: NotificationFrequency;
   on_failure?: NotificationFrequency;
-  on_start?: 'always' | 'never' | 'change';
-  on_cancel?: 'always' | 'never' | 'change';
-  on_error?: 'always' | 'never' | 'change';
+  /**
+   * @default "never"
+   */
+  on_start?: NotificationFrequency;
+  /**
+   * @default "always"
+   */
+  on_cancel?: NotificationFrequency;
+  /**
+   * @default "always"
+   */
+  on_error?: NotificationFrequency;
 }
 export interface Email {
   disabled?: boolean;
   enabled?: boolean;
   recipients?: PossiblySecretStringOrPossiblySecretStringTypeArrayUnique;
-  on_success?: 'always' | 'never' | 'change';
-  on_failure?: 'always' | 'never' | 'change';
-  on_start?: 'always' | 'never' | 'change';
-  on_cancel?: 'always' | 'never' | 'change';
-  on_error?: 'always' | 'never' | 'change';
+  /**
+   * @default "change"
+   */
+  on_success?: NotificationFrequency;
+  /**
+   * @default "always"
+   */
+  on_failure?: NotificationFrequency;
+  /**
+   * @default "never"
+   */
+  on_start?: NotificationFrequency;
+  /**
+   * @default "always"
+   */
+  on_cancel?: NotificationFrequency;
+  /**
+   * @default "always"
+   */
+  on_error?: NotificationFrequency;
 }
 export interface Irc {
   disabled?: boolean;
@@ -750,11 +873,26 @@ export interface Irc {
   nick?: NonEmptyString;
   password?: PossiblySecretString;
   template?: NotRequiredNonEmptyStringOrArrayOfNonEmptyStrings;
-  on_success?: 'always' | 'never' | 'change';
-  on_failure?: 'always' | 'never' | 'change';
-  on_start?: 'always' | 'never' | 'change';
-  on_cancel?: 'always' | 'never' | 'change';
-  on_error?: 'always' | 'never' | 'change';
+  /**
+   * @default "always"
+   */
+  on_success?: NotificationFrequency;
+  /**
+   * @default "always"
+   */
+  on_failure?: NotificationFrequency;
+  /**
+   * @default "never"
+   */
+  on_start?: NotificationFrequency;
+  /**
+   * @default "always"
+   */
+  on_cancel?: NotificationFrequency;
+  /**
+   * @default "always"
+   */
+  on_error?: NotificationFrequency;
   skip_join?: boolean;
   use_notice?: boolean;
 }
@@ -764,32 +902,77 @@ export interface Pushover {
   api_key?: PossiblySecretString;
   users?: PossiblySecretStringOrPossiblySecretStringTypeArrayUnique;
   template?: NotRequiredNonEmptyStringOrArrayOfNonEmptyStrings;
-  on_success?: 'always' | 'never' | 'change';
-  on_failure?: 'always' | 'never' | 'change';
-  on_start?: 'always' | 'never' | 'change';
-  on_cancel?: 'always' | 'never' | 'change';
-  on_error?: 'always' | 'never' | 'change';
+  /**
+   * @default "always"
+   */
+  on_success?: NotificationFrequency;
+  /**
+   * @default "always"
+   */
+  on_failure?: NotificationFrequency;
+  /**
+   * @default "never"
+   */
+  on_start?: NotificationFrequency;
+  /**
+   * @default "always"
+   */
+  on_cancel?: NotificationFrequency;
+  /**
+   * @default "always"
+   */
+  on_error?: NotificationFrequency;
 }
 export interface Campfire {
   disabled?: boolean;
   enabled?: boolean;
   rooms?: PossiblySecretStringOrPossiblySecretStringTypeArrayUnique;
   template?: NonEmptyStringOrArrayOfNonEmptyStrings;
-  on_success?: 'always' | 'never' | 'change';
-  on_failure?: 'always' | 'never' | 'change';
-  on_start?: 'always' | 'never' | 'change';
-  on_cancel?: 'always' | 'never' | 'change';
-  on_error?: 'always' | 'never' | 'change';
+  /**
+   * @default "always"
+   */
+  on_success?: NotificationFrequency;
+  /**
+   * @default "always"
+   */
+  on_failure?: NotificationFrequency;
+  /**
+   * @default "never"
+   */
+  on_start?: NotificationFrequency;
+  /**
+   * @default "always"
+   */
+  on_cancel?: NotificationFrequency;
+  /**
+   * @default "always"
+   */
+  on_error?: NotificationFrequency;
 }
 export interface Flowdock {
   disabled?: boolean;
   enabled?: boolean;
   api_token?: NonEmptyString;
-  on_success?: 'always' | 'never' | 'change';
-  on_failure?: 'always' | 'never' | 'change';
-  on_start?: 'always' | 'never' | 'change';
-  on_cancel?: 'always' | 'never' | 'change';
-  on_error?: 'always' | 'never' | 'change';
+  /**
+   * @default "always"
+   */
+  on_success?: NotificationFrequency;
+  /**
+   * @default "always"
+   */
+  on_failure?: NotificationFrequency;
+  /**
+   * @default "never"
+   */
+  on_start?: NotificationFrequency;
+  /**
+   * @default "always"
+   */
+  on_cancel?: NotificationFrequency;
+  /**
+   * @default "always"
+   */
+  on_error?: NotificationFrequency;
 }
 export interface Hipchat {
   disabled?: boolean;
@@ -799,9 +982,24 @@ export interface Hipchat {
   rooms?: PossiblySecretStringOrPossiblySecretStringTypeArrayUnique;
   format?: 'html' | 'text';
   template?: NonEmptyStringOrArrayOfNonEmptyStrings;
-  on_success?: 'always' | 'never' | 'change';
-  on_failure?: 'always' | 'never' | 'change';
-  on_start?: 'always' | 'never' | 'change';
-  on_cancel?: 'always' | 'never' | 'change';
-  on_error?: 'always' | 'never' | 'change';
+  /**
+   * @default "always"
+   */
+  on_success?: NotificationFrequency;
+  /**
+   * @default "always"
+   */
+  on_failure?: NotificationFrequency;
+  /**
+   * @default "never"
+   */
+  on_start?: NotificationFrequency;
+  /**
+   * @default "always"
+   */
+  on_cancel?: NotificationFrequency;
+  /**
+   * @default "always"
+   */
+  on_error?: NotificationFrequency;
 }

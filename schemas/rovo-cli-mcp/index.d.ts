@@ -4,7 +4,7 @@
  * Model Context Protocol server configuration for Atlassian Rovo CLI.
  * https://community.atlassian.com/forums/discussion/3315222/introducing-rovo-cli-beta
  */
-export interface HttpsWwwSchemastoreOrgRovoCliMcpJson {
+export interface RovoCliMcp {
   /**
    * MCP servers keyed by server name.
    */
@@ -41,6 +41,8 @@ export interface HttpsWwwSchemastoreOrgRovoCliMcpJson {
           };
           /**
            * Include the server's instructions in the agent's system prompt.
+           *
+           * @default true
            */
           enable_instructions?: boolean;
           [k: string]: unknown | undefined;

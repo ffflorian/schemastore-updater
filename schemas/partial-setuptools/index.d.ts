@@ -3,16 +3,13 @@
 /**
  * Valid package name (importable or :pep:`561`).
  */
-export type ValidPackageName = PackageName & PackageName;
-export type PackageName = string;
+export type ValidPackageName = string;
 export type ArrayOfPythonPackageIdentifiers = ValidPackageName[];
 /**
- * This interface was referenced by `undefined`'s JSON-Schema definition
+ * This interface was referenced by `ToolSetuptoolsTable`'s JSON-Schema definition
  * via the `patternProperty` ".+".
  */
-export type FileDirectiveForDependencies = {
-  [k: string]: unknown | undefined;
-} & FileDirective;
+export type FileDirectiveForDependencies = FileDirective;
 
 /**
  * ``setuptools``-specific configurations that can be set by users that require customization. These configurations are completely optional and probably can be skipped when creating simple packages. They are equivalent to some of the `Keywords <https://setuptools.pypa.io/en/latest/references/keywords.html>`_ used by the ``setup.py`` file, and can be set via the ``tool.setuptools`` table. It considers only ``setuptools`` `parameters <https://setuptools.pypa.io/en/latest/userguide/pyproject_config.html#setuptools-specific-configuration>`_ that are not covered by :pep:`621`; and intentionally excludes ``dependency_links`` and ``setup_requires`` (incompatible with modern workflows/standards).
@@ -47,21 +44,13 @@ export interface ToolSetuptoolsTable {
    * :class:`dict`-like structure mapping from package names to directories where their code can be found. The empty string (as key) means that all packages are contained inside the given directory will be included in the distribution.
    */
   'package-dir'?: {
-    /**
-     * This interface was referenced by `undefined`'s JSON-Schema definition
-     * via the `patternProperty` "^.*$".
-     */
-    [k: string]: string;
+    [k: string]: string | undefined;
   };
   /**
    * Mapping from package names to lists of glob patterns. Usually this option is not needed when using ``include-package-data = true`` For more information on how to include data files, check ``setuptools`` `docs <https://setuptools.pypa.io/en/latest/userguide/datafiles.html>`_.
    */
   'package-data'?: {
-    /**
-     * This interface was referenced by `undefined`'s JSON-Schema definition
-     * via the `patternProperty` "^.*$".
-     */
-    [k: string]: string[];
+    [k: string]: string[] | undefined;
   };
   /**
    * Automatically include any data files inside the package directories that are specified by ``MANIFEST.in`` For more information on how to include data files, check ``setuptools`` `docs <https://setuptools.pypa.io/en/latest/userguide/datafiles.html>`_.
@@ -71,11 +60,7 @@ export interface ToolSetuptoolsTable {
    * Mapping from package names to lists of glob patterns that should be excluded For more information on how to include data files, check ``setuptools`` `docs <https://setuptools.pypa.io/en/latest/userguide/datafiles.html>`_.
    */
   'exclude-package-data'?: {
-    /**
-     * This interface was referenced by `undefined`'s JSON-Schema definition
-     * via the `patternProperty` "^.*$".
-     */
-    [k: string]: string[];
+    [k: string]: string[] | undefined;
   };
   /**
    * **DEPRECATED**: use implicit namespaces instead (:pep:`420`).
@@ -93,11 +78,7 @@ export interface ToolSetuptoolsTable {
    * ``dict``-like structure where each key represents a directory and the value is a list of glob patterns that should be installed in them. **DISCOURAGED**: please notice this might not work as expected with wheels. Whenever possible, consider using data files inside the package directories (or create a new namespace package that only contains data files). See `data files support <https://setuptools.pypa.io/en/latest/userguide/datafiles.html>`_.
    */
   'data-files'?: {
-    /**
-     * This interface was referenced by `undefined`'s JSON-Schema definition
-     * via the `patternProperty` "^.*$".
-     */
-    [k: string]: string[];
+    [k: string]: string[] | undefined;
   };
   /**
    * Mapping of distutils-style command names to ``setuptools.Command`` subclasses which in turn should be represented by strings with a qualified class name (i.e., "dotted" form with module), e.g.::
@@ -107,11 +88,7 @@ export interface ToolSetuptoolsTable {
    *  The command class should be a directly defined at the top-level of the containing module (no class nesting).
    */
   cmdclass?: {
-    /**
-     * This interface was referenced by `undefined`'s JSON-Schema definition
-     * via the `patternProperty` "^.*$".
-     */
-    [k: string]: string;
+    [k: string]: string | undefined;
   };
   /**
    * **PROVISIONAL**: list of glob patterns for all license files being distributed. (likely to become standard with :pep:`639`). By default: ``['LICEN[CS]E*', 'COPYING*', 'NOTICE*', 'AUTHORS*']``
@@ -124,20 +101,32 @@ export interface ToolSetuptoolsTable {
     /**
      * A version dynamically loaded via either the ``attr:`` or ``file:`` directives. Please make sure the given file or attribute respects :pep:`440`. Also ensure to set ``project.dynamic`` accordingly.
      */
-    version?: AttrDirective | FileDirective;
+    version?:
+      | (AttrDirective & {
+          file?: never;
+        })
+      | (FileDirective & {
+          attr?: never;
+        });
     classifiers?: FileDirective;
     description?: FileDirective;
     'entry-points'?: FileDirective;
     dependencies?: FileDirectiveForDependencies;
     'optional-dependencies'?: {
-      [k: string]: FileDirectiveForDependencies;
+      [k: string]: FileDirectiveForDependencies | undefined;
     };
     readme?:
-      | FileDirective
-      | {
+      | (FileDirective & {
+          'content-type'?: never;
+        } & {
+          file: string | string[];
+        })
+      | ({
           'content-type'?: string;
           file?: string | string[];
-        };
+        } & {
+          file: string | string[];
+        });
   };
 }
 export interface FindDirective {

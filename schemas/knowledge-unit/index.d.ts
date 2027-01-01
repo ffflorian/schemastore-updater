@@ -78,8 +78,6 @@ export interface KnowledgeUnit {
   synthesis?: string;
   /**
    * Model identifiers (provider/model format).
-   *
-   * @minItems 2
    */
   models_used: [string, string, ...string[]];
   /**
@@ -92,6 +90,8 @@ export interface KnowledgeUnit {
   roster_hash?: string;
   /**
    * Deliberation process template used.
+   *
+   * @default "3-round"
    */
   process_template: string;
   /**
@@ -130,6 +130,8 @@ export interface KnowledgeUnit {
   fresh_until: string;
   /**
    * Expected rate of change for this knowledge domain.
+   *
+   * @default "evolving"
    */
   volatility?: 'stable' | 'evolving' | 'volatile';
   /**

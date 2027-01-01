@@ -1,11 +1,5 @@
 /* eslint-disable */
 
-/**
- * A file
- * https://github.com/google/clasp#filepushorder-optional
- */
-export type File = string;
-
 export interface GoogleAppsScriptConfigSchema {
   /**
    * An ID of the current Google Apps Script project
@@ -20,6 +14,8 @@ export interface GoogleAppsScriptConfigSchema {
   /**
    * An ID for a Google Cloud Platform project linked to the current Google Apps Script project
    * https://github.com/google/clasp#projectid-optional
+   *
+   * @default "project-id-xxxxxxxxxxxxxxxxxxx"
    */
   projectId?: string;
   /**
@@ -30,7 +26,12 @@ export interface GoogleAppsScriptConfigSchema {
   /**
    * Files pushed first of the current Google Apps Script project
    * https://github.com/google/clasp#filepushorder-optional
+   *
+   * Items: file
+   *
+   * A file
+   * https://github.com/google/clasp#filepushorder-optional
    */
-  filePushOrder?: File[];
+  filePushOrder?: string[];
   [k: string]: unknown | undefined;
 }

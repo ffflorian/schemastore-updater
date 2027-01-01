@@ -1,6 +1,6 @@
 /* eslint-disable */
 
-export type HttpsJsonSchemastoreOrgAnyJson =
+export type Any =
   | {
       [k: string]: unknown | undefined;
     }

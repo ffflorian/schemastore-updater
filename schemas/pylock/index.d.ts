@@ -1,6 +1,21 @@
 /* eslint-disable */
 
-export type HttpsJsonSchemastoreOrgPylockJson = {
+export type Pylock = _10;
+export type Url = string;
+export type Path = string;
+export type Subdirectory = string;
+export type Size = number;
+export type UploadTime = unknown;
+export type Wheels = {
+  name?: string;
+  'upload-time'?: UploadTime;
+  url?: Url;
+  path?: Path;
+  size?: Size;
+  hashes: Hashes;
+}[];
+
+export interface _10 {
   /**
    * Record the file format version that the file adheres to.
    */
@@ -12,14 +27,20 @@ export type HttpsJsonSchemastoreOrgPylockJson = {
   'requires-python'?: string;
   /**
    * Items: Extra name
+   *
+   * @default []
    */
   extras?: string[];
   /**
    * Items: Dependency group name
+   *
+   * @default []
    */
   'dependency-groups'?: string[];
   /**
    * Items: Dependency group name
+   *
+   * @default []
    */
   'default-groups'?: string[];
   'created-by': string;
@@ -46,20 +67,7 @@ export type HttpsJsonSchemastoreOrgPylockJson = {
     tool?: Tool;
   }[];
   tool?: Tool;
-};
-export type Url = string;
-export type Path = string;
-export type Subdirectory = string;
-export type Size = number;
-export type Wheels = {
-  name?: string;
-  'upload-time'?: UploadTime;
-  url?: Url;
-  path?: Path;
-  size?: Size;
-  hashes?: Hashes;
-}[];
-
+}
 export interface Vcs {
   type?: string;
   url?: Url;
@@ -70,6 +78,9 @@ export interface Vcs {
 }
 export interface Directory {
   path?: string;
+  /**
+   * @default false
+   */
   editable?: boolean;
   subdirectory?: Subdirectory;
 }
@@ -78,11 +89,8 @@ export interface Archive {
   path?: Path;
   size?: Size;
   'upload-time'?: UploadTime;
-  hashes?: Hashes;
+  hashes: Hashes;
   subdirectory?: Subdirectory;
-}
-export interface UploadTime {
-  [k: string]: unknown | undefined;
 }
 /**
  * Known hash values of the file where the key is the hash algorithm and the value is the hash value.
@@ -96,7 +104,7 @@ export interface Sdist {
   url?: Url;
   path?: Path;
   size?: Size;
-  hashes?: Hashes;
+  hashes: Hashes;
 }
 export interface Tool {
   [k: string]:

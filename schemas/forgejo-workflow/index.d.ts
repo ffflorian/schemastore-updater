@@ -20,7 +20,8 @@ export type ConcurrencyMapping =
   | {
       'cancel-in-progress'?: NonEmptyString;
       group: NonEmptyString;
-      [k: string]: unknown | undefined;
+      '<<'?: unknown;
+      [k: `${string}\${{${string}`]: unknown | undefined;
     }
   | string;
 export type NonEmptyString = string | number | boolean | null;
@@ -32,14 +33,16 @@ export type NonEmptyString = string | number | boolean | null;
 export type WorkflowDefaults =
   | {
       run?: WorkflowDefaultsRun;
-      [k: string]: unknown | undefined;
+      '<<'?: unknown;
+      [k: `${string}\${{${string}`]: unknown | undefined;
     }
   | string;
 export type WorkflowDefaultsRun =
   | {
       shell?: Shell;
       'working-directory'?: WorkingDirectory;
-      [k: string]: unknown | undefined;
+      '<<'?: unknown;
+      [k: `${string}\${{${string}`]: unknown | undefined;
     }
   | string;
 /**
@@ -106,7 +109,8 @@ export type JobFactory =
       steps?: Steps;
       strategy?: Strategy;
       'timeout-minutes'?: JobTimeoutMinutes;
-      [k: string]: unknown | undefined;
+      '<<'?: unknown;
+      [k: `${string}\${{${string}`]: unknown | undefined;
     }
   | string;
 export type JobTimeoutMinutes = Number | String;
@@ -133,7 +137,8 @@ export type ContainerMapping =
       options?: NonEmptyString;
       tty?: BooleanStrategyContext;
       volumes?: SequenceOfNonEmptyString;
-      [k: string]: unknown | undefined;
+      '<<'?: unknown;
+      [k: `${string}\${{${string}`]: unknown | undefined;
     }
   | string;
 /**
@@ -143,7 +148,8 @@ export type ContainerRegistryCredentials =
   | {
       password?: NonEmptyString;
       username?: NonEmptyString;
-      [k: string]: unknown | undefined;
+      '<<'?: unknown;
+      [k: `${string}\${{${string}`]: unknown | undefined;
     }
   | string;
 export type SequenceOfNonEmptyString = NonEmptyString[] | string;
@@ -163,14 +169,16 @@ export type BooleanStrategyContext = boolean | string;
 export type JobDefaults =
   | {
       run?: JobDefaultsRun;
-      [k: string]: unknown | undefined;
+      '<<'?: unknown;
+      [k: `${string}\${{${string}`]: unknown | undefined;
     }
   | string;
 export type JobDefaultsRun =
   | {
       shell?: Shell;
       'working-directory'?: WorkingDirectory;
-      [k: string]: unknown | undefined;
+      '<<'?: unknown;
+      [k: `${string}\${{${string}`]: unknown | undefined;
     }
   | string;
 /**
@@ -195,7 +203,8 @@ export type JobEnvironmentMapping =
   | {
       name: JobEnvironmentName;
       url?: StringRunnerContextNoSecrets;
-      [k: string]: unknown | undefined;
+      '<<'?: unknown;
+      [k: `${string}\${{${string}`]: unknown | undefined;
     }
   | string;
 /**
@@ -242,7 +251,8 @@ export type PermissionsMapping =
       'repository-projects'?: PermissionLevelAny;
       'security-events'?: PermissionLevelAny;
       statuses?: PermissionLevelAny;
-      [k: string]: unknown | undefined;
+      '<<'?: unknown;
+      [k: `${string}\${{${string}`]: unknown | undefined;
     }
   | string;
 /**
@@ -283,7 +293,8 @@ export type RunsOnMapping =
   | {
       group?: NonEmptyString;
       labels?: RunsOnLabels;
-      [k: string]: unknown | undefined;
+      '<<'?: unknown;
+      [k: `${string}\${{${string}`]: unknown | undefined;
     }
   | string;
 /**
@@ -311,7 +322,8 @@ export type ServiceMapping =
       ports?: SequenceOfNonEmptyString;
       tty?: BooleanStrategyContext;
       volumes?: SequenceOfNonEmptyString;
-      [k: string]: unknown | undefined;
+      '<<'?: unknown;
+      [k: `${string}\${{${string}`]: unknown | undefined;
     }
   | string;
 /**
@@ -321,7 +333,8 @@ export type ServiceContainerRegistryCredentials =
   | {
       password?: NonEmptyString;
       username?: NonEmptyString;
-      [k: string]: unknown | undefined;
+      '<<'?: unknown;
+      [k: `${string}\${{${string}`]: unknown | undefined;
     }
   | string;
 /**
@@ -348,7 +361,8 @@ export type RunStep =
       shell?: Shell;
       'timeout-minutes'?: StepTimeoutMinutes;
       'working-directory'?: StringStepsContext;
-      [k: string]: unknown | undefined;
+      '<<'?: unknown;
+      [k: `${string}\${{${string}`]: unknown | undefined;
     }
   | string;
 /**
@@ -390,7 +404,8 @@ export type RegularStep =
       'timeout-minutes'?: StepTimeoutMinutes;
       uses: StepUses;
       with?: StepWith;
-      [k: string]: unknown | undefined;
+      '<<'?: unknown;
+      [k: `${string}\${{${string}`]: unknown | undefined;
     }
   | string;
 /**
@@ -413,7 +428,8 @@ export type Strategy =
       'fail-fast'?: FailFast;
       matrix?: Matrix;
       'max-parallel'?: MaxParallel;
-      [k: string]: unknown | undefined;
+      '<<'?: unknown;
+      [k: `${string}\${{${string}`]: unknown | undefined;
     }
   | string;
 export type FailFast = Boolean | String;
@@ -451,7 +467,8 @@ export type WorkflowJob =
       strategy?: Strategy;
       uses: JobUses;
       with?: WorkflowJobWith;
-      [k: string]: unknown | undefined;
+      '<<'?: unknown;
+      [k: `${string}\${{${string}`]: unknown | undefined;
     }
   | string;
 /**
@@ -490,7 +507,7 @@ export type WorkflowName = string | number | boolean | null;
  *
  * [Documentation](https://docs.github.com/actions/using-workflows/workflow-syntax-for-github-actions#on)
  */
-export type On = OnStringStrict | OnSequenceStrict | OnMapping | (string | number | boolean | null) | unknown[];
+export type On = OnStringStrict | OnSequenceStrict | OnMapping | (string & {}) | number | boolean | null | unknown[];
 export type OnStringStrict =
   | BranchProtectionRuleString
   | CheckRunString
@@ -725,7 +742,8 @@ export type WorkflowCallMapping =
       inputs?: WorkflowCallInputs;
       outputs?: WorkflowCallOutputs;
       secrets?: WorkflowCallSecrets;
-      [k: string]: unknown | undefined;
+      '<<'?: unknown;
+      [k: `${string}\${{${string}`]: unknown | undefined;
     }
   | string;
 /**
@@ -742,7 +760,8 @@ export type WorkflowCallInputDefinition =
       description?: String;
       required?: Boolean;
       type: WorkflowCallInputType;
-      [k: string]: unknown | undefined;
+      '<<'?: unknown;
+      [k: `${string}\${{${string}`]: unknown | undefined;
     }
   | string;
 /**
@@ -768,7 +787,8 @@ export type WorkflowCallOutputDefinition =
   | {
       description?: String;
       value: WorkflowOutputContext;
-      [k: string]: unknown | undefined;
+      '<<'?: unknown;
+      [k: `${string}\${{${string}`]: unknown | undefined;
     }
   | string;
 /**
@@ -788,7 +808,8 @@ export type WorkflowCallSecretMappingDefinition =
   | {
       description?: String;
       required?: Boolean;
-      [k: string]: unknown | undefined;
+      '<<'?: unknown;
+      [k: `${string}\${{${string}`]: unknown | undefined;
     }
   | string;
 /**
@@ -798,7 +819,7 @@ export type WorkflowCallSecretMappingDefinition =
  */
 export type RunName = string | number | boolean | null;
 
-export interface HttpsWwwSchemastoreOrgForgejoWorkflowJson {
+export interface ForgejoWorkflow {
   concurrency?: WorkflowConcurrency;
   defaults?: WorkflowDefaults;
   description?: String;
@@ -810,5 +831,7 @@ export interface HttpsWwwSchemastoreOrgForgejoWorkflowJson {
   on?: On;
   permissions?: Permissions;
   'run-name'?: RunName;
-  [k: string]: unknown | undefined;
+  '<<'?: unknown;
+  __metadata?: unknown;
+  [k: `${string}\${{${string}`]: unknown | undefined;
 }

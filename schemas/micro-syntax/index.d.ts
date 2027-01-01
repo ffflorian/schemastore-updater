@@ -1,22 +1,23 @@
 /* eslint-disable */
 
-/**
- * A comment rule
- * https://github.com/zyedidia/micro/blob/master/runtime/help/colors.md#syntax-rules
- */
-export type CommentRuleRegion =
-  | Rule1
+export type StringOrRegion =
+  | Rule
   | {
       /**
        * A region start
        * https://github.com/zyedidia/micro/blob/master/runtime/help/colors.md#syntax-rules
        */
-      start?: string;
+      start: string;
       /**
        * A region end
        * https://github.com/zyedidia/micro/blob/master/runtime/help/colors.md#syntax-rules
        */
-      end?: string;
+      end: string;
+      /**
+       * A highlight group for the start and the end of the region
+       * https://github.com/micro-editor/micro/blob/master/pkg/highlight/parser.go
+       */
+      'limit-group'?: string;
       /**
        * Ignored region sequences
        * https://github.com/zyedidia/micro/blob/master/runtime/help/colors.md#syntax-rules
@@ -24,1027 +25,221 @@ export type CommentRuleRegion =
       skip?: string;
       rules?: Rules;
     };
-export type Rule1 = string;
+export type Rule = string;
 /**
  * Rules
+ * https://github.com/zyedidia/micro/blob/master/runtime/help/colors.md#syntax-rules
+ *
+ * Items: A rule
  * https://github.com/zyedidia/micro/blob/master/runtime/help/colors.md#syntax-rules
  */
 export type Rules = {
-  comment?: CommentRuleRegion;
-  'comment.line'?: LineCommentRuleRegion;
-  'comment.block'?: BlockCommentRuleRegion;
-  identifier?: IdentifierRuleRegion;
-  'identifier.builtin'?: BuiltinIdentifierRuleRegion;
-  'identifier.type'?: TypeIdentifierRuleRegion;
-  'identifier.type.builtin'?: BuiltinTypeIdentifierRuleRegion;
-  'identifier.callable'?: CallableIdentifierRuleRegion;
-  'identifier.callable.builtin'?: BuiltinCallableIdentifierRuleRegion;
-  'identifier.macro'?: MacroIdentifierRuleRegion;
-  'identifier.macro.builtin'?: BuiltinMacroIdentifierRuleRegion;
-  'identifier.var'?: VariableIdentifierRuleRegion;
-  'identifier.var.builtin'?: BuiltinVariableIdentifierRuleRegion;
-  constant?: ConstantRuleRegion;
-  'identifier.null'?: NullIdentifierRuleRegion;
-  'constant.bool'?: BoolConstantRuleRegion;
-  'constant.bool.true'?: TrueBoolConstantRuleRegion;
-  'constant.bool.false'?: FalseBoolConstantRuleRegion;
-  'constant.number'?: NumberConstantRuleRegion;
-  'constant.number.integer'?: IntegerNumberConstantRuleRegion;
-  'constant.number.float'?: FloatNumberConstantRuleRegion;
-  'constant.number.complex'?: ComplexNumberConstantRuleRegion;
-  'constant.string'?: StringConstantRuleRegion;
-  'constant.string.builtin'?: BuiltinStringConstantRuleRegion;
-  'constant.string.url'?: UrlStringConstantRuleRegion;
-  'constant.string.escape'?: EscapeStringConstantRuleRegion;
-  'constant.string.format'?: StringFormatSpecifierConstantRuleRegion;
-  statement?: StatementRuleRegion;
-  symbol?: SymbolRuleRegion;
-  'symbol.brackets'?: BracketSymbolRuleRegion;
-  'symbol.operator'?: OperatorSymbolRuleRegion;
-  'symbol.tag'?: TagSymbolRuleRegion;
-  preproc?: PreprocessorRuleRegion;
-  'preproc.shebang'?: ShebangPreprocessorRuleRegion;
-  type?: TypeRuleRegion;
-  'type.builtin'?: BuiltinTypeRuleRegion;
-  'type.keyword'?: KeywordTypeRuleRegion;
-  todo?: TodoRegion;
+  /**
+   * A comment rule
+   * https://github.com/zyedidia/micro/blob/master/runtime/help/colors.md#syntax-rules
+   */
+  comment?: StringOrRegion;
+  /**
+   * A line comment rule
+   * https://github.com/zyedidia/micro/blob/master/runtime/help/colors.md#syntax-rules
+   */
+  'comment.line'?: StringOrRegion;
+  /**
+   * A block comment rule
+   * https://github.com/zyedidia/micro/blob/master/runtime/help/colors.md#syntax-rules
+   */
+  'comment.block'?: StringOrRegion;
+  /**
+   * An identifier rule
+   * https://github.com/zyedidia/micro/blob/master/runtime/help/colors.md#syntax-rules
+   */
+  identifier?: StringOrRegion;
+  /**
+   * A builtin identifier rule
+   * https://github.com/zyedidia/micro/blob/master/runtime/help/colors.md#syntax-rules
+   */
+  'identifier.builtin'?: StringOrRegion;
+  /**
+   * A type rule
+   * https://github.com/zyedidia/micro/blob/master/runtime/help/colors.md#syntax-rules
+   */
+  'identifier.type'?: StringOrRegion;
+  /**
+   * A builtin type rule
+   * https://github.com/zyedidia/micro/blob/master/runtime/help/colors.md#syntax-rules
+   */
+  'identifier.type.builtin'?: StringOrRegion;
+  /**
+   * A callable identifier rule
+   * https://github.com/zyedidia/micro/blob/master/runtime/help/colors.md#syntax-rules
+   */
+  'identifier.callable'?: StringOrRegion;
+  /**
+   * A builtin callable identifier rule
+   * https://github.com/zyedidia/micro/blob/master/runtime/help/colors.md#syntax-rules
+   */
+  'identifier.callable.builtin'?: StringOrRegion;
+  /**
+   * A macro rule
+   * Also used for functions
+   * https://github.com/zyedidia/micro/blob/master/runtime/help/colors.md#syntax-rules
+   */
+  'identifier.macro'?: StringOrRegion;
+  /**
+   * A builtin macro rule
+   * Also used for functions
+   * https://github.com/zyedidia/micro/blob/master/runtime/help/colors.md#syntax-rules
+   */
+  'identifier.macro.builtin'?: StringOrRegion;
+  /**
+   * A variable identifier rule
+   * https://github.com/zyedidia/micro/blob/master/runtime/help/colors.md#syntax-rules
+   */
+  'identifier.var'?: StringOrRegion;
+  /**
+   * A builtin variable identifier rule
+   * https://github.com/zyedidia/micro/blob/master/runtime/help/colors.md#syntax-rules
+   */
+  'identifier.var.builtin'?: StringOrRegion;
+  /**
+   * A constant rule
+   * https://github.com/zyedidia/micro/blob/master/runtime/help/colors.md#syntax-rules
+   */
+  constant?: StringOrRegion;
+  /**
+   * A null rule
+   * https://github.com/zyedidia/micro/blob/master/runtime/help/colors.md#syntax-rules
+   */
+  'identifier.null'?: StringOrRegion;
+  /**
+   * A bool constant rule
+   * https://github.com/zyedidia/micro/blob/master/runtime/help/colors.md#syntax-rules
+   */
+  'constant.bool'?: StringOrRegion;
+  /**
+   * A true bool constant rule
+   * `.builtin` suffix is not used
+   * https://github.com/zyedidia/micro/blob/master/runtime/help/colors.md#syntax-rules
+   */
+  'constant.bool.true'?: StringOrRegion;
+  /**
+   * A false bool constant rule
+   * `.builtin` suffix is not used
+   * https://github.com/zyedidia/micro/blob/master/runtime/help/colors.md#syntax-rules
+   */
+  'constant.bool.false'?: StringOrRegion;
+  /**
+   * A number constant rule
+   * https://github.com/zyedidia/micro/blob/master/runtime/help/colors.md#syntax-rules
+   */
+  'constant.number'?: StringOrRegion;
+  /**
+   * A integer number constant rule
+   * https://github.com/zyedidia/micro/blob/master/runtime/help/colors.md#syntax-rules
+   */
+  'constant.number.integer'?: StringOrRegion;
+  /**
+   * A float number constant rule
+   * https://github.com/zyedidia/micro/blob/master/runtime/help/colors.md#syntax-rules
+   */
+  'constant.number.float'?: StringOrRegion;
+  /**
+   * A complex number constant rule
+   * https://github.com/zyedidia/micro/blob/master/runtime/help/colors.md#syntax-rules
+   */
+  'constant.number.complex'?: StringOrRegion;
+  /**
+   * A string constant rule
+   * https://github.com/zyedidia/micro/blob/master/runtime/help/colors.md#syntax-rules
+   */
+  'constant.string'?: StringOrRegion;
+  /**
+   * A builtin string constant rule
+   * https://github.com/zyedidia/micro/blob/master/runtime/help/colors.md#syntax-rules
+   */
+  'constant.string.builtin'?: StringOrRegion;
+  /**
+   * A url string constant rule
+   * https://github.com/zyedidia/micro/blob/master/runtime/help/colors.md#syntax-rules
+   */
+  'constant.string.url'?: StringOrRegion;
+  /**
+   * A escape string constant rule
+   * `.builtin` suffix is not used
+   * https://github.com/zyedidia/micro/blob/master/runtime/help/colors.md#syntax-rules
+   */
+  'constant.string.escape'?: StringOrRegion;
+  /**
+   * A string format specifier constant rule
+   * `.builtin` suffix is not used
+   * https://github.com/zyedidia/micro/blob/master/runtime/help/colors.md#syntax-rules
+   */
+  'constant.string.format'?: StringOrRegion;
+  /**
+   * A statement rule
+   * https://github.com/zyedidia/micro/blob/master/runtime/help/colors.md#syntax-rules
+   */
+  statement?: StringOrRegion;
+  /**
+   * A symbol rule
+   * https://github.com/zyedidia/micro/blob/master/runtime/help/colors.md#syntax-rules
+   */
+  symbol?: StringOrRegion;
+  /**
+   * A bracket symbol rule
+   * https://github.com/zyedidia/micro/blob/master/runtime/help/colors.md#syntax-rules
+   */
+  'symbol.brackets'?: StringOrRegion;
+  /**
+   * An operator symbol rule
+   * https://github.com/zyedidia/micro/blob/master/runtime/help/colors.md#syntax-rules
+   */
+  'symbol.operator'?: StringOrRegion;
+  /**
+   * A tag symbol rule
+   * https://github.com/zyedidia/micro/blob/master/runtime/help/colors.md#syntax-rules
+   */
+  'symbol.tag'?: StringOrRegion;
+  /**
+   * A preprocessor rule
+   * https://github.com/zyedidia/micro/blob/master/runtime/help/colors.md#syntax-rules
+   */
+  preproc?: StringOrRegion;
+  /**
+   * A shebang preprocessor rule
+   * https://github.com/zyedidia/micro/blob/master/runtime/help/colors.md#syntax-rules
+   */
+  'preproc.shebang'?: StringOrRegion;
+  /**
+   * A type rule
+   * https://github.com/zyedidia/micro/blob/master/runtime/help/colors.md#syntax-rules
+   */
+  type?: StringOrRegion;
+  /**
+   * A builtin type rule
+   * https://github.com/zyedidia/micro/blob/master/runtime/help/colors.md#syntax-rules
+   */
+  'type.builtin'?: StringOrRegion;
+  /**
+   * A keyword type rule
+   * https://github.com/zyedidia/micro/blob/master/runtime/help/colors.md#syntax-rules
+   */
+  'type.keyword'?: StringOrRegion;
+  /**
+   * A todo rule
+   * https://github.com/zyedidia/micro/blob/master/runtime/help/colors.md#syntax-rules
+   */
+  todo?: StringOrRegion;
   /**
    * An include
    * https://github.com/zyedidia/micro/blob/master/runtime/help/colors.md#syntax-rules
    */
   include?: string;
-  [k: string]: RuleRegion | undefined;
-}[];
-/**
- * A line comment rule
- * https://github.com/zyedidia/micro/blob/master/runtime/help/colors.md#syntax-rules
- */
-export type LineCommentRuleRegion =
-  | Rule1
-  | {
-      /**
-       * A region start
-       * https://github.com/zyedidia/micro/blob/master/runtime/help/colors.md#syntax-rules
-       */
-      start?: string;
-      /**
-       * A region end
-       * https://github.com/zyedidia/micro/blob/master/runtime/help/colors.md#syntax-rules
-       */
-      end?: string;
-      /**
-       * Ignored region sequences
-       * https://github.com/zyedidia/micro/blob/master/runtime/help/colors.md#syntax-rules
-       */
-      skip?: string;
-      rules?: Rules;
-    };
-/**
- * A block comment rule
- * https://github.com/zyedidia/micro/blob/master/runtime/help/colors.md#syntax-rules
- */
-export type BlockCommentRuleRegion =
-  | Rule1
-  | {
-      /**
-       * A region start
-       * https://github.com/zyedidia/micro/blob/master/runtime/help/colors.md#syntax-rules
-       */
-      start?: string;
-      /**
-       * A region end
-       * https://github.com/zyedidia/micro/blob/master/runtime/help/colors.md#syntax-rules
-       */
-      end?: string;
-      /**
-       * Ignored region sequences
-       * https://github.com/zyedidia/micro/blob/master/runtime/help/colors.md#syntax-rules
-       */
-      skip?: string;
-      rules?: Rules;
-    };
-/**
- * An identifier rule
- * https://github.com/zyedidia/micro/blob/master/runtime/help/colors.md#syntax-rules
- */
-export type IdentifierRuleRegion =
-  | Rule1
-  | {
-      /**
-       * A region start
-       * https://github.com/zyedidia/micro/blob/master/runtime/help/colors.md#syntax-rules
-       */
-      start?: string;
-      /**
-       * A region end
-       * https://github.com/zyedidia/micro/blob/master/runtime/help/colors.md#syntax-rules
-       */
-      end?: string;
-      /**
-       * Ignored region sequences
-       * https://github.com/zyedidia/micro/blob/master/runtime/help/colors.md#syntax-rules
-       */
-      skip?: string;
-      rules?: Rules;
-    };
-/**
- * A builtin identifier rule
- * https://github.com/zyedidia/micro/blob/master/runtime/help/colors.md#syntax-rules
- */
-export type BuiltinIdentifierRuleRegion =
-  | Rule1
-  | {
-      /**
-       * A region start
-       * https://github.com/zyedidia/micro/blob/master/runtime/help/colors.md#syntax-rules
-       */
-      start?: string;
-      /**
-       * A region end
-       * https://github.com/zyedidia/micro/blob/master/runtime/help/colors.md#syntax-rules
-       */
-      end?: string;
-      /**
-       * Ignored region sequences
-       * https://github.com/zyedidia/micro/blob/master/runtime/help/colors.md#syntax-rules
-       */
-      skip?: string;
-      rules?: Rules;
-    };
-/**
- * A type rule
- * https://github.com/zyedidia/micro/blob/master/runtime/help/colors.md#syntax-rules
- */
-export type TypeIdentifierRuleRegion =
-  | Rule1
-  | {
-      /**
-       * A region start
-       * https://github.com/zyedidia/micro/blob/master/runtime/help/colors.md#syntax-rules
-       */
-      start?: string;
-      /**
-       * A region end
-       * https://github.com/zyedidia/micro/blob/master/runtime/help/colors.md#syntax-rules
-       */
-      end?: string;
-      /**
-       * Ignored region sequences
-       * https://github.com/zyedidia/micro/blob/master/runtime/help/colors.md#syntax-rules
-       */
-      skip?: string;
-      rules?: Rules;
-    };
-/**
- * A builtin type rule
- * https://github.com/zyedidia/micro/blob/master/runtime/help/colors.md#syntax-rules
- */
-export type BuiltinTypeIdentifierRuleRegion =
-  | Rule1
-  | {
-      /**
-       * A region start
-       * https://github.com/zyedidia/micro/blob/master/runtime/help/colors.md#syntax-rules
-       */
-      start?: string;
-      /**
-       * A region end
-       * https://github.com/zyedidia/micro/blob/master/runtime/help/colors.md#syntax-rules
-       */
-      end?: string;
-      /**
-       * Ignored region sequences
-       * https://github.com/zyedidia/micro/blob/master/runtime/help/colors.md#syntax-rules
-       */
-      skip?: string;
-      rules?: Rules;
-    };
-/**
- * A callable identifier rule
- * https://github.com/zyedidia/micro/blob/master/runtime/help/colors.md#syntax-rules
- */
-export type CallableIdentifierRuleRegion =
-  | Rule1
-  | {
-      /**
-       * A region start
-       * https://github.com/zyedidia/micro/blob/master/runtime/help/colors.md#syntax-rules
-       */
-      start?: string;
-      /**
-       * A region end
-       * https://github.com/zyedidia/micro/blob/master/runtime/help/colors.md#syntax-rules
-       */
-      end?: string;
-      /**
-       * Ignored region sequences
-       * https://github.com/zyedidia/micro/blob/master/runtime/help/colors.md#syntax-rules
-       */
-      skip?: string;
-      rules?: Rules;
-    };
-/**
- * A builtin callable identifier rule
- * https://github.com/zyedidia/micro/blob/master/runtime/help/colors.md#syntax-rules
- */
-export type BuiltinCallableIdentifierRuleRegion =
-  | Rule1
-  | {
-      /**
-       * A region start
-       * https://github.com/zyedidia/micro/blob/master/runtime/help/colors.md#syntax-rules
-       */
-      start?: string;
-      /**
-       * A region end
-       * https://github.com/zyedidia/micro/blob/master/runtime/help/colors.md#syntax-rules
-       */
-      end?: string;
-      /**
-       * Ignored region sequences
-       * https://github.com/zyedidia/micro/blob/master/runtime/help/colors.md#syntax-rules
-       */
-      skip?: string;
-      rules?: Rules;
-    };
-/**
- * A macro rule
- * Also used for functions
- * https://github.com/zyedidia/micro/blob/master/runtime/help/colors.md#syntax-rules
- */
-export type MacroIdentifierRuleRegion =
-  | Rule1
-  | {
-      /**
-       * A region start
-       * https://github.com/zyedidia/micro/blob/master/runtime/help/colors.md#syntax-rules
-       */
-      start?: string;
-      /**
-       * A region end
-       * https://github.com/zyedidia/micro/blob/master/runtime/help/colors.md#syntax-rules
-       */
-      end?: string;
-      /**
-       * Ignored region sequences
-       * https://github.com/zyedidia/micro/blob/master/runtime/help/colors.md#syntax-rules
-       */
-      skip?: string;
-      rules?: Rules;
-    };
-/**
- * A builtin macro rule
- * Also used for functions
- * https://github.com/zyedidia/micro/blob/master/runtime/help/colors.md#syntax-rules
- */
-export type BuiltinMacroIdentifierRuleRegion =
-  | Rule1
-  | {
-      /**
-       * A region start
-       * https://github.com/zyedidia/micro/blob/master/runtime/help/colors.md#syntax-rules
-       */
-      start?: string;
-      /**
-       * A region end
-       * https://github.com/zyedidia/micro/blob/master/runtime/help/colors.md#syntax-rules
-       */
-      end?: string;
-      /**
-       * Ignored region sequences
-       * https://github.com/zyedidia/micro/blob/master/runtime/help/colors.md#syntax-rules
-       */
-      skip?: string;
-      rules?: Rules;
-    };
-/**
- * A variable identifier rule
- * https://github.com/zyedidia/micro/blob/master/runtime/help/colors.md#syntax-rules
- */
-export type VariableIdentifierRuleRegion =
-  | Rule1
-  | {
-      /**
-       * A region start
-       * https://github.com/zyedidia/micro/blob/master/runtime/help/colors.md#syntax-rules
-       */
-      start?: string;
-      /**
-       * A region end
-       * https://github.com/zyedidia/micro/blob/master/runtime/help/colors.md#syntax-rules
-       */
-      end?: string;
-      /**
-       * Ignored region sequences
-       * https://github.com/zyedidia/micro/blob/master/runtime/help/colors.md#syntax-rules
-       */
-      skip?: string;
-      rules?: Rules;
-    };
-/**
- * A builtin variable identifier rule
- * https://github.com/zyedidia/micro/blob/master/runtime/help/colors.md#syntax-rules
- */
-export type BuiltinVariableIdentifierRuleRegion =
-  | Rule1
-  | {
-      /**
-       * A region start
-       * https://github.com/zyedidia/micro/blob/master/runtime/help/colors.md#syntax-rules
-       */
-      start?: string;
-      /**
-       * A region end
-       * https://github.com/zyedidia/micro/blob/master/runtime/help/colors.md#syntax-rules
-       */
-      end?: string;
-      /**
-       * Ignored region sequences
-       * https://github.com/zyedidia/micro/blob/master/runtime/help/colors.md#syntax-rules
-       */
-      skip?: string;
-      rules?: Rules;
-    };
-/**
- * A constant rule
- * https://github.com/zyedidia/micro/blob/master/runtime/help/colors.md#syntax-rules
- */
-export type ConstantRuleRegion =
-  | Rule1
-  | {
-      /**
-       * A region start
-       * https://github.com/zyedidia/micro/blob/master/runtime/help/colors.md#syntax-rules
-       */
-      start?: string;
-      /**
-       * A region end
-       * https://github.com/zyedidia/micro/blob/master/runtime/help/colors.md#syntax-rules
-       */
-      end?: string;
-      /**
-       * Ignored region sequences
-       * https://github.com/zyedidia/micro/blob/master/runtime/help/colors.md#syntax-rules
-       */
-      skip?: string;
-      rules?: Rules;
-    };
-/**
- * A null rule
- * https://github.com/zyedidia/micro/blob/master/runtime/help/colors.md#syntax-rules
- */
-export type NullIdentifierRuleRegion =
-  | Rule1
-  | {
-      /**
-       * A region start
-       * https://github.com/zyedidia/micro/blob/master/runtime/help/colors.md#syntax-rules
-       */
-      start?: string;
-      /**
-       * A region end
-       * https://github.com/zyedidia/micro/blob/master/runtime/help/colors.md#syntax-rules
-       */
-      end?: string;
-      /**
-       * Ignored region sequences
-       * https://github.com/zyedidia/micro/blob/master/runtime/help/colors.md#syntax-rules
-       */
-      skip?: string;
-      rules?: Rules;
-    };
-/**
- * A bool constant rule
- * https://github.com/zyedidia/micro/blob/master/runtime/help/colors.md#syntax-rules
- */
-export type BoolConstantRuleRegion =
-  | Rule1
-  | {
-      /**
-       * A region start
-       * https://github.com/zyedidia/micro/blob/master/runtime/help/colors.md#syntax-rules
-       */
-      start?: string;
-      /**
-       * A region end
-       * https://github.com/zyedidia/micro/blob/master/runtime/help/colors.md#syntax-rules
-       */
-      end?: string;
-      /**
-       * Ignored region sequences
-       * https://github.com/zyedidia/micro/blob/master/runtime/help/colors.md#syntax-rules
-       */
-      skip?: string;
-      rules?: Rules;
-    };
-/**
- * A true bool constant rule
- * `.builtin` suffix is not used
- * https://github.com/zyedidia/micro/blob/master/runtime/help/colors.md#syntax-rules
- */
-export type TrueBoolConstantRuleRegion =
-  | Rule1
-  | {
-      /**
-       * A region start
-       * https://github.com/zyedidia/micro/blob/master/runtime/help/colors.md#syntax-rules
-       */
-      start?: string;
-      /**
-       * A region end
-       * https://github.com/zyedidia/micro/blob/master/runtime/help/colors.md#syntax-rules
-       */
-      end?: string;
-      /**
-       * Ignored region sequences
-       * https://github.com/zyedidia/micro/blob/master/runtime/help/colors.md#syntax-rules
-       */
-      skip?: string;
-      rules?: Rules;
-    };
-/**
- * A false bool constant rule
- * `.builtin` suffix is not used
- * https://github.com/zyedidia/micro/blob/master/runtime/help/colors.md#syntax-rules
- */
-export type FalseBoolConstantRuleRegion =
-  | Rule1
-  | {
-      /**
-       * A region start
-       * https://github.com/zyedidia/micro/blob/master/runtime/help/colors.md#syntax-rules
-       */
-      start?: string;
-      /**
-       * A region end
-       * https://github.com/zyedidia/micro/blob/master/runtime/help/colors.md#syntax-rules
-       */
-      end?: string;
-      /**
-       * Ignored region sequences
-       * https://github.com/zyedidia/micro/blob/master/runtime/help/colors.md#syntax-rules
-       */
-      skip?: string;
-      rules?: Rules;
-    };
-/**
- * A number constant rule
- * https://github.com/zyedidia/micro/blob/master/runtime/help/colors.md#syntax-rules
- */
-export type NumberConstantRuleRegion =
-  | Rule1
-  | {
-      /**
-       * A region start
-       * https://github.com/zyedidia/micro/blob/master/runtime/help/colors.md#syntax-rules
-       */
-      start?: string;
-      /**
-       * A region end
-       * https://github.com/zyedidia/micro/blob/master/runtime/help/colors.md#syntax-rules
-       */
-      end?: string;
-      /**
-       * Ignored region sequences
-       * https://github.com/zyedidia/micro/blob/master/runtime/help/colors.md#syntax-rules
-       */
-      skip?: string;
-      rules?: Rules;
-    };
-/**
- * A integer number constant rule
- * https://github.com/zyedidia/micro/blob/master/runtime/help/colors.md#syntax-rules
- */
-export type IntegerNumberConstantRuleRegion =
-  | Rule1
-  | {
-      /**
-       * A region start
-       * https://github.com/zyedidia/micro/blob/master/runtime/help/colors.md#syntax-rules
-       */
-      start?: string;
-      /**
-       * A region end
-       * https://github.com/zyedidia/micro/blob/master/runtime/help/colors.md#syntax-rules
-       */
-      end?: string;
-      /**
-       * Ignored region sequences
-       * https://github.com/zyedidia/micro/blob/master/runtime/help/colors.md#syntax-rules
-       */
-      skip?: string;
-      rules?: Rules;
-    };
-/**
- * A float number constant rule
- * https://github.com/zyedidia/micro/blob/master/runtime/help/colors.md#syntax-rules
- */
-export type FloatNumberConstantRuleRegion =
-  | Rule1
-  | {
-      /**
-       * A region start
-       * https://github.com/zyedidia/micro/blob/master/runtime/help/colors.md#syntax-rules
-       */
-      start?: string;
-      /**
-       * A region end
-       * https://github.com/zyedidia/micro/blob/master/runtime/help/colors.md#syntax-rules
-       */
-      end?: string;
-      /**
-       * Ignored region sequences
-       * https://github.com/zyedidia/micro/blob/master/runtime/help/colors.md#syntax-rules
-       */
-      skip?: string;
-      rules?: Rules;
-    };
-/**
- * A complex number constant rule
- * https://github.com/zyedidia/micro/blob/master/runtime/help/colors.md#syntax-rules
- */
-export type ComplexNumberConstantRuleRegion =
-  | Rule1
-  | {
-      /**
-       * A region start
-       * https://github.com/zyedidia/micro/blob/master/runtime/help/colors.md#syntax-rules
-       */
-      start?: string;
-      /**
-       * A region end
-       * https://github.com/zyedidia/micro/blob/master/runtime/help/colors.md#syntax-rules
-       */
-      end?: string;
-      /**
-       * Ignored region sequences
-       * https://github.com/zyedidia/micro/blob/master/runtime/help/colors.md#syntax-rules
-       */
-      skip?: string;
-      rules?: Rules;
-    };
-/**
- * A string constant rule
- * https://github.com/zyedidia/micro/blob/master/runtime/help/colors.md#syntax-rules
- */
-export type StringConstantRuleRegion =
-  | Rule1
-  | {
-      /**
-       * A region start
-       * https://github.com/zyedidia/micro/blob/master/runtime/help/colors.md#syntax-rules
-       */
-      start?: string;
-      /**
-       * A region end
-       * https://github.com/zyedidia/micro/blob/master/runtime/help/colors.md#syntax-rules
-       */
-      end?: string;
-      /**
-       * Ignored region sequences
-       * https://github.com/zyedidia/micro/blob/master/runtime/help/colors.md#syntax-rules
-       */
-      skip?: string;
-      rules?: Rules;
-    };
-/**
- * A builtin string constant rule
- * https://github.com/zyedidia/micro/blob/master/runtime/help/colors.md#syntax-rules
- */
-export type BuiltinStringConstantRuleRegion =
-  | Rule1
-  | {
-      /**
-       * A region start
-       * https://github.com/zyedidia/micro/blob/master/runtime/help/colors.md#syntax-rules
-       */
-      start?: string;
-      /**
-       * A region end
-       * https://github.com/zyedidia/micro/blob/master/runtime/help/colors.md#syntax-rules
-       */
-      end?: string;
-      /**
-       * Ignored region sequences
-       * https://github.com/zyedidia/micro/blob/master/runtime/help/colors.md#syntax-rules
-       */
-      skip?: string;
-      rules?: Rules;
-    };
-/**
- * A url string constant rule
- * https://github.com/zyedidia/micro/blob/master/runtime/help/colors.md#syntax-rules
- */
-export type UrlStringConstantRuleRegion =
-  | Rule1
-  | {
-      /**
-       * A region start
-       * https://github.com/zyedidia/micro/blob/master/runtime/help/colors.md#syntax-rules
-       */
-      start?: string;
-      /**
-       * A region end
-       * https://github.com/zyedidia/micro/blob/master/runtime/help/colors.md#syntax-rules
-       */
-      end?: string;
-      /**
-       * Ignored region sequences
-       * https://github.com/zyedidia/micro/blob/master/runtime/help/colors.md#syntax-rules
-       */
-      skip?: string;
-      rules?: Rules;
-    };
-/**
- * A escape string constant rule
- * `.builtin` suffix is not used
- * https://github.com/zyedidia/micro/blob/master/runtime/help/colors.md#syntax-rules
- */
-export type EscapeStringConstantRuleRegion =
-  | Rule1
-  | {
-      /**
-       * A region start
-       * https://github.com/zyedidia/micro/blob/master/runtime/help/colors.md#syntax-rules
-       */
-      start?: string;
-      /**
-       * A region end
-       * https://github.com/zyedidia/micro/blob/master/runtime/help/colors.md#syntax-rules
-       */
-      end?: string;
-      /**
-       * Ignored region sequences
-       * https://github.com/zyedidia/micro/blob/master/runtime/help/colors.md#syntax-rules
-       */
-      skip?: string;
-      rules?: Rules;
-    };
-/**
- * A string format specifier constant rule
- * `.builtin` suffix is not used
- * https://github.com/zyedidia/micro/blob/master/runtime/help/colors.md#syntax-rules
- */
-export type StringFormatSpecifierConstantRuleRegion =
-  | Rule1
-  | {
-      /**
-       * A region start
-       * https://github.com/zyedidia/micro/blob/master/runtime/help/colors.md#syntax-rules
-       */
-      start?: string;
-      /**
-       * A region end
-       * https://github.com/zyedidia/micro/blob/master/runtime/help/colors.md#syntax-rules
-       */
-      end?: string;
-      /**
-       * Ignored region sequences
-       * https://github.com/zyedidia/micro/blob/master/runtime/help/colors.md#syntax-rules
-       */
-      skip?: string;
-      rules?: Rules;
-    };
-/**
- * A statement rule
- * https://github.com/zyedidia/micro/blob/master/runtime/help/colors.md#syntax-rules
- */
-export type StatementRuleRegion =
-  | Rule1
-  | {
-      /**
-       * A region start
-       * https://github.com/zyedidia/micro/blob/master/runtime/help/colors.md#syntax-rules
-       */
-      start?: string;
-      /**
-       * A region end
-       * https://github.com/zyedidia/micro/blob/master/runtime/help/colors.md#syntax-rules
-       */
-      end?: string;
-      /**
-       * Ignored region sequences
-       * https://github.com/zyedidia/micro/blob/master/runtime/help/colors.md#syntax-rules
-       */
-      skip?: string;
-      rules?: Rules;
-    };
-/**
- * A symbol rule
- * https://github.com/zyedidia/micro/blob/master/runtime/help/colors.md#syntax-rules
- */
-export type SymbolRuleRegion =
-  | Rule1
-  | {
-      /**
-       * A region start
-       * https://github.com/zyedidia/micro/blob/master/runtime/help/colors.md#syntax-rules
-       */
-      start?: string;
-      /**
-       * A region end
-       * https://github.com/zyedidia/micro/blob/master/runtime/help/colors.md#syntax-rules
-       */
-      end?: string;
-      /**
-       * Ignored region sequences
-       * https://github.com/zyedidia/micro/blob/master/runtime/help/colors.md#syntax-rules
-       */
-      skip?: string;
-      rules?: Rules;
-    };
-/**
- * A bracket symbol rule
- * https://github.com/zyedidia/micro/blob/master/runtime/help/colors.md#syntax-rules
- */
-export type BracketSymbolRuleRegion =
-  | Rule1
-  | {
-      /**
-       * A region start
-       * https://github.com/zyedidia/micro/blob/master/runtime/help/colors.md#syntax-rules
-       */
-      start?: string;
-      /**
-       * A region end
-       * https://github.com/zyedidia/micro/blob/master/runtime/help/colors.md#syntax-rules
-       */
-      end?: string;
-      /**
-       * Ignored region sequences
-       * https://github.com/zyedidia/micro/blob/master/runtime/help/colors.md#syntax-rules
-       */
-      skip?: string;
-      rules?: Rules;
-    };
-/**
- * An operator symbol rule
- * https://github.com/zyedidia/micro/blob/master/runtime/help/colors.md#syntax-rules
- */
-export type OperatorSymbolRuleRegion =
-  | Rule1
-  | {
-      /**
-       * A region start
-       * https://github.com/zyedidia/micro/blob/master/runtime/help/colors.md#syntax-rules
-       */
-      start?: string;
-      /**
-       * A region end
-       * https://github.com/zyedidia/micro/blob/master/runtime/help/colors.md#syntax-rules
-       */
-      end?: string;
-      /**
-       * Ignored region sequences
-       * https://github.com/zyedidia/micro/blob/master/runtime/help/colors.md#syntax-rules
-       */
-      skip?: string;
-      rules?: Rules;
-    };
-/**
- * A tag symbol rule
- * https://github.com/zyedidia/micro/blob/master/runtime/help/colors.md#syntax-rules
- */
-export type TagSymbolRuleRegion =
-  | Rule1
-  | {
-      /**
-       * A region start
-       * https://github.com/zyedidia/micro/blob/master/runtime/help/colors.md#syntax-rules
-       */
-      start?: string;
-      /**
-       * A region end
-       * https://github.com/zyedidia/micro/blob/master/runtime/help/colors.md#syntax-rules
-       */
-      end?: string;
-      /**
-       * Ignored region sequences
-       * https://github.com/zyedidia/micro/blob/master/runtime/help/colors.md#syntax-rules
-       */
-      skip?: string;
-      rules?: Rules;
-    };
-/**
- * A preprocessor rule
- * https://github.com/zyedidia/micro/blob/master/runtime/help/colors.md#syntax-rules
- */
-export type PreprocessorRuleRegion =
-  | Rule1
-  | {
-      /**
-       * A region start
-       * https://github.com/zyedidia/micro/blob/master/runtime/help/colors.md#syntax-rules
-       */
-      start?: string;
-      /**
-       * A region end
-       * https://github.com/zyedidia/micro/blob/master/runtime/help/colors.md#syntax-rules
-       */
-      end?: string;
-      /**
-       * Ignored region sequences
-       * https://github.com/zyedidia/micro/blob/master/runtime/help/colors.md#syntax-rules
-       */
-      skip?: string;
-      rules?: Rules;
-    };
-/**
- * A shebang preprocessor rule
- * https://github.com/zyedidia/micro/blob/master/runtime/help/colors.md#syntax-rules
- */
-export type ShebangPreprocessorRuleRegion =
-  | Rule1
-  | {
-      /**
-       * A region start
-       * https://github.com/zyedidia/micro/blob/master/runtime/help/colors.md#syntax-rules
-       */
-      start?: string;
-      /**
-       * A region end
-       * https://github.com/zyedidia/micro/blob/master/runtime/help/colors.md#syntax-rules
-       */
-      end?: string;
-      /**
-       * Ignored region sequences
-       * https://github.com/zyedidia/micro/blob/master/runtime/help/colors.md#syntax-rules
-       */
-      skip?: string;
-      rules?: Rules;
-    };
-/**
- * A type rule
- * https://github.com/zyedidia/micro/blob/master/runtime/help/colors.md#syntax-rules
- */
-export type TypeRuleRegion =
-  | Rule1
-  | {
-      /**
-       * A region start
-       * https://github.com/zyedidia/micro/blob/master/runtime/help/colors.md#syntax-rules
-       */
-      start?: string;
-      /**
-       * A region end
-       * https://github.com/zyedidia/micro/blob/master/runtime/help/colors.md#syntax-rules
-       */
-      end?: string;
-      /**
-       * Ignored region sequences
-       * https://github.com/zyedidia/micro/blob/master/runtime/help/colors.md#syntax-rules
-       */
-      skip?: string;
-      rules?: Rules;
-    };
-/**
- * A builtin type rule
- * https://github.com/zyedidia/micro/blob/master/runtime/help/colors.md#syntax-rules
- */
-export type BuiltinTypeRuleRegion =
-  | Rule1
-  | {
-      /**
-       * A region start
-       * https://github.com/zyedidia/micro/blob/master/runtime/help/colors.md#syntax-rules
-       */
-      start?: string;
-      /**
-       * A region end
-       * https://github.com/zyedidia/micro/blob/master/runtime/help/colors.md#syntax-rules
-       */
-      end?: string;
-      /**
-       * Ignored region sequences
-       * https://github.com/zyedidia/micro/blob/master/runtime/help/colors.md#syntax-rules
-       */
-      skip?: string;
-      rules?: Rules;
-    };
-/**
- * A keyword type rule
- * https://github.com/zyedidia/micro/blob/master/runtime/help/colors.md#syntax-rules
- */
-export type KeywordTypeRuleRegion =
-  | Rule1
-  | {
-      /**
-       * A region start
-       * https://github.com/zyedidia/micro/blob/master/runtime/help/colors.md#syntax-rules
-       */
-      start?: string;
-      /**
-       * A region end
-       * https://github.com/zyedidia/micro/blob/master/runtime/help/colors.md#syntax-rules
-       */
-      end?: string;
-      /**
-       * Ignored region sequences
-       * https://github.com/zyedidia/micro/blob/master/runtime/help/colors.md#syntax-rules
-       */
-      skip?: string;
-      rules?: Rules;
-    };
-/**
- * A todo rule
- * https://github.com/zyedidia/micro/blob/master/runtime/help/colors.md#syntax-rules
- */
-export type TodoRegion =
-  | Rule1
-  | {
-      /**
-       * A region start
-       * https://github.com/zyedidia/micro/blob/master/runtime/help/colors.md#syntax-rules
-       */
-      start?: string;
-      /**
-       * A region end
-       * https://github.com/zyedidia/micro/blob/master/runtime/help/colors.md#syntax-rules
-       */
-      end?: string;
-      /**
-       * Ignored region sequences
-       * https://github.com/zyedidia/micro/blob/master/runtime/help/colors.md#syntax-rules
-       */
-      skip?: string;
-      rules?: Rules;
-    };
-/**
- * A rule
- * https://github.com/zyedidia/micro/blob/master/runtime/help/colors.md#syntax-rules
- */
-export type RuleRegion =
-  | (
-      | Rule1
-      | {
-          /**
-           * A region start
-           * https://github.com/zyedidia/micro/blob/master/runtime/help/colors.md#syntax-rules
-           */
-          start?: string;
-          /**
-           * A region end
-           * https://github.com/zyedidia/micro/blob/master/runtime/help/colors.md#syntax-rules
-           */
-          end?: string;
-          /**
-           * Ignored region sequences
-           * https://github.com/zyedidia/micro/blob/master/runtime/help/colors.md#syntax-rules
-           */
-          skip?: string;
-          rules?: Rules;
-        }
-    )
-  | undefined;
-/**
- * Rules
- * https://github.com/zyedidia/micro/blob/master/runtime/help/colors.md#syntax-rules
- */
-export type Rule = {
-  comment?: CommentRuleRegion;
-  'comment.line'?: LineCommentRuleRegion;
-  'comment.block'?: BlockCommentRuleRegion;
-  identifier?: IdentifierRuleRegion;
-  'identifier.builtin'?: BuiltinIdentifierRuleRegion;
-  'identifier.type'?: TypeIdentifierRuleRegion;
-  'identifier.type.builtin'?: BuiltinTypeIdentifierRuleRegion;
-  'identifier.callable'?: CallableIdentifierRuleRegion;
-  'identifier.callable.builtin'?: BuiltinCallableIdentifierRuleRegion;
-  'identifier.macro'?: MacroIdentifierRuleRegion;
-  'identifier.macro.builtin'?: BuiltinMacroIdentifierRuleRegion;
-  'identifier.var'?: VariableIdentifierRuleRegion;
-  'identifier.var.builtin'?: BuiltinVariableIdentifierRuleRegion;
-  constant?: ConstantRuleRegion;
-  'identifier.null'?: NullIdentifierRuleRegion;
-  'constant.bool'?: BoolConstantRuleRegion;
-  'constant.bool.true'?: TrueBoolConstantRuleRegion;
-  'constant.bool.false'?: FalseBoolConstantRuleRegion;
-  'constant.number'?: NumberConstantRuleRegion;
-  'constant.number.integer'?: IntegerNumberConstantRuleRegion;
-  'constant.number.float'?: FloatNumberConstantRuleRegion;
-  'constant.number.complex'?: ComplexNumberConstantRuleRegion;
-  'constant.string'?: StringConstantRuleRegion;
-  'constant.string.builtin'?: BuiltinStringConstantRuleRegion;
-  'constant.string.url'?: UrlStringConstantRuleRegion;
-  'constant.string.escape'?: EscapeStringConstantRuleRegion;
-  'constant.string.format'?: StringFormatSpecifierConstantRuleRegion;
-  statement?: StatementRuleRegion;
-  symbol?: SymbolRuleRegion;
-  'symbol.brackets'?: BracketSymbolRuleRegion;
-  'symbol.operator'?: OperatorSymbolRuleRegion;
-  'symbol.tag'?: TagSymbolRuleRegion;
-  preproc?: PreprocessorRuleRegion;
-  'preproc.shebang'?: ShebangPreprocessorRuleRegion;
-  type?: TypeRuleRegion;
-  'type.builtin'?: BuiltinTypeRuleRegion;
-  'type.keyword'?: KeywordTypeRuleRegion;
-  todo?: TodoRegion;
   /**
-   * An include
+   * A rule
    * https://github.com/zyedidia/micro/blob/master/runtime/help/colors.md#syntax-rules
    */
-  include?: string;
-  [k: string]: RuleRegion | undefined;
+  [k: string]: StringOrRegion | string | undefined;
 }[];
 
 /**
@@ -1056,9 +251,9 @@ export interface Syntax {
    * A file type
    * https://github.com/zyedidia/micro/blob/master/runtime/help/colors.md#filetype-definition
    */
-  filetype?: string;
+  filetype: string;
   detect?: DetectionOptions;
-  rules?: Rule;
+  rules?: Rules;
 }
 /**
  * Detection options
@@ -1075,4 +270,9 @@ export interface DetectionOptions {
    * https://github.com/zyedidia/micro/blob/master/runtime/help/colors.md#detect-definition
    */
   header?: string;
+  /**
+   * A pattern to look for in the first lines of a file if several syntax files match it
+   * https://github.com/zyedidia/micro/blob/master/runtime/help/colors.md#detect-definition
+   */
+  signature?: string;
 }

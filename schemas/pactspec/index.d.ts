@@ -68,8 +68,6 @@ export interface PactSpecV1 {
   };
   /**
    * Capabilities this agent provides. Each skill has typed input/output schemas.
-   *
-   * @minItems 1
    */
   skills: [
     {
@@ -109,15 +107,11 @@ export interface PactSpecV1 {
         /**
          * Example input value.
          */
-        input: {
-          [k: string]: unknown | undefined;
-        };
+        input: unknown;
         /**
          * Expected output for the example input.
          */
-        expectedOutput: {
-          [k: string]: unknown | undefined;
-        };
+        expectedOutput: unknown;
         [k: string]: unknown | undefined;
       }[];
       /**
@@ -195,15 +189,11 @@ export interface PactSpecV1 {
         /**
          * Example input value.
          */
-        input: {
-          [k: string]: unknown | undefined;
-        };
+        input: unknown;
         /**
          * Expected output for the example input.
          */
-        expectedOutput: {
-          [k: string]: unknown | undefined;
-        };
+        expectedOutput: unknown;
         [k: string]: unknown | undefined;
       }[];
       /**

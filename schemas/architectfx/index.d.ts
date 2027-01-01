@@ -9,9 +9,11 @@ export type Config =
       /**
        * Value to be assigned to the field
        */
-      '.value': {
-        [k: string]: unknown | undefined;
-      };
+      '.value': unknown;
+      '.args'?: never;
+      '.method'?: never;
+      '.transform'?: never;
+      '.varargs'?: never;
     }
   | {
       /**
@@ -30,6 +32,8 @@ export type Config =
        * Indicates whether the output of the method should be used as input for the next config or as the return type
        */
       '.transform'?: boolean;
+      '.field'?: never;
+      '.value'?: never;
     };
 
 export interface ArchitectFXDocumentsSchema {
@@ -37,13 +41,19 @@ export interface ArchitectFXDocumentsSchema {
    * A class which may hold injected fields to handle them
    */
   '.controller'?: string;
+  /**
+   * Items: Maven coordinates used for third-party libraries that are needed to load the document
+   */
   '.deps'?: string[];
+  /**
+   * Items: Java imports for resolving commonly used classes in the Document
+   */
   '.imports'?: string[];
   /**
    * A series of generic steps to configure global state or specific objects
    */
   '.config'?: Config[];
-  [k: string]: Entity;
+  [k: string]: Entity | string | string[] | Config[] | undefined;
 }
 /**
  * Entity or tree node

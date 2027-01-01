@@ -3,6 +3,8 @@
 export interface JSONSchemaForAzureFunctionsLocalSettingsJsonFiles {
   /**
    * When this setting is set to true, all values are encrypted with a local machine key. Used with func settings commands. Default value is false. You might want to encrypt the local.settings.json file on your local computer when it contains secrets, such as service connection strings. The host automatically decrypts settings when it runs. Use the func settings decrypt command before trying to read locally encrypted settings.
+   *
+   * @default false
    */
   IsEncrypted?: boolean;
   /**
