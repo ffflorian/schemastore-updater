@@ -34,6 +34,7 @@
   "private": true,
   "repository": "https://github.com/ffflorian/schemastore-updater",
   "scripts": {
+    "approve:staged": "tsx src/cli.ts approve",
     "bootstrap:new-packages": "tsx src/cli.ts bootstrap",
     "build": "tsc -p tsconfig.json",
     "check": "tsc -p tsconfig.json --noEmit",

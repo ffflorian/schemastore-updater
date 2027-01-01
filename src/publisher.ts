@@ -2,20 +2,34 @@ import {execFile, spawn} from 'node:child_process';
 import {access, mkdtemp, readdir, readFile, rm, writeFile} from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
+import {createInterface} from 'node:readline/promises';
+import {Writable} from 'node:stream';
 import {promisify} from 'node:util';
 
-import type {BootstrapStats, LockEntry, PublishStats, SchemaLockFile} from './types.js';
+import type {ApproveStats, BootstrapStats, LockEntry, PublishStats, SchemaLockFile} from './types.js';
 
 import {isNonPublishableSchemaId, loadNonPublishableSchemaIds} from './non-publishable-schemas.js';
+import {generateTotp} from './totp.js';
 
 const execFileAsync = promisify(execFile);
 const DEFAULT_PUBLISH_LOG_FILE = 'publish-errors.log';
+const MAX_CONSECUTIVE_APPROVE_FAILURES = 3;
 const NPM_OTP_COMMAND_ENV_VAR = 'NPM_OTP_COMMAND';
 const NPM_REGISTRY_CHECK_TIMEOUT_MS = 10_000;
 const NPM_REGISTRY_URL = 'https://registry.npmjs.org/';
 const PUBLISH_SUMMARY_FILE_NAME = 'publish-summary.md';
 const TRUSTED_PUBLISHER_REPO = 'ffflorian/schemastore-updater';
 const TRUSTED_PUBLISHER_WORKFLOW_FILENAME = 'publish_generated_packages.yml';
+
+// Only ever kept in memory, never written to disk or passed to child processes.
+let totpSecret: string | undefined;
+
+interface ApproveOptions {
+  approvePackage?: (stageId: string) => Promise<void>;
+  dryRun?: boolean;
+  listStagedPackages?: () => Promise<StagedPackage[]>;
+  loginToNpm?: () => Promise<void>;
+}
 
 interface BootstrapOptions {
   checkPackageExists?: (packageName: string) => Promise<boolean>;
@@ -35,6 +49,89 @@ interface PublishOptions {
   logFilePath?: string;
   publishPackage?: (packageDirectory: string) => Promise<void>;
   schemasDir?: string;
+}
+
+interface StagedPackage {
+  id: string;
+  packageName: string;
+  version: string;
+}
+
+export async function approveStagedPackages(options: ApproveOptions = {}): Promise<ApproveStats> {
+  const projectRoot = process.cwd();
+  const dryRun = options.dryRun ?? false;
+  const approvePackage = options.approvePackage ?? approveStagedPackage;
+  const listStagedPackages = options.listStagedPackages ?? listStagedPackagesOnNpm;
+  const loginToNpm = options.loginToNpm ?? loginToNpmWithBrowser;
+  const nonPublishableSchemaIds = await loadNonPublishableSchemaIds(projectRoot);
+  const stats: ApproveStats = {
+    approved: 0,
+    approvedPackages: [],
+    dryRun,
+    failed: 0,
+    failedPackages: [],
+    ignoredPackages: [],
+    remaining: 0,
+  };
+
+  await loginToNpm();
+
+  const candidates: StagedPackage[] = [];
+  for (const stagedPackage of await listStagedPackages()) {
+    const schemaName = stagedPackage.packageName.replace('@schemastore/', '');
+    const packageJsonPath = path.join(projectRoot, 'schemas', schemaName, 'package.json');
+    const packageManifest = (await exists(packageJsonPath)) ? await readPackageManifest(packageJsonPath) : {};
+
+    if (
+      packageManifest.name === stagedPackage.packageName &&
+      packageManifest.version === stagedPackage.version &&
+      !isNonPublishableSchemaId(schemaName, nonPublishableSchemaIds)
+    ) {
+      candidates.push(stagedPackage);
+    } else {
+      stats.ignoredPackages.push(`${stagedPackage.packageName}@${stagedPackage.version}`);
+    }
+  }
+
+  if (!dryRun && candidates.length > 0) {
+    await promptForTotpSecret();
+  }
+
+  let consecutiveFailures = 0;
+
+  for (const [index, {id, packageName, version}] of candidates.entries()) {
+    const packageLabel = `${packageName}@${version}`;
+    process.stdout.write(`✅ Approving (${index + 1}/${candidates.length}): ${packageLabel} ... `);
+
+    if (dryRun) {
+      stats.approved += 1;
+      stats.approvedPackages.push(packageLabel);
+      process.stdout.write('dry run\n');
+      continue;
+    }
+
+    try {
+      await approvePackage(id);
+      stats.approved += 1;
+      stats.approvedPackages.push(packageLabel);
+      consecutiveFailures = 0;
+      process.stdout.write('done\n');
+    } catch (error) {
+      stats.failed += 1;
+      stats.failedPackages.push(packageLabel);
+      consecutiveFailures += 1;
+      process.stdout.write('failed\n');
+      console.error(error instanceof Error ? (error.stack ?? error.message) : String(error));
+
+      // Most likely a wrong OTP or a rate limit, do not keep sending bad codes.
+      if (consecutiveFailures === MAX_CONSECUTIVE_APPROVE_FAILURES) {
+        stats.remaining = candidates.length - index - 1;
+        break;
+      }
+    }
+  }
+
+  return stats;
 }
 
 export async function bootstrapNewPackages(options: BootstrapOptions = {}): Promise<BootstrapStats> {
@@ -125,6 +222,7 @@ export async function bootstrapNewPackages(options: BootstrapOptions = {}): Prom
   process.stdout.write('🔑 Logging in to npm - watch for a login URL to open on your phone ... ');
   await loginToNpm();
   process.stdout.write('done\n');
+  await promptForTotpSecret();
 
   for (const {packageDirectory, packageLabel, packageName} of candidates) {
     stats.attempted += 1;
@@ -263,6 +361,17 @@ export async function publishGeneratedPackages(options: PublishOptions = {}): Pr
   return stats;
 }
 
+async function approveStagedPackage(stageId: string): Promise<void> {
+  await spawnNpmWithInheritedStdio([
+    'stage',
+    'approve',
+    stageId,
+    '--registry',
+    NPM_REGISTRY_URL,
+    ...(await getNpmOtpArgs()),
+  ]);
+}
+
 // Grants CI's OIDC identity (see .github/workflows/publish_generated_packages.yml)
 // only `npm stage publish`, never a direct `npm publish` - every automated
 // version still needs a maintainer's 2FA approval. Disabling token-based
@@ -365,17 +474,24 @@ function formatPublishError(packageLabel: string, error: unknown): string {
 }
 
 // A fresh OTP is generated per npm call (not cached and reused) since each
-// code is a one-time value. NPM_OTP_COMMAND is left unset by default so npm
-// falls back to its normal interactive terminal prompt; maintainers who use
-// a local TOTP tool can set it to a shell command that prints the current code.
+// code is a one-time value. It comes from NPM_OTP_COMMAND when set, otherwise from
+// the TOTP secret entered at startup. Without either, npm falls back to its
+// normal interactive terminal prompt (e.g. for passkeys).
 async function getNpmOtpArgs(): Promise<string[]> {
   const otpCommand = process.env[NPM_OTP_COMMAND_ENV_VAR];
   if (!otpCommand) {
-    return [];
+    return totpSecret ? [`--otp=${generateTotp(totpSecret)}`] : [];
   }
 
   const {stdout} = await execFileAsync('sh', ['-c', otpCommand]);
   return [`--otp=${stdout.trim()}`];
+}
+
+async function listStagedPackagesOnNpm(): Promise<StagedPackage[]> {
+  const {stdout} = await execFileAsync('npm', ['stage', 'list', '--json', '--registry', NPM_REGISTRY_URL], {
+    maxBuffer: 64 * 1024 * 1024,
+  });
+  return JSON.parse(stdout) as StagedPackage[];
 }
 
 async function loadLockFile(lockFilePath: string): Promise<SchemaLockFile> {
@@ -435,6 +551,25 @@ async function packageExistsOnNpm(packageName: string): Promise<boolean> {
     signal: AbortSignal.timeout(NPM_REGISTRY_CHECK_TIMEOUT_MS),
   });
   return response.ok;
+}
+
+// Local runs only: CI must never ask for or hold the 2FA secret.
+async function promptForTotpSecret(): Promise<void> {
+  if (process.env.CI || !process.stdin.isTTY || process.env[NPM_OTP_COMMAND_ENV_VAR]) {
+    return;
+  }
+
+  process.stdout.write('🔐 npm TOTP secret (input is hidden, leave empty to let npm prompt): ');
+  const hiddenOutput = new Writable({write: (_chunk, _encoding, callback) => callback()});
+  const readline = createInterface({input: process.stdin, output: hiddenOutput, terminal: true});
+  const answer = (await readline.question('')).trim();
+  readline.close();
+  process.stdout.write('\n');
+
+  if (answer) {
+    generateTotp(answer);
+    totpSecret = answer;
+  }
 }
 
 // `npm publish` only attempts to resolve an OTP/2FA challenge interactively -

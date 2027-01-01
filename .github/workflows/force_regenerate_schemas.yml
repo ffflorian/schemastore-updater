@@ -4,6 +4,11 @@ permissions: {}
 
 on:
   workflow_dispatch:
+    inputs:
+      major:
+        description: 'Bump packages with changed types by a major version (use when the generator output is breaking)'
+        type: boolean
+        default: false
 
 jobs:
   force-regenerate:
@@ -28,7 +33,9 @@ jobs:
       - name: Force regenerate all schema packages
         id: update
         continue-on-error: true
-        run: yarn update --force
+        env:
+          MAJOR_FLAG: ${{ inputs.major && '--major' || '' }}
+        run: yarn update --force $MAJOR_FLAG
 
       - name: Validate generated output
         run: |
@@ -37,13 +44,15 @@ jobs:
 
       - name: Compose PR body
         if: always()
+        env:
+          MAJOR_FLAG: ${{ inputs.major && ' --major' || '' }}
         run: |
           {
             echo "Full schema regeneration triggered manually via the **Force Regenerate All Schemas** workflow."
             echo ""
             echo "This PR was created after running:"
             echo ""
-            echo "- \`yarn update --force\`"
+            echo "- \`yarn update --force${MAJOR_FLAG}\`"
             echo "- \`yarn check\`"
             echo "- \`yarn test\`"
             if [ -f update-summary.md ]; then

@@ -65,6 +65,7 @@ Maintain and evolve a TypeScript CLI that:
 - `src/updater.ts`: core generation workflow.
 - `src/publisher.ts`: npm publishing workflow for generated schema packages.
 - `src/hash.ts`: hashing helpers.
+- `src/totp.ts`: TOTP code generation for npm 2FA.
 - `src/types.ts`: shared TS interfaces.
 - `tests/updater.test.ts`: vitest integration tests for generation behavior.
 - `tests/publisher.test.ts`: vitest coverage for package publishing behavior.
@@ -96,7 +97,8 @@ Each generated schema package must contain:
 ## Versioning Rules for Generated Schema Packages
 
 - Read existing version from the generated schema package `package.json`.
-- On regeneration, apply a **patch** bump via `semver`.
+- On regeneration, apply a **patch** bump via `semver`. With `--major`, apply a **major** bump instead. Use it only when a generator upgrade changes the generated types in a breaking way (e.g. `json-schema-to-typescript` 16 to 18), never for regular updates.
+- When regeneration produces an identical `index.d.ts`, keep the version, the package files and the `published` flag. Only `sourceSha256` is updated.
 - If package does not exist or version is invalid, start at `1.0.0`.
 
 ## Update Workflow Rules
@@ -106,7 +108,7 @@ Each generated schema package must contain:
 - To regenerate a single schema: `yarn update --schema <id>` (e.g. `yarn update --schema package`).
   - The `--schema` option always regenerates — it bypasses the hash-based skip check so errors are surfaced even when the source hasn't changed.
   - All other `schema-lock.json` entries are preserved; only the targeted entry is updated.
-- To force-regenerate all schemas ignoring source hash matches: `yarn update --force`.
+- To force-regenerate all schemas ignoring source hash matches: `yarn update --force` (add `--major` for breaking generator changes).
 - Schemas that cannot be converted or fail type-check are skipped; errors are written to stderr and to `schemagenerator.log`.
 - When a schema fails to build (conversion error or type-check failure), its **previous** `schema-lock.json` entry is preserved unchanged. The lock file must never silently drop entries for schemas that already had a valid generated package.
 - When a schema is removed from SchemaStore upstream, its previous `schema-lock.json` entry is kept as long as its generated package still exists under `schemas/`. Otherwise the publisher treats the orphaned package as unpublished and fails with "cannot publish over the previously published versions" on every run.
@@ -131,7 +133,7 @@ Each generated schema package must contain:
   - If generation behavior changes, make sure this workflow still matches the required validation steps and committed outputs.
 - Force regeneration is defined in `.github/workflows/force_regenerate_schemas.yml`.
   - `workflow_dispatch` only — never scheduled.
-  - Runs `yarn update --force`, then validates with `yarn check` and `yarn test`.
+  - Runs `yarn update --force` (plus `--major` when the `major` input is checked), then validates with `yarn check` and `yarn test`.
   - Opens a PR on branch `chore/force-regenerate-schemas` with the result.
   - PR body is dynamically composed from static header text plus `update-summary.md`.
   - Use this when the generation pipeline itself changes (e.g. new post-processing steps) and all schemas need to be rebuilt.
@@ -148,9 +150,13 @@ Each generated schema package must contain:
   - npm has no PyPI-style "pending trusted publisher" (registering OIDC trust for a package that doesn't exist yet) - namespace-wide trusted publishing to fix this is on npm's own roadmap but not shipped. Until it ships, a brand-new package's first version always needs one interactive, human-approved `npm publish`, run locally.
   - Each successful bootstrap is marked `published: true` immediately so the normal staged-publish step doesn't re-attempt the same version. Existing packages with just a pending new version are left untouched for that step to stage as usual.
   - Immediately after each successful `npm publish`, `bootstrapNewPackages()` calls `configureNpmTrustedPublisher()`, which runs `npm trust github <package> --allow-stage-publish --repo ffflorian/schemastore-updater --file publish_generated_packages.yml --yes` (granting CI's OIDC identity `npm stage publish` only, never a direct `npm publish`) and then `npm access set mfa=publish <package>` (disallowing token-based publish entirely, so only the trusted workflow or an interactive, 2FA-authenticated `npm publish` can publish this package from here on).
-  - Those two npm commands and the bootstrap `npm publish` may each challenge for an OTP. By default this is left interactive (same `spawnNpmWithInheritedStdio` pattern as login/publish, so the prompt appears in the calling terminal). Setting the `NPM_OTP_COMMAND` environment variable to a shell command that prints a fresh OTP to stdout (e.g. wrapping a local TOTP CLI) supplies `--otp=<code>` non-interactively instead; it is invoked separately before each of the three commands.
+  - Those two npm commands and the bootstrap `npm publish` may each challenge for an OTP. When run locally from a terminal (never when `CI` is set), `promptForTotpSecret()` asks once for the npm TOTP secret (hidden input) and `generateTotp()` in `src/totp.ts` generates a fresh code for every command. The secret must only be kept in memory: never write it to disk, log it or pass it to child processes. Leaving it empty keeps npm's own interactive prompt (same `spawnNpmWithInheritedStdio` pattern as login/publish), which passkeys need. Setting the `NPM_OTP_COMMAND` environment variable to a shell command that prints a fresh OTP to stdout (e.g. wrapping a local TOTP CLI) supplies `--otp=<code>` instead and skips the secret prompt; it is invoked separately before each of the three commands.
   - If `configureNpmTrustedPublisher()` fails, the package is still recorded as bootstrapped/published (that part already happened and can't be undone) - a warning is printed telling the maintainer to configure the Trusted Publisher and "Require two-factor authentication and disallow tokens" manually on npmjs.com instead. This must never roll back `published: true` or otherwise be treated as a publish failure.
 - Every staged version requires a maintainer to separately approve it with 2FA on npmjs.com (or `npm stage approve`) before it becomes publicly installable. This is intentional, not a bug.
+- `yarn approve:staged` (`approveStagedPackages()` in `src/publisher.ts`) approves staged versions in bulk, but **only from a maintainer's own terminal, never from CI**. CI must never hold the 2FA secret, otherwise a compromised workflow could publish on its own.
+  - It only approves versions that exactly match the name and version in `schemas/<id>/package.json`. Everything else is listed as ignored.
+  - One-time passwords come from the same sources as for `yarn bootstrap:new-packages` (see above).
+  - It stops after three consecutive failures so a broken OTP command or a rate limit does not send hundreds of bad codes. Running it again resumes, since approved versions are no longer staged.
 - A package's npm Trusted Publisher configuration must permit the `--allow-stage-publish` action for CI's `npm stage publish` calls to succeed.
 - `yarn publish:schemas` must skip schema packages whose matching `schema-lock.json` entry already has `published: true` (meaning "already staged or published" - see the `LockEntry.published` doc-comment in `src/types.ts`).
 - The publish step must continue through per-package failures so successful publishes still update lock state.
@@ -174,6 +180,7 @@ Use yarn only.
 - Test watch: `yarn test:watch`
 - Publish generated schema packages: `yarn publish:schemas`
 - Dry-run publish: `yarn publish:schemas:dry-run`
+- Approve staged versions (run locally only, never in CI): `yarn approve:staged`
 - Bootstrap brand-new schema packages (run locally only, never in CI): `yarn bootstrap:new-packages`
 - Run semantic-release: `yarn release`
 
@@ -256,7 +263,7 @@ Summary files are gitignored and only exist during the workflow run. When modify
 
 - Assuming SchemaStore default branch is `main`: avoid hardcoded branch names.
 - Forgetting to copy `LICENSE` into each generated schema package.
-- Bumping minor/major versions instead of patch.
+- Bumping minor/major versions instead of patch (except with an explicit `--major`).
 - Writing README/package templates that break expected format.
 - Using `skipLibCheck: true` in `typeCheckSingleFile` — this skips all `.d.ts` files and makes the type check a no-op for the generated file.
 - Adding `strict: true` to `typeCheckSingleFile` — `strictNullChecks` suppresses the TS2411 class of errors that the type check exists to catch.

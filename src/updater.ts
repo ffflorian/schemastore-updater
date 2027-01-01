@@ -143,7 +143,22 @@ export async function updateSchemas(options: CliOptions): Promise<UpdateStats> {
         continue;
       }
 
-      const nextPackageVersion = await resolveNextPackageVersion(packageJsonPath);
+      if (
+        previousEntry &&
+        (await readFile(generatedFilePath, 'utf-8').catch(() => null)) === generatedCode &&
+        (await exists(packageLicensePath)) &&
+        (await exists(packageJsonPath)) &&
+        (await exists(packageReadmePath))
+      ) {
+        await rm(tempOutPath);
+        nextEntries[schemaRelativePath] = {...previousEntry, sourceSha256};
+        stats.skipped += 1;
+        process.stdout.write('unchanged\n');
+        await writeFile(logFilePath, createGeneratorLog(logEntries), 'utf-8');
+        continue;
+      }
+
+      const nextPackageVersion = await resolveNextPackageVersion(packageJsonPath, options.major ? 'major' : 'patch');
 
       await rename(tempOutPath, generatedFilePath);
       await writeFile(packageLicensePath, rootLicense, 'utf-8');
@@ -240,13 +255,13 @@ function applyTypeRenames(code: string, renames: Map<string, string>): string {
   return result;
 }
 
-function bumpPatchVersion(version: string): string {
+function bumpVersion(version: string, releaseType: 'major' | 'patch'): string {
   const validVersion = valid(version);
   if (!validVersion) {
     return '1.0.0';
   }
 
-  const nextVersion = inc(validVersion, 'patch');
+  const nextVersion = inc(validVersion, releaseType);
   if (!nextVersion) {
     return '1.0.0';
   }
@@ -527,7 +542,7 @@ function parseNumberedTypeName(name: string): {baseName: string; suffix: number}
   return {baseName: match[1], suffix: Number(match[2])};
 }
 
-async function resolveNextPackageVersion(packageJsonPath: string): Promise<string> {
+async function resolveNextPackageVersion(packageJsonPath: string, releaseType: 'major' | 'patch'): Promise<string> {
   if (!(await exists(packageJsonPath))) {
     return '1.0.0';
   }
@@ -543,7 +558,7 @@ async function resolveNextPackageVersion(packageJsonPath: string): Promise<strin
     return '1.0.0';
   }
 
-  return bumpPatchVersion(parsedPackageJson.version);
+  return bumpVersion(parsedPackageJson.version, releaseType);
 }
 
 function typeCheckSingleFile(filePath: string): {errors: string; ok: false} | {ok: true} {

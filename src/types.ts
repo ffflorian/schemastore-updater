@@ -1,3 +1,15 @@
+export interface ApproveStats {
+  approved: number;
+  approvedPackages: string[];
+  dryRun: boolean;
+  failed: number;
+  failedPackages: string[];
+  /** Staged versions that do not match the current version in `schemas/` and were left alone. */
+  ignoredPackages: string[];
+  /** Staged versions that were not attempted because of too many consecutive failures. */
+  remaining: number;
+}
+
 export interface BootstrapStats {
   attempted: number;
   bootstrapped: number;
@@ -9,6 +21,8 @@ export interface BootstrapStats {
 
 export interface CliOptions {
   force: boolean;
+  /** Bump changed packages by a major instead of a patch version. */
+  major?: boolean;
   schema?: string;
   sourceDir?: string;
 }

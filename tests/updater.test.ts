@@ -127,6 +127,11 @@ describe('updateSchemas', () => {
       await readFile(path.join(context.workspaceDir, 'schemas/accelerator-schema/package.json'), 'utf-8')
     ) as {version?: string};
 
+    await writeFile(
+      path.join(context.workspaceDir, 'schemas/accelerator-schema/index.d.ts'),
+      '/* eslint-disable */\nexport type Stale = string;\n'
+    );
+
     vi.setSystemTime(new Date('2026-03-11T00:00:00Z'));
     const forcedStats = await withWorkingDirectory(context.workspaceDir, () =>
       updateSchemas({force: true, sourceDir: context.sourceDir})
@@ -149,6 +154,54 @@ describe('updateSchemas', () => {
     );
     expect(firstPackageJson.version).toBe('1.0.0');
     expect(secondPackageJson.version).toBe('1.0.1');
+  });
+
+  it('keeps version and published flag when forced regeneration produces identical types', async () => {
+    const context = await createWorkspace({
+      'accelerator/schema.json': JSON.stringify(createBasicSchema('Accelerator'), null, 2),
+    });
+
+    await withWorkingDirectory(context.workspaceDir, () => updateSchemas({force: false, sourceDir: context.sourceDir}));
+
+    const firstLock = await readLockFile(context.workspaceDir);
+    const firstEntry = firstLock.entries['accelerator/schema.json']!;
+    await writeLockFile(context.workspaceDir, {
+      ...firstLock,
+      entries: {'accelerator/schema.json': {...firstEntry, published: true, sourceSha256: 'outdated'}},
+    });
+
+    const stats = await withWorkingDirectory(context.workspaceDir, () =>
+      updateSchemas({force: true, major: true, sourceDir: context.sourceDir})
+    );
+    const secondLock = await readLockFile(context.workspaceDir);
+    const packageDir = path.join(context.workspaceDir, 'schemas/accelerator-schema');
+    const packageJson = JSON.parse(await readFile(path.join(packageDir, 'package.json'), 'utf-8')) as {
+      version?: string;
+    };
+
+    expect(stats.generatedSchemas).toEqual([]);
+    expect(stats.skipped).toBe(1);
+    expect(packageJson.version).toBe('1.0.0');
+    expect(secondLock.entries['accelerator/schema.json']).toEqual({...firstEntry, published: true});
+    await expect(readFile(path.join(packageDir, 'index.tmp.d.ts'), 'utf-8')).rejects.toThrow();
+  });
+
+  it('applies a major bump to changed packages when major is true', async () => {
+    const context = await createWorkspace({
+      'accelerator/schema.json': JSON.stringify(createBasicSchema('Accelerator'), null, 2),
+    });
+    const packageDir = path.join(context.workspaceDir, 'schemas/accelerator-schema');
+
+    await withWorkingDirectory(context.workspaceDir, () => updateSchemas({force: false, sourceDir: context.sourceDir}));
+    await writeFile(path.join(packageDir, 'index.d.ts'), '/* eslint-disable */\nexport type Stale = string;\n');
+    await withWorkingDirectory(context.workspaceDir, () =>
+      updateSchemas({force: true, major: true, sourceDir: context.sourceDir})
+    );
+
+    const packageJson = JSON.parse(await readFile(path.join(packageDir, 'package.json'), 'utf-8')) as {
+      version?: string;
+    };
+    expect(packageJson.version).toBe('2.0.0');
   });
 
   it('resets published to false when regeneration changes the generated sha256', async () => {
