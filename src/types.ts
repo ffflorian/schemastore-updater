@@ -9,6 +9,8 @@ export interface BootstrapStats {
 
 export interface CliOptions {
   force: boolean;
+  /** Bump changed packages by a major instead of a patch version. */
+  major?: boolean;
   schema?: string;
   sourceDir?: string;
 }

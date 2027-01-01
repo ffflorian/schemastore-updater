@@ -31,7 +31,8 @@ yarn update
 
 Options:
 
-- `-f, --force`: regenerate all schemas.
+- `-f, --force`: regenerate all schemas. Packages whose types stay the same keep their version.
+- `--major`: bump packages with changed types by a major instead of a patch version.
 - `--source-dir <dir>`: use an existing local SchemaStore directory.
 
 ## Testing

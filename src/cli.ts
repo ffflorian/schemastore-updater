@@ -17,6 +17,7 @@ interface PublishCommandOptions {
 
 interface UpdateCommandOptions {
   force?: boolean;
+  major?: boolean;
   schema?: string;
   sourceDir?: string;
 }
@@ -56,6 +57,7 @@ async function main(): Promise<void> {
     .command('update')
     .description('Update and generate all schemas')
     .option('-f, --force', 'Regenerate all schemas, ignoring source hash matches')
+    .option('--major', 'Bump packages with changed types by a major instead of a patch version')
     .option('--schema <id>', 'Only update the schema with this ID (e.g. "package")')
     .option('--source-dir <dir>', 'Use an existing SchemaStore checkout directory')
     .action((options: UpdateCommandOptions) => runUpdateCommand(options));
@@ -169,6 +171,7 @@ async function runPublishCommand(options: PublishCommandOptions): Promise<void> 
 async function runUpdateCommand(options: UpdateCommandOptions): Promise<void> {
   const stats = await updateSchemas({
     force: options.force ?? false,
+    major: options.major ?? false,
     ...(options.schema ? {schema: options.schema} : {}),
     ...(options.sourceDir ? {sourceDir: options.sourceDir} : {}),
   });

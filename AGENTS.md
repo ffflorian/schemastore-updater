@@ -96,7 +96,8 @@ Each generated schema package must contain:
 ## Versioning Rules for Generated Schema Packages
 
 - Read existing version from the generated schema package `package.json`.
-- On regeneration, apply a **patch** bump via `semver`.
+- On regeneration, apply a **patch** bump via `semver`. With `--major`, apply a **major** bump instead. Use it only when a generator upgrade changes the generated types in a breaking way (e.g. `json-schema-to-typescript` 16 to 18), never for regular updates.
+- When regeneration produces an identical `index.d.ts`, keep the version, the package files and the `published` flag. Only `sourceSha256` is updated.
 - If package does not exist or version is invalid, start at `1.0.0`.
 
 ## Update Workflow Rules
@@ -106,7 +107,7 @@ Each generated schema package must contain:
 - To regenerate a single schema: `yarn update --schema <id>` (e.g. `yarn update --schema package`).
   - The `--schema` option always regenerates — it bypasses the hash-based skip check so errors are surfaced even when the source hasn't changed.
   - All other `schema-lock.json` entries are preserved; only the targeted entry is updated.
-- To force-regenerate all schemas ignoring source hash matches: `yarn update --force`.
+- To force-regenerate all schemas ignoring source hash matches: `yarn update --force` (add `--major` for breaking generator changes).
 - Schemas that cannot be converted or fail type-check are skipped; errors are written to stderr and to `schemagenerator.log`.
 - When a schema fails to build (conversion error or type-check failure), its **previous** `schema-lock.json` entry is preserved unchanged. The lock file must never silently drop entries for schemas that already had a valid generated package.
 - When a schema is removed from SchemaStore upstream, its previous `schema-lock.json` entry is kept as long as its generated package still exists under `schemas/`. Otherwise the publisher treats the orphaned package as unpublished and fails with "cannot publish over the previously published versions" on every run.
@@ -131,7 +132,7 @@ Each generated schema package must contain:
   - If generation behavior changes, make sure this workflow still matches the required validation steps and committed outputs.
 - Force regeneration is defined in `.github/workflows/force_regenerate_schemas.yml`.
   - `workflow_dispatch` only — never scheduled.
-  - Runs `yarn update --force`, then validates with `yarn check` and `yarn test`.
+  - Runs `yarn update --force` (plus `--major` when the `major` input is checked), then validates with `yarn check` and `yarn test`.
   - Opens a PR on branch `chore/force-regenerate-schemas` with the result.
   - PR body is dynamically composed from static header text plus `update-summary.md`.
   - Use this when the generation pipeline itself changes (e.g. new post-processing steps) and all schemas need to be rebuilt.
@@ -256,7 +257,7 @@ Summary files are gitignored and only exist during the workflow run. When modify
 
 - Assuming SchemaStore default branch is `main`: avoid hardcoded branch names.
 - Forgetting to copy `LICENSE` into each generated schema package.
-- Bumping minor/major versions instead of patch.
+- Bumping minor/major versions instead of patch (except with an explicit `--major`).
 - Writing README/package templates that break expected format.
 - Using `skipLibCheck: true` in `typeCheckSingleFile` — this skips all `.d.ts` files and makes the type check a no-op for the generated file.
 - Adding `strict: true` to `typeCheckSingleFile` — `strictNullChecks` suppresses the TS2411 class of errors that the type check exists to catch.
