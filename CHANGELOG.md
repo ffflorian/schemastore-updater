@@ -1,3 +1,9 @@
+## [3.10.0](https://github.com/ffflorian/schemastore-updater/compare/v3.9.1...v3.10.0) (2027-01-01)
+
+### Features
+
+* link original schema and bug trackers in package READMEs ([#1792](https://github.com/ffflorian/schemastore-updater/issues/1792)) ([d2ec388](https://github.com/ffflorian/schemastore-updater/commit/d2ec388253a5a24c479455700d58dbf1b6315f1f))
+
 ## [3.9.1](https://github.com/ffflorian/schemastore-updater/compare/v3.9.0...v3.9.1) (2027-01-01)
 
 ### Bug Fixes
