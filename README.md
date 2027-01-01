@@ -57,6 +57,15 @@ Publishing attempts every generated schema package under `schemas/`. If one pack
 
 Each package version is submitted with `npm stage publish` rather than published live immediately. A maintainer must separately approve each staged version with 2FA (`npm stage approve`, or via the npmjs.com UI) before it becomes publicly installable. Already-trusted packages authenticate via npm OIDC Trusted Publishing (no npm token involved); an `NPM_TOKEN` secret is used only as a fallback for packages that already exist on npm but have no Trusted Publisher configured yet.
 
+To approve many staged versions at once, pull the latest `main` and run this **from your own terminal** (not CI):
+
+```bash
+yarn approve:staged --dry-run
+yarn approve:staged
+```
+
+It approves every staged version that matches the current version in `schemas/` and lists all others as ignored. Set `NPM_OTP_COMMAND` (see below) to supply the one-time passwords, otherwise npm prompts for them. It stops after three failures in a row; run it again to resume. This needs an npm version with `npm stage` support.
+
 `npm stage publish` cannot create a package for the first time - it fails for any schema that has never been published before, regardless of OIDC or token auth, since npm requires a package to already exist before it can be staged or trusted. To bootstrap a brand-new schema, run `yarn bootstrap:new-packages` **from your own terminal** (not CI). It finds every not-yet-published schema, checks the public registry to tell which ones have genuinely never been published before, logs in once via `npm login --auth-type=web` (printing a browser login URL - open it on any device, a phone works fine, and approve with 2FA/passkey; skipped when `npm whoami` shows you are already logged in), then runs `npm publish` for each one - no schema IDs to type in. If your account requires 2FA/passkey approval to publish, npm will prompt for it interactively in that same terminal.
 
 This step cannot be automated in CI: npm only resolves a publish-time 2FA challenge interactively (a real terminal), and there's no working way for a second process to complete that challenge on your behalf for WebAuthn/passkey accounts today - not in this project, and not in the wider npm tooling ecosystem (e.g. `changesets/changesets#1773` tracks the same unsolved gap).

@@ -7,8 +7,12 @@ import {fileURLToPath} from 'node:url';
 
 import type {SchemaLockFile} from './types.js';
 
-import {bootstrapNewPackages, publishGeneratedPackages} from './publisher.js';
+import {approveStagedPackages, bootstrapNewPackages, publishGeneratedPackages} from './publisher.js';
 import {LOCK_FILE_NAME, updateSchemas} from './updater.js';
+
+interface ApproveCommandOptions {
+  dryRun?: boolean;
+}
 
 interface PublishCommandOptions {
   dryRun?: boolean;
@@ -47,6 +51,14 @@ async function main(): Promise<void> {
     .action((options: PublishCommandOptions) => runPublishCommand(options));
 
   program
+    .command('approve')
+    .description(
+      'Approve staged versions on npm that match the current package versions in schemas/. Requires 2FA - run this from a real terminal, never in CI.'
+    )
+    .option('--dry-run', 'List staged versions that would be approved without approving them')
+    .action((options: ApproveCommandOptions) => runApproveCommand(options));
+
+  program
     .command('bootstrap')
     .description(
       'Publish schema packages that have never existed on npm before (`npm stage publish` cannot create a package for the first time). Run this from a real terminal - it prompts for 2FA/passkey approval interactively and cannot complete in CI.'
@@ -81,6 +93,35 @@ async function run(): Promise<void> {
   } catch (error) {
     const message = error instanceof Error ? (error.stack ?? error.message) : String(error);
     console.error(message);
+    process.exitCode = 1;
+  }
+}
+
+async function runApproveCommand(options: ApproveCommandOptions): Promise<void> {
+  const stats = await approveStagedPackages({dryRun: options.dryRun ?? false});
+
+  console.info(stats.dryRun ? '\nDry run complete.' : '\nApproval complete.');
+  console.info(`Approved: ${stats.approved}`);
+  console.info(`Ignored: ${stats.ignoredPackages.length}`);
+  console.info(`Failed: ${stats.failed}`);
+
+  if (stats.ignoredPackages.length > 0) {
+    console.info(
+      `\nIgnored packages (version does not match schemas/):\n${stats.ignoredPackages.map(label => `  - ${label}`).join('\n')}`
+    );
+  }
+
+  if (stats.failedPackages.length > 0) {
+    console.info(`\nFailed packages:\n${stats.failedPackages.map(label => `  - ${label}`).join('\n')}`);
+  }
+
+  if (stats.remaining > 0) {
+    console.error(
+      `\nStopped after repeated failures, ${stats.remaining} not attempted. Run the command again to resume.`
+    );
+  }
+
+  if (stats.failed > 0) {
     process.exitCode = 1;
   }
 }

@@ -5,7 +5,7 @@ import {afterEach, describe, expect, it, vi} from 'vitest';
 
 import type {SchemaLockFile} from '../src/types.ts';
 
-import {bootstrapNewPackages, publishGeneratedPackages} from '../src/publisher.ts';
+import {approveStagedPackages, bootstrapNewPackages, publishGeneratedPackages} from '../src/publisher.ts';
 
 const trackedTempDirectories: string[] = [];
 
@@ -419,6 +419,93 @@ describe('bootstrapNewPackages', () => {
 
     expect(stats.attempted).toBe(0);
     expect(checkPackageExists).not.toHaveBeenCalled();
+  });
+});
+
+describe('approveStagedPackages', () => {
+  const loginToNpm = async () => undefined;
+
+  it('approves only staged versions that match the current version in schemas', async () => {
+    const workspaceDirectory = await createWorkspace({
+      'alpha/package.json': JSON.stringify({name: '@schemastore/alpha', version: '2.0.0'}, null, 2),
+      'beta/package.json': JSON.stringify({name: '@schemastore/beta', version: '2.0.0'}, null, 2),
+      'cheatsheets/package.json': JSON.stringify({name: '@schemastore/cheatsheets', version: '1.0.0'}, null, 2),
+    });
+    const approvePackage = vi.fn(async () => undefined);
+
+    const stats = await withWorkingDirectory(workspaceDirectory, () =>
+      approveStagedPackages({
+        approvePackage,
+        listStagedPackages: async () => [
+          {id: 'id-alpha', packageName: '@schemastore/alpha', version: '2.0.0'},
+          {id: 'id-beta-old', packageName: '@schemastore/beta', version: '1.0.1'},
+          {id: 'id-cheatsheets', packageName: '@schemastore/cheatsheets', version: '1.0.0'},
+          {id: 'id-other', packageName: 'alpha', version: '2.0.0'},
+        ],
+        loginToNpm,
+      })
+    );
+
+    expect(approvePackage.mock.calls).toEqual([['id-alpha']]);
+    expect(stats).toEqual({
+      approved: 1,
+      approvedPackages: ['@schemastore/alpha@2.0.0'],
+      dryRun: false,
+      failed: 0,
+      failedPackages: [],
+      ignoredPackages: ['@schemastore/beta@1.0.1', '@schemastore/cheatsheets@1.0.0', 'alpha@2.0.0'],
+      remaining: 0,
+    });
+  });
+
+  it('does not approve anything in dry-run mode', async () => {
+    const workspaceDirectory = await createWorkspace({
+      'alpha/package.json': JSON.stringify({name: '@schemastore/alpha', version: '2.0.0'}, null, 2),
+    });
+    const approvePackage = vi.fn(async () => undefined);
+
+    const stats = await withWorkingDirectory(workspaceDirectory, () =>
+      approveStagedPackages({
+        approvePackage,
+        dryRun: true,
+        listStagedPackages: async () => [{id: 'id-alpha', packageName: '@schemastore/alpha', version: '2.0.0'}],
+        loginToNpm,
+      })
+    );
+
+    expect(approvePackage).not.toHaveBeenCalled();
+    expect(stats.approvedPackages).toEqual(['@schemastore/alpha@2.0.0']);
+  });
+
+  it('continues past single failures but stops after three in a row', async () => {
+    const names = ['a', 'b', 'c', 'd', 'e', 'f', 'g'];
+    const workspaceDirectory = await createWorkspace(
+      Object.fromEntries(
+        names.map(name => [
+          `${name}/package.json`,
+          JSON.stringify({name: `@schemastore/${name}`, version: '2.0.0'}, null, 2),
+        ])
+      )
+    );
+    const approvePackage = vi.fn(async (stageId: string) => {
+      if (stageId !== 'b') {
+        throw new Error('EOTP');
+      }
+    });
+
+    const stats = await withWorkingDirectory(workspaceDirectory, () =>
+      approveStagedPackages({
+        approvePackage,
+        listStagedPackages: async () =>
+          names.map(name => ({id: name, packageName: `@schemastore/${name}`, version: '2.0.0'})),
+        loginToNpm,
+      })
+    );
+
+    expect(approvePackage).toHaveBeenCalledTimes(5);
+    expect(stats.approved).toBe(1);
+    expect(stats.failed).toBe(4);
+    expect(stats.remaining).toBe(2);
   });
 });
 

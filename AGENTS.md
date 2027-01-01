@@ -152,6 +152,10 @@ Each generated schema package must contain:
   - Those two npm commands and the bootstrap `npm publish` may each challenge for an OTP. By default this is left interactive (same `spawnNpmWithInheritedStdio` pattern as login/publish, so the prompt appears in the calling terminal). Setting the `NPM_OTP_COMMAND` environment variable to a shell command that prints a fresh OTP to stdout (e.g. wrapping a local TOTP CLI) supplies `--otp=<code>` non-interactively instead; it is invoked separately before each of the three commands.
   - If `configureNpmTrustedPublisher()` fails, the package is still recorded as bootstrapped/published (that part already happened and can't be undone) - a warning is printed telling the maintainer to configure the Trusted Publisher and "Require two-factor authentication and disallow tokens" manually on npmjs.com instead. This must never roll back `published: true` or otherwise be treated as a publish failure.
 - Every staged version requires a maintainer to separately approve it with 2FA on npmjs.com (or `npm stage approve`) before it becomes publicly installable. This is intentional, not a bug.
+- `yarn approve:staged` (`approveStagedPackages()` in `src/publisher.ts`) approves staged versions in bulk, but **only from a maintainer's own terminal, never from CI**. CI must never hold the 2FA secret, otherwise a compromised workflow could publish on its own.
+  - It only approves versions that exactly match the name and version in `schemas/<id>/package.json`. Everything else is listed as ignored.
+  - It uses `NPM_OTP_COMMAND` when set (invoked once per package), otherwise npm prompts interactively.
+  - It stops after three consecutive failures so a broken OTP command or a rate limit does not send hundreds of bad codes. Running it again resumes, since approved versions are no longer staged.
 - A package's npm Trusted Publisher configuration must permit the `--allow-stage-publish` action for CI's `npm stage publish` calls to succeed.
 - `yarn publish:schemas` must skip schema packages whose matching `schema-lock.json` entry already has `published: true` (meaning "already staged or published" - see the `LockEntry.published` doc-comment in `src/types.ts`).
 - The publish step must continue through per-package failures so successful publishes still update lock state.
@@ -175,6 +179,7 @@ Use yarn only.
 - Test watch: `yarn test:watch`
 - Publish generated schema packages: `yarn publish:schemas`
 - Dry-run publish: `yarn publish:schemas:dry-run`
+- Approve staged versions (run locally only, never in CI): `yarn approve:staged`
 - Bootstrap brand-new schema packages (run locally only, never in CI): `yarn bootstrap:new-packages`
 - Run semantic-release: `yarn release`
 

@@ -1,3 +1,15 @@
+export interface ApproveStats {
+  approved: number;
+  approvedPackages: string[];
+  dryRun: boolean;
+  failed: number;
+  failedPackages: string[];
+  /** Staged versions that do not match the current version in `schemas/` and were left alone. */
+  ignoredPackages: string[];
+  /** Staged versions that were not attempted because of too many consecutive failures. */
+  remaining: number;
+}
+
 export interface BootstrapStats {
   attempted: number;
   bootstrapped: number;
